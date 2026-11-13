@@ -740,3 +740,203 @@ Calendário, Casa, Torres, Poço, Salão, Jogos, Corporações, Virtudes, Arcano
 as outras telas trocam de visual uma a uma. Conflito e Ranking ainda não existem no jogo (etapa 8).
 Dono: "Publicar" (6b548618 na `redesign`). Banco sem mudança.
 
+
+### 08/11/2026 — v2 no jogo, etapa 2 (segunda parte): sete telas no visual novo
+
+Na branch `v2/base` (ainda não publicada). As janelas do /v2 deixam de mostrar as telas antigas destes sistemas; cada
+um usa o desenho do protótipo kit3 com os dados e as ações do jogo:
+- **Record**: ficha na moldura de ouro (foto com recorte e envio, moldura de avatar equipada, status, cargo, Arcano,
+  números), avisos do Gerente, Aparência 2D/3D e Real (escolher, ou a troca única), Identidade e Coleção, baralho com o
+  Card Shuffler e "Enviar à Bandeja", atalhos de Virtudes e Arcanos; Deadly Votes (inscrever, pedir inscrição, sair,
+  escolher e trocar as cartas levadas, grupo do WhatsApp, dossiê, estados dos casos, histórico); Convites (cota do
+  jogador; cargo, nota e conta de teste da equipe; copiar e revogar). O cargo aparece no lugar do "Nível" do
+  protótipo, porque o jogo não tem nível.
+- **Mensagens**: rostinhos em pixel que mudam com a pergunta feita, perguntas e respostas do jogo, figurinhas.
+- **Cartas**: compêndio com anel, filtros por raridade, cartas que inclinam e viram, coleções em leque, ficha com
+  as abas do protótipo; o Card Shuffler do jogo virou uma faixa "Embaralhar" (sorteia uma carta para ver).
+- **Inventário**, **Sala de Trocas** (corredor, mesa, canal, aceitar), **Ajustes** (som, som ambiente, instalar,
+  notificações com teste, limpar avisos, sessão) e **Calendário** (folha do check-in, Semana, Eventos, Mês,
+  check-ins das datas comemorativas, revelação do prêmio, Melissa e o exemplo do Natal).
+- Ficam com a tela do jogo atual, dentro da aba nova e na folha de papel do Record antigo (sem desenho no protótipo,
+  entram na etapa 3): **Mesa** da equipe, **Diário** do Poço e a **Coleção** de cosméticos. As folhas que abrem por
+  cima (escolher cartas do Deadly Vote, Enviar à Bandeja) também são as do jogo por enquanto.
+- Fora por decisão: as "Cores do sistema" dos Ajustes do protótipo (o v2 usa o esquema escolhido, azul e paleta noite).
+- Crítico de arte comparou com o protótipo; entraram os acertos (espaçamento das partes antigas, letras da Sala de
+  Trocas, botão "Aceitar troca", check-in extra do Calendário, revelação, eventos sem arte, Ajustes, nomes das cartas,
+  conversa marcada). Fotos no CI: `capturas/v2/base`, arquivos `v2-10-<tela>-*.jpg`. Banco sem mudança.
+
+### 08/11/2026 — v2 no jogo, etapas 5 e 6: a Casa em RPG Maker (branch `v2/casa`)
+
+Prioridade do dono: "priorize o casa em rpg maker!!". A Casa do protótipo (`kit3/casa.html`, `avatar.html`, `chibi-vida.js`,
+`npc-vn.js`, `npc-chibi.js`, `visita-simon.js`) passou para o jogo, em `components/v2/casa/`, com dados reais:
+- O ícone Casa do Mapa do Devo abre a Casa na tela inteira. Mapa, chibi fofo em peças, câmera, toque, setas, cartão,
+  andares, porta (Torres, ??? e voltar ao celular) e campainha iguais ao protótipo. A arte foi para `public/v2/art/`.
+- Aparência salva no servidor (migração `scripts/casa-mapa-migration.sql`, API `/api/casa/mapa`): a primeira é grátis e
+  aparece assim que a Casa abre; o guarda-roupa do quarto troca por 1 hora de Tempo, só se algo mudar.
+- A mesa abre a mesma Confecção de Cartas e os mesmos Pacotes de antes (nenhuma função se perdeu).
+- Simon: toca a campainha até ser atendido (texto literal do Rup); o resultado fica no servidor; quem fica com o
+  guarda-chuva recebe o item "Guarda-chuva do antigo morador" no inventário.
+- Decisões provisórias, para o dono confirmar: o jogador começa com a mesa (a Confecção já existia); o andar dos quartos
+  abre depois da primeira fabricação na mesa; a Catedral aparece como "???" e não abre (etapa 7); o "X" da coordenada da
+  casa continua "X"; o controle de teste (etapas e campainha) só aparece para Owner e Anfitrião.
+
+Verificação: CI de capturas sem erros (tipos, build, passos); servidor conferido pelas capturas: troca cobrou 1 hora
+(51:15 → 50:15), salvar sem mudar não cobrou, guarda-chuva no inventário, Simon "atendeu". Críticos de interação e de arte
+revisaram; acertos aplicados.
+Dono: "Publicar". No ar na `redesign` (f3b198c9), só a Casa: a segunda parte da etapa 2 (`v2/base`) ainda não foi
+aprovada e não entrou. Banco: o dono roda `devo-atualizar-banco.sql` (= `scripts/casa-mapa-migration.sql`) no Neon.
+- A `redesign` (com a Casa em RPG Maker, f3b198c9) foi juntada na `v2/base` sem conflito; a Casa abre na tela inteira e
+  as sete telas novas nas janelas. O `devo-banco-novo.sql` regenerado não mudou de conteúdo.
+
+### 08/11/2026 — v2 para todos os jogadores
+
+Dono: "certo. faça o fluxo normal agora, não só pra protótipo" → "v2 para todos".
+Na `v2/base` (ainda não publicado): o endereço principal usa o sistema v2 depois do prólogo, para todos. A entrada, o
+prólogo e o tutorial continuam os do jogo atual (a entrada nova é da etapa 4). O sistema antigo ainda abre com
+`?antigo` no endereço (reserva, e é por onde os roteiros de captura antigos passam). No Mapa do Devo cada jogador vê o
+que pode usar: sistemas trancados com cadeado e o motivo (o servidor decide), a Mesa só para a equipe, a Sala de Jogos
+só depois de revelada, Conflito e Ranking (ainda não existem no jogo) só para Owner e Anfitrião. Os avisos que chegam
+aparecem numa cápsula sob o Tempo; o voltar do celular fecha a janela de cima. As regras gerais do CSS do protótipo
+passaram a valer só dentro do v2 (e da Casa), para não mexer na entrada, no prólogo e nas cenas.
+
+### 08/11/2026 — Casa: andar, balões, piscadas e ociosidade (branch `v2/casa-2`)
+
+Dono: "tem alguns ajustes a fazer. o chibi anda esquisito,o corpo e cabeça princiaplmente os balões de fala estão com
+uma cadência estranha/ os cortes etc. e também ajustes as picadas e crie animações de ociosidade".
+- Andar: câmera presa ao chibi no pixel inteiro (não treme), corpo vira uma vez por trecho do caminho, passo pela
+  distância real (o pé não fica para trás na diagonal), cabelo com 1 quadro de atraso (quica de leve); o Simon anda igual.
+- Balões: cada balão leva frases inteiras, cortando só frase longa demais (de preferência na vírgula); o texto continua
+  literal. Pausa da pontuação uma vez por sequência ("...", "?!").
+- Piscadas a cada 3-6,5 s e ao virar o corpo; retrato do Simon pisca com mais calma.
+- Ociosidade nova: olhar em volta, virar o corpo, cantarolar (peito no ritmo, nota repetindo), pulinho, cochilo com "zz"
+  depois de 1 minuto parado (um toque acorda).
+- Crítico de animação revisou duas vezes; acertos aplicados. CI sem erros, vídeo em `capturas/v2/casa-2`.
+Dono: "Aprovo". A sessão da etapa 2 junta a `v2/casa-2` na `v2/base` e publica junto (com o "Publicar" do dono).
+
+### 08/11/2026 — Publicado: sete telas, v2 para todos e o chibi da Casa
+
+Dono: "Wait for the chibi" (publicar tudo junto) → "Aprovo" (Casa) → "Publicar".
+A `redesign` foi para 33c43224 (vinda da `v2/base`): as sete telas no visual novo, o v2 para todos depois do prólogo
+(o antigo em `?antigo`) e os ajustes do chibi. Captura completa: a rodada longa estourou o limite de 2 h nos dois
+últimos grupos; esses dois (v2 e casa-v2) rodaram à parte na `preview/v2-final` sem erros, e os 11 testes passaram.
+O banco não mudou. Ainda antigos dentro das abas novas (etapa 3): Mesa, Diário, Coleção e as folhas de escolher/enviar
+carta.
+
+### 09/11/2026 — Chibis: cabelo que anda e acabamento (branch `v2/chibis`)
+
+Dono: "faça ajustes. as animações dos bonecos não andam direito. por exemplo parece que meu boneco anda e o cabelo é um
+objeto estático. E melhore o design deles no geral."
+- Cabelo: a coroa presa à cabeça; da linha dos olhos para baixo ele se curva até as pontas, que atrasam um quadro,
+  ficam para trás no andar de lado (oscilando) e balançam de frente e de costas; ao parar, assenta aos poucos.
+- Mãos balançam de frente e de costas no ritmo do passo (só os grupos de pele separados da cabeça).
+- Design (crítico de arte antes e depois): contorno único do boneco; cabelo em 4 tons com meio-termo em xadrez; íris em
+  3 tons com o brilho preservado; de frente, olhos por cima da franja onde ela mal os cobre; pontinhos da roupa limpos.
+- A letra em pixel (Pixelify Sans, OFL) passou a vir do próprio site: o next/font/google quebrava o build.
+- Pendências que só se resolvem com arte nova (sugestão para depois): bloco "parado" redesenhado a partir do andar (em
+  uma roupa a cor muda ao parar), cabelo em camadas (franja, laterais, trás), pernas de frente, contraste das roupas.
+Dono: "Aprovo". Não publicado.
+
+### 09/11/2026 — Personalização do avatar: mais opções (branch `v2/avatar-opcoes`)
+
+Dono: "a personalização também..deixe o avatar mais bonito e adicione mais opções de customização".
+- Opções novas, no retrato e no chibi: pontas do cabelo de outra cor (seguem a ponta de cada mecha), o outro olho de
+  outra cor, 8 cores para cada roupa (só o tecido principal muda), detalhes do rosto (sardas, pinta, bochechas coradas).
+- A criação e o guarda-roupa mostram o chibi andando e virando ao lado do retrato; no retrato, sombra do cabelo na pele.
+- Aparências salvas antes continuam iguais (campos novos opcionais, sem migração).
+- Crítico de arte revisou; acertos aplicados. Limite: na "Paróquia" só a estola muda de cor (a batina é preta).
+- Para depois, com arte nova: mais penteados, roupas e acessórios.
+Dono: "Aprovo". Não publicado.
+
+### 09/11/2026 — Publicado: Catedral, Melissa nova, Mapa no celular, chibis e avatar
+
+Dono: "também já deixe liberado a igreja por enquanto. e no mobile não dá pra arrastar pra baixo pra ver o resto dos
+ícones." → sobre a igreja: "trazer a catedral e todo o conteudo gerado" → "e eu quero TODOS os conteudos atualizados,
+incluindo a nova melissa" → foto do celular: "quero que a interface do devo fique assim, para não depender tanto de
+arrastar" → "Publicar". A `redesign` foi para 0fca05d4 (branch `v2/celular-igreja`).
+- Mapa do Devo no celular: a mesma ordem e o mesmo desenho da foto (Record·Pulso·Trocas / Mensagens·Casa·Calendário /
+  Cartas·Inventário·Torres), e o que ficava cortado à direita desce logo abaixo (Poço·Máscaras·Jogos, …). Nada fica
+  escondido de lado; arrastar com o dedo para baixo rola a tela (testado com toque de verdade em 390×844 e 360×640).
+  No computador o mapa continua se arrastando para o lado.
+- Catedral de Damasco (PROVISÓRIO: aberta para todos que têm a Casa, pelo "Sair de casa"): primeira visita com o
+  diálogo literal da Ordem e o Erick, visitas comuns no corredor, altar com Orar e as quatro oferendas (sorteio no
+  servidor), saudações e despedidas sorteadas, +100 Karma de Caos (o jogo tem um Karma só: caos é negativo).
+  Migração nova `scripts/catedral-migration.sql` (o dono precisa rodar o `devo-atualizar-banco.sql`).
+  Pendente, sem inventar: valores do Orar; "Créditos"; de onde vêm as oferendas (hoje cada um recebe uma vez o estoque
+  do protótipo: 2 Arroz, 1 Tambor, 1 Flauta, 1 Máscara); efeitos das bênçãos e maldições (o sorteio fica registrado).
+- Melissa nova: as 12 poses aprovadas (`kit3/art/melissa-q-*`) em escala inteira 3x nas cenas do jogo (prólogo,
+  Calendário, chamada das Corporações, medalhões), piscando. A chamada em holograma dentro da Casa fica com a sessão da Casa.
+- Da sessão da Casa (aprovados pelo dono): chibis novos, opções novas do avatar, letra em pixel servida pelo próprio
+  site; botões de teste da Casa e da Catedral só com `?teste`.
+- Crítico de arte revisou; acertos aplicados. CI completo sem erros (417 capturas, 11 testes).
+Partes seguintes em sessões próprias: Torres em pixel; Poço, Salão, Corporações, Arcanos e Virtudes. A etapa 4 (site,
+entrada e home) foi fechada sem mudanças por decisão do dono (notas compartilhadas).
+
+### 09/11/2026 — Torres de Ruptura em pixel no jogo (branch `v2/torres`)
+
+Parte 3 do pedido "TODOS os conteudos atualizados": as Torres aprovadas no protótipo (`kit3/torres.html`; "Aprovo" de
+07/11) entram no jogo, na janela "Torres de Ruptura" do v2 (`components/v2/torres/`, arte em `public/v2/art/torres/` e
+`public/v2/art/npc-chibi/galo|coruja|javali.png`).
+- A ilha em pixel, em escala inteira: o seu chibi (a aparência da Casa) anda até as portas, com o losango, a seta na borda
+  e o cartão embaixo; a bolsa mostra as essências de cada torre e as chaves; o botão "Torres" lista as torres com o
+  progresso. A porta "Sua casa" abre a Casa. Dentro da torre, a escada em espiral com um marcador por andar (feito,
+  próximo, trancado) e o aviso dos andares acima.
+- 1º andar de cada torre: o encontro, diálogo longo com o retrato grande (respira, pisca, reage à pose, voz de cada um).
+  Os outros andares: conversa curta no patamar, você e o anfitrião em chibi, a boca mexendo e o rostinho na caixa.
+  A Torre da Ruptura segue com o NPC "???" sem rosto (texto dele não foi inventado).
+- Nada se perdeu (servidor de sempre, `/api/torres`): custo que dobra a cada andar, chaves das torres menores pedidas
+  (e gastas) na Ruptura, prêmios (chave e itens), "Rever a cena" dos andares subidos, a apresentação do Galo na primeira
+  vez (texto literal do dono, com as escolhas, os quadros do sistema, o presente de fã e o "Pular" da equipe) e a
+  reflexão "Anfitrião de quê?" ao sair. As falas que já existem entram como estão (só sai o marcador "[PROVISÓRIO]",
+  como no protótipo).
+- Adaptação: as poses que o texto antigo pede e a folha nova não tem viram a mais parecida (Galo: neutro → confiante,
+  piscadela → malícia, desdém → entediado).
+- Crítico de arte revisou; acertos aplicados (o mapa some atrás de cartões e cenas, losango atrás do chibi, "Afinidade"
+  sem a letra trocada pela fonte, fundo sem emenda, botão desligado com cara de trancado, chave no prêmio, torre maior
+  no computador). Fotos no CI: `capturas/v2/torres`, arquivos `tv-*.jpg` (30 fotos, celular e computador), sem erros.
+- Para depois: a reflexão "Anfitrião de quê?" ainda aparece no visual antigo; o 🔒 colorido e a ligadura "fi" da letra em
+  pixel também existem na Casa (`casa.css`, da sessão da Casa).
+Publicado na `redesign` em 09/11/2026 (25998abf), com o "Publicar" do dono. Banco sem mudança.
+
+### Avatar no estilo E (12/11/2026)
+Dono: "ajuste a personalização de personagens. há bug nas bochechas coradas. também preciso que os personagens/avatares
+no geral sejam bonito, como a docete de amor doce." → "Os dois" (retrato e chibi) → "ta mt generico, e masculino tem q
+ser mais distinto" → escolheu o estilo E (anime anos 90) para "moça e rapaz e" → "Aprovo, pode seguir" na prova →
+"Aprovo" no conjunto.
+- Branch `v2/avatar-estilo-e` (no worktree `devo-casa`, a partir da `v2/avatar-beleza`, que tem o conserto das
+  bochechas): commits b413bdba e 4338558f. Todas as peças refeitas (retrato: 2 corpos, 18 cabelos, 18 rostos, 6 roupas
+  com corte próprio para o rapaz; chibi: 6 roupas x 2 corpos, 18 cabelos, 18 rostos). Fontes e scripts em
+  `docs/redesign/v2/kit3/art-src/estilo-e/` (e_monta.py, e_roupas.py, chibi_e.py). CI `capturas/v2/avatar-estilo-e`:
+  build e tipos sem erro.
+- Ainda não publicado (falta o "Publicar"); `.capture-only` = casa-v2 na branch, apagar no merge.
+- Ajustes menores apontados pelo crítico, não feitos: pele escura nos rostos, troca de cor da roupa pinta gola/camisa,
+  cabelos altos encostam no topo do retrato, rosto 15 (dentes) e cabelo 18 (lembra anime famoso), chibi um pouco menor
+  que os NPCs.
+- Dono: "Faça os ajustes" → feitos no commit cd8e3eb1 (pele escura e boca, cor da roupa só no tecido principal,
+  retrato a 92% com espaço para cabelos altos, rosto 15 e cabelo 18 novos, chibi com ~78 px como o Simon).
+- Dono (print do chibi com cachos em espiral): "que isso? ah e adicione mais cabelos." → commit 0f431a9b:
+  o cabelo 14 no chibi estava encaixado pequeno e alto (o encaixe medido pelo rosto se perdia com a franja), deixando
+  nuca e testa carecas; agora é encaixado pelo corpo (as folhas mantêm o corpo da personagem pixel a pixel) e tem a
+  franja e os laços do retrato. Seis cabelos novos, 19 a 24, no retrato e no chibi (ondas longas, curto repicado, dois
+  coques, rabo baixo, pixie assimétrico, locs com coque); o jogo aceita 24 cabelos. Prova:
+  `kit3/art-src/estilo-e/prova-cabelos-novos.png`. Ainda não publicado.
+- Dono: "Publicar" → logo depois, antes do merge: "na verdade, ajuste antes. tem alguns com rostos estranhos" (nada
+  foi publicado). Commit 3cc7d6b4: no chibi a cor dos olhos não aparecia (a íris do estilo E é cinza levemente quente
+  e o detector só aceitava cinza frio), o que também desligava o piscar e o olhar; rostos 4, 9 e 10 com dentinhos,
+  presas e boca aberta viraram sorriso pequeno; cicatriz do rosto 17 escura; no rapaz o batom vira boca neutra.
+  Provas: `kit3/art-src/estilo-e/prova-rostos-chibi.png` e `prova-cabelos-novos.png`.
+- Dono: "Publicar". No ar na `redesign` (1b1bf36e, merge da `v2/avatar-estilo-e`, que inclui a `v2/avatar-beleza`).
+  `.capture-only` removido no merge. Banco sem mudança. Tipos conferidos sem erro antes de publicar; o CI do último
+  commit (3cc7d6b4) ainda rodava na hora.
+
+### 12/11/2026 — Publicado: Sala de Jogos revisada e navegação do celular
+
+Publicado na `redesign` em 12/11/2026 (bf83ec33), com o "Publicar" do dono. Banco sem mudança.
+- Sala de Jogos (branch `v2/jogos-revisao`): a Sala libera no v2; inscrição em evento sem erro 500; apostas
+  recusadas depois do resultado; partida curta demais não rende prêmio; voltar/Esc na janela dos jogos; avisos de
+  conexão e confirmação para sair; teste novo `scripts/dev/arcade-test.mjs` (9/9).
+- Celular (branch `v2/celular-mapa-lado`): mapa sem rolar para baixo, arrasta para o lado quando não cabe; cartão do
+  Galo e do Record no tamanho certo.
+- CI da junção: tipos sem erro, build ok, 12 testes de servidor ok. A rodada completa de capturas passou do limite
+  de 2h; as capturas de jogos e v2 foram feitas à parte (`v2/publicar-teste`).
+- Ainda abertos: prêmio do rank semanal só dá horas; vencedor por W.O. sem prêmio; visual novo dos jogos em
+  `v2/jogos-visual` (não publicado).
