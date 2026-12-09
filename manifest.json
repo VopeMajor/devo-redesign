@@ -1,0 +1,59 @@
+{
+  "pedido": "v3-relicario-aberto",
+  "titulo": "DEVO v3 — Relicário do Tempo aberto, mostrador de frente",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 31021,
+      "passos": null,
+      "segundos": 8.9,
+      "neuronios_estimados": 1455,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3-relicario-aberto--v01--1536.png",
+          "bytes": 2069743
+        },
+        {
+          "arquivo": "v3-relicario-aberto--v01--1536.webp",
+          "bytes": 403564
+        },
+        {
+          "arquivo": "v3-relicario-aberto--v01--1024.webp",
+          "bytes": 176570
+        }
+      ],
+      "segundos_pos": 28.8,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 31022,
+      "passos": null,
+      "segundos": 9.5,
+      "neuronios_estimados": 1455,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3-relicario-aberto--v02--1536.png",
+          "bytes": 1753053
+        },
+        {
+          "arquivo": "v3-relicario-aberto--v02--1536.webp",
+          "bytes": 356360
+        },
+        {
+          "arquivo": "v3-relicario-aberto--v02--1024.webp",
+          "bytes": 147138
+        }
+      ],
+      "segundos_pos": 24.9,
+      "avisos": []
+    }
+  ]
+}
