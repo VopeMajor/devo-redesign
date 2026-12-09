@@ -1,0 +1,59 @@
+{
+  "pedido": "v3-igreja-fachada",
+  "titulo": "DEVO v3 — Fachada da Igreja (antes do interior em RPG Maker)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 31061,
+      "passos": null,
+      "segundos": 10.0,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3-igreja-fachada--v01--1536.png",
+          "bytes": 3444712
+        },
+        {
+          "arquivo": "v3-igreja-fachada--v01--1536.webp",
+          "bytes": 732530
+        },
+        {
+          "arquivo": "v3-igreja-fachada--v01--1024.webp",
+          "bytes": 265094
+        }
+      ],
+      "segundos_pos": 1.8,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 31062,
+      "passos": null,
+      "segundos": 10.9,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3-igreja-fachada--v02--1536.png",
+          "bytes": 3478111
+        },
+        {
+          "arquivo": "v3-igreja-fachada--v02--1536.webp",
+          "bytes": 739332
+        },
+        {
+          "arquivo": "v3-igreja-fachada--v02--1024.webp",
+          "bytes": 262820
+        }
+      ],
+      "segundos_pos": 1.7,
+      "avisos": []
+    }
+  ]
+}
