@@ -1,0 +1,96 @@
+{
+  "pedido": "v3c-aparelho",
+  "titulo": "DEVO v3 cromo — o aparelho de pulso (centro do menu)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 52011,
+      "passos": null,
+      "segundos": 10.0,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3c-aparelho--v01--1536.png",
+          "bytes": 1775542
+        },
+        {
+          "arquivo": "v3c-aparelho--v01--1536.webp",
+          "bytes": 274304
+        },
+        {
+          "arquivo": "v3c-aparelho--v01--1024.webp",
+          "bytes": 125940
+        },
+        {
+          "arquivo": "v3c-aparelho--v01--768.webp",
+          "bytes": 86972
+        }
+      ],
+      "segundos_pos": 53.9,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 52012,
+      "passos": null,
+      "segundos": 9.8,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3c-aparelho--v02--1536.png",
+          "bytes": 1894446
+        },
+        {
+          "arquivo": "v3c-aparelho--v02--1536.webp",
+          "bytes": 301670
+        },
+        {
+          "arquivo": "v3c-aparelho--v02--1024.webp",
+          "bytes": 142366
+        },
+        {
+          "arquivo": "v3c-aparelho--v02--768.webp",
+          "bytes": 97194
+        }
+      ],
+      "segundos_pos": 28.2,
+      "avisos": []
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 52013,
+      "passos": null,
+      "segundos": 10.8,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3c-aparelho--v03--1536.png",
+          "bytes": 2002440
+        },
+        {
+          "arquivo": "v3c-aparelho--v03--1536.webp",
+          "bytes": 314738
+        },
+        {
+          "arquivo": "v3c-aparelho--v03--1024.webp",
+          "bytes": 147958
+        },
+        {
+          "arquivo": "v3c-aparelho--v03--768.webp",
+          "bytes": 101682
+        }
+      ],
+      "segundos_pos": 27.5,
+      "avisos": []
+    }
+  ]
+}
