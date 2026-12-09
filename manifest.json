@@ -1,0 +1,59 @@
+{
+  "pedido": "v3-camara-poco",
+  "titulo": "DEVO v3 — Câmara do Poço dentro do mostrador",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 31031,
+      "passos": null,
+      "segundos": 9.5,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3-camara-poco--v01--1536.png",
+          "bytes": 3381574
+        },
+        {
+          "arquivo": "v3-camara-poco--v01--1536.webp",
+          "bytes": 715020
+        },
+        {
+          "arquivo": "v3-camara-poco--v01--1024.webp",
+          "bytes": 264180
+        }
+      ],
+      "segundos_pos": 1.8,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 31032,
+      "passos": null,
+      "segundos": 10.1,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3-camara-poco--v02--1536.png",
+          "bytes": 4036698
+        },
+        {
+          "arquivo": "v3-camara-poco--v02--1536.webp",
+          "bytes": 880258
+        },
+        {
+          "arquivo": "v3-camara-poco--v02--1024.webp",
+          "bytes": 338554
+        }
+      ],
+      "segundos_pos": 1.6,
+      "avisos": []
+    }
+  ]
+}

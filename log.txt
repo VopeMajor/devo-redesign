@@ -1,0 +1,6 @@
+[v3-camara-poco] v01: @cf/black-forest-labs/flux-2-klein-9b seed=31031 1024x1536 passos=None (~1,455 neurônios)
+    ok em 9.5s, 1024x1536
+[v3-camara-poco] v02: @cf/black-forest-labs/flux-2-klein-9b seed=31032 1024x1536 passos=None (~1,455 neurônios)
+    ok em 10.1s, 1024x1536
+[v3-camara-poco] v01: mantido; sem avisos
+[v3-camara-poco] v02: mantido; sem avisos

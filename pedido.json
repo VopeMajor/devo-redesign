@@ -1,0 +1,44 @@
+{
+  "id": "v3-camara-poco",
+  "titulo": "DEVO v3 — Câmara do Poço dentro do mostrador",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Hand-painted gouache and ink illustration with fine etched engraving linework, like an antique horology engraving coloured by hand, dark gothic fantasy, painterly yet crisp, subtle paper grain, masterful detail. Palette: deep night blue-violet enamel, amethyst, blackened silver, warm champagne gilt, bone ivory, small touches of oxblood red. Vertical composition looking into an opened gothic pocket watch: the round dial has become a circular window into a tiny painted miniature world. Inside the window, an old mossy stone well in a small moonlit cobbled square between crooked gothic houses, violet mist and faint motes of light rising out of the well, a wooden crank with a rope and bucket. Around the circular window, filling the edges of the frame, the exposed watch movement: brass and blued steel gears, ruby jewel bearings, engraved bridges and screws, a balance wheel, all lit by the violet glow from inside. Strong depth, the miniature world feels far and the gears feel close. No text, no letters, no numbers, no logos, no watermark anywhere.",
+  "negative": "text, letters, numbers, watermark, logo, signature, blurry, low detail, plastic 3d render, cgi, pixel art, extra fingers, cartoon, flat vector",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 31031,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 1
+    },
+    {
+      "seed": 31032,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 2
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0,
+    "derivados": [
+      1024
+    ],
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null,
+  "referencias": []
+}
