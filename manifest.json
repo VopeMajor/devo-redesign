@@ -1,0 +1,67 @@
+{
+  "pedido": "v3c-em-casa",
+  "titulo": "DEVO v3 cromo — emblema casa",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 52705,
+      "passos": null,
+      "segundos": 8.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3c-em-casa--v01--1536.png",
+          "bytes": 1571262
+        },
+        {
+          "arquivo": "v3c-em-casa--v01--1536.webp",
+          "bytes": 264298
+        },
+        {
+          "arquivo": "v3c-em-casa--v01--512.webp",
+          "bytes": 49486
+        },
+        {
+          "arquivo": "v3c-em-casa--v01--256.webp",
+          "bytes": 17634
+        }
+      ],
+      "segundos_pos": 30.9,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 52706,
+      "passos": null,
+      "segundos": 8.8,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3c-em-casa--v02--1536.png",
+          "bytes": 1342022
+        },
+        {
+          "arquivo": "v3c-em-casa--v02--1536.webp",
+          "bytes": 205956
+        },
+        {
+          "arquivo": "v3c-em-casa--v02--512.webp",
+          "bytes": 44160
+        },
+        {
+          "arquivo": "v3c-em-casa--v02--256.webp",
+          "bytes": 17606
+        }
+      ],
+      "segundos_pos": 27.5,
+      "avisos": []
+    }
+  ]
+}
