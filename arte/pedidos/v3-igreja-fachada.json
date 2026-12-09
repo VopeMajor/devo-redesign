@@ -1,0 +1,26 @@
+{
+  "id": "v3-igreja-fachada",
+  "titulo": "DEVO v3 — Fachada da Igreja (antes do interior em RPG Maker)",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Hand-painted gouache and ink illustration with fine etched engraving linework, like an antique horology engraving coloured by hand, dark gothic fantasy, painterly yet crisp, subtle paper grain, masterful detail. Palette: deep night blue-violet enamel, amethyst, blackened silver, warm champagne gilt, bone ivory, small touches of oxblood red. Painted visual novel background, vertical composition for a phone screen, a gothic cathedral facade at night seen from the foot of a wide stone staircase. Tall pointed arch with heavy carved wooden doors left ajar, warm candlelight spilling down the steps, a large amethyst rose window glowing above, stone saints in niches, gargoyles, iron candle lanterns, ivy, thin fog, a crescent moon behind the spires. No people. No text, no letters, no numbers, no logos, no watermark anywhere.",
+  "negative": "text, letters, numbers, watermark, logo, signature, blurry, low detail, plastic 3d render, cgi, pixel art, extra fingers, cartoon, flat vector",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 31061
+    },
+    {
+      "seed": 31062
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0,
+    "derivados": [
+      1024
+    ]
+  }
+}
