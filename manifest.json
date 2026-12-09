@@ -1,0 +1,59 @@
+{
+  "pedido": "v3c-tela-poco",
+  "titulo": "DEVO v3 cromo — tela do Poço (dentro da janela)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 52301,
+      "passos": null,
+      "segundos": 8.1,
+      "neuronios_estimados": 1364,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3c-tela-poco--v01--1536.png",
+          "bytes": 3885016
+        },
+        {
+          "arquivo": "v3c-tela-poco--v01--1536.webp",
+          "bytes": 527310
+        },
+        {
+          "arquivo": "v3c-tela-poco--v01--768.webp",
+          "bytes": 130500
+        }
+      ],
+      "segundos_pos": 4.1,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 52302,
+      "passos": null,
+      "segundos": 7.9,
+      "neuronios_estimados": 1364,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3c-tela-poco--v02--1536.png",
+          "bytes": 3747208
+        },
+        {
+          "arquivo": "v3c-tela-poco--v02--1536.webp",
+          "bytes": 512412
+        },
+        {
+          "arquivo": "v3c-tela-poco--v02--768.webp",
+          "bytes": 132214
+        }
+      ],
+      "segundos_pos": 4.3,
+      "avisos": []
+    }
+  ]
+}
