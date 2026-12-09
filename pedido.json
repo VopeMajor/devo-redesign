@@ -1,0 +1,44 @@
+{
+  "id": "v3-cidade-noite",
+  "titulo": "DEVO v3 — Cidade de noite: entrada para Casa, Igreja e Torres",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Hand-painted gouache and ink illustration with fine etched engraving linework, like an antique horology engraving coloured by hand, dark gothic fantasy, painterly yet crisp, subtle paper grain, masterful detail. Palette: deep night blue-violet enamel, amethyst, blackened silver, warm champagne gilt, bone ivory, small touches of oxblood red. Painted visual novel background, vertical composition for a phone screen, a steep narrow gothic town street at night climbing toward the viewer's horizon. On the left, a tall narrow old house with a carved wooden door and a warm lit window, a small lantern beside the door. At the top of the street, a gothic cathedral with a glowing amethyst rose window and tall spires. High in the sky, under a huge pale moon, distant ruined towers stand on floating rocks trailing mist. Wet cobblestones reflecting violet and warm lamp light, wrought iron lamps, crooked roofs, chimneys, faint fog. The lower third of the street is calm and empty. No people. No text, no letters, no numbers, no logos, no watermark anywhere.",
+  "negative": "text, letters, numbers, watermark, logo, signature, blurry, low detail, plastic 3d render, cgi, pixel art, extra fingers, cartoon, flat vector",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 31051,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 1
+    },
+    {
+      "seed": 31052,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 2
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0,
+    "derivados": [
+      1024
+    ],
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null,
+  "referencias": []
+}
