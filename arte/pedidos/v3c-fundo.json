@@ -1,0 +1,28 @@
+{
+  "id": "v3c-fundo",
+  "titulo": "DEVO v3 cromo — fundo do menu (cidade e céu)",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Richly painted illustration, refined concept-art key visual, painterly yet crisp with fine ink linework and subtle paper grain, masterful detail, retro-futurist tech-noir with art deco elegance. Strict palette of three colours only: deep glossy black, luminous cobalt and ice blue light, warm champagne gold metal; no purple, no violet, no green, no red. Painted visual novel background, tall vertical composition for a phone screen, full bleed edge to edge. A vast night sky of deep black and midnight blue filled with stars and a faint band of blue nebula; across the sky float enormous thin champagne gold rings and arcs like the wheels of a celestial clock mechanism, delicate and half transparent, with tiny tick marks. In the lower quarter, the silhouette of a gothic city in black: cathedral spires, a clock tower, narrow roofs, a few small windows lit ice blue, low blue mist between the buildings. The middle of the image is calm open sky. Quiet, immense, melancholic. No text, no letters, no numbers, no logos, no watermark anywhere.",
+  "negative": "text, letters, numbers, watermark, logo, signature, blurry, low detail, plastic 3d render, cgi, pixel art, cartoon, flat vector, purple, violet, green, people, hands",
+  "largura": 768,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 52021
+    },
+    {
+      "seed": 52022
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024,
+      768
+    ],
+    "quadro_inteiro": true
+  }
+}

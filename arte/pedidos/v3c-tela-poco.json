@@ -1,0 +1,27 @@
+{
+  "id": "v3c-tela-poco",
+  "titulo": "DEVO v3 cromo — tela do Poço (dentro da janela)",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Richly painted illustration, refined concept-art key visual, painterly yet crisp with fine ink linework and subtle paper grain, masterful detail, retro-futurist tech-noir with art deco elegance. Strict palette of three colours only: deep glossy black, luminous cobalt and ice blue light, warm champagne gold metal; no purple, no violet, no green, no red. Painted scene, square composition with the subject in the exact center. A round hidden courtyard at night seen from slightly above: in the middle an ancient stone well of black stone with champagne gold fittings, a strong column of cobalt blue light and drifting mist rising from it into the dark, small motes of light floating up. Around it wet black flagstones with a ring of engraved gold clock marks on the ground, dark arches and gothic walls fading into shadow at the edges. No text, no letters, no numbers, no logos, no watermark anywhere.",
+  "negative": "text, letters, numbers, watermark, logo, signature, blurry, low detail, plastic 3d render, cgi, pixel art, cartoon, flat vector, purple, violet, green, people, hands",
+  "largura": 1024,
+  "altura": 1024,
+  "variacoes": [
+    {
+      "seed": 52301
+    },
+    {
+      "seed": 52302
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      768
+    ],
+    "quadro_inteiro": true
+  }
+}
