@@ -1,0 +1,45 @@
+{
+  "id": "v3c-janela",
+  "titulo": "DEVO v3 cromo — aro da janela redonda (tela aberta)",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Richly painted illustration, refined concept-art key visual, painterly yet crisp with fine ink linework and subtle paper grain, masterful detail, retro-futurist tech-noir with art deco elegance. Strict palette of three colours only: deep glossy black, luminous cobalt and ice blue light, warm champagne gold metal; no purple, no violet, no green, no red. A single large perfectly circular ornate ring frame, a round portal bezel seen exactly from the front, isolated on a plain flat light grey background, centered, whole object fully visible with margin on all sides, crisp silhouette, soft light from the upper left, cool blue rim light. The ring is wide, made of glossy black ceramic segments set in champagne gold, art deco fan and ray motifs, twelve small glowing blue lenses evenly spaced around it, fine engraved tick marks on the inner edge, tiny gold rivets. The inside of the ring is completely empty and shows the same plain flat light grey background. No text, no letters, no numbers, no logos, no watermark anywhere.",
+  "negative": "text, letters, numbers, watermark, logo, signature, blurry, low detail, plastic 3d render, cgi, pixel art, cartoon, flat vector, purple, violet, green, people, hands",
+  "largura": 1024,
+  "altura": 1024,
+  "variacoes": [
+    {
+      "seed": 52031,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1024,
+      "prompt_extra": "",
+      "n": 1
+    },
+    {
+      "seed": 52032,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1024,
+      "prompt_extra": "",
+      "n": 2
+    }
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1536,
+    "margem": 0.03,
+    "derivados": [
+      1024,
+      768
+    ],
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null,
+  "referencias": []
+}

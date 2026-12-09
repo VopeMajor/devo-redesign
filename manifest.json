@@ -1,0 +1,67 @@
+{
+  "pedido": "v3c-janela",
+  "titulo": "DEVO v3 cromo — aro da janela redonda (tela aberta)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 52031,
+      "passos": null,
+      "segundos": 8.4,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3c-janela--v01--1536.png",
+          "bytes": 2348115
+        },
+        {
+          "arquivo": "v3c-janela--v01--1536.webp",
+          "bytes": 373710
+        },
+        {
+          "arquivo": "v3c-janela--v01--1024.webp",
+          "bytes": 187828
+        },
+        {
+          "arquivo": "v3c-janela--v01--768.webp",
+          "bytes": 127286
+        }
+      ],
+      "segundos_pos": 34.8,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 52032,
+      "passos": null,
+      "segundos": 7.5,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3c-janela--v02--1536.png",
+          "bytes": 2551113
+        },
+        {
+          "arquivo": "v3c-janela--v02--1536.webp",
+          "bytes": 411472
+        },
+        {
+          "arquivo": "v3c-janela--v02--1024.webp",
+          "bytes": 205406
+        },
+        {
+          "arquivo": "v3c-janela--v02--768.webp",
+          "bytes": 141194
+        }
+      ],
+      "segundos_pos": 30.3,
+      "avisos": []
+    }
+  ]
+}
