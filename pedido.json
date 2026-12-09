@@ -1,0 +1,45 @@
+{
+  "id": "v3c-tela-casa",
+  "titulo": "DEVO v3 cromo — tela da Casa (dentro da janela)",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Richly painted illustration, refined concept-art key visual, painterly yet crisp with fine ink linework and subtle paper grain, masterful detail, retro-futurist tech-noir with art deco elegance. Strict palette of three colours only: deep glossy black, luminous cobalt and ice blue light, warm champagne gold metal; no purple, no violet, no green, no red. Painted scene, square composition with the subject in the exact center. A cosy dark study room at night: a black velvet armchair, a small round table with a lamp that gives ice blue light, tall bookshelves with gold-tooled spines, a large arched window with the night city and stars beyond, a grandfather clock with champagne gold pendulum, a patterned black and gold rug. Edges of the image fall into deep shadow. No text, no letters, no numbers, no logos, no watermark anywhere.",
+  "negative": "text, letters, numbers, watermark, logo, signature, blurry, low detail, plastic 3d render, cgi, pixel art, cartoon, flat vector, purple, violet, green, people, hands",
+  "largura": 1024,
+  "altura": 1024,
+  "variacoes": [
+    {
+      "seed": 52311,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1024,
+      "prompt_extra": "",
+      "n": 1
+    },
+    {
+      "seed": 52312,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1024,
+      "prompt_extra": "",
+      "n": 2
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      768
+    ],
+    "quadro_inteiro": true,
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null,
+  "referencias": []
+}

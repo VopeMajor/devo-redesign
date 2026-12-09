@@ -1,0 +1,59 @@
+{
+  "pedido": "v3c-tela-casa",
+  "titulo": "DEVO v3 cromo — tela da Casa (dentro da janela)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 52311,
+      "passos": null,
+      "segundos": 8.5,
+      "neuronios_estimados": 1364,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3c-tela-casa--v01--1536.png",
+          "bytes": 3776957
+        },
+        {
+          "arquivo": "v3c-tela-casa--v01--1536.webp",
+          "bytes": 556360
+        },
+        {
+          "arquivo": "v3c-tela-casa--v01--768.webp",
+          "bytes": 141700
+        }
+      ],
+      "segundos_pos": 4.2,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 52312,
+      "passos": null,
+      "segundos": 8.2,
+      "neuronios_estimados": 1364,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3c-tela-casa--v02--1536.png",
+          "bytes": 3843428
+        },
+        {
+          "arquivo": "v3c-tela-casa--v02--1536.webp",
+          "bytes": 553910
+        },
+        {
+          "arquivo": "v3c-tela-casa--v02--768.webp",
+          "bytes": 137036
+        }
+      ],
+      "segundos_pos": 4.1,
+      "avisos": []
+    }
+  ]
+}
