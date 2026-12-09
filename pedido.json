@@ -1,0 +1,44 @@
+{
+  "id": "v3-pecas-ui",
+  "titulo": "DEVO v3 — Peças de interface (joalheria)",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Hand-painted gouache and ink illustration with fine etched engraving linework, like an antique horology engraving coloured by hand, dark gothic fantasy, painterly yet crisp, subtle paper grain, masterful detail. Palette: deep night blue-violet enamel, amethyst, blackened silver, warm champagne gilt, bone ivory, small touches of oxblood red. A collection of separate ornamental jewelry pieces laid out with generous space between them on a plain flat light grey background, seen from above: an engraved blackened silver blank nameplate with filigree ends, a fluted winding crown, a pair of slender ornate filigree watch hands, a short heavy chain with a T-bar, a blank bone ivory paper tag on a black silk ribbon, a blank oxblood wax seal, an amethyst cabochon in a claw setting, a small silver key with a moth bow, a thin curved bezel segment with an empty engraved cartouche. No text, no letters, no numbers, no logos, no watermark anywhere.",
+  "negative": "text, letters, numbers, watermark, logo, signature, blurry, low detail, plastic 3d render, cgi, pixel art, extra fingers, cartoon, flat vector",
+  "largura": 1536,
+  "altura": 1024,
+  "variacoes": [
+    {
+      "seed": 31071,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1536,
+      "altura": 1024,
+      "prompt_extra": "",
+      "n": 1
+    },
+    {
+      "seed": 31072,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1536,
+      "altura": 1024,
+      "prompt_extra": "",
+      "n": 2
+    }
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1536,
+    "margem": 0.03,
+    "derivados": [
+      1024
+    ],
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null,
+  "referencias": []
+}
