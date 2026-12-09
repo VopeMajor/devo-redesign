@@ -1,0 +1,6 @@
+[v3-relicario-fechado] v01: @cf/black-forest-labs/flux-2-klein-9b seed=31011 1024x1024 passos=None (~1,364 neurônios)
+    ok em 8.5s, 1024x1024
+[v3-relicario-fechado] v02: @cf/black-forest-labs/flux-2-klein-9b seed=31012 1024x1024 passos=None (~1,364 neurônios)
+    ok em 9.4s, 1024x1024
+[v3-relicario-fechado] v01: rembg:birefnet-general; sem avisos
+[v3-relicario-fechado] v02: rembg:birefnet-general; sem avisos
