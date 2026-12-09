@@ -1,0 +1,6 @@
+[v3c-fundo] v01: @cf/black-forest-labs/flux-2-klein-9b seed=52021 768x1536 passos=None (~1,386 neurônios)
+    ok em 8.8s, 768x1536
+[v3c-fundo] v02: @cf/black-forest-labs/flux-2-klein-9b seed=52022 768x1536 passos=None (~1,386 neurônios)
+    ok em 8.5s, 768x1536
+[v3c-fundo] v01: mantido; sem avisos
+[v3c-fundo] v02: mantido; sem avisos

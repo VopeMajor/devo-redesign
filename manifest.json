@@ -1,0 +1,67 @@
+{
+  "pedido": "v3c-fundo",
+  "titulo": "DEVO v3 cromo — fundo do menu (cidade e céu)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 52021,
+      "passos": null,
+      "segundos": 8.8,
+      "neuronios_estimados": 1386,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3c-fundo--v01--1536.png",
+          "bytes": 2200926
+        },
+        {
+          "arquivo": "v3c-fundo--v01--1536.webp",
+          "bytes": 438284
+        },
+        {
+          "arquivo": "v3c-fundo--v01--1024.webp",
+          "bytes": 158736
+        },
+        {
+          "arquivo": "v3c-fundo--v01--768.webp",
+          "bytes": 95604
+        }
+      ],
+      "segundos_pos": 1.8,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 52022,
+      "passos": null,
+      "segundos": 8.5,
+      "neuronios_estimados": 1386,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3c-fundo--v02--1536.png",
+          "bytes": 2215596
+        },
+        {
+          "arquivo": "v3c-fundo--v02--1536.webp",
+          "bytes": 432012
+        },
+        {
+          "arquivo": "v3c-fundo--v02--1024.webp",
+          "bytes": 143362
+        },
+        {
+          "arquivo": "v3c-fundo--v02--768.webp",
+          "bytes": 82754
+        }
+      ],
+      "segundos_pos": 1.7,
+      "avisos": []
+    }
+  ]
+}
