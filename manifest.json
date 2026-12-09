@@ -1,0 +1,59 @@
+{
+  "pedido": "v3-mecanismo",
+  "titulo": "DEVO v3 — Fundo do relógio aberto: o mecanismo (Virtudes)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 31041,
+      "passos": null,
+      "segundos": 9.8,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3-mecanismo--v01--1536.png",
+          "bytes": 3438336
+        },
+        {
+          "arquivo": "v3-mecanismo--v01--1536.webp",
+          "bytes": 729676
+        },
+        {
+          "arquivo": "v3-mecanismo--v01--1024.webp",
+          "bytes": 270006
+        }
+      ],
+      "segundos_pos": 1.8,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 31042,
+      "passos": null,
+      "segundos": 8.4,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3-mecanismo--v02--1536.png",
+          "bytes": 3629138
+        },
+        {
+          "arquivo": "v3-mecanismo--v02--1536.webp",
+          "bytes": 775012
+        },
+        {
+          "arquivo": "v3-mecanismo--v02--1024.webp",
+          "bytes": 288796
+        }
+      ],
+      "segundos_pos": 1.7,
+      "avisos": []
+    }
+  ]
+}
