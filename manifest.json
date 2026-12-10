@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cp-fig-coroa",
+  "titulo": "DEVO v3 Teatro — Companhia: figura do brasão (coroa)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84171,
+      "passos": null,
+      "segundos": 8.8,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-coroa--v01--1023.png",
+          "bytes": 896103
+        },
+        {
+          "arquivo": "v3t-cp-fig-coroa--v01--1023.webp",
+          "bytes": 174688
+        },
+        {
+          "arquivo": "v3t-cp-fig-coroa--v01--512.webp",
+          "bytes": 55348
+        }
+      ],
+      "segundos_pos": 24.5,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84172,
+      "passos": null,
+      "segundos": 8.9,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-coroa--v02--1023.png",
+          "bytes": 833320
+        },
+        {
+          "arquivo": "v3t-cp-fig-coroa--v02--1023.webp",
+          "bytes": 151908
+        },
+        {
+          "arquivo": "v3t-cp-fig-coroa--v02--512.webp",
+          "bytes": 48646
+        }
+      ],
+      "segundos_pos": 15.1,
+      "avisos": []
+    }
+  ]
+}
