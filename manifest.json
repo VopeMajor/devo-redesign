@@ -1,0 +1,34 @@
+{
+  "pedido": "v3t-pc-moeda-rara",
+  "titulo": "DEVO v3 Teatro — Poço: dracma rara",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 65023,
+      "passos": null,
+      "segundos": 7.3,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-pc-moeda-rara--v01--1537.png",
+          "bytes": 2989187
+        },
+        {
+          "arquivo": "v3t-pc-moeda-rara--v01--1537.webp",
+          "bytes": 437998
+        },
+        {
+          "arquivo": "v3t-pc-moeda-rara--v01--1024.webp",
+          "bytes": 214190
+        }
+      ],
+      "segundos_pos": 31.9,
+      "avisos": []
+    }
+  ]
+}
