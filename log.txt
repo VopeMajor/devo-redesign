@@ -1,0 +1,9 @@
+[v3t-rc-cartaz2] v01: @cf/black-forest-labs/flux-2-klein-9b seed=70001 1024x1536 passos=None (~1,455 neurônios)
+    ok em 8.7s, 1024x1536
+[v3t-rc-cartaz2] v02: @cf/black-forest-labs/flux-2-klein-9b seed=70002 1024x1536 passos=None (~1,455 neurônios)
+    ok em 9.7s, 1024x1536
+[v3t-rc-cartaz2] v03: @cf/black-forest-labs/flux-2-klein-9b seed=70003 1024x1536 passos=None (~1,455 neurônios)
+    ok em 10.1s, 1024x1536
+[v3t-rc-cartaz2] v01: rembg:birefnet-general; sem avisos
+[v3t-rc-cartaz2] v02: rembg:birefnet-general; sem avisos
+[v3t-rc-cartaz2] v03: rembg:birefnet-general; sem avisos
