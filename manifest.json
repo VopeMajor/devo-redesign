@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cp-fig-mascara",
+  "titulo": "DEVO v3 Teatro — Companhia: figura do brasão (mascara)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84201,
+      "passos": null,
+      "segundos": 8.1,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-mascara--v01--1023.png",
+          "bytes": 1003950
+        },
+        {
+          "arquivo": "v3t-cp-fig-mascara--v01--1023.webp",
+          "bytes": 176872
+        },
+        {
+          "arquivo": "v3t-cp-fig-mascara--v01--512.webp",
+          "bytes": 53994
+        }
+      ],
+      "segundos_pos": 19.1,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84202,
+      "passos": null,
+      "segundos": 8.3,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-mascara--v02--1023.png",
+          "bytes": 1216279
+        },
+        {
+          "arquivo": "v3t-cp-fig-mascara--v02--1023.webp",
+          "bytes": 213610
+        },
+        {
+          "arquivo": "v3t-cp-fig-mascara--v02--512.webp",
+          "bytes": 70922
+        }
+      ],
+      "segundos_pos": 15.7,
+      "avisos": []
+    }
+  ]
+}
