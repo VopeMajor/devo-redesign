@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cs-livro",
+  "titulo": "DEVO v3 Teatro — Casa: o Livro de Receitas",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 87121,
+      "passos": null,
+      "segundos": 9.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cs-livro--v01--1023.png",
+          "bytes": 1049284
+        },
+        {
+          "arquivo": "v3t-cs-livro--v01--1023.webp",
+          "bytes": 174892
+        },
+        {
+          "arquivo": "v3t-cs-livro--v01--512.webp",
+          "bytes": 41592
+        }
+      ],
+      "segundos_pos": 31.3,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 87122,
+      "passos": null,
+      "segundos": 9.4,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cs-livro--v02--1023.png",
+          "bytes": 937465
+        },
+        {
+          "arquivo": "v3t-cs-livro--v02--1023.webp",
+          "bytes": 149910
+        },
+        {
+          "arquivo": "v3t-cs-livro--v02--512.webp",
+          "bytes": 36082
+        }
+      ],
+      "segundos_pos": 21.5,
+      "avisos": []
+    }
+  ]
+}
