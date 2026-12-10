@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-dentro-poco",
+  "titulo": "DEVO v3 Teatro — dentro do Poço",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 61221,
+      "passos": null,
+      "segundos": 11.7,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-dentro-poco--v01--1536.png",
+          "bytes": 3198282
+        },
+        {
+          "arquivo": "v3t-dentro-poco--v01--1536.webp",
+          "bytes": 694348
+        },
+        {
+          "arquivo": "v3t-dentro-poco--v01--1024.webp",
+          "bytes": 229730
+        }
+      ],
+      "segundos_pos": 2.3,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 61222,
+      "passos": null,
+      "segundos": 11.7,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-dentro-poco--v02--1536.png",
+          "bytes": 3319043
+        },
+        {
+          "arquivo": "v3t-dentro-poco--v02--1536.webp",
+          "bytes": 704056
+        },
+        {
+          "arquivo": "v3t-dentro-poco--v02--1024.webp",
+          "bytes": 250708
+        }
+      ],
+      "segundos_pos": 2.2,
+      "avisos": []
+    }
+  ]
+}
