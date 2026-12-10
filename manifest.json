@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-rc-bilhete",
+  "titulo": "DEVO v3 Teatro — RECORD: bilhete do Gerente",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 69011,
+      "passos": null,
+      "segundos": 9.2,
+      "neuronios_estimados": 1386,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-rc-bilhete--v01--1537.png",
+          "bytes": 1723756
+        },
+        {
+          "arquivo": "v3t-rc-bilhete--v01--1537.webp",
+          "bytes": 254056
+        },
+        {
+          "arquivo": "v3t-rc-bilhete--v01--1024.webp",
+          "bytes": 95478
+        }
+      ],
+      "segundos_pos": 49.6,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 69012,
+      "passos": null,
+      "segundos": 10.1,
+      "neuronios_estimados": 1386,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-rc-bilhete--v02--1537.png",
+          "bytes": 1787821
+        },
+        {
+          "arquivo": "v3t-rc-bilhete--v02--1537.webp",
+          "bytes": 245282
+        },
+        {
+          "arquivo": "v3t-rc-bilhete--v02--1024.webp",
+          "bytes": 86668
+        }
+      ],
+      "segundos_pos": 31.1,
+      "avisos": []
+    }
+  ]
+}
