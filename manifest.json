@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-vt-central",
+  "titulo": "DEVO v3 Teatro — Virtudes: peça da Virtude Central",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83311,
+      "passos": null,
+      "segundos": 7.6,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-vt-central--v01--1023.png",
+          "bytes": 848182
+        },
+        {
+          "arquivo": "v3t-vt-central--v01--1023.webp",
+          "bytes": 196686
+        },
+        {
+          "arquivo": "v3t-vt-central--v01--512.webp",
+          "bytes": 61738
+        }
+      ],
+      "segundos_pos": 36.2,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83312,
+      "passos": null,
+      "segundos": 7.9,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-vt-central--v02--1023.png",
+          "bytes": 1018515
+        },
+        {
+          "arquivo": "v3t-vt-central--v02--1023.webp",
+          "bytes": 230548
+        },
+        {
+          "arquivo": "v3t-vt-central--v02--512.webp",
+          "bytes": 68780
+        }
+      ],
+      "segundos_pos": 32.0,
+      "avisos": []
+    }
+  ]
+}
