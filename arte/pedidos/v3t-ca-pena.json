@@ -1,0 +1,26 @@
+{
+  "id": "v3t-ca-pena",
+  "titulo": "DEVO v3 Teatro — Calendário: pena e tinteiro",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Dark fairy-tale storybook illustration in the style of a vintage gothic picture book and a Victorian paper toy theatre, confident hand-inked linework, flat gouache colours with subtle paper grain and soft aged texture, elegant and eerie, richly detailed, palette of midnight blue, soft black, ivory paper and antique champagne gold with tiny accents of deep crimson. One elegant black quill feather resting in a small round brass and glass inkwell with dark ink. A single flat cut-out piece seen straight on from the front, isolated on a plain flat mid-grey background, the whole object visible with a small margin, no white outline. No people, no faces, no text, no letters, no numbers, no watermark.",
+  "negative": "text, letters, numbers, numerals, writing, handwriting, calendar grid, watermark, logo, signature, photo, 3d render, cgi, neon, sci-fi, purple, violet, blurry, white outline, sticker border, person, frame, background scenery",
+  "largura": 1024,
+  "altura": 1024,
+  "variacoes": [
+    {
+      "seed": 85191
+    },
+    {
+      "seed": 85192
+    }
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1024,
+    "margem": 0.02,
+    "derivados": [
+      512
+    ]
+  }
+}
