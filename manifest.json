@@ -1,0 +1,34 @@
+{
+  "pedido": "v3t-fundo-virtudes",
+  "titulo": "DEVO v3 Teatro — pano: virtudes",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 62003,
+      "passos": null,
+      "segundos": 7.6,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-fundo-virtudes--v01--1536.png",
+          "bytes": 3231215
+        },
+        {
+          "arquivo": "v3t-fundo-virtudes--v01--1536.webp",
+          "bytes": 678266
+        },
+        {
+          "arquivo": "v3t-fundo-virtudes--v01--1024.webp",
+          "bytes": 217944
+        }
+      ],
+      "segundos_pos": 2.2,
+      "avisos": []
+    }
+  ]
+}
