@@ -1,0 +1,46 @@
+{
+  "id": "v3t-carta-unfortunate-umbrella",
+  "titulo": "Carta Bastião 14 — Unfortunate Umbrella",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Richly painted anime-inspired storybook illustration for a dark fantasy tarot card, full-bleed vertical scene that fills the whole tall narrow image edge to edge, portrait composition with the main subject in the center and atmospheric detail rising to the top and settling at the bottom. Fine ink linework, painterly gouache shading, soft brush strokes, intricate details, whimsical but dark mood, midnight blue and dusky rose palette with crimson accents and warm candle-gold highlights, drifting glowing motes and soft fog. World of DEVO: a survival game of borrowed time, with clocks and stars everywhere. A cheap flimsy black umbrella turned inside out by the wind, its thin ribs bent, tumbling alone above a cobbled street in slanting rain at dusk, old street lamps glowing gold, wet stones reflecting the light, heavy rose-grey clouds. Absolutely no text, no letters, no words, no numbers, no numerals, no signature, no watermark, no logo, no card frame, no border, no ornamental frame, no panels, not a collage, not photorealistic, no 3d render.",
+  "negative": "",
+  "largura": 768,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 82121,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 768,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 1
+    },
+    {
+      "seed": 82122,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 768,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 2
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024,
+      768
+    ],
+    "quadro_inteiro": true,
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null,
+  "referencias": []
+}

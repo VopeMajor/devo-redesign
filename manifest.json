@@ -1,0 +1,67 @@
+{
+  "pedido": "v3t-carta-unfortunate-umbrella",
+  "titulo": "Carta Bastião 14 — Unfortunate Umbrella",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 82121,
+      "passos": null,
+      "segundos": 8.9,
+      "neuronios_estimados": 1386,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-carta-unfortunate-umbrella--v01--1536.png",
+          "bytes": 2411517
+        },
+        {
+          "arquivo": "v3t-carta-unfortunate-umbrella--v01--1536.webp",
+          "bytes": 500360
+        },
+        {
+          "arquivo": "v3t-carta-unfortunate-umbrella--v01--1024.webp",
+          "bytes": 172280
+        },
+        {
+          "arquivo": "v3t-carta-unfortunate-umbrella--v01--768.webp",
+          "bytes": 105532
+        }
+      ],
+      "segundos_pos": 1.3,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 82122,
+      "passos": null,
+      "segundos": 8.3,
+      "neuronios_estimados": 1386,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-carta-unfortunate-umbrella--v02--1536.png",
+          "bytes": 2394643
+        },
+        {
+          "arquivo": "v3t-carta-unfortunate-umbrella--v02--1536.webp",
+          "bytes": 487672
+        },
+        {
+          "arquivo": "v3t-carta-unfortunate-umbrella--v02--1024.webp",
+          "bytes": 171508
+        },
+        {
+          "arquivo": "v3t-carta-unfortunate-umbrella--v02--768.webp",
+          "bytes": 103722
+        }
+      ],
+      "segundos_pos": 1.3,
+      "avisos": []
+    }
+  ]
+}
