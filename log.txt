@@ -1,0 +1,6 @@
+[v3t-ca-lanterna] v01: @cf/black-forest-labs/flux-2-klein-9b seed=85101 768x1152 passos=None (~1,364 neurônios)
+    ok em 9.4s, 768x1152
+[v3t-ca-lanterna] v02: @cf/black-forest-labs/flux-2-klein-9b seed=85102 768x1152 passos=None (~1,364 neurônios)
+    ok em 8.2s, 768x1152
+[v3t-ca-lanterna] v01: rembg:birefnet-general; sem avisos
+[v3t-ca-lanterna] v02: rembg:birefnet-general; sem avisos

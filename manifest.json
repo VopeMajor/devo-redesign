@@ -1,0 +1,67 @@
+{
+  "pedido": "v3t-ca-lanterna",
+  "titulo": "DEVO v3 Teatro — Calendário: lanterna de papel acesa",
+  "tipo": "ilustracao",
+  "tamanho_final": 1152,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 85101,
+      "passos": null,
+      "segundos": 9.4,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ca-lanterna--v01--1152.png",
+          "bytes": 511375
+        },
+        {
+          "arquivo": "v3t-ca-lanterna--v01--1152.webp",
+          "bytes": 104768
+        },
+        {
+          "arquivo": "v3t-ca-lanterna--v01--768.webp",
+          "bytes": 46830
+        },
+        {
+          "arquivo": "v3t-ca-lanterna--v01--512.webp",
+          "bytes": 25534
+        }
+      ],
+      "segundos_pos": 33.9,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 85102,
+      "passos": null,
+      "segundos": 8.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ca-lanterna--v02--1152.png",
+          "bytes": 473397
+        },
+        {
+          "arquivo": "v3t-ca-lanterna--v02--1152.webp",
+          "bytes": 104450
+        },
+        {
+          "arquivo": "v3t-ca-lanterna--v02--768.webp",
+          "bytes": 43808
+        },
+        {
+          "arquivo": "v3t-ca-lanterna--v02--512.webp",
+          "bytes": 22904
+        }
+      ],
+      "segundos_pos": 30.8,
+      "avisos": []
+    }
+  ]
+}
