@@ -1,0 +1,27 @@
+{
+  "id": "v3t-ar-altar",
+  "titulo": "DEVO v3 Teatro — Arcanos: altar da cartomante",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Dark fairy-tale storybook illustration in the style of a vintage gothic picture book and a Victorian paper toy theatre, confident hand-inked linework, flat gouache colours with subtle paper grain and soft aged texture, elegant and eerie, richly detailed, palette of midnight blue, soft black, ivory paper and antique champagne gold with tiny accents of deep crimson. Inside a fortune teller's tent at night, a small draped altar table seen straight on from the front: tiers of many lit ivory candles of different heights on both sides and along the bottom, melted wax, white roses, incense smoke, the tall centre of the picture above the table is a calm empty dark midnight blue space framed by two parted star-embroidered curtains, a round gold sun-and-moon ornament hanging at the very top, painted stars on the canvas. Tall vertical full-bleed composition, depth made of overlapping cut-paper layers. No people, no characters, no cards, no text, no letters, no numbers, no watermark.",
+  "negative": "text, letters, numbers, numerals, writing, handwriting, watermark, logo, signature, photo, 3d render, cgi, neon, sci-fi, purple, violet, blurry, white outline, sticker border, face, person, playing card suits",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 83241
+    },
+    {
+      "seed": 83242
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024
+    ],
+    "quadro_inteiro": true
+  }
+}

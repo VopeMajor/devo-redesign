@@ -1,0 +1,25 @@
+{
+  "id": "v3t-arc-morte",
+  "titulo": "DEVO v3 Teatro — Arcano XIII A Morte",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Dark fairy-tale storybook illustration in the style of a vintage gothic picture book and a Victorian paper toy theatre, confident hand-inked linework, flat gouache colours with subtle paper grain and soft aged texture, elegant and eerie, richly detailed, palette of midnight blue, soft black, ivory paper and antique champagne gold with tiny accents of deep crimson. A major arcana tarot illustration, full-bleed vertical scene that fills the whole tall image edge to edge, one clear iconic subject in the centre with a strong readable silhouette, the head of the main figure in the upper third, a deep starry midnight sky behind with small gold stars. World of DEVO: a gothic fairy tale about borrowed time, with clocks, stars and crows. Death: a tall thin skeleton gentleman in a top hat and a long black tailcoat standing among white roses, holding an open pocket watch on a chain in one bony hand and resting the other on a tall scythe, a pale horse waiting behind him, a setting sun between two distant towers, a black banner with a white rose. Absolutely no text, no letters, no words, no numbers, no numerals, no roman numerals, no title banner, no caption, no signature, no watermark, no card frame, no border, no ornamental frame, not photorealistic, no 3d render.",
+  "negative": "text, letters, numbers, numerals, writing, handwriting, watermark, logo, signature, photo, 3d render, cgi, neon, sci-fi, purple, violet, blurry, white outline, sticker border, frame, border, caption, title, mask, masquerade mask, nudity, nude, gore",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 83113
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024,
+      768
+    ],
+    "quadro_inteiro": true
+  }
+}
