@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-ig-exvoto-rel",
+  "titulo": "DEVO v3 Teatro — Igreja: ex-voto relações",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 86191,
+      "passos": null,
+      "segundos": 8.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ig-exvoto-rel--v01--1023.png",
+          "bytes": 1346367
+        },
+        {
+          "arquivo": "v3t-ig-exvoto-rel--v01--1023.webp",
+          "bytes": 258502
+        },
+        {
+          "arquivo": "v3t-ig-exvoto-rel--v01--512.webp",
+          "bytes": 65176
+        }
+      ],
+      "segundos_pos": 24.5,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 86192,
+      "passos": null,
+      "segundos": 8.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ig-exvoto-rel--v02--1023.png",
+          "bytes": 1143676
+        },
+        {
+          "arquivo": "v3t-ig-exvoto-rel--v02--1023.webp",
+          "bytes": 222520
+        },
+        {
+          "arquivo": "v3t-ig-exvoto-rel--v02--512.webp",
+          "bytes": 58990
+        }
+      ],
+      "segundos_pos": 20.9,
+      "avisos": []
+    }
+  ]
+}
