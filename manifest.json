@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-pc-manivela2",
+  "titulo": "DEVO v3 Teatro — Poço: manivela de engrenagem",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 66021,
+      "passos": null,
+      "segundos": 9.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-pc-manivela2--v01--1537.png",
+          "bytes": 1653888
+        },
+        {
+          "arquivo": "v3t-pc-manivela2--v01--1537.webp",
+          "bytes": 309454
+        },
+        {
+          "arquivo": "v3t-pc-manivela2--v01--1024.webp",
+          "bytes": 140362
+        }
+      ],
+      "segundos_pos": 53.7,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 66022,
+      "passos": null,
+      "segundos": 19.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-pc-manivela2--v02--1537.png",
+          "bytes": 1634951
+        },
+        {
+          "arquivo": "v3t-pc-manivela2--v02--1537.webp",
+          "bytes": 302872
+        },
+        {
+          "arquivo": "v3t-pc-manivela2--v02--1024.webp",
+          "bytes": 144408
+        }
+      ],
+      "segundos_pos": 36.5,
+      "avisos": []
+    }
+  ]
+}
