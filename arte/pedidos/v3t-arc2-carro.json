@@ -1,0 +1,28 @@
+{
+  "id": "v3t-arc2-carro",
+  "titulo": "DEVO v3 Teatro — Arcano VII O Carro (de novo)",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Dark fairy-tale storybook illustration in the style of a vintage gothic picture book and a Victorian paper toy theatre, confident hand-inked linework, flat gouache colours with subtle paper grain and soft aged texture, elegant and eerie, richly detailed, palette of midnight blue, soft black, ivory paper and antique champagne gold with tiny accents of deep crimson. A major arcana tarot illustration, full-bleed vertical scene that fills the whole tall image edge to edge, one clear iconic subject in the centre with a strong readable silhouette, a deep starry midnight sky behind with small gold stars and nothing else in the sky. A gothic fairy tale about borrowed time, with clocks, stars and crows. The Chariot: a young charioteer in star-spangled armour and a crescent-moon crown standing upright in a square chariot under a small canopy of stars, holding a wand, the chariot drawn by one black horse and one white horse rearing in opposite directions, city towers far behind. Only the figures described appear, each person drawn once, no giant face, no floating head, no portrait in the sky. Absolutely no text, no letters, no words, no numbers, no numerals, no roman numerals, no title banner, no caption, no signature, no watermark, no card frame, no border, no ornamental frame, not photorealistic, no 3d render.",
+  "negative": "text, letters, numbers, numerals, writing, handwriting, watermark, logo, signature, photo, 3d render, cgi, neon, sci-fi, purple, violet, blurry, white outline, sticker border, frame, border, caption, title, mask, masquerade mask, nudity, nude, gore, floating head, giant face, two heads, portrait in the sky",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 83400
+    },
+    {
+      "seed": 83401
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024,
+      768
+    ],
+    "quadro_inteiro": true
+  }
+}
