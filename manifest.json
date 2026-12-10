@@ -1,0 +1,38 @@
+{
+  "pedido": "v3t-arc-mago",
+  "titulo": "DEVO v3 Teatro — Arcano I O Mago",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83101,
+      "passos": null,
+      "segundos": 11.3,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-arc-mago--v01--1536.png",
+          "bytes": 3029585
+        },
+        {
+          "arquivo": "v3t-arc-mago--v01--1536.webp",
+          "bytes": 620420
+        },
+        {
+          "arquivo": "v3t-arc-mago--v01--1024.webp",
+          "bytes": 198892
+        },
+        {
+          "arquivo": "v3t-arc-mago--v01--768.webp",
+          "bytes": 103412
+        }
+      ],
+      "segundos_pos": 1.8,
+      "avisos": []
+    }
+  ]
+}
