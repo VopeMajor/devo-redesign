@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-peca-virtudes",
+  "titulo": "DEVO v3 Teatro — peça: virtudes",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 62103,
+      "passos": null,
+      "segundos": 10.9,
+      "neuronios_estimados": 1409,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-peca-virtudes--v01--1537.png",
+          "bytes": 1721730
+        },
+        {
+          "arquivo": "v3t-peca-virtudes--v01--1537.webp",
+          "bytes": 344158
+        },
+        {
+          "arquivo": "v3t-peca-virtudes--v01--1024.webp",
+          "bytes": 167102
+        }
+      ],
+      "segundos_pos": 32.6,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 62153,
+      "passos": null,
+      "segundos": 10.2,
+      "neuronios_estimados": 1409,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-peca-virtudes--v02--1537.png",
+          "bytes": 1724807
+        },
+        {
+          "arquivo": "v3t-peca-virtudes--v02--1537.webp",
+          "bytes": 341204
+        },
+        {
+          "arquivo": "v3t-peca-virtudes--v02--1024.webp",
+          "bytes": 161398
+        }
+      ],
+      "segundos_pos": 24.5,
+      "avisos": []
+    }
+  ]
+}
