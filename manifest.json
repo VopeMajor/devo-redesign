@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cp-fig-corvo",
+  "titulo": "DEVO v3 Teatro — Companhia: figura do brasão (corvo)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84221,
+      "passos": null,
+      "segundos": 8.6,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-corvo--v01--1023.png",
+          "bytes": 878239
+        },
+        {
+          "arquivo": "v3t-cp-fig-corvo--v01--1023.webp",
+          "bytes": 174228
+        },
+        {
+          "arquivo": "v3t-cp-fig-corvo--v01--512.webp",
+          "bytes": 56030
+        }
+      ],
+      "segundos_pos": 19.9,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84222,
+      "passos": null,
+      "segundos": 7.9,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-corvo--v02--1023.png",
+          "bytes": 795562
+        },
+        {
+          "arquivo": "v3t-cp-fig-corvo--v02--1023.webp",
+          "bytes": 155366
+        },
+        {
+          "arquivo": "v3t-cp-fig-corvo--v02--512.webp",
+          "bytes": 49842
+        }
+      ],
+      "segundos_pos": 15.8,
+      "avisos": []
+    }
+  ]
+}
