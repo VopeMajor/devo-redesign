@@ -1,0 +1,46 @@
+{
+  "id": "v3t-arc2-enforcado",
+  "titulo": "DEVO v3 Teatro — Arcano XII O Enforcado (de novo)",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Dark fairy-tale storybook illustration in the style of a vintage gothic picture book and a Victorian paper toy theatre, confident hand-inked linework, flat gouache colours with subtle paper grain and soft aged texture, elegant and eerie, richly detailed, palette of midnight blue, soft black, ivory paper and antique champagne gold with tiny accents of deep crimson. A major arcana tarot illustration, full-bleed vertical scene that fills the whole tall image edge to edge, one clear iconic subject in the centre with a strong readable silhouette, a deep starry midnight sky behind with small gold stars and nothing else in the sky. A gothic fairy tale about borrowed time, with clocks, stars and crows. The Hanged Man: one serene youth in a blue tunic and red stockings hanging upside down by one ankle from the horizontal branch of a T-shaped living tree, his head at the bottom of the picture with a soft halo of light around it, the other leg bent behind the knee, hands tucked behind the back, coins falling from the pockets. Only the figures described appear, each person drawn once, no giant face, no floating head, no portrait in the sky. Absolutely no text, no letters, no words, no numbers, no numerals, no roman numerals, no title banner, no caption, no signature, no watermark, no card frame, no border, no ornamental frame, not photorealistic, no 3d render.",
+  "negative": "text, letters, numbers, numerals, writing, handwriting, watermark, logo, signature, photo, 3d render, cgi, neon, sci-fi, purple, violet, blurry, white outline, sticker border, frame, border, caption, title, mask, masquerade mask, nudity, nude, gore, floating head, giant face, two heads, portrait in the sky",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 83402,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 1
+    },
+    {
+      "seed": 83403,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 2
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024,
+      768
+    ],
+    "quadro_inteiro": true,
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null,
+  "referencias": []
+}
