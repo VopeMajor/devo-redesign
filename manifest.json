@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cp-fig-relogio",
+  "titulo": "DEVO v3 Teatro — Companhia: figura do brasão (relogio)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84181,
+      "passos": null,
+      "segundos": 7.7,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-relogio--v01--1023.png",
+          "bytes": 933384
+        },
+        {
+          "arquivo": "v3t-cp-fig-relogio--v01--1023.webp",
+          "bytes": 171512
+        },
+        {
+          "arquivo": "v3t-cp-fig-relogio--v01--512.webp",
+          "bytes": 55228
+        }
+      ],
+      "segundos_pos": 18.3,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84182,
+      "passos": null,
+      "segundos": 10.1,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-relogio--v02--1023.png",
+          "bytes": 882507
+        },
+        {
+          "arquivo": "v3t-cp-fig-relogio--v02--1023.webp",
+          "bytes": 153884
+        },
+        {
+          "arquivo": "v3t-cp-fig-relogio--v02--512.webp",
+          "bytes": 49324
+        }
+      ],
+      "segundos_pos": 14.7,
+      "avisos": []
+    }
+  ]
+}
