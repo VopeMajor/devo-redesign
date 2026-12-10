@@ -1,0 +1,6 @@
+[v3t-ui-programa-sm] v01: @cf/black-forest-labs/flux-2-klein-9b seed=63031 1024x1536 passos=None (~1,455 neurônios)
+    ok em 9.4s, 1024x1536
+[v3t-ui-programa-sm] v02: @cf/black-forest-labs/flux-2-klein-9b seed=63032 1024x1536 passos=None (~1,455 neurônios)
+    ok em 9.7s, 1024x1536
+[v3t-ui-programa-sm] v01: rembg:birefnet-general; sem avisos
+[v3t-ui-programa-sm] v02: rembg:birefnet-general; sem avisos
