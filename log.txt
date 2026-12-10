@@ -1,0 +1,6 @@
+[v3t-carta-yellow-daystar] v01: @cf/black-forest-labs/flux-2-klein-9b seed=82141 768x1536 passos=None (~1,386 neurônios)
+    ok em 9.2s, 768x1536
+[v3t-carta-yellow-daystar] v02: @cf/black-forest-labs/flux-2-klein-9b seed=82142 768x1536 passos=None (~1,386 neurônios)
+    ok em 8.3s, 768x1536
+[v3t-carta-yellow-daystar] v01: mantido; sem avisos
+[v3t-carta-yellow-daystar] v02: mantido; sem avisos

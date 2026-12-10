@@ -1,0 +1,67 @@
+{
+  "pedido": "v3t-carta-yellow-daystar",
+  "titulo": "Carta Enchanted Shimmer — Yellow Daystar",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 82141,
+      "passos": null,
+      "segundos": 9.2,
+      "neuronios_estimados": 1386,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-carta-yellow-daystar--v01--1536.png",
+          "bytes": 2465585
+        },
+        {
+          "arquivo": "v3t-carta-yellow-daystar--v01--1536.webp",
+          "bytes": 484258
+        },
+        {
+          "arquivo": "v3t-carta-yellow-daystar--v01--1024.webp",
+          "bytes": 174832
+        },
+        {
+          "arquivo": "v3t-carta-yellow-daystar--v01--768.webp",
+          "bytes": 106484
+        }
+      ],
+      "segundos_pos": 1.3,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 82142,
+      "passos": null,
+      "segundos": 8.3,
+      "neuronios_estimados": 1386,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-carta-yellow-daystar--v02--1536.png",
+          "bytes": 2450703
+        },
+        {
+          "arquivo": "v3t-carta-yellow-daystar--v02--1536.webp",
+          "bytes": 501914
+        },
+        {
+          "arquivo": "v3t-carta-yellow-daystar--v02--1024.webp",
+          "bytes": 177864
+        },
+        {
+          "arquivo": "v3t-carta-yellow-daystar--v02--768.webp",
+          "bytes": 107536
+        }
+      ],
+      "segundos_pos": 1.3,
+      "avisos": []
+    }
+  ]
+}
