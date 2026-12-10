@@ -1,0 +1,50 @@
+{
+  "pedido": "v3t-ct-frente",
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 82001,
+      "passos": null,
+      "largura": 704,
+      "altura": 1536,
+      "neuronios_estimados": 1369,
+      "ok": true,
+      "segundos": 10.4,
+      "tamanho_real": [
+        704,
+        1536
+      ]
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 82002,
+      "passos": null,
+      "largura": 704,
+      "altura": 1536,
+      "neuronios_estimados": 1369,
+      "ok": true,
+      "segundos": 10.9,
+      "tamanho_real": [
+        704,
+        1536
+      ]
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 82003,
+      "passos": null,
+      "largura": 704,
+      "altura": 1536,
+      "neuronios_estimados": 1369,
+      "ok": true,
+      "segundos": 10.0,
+      "tamanho_real": [
+        704,
+        1536
+      ]
+    }
+  ]
+}

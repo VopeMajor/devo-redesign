@@ -1,0 +1,9 @@
+[v3t-ct-frente] v01: @cf/black-forest-labs/flux-2-klein-9b seed=82001 704x1536 passos=None (~1,369 neurônios)
+    ok em 10.4s, 704x1536
+[v3t-ct-frente] v02: @cf/black-forest-labs/flux-2-klein-9b seed=82002 704x1536 passos=None (~1,369 neurônios)
+    ok em 10.9s, 704x1536
+[v3t-ct-frente] v03: @cf/black-forest-labs/flux-2-klein-9b seed=82003 704x1536 passos=None (~1,369 neurônios)
+    ok em 10.0s, 704x1536
+[v3t-ct-frente] v01: rembg:birefnet-general; sem avisos
+[v3t-ct-frente] v02: rembg:birefnet-general; sem avisos
+[v3t-ct-frente] v03: rembg:birefnet-general; sem avisos
