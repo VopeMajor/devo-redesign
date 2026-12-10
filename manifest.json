@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-ar-altar",
+  "titulo": "DEVO v3 Teatro — Arcanos: altar da cartomante",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83241,
+      "passos": null,
+      "segundos": 9.5,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ar-altar--v01--1536.png",
+          "bytes": 2920849
+        },
+        {
+          "arquivo": "v3t-ar-altar--v01--1536.webp",
+          "bytes": 619718
+        },
+        {
+          "arquivo": "v3t-ar-altar--v01--1024.webp",
+          "bytes": 209844
+        }
+      ],
+      "segundos_pos": 1.6,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83242,
+      "passos": null,
+      "segundos": 11.4,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ar-altar--v02--1536.png",
+          "bytes": 3046317
+        },
+        {
+          "arquivo": "v3t-ar-altar--v02--1536.webp",
+          "bytes": 651378
+        },
+        {
+          "arquivo": "v3t-ar-altar--v02--1024.webp",
+          "bytes": 205570
+        }
+      ],
+      "segundos_pos": 1.6,
+      "avisos": []
+    }
+  ]
+}
