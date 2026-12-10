@@ -1,0 +1,60 @@
+{
+  "pedido": "v3t-cp-orn-louros",
+  "titulo": "DEVO v3 Teatro — Companhia: ornamento do brasão (louros)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84231,
+      "passos": null,
+      "segundos": 8.7,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "ilhas_removidas": 0,
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-orn-louros--v01--1023.png",
+          "bytes": 940070
+        },
+        {
+          "arquivo": "v3t-cp-orn-louros--v01--1023.webp",
+          "bytes": 276282
+        },
+        {
+          "arquivo": "v3t-cp-orn-louros--v01--512.webp",
+          "bytes": 89182
+        }
+      ],
+      "segundos_pos": 21.7,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84232,
+      "passos": null,
+      "segundos": 8.1,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-orn-louros--v02--1023.png",
+          "bytes": 988954
+        },
+        {
+          "arquivo": "v3t-cp-orn-louros--v02--1023.webp",
+          "bytes": 232064
+        },
+        {
+          "arquivo": "v3t-cp-orn-louros--v02--512.webp",
+          "bytes": 71346
+        }
+      ],
+      "segundos_pos": 16.4,
+      "avisos": []
+    }
+  ]
+}
