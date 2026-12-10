@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-ct-shuf-olho",
+  "titulo": "DEVO v3 Teatro — Card Shuffler, olho",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 82031,
+      "passos": null,
+      "segundos": 8.1,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ct-shuf-olho--v01--1537.png",
+          "bytes": 2861329
+        },
+        {
+          "arquivo": "v3t-ct-shuf-olho--v01--1537.webp",
+          "bytes": 507912
+        },
+        {
+          "arquivo": "v3t-ct-shuf-olho--v01--1024.webp",
+          "bytes": 238066
+        }
+      ],
+      "segundos_pos": 21.6,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 82032,
+      "passos": null,
+      "segundos": 8.6,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ct-shuf-olho--v02--1537.png",
+          "bytes": 3016276
+        },
+        {
+          "arquivo": "v3t-ct-shuf-olho--v02--1537.webp",
+          "bytes": 489358
+        },
+        {
+          "arquivo": "v3t-ct-shuf-olho--v02--1024.webp",
+          "bytes": 242538
+        }
+      ],
+      "segundos_pos": 20.2,
+      "avisos": []
+    }
+  ]
+}
