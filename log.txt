@@ -1,0 +1,6 @@
+[v3t-ig-exvoto-saude] v01: @cf/black-forest-labs/flux-2-klein-9b seed=86171 1024x1024 passos=None (~1,364 neurônios)
+    ok em 7.6s, 1024x1024
+[v3t-ig-exvoto-saude] v02: @cf/black-forest-labs/flux-2-klein-9b seed=86172 1024x1024 passos=None (~1,364 neurônios)
+    ok em 9.1s, 1024x1024
+[v3t-ig-exvoto-saude] v01: rembg:birefnet-general; sem avisos
+[v3t-ig-exvoto-saude] v02: rembg:birefnet-general; sem avisos
