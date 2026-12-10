@@ -1,0 +1,34 @@
+{
+  "pedido": "v3t-vt-naipe-copas",
+  "titulo": "DEVO v3 Teatro — Virtudes: naipe Copas",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83302,
+      "passos": null,
+      "segundos": 7.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-vt-naipe-copas--v01--1024.png",
+          "bytes": 647321
+        },
+        {
+          "arquivo": "v3t-vt-naipe-copas--v01--1024.webp",
+          "bytes": 109468
+        },
+        {
+          "arquivo": "v3t-vt-naipe-copas--v01--512.webp",
+          "bytes": 37566
+        }
+      ],
+      "segundos_pos": 17.1,
+      "avisos": []
+    }
+  ]
+}
