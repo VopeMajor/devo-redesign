@@ -1,0 +1,6 @@
+[v3t-peca-record] v01: @cf/black-forest-labs/flux-2-klein-9b seed=62100 1024x1280 passos=None (~1,409 neurônios)
+    ok em 10.5s, 1024x1280
+[v3t-peca-record] v02: @cf/black-forest-labs/flux-2-klein-9b seed=62150 1024x1280 passos=None (~1,409 neurônios)
+    ok em 16.2s, 1024x1280
+[v3t-peca-record] v01: rembg:birefnet-general; sem avisos
+[v3t-peca-record] v02: rembg:birefnet-general; sem avisos
