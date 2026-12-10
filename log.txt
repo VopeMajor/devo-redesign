@@ -1,0 +1,6 @@
+[v3t-rc-aba] v01: @cf/black-forest-labs/flux-2-klein-9b seed=68051 1536x512 passos=None (~1,364 neurônios)
+    ok em 7.6s, 1536x512
+[v3t-rc-aba] v02: @cf/black-forest-labs/flux-2-klein-9b seed=68052 1536x512 passos=None (~1,364 neurônios)
+    ok em 7.5s, 1536x512
+[v3t-rc-aba] v01: rembg:birefnet-general; sem avisos
+[v3t-rc-aba] v02: rembg:birefnet-general; sem avisos
