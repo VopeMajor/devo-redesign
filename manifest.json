@@ -1,0 +1,59 @@
+{
+  "pedido": "v3h-chao2",
+  "titulo": "DEVO v3 Horizonte — chão (sem construções)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 53311,
+      "passos": null,
+      "segundos": 7.6,
+      "neuronios_estimados": 1386,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3h-chao2--v01--1536.png",
+          "bytes": 1725555
+        },
+        {
+          "arquivo": "v3h-chao2--v01--1536.webp",
+          "bytes": 255820
+        },
+        {
+          "arquivo": "v3h-chao2--v01--1024.webp",
+          "bytes": 94404
+        }
+      ],
+      "segundos_pos": 1.8,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 53312,
+      "passos": null,
+      "segundos": 7.1,
+      "neuronios_estimados": 1386,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3h-chao2--v02--1536.png",
+          "bytes": 1650571
+        },
+        {
+          "arquivo": "v3h-chao2--v02--1536.webp",
+          "bytes": 222850
+        },
+        {
+          "arquivo": "v3h-chao2--v02--1024.webp",
+          "bytes": 89514
+        }
+      ],
+      "segundos_pos": 2.0,
+      "avisos": []
+    }
+  ]
+}

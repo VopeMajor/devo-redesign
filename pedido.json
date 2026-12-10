@@ -1,0 +1,45 @@
+{
+  "id": "v3h-chao2",
+  "titulo": "DEVO v3 Horizonte — chão (sem construções)",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Painterly digital concept art, rich visible brushwork, masterful detail, strict palette of black, cobalt and ice blue, champagne gold. Pure environment painting with absolutely no buildings, no architecture, no doors, no towers, no objects. Only a floor texture seen in perspective from standing height: an endless empty platform of black polished metal plates, wet and reflective, with thin champagne-gold inlay grooves running in straight lines toward a single vanishing point at the top centre, faint cobalt blue reflections, tiny rivets, the top edge fades into darkness, nothing stands on the floor. No people, no text, no letters, no numbers, no purple, no green, no clock faces, no watermark.",
+  "negative": "building, house, tower, cathedral, door, gate, architecture, structure, text, letters, numbers, watermark, logo, people, purple, violet, green, cartoon, 3d render",
+  "largura": 1536,
+  "altura": 768,
+  "variacoes": [
+    {
+      "seed": 53311,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1536,
+      "altura": 768,
+      "prompt_extra": "",
+      "n": 1
+    },
+    {
+      "seed": 53312,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1536,
+      "altura": 768,
+      "prompt_extra": "",
+      "n": 2
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024
+    ],
+    "quadro_inteiro": true,
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null,
+  "referencias": []
+}
