@@ -1,0 +1,45 @@
+{
+  "id": "v3h-chao",
+  "titulo": "DEVO v3 Horizonte — chão da roda",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Painterly digital concept art, rich visible brushwork with fine ink linework, masterful detail, art-deco futurist gothic architecture, black lacquered metal and obsidian glass, fine champagne-gold inlay lines, luminous cobalt-blue light, cold moonlight rim light from the upper left, straight-on front elevation seen from human eye level, flat base line at the bottom, a door at human scale, strict palette of black, cobalt and ice blue, champagne gold. Background only: a wide platform floor seen from human eye level looking forward, the near edge of a gigantic wheel, black polished metal plates with champagne-gold grooves converging toward a vanishing point at the top centre, wet reflective surface catching cobalt blue light, a gentle convex curve of the horizon at the very top edge, fine rivets, wide panoramic full-bleed composition. No people, no text, no letters, no numbers, no purple, no green, no clock faces, no watermark.",
+  "negative": "text, letters, numbers, watermark, logo, signature, blurry, low detail, plastic 3d render, cgi, pixel art, cartoon, flat vector, purple, violet, green, people, miniature, toy, isometric",
+  "largura": 1536,
+  "altura": 768,
+  "variacoes": [
+    {
+      "seed": 53221,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1536,
+      "altura": 768,
+      "prompt_extra": "",
+      "n": 1
+    },
+    {
+      "seed": 53222,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1536,
+      "altura": 768,
+      "prompt_extra": "",
+      "n": 2
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024
+    ],
+    "quadro_inteiro": true,
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null,
+  "referencias": []
+}

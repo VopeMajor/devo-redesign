@@ -1,0 +1,59 @@
+{
+  "pedido": "v3h-chao",
+  "titulo": "DEVO v3 Horizonte — chão da roda",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 53221,
+      "passos": null,
+      "segundos": 9.5,
+      "neuronios_estimados": 1386,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3h-chao--v01--1536.png",
+          "bytes": 1864331
+        },
+        {
+          "arquivo": "v3h-chao--v01--1536.webp",
+          "bytes": 278594
+        },
+        {
+          "arquivo": "v3h-chao--v01--1024.webp",
+          "bytes": 116154
+        }
+      ],
+      "segundos_pos": 2.1,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 53222,
+      "passos": null,
+      "segundos": 9.4,
+      "neuronios_estimados": 1386,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3h-chao--v02--1536.png",
+          "bytes": 1873957
+        },
+        {
+          "arquivo": "v3h-chao--v02--1536.webp",
+          "bytes": 313936
+        },
+        {
+          "arquivo": "v3h-chao--v02--1024.webp",
+          "bytes": 132610
+        }
+      ],
+      "segundos_pos": 1.9,
+      "avisos": []
+    }
+  ]
+}
