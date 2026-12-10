@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cs-bau",
+  "titulo": "DEVO v3 Teatro — Casa: o baú dos pacotes",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 87111,
+      "passos": null,
+      "segundos": 9.6,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cs-bau--v01--1023.png",
+          "bytes": 1454983
+        },
+        {
+          "arquivo": "v3t-cs-bau--v01--1023.webp",
+          "bytes": 249432
+        },
+        {
+          "arquivo": "v3t-cs-bau--v01--512.webp",
+          "bytes": 74308
+        }
+      ],
+      "segundos_pos": 49.0,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 87112,
+      "passos": null,
+      "segundos": 8.0,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cs-bau--v02--1023.png",
+          "bytes": 1352633
+        },
+        {
+          "arquivo": "v3t-cs-bau--v02--1023.webp",
+          "bytes": 222676
+        },
+        {
+          "arquivo": "v3t-cs-bau--v02--512.webp",
+          "bytes": 61010
+        }
+      ],
+      "segundos_pos": 34.9,
+      "avisos": []
+    }
+  ]
+}
