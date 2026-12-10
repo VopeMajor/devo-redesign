@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-piso",
+  "titulo": "DEVO v3 Teatro — piso do palco",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 61211,
+      "passos": null,
+      "segundos": 8.2,
+      "neuronios_estimados": 1386,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-piso--v01--1536.png",
+          "bytes": 2199256
+        },
+        {
+          "arquivo": "v3t-piso--v01--1536.webp",
+          "bytes": 460552
+        },
+        {
+          "arquivo": "v3t-piso--v01--1024.webp",
+          "bytes": 149826
+        }
+      ],
+      "segundos_pos": 2.0,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 61212,
+      "passos": null,
+      "segundos": 7.5,
+      "neuronios_estimados": 1386,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-piso--v02--1536.png",
+          "bytes": 2210611
+        },
+        {
+          "arquivo": "v3t-piso--v02--1536.webp",
+          "bytes": 438102
+        },
+        {
+          "arquivo": "v3t-piso--v02--1024.webp",
+          "bytes": 138682
+        }
+      ],
+      "segundos_pos": 2.0,
+      "avisos": []
+    }
+  ]
+}
