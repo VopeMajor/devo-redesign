@@ -1,0 +1,6 @@
+[v3t-cp-orn-raios] v01: @cf/black-forest-labs/flux-2-klein-9b seed=84271 1024x1024 passos=None (~1,364 neurônios)
+    ok em 8.5s, 1024x1024
+[v3t-cp-orn-raios] v02: @cf/black-forest-labs/flux-2-klein-9b seed=84272 1024x1024 passos=None (~1,364 neurônios)
+    ok em 9.0s, 1024x1024
+[v3t-cp-orn-raios] v01: rembg:birefnet-general; sem avisos
+[v3t-cp-orn-raios] v02: rembg:birefnet-general; sem avisos

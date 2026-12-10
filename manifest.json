@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cp-orn-raios",
+  "titulo": "DEVO v3 Teatro — Companhia: ornamento do brasão (raios)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84271,
+      "passos": null,
+      "segundos": 8.5,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-orn-raios--v01--1023.png",
+          "bytes": 1021753
+        },
+        {
+          "arquivo": "v3t-cp-orn-raios--v01--1023.webp",
+          "bytes": 261364
+        },
+        {
+          "arquivo": "v3t-cp-orn-raios--v01--512.webp",
+          "bytes": 80814
+        }
+      ],
+      "segundos_pos": 25.9,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84272,
+      "passos": null,
+      "segundos": 9.0,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-orn-raios--v02--1023.png",
+          "bytes": 835955
+        },
+        {
+          "arquivo": "v3t-cp-orn-raios--v02--1023.webp",
+          "bytes": 238784
+        },
+        {
+          "arquivo": "v3t-cp-orn-raios--v02--512.webp",
+          "bytes": 75728
+        }
+      ],
+      "segundos_pos": 22.3,
+      "avisos": []
+    }
+  ]
+}
