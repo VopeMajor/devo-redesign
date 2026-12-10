@@ -1,0 +1,26 @@
+{
+  "id": "v3t-cp-tex-ouro",
+  "titulo": "DEVO v3 Teatro — Companhia: textura de folha de ouro",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Close-up of burnished antique champagne gold leaf, fine crackle lines, small flakes and soft brush marks, slightly worn, subtle. Seamless flat texture filling the whole image edge to edge, perfectly even soft lighting, no objects, no shapes, no frame, no vignette, no text.",
+  "negative": "objects, shapes, frame, vignette, text, letters, watermark, coins, jewelry, border",
+  "largura": 1024,
+  "altura": 1024,
+  "variacoes": [
+    {
+      "seed": 84351
+    },
+    {
+      "seed": 84352
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1024,
+    "margem": 0,
+    "derivados": [
+      512
+    ]
+  }
+}

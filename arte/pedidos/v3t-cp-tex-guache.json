@@ -1,0 +1,26 @@
+{
+  "id": "v3t-cp-tex-guache",
+  "titulo": "DEVO v3 Teatro — Companhia: textura de guache",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Close-up of aged ivory watercolour paper covered with a thin even layer of grey gouache, visible paper grain, soft dry brush strokes and faint mottling, very subtle. Seamless flat texture filling the whole image edge to edge, perfectly even soft lighting, no objects, no shapes, no frame, no vignette, no text.",
+  "negative": "objects, shapes, frame, vignette, text, letters, watermark, photo of a room, border",
+  "largura": 1024,
+  "altura": 1024,
+  "variacoes": [
+    {
+      "seed": 84341
+    },
+    {
+      "seed": 84342
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1024,
+    "margem": 0,
+    "derivados": [
+      512
+    ]
+  }
+}
