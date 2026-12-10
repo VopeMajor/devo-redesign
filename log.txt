@@ -1,0 +1,6 @@
+[v3t-ar-velada] v01: @cf/black-forest-labs/flux-2-klein-9b seed=83211 896x1536 passos=None (~1,420 neurônios)
+    ok em 11.0s, 896x1536
+[v3t-ar-velada] v02: @cf/black-forest-labs/flux-2-klein-9b seed=83212 896x1536 passos=None (~1,420 neurônios)
+    ok em 11.2s, 896x1536
+[v3t-ar-velada] v01: rembg:birefnet-general; sem avisos
+[v3t-ar-velada] v02: rembg:birefnet-general; sem avisos

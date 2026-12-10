@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-ar-velada",
+  "titulo": "DEVO v3 Teatro — Arcanos: lâmina selada (verso)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83211,
+      "passos": null,
+      "segundos": 11.0,
+      "neuronios_estimados": 1420,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ar-velada--v01--1537.png",
+          "bytes": 2567379
+        },
+        {
+          "arquivo": "v3t-ar-velada--v01--1537.webp",
+          "bytes": 460356
+        },
+        {
+          "arquivo": "v3t-ar-velada--v01--1024.webp",
+          "bytes": 193316
+        }
+      ],
+      "segundos_pos": 17.6,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83212,
+      "passos": null,
+      "segundos": 11.2,
+      "neuronios_estimados": 1420,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ar-velada--v02--1537.png",
+          "bytes": 2421155
+        },
+        {
+          "arquivo": "v3t-ar-velada--v02--1537.webp",
+          "bytes": 423018
+        },
+        {
+          "arquivo": "v3t-ar-velada--v02--1024.webp",
+          "bytes": 180514
+        }
+      ],
+      "segundos_pos": 14.1,
+      "avisos": []
+    }
+  ]
+}
