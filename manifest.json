@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-vt-capela",
+  "titulo": "DEVO v3 Teatro — Virtudes: capela da relíquia",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83371,
+      "passos": null,
+      "segundos": 10.1,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-vt-capela--v01--1536.png",
+          "bytes": 2853108
+        },
+        {
+          "arquivo": "v3t-vt-capela--v01--1536.webp",
+          "bytes": 567522
+        },
+        {
+          "arquivo": "v3t-vt-capela--v01--1024.webp",
+          "bytes": 177724
+        }
+      ],
+      "segundos_pos": 2.4,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83372,
+      "passos": null,
+      "segundos": 11.9,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-vt-capela--v02--1536.png",
+          "bytes": 3147316
+        },
+        {
+          "arquivo": "v3t-vt-capela--v02--1536.webp",
+          "bytes": 625488
+        },
+        {
+          "arquivo": "v3t-vt-capela--v02--1024.webp",
+          "bytes": 193888
+        }
+      ],
+      "segundos_pos": 2.1,
+      "avisos": []
+    }
+  ]
+}
