@@ -1,0 +1,85 @@
+{
+  "pedido": "v3t-pc-manivela3",
+  "titulo": "DEVO v3 Teatro — Poço: engrenagem de relógio",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 67001,
+      "passos": null,
+      "segundos": 7.7,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "ilhas_removidas": 2,
+      "arquivos": [
+        {
+          "arquivo": "v3t-pc-manivela3--v01--1537.png",
+          "bytes": 2098384
+        },
+        {
+          "arquivo": "v3t-pc-manivela3--v01--1537.webp",
+          "bytes": 383952
+        },
+        {
+          "arquivo": "v3t-pc-manivela3--v01--1024.webp",
+          "bytes": 191070
+        }
+      ],
+      "segundos_pos": 53.2,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 67002,
+      "passos": null,
+      "segundos": 7.9,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-pc-manivela3--v02--1537.png",
+          "bytes": 2333169
+        },
+        {
+          "arquivo": "v3t-pc-manivela3--v02--1537.webp",
+          "bytes": 363542
+        },
+        {
+          "arquivo": "v3t-pc-manivela3--v02--1024.webp",
+          "bytes": 168600
+        }
+      ],
+      "segundos_pos": 33.1,
+      "avisos": []
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 67003,
+      "passos": null,
+      "segundos": 8.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-pc-manivela3--v03--1537.png",
+          "bytes": 2389015
+        },
+        {
+          "arquivo": "v3t-pc-manivela3--v03--1537.webp",
+          "bytes": 357870
+        },
+        {
+          "arquivo": "v3t-pc-manivela3--v03--1024.webp",
+          "bytes": 166522
+        }
+      ],
+      "segundos_pos": 32.5,
+      "avisos": []
+    }
+  ]
+}
