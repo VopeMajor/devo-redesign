@@ -1,0 +1,60 @@
+{
+  "pedido": "v3t-peca-salao",
+  "titulo": "DEVO v3 Teatro — peça: salao",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 62101,
+      "passos": null,
+      "segundos": 8.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "ilhas_removidas": 0,
+      "arquivos": [
+        {
+          "arquivo": "v3t-peca-salao--v01--1537.png",
+          "bytes": 2283162
+        },
+        {
+          "arquivo": "v3t-peca-salao--v01--1537.webp",
+          "bytes": 507676
+        },
+        {
+          "arquivo": "v3t-peca-salao--v01--1024.webp",
+          "bytes": 245556
+        }
+      ],
+      "segundos_pos": 38.6,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 62151,
+      "passos": null,
+      "segundos": 10.1,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-peca-salao--v02--1537.png",
+          "bytes": 1900025
+        },
+        {
+          "arquivo": "v3t-peca-salao--v02--1537.webp",
+          "bytes": 404422
+        },
+        {
+          "arquivo": "v3t-peca-salao--v02--1024.webp",
+          "bytes": 194332
+        }
+      ],
+      "segundos_pos": 32.9,
+      "avisos": []
+    }
+  ]
+}
