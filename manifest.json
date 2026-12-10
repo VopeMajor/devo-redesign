@@ -1,0 +1,61 @@
+{
+  "pedido": "v3t-peca-calendario",
+  "titulo": "DEVO v3 Teatro — peça: calendario",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 62105,
+      "passos": null,
+      "segundos": 8.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "ilhas_removidas": 0,
+      "arquivos": [
+        {
+          "arquivo": "v3t-peca-calendario--v01--1537.png",
+          "bytes": 1649484
+        },
+        {
+          "arquivo": "v3t-peca-calendario--v01--1537.webp",
+          "bytes": 300890
+        },
+        {
+          "arquivo": "v3t-peca-calendario--v01--1024.webp",
+          "bytes": 142964
+        }
+      ],
+      "segundos_pos": 44.5,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 62155,
+      "passos": null,
+      "segundos": 8.6,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "ilhas_removidas": 1,
+      "arquivos": [
+        {
+          "arquivo": "v3t-peca-calendario--v02--1537.png",
+          "bytes": 1421203
+        },
+        {
+          "arquivo": "v3t-peca-calendario--v02--1537.webp",
+          "bytes": 277760
+        },
+        {
+          "arquivo": "v3t-peca-calendario--v02--1024.webp",
+          "bytes": 129036
+        }
+      ],
+      "segundos_pos": 38.2,
+      "avisos": []
+    }
+  ]
+}
