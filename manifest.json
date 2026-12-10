@@ -1,0 +1,67 @@
+{
+  "pedido": "v3t-arc2-imperatriz",
+  "titulo": "DEVO v3 Teatro — Arcano III A Imperatriz (de novo)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83406,
+      "passos": null,
+      "segundos": 10.3,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-arc2-imperatriz--v01--1536.png",
+          "bytes": 3476424
+        },
+        {
+          "arquivo": "v3t-arc2-imperatriz--v01--1536.webp",
+          "bytes": 757520
+        },
+        {
+          "arquivo": "v3t-arc2-imperatriz--v01--1024.webp",
+          "bytes": 273298
+        },
+        {
+          "arquivo": "v3t-arc2-imperatriz--v01--768.webp",
+          "bytes": 151532
+        }
+      ],
+      "segundos_pos": 2.0,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83407,
+      "passos": null,
+      "segundos": 12.4,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-arc2-imperatriz--v02--1536.png",
+          "bytes": 3363694
+        },
+        {
+          "arquivo": "v3t-arc2-imperatriz--v02--1536.webp",
+          "bytes": 706568
+        },
+        {
+          "arquivo": "v3t-arc2-imperatriz--v02--1024.webp",
+          "bytes": 254056
+        },
+        {
+          "arquivo": "v3t-arc2-imperatriz--v02--768.webp",
+          "bytes": 138622
+        }
+      ],
+      "segundos_pos": 2.0,
+      "avisos": []
+    }
+  ]
+}
