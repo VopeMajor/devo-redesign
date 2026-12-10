@@ -1,0 +1,20 @@
+{
+  "pedido": "v3t-cos-emb-lua",
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 81004,
+      "passos": null,
+      "largura": 1024,
+      "altura": 1024,
+      "neuronios_estimados": 1364,
+      "ok": true,
+      "segundos": 7.1,
+      "tamanho_real": [
+        1024,
+        1024
+      ]
+    }
+  ]
+}
