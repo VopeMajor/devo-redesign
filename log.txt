@@ -1,0 +1,6 @@
+[v3t-cp-capsula] v01: @cf/black-forest-labs/flux-2-klein-9b seed=84301 1152x768 passos=None (~1,364 neurônios)
+    ok em 8.7s, 1152x768
+[v3t-cp-capsula] v02: @cf/black-forest-labs/flux-2-klein-9b seed=84302 1152x768 passos=None (~1,364 neurônios)
+    ok em 9.3s, 1152x768
+[v3t-cp-capsula] v01: rembg:birefnet-general; sem avisos
+[v3t-cp-capsula] v02: rembg:birefnet-general; sem avisos

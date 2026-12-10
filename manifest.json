@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cp-capsula",
+  "titulo": "DEVO v3 Teatro — Companhia: cápsula dos tubos",
+  "tipo": "ilustracao",
+  "tamanho_final": 1152,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84301,
+      "passos": null,
+      "segundos": 8.7,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-capsula--v01--1152.png",
+          "bytes": 568162
+        },
+        {
+          "arquivo": "v3t-cp-capsula--v01--1152.webp",
+          "bytes": 117838
+        },
+        {
+          "arquivo": "v3t-cp-capsula--v01--512.webp",
+          "bytes": 24348
+        }
+      ],
+      "segundos_pos": 29.7,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84302,
+      "passos": null,
+      "segundos": 9.3,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-capsula--v02--1152.png",
+          "bytes": 751587
+        },
+        {
+          "arquivo": "v3t-cp-capsula--v02--1152.webp",
+          "bytes": 149966
+        },
+        {
+          "arquivo": "v3t-cp-capsula--v02--512.webp",
+          "bytes": 30930
+        }
+      ],
+      "segundos_pos": 19.4,
+      "avisos": []
+    }
+  ]
+}
