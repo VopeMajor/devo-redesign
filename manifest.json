@@ -1,0 +1,60 @@
+{
+  "pedido": "v3t-cp-orn-espadas",
+  "titulo": "DEVO v3 Teatro — Companhia: ornamento do brasão (espadas)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84251,
+      "passos": null,
+      "segundos": 8.6,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "ilhas_removidas": 0,
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-orn-espadas--v01--1023.png",
+          "bytes": 567598
+        },
+        {
+          "arquivo": "v3t-cp-orn-espadas--v01--1023.webp",
+          "bytes": 146728
+        },
+        {
+          "arquivo": "v3t-cp-orn-espadas--v01--512.webp",
+          "bytes": 46666
+        }
+      ],
+      "segundos_pos": 19.2,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84252,
+      "passos": null,
+      "segundos": 10.1,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-orn-espadas--v02--1023.png",
+          "bytes": 697614
+        },
+        {
+          "arquivo": "v3t-cp-orn-espadas--v02--1023.webp",
+          "bytes": 163812
+        },
+        {
+          "arquivo": "v3t-cp-orn-espadas--v02--512.webp",
+          "bytes": 48524
+        }
+      ],
+      "segundos_pos": 16.1,
+      "avisos": []
+    }
+  ]
+}
