@@ -1,0 +1,34 @@
+{
+  "pedido": "v3t-vt-naipe-paus",
+  "titulo": "DEVO v3 Teatro — Virtudes: naipe Paus",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83301,
+      "passos": null,
+      "segundos": 7.0,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-vt-naipe-paus--v01--1024.png",
+          "bytes": 425656
+        },
+        {
+          "arquivo": "v3t-vt-naipe-paus--v01--1024.webp",
+          "bytes": 104724
+        },
+        {
+          "arquivo": "v3t-vt-naipe-paus--v01--512.webp",
+          "bytes": 34560
+        }
+      ],
+      "segundos_pos": 16.6,
+      "avisos": []
+    }
+  ]
+}
