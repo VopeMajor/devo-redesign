@@ -1,0 +1,20 @@
+{
+  "pedido": "v3t-pc-balde-prata",
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 65014,
+      "passos": null,
+      "largura": 1024,
+      "altura": 1024,
+      "neuronios_estimados": 1364,
+      "ok": true,
+      "segundos": 7.5,
+      "tamanho_real": [
+        1024,
+        1024
+      ]
+    }
+  ]
+}
