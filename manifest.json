@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cp-fig-rosa",
+  "titulo": "DEVO v3 Teatro — Companhia: figura do brasão (rosa)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84151,
+      "passos": null,
+      "segundos": 8.8,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-rosa--v01--1023.png",
+          "bytes": 880348
+        },
+        {
+          "arquivo": "v3t-cp-fig-rosa--v01--1023.webp",
+          "bytes": 192758
+        },
+        {
+          "arquivo": "v3t-cp-fig-rosa--v01--512.webp",
+          "bytes": 57790
+        }
+      ],
+      "segundos_pos": 17.5,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84152,
+      "passos": null,
+      "segundos": 9.8,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-rosa--v02--1023.png",
+          "bytes": 790263
+        },
+        {
+          "arquivo": "v3t-cp-fig-rosa--v02--1023.webp",
+          "bytes": 156288
+        },
+        {
+          "arquivo": "v3t-cp-fig-rosa--v02--512.webp",
+          "bytes": 50140
+        }
+      ],
+      "segundos_pos": 14.5,
+      "avisos": []
+    }
+  ]
+}
