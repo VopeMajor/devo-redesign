@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-vt-carta-especial",
+  "titulo": "DEVO v3 Teatro — Virtudes: carta de habilidade especial",
+  "tipo": "ilustracao",
+  "tamanho_final": 1152,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83331,
+      "passos": null,
+      "segundos": 8.0,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-vt-carta-especial--v01--1152.png",
+          "bytes": 1280766
+        },
+        {
+          "arquivo": "v3t-vt-carta-especial--v01--1152.webp",
+          "bytes": 200900
+        },
+        {
+          "arquivo": "v3t-vt-carta-especial--v01--512.webp",
+          "bytes": 38226
+        }
+      ],
+      "segundos_pos": 47.2,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83332,
+      "passos": null,
+      "segundos": 7.5,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-vt-carta-especial--v02--1152.png",
+          "bytes": 1219128
+        },
+        {
+          "arquivo": "v3t-vt-carta-especial--v02--1152.webp",
+          "bytes": 175320
+        },
+        {
+          "arquivo": "v3t-vt-carta-especial--v02--512.webp",
+          "bytes": 32674
+        }
+      ],
+      "segundos_pos": 29.1,
+      "avisos": []
+    }
+  ]
+}
