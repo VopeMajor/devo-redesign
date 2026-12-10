@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-ui-programa",
+  "titulo": "DEVO v3 Teatro — papel do programa",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 63031,
+      "passos": null,
+      "segundos": 9.1,
+      "neuronios_estimados": 1455,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ui-programa--v01--1537.png",
+          "bytes": 2340986
+        },
+        {
+          "arquivo": "v3t-ui-programa--v01--1537.webp",
+          "bytes": 398602
+        },
+        {
+          "arquivo": "v3t-ui-programa--v01--1024.webp",
+          "bytes": 149272
+        }
+      ],
+      "segundos_pos": 18.4,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 63032,
+      "passos": null,
+      "segundos": 10.6,
+      "neuronios_estimados": 1455,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ui-programa--v02--1537.png",
+          "bytes": 2240961
+        },
+        {
+          "arquivo": "v3t-ui-programa--v02--1537.webp",
+          "bytes": 382806
+        },
+        {
+          "arquivo": "v3t-ui-programa--v02--1024.webp",
+          "bytes": 141406
+        }
+      ],
+      "segundos_pos": 14.5,
+      "avisos": []
+    }
+  ]
+}
