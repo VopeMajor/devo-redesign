@@ -1,0 +1,26 @@
+{
+  "id": "v3t-ct-verso",
+  "titulo": "DEVO v3 Teatro — verso da carta (alto)",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Dark fairy-tale storybook illustration in the style of a vintage gothic picture book and a Victorian paper toy theatre, confident hand-inked linework, flat gouache colours with subtle paper grain and soft aged texture, elegant and eerie, richly detailed, palette of midnight blue, soft black, ivory paper and antique champagne gold with tiny accents of deep crimson. The back of one very tall narrow ornate collectible tarot card: thin ivory card-stock border with rounded corners, midnight blue body covered by a symmetrical antique gold lattice of thin diamonds and fine filigree; at the exact centre a large round gold medallion holding a sharp four-pointed compass star crossed by one tilted thin orbit ring; a small round gold clock medallion at the top centre and one tiny gold hourglass at the bottom centre; tiny four-pointed stars scattered in the lattice. A single flat cut-out piece seen straight on from the front, isolated on a plain flat mid-grey background, the whole object visible with a small margin, no white outline. No people, no faces, no text, no letters, no numbers, no watermark.",
+  "negative": "text, letters, numbers, numerals, writing, handwriting, watermark, logo, signature, photo, 3d render, cgi, neon, sci-fi, purple, violet, face, person, blurry, white outline, sticker border, playing card suits, hearts, spades",
+  "largura": 704,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 82011
+    },
+    {
+      "seed": 82012
+    }
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1536,
+    "margem": 0.02,
+    "derivados": [
+      1024
+    ]
+  }
+}
