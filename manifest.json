@@ -1,0 +1,67 @@
+{
+  "pedido": "v3t-ca-lanterna-festa",
+  "titulo": "DEVO v3 Teatro — Calendário: lanterna de festa",
+  "tipo": "ilustracao",
+  "tamanho_final": 1152,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 85111,
+      "passos": null,
+      "segundos": 8.9,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ca-lanterna-festa--v01--1152.png",
+          "bytes": 458336
+        },
+        {
+          "arquivo": "v3t-ca-lanterna-festa--v01--1152.webp",
+          "bytes": 97334
+        },
+        {
+          "arquivo": "v3t-ca-lanterna-festa--v01--768.webp",
+          "bytes": 41704
+        },
+        {
+          "arquivo": "v3t-ca-lanterna-festa--v01--512.webp",
+          "bytes": 21528
+        }
+      ],
+      "segundos_pos": 34.8,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 85112,
+      "passos": null,
+      "segundos": 8.4,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ca-lanterna-festa--v02--1152.png",
+          "bytes": 471766
+        },
+        {
+          "arquivo": "v3t-ca-lanterna-festa--v02--1152.webp",
+          "bytes": 97198
+        },
+        {
+          "arquivo": "v3t-ca-lanterna-festa--v02--768.webp",
+          "bytes": 39576
+        },
+        {
+          "arquivo": "v3t-ca-lanterna-festa--v02--512.webp",
+          "bytes": 20970
+        }
+      ],
+      "segundos_pos": 29.4,
+      "avisos": []
+    }
+  ]
+}
