@@ -1,0 +1,34 @@
+{
+  "pedido": "v3t-vt-naipe-escudos",
+  "titulo": "DEVO v3 Teatro — Virtudes: naipe Escudos",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83306,
+      "passos": null,
+      "segundos": 8.3,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-vt-naipe-escudos--v01--1024.png",
+          "bytes": 615621
+        },
+        {
+          "arquivo": "v3t-vt-naipe-escudos--v01--1024.webp",
+          "bytes": 109144
+        },
+        {
+          "arquivo": "v3t-vt-naipe-escudos--v01--512.webp",
+          "bytes": 32824
+        }
+      ],
+      "segundos_pos": 16.5,
+      "avisos": []
+    }
+  ]
+}
