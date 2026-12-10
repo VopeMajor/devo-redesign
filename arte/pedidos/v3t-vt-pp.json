@@ -1,0 +1,26 @@
+{
+  "id": "v3t-vt-pp",
+  "titulo": "DEVO v3 Teatro — Virtudes: crisálida do Ponto de Potencial",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Dark fairy-tale storybook illustration in the style of a vintage gothic picture book and a Victorian paper toy theatre, confident hand-inked linework, flat gouache colours with subtle paper grain and soft aged texture, elegant and eerie, richly detailed, palette of midnight blue, soft black, ivory paper and antique champagne gold with tiny accents of deep crimson. One small precious charm: a closed golden butterfly chrysalis hanging from a short dark twig by a fine thread, the chrysalis of engraved antique gold with a faint warm glow inside and three tiny crimson dots, delicate and jewel-like. A single object, no base. A single flat cut-out piece seen straight on from the front, isolated on a plain flat mid-grey background, the whole object visible with a small margin, no white outline. No people, no faces, no text, no letters, no numbers, no watermark.",
+  "negative": "text, letters, numbers, numerals, writing, handwriting, watermark, logo, signature, photo, 3d render, cgi, neon, sci-fi, purple, violet, blurry, white outline, sticker border, face, person, playing card suits",
+  "largura": 768,
+  "altura": 768,
+  "variacoes": [
+    {
+      "seed": 83351
+    },
+    {
+      "seed": 83352
+    }
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1024,
+    "margem": 0.04,
+    "derivados": [
+      512
+    ]
+  }
+}
