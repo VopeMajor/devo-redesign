@@ -1,0 +1,59 @@
+{
+  "pedido": "v3h-cidade2",
+  "titulo": "DEVO v3 Horizonte — cidade distante (silhueta)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 53321,
+      "passos": null,
+      "segundos": 7.2,
+      "neuronios_estimados": 1364,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3h-cidade2--v01--1536.png",
+          "bytes": 278014
+        },
+        {
+          "arquivo": "v3h-cidade2--v01--1536.webp",
+          "bytes": 29326
+        },
+        {
+          "arquivo": "v3h-cidade2--v01--1024.webp",
+          "bytes": 12982
+        }
+      ],
+      "segundos_pos": 0.7,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 53322,
+      "passos": null,
+      "segundos": 7.8,
+      "neuronios_estimados": 1364,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3h-cidade2--v02--1536.png",
+          "bytes": 384272
+        },
+        {
+          "arquivo": "v3h-cidade2--v02--1536.webp",
+          "bytes": 30410
+        },
+        {
+          "arquivo": "v3h-cidade2--v02--1024.webp",
+          "bytes": 11862
+        }
+      ],
+      "segundos_pos": 1.1,
+      "avisos": []
+    }
+  ]
+}
