@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cp-orn-correntes",
+  "titulo": "DEVO v3 Teatro — Companhia: ornamento do brasão (correntes)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84261,
+      "passos": null,
+      "segundos": 10.0,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-orn-correntes--v01--1023.png",
+          "bytes": 714600
+        },
+        {
+          "arquivo": "v3t-cp-orn-correntes--v01--1023.webp",
+          "bytes": 169980
+        },
+        {
+          "arquivo": "v3t-cp-orn-correntes--v01--512.webp",
+          "bytes": 50958
+        }
+      ],
+      "segundos_pos": 18.9,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84262,
+      "passos": null,
+      "segundos": 8.0,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-orn-correntes--v02--1023.png",
+          "bytes": 686938
+        },
+        {
+          "arquivo": "v3t-cp-orn-correntes--v02--1023.webp",
+          "bytes": 172236
+        },
+        {
+          "arquivo": "v3t-cp-orn-correntes--v02--512.webp",
+          "bytes": 55114
+        }
+      ],
+      "segundos_pos": 21.0,
+      "avisos": []
+    }
+  ]
+}
