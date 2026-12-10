@@ -1,0 +1,27 @@
+{
+  "id": "v3t-ig-fachada",
+  "titulo": "DEVO v3 Teatro — Igreja: fachada da Catedral de Damasco",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Dark fairy-tale storybook illustration in the style of a vintage gothic picture book and a Victorian paper toy theatre, confident hand-inked linework, flat gouache colours with subtle paper grain and soft aged texture, elegant and eerie, richly detailed, palette of midnight blue, soft black, ivory paper and antique champagne gold with tiny accents of deep crimson. At night, seen from the cobbled street at the foot of its steps: an enormous ancient basilica, oppressive and intimidating, black stone facade rising far beyond the frame, a heavy bell tower with a huge iron bell, tall pointed arches, a giant double door of dark iron-banded wood with one heavy knocker, strange carved symbols around the portal that resemble but are not christian (eyes inside suns, crescent moons crossed by keys, eight pointed stars, hourglasses), cold silver moonlight, mist on the steps, a few ravens, deliberately unwelcoming silence. Tall vertical full-bleed composition, the upper fifth and the lower third are darker and calm. No people, no characters, no text, no letters, no numbers, no watermark.",
+  "negative": "text, letters, numbers, watermark, logo, signature, photo, 3d render, cgi, neon, sci-fi, futuristic, cyberpunk, purple, violet, green, people, anime character, blurry, cute, cozy, small chapel",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 86101
+    },
+    {
+      "seed": 86102
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024
+    ],
+    "quadro_inteiro": true
+  }
+}
