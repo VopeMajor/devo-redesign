@@ -1,0 +1,26 @@
+{
+  "id": "v3t-rc-tira",
+  "titulo": "DEVO v3 Teatro — RECORD: tira de livro-razão",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Dark fairy-tale storybook illustration in the style of a vintage gothic picture book and a Victorian paper toy theatre, confident hand-inked linework, flat gouache colours with subtle paper grain and soft aged texture, elegant and eerie, richly detailed, palette of midnight blue, soft black, ivory paper and antique champagne gold with tiny accents of deep crimson. One long narrow horizontal strip of aged ivory ledger paper, completely blank, a thin black ink line near the top and bottom edges, torn left and right ends. A single flat cut-out piece seen straight on from the front, isolated on a plain flat mid-grey background, the whole object visible with a small margin, no white outline. No people, no faces, no text, no letters, no numbers, no watermark.",
+  "negative": "text, letters, numbers, writing, handwriting, watermark, logo, signature, photo, 3d render, cgi, neon, sci-fi, purple, face, eyes, blurry, white outline, sticker border, mask",
+  "largura": 1536,
+  "altura": 512,
+  "variacoes": [
+    {
+      "seed": 69041
+    },
+    {
+      "seed": 69042
+    }
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1536,
+    "margem": 0.02,
+    "derivados": [
+      1024
+    ]
+  }
+}
