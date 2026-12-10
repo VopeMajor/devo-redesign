@@ -1,0 +1,34 @@
+{
+  "pedido": "v3t-pc-balde-ferro",
+  "titulo": "DEVO v3 Teatro — Poço: balde de ferro",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 65012,
+      "passos": null,
+      "segundos": 7.6,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-pc-balde-ferro--v01--1537.png",
+          "bytes": 1735151
+        },
+        {
+          "arquivo": "v3t-pc-balde-ferro--v01--1537.webp",
+          "bytes": 282590
+        },
+        {
+          "arquivo": "v3t-pc-balde-ferro--v01--1024.webp",
+          "bytes": 130476
+        }
+      ],
+      "segundos_pos": 31.3,
+      "avisos": []
+    }
+  ]
+}
