@@ -1,0 +1,67 @@
+{
+  "pedido": "v3t-cp-carta",
+  "titulo": "DEVO v3 Teatro — Companhia: carta de fundação",
+  "tipo": "ilustracao",
+  "tamanho_final": 1152,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84321,
+      "passos": null,
+      "segundos": 7.9,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-carta--v01--1152.png",
+          "bytes": 845648
+        },
+        {
+          "arquivo": "v3t-cp-carta--v01--1152.webp",
+          "bytes": 126746
+        },
+        {
+          "arquivo": "v3t-cp-carta--v01--768.webp",
+          "bytes": 48568
+        },
+        {
+          "arquivo": "v3t-cp-carta--v01--512.webp",
+          "bytes": 25806
+        }
+      ],
+      "segundos_pos": 20.6,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84322,
+      "passos": null,
+      "segundos": 7.3,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-carta--v02--1152.png",
+          "bytes": 801894
+        },
+        {
+          "arquivo": "v3t-cp-carta--v02--1152.webp",
+          "bytes": 114906
+        },
+        {
+          "arquivo": "v3t-cp-carta--v02--768.webp",
+          "bytes": 43326
+        },
+        {
+          "arquivo": "v3t-cp-carta--v02--512.webp",
+          "bytes": 23092
+        }
+      ],
+      "segundos_pos": 15.7,
+      "avisos": []
+    }
+  ]
+}
