@@ -1,0 +1,3 @@
+[v3t-arc-estrela] v01: @cf/black-forest-labs/flux-2-klein-9b seed=83117 1024x1536 passos=None (~1,455 neurônios)
+    ok em 10.1s, 1024x1536
+[v3t-arc-estrela] v01: mantido; sem avisos
