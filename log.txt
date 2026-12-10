@@ -1,0 +1,3 @@
+[v3t-dentro-igreja] v01: @cf/black-forest-labs/flux-2-klein-9b seed=62206 1024x1536 passos=None (~1,455 neurônios)
+    ok em 9.8s, 1024x1536
+[v3t-dentro-igreja] v01: mantido; sem avisos
