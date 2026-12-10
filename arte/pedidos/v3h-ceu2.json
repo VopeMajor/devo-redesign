@@ -1,0 +1,27 @@
+{
+  "id": "v3h-ceu2",
+  "titulo": "DEVO v3 Horizonte — céu (sem construções)",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Painterly digital concept art, rich visible brushwork, masterful detail, strict palette of black, cobalt and ice blue, champagne gold. Pure environment painting with absolutely no buildings, no architecture, no doors, no towers, no objects. Only sky: a vast empty night sky filling the whole tall vertical image, deep black-blue, dense fine stars, a soft glowing cobalt nebula in the lower third, two very thin plain champagne-gold orbital rings sweeping across the sky at different tilts like faint planetary rings, the upper right corner is empty dark sky. No people, no text, no letters, no numbers, no purple, no green, no clock faces, no watermark.",
+  "negative": "building, house, tower, cathedral, door, gate, architecture, structure, text, letters, numbers, watermark, logo, people, purple, violet, green, cartoon, 3d render",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 53301
+    },
+    {
+      "seed": 53302
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024
+    ],
+    "quadro_inteiro": true
+  }
+}
