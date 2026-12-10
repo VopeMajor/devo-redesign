@@ -1,0 +1,36 @@
+{
+  "id": "v3t-dentro-record",
+  "titulo": "DEVO v3 Teatro — dentro: record",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Dark fairy-tale storybook illustration in the style of a vintage gothic picture book and a Victorian paper toy theatre, confident hand-inked linework, flat gouache colours with subtle paper grain and soft aged texture, elegant and eerie, richly detailed, palette of midnight blue, soft black, ivory paper and antique champagne gold with tiny accents of deep crimson. Standing at the lectern in the archive hall: the enormous open ledger with blank ivory pages close in the lower half, quill and inkwell, a black ballot urn with a crimson wax seal, endless shelves behind in lamp light. Close immersive view from where a visitor stands, tall vertical full-bleed composition, the upper fifth and the lower third are darker and calm. No people, no characters, no text, no letters, no numbers, no watermark.",
+  "negative": "text, letters, numbers, watermark, logo, signature, photo, 3d render, cgi, neon, sci-fi, futuristic, cyberpunk, purple, violet, green, people, anime character, blurry",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 62200,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 1
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024
+    ],
+    "quadro_inteiro": true,
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null,
+  "referencias": []
+}
