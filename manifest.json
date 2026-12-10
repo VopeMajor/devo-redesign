@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-pc-faixa",
+  "titulo": "DEVO v3 Teatro — Poço: faixa de avisos",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 65071,
+      "passos": null,
+      "segundos": 7.3,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-pc-faixa--v01--1537.png",
+          "bytes": 445679
+        },
+        {
+          "arquivo": "v3t-pc-faixa--v01--1537.webp",
+          "bytes": 86682
+        },
+        {
+          "arquivo": "v3t-pc-faixa--v01--1024.webp",
+          "bytes": 34238
+        }
+      ],
+      "segundos_pos": 27.5,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 65072,
+      "passos": null,
+      "segundos": 8.6,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-pc-faixa--v02--1537.png",
+          "bytes": 520253
+        },
+        {
+          "arquivo": "v3t-pc-faixa--v02--1537.webp",
+          "bytes": 102160
+        },
+        {
+          "arquivo": "v3t-pc-faixa--v02--1024.webp",
+          "bytes": 40110
+        }
+      ],
+      "segundos_pos": 24.8,
+      "avisos": []
+    }
+  ]
+}

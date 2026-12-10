@@ -1,0 +1,6 @@
+[v3t-pc-faixa] v01: @cf/black-forest-labs/flux-2-klein-9b seed=65071 1536x512 passos=None (~1,364 neurônios)
+    ok em 7.3s, 1536x512
+[v3t-pc-faixa] v02: @cf/black-forest-labs/flux-2-klein-9b seed=65072 1536x512 passos=None (~1,364 neurônios)
+    ok em 8.6s, 1536x512
+[v3t-pc-faixa] v01: rembg:birefnet-general; sem avisos
+[v3t-pc-faixa] v02: rembg:birefnet-general; sem avisos
