@@ -1,0 +1,6 @@
+[v3t-vt-carta-verso] v01: @cf/black-forest-labs/flux-2-klein-9b seed=83341 768x1152 passos=None (~1,364 neurônios)
+    ok em 9.2s, 768x1152
+[v3t-vt-carta-verso] v02: @cf/black-forest-labs/flux-2-klein-9b seed=83342 768x1152 passos=None (~1,364 neurônios)
+    ok em 10.4s, 768x1152
+[v3t-vt-carta-verso] v01: rembg:birefnet-general; sem avisos
+[v3t-vt-carta-verso] v02: rembg:birefnet-general; sem avisos

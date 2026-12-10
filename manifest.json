@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-vt-carta-verso",
+  "titulo": "DEVO v3 Teatro — Virtudes: verso da carta de habilidade",
+  "tipo": "ilustracao",
+  "tamanho_final": 1152,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83341,
+      "passos": null,
+      "segundos": 9.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-vt-carta-verso--v01--1152.png",
+          "bytes": 1434838
+        },
+        {
+          "arquivo": "v3t-vt-carta-verso--v01--1152.webp",
+          "bytes": 241160
+        },
+        {
+          "arquivo": "v3t-vt-carta-verso--v01--512.webp",
+          "bytes": 51648
+        }
+      ],
+      "segundos_pos": 33.6,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83342,
+      "passos": null,
+      "segundos": 10.4,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-vt-carta-verso--v02--1152.png",
+          "bytes": 1511852
+        },
+        {
+          "arquivo": "v3t-vt-carta-verso--v02--1152.webp",
+          "bytes": 267362
+        },
+        {
+          "arquivo": "v3t-vt-carta-verso--v02--512.webp",
+          "bytes": 59132
+        }
+      ],
+      "segundos_pos": 27.9,
+      "avisos": []
+    }
+  ]
+}

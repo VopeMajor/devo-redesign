@@ -1,0 +1,44 @@
+{
+  "id": "v3t-vt-carta-verso",
+  "titulo": "DEVO v3 Teatro — Virtudes: verso da carta de habilidade",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Dark fairy-tale storybook illustration in the style of a vintage gothic picture book and a Victorian paper toy theatre, confident hand-inked linework, flat gouache colours with subtle paper grain and soft aged texture, elegant and eerie, richly detailed, palette of midnight blue, soft black, ivory paper and antique champagne gold with tiny accents of deep crimson. The back of one tall ornate antique tarot card: thick ivory card-stock border with rounded corners, midnight blue field with a fine symmetrical gold lattice, in the very centre one large gold six-petalled gothic rose window rosette with a small crimson gem in the middle, six tiny gold stars around it, thin gold rays. A single flat cut-out piece seen straight on from the front, isolated on a plain flat mid-grey background, the whole object visible with a small margin, no white outline. No people, no faces, no text, no letters, no numbers, no watermark.",
+  "negative": "text, letters, numbers, numerals, writing, handwriting, watermark, logo, signature, photo, 3d render, cgi, neon, sci-fi, purple, violet, blurry, white outline, sticker border, face, person, playing card suits",
+  "largura": 768,
+  "altura": 1152,
+  "variacoes": [
+    {
+      "seed": 83341,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 768,
+      "altura": 1152,
+      "prompt_extra": "",
+      "n": 1
+    },
+    {
+      "seed": 83342,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 768,
+      "altura": 1152,
+      "prompt_extra": "",
+      "n": 2
+    }
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1152,
+    "margem": 0.02,
+    "derivados": [
+      512
+    ],
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null,
+  "referencias": []
+}
