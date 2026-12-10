@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-vt-diario",
+  "titulo": "DEVO v3 Teatro — Virtudes: o Diário do personagem",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83361,
+      "passos": null,
+      "segundos": 14.7,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-vt-diario--v01--1024.png",
+          "bytes": 794649
+        },
+        {
+          "arquivo": "v3t-vt-diario--v01--1024.webp",
+          "bytes": 125742
+        },
+        {
+          "arquivo": "v3t-vt-diario--v01--512.webp",
+          "bytes": 36360
+        }
+      ],
+      "segundos_pos": 33.8,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83362,
+      "passos": null,
+      "segundos": 9.0,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-vt-diario--v02--1024.png",
+          "bytes": 798671
+        },
+        {
+          "arquivo": "v3t-vt-diario--v02--1024.webp",
+          "bytes": 127490
+        },
+        {
+          "arquivo": "v3t-vt-diario--v02--512.webp",
+          "bytes": 36534
+        }
+      ],
+      "segundos_pos": 27.7,
+      "avisos": []
+    }
+  ]
+}
