@@ -1,0 +1,67 @@
+{
+  "pedido": "v3t-carta-glowstone-pebble",
+  "titulo": "Carta Bastião 02 — Glowstone Pebble",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 82111,
+      "passos": null,
+      "segundos": 7.8,
+      "neuronios_estimados": 1386,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-carta-glowstone-pebble--v01--1536.png",
+          "bytes": 2328490
+        },
+        {
+          "arquivo": "v3t-carta-glowstone-pebble--v01--1536.webp",
+          "bytes": 479776
+        },
+        {
+          "arquivo": "v3t-carta-glowstone-pebble--v01--1024.webp",
+          "bytes": 170412
+        },
+        {
+          "arquivo": "v3t-carta-glowstone-pebble--v01--768.webp",
+          "bytes": 102984
+        }
+      ],
+      "segundos_pos": 1.3,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 82112,
+      "passos": null,
+      "segundos": 8.9,
+      "neuronios_estimados": 1386,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-carta-glowstone-pebble--v02--1536.png",
+          "bytes": 2253658
+        },
+        {
+          "arquivo": "v3t-carta-glowstone-pebble--v02--1536.webp",
+          "bytes": 462278
+        },
+        {
+          "arquivo": "v3t-carta-glowstone-pebble--v02--1024.webp",
+          "bytes": 164864
+        },
+        {
+          "arquivo": "v3t-carta-glowstone-pebble--v02--768.webp",
+          "bytes": 100846
+        }
+      ],
+      "segundos_pos": 1.3,
+      "avisos": []
+    }
+  ]
+}
