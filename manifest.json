@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cp-tex-ouro",
+  "titulo": "DEVO v3 Teatro — Companhia: textura de folha de ouro",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84351,
+      "passos": null,
+      "segundos": 6.7,
+      "neuronios_estimados": 1364,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-tex-ouro--v01--1024.png",
+          "bytes": 2036177
+        },
+        {
+          "arquivo": "v3t-cp-tex-ouro--v01--1024.webp",
+          "bytes": 407012
+        },
+        {
+          "arquivo": "v3t-cp-tex-ouro--v01--512.webp",
+          "bytes": 58474
+        }
+      ],
+      "segundos_pos": 1.0,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84352,
+      "passos": null,
+      "segundos": 6.1,
+      "neuronios_estimados": 1364,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-tex-ouro--v02--1024.png",
+          "bytes": 1927637
+        },
+        {
+          "arquivo": "v3t-cp-tex-ouro--v02--1024.webp",
+          "bytes": 380224
+        },
+        {
+          "arquivo": "v3t-cp-tex-ouro--v02--512.webp",
+          "bytes": 58234
+        }
+      ],
+      "segundos_pos": 1.0,
+      "avisos": []
+    }
+  ]
+}
