@@ -1,0 +1,61 @@
+{
+  "pedido": "v3t-pc-poco2",
+  "titulo": "DEVO v3 Teatro — Poço por dentro (milenar, sem balde)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 66011,
+      "passos": null,
+      "segundos": 9.8,
+      "neuronios_estimados": 1409,
+      "fundo": "rembg:birefnet-general",
+      "ilhas_removidas": 1,
+      "arquivos": [
+        {
+          "arquivo": "v3t-pc-poco2--v01--1537.png",
+          "bytes": 1347905
+        },
+        {
+          "arquivo": "v3t-pc-poco2--v01--1537.webp",
+          "bytes": 314062
+        },
+        {
+          "arquivo": "v3t-pc-poco2--v01--1024.webp",
+          "bytes": 154342
+        }
+      ],
+      "segundos_pos": 41.7,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 66012,
+      "passos": null,
+      "segundos": 10.1,
+      "neuronios_estimados": 1409,
+      "fundo": "rembg:birefnet-general",
+      "ilhas_removidas": 4,
+      "arquivos": [
+        {
+          "arquivo": "v3t-pc-poco2--v02--1537.png",
+          "bytes": 1305043
+        },
+        {
+          "arquivo": "v3t-pc-poco2--v02--1537.webp",
+          "bytes": 314936
+        },
+        {
+          "arquivo": "v3t-pc-poco2--v02--1024.webp",
+          "bytes": 152084
+        }
+      ],
+      "segundos_pos": 33.9,
+      "avisos": []
+    }
+  ]
+}
