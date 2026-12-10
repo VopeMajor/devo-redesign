@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-peca-torres2",
+  "titulo": "DEVO v3 Teatro — peça das Torres (refeita)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 63061,
+      "passos": null,
+      "segundos": 10.7,
+      "neuronios_estimados": 1386,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-peca-torres2--v01--1537.png",
+          "bytes": 814951
+        },
+        {
+          "arquivo": "v3t-peca-torres2--v01--1537.webp",
+          "bytes": 155582
+        },
+        {
+          "arquivo": "v3t-peca-torres2--v01--1024.webp",
+          "bytes": 69786
+        }
+      ],
+      "segundos_pos": 18.6,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 63062,
+      "passos": null,
+      "segundos": 13.0,
+      "neuronios_estimados": 1386,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-peca-torres2--v02--1537.png",
+          "bytes": 728556
+        },
+        {
+          "arquivo": "v3t-peca-torres2--v02--1537.webp",
+          "bytes": 141118
+        },
+        {
+          "arquivo": "v3t-peca-torres2--v02--1024.webp",
+          "bytes": 64474
+        }
+      ],
+      "segundos_pos": 14.7,
+      "avisos": []
+    }
+  ]
+}
