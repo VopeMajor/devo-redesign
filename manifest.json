@@ -1,0 +1,59 @@
+{
+  "pedido": "v3h-ceu",
+  "titulo": "DEVO v3 Horizonte — céu",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 53201,
+      "passos": null,
+      "segundos": 8.4,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3h-ceu--v01--1536.png",
+          "bytes": 2990533
+        },
+        {
+          "arquivo": "v3h-ceu--v01--1536.webp",
+          "bytes": 596412
+        },
+        {
+          "arquivo": "v3h-ceu--v01--1024.webp",
+          "bytes": 202356
+        }
+      ],
+      "segundos_pos": 1.9,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 53202,
+      "passos": null,
+      "segundos": 8.6,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3h-ceu--v02--1536.png",
+          "bytes": 2680468
+        },
+        {
+          "arquivo": "v3h-ceu--v02--1536.webp",
+          "bytes": 485444
+        },
+        {
+          "arquivo": "v3h-ceu--v02--1024.webp",
+          "bytes": 177798
+        }
+      ],
+      "segundos_pos": 2.2,
+      "avisos": []
+    }
+  ]
+}

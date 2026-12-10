@@ -1,0 +1,6 @@
+[v3h-ceu] v01: @cf/black-forest-labs/flux-2-klein-9b seed=53201 1024x1536 passos=None (~1,455 neurônios)
+    ok em 8.4s, 1024x1536
+[v3h-ceu] v02: @cf/black-forest-labs/flux-2-klein-9b seed=53202 1024x1536 passos=None (~1,455 neurônios)
+    ok em 8.6s, 1024x1536
+[v3h-ceu] v01: mantido; sem avisos
+[v3h-ceu] v02: mantido; sem avisos
