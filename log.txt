@@ -1,0 +1,3 @@
+[v3t-dentro-casa] v01: @cf/black-forest-labs/flux-2-klein-9b seed=62301 1024x1536 passos=None (~1,455 neurônios)
+    ok em 9.5s, 1024x1536
+[v3t-dentro-casa] v01: mantido; sem avisos
