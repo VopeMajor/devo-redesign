@@ -1,0 +1,9 @@
+[v3t-ar-moldura2] v01: @cf/black-forest-labs/flux-2-klein-9b seed=83261 1024x1536 passos=None (~1,455 neurônios)
+    ok em 10.8s, 1024x1536
+[v3t-ar-moldura2] v02: @cf/black-forest-labs/flux-2-klein-9b seed=83262 1024x1536 passos=None (~1,455 neurônios)
+    ok em 10.6s, 1024x1536
+[v3t-ar-moldura2] v03: @cf/black-forest-labs/flux-2-klein-9b seed=83263 1024x1536 passos=None (~1,455 neurônios)
+    ok em 9.9s, 1024x1536
+[v3t-ar-moldura2] v01: rembg:birefnet-general; sem avisos
+[v3t-ar-moldura2] v02: rembg:birefnet-general; sem avisos
+[v3t-ar-moldura2] v03: rembg:birefnet-general; sem avisos

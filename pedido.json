@@ -1,0 +1,53 @@
+{
+  "id": "v3t-ar-moldura2",
+  "titulo": "DEVO v3 Teatro — Arcanos: moldura da lâmina (janela larga)",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Dark fairy-tale storybook illustration in the style of a vintage gothic picture book and a Victorian paper toy theatre, confident hand-inked linework, flat gouache colours with subtle paper grain and soft aged texture, elegant and eerie, richly detailed, palette of midnight blue, soft black, ivory paper and antique champagne gold with tiny accents of deep crimson. The front of one ornate antique tarot card, an empty blank template with no picture on it: a thin ivory card-stock edge with rounded corners, then a narrow midnight blue border decorated with fine antique gold filigree, tiny stars and crescent moons; a very large wide window with a gently rounded arched top that fills almost the whole card, as wide as possible, leaving only a slim decorated border on the left and on the right, the inside of the window completely empty, flat plain pale ivory paper with nothing drawn in it, edged by a thin gold moulding; under the window a wide empty horizontal ivory ribbon banner with curled ends; a small gold crescent moon ornament at the top centre above the arch. A single flat cut-out piece seen straight on from the front, isolated on a plain flat mid-grey background, the whole object visible with a small margin, no white outline. No people, no faces, no text, no letters, no numbers, no watermark.",
+  "negative": "text, letters, numbers, numerals, writing, handwriting, watermark, logo, signature, photo, 3d render, cgi, neon, sci-fi, purple, violet, blurry, white outline, sticker border, face, person, playing card suits",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 83261,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 1
+    },
+    {
+      "seed": 83262,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 2
+    },
+    {
+      "seed": 83263,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 3
+    }
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1536,
+    "margem": 0.02,
+    "derivados": [
+      1024
+    ],
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null,
+  "referencias": []
+}
