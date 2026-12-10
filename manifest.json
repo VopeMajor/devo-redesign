@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cp-fig-espada",
+  "titulo": "DEVO v3 Teatro — Companhia: figura do brasão (espada)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84141,
+      "passos": null,
+      "segundos": 7.4,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-espada--v01--1023.png",
+          "bytes": 237664
+        },
+        {
+          "arquivo": "v3t-cp-fig-espada--v01--1023.webp",
+          "bytes": 49382
+        },
+        {
+          "arquivo": "v3t-cp-fig-espada--v01--512.webp",
+          "bytes": 14800
+        }
+      ],
+      "segundos_pos": 16.7,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84142,
+      "passos": null,
+      "segundos": 19.5,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-espada--v02--1023.png",
+          "bytes": 205825
+        },
+        {
+          "arquivo": "v3t-cp-fig-espada--v02--1023.webp",
+          "bytes": 44690
+        },
+        {
+          "arquivo": "v3t-cp-fig-espada--v02--512.webp",
+          "bytes": 13380
+        }
+      ],
+      "segundos_pos": 12.9,
+      "avisos": []
+    }
+  ]
+}
