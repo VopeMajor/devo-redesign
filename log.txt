@@ -1,0 +1,6 @@
+[v3t-cp-fig-ampulheta] v01: @cf/black-forest-labs/flux-2-klein-9b seed=84131 1024x1024 passos=None (~1,364 neurônios)
+    ok em 9.1s, 1024x1024
+[v3t-cp-fig-ampulheta] v02: @cf/black-forest-labs/flux-2-klein-9b seed=84132 1024x1024 passos=None (~1,364 neurônios)
+    ok em 8.2s, 1024x1024
+[v3t-cp-fig-ampulheta] v01: rembg:birefnet-general; sem avisos
+[v3t-cp-fig-ampulheta] v02: rembg:birefnet-general; sem avisos
