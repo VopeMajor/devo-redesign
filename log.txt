@@ -1,0 +1,9 @@
+[v3t-px-galo] v01: @cf/black-forest-labs/flux-2-klein-9b seed=88121 1536x768 passos=None (~1,432 neurônios)
+    ok em 6.5s, 1536x768
+[v3t-px-galo] v02: @cf/black-forest-labs/flux-2-klein-9b seed=88122 1536x768 passos=None (~1,432 neurônios)
+    ok em 8.1s, 1536x768
+[v3t-px-galo] v03: @cf/black-forest-labs/flux-2-klein-9b seed=88123 1536x768 passos=None (~1,432 neurônios)
+    ok em 7.1s, 1536x768
+[v3t-px-galo] v01: mantido; sem avisos
+[v3t-px-galo] v02: mantido; sem avisos
+[v3t-px-galo] v03: mantido; sem avisos

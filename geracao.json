@@ -1,0 +1,50 @@
+{
+  "pedido": "v3t-px-galo",
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 88121,
+      "passos": null,
+      "largura": 1536,
+      "altura": 768,
+      "neuronios_estimados": 1432,
+      "ok": true,
+      "segundos": 6.5,
+      "tamanho_real": [
+        1536,
+        768
+      ]
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 88122,
+      "passos": null,
+      "largura": 1536,
+      "altura": 768,
+      "neuronios_estimados": 1432,
+      "ok": true,
+      "segundos": 8.1,
+      "tamanho_real": [
+        1536,
+        768
+      ]
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 88123,
+      "passos": null,
+      "largura": 1536,
+      "altura": 768,
+      "neuronios_estimados": 1432,
+      "ok": true,
+      "segundos": 7.1,
+      "tamanho_real": [
+        1536,
+        768
+      ]
+    }
+  ]
+}
