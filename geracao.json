@@ -1,0 +1,35 @@
+{
+  "pedido": "v3t-rc-gaveta",
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 69031,
+      "passos": null,
+      "largura": 1536,
+      "altura": 768,
+      "neuronios_estimados": 1386,
+      "ok": true,
+      "segundos": 9.5,
+      "tamanho_real": [
+        1536,
+        768
+      ]
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 69032,
+      "passos": null,
+      "largura": 1536,
+      "altura": 768,
+      "neuronios_estimados": 1386,
+      "ok": true,
+      "segundos": 10.4,
+      "tamanho_real": [
+        1536,
+        768
+      ]
+    }
+  ]
+}

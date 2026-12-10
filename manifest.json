@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-rc-gaveta",
+  "titulo": "DEVO v3 Teatro — RECORD: gaveta de arquivo",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 69031,
+      "passos": null,
+      "segundos": 9.5,
+      "neuronios_estimados": 1386,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-rc-gaveta--v01--1537.png",
+          "bytes": 1683036
+        },
+        {
+          "arquivo": "v3t-rc-gaveta--v01--1537.webp",
+          "bytes": 265930
+        },
+        {
+          "arquivo": "v3t-rc-gaveta--v01--1024.webp",
+          "bytes": 111352
+        }
+      ],
+      "segundos_pos": 34.7,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 69032,
+      "passos": null,
+      "segundos": 10.4,
+      "neuronios_estimados": 1386,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-rc-gaveta--v02--1537.png",
+          "bytes": 1888022
+        },
+        {
+          "arquivo": "v3t-rc-gaveta--v02--1537.webp",
+          "bytes": 298610
+        },
+        {
+          "arquivo": "v3t-rc-gaveta--v02--1024.webp",
+          "bytes": 114992
+        }
+      ],
+      "segundos_pos": 29.6,
+      "avisos": []
+    }
+  ]
+}
