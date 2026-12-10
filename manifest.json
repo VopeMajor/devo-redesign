@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-ca-marca-folga",
+  "titulo": "DEVO v3 Teatro — Calendário: marca de folga",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 85171,
+      "passos": null,
+      "segundos": 6.8,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ca-marca-folga--v01--1023.png",
+          "bytes": 487226
+        },
+        {
+          "arquivo": "v3t-ca-marca-folga--v01--1023.webp",
+          "bytes": 103384
+        },
+        {
+          "arquivo": "v3t-ca-marca-folga--v01--512.webp",
+          "bytes": 35656
+        }
+      ],
+      "segundos_pos": 33.6,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 85172,
+      "passos": null,
+      "segundos": 9.9,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ca-marca-folga--v02--1023.png",
+          "bytes": 1491071
+        },
+        {
+          "arquivo": "v3t-ca-marca-folga--v02--1023.webp",
+          "bytes": 260388
+        },
+        {
+          "arquivo": "v3t-ca-marca-folga--v02--512.webp",
+          "bytes": 68450
+        }
+      ],
+      "segundos_pos": 29.6,
+      "avisos": []
+    }
+  ]
+}
