@@ -1,0 +1,6 @@
+[v3t-pc-mostrador] v01: @cf/black-forest-labs/flux-2-klein-9b seed=65041 1024x1024 passos=None (~1,364 neurônios)
+    ok em 7.8s, 1024x1024
+[v3t-pc-mostrador] v02: @cf/black-forest-labs/flux-2-klein-9b seed=65042 1024x1024 passos=None (~1,364 neurônios)
+    ok em 7.0s, 1024x1024
+[v3t-pc-mostrador] v01: rembg:birefnet-general; sem avisos
+[v3t-pc-mostrador] v02: rembg:birefnet-general; sem avisos
