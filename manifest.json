@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-ca-marca-atencao",
+  "titulo": "DEVO v3 Teatro — Calendário: marca de atenção",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 85161,
+      "passos": null,
+      "segundos": 9.1,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ca-marca-atencao--v01--1023.png",
+          "bytes": 1201519
+        },
+        {
+          "arquivo": "v3t-ca-marca-atencao--v01--1023.webp",
+          "bytes": 245420
+        },
+        {
+          "arquivo": "v3t-ca-marca-atencao--v01--512.webp",
+          "bytes": 64520
+        }
+      ],
+      "segundos_pos": 34.7,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 85162,
+      "passos": null,
+      "segundos": 7.6,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ca-marca-atencao--v02--1023.png",
+          "bytes": 1873847
+        },
+        {
+          "arquivo": "v3t-ca-marca-atencao--v02--1023.webp",
+          "bytes": 363924
+        },
+        {
+          "arquivo": "v3t-ca-marca-atencao--v02--512.webp",
+          "bytes": 89698
+        }
+      ],
+      "segundos_pos": 28.8,
+      "avisos": []
+    }
+  ]
+}
