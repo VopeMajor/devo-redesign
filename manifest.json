@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-ig-fachada",
+  "titulo": "DEVO v3 Teatro — Igreja: fachada da Catedral de Damasco",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 86101,
+      "passos": null,
+      "segundos": 10.7,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ig-fachada--v01--1536.png",
+          "bytes": 2926019
+        },
+        {
+          "arquivo": "v3t-ig-fachada--v01--1536.webp",
+          "bytes": 573912
+        },
+        {
+          "arquivo": "v3t-ig-fachada--v01--1024.webp",
+          "bytes": 177606
+        }
+      ],
+      "segundos_pos": 1.8,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 86102,
+      "passos": null,
+      "segundos": 12.6,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ig-fachada--v02--1536.png",
+          "bytes": 3203177
+        },
+        {
+          "arquivo": "v3t-ig-fachada--v02--1536.webp",
+          "bytes": 664640
+        },
+        {
+          "arquivo": "v3t-ig-fachada--v02--1024.webp",
+          "bytes": 221216
+        }
+      ],
+      "segundos_pos": 1.7,
+      "avisos": []
+    }
+  ]
+}
