@@ -1,0 +1,6 @@
+[v3t-ca-livro] v01: @cf/black-forest-labs/flux-2-klein-9b seed=85131 1152x768 passos=None (~1,364 neurônios)
+    ok em 7.3s, 1152x768
+[v3t-ca-livro] v02: @cf/black-forest-labs/flux-2-klein-9b seed=85132 1152x768 passos=None (~1,364 neurônios)
+    ok em 8.7s, 1152x768
+[v3t-ca-livro] v01: rembg:birefnet-general; sem avisos
+[v3t-ca-livro] v02: rembg:birefnet-general; sem avisos
