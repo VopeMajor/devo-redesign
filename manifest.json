@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-ca-pena",
+  "titulo": "DEVO v3 Teatro — Calendário: pena e tinteiro",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 85191,
+      "passos": null,
+      "segundos": 8.0,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ca-pena--v01--1023.png",
+          "bytes": 530085
+        },
+        {
+          "arquivo": "v3t-ca-pena--v01--1023.webp",
+          "bytes": 105568
+        },
+        {
+          "arquivo": "v3t-ca-pena--v01--512.webp",
+          "bytes": 29860
+        }
+      ],
+      "segundos_pos": 33.4,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 85192,
+      "passos": null,
+      "segundos": 8.3,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ca-pena--v02--1023.png",
+          "bytes": 488511
+        },
+        {
+          "arquivo": "v3t-ca-pena--v02--1023.webp",
+          "bytes": 99686
+        },
+        {
+          "arquivo": "v3t-ca-pena--v02--512.webp",
+          "bytes": 29118
+        }
+      ],
+      "segundos_pos": 28.4,
+      "avisos": []
+    }
+  ]
+}
