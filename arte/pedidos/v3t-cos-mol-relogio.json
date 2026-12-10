@@ -1,0 +1,26 @@
+{
+  "id": "v3t-cos-mol-relogio",
+  "titulo": "DEVO v3 Teatro — moldura Relógio do Fim",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Dark fairy-tale storybook illustration in the style of a vintage gothic picture book and a Victorian paper toy theatre, confident hand-inked linework, flat gouache colours with subtle paper grain and soft aged texture, elegant and eerie, richly detailed, palette of midnight blue, soft black, ivory paper and antique champagne gold with tiny accents of deep crimson. An ornate oval portrait frame built like an old tower clock: an arc of brass clock-face tick marks around the top, exposed brass gears at both sides and a short pendulum hanging at the bottom, black iron and antique gold; the oval inside is plain flat empty ivory paper, nothing inside. A single flat cut-out piece seen straight on from the front, isolated on a plain flat mid-grey background, the whole object visible with a small margin, no white outline. No people, no faces, no text, no letters, no numbers, no watermark.",
+  "negative": "text, letters, numbers, writing, handwriting, watermark, logo, signature, photo, 3d render, cgi, neon, purple, face, person, blurry, white outline, sticker border",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 84001
+    },
+    {
+      "seed": 84002
+    }
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1536,
+    "margem": 0.02,
+    "derivados": [
+      1024
+    ]
+  }
+}
