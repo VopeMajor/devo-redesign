@@ -1,0 +1,35 @@
+{
+  "pedido": "v3t-rc-moldura",
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 68021,
+      "passos": null,
+      "largura": 1024,
+      "altura": 1280,
+      "neuronios_estimados": 1409,
+      "ok": true,
+      "segundos": 13.1,
+      "tamanho_real": [
+        1024,
+        1280
+      ]
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 68022,
+      "passos": null,
+      "largura": 1024,
+      "altura": 1280,
+      "neuronios_estimados": 1409,
+      "ok": true,
+      "segundos": 9.2,
+      "tamanho_real": [
+        1024,
+        1280
+      ]
+    }
+  ]
+}

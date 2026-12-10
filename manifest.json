@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-rc-moldura",
+  "titulo": "DEVO v3 Teatro — RECORD: moldura oval do retrato",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 68021,
+      "passos": null,
+      "segundos": 13.1,
+      "neuronios_estimados": 1409,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-rc-moldura--v01--1537.png",
+          "bytes": 1925416
+        },
+        {
+          "arquivo": "v3t-rc-moldura--v01--1537.webp",
+          "bytes": 307372
+        },
+        {
+          "arquivo": "v3t-rc-moldura--v01--1024.webp",
+          "bytes": 143850
+        }
+      ],
+      "segundos_pos": 22.3,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 68022,
+      "passos": null,
+      "segundos": 9.2,
+      "neuronios_estimados": 1409,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-rc-moldura--v02--1537.png",
+          "bytes": 1787532
+        },
+        {
+          "arquivo": "v3t-rc-moldura--v02--1537.webp",
+          "bytes": 310738
+        },
+        {
+          "arquivo": "v3t-rc-moldura--v02--1024.webp",
+          "bytes": 146618
+        }
+      ],
+      "segundos_pos": 17.1,
+      "avisos": []
+    }
+  ]
+}
