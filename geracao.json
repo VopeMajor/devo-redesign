@@ -1,0 +1,35 @@
+{
+  "pedido": "v3t-vt-carta-frente",
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83321,
+      "passos": null,
+      "largura": 768,
+      "altura": 1152,
+      "neuronios_estimados": 1364,
+      "ok": true,
+      "segundos": 8.4,
+      "tamanho_real": [
+        768,
+        1152
+      ]
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83322,
+      "passos": null,
+      "largura": 768,
+      "altura": 1152,
+      "neuronios_estimados": 1364,
+      "ok": true,
+      "segundos": 8.8,
+      "tamanho_real": [
+        768,
+        1152
+      ]
+    }
+  ]
+}

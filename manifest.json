@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-vt-carta-frente",
+  "titulo": "DEVO v3 Teatro — Virtudes: carta de habilidade comum",
+  "tipo": "ilustracao",
+  "tamanho_final": 1152,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83321,
+      "passos": null,
+      "segundos": 8.4,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-vt-carta-frente--v01--1152.png",
+          "bytes": 971683
+        },
+        {
+          "arquivo": "v3t-vt-carta-frente--v01--1152.webp",
+          "bytes": 129564
+        },
+        {
+          "arquivo": "v3t-vt-carta-frente--v01--512.webp",
+          "bytes": 21040
+        }
+      ],
+      "segundos_pos": 33.4,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83322,
+      "passos": null,
+      "segundos": 8.8,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-vt-carta-frente--v02--1152.png",
+          "bytes": 927003
+        },
+        {
+          "arquivo": "v3t-vt-carta-frente--v02--1152.webp",
+          "bytes": 107164
+        },
+        {
+          "arquivo": "v3t-vt-carta-frente--v02--512.webp",
+          "bytes": 18444
+        }
+      ],
+      "segundos_pos": 30.1,
+      "avisos": []
+    }
+  ]
+}
