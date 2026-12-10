@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-ig-flauta",
+  "titulo": "DEVO v3 Teatro — Igreja: flauta de osso",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 86151,
+      "passos": null,
+      "segundos": 8.3,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ig-flauta--v01--1023.png",
+          "bytes": 387596
+        },
+        {
+          "arquivo": "v3t-ig-flauta--v01--1023.webp",
+          "bytes": 89162
+        },
+        {
+          "arquivo": "v3t-ig-flauta--v01--512.webp",
+          "bytes": 27998
+        }
+      ],
+      "segundos_pos": 24.2,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 86152,
+      "passos": null,
+      "segundos": 7.8,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ig-flauta--v02--1023.png",
+          "bytes": 378316
+        },
+        {
+          "arquivo": "v3t-ig-flauta--v02--1023.webp",
+          "bytes": 83726
+        },
+        {
+          "arquivo": "v3t-ig-flauta--v02--512.webp",
+          "bytes": 25032
+        }
+      ],
+      "segundos_pos": 30.6,
+      "avisos": []
+    }
+  ]
+}
