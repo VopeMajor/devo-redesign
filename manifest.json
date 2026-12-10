@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cos-bal-confissao",
+  "titulo": "DEVO v3 Teatro — balão Confissão Carmesim",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 82005,
+      "passos": null,
+      "segundos": 9.2,
+      "neuronios_estimados": 1455,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cos-bal-confissao--v01--1537.png",
+          "bytes": 1991280
+        },
+        {
+          "arquivo": "v3t-cos-bal-confissao--v01--1537.webp",
+          "bytes": 320768
+        },
+        {
+          "arquivo": "v3t-cos-bal-confissao--v01--1024.webp",
+          "bytes": 118820
+        }
+      ],
+      "segundos_pos": 35.3,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 82006,
+      "passos": null,
+      "segundos": 9.0,
+      "neuronios_estimados": 1455,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cos-bal-confissao--v02--1537.png",
+          "bytes": 1976203
+        },
+        {
+          "arquivo": "v3t-cos-bal-confissao--v02--1537.webp",
+          "bytes": 295236
+        },
+        {
+          "arquivo": "v3t-cos-bal-confissao--v02--1024.webp",
+          "bytes": 97908
+        }
+      ],
+      "segundos_pos": 29.2,
+      "avisos": []
+    }
+  ]
+}
