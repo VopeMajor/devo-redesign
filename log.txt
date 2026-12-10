@@ -1,0 +1,6 @@
+[v3t-cp-tex-guache] v01: @cf/black-forest-labs/flux-2-klein-9b seed=84341 1024x1024 passos=None (~1,364 neurônios)
+    ok em 6.2s, 1024x1024
+[v3t-cp-tex-guache] v02: @cf/black-forest-labs/flux-2-klein-9b seed=84342 1024x1024 passos=None (~1,364 neurônios)
+    ok em 6.1s, 1024x1024
+[v3t-cp-tex-guache] v01: mantido; sem avisos
+[v3t-cp-tex-guache] v02: mantido; sem avisos
