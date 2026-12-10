@@ -1,0 +1,34 @@
+{
+  "pedido": "v3t-pc-moeda-incomum",
+  "titulo": "DEVO v3 Teatro — Poço: dracma incomum",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 65022,
+      "passos": null,
+      "segundos": 7.5,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-pc-moeda-incomum--v01--1537.png",
+          "bytes": 2600453
+        },
+        {
+          "arquivo": "v3t-pc-moeda-incomum--v01--1537.webp",
+          "bytes": 367240
+        },
+        {
+          "arquivo": "v3t-pc-moeda-incomum--v01--1024.webp",
+          "bytes": 180016
+        }
+      ],
+      "segundos_pos": 32.4,
+      "avisos": []
+    }
+  ]
+}
