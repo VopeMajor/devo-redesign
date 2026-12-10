@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-fundo-poco",
+  "titulo": "DEVO v3 Teatro — pano do Poço",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 61001,
+      "passos": null,
+      "segundos": 9.0,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-fundo-poco--v01--1536.png",
+          "bytes": 3334813
+        },
+        {
+          "arquivo": "v3t-fundo-poco--v01--1536.webp",
+          "bytes": 699464
+        },
+        {
+          "arquivo": "v3t-fundo-poco--v01--1024.webp",
+          "bytes": 227098
+        }
+      ],
+      "segundos_pos": 2.3,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 61002,
+      "passos": null,
+      "segundos": 10.4,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-fundo-poco--v02--1536.png",
+          "bytes": 3368251
+        },
+        {
+          "arquivo": "v3t-fundo-poco--v02--1536.webp",
+          "bytes": 714500
+        },
+        {
+          "arquivo": "v3t-fundo-poco--v02--1024.webp",
+          "bytes": 256206
+        }
+      ],
+      "segundos_pos": 2.2,
+      "avisos": []
+    }
+  ]
+}
