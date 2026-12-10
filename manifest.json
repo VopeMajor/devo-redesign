@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-ui-placa",
+  "titulo": "DEVO v3 Teatro — placa",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 63001,
+      "passos": null,
+      "segundos": 8.3,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ui-placa--v01--1537.png",
+          "bytes": 1223866
+        },
+        {
+          "arquivo": "v3t-ui-placa--v01--1537.webp",
+          "bytes": 189574
+        },
+        {
+          "arquivo": "v3t-ui-placa--v01--1024.webp",
+          "bytes": 73432
+        }
+      ],
+      "segundos_pos": 18.3,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 63002,
+      "passos": null,
+      "segundos": 7.3,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ui-placa--v02--1537.png",
+          "bytes": 1279012
+        },
+        {
+          "arquivo": "v3t-ui-placa--v02--1537.webp",
+          "bytes": 212246
+        },
+        {
+          "arquivo": "v3t-ui-placa--v02--1024.webp",
+          "bytes": 87408
+        }
+      ],
+      "segundos_pos": 19.9,
+      "avisos": []
+    }
+  ]
+}
