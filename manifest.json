@@ -1,0 +1,84 @@
+{
+  "pedido": "v3t-px-galo2",
+  "titulo": "DEVO v3 Teatro — Casa em pixel: o Galo no estilo do boneco",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 88131,
+      "passos": null,
+      "segundos": 7.9,
+      "neuronios_estimados": 1477,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-px-galo2--v01--1536.png",
+          "bytes": 739131
+        },
+        {
+          "arquivo": "v3t-px-galo2--v01--1536.webp",
+          "bytes": 63530
+        },
+        {
+          "arquivo": "v3t-px-galo2--v01--1024.webp",
+          "bytes": 32468
+        }
+      ],
+      "segundos_pos": 2.0,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 88132,
+      "passos": null,
+      "segundos": 7.4,
+      "neuronios_estimados": 1477,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-px-galo2--v02--1536.png",
+          "bytes": 799772
+        },
+        {
+          "arquivo": "v3t-px-galo2--v02--1536.webp",
+          "bytes": 68246
+        },
+        {
+          "arquivo": "v3t-px-galo2--v02--1024.webp",
+          "bytes": 33710
+        }
+      ],
+      "segundos_pos": 1.9,
+      "avisos": []
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 88133,
+      "passos": null,
+      "segundos": 7.9,
+      "neuronios_estimados": 1477,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-px-galo2--v03--1536.png",
+          "bytes": 861428
+        },
+        {
+          "arquivo": "v3t-px-galo2--v03--1536.webp",
+          "bytes": 84820
+        },
+        {
+          "arquivo": "v3t-px-galo2--v03--1024.webp",
+          "bytes": 46088
+        }
+      ],
+      "segundos_pos": 2.0,
+      "avisos": []
+    }
+  ]
+}
