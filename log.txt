@@ -1,0 +1,6 @@
+[v3t-ui-etiqueta] v01: @cf/black-forest-labs/flux-2-klein-9b seed=63041 1280x512 passos=None (~1,364 neurônios)
+    ok em 7.1s, 1280x512
+[v3t-ui-etiqueta] v02: @cf/black-forest-labs/flux-2-klein-9b seed=63042 1280x512 passos=None (~1,364 neurônios)
+    ok em 8.2s, 1280x512
+[v3t-ui-etiqueta] v01: rembg:birefnet-general; sem avisos
+[v3t-ui-etiqueta] v02: rembg:birefnet-general; sem avisos

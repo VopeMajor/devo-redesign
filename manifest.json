@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-ui-etiqueta",
+  "titulo": "DEVO v3 Teatro — bilhete",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 63041,
+      "passos": null,
+      "segundos": 7.1,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ui-etiqueta--v01--1537.png",
+          "bytes": 1038016
+        },
+        {
+          "arquivo": "v3t-ui-etiqueta--v01--1537.webp",
+          "bytes": 141092
+        },
+        {
+          "arquivo": "v3t-ui-etiqueta--v01--1024.webp",
+          "bytes": 51114
+        }
+      ],
+      "segundos_pos": 17.6,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 63042,
+      "passos": null,
+      "segundos": 8.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ui-etiqueta--v02--1537.png",
+          "bytes": 1247003
+        },
+        {
+          "arquivo": "v3t-ui-etiqueta--v02--1537.webp",
+          "bytes": 188586
+        },
+        {
+          "arquivo": "v3t-ui-etiqueta--v02--1024.webp",
+          "bytes": 86398
+        }
+      ],
+      "segundos_pos": 20.1,
+      "avisos": []
+    }
+  ]
+}
