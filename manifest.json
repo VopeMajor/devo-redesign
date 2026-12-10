@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-peca-cartas",
+  "titulo": "DEVO v3 Teatro — peça das Cartas",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 61131,
+      "passos": null,
+      "segundos": 9.6,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-peca-cartas--v01--1537.png",
+          "bytes": 1872587
+        },
+        {
+          "arquivo": "v3t-peca-cartas--v01--1537.webp",
+          "bytes": 342458
+        },
+        {
+          "arquivo": "v3t-peca-cartas--v01--1024.webp",
+          "bytes": 159462
+        }
+      ],
+      "segundos_pos": 38.5,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 61132,
+      "passos": null,
+      "segundos": 9.1,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-peca-cartas--v02--1537.png",
+          "bytes": 1934517
+        },
+        {
+          "arquivo": "v3t-peca-cartas--v02--1537.webp",
+          "bytes": 354402
+        },
+        {
+          "arquivo": "v3t-peca-cartas--v02--1024.webp",
+          "bytes": 163056
+        }
+      ],
+      "segundos_pos": 31.8,
+      "avisos": []
+    }
+  ]
+}
