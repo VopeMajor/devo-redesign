@@ -1,0 +1,6 @@
+[v3t-cs-pac-xadrez] v01: @cf/black-forest-labs/flux-2-klein-9b seed=87141 1024x1536 passos=None (~1,455 neurônios)
+    ok em 15.1s, 1024x1536
+[v3t-cs-pac-xadrez] v02: @cf/black-forest-labs/flux-2-klein-9b seed=87142 1024x1536 passos=None (~1,455 neurônios)
+    ok em 9.2s, 1024x1536
+[v3t-cs-pac-xadrez] v01: rembg:birefnet-general; sem avisos
+[v3t-cs-pac-xadrez] v02: rembg:birefnet-general; sem avisos
