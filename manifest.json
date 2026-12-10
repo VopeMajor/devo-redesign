@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-peca-companhia",
+  "titulo": "DEVO v3 Teatro — peça: companhia",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 62104,
+      "passos": null,
+      "segundos": 8.1,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-peca-companhia--v01--1537.png",
+          "bytes": 1959253
+        },
+        {
+          "arquivo": "v3t-peca-companhia--v01--1537.webp",
+          "bytes": 308994
+        },
+        {
+          "arquivo": "v3t-peca-companhia--v01--1024.webp",
+          "bytes": 135800
+        }
+      ],
+      "segundos_pos": 35.4,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 62154,
+      "passos": null,
+      "segundos": 9.8,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-peca-companhia--v02--1537.png",
+          "bytes": 1860643
+        },
+        {
+          "arquivo": "v3t-peca-companhia--v02--1537.webp",
+          "bytes": 309580
+        },
+        {
+          "arquivo": "v3t-peca-companhia--v02--1024.webp",
+          "bytes": 129896
+        }
+      ],
+      "segundos_pos": 28.1,
+      "avisos": []
+    }
+  ]
+}
