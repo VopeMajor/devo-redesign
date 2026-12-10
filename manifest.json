@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-ca-presente",
+  "titulo": "DEVO v3 Teatro — Calendário: presente",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 85181,
+      "passos": null,
+      "segundos": 7.7,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ca-presente--v01--1023.png",
+          "bytes": 1405166
+        },
+        {
+          "arquivo": "v3t-ca-presente--v01--1023.webp",
+          "bytes": 218470
+        },
+        {
+          "arquivo": "v3t-ca-presente--v01--512.webp",
+          "bytes": 66346
+        }
+      ],
+      "segundos_pos": 35.8,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 85182,
+      "passos": null,
+      "segundos": 8.9,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ca-presente--v02--1023.png",
+          "bytes": 1326110
+        },
+        {
+          "arquivo": "v3t-ca-presente--v02--1023.webp",
+          "bytes": 215370
+        },
+        {
+          "arquivo": "v3t-ca-presente--v02--512.webp",
+          "bytes": 64688
+        }
+      ],
+      "segundos_pos": 31.2,
+      "avisos": []
+    }
+  ]
+}
