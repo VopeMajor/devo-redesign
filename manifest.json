@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-ig-exvoto-estab",
+  "titulo": "DEVO v3 Teatro — Igreja: ex-voto estabilidade",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 86181,
+      "passos": null,
+      "segundos": 8.4,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ig-exvoto-estab--v01--1023.png",
+          "bytes": 1036660
+        },
+        {
+          "arquivo": "v3t-ig-exvoto-estab--v01--1023.webp",
+          "bytes": 176332
+        },
+        {
+          "arquivo": "v3t-ig-exvoto-estab--v01--512.webp",
+          "bytes": 55520
+        }
+      ],
+      "segundos_pos": 24.4,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 86182,
+      "passos": null,
+      "segundos": 7.9,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ig-exvoto-estab--v02--1023.png",
+          "bytes": 1030449
+        },
+        {
+          "arquivo": "v3t-ig-exvoto-estab--v02--1023.webp",
+          "bytes": 183256
+        },
+        {
+          "arquivo": "v3t-ig-exvoto-estab--v02--512.webp",
+          "bytes": 52164
+        }
+      ],
+      "segundos_pos": 20.8,
+      "avisos": []
+    }
+  ]
+}
