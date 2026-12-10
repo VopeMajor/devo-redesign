@@ -1,0 +1,9 @@
+[v3t-px-avatar-andar] v01: @cf/black-forest-labs/flux-2-klein-9b seed=88141 1536x1152 passos=None (~1,534 neurônios)
+    ok em 7.7s, 1536x1152
+[v3t-px-avatar-andar] v02: @cf/black-forest-labs/flux-2-klein-9b seed=88142 1536x1152 passos=None (~1,534 neurônios)
+    ok em 7.0s, 1536x1152
+[v3t-px-avatar-andar] v03: @cf/black-forest-labs/flux-2-klein-9b seed=88143 1536x1152 passos=None (~1,534 neurônios)
+    ok em 7.3s, 1536x1152
+[v3t-px-avatar-andar] v01: mantido; sem avisos
+[v3t-px-avatar-andar] v02: mantido; sem avisos
+[v3t-px-avatar-andar] v03: mantido; sem avisos

@@ -1,0 +1,84 @@
+{
+  "pedido": "v3t-px-avatar-andar",
+  "titulo": "DEVO v3 Teatro — Casa em pixel: o boneco andando",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 88141,
+      "passos": null,
+      "segundos": 7.7,
+      "neuronios_estimados": 1534,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-px-avatar-andar--v01--1536.png",
+          "bytes": 1218423
+        },
+        {
+          "arquivo": "v3t-px-avatar-andar--v01--1536.webp",
+          "bytes": 119520
+        },
+        {
+          "arquivo": "v3t-px-avatar-andar--v01--1024.webp",
+          "bytes": 56006
+        }
+      ],
+      "segundos_pos": 2.6,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 88142,
+      "passos": null,
+      "segundos": 7.0,
+      "neuronios_estimados": 1534,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-px-avatar-andar--v02--1536.png",
+          "bytes": 882692
+        },
+        {
+          "arquivo": "v3t-px-avatar-andar--v02--1536.webp",
+          "bytes": 79060
+        },
+        {
+          "arquivo": "v3t-px-avatar-andar--v02--1024.webp",
+          "bytes": 39234
+        }
+      ],
+      "segundos_pos": 2.1,
+      "avisos": []
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 88143,
+      "passos": null,
+      "segundos": 7.3,
+      "neuronios_estimados": 1534,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-px-avatar-andar--v03--1536.png",
+          "bytes": 982693
+        },
+        {
+          "arquivo": "v3t-px-avatar-andar--v03--1536.webp",
+          "bytes": 89406
+        },
+        {
+          "arquivo": "v3t-px-avatar-andar--v03--1024.webp",
+          "bytes": 46514
+        }
+      ],
+      "segundos_pos": 2.7,
+      "avisos": []
+    }
+  ]
+}
