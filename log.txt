@@ -1,0 +1,6 @@
+[v3t-cos-bal-suspiro] v01: @cf/black-forest-labs/flux-2-klein-9b seed=82003 1536x1024 passos=None (~1,455 neurônios)
+    ok em 8.7s, 1536x1024
+[v3t-cos-bal-suspiro] v02: @cf/black-forest-labs/flux-2-klein-9b seed=82004 1536x1024 passos=None (~1,455 neurônios)
+    ok em 9.1s, 1536x1024
+[v3t-cos-bal-suspiro] v01: rembg:birefnet-general; sem avisos
+[v3t-cos-bal-suspiro] v02: rembg:birefnet-general; sem avisos
