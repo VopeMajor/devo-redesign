@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cos-mol-coruja",
+  "titulo": "DEVO v3 Teatro — moldura Asas da Coruja",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84003,
+      "passos": null,
+      "segundos": 8.3,
+      "neuronios_estimados": 1455,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cos-mol-coruja--v01--1537.png",
+          "bytes": 2396509
+        },
+        {
+          "arquivo": "v3t-cos-mol-coruja--v01--1537.webp",
+          "bytes": 478944
+        },
+        {
+          "arquivo": "v3t-cos-mol-coruja--v01--1024.webp",
+          "bytes": 183378
+        }
+      ],
+      "segundos_pos": 34.5,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84004,
+      "passos": null,
+      "segundos": 9.4,
+      "neuronios_estimados": 1455,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cos-mol-coruja--v02--1537.png",
+          "bytes": 2458948
+        },
+        {
+          "arquivo": "v3t-cos-mol-coruja--v02--1537.webp",
+          "bytes": 491464
+        },
+        {
+          "arquivo": "v3t-cos-mol-coruja--v02--1024.webp",
+          "bytes": 194024
+        }
+      ],
+      "segundos_pos": 30.3,
+      "avisos": []
+    }
+  ]
+}

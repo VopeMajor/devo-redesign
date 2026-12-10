@@ -1,0 +1,6 @@
+[v3t-cos-mol-coruja] v01: @cf/black-forest-labs/flux-2-klein-9b seed=84003 1024x1536 passos=None (~1,455 neurônios)
+    ok em 8.3s, 1024x1536
+[v3t-cos-mol-coruja] v02: @cf/black-forest-labs/flux-2-klein-9b seed=84004 1024x1536 passos=None (~1,455 neurônios)
+    ok em 9.4s, 1024x1536
+[v3t-cos-mol-coruja] v01: rembg:birefnet-general; sem avisos
+[v3t-cos-mol-coruja] v02: rembg:birefnet-general; sem avisos
