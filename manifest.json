@@ -1,0 +1,34 @@
+{
+  "pedido": "v3t-rc-selo-negro",
+  "titulo": "DEVO v3 Teatro — RECORD: selo de cera negro",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 68043,
+      "passos": null,
+      "segundos": 7.3,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-rc-selo-negro--v01--1537.png",
+          "bytes": 1577959
+        },
+        {
+          "arquivo": "v3t-rc-selo-negro--v01--1537.webp",
+          "bytes": 256294
+        },
+        {
+          "arquivo": "v3t-rc-selo-negro--v01--1024.webp",
+          "bytes": 117208
+        }
+      ],
+      "segundos_pos": 20.3,
+      "avisos": []
+    }
+  ]
+}
