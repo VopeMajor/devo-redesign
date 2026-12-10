@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cs-caderno",
+  "titulo": "DEVO v3 Teatro — Casa: o caderno de registros",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 87131,
+      "passos": null,
+      "segundos": 9.3,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cs-caderno--v01--1023.png",
+          "bytes": 956783
+        },
+        {
+          "arquivo": "v3t-cs-caderno--v01--1023.webp",
+          "bytes": 165148
+        },
+        {
+          "arquivo": "v3t-cs-caderno--v01--512.webp",
+          "bytes": 41394
+        }
+      ],
+      "segundos_pos": 37.4,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 87132,
+      "passos": null,
+      "segundos": 8.6,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cs-caderno--v02--1023.png",
+          "bytes": 1135072
+        },
+        {
+          "arquivo": "v3t-cs-caderno--v02--1023.webp",
+          "bytes": 202796
+        },
+        {
+          "arquivo": "v3t-cs-caderno--v02--512.webp",
+          "bytes": 52340
+        }
+      ],
+      "segundos_pos": 22.8,
+      "avisos": []
+    }
+  ]
+}
