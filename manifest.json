@@ -1,0 +1,61 @@
+{
+  "pedido": "v3t-cp-fig-lua",
+  "titulo": "DEVO v3 Teatro — Companhia: figura do brasão (lua)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84161,
+      "passos": null,
+      "segundos": 8.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "ilhas_removidas": 0,
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-lua--v01--1023.png",
+          "bytes": 765122
+        },
+        {
+          "arquivo": "v3t-cp-fig-lua--v01--1023.webp",
+          "bytes": 152488
+        },
+        {
+          "arquivo": "v3t-cp-fig-lua--v01--512.webp",
+          "bytes": 50976
+        }
+      ],
+      "segundos_pos": 19.1,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84162,
+      "passos": null,
+      "segundos": 10.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "ilhas_removidas": 0,
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-lua--v02--1023.png",
+          "bytes": 754760
+        },
+        {
+          "arquivo": "v3t-cp-fig-lua--v02--1023.webp",
+          "bytes": 141060
+        },
+        {
+          "arquivo": "v3t-cp-fig-lua--v02--512.webp",
+          "bytes": 48022
+        }
+      ],
+      "segundos_pos": 15.1,
+      "avisos": []
+    }
+  ]
+}
