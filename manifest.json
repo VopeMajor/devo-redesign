@@ -1,0 +1,84 @@
+{
+  "pedido": "v3t-px-avatar",
+  "titulo": "DEVO v3 Teatro — Casa em pixel: boneco do jogador",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 88111,
+      "passos": null,
+      "segundos": 9.4,
+      "neuronios_estimados": 1386,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-px-avatar--v01--1536.png",
+          "bytes": 760234
+        },
+        {
+          "arquivo": "v3t-px-avatar--v01--1536.webp",
+          "bytes": 65456
+        },
+        {
+          "arquivo": "v3t-px-avatar--v01--1024.webp",
+          "bytes": 32864
+        }
+      ],
+      "segundos_pos": 2.7,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 88112,
+      "passos": null,
+      "segundos": 8.7,
+      "neuronios_estimados": 1386,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-px-avatar--v02--1536.png",
+          "bytes": 671311
+        },
+        {
+          "arquivo": "v3t-px-avatar--v02--1536.webp",
+          "bytes": 61016
+        },
+        {
+          "arquivo": "v3t-px-avatar--v02--1024.webp",
+          "bytes": 30154
+        }
+      ],
+      "segundos_pos": 2.4,
+      "avisos": []
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 88113,
+      "passos": null,
+      "segundos": 8.1,
+      "neuronios_estimados": 1386,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-px-avatar--v03--1536.png",
+          "bytes": 659645
+        },
+        {
+          "arquivo": "v3t-px-avatar--v03--1536.webp",
+          "bytes": 58674
+        },
+        {
+          "arquivo": "v3t-px-avatar--v03--1024.webp",
+          "bytes": 29728
+        }
+      ],
+      "segundos_pos": 2.5,
+      "avisos": []
+    }
+  ]
+}

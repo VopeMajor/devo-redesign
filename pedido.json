@@ -1,0 +1,54 @@
+{
+  "id": "v3t-px-avatar",
+  "titulo": "DEVO v3 Teatro — Casa em pixel: boneco do jogador",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "High quality pixel art for a polished indie RPG, crisp hand-placed square pixels on a strict pixel grid, limited palette of about 40 colours, clean dark 1-pixel outlines, hard cel shading with 2 or 3 tones, clean clusters, no blur, no gradients, no anti-aliasing, no dithering noise. A character sprite turnaround sheet for an RPG: the SAME cute dark fairy-tale chibi character drawn four times side by side in one row, evenly spaced, all the same size, feet on the same ground line, standing still: 1) facing the viewer, 2) facing left in profile, 3) facing right in profile, 4) seen from the back. Chibi proportions about two and a half heads tall, large head, big expressive dark eyes with two small white highlights, small calm mouth, rosy cheek, small round hands, rounded black boots. A young adult with short slightly messy dark brown hair with a fringe that never covers the eyes, a black tailcoat with champagne-gold buttons and a high collar, a white shirt with a small crimson ribbon at the neck, dark grey trousers. Identical design, colours and proportions in all four views. Plain flat mid-grey background, no floor, no shadow.",
+  "negative": "blurry, smooth gradients, painterly, airbrush, 3d render, cgi, photo, realistic, purple, violet, lavender, magenta, neon, sci-fi, text, letters, numbers, watermark, logo, signature, jpeg artifacts, noise, multiple different characters, extra limbs, deformed, distorted face, background scenery, frame, border",
+  "largura": 1536,
+  "altura": 768,
+  "variacoes": [
+    {
+      "seed": 88111,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1536,
+      "altura": 768,
+      "prompt_extra": "",
+      "n": 1
+    },
+    {
+      "seed": 88112,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1536,
+      "altura": 768,
+      "prompt_extra": "",
+      "n": 2
+    },
+    {
+      "seed": 88113,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1536,
+      "altura": 768,
+      "prompt_extra": "",
+      "n": 3
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024
+    ],
+    "quadro_inteiro": true,
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null,
+  "referencias": []
+}
