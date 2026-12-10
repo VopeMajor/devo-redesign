@@ -1,0 +1,3 @@
+[v3t-arc-fortuna] v01: @cf/black-forest-labs/flux-2-klein-9b seed=83110 1024x1536 passos=None (~1,455 neurônios)
+    ok em 11.7s, 1024x1536
+[v3t-arc-fortuna] v01: mantido; sem avisos
