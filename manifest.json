@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-ct-gema",
+  "titulo": "DEVO v3 Teatro — pedra da raridade",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 82041,
+      "passos": null,
+      "segundos": 8.6,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ct-gema--v01--1537.png",
+          "bytes": 935043
+        },
+        {
+          "arquivo": "v3t-ct-gema--v01--1537.webp",
+          "bytes": 152086
+        },
+        {
+          "arquivo": "v3t-ct-gema--v01--1024.webp",
+          "bytes": 71560
+        }
+      ],
+      "segundos_pos": 19.1,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 82042,
+      "passos": null,
+      "segundos": 8.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ct-gema--v02--1537.png",
+          "bytes": 767375
+        },
+        {
+          "arquivo": "v3t-ct-gema--v02--1537.webp",
+          "bytes": 112466
+        },
+        {
+          "arquivo": "v3t-ct-gema--v02--1024.webp",
+          "bytes": 52532
+        }
+      ],
+      "segundos_pos": 15.4,
+      "avisos": []
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+[v3t-ct-gema] v01: @cf/black-forest-labs/flux-2-klein-9b seed=82041 768x1024 passos=None (~1,364 neurônios)
+    ok em 8.6s, 768x1024
+[v3t-ct-gema] v02: @cf/black-forest-labs/flux-2-klein-9b seed=82042 768x1024 passos=None (~1,364 neurônios)
+    ok em 8.2s, 768x1024
+[v3t-ct-gema] v01: rembg:birefnet-general; sem avisos
+[v3t-ct-gema] v02: rembg:birefnet-general; sem avisos
