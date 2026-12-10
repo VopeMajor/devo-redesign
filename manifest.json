@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-peca-casa",
+  "titulo": "DEVO v3 Teatro — peça da Casa",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 61111,
+      "passos": null,
+      "segundos": 9.0,
+      "neuronios_estimados": 1409,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-peca-casa--v01--1537.png",
+          "bytes": 1533737
+        },
+        {
+          "arquivo": "v3t-peca-casa--v01--1537.webp",
+          "bytes": 279248
+        },
+        {
+          "arquivo": "v3t-peca-casa--v01--1024.webp",
+          "bytes": 128862
+        }
+      ],
+      "segundos_pos": 35.2,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 61112,
+      "passos": null,
+      "segundos": 9.7,
+      "neuronios_estimados": 1409,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-peca-casa--v02--1537.png",
+          "bytes": 1451672
+        },
+        {
+          "arquivo": "v3t-peca-casa--v02--1537.webp",
+          "bytes": 254698
+        },
+        {
+          "arquivo": "v3t-peca-casa--v02--1024.webp",
+          "bytes": 114588
+        }
+      ],
+      "segundos_pos": 31.1,
+      "avisos": []
+    }
+  ]
+}
