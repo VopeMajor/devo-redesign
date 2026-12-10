@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cp-fig-torre",
+  "titulo": "DEVO v3 Teatro — Companhia: figura do brasão (torre)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84191,
+      "passos": null,
+      "segundos": 7.9,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-torre--v01--1023.png",
+          "bytes": 840834
+        },
+        {
+          "arquivo": "v3t-cp-fig-torre--v01--1023.webp",
+          "bytes": 146086
+        },
+        {
+          "arquivo": "v3t-cp-fig-torre--v01--512.webp",
+          "bytes": 45912
+        }
+      ],
+      "segundos_pos": 17.8,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84192,
+      "passos": null,
+      "segundos": 7.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-torre--v02--1023.png",
+          "bytes": 883429
+        },
+        {
+          "arquivo": "v3t-cp-fig-torre--v02--1023.webp",
+          "bytes": 152220
+        },
+        {
+          "arquivo": "v3t-cp-fig-torre--v02--512.webp",
+          "bytes": 45986
+        }
+      ],
+      "segundos_pos": 14.4,
+      "avisos": []
+    }
+  ]
+}
