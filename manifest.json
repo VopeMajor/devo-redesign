@@ -1,0 +1,38 @@
+{
+  "pedido": "v3t-arc-enforcado",
+  "titulo": "DEVO v3 Teatro — Arcano XII O Enforcado",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83112,
+      "passos": null,
+      "segundos": 10.3,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-arc-enforcado--v01--1536.png",
+          "bytes": 3188533
+        },
+        {
+          "arquivo": "v3t-arc-enforcado--v01--1536.webp",
+          "bytes": 655688
+        },
+        {
+          "arquivo": "v3t-arc-enforcado--v01--1024.webp",
+          "bytes": 218176
+        },
+        {
+          "arquivo": "v3t-arc-enforcado--v01--768.webp",
+          "bytes": 116362
+        }
+      ],
+      "segundos_pos": 1.7,
+      "avisos": []
+    }
+  ]
+}
