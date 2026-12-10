@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cos-mol-relogio",
+  "titulo": "DEVO v3 Teatro — moldura Relógio do Fim",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84001,
+      "passos": null,
+      "segundos": 9.9,
+      "neuronios_estimados": 1455,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cos-mol-relogio--v01--1537.png",
+          "bytes": 1719126
+        },
+        {
+          "arquivo": "v3t-cos-mol-relogio--v01--1537.webp",
+          "bytes": 328550
+        },
+        {
+          "arquivo": "v3t-cos-mol-relogio--v01--1024.webp",
+          "bytes": 127672
+        }
+      ],
+      "segundos_pos": 32.6,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84002,
+      "passos": null,
+      "segundos": 7.6,
+      "neuronios_estimados": 1455,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cos-mol-relogio--v02--1537.png",
+          "bytes": 1599156
+        },
+        {
+          "arquivo": "v3t-cos-mol-relogio--v02--1537.webp",
+          "bytes": 293880
+        },
+        {
+          "arquivo": "v3t-cos-mol-relogio--v02--1024.webp",
+          "bytes": 123576
+        }
+      ],
+      "segundos_pos": 30.1,
+      "avisos": []
+    }
+  ]
+}
