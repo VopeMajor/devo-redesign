@@ -1,0 +1,26 @@
+{
+  "id": "v3t-peca-virtudes",
+  "titulo": "DEVO v3 Teatro — peça: virtudes",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Dark fairy-tale storybook illustration in the style of a vintage gothic picture book and a Victorian paper toy theatre, confident hand-inked linework, flat gouache colours with subtle paper grain and soft aged texture, elegant and eerie, richly detailed, palette of midnight blue, soft black, ivory paper and antique champagne gold with tiny accents of deep crimson. A stone pedestal statue of a robed winged figure with a blank mask face holding a sword point-down and a shield, a chalice and a wand laid at its feet, a gold halo behind its head. A single flat cut-out stage prop made of painted card, seen straight on from the front, standing on a thin base, isolated on a plain flat mid-grey background, the whole prop visible with a small margin. No people, no characters, no text, no letters, no numbers, no watermark.",
+  "negative": "text, letters, numbers, watermark, logo, signature, photo, 3d render, cgi, neon, sci-fi, futuristic, cyberpunk, purple, violet, green, people, anime character, blurry",
+  "largura": 1024,
+  "altura": 1280,
+  "variacoes": [
+    {
+      "seed": 62103
+    },
+    {
+      "seed": 62153
+    }
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1536,
+    "margem": 0.02,
+    "derivados": [
+      1024
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "v3t-dentro-casa",
+  "titulo": "DEVO v3 Teatro — dentro: casa",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Dark fairy-tale storybook illustration in the style of a vintage gothic picture book and a Victorian paper toy theatre, confident hand-inked linework, flat gouache colours with subtle paper grain and soft aged texture, elegant and eerie, richly detailed, palette of midnight blue, soft black, ivory paper and antique champagne gold with tiny accents of deep crimson. Inside the entrance hall of a narrow crooked gothic house: a staircase curling upward, a coat stand, a worktable with scissors, paper and half-made playing cards, warm champagne lamp light, patterned wallpaper, a cat-shaped shadow on the wall. Close immersive view from where a visitor stands, tall vertical full-bleed composition, the upper fifth and the lower third are darker and calm. No people, no characters, no text, no letters, no numbers, no watermark.",
+  "negative": "text, letters, numbers, watermark, logo, signature, photo, 3d render, cgi, neon, sci-fi, futuristic, cyberpunk, purple, violet, green, people, anime character, blurry",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 62301
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024
+    ],
+    "quadro_inteiro": true
+  }
+}
