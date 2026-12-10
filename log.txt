@@ -1,0 +1,6 @@
+[v3h-torres] v01: @cf/black-forest-labs/flux-2-klein-9b seed=53150 1024x1536 passos=None (~1,455 neurônios)
+    ok em 9.3s, 1024x1536
+[v3h-torres] v02: @cf/black-forest-labs/flux-2-klein-9b seed=53151 1024x1536 passos=None (~1,455 neurônios)
+    ok em 9.2s, 1024x1536
+[v3h-torres] v01: rembg:birefnet-general; sem avisos
+[v3h-torres] v02: rembg:birefnet-general; sem avisos
