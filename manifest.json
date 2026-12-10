@@ -1,0 +1,67 @@
+{
+  "pedido": "v3t-arc2-forca",
+  "titulo": "DEVO v3 Teatro — Arcano XI A Força (de novo)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83450,
+      "passos": null,
+      "segundos": 9.8,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-arc2-forca--v01--1536.png",
+          "bytes": 3283487
+        },
+        {
+          "arquivo": "v3t-arc2-forca--v01--1536.webp",
+          "bytes": 714852
+        },
+        {
+          "arquivo": "v3t-arc2-forca--v01--1024.webp",
+          "bytes": 246534
+        },
+        {
+          "arquivo": "v3t-arc2-forca--v01--768.webp",
+          "bytes": 129956
+        }
+      ],
+      "segundos_pos": 2.1,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83451,
+      "passos": null,
+      "segundos": 9.7,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-arc2-forca--v02--1536.png",
+          "bytes": 3290658
+        },
+        {
+          "arquivo": "v3t-arc2-forca--v02--1536.webp",
+          "bytes": 696500
+        },
+        {
+          "arquivo": "v3t-arc2-forca--v02--1024.webp",
+          "bytes": 245430
+        },
+        {
+          "arquivo": "v3t-arc2-forca--v02--768.webp",
+          "bytes": 127924
+        }
+      ],
+      "segundos_pos": 2.0,
+      "avisos": []
+    }
+  ]
+}
