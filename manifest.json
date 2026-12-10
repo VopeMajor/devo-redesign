@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-ar-moldura",
+  "titulo": "DEVO v3 Teatro — Arcanos: moldura da lâmina de tarô (vazia)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83201,
+      "passos": null,
+      "segundos": 9.4,
+      "neuronios_estimados": 1420,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ar-moldura--v01--1537.png",
+          "bytes": 1928617
+        },
+        {
+          "arquivo": "v3t-ar-moldura--v01--1537.webp",
+          "bytes": 287922
+        },
+        {
+          "arquivo": "v3t-ar-moldura--v01--1024.webp",
+          "bytes": 104736
+        }
+      ],
+      "segundos_pos": 23.6,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83202,
+      "passos": null,
+      "segundos": 9.5,
+      "neuronios_estimados": 1420,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ar-moldura--v02--1537.png",
+          "bytes": 1595897
+        },
+        {
+          "arquivo": "v3t-ar-moldura--v02--1537.webp",
+          "bytes": 284132
+        },
+        {
+          "arquivo": "v3t-ar-moldura--v02--1024.webp",
+          "bytes": 119048
+        }
+      ],
+      "segundos_pos": 18.2,
+      "avisos": []
+    }
+  ]
+}
