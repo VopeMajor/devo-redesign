@@ -1,0 +1,6 @@
+[v3t-arc2-eremita] v01: @cf/black-forest-labs/flux-2-klein-9b seed=83404 1024x1536 passos=None (~1,455 neurônios)
+    ok em 9.4s, 1024x1536
+[v3t-arc2-eremita] v02: @cf/black-forest-labs/flux-2-klein-9b seed=83405 1024x1536 passos=None (~1,455 neurônios)
+    ok em 10.4s, 1024x1536
+[v3t-arc2-eremita] v01: mantido; sem avisos
+[v3t-arc2-eremita] v02: mantido; sem avisos
