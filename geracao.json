@@ -1,0 +1,20 @@
+{
+  "pedido": "v3t-cos-borda-vitral",
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83001,
+      "passos": null,
+      "largura": 1536,
+      "altura": 1024,
+      "neuronios_estimados": 1455,
+      "ok": true,
+      "segundos": 7.9,
+      "tamanho_real": [
+        1536,
+        1024
+      ]
+    }
+  ]
+}
