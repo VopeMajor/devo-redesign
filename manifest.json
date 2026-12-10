@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-fundo-torres",
+  "titulo": "DEVO v3 Teatro — pano das Torres",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 61021,
+      "passos": null,
+      "segundos": 11.2,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-fundo-torres--v01--1536.png",
+          "bytes": 3282494
+        },
+        {
+          "arquivo": "v3t-fundo-torres--v01--1536.webp",
+          "bytes": 706506
+        },
+        {
+          "arquivo": "v3t-fundo-torres--v01--1024.webp",
+          "bytes": 234632
+        }
+      ],
+      "segundos_pos": 2.3,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 61022,
+      "passos": null,
+      "segundos": 9.8,
+      "neuronios_estimados": 1455,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3t-fundo-torres--v02--1536.png",
+          "bytes": 3177980
+        },
+        {
+          "arquivo": "v3t-fundo-torres--v02--1536.webp",
+          "bytes": 688744
+        },
+        {
+          "arquivo": "v3t-fundo-torres--v02--1024.webp",
+          "bytes": 229838
+        }
+      ],
+      "segundos_pos": 2.4,
+      "avisos": []
+    }
+  ]
+}
