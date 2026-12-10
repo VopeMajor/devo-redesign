@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cp-fig-olho",
+  "titulo": "DEVO v3 Teatro — Companhia: figura do brasão (olho)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84111,
+      "passos": null,
+      "segundos": 7.4,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-olho--v01--1023.png",
+          "bytes": 695892
+        },
+        {
+          "arquivo": "v3t-cp-fig-olho--v01--1023.webp",
+          "bytes": 140160
+        },
+        {
+          "arquivo": "v3t-cp-fig-olho--v01--512.webp",
+          "bytes": 40834
+        }
+      ],
+      "segundos_pos": 18.8,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84112,
+      "passos": null,
+      "segundos": 9.8,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-olho--v02--1023.png",
+          "bytes": 719894
+        },
+        {
+          "arquivo": "v3t-cp-fig-olho--v02--1023.webp",
+          "bytes": 145108
+        },
+        {
+          "arquivo": "v3t-cp-fig-olho--v02--512.webp",
+          "bytes": 45416
+        }
+      ],
+      "segundos_pos": 14.9,
+      "avisos": []
+    }
+  ]
+}
