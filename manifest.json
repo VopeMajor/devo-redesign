@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cp-fig-chave",
+  "titulo": "DEVO v3 Teatro — Companhia: figura do brasão (chave)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84121,
+      "passos": null,
+      "segundos": 8.6,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-chave--v01--1023.png",
+          "bytes": 331386
+        },
+        {
+          "arquivo": "v3t-cp-fig-chave--v01--1023.webp",
+          "bytes": 74264
+        },
+        {
+          "arquivo": "v3t-cp-fig-chave--v01--512.webp",
+          "bytes": 23994
+        }
+      ],
+      "segundos_pos": 18.4,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84122,
+      "passos": null,
+      "segundos": 8.1,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-chave--v02--1023.png",
+          "bytes": 346869
+        },
+        {
+          "arquivo": "v3t-cp-fig-chave--v02--1023.webp",
+          "bytes": 81200
+        },
+        {
+          "arquivo": "v3t-cp-fig-chave--v02--512.webp",
+          "bytes": 26004
+        }
+      ],
+      "segundos_pos": 14.8,
+      "avisos": []
+    }
+  ]
+}
