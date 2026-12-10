@@ -1,0 +1,27 @@
+{
+  "id": "v3h-poco-dentro",
+  "titulo": "DEVO v3 Horizonte — dentro do Poço",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Painterly digital concept art, rich visible brushwork with fine ink linework, masterful detail, art-deco futurist gothic architecture, black lacquered metal and obsidian glass, fine champagne-gold inlay lines, luminous cobalt-blue light, cold moonlight rim light from the upper left, straight-on front elevation seen from human eye level, flat base line at the bottom, a door at human scale, strict palette of black, cobalt and ice blue, champagne gold. Interior view, tall vertical full-bleed composition: standing inside the rotunda, the low stone well ring with gold fittings close in the lower third, a brilliant column of cobalt blue light and drifting mist rising from it into a round oculus high above, slender black columns receding in a circle, wet floor with reflections and a gold ring inlaid around the well. No people, no text, no letters, no numbers, no purple, no green, no clock faces, no watermark.",
+  "negative": "text, letters, numbers, watermark, logo, signature, blurry, low detail, plastic 3d render, cgi, pixel art, cartoon, flat vector, purple, violet, green, people, miniature, toy, isometric",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 53231
+    },
+    {
+      "seed": 53232
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024
+    ],
+    "quadro_inteiro": true
+  }
+}

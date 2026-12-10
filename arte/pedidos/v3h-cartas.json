@@ -1,0 +1,27 @@
+{
+  "id": "v3h-cartas",
+  "titulo": "DEVO v3 Horizonte — cartas",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Painterly digital concept art, rich visible brushwork with fine ink linework, masterful detail, art-deco futurist gothic architecture, black lacquered metal and obsidian glass, fine champagne-gold inlay lines, luminous cobalt-blue light, cold moonlight rim light from the upper left, straight-on front elevation seen from human eye level, flat base line at the bottom, a door at human scale, strict palette of black, cobalt and ice blue, champagne gold. A tall narrow gallery building, its facade made of slim vertical panes of obsidian glass glowing blue from inside between champagne gold mullions, a tall doorway shaped like an upright playing card with a gold frame, a diamond-shaped gold ornament above it. A single tall building, isolated on a plain flat mid-grey background, the entire building visible from its base to its top with a small margin, monumental and imposing, not a miniature, the door is small compared to the building. No people, no text, no letters, no numbers, no purple, no green, no clock faces, no watermark.",
+  "negative": "text, letters, numbers, watermark, logo, signature, blurry, low detail, plastic 3d render, cgi, pixel art, cartoon, flat vector, purple, violet, green, people, miniature, toy, isometric",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 53110
+    },
+    {
+      "seed": 53111
+    }
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1536,
+    "margem": 0.02,
+    "derivados": [
+      1024,
+      768
+    ]
+  }
+}
