@@ -1,0 +1,34 @@
+{
+  "pedido": "v3t-vt-naipe-ouros",
+  "titulo": "DEVO v3 Teatro — Virtudes: naipe Ouros",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 83303,
+      "passos": null,
+      "segundos": 7.1,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-vt-naipe-ouros--v01--1024.png",
+          "bytes": 1187909
+        },
+        {
+          "arquivo": "v3t-vt-naipe-ouros--v01--1024.webp",
+          "bytes": 175524
+        },
+        {
+          "arquivo": "v3t-vt-naipe-ouros--v01--512.webp",
+          "bytes": 62612
+        }
+      ],
+      "segundos_pos": 23.5,
+      "avisos": []
+    }
+  ]
+}
