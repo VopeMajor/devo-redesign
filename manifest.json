@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cp-fig-estrela",
+  "titulo": "DEVO v3 Teatro — Companhia: figura do brasão (estrela)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84211,
+      "passos": null,
+      "segundos": 7.8,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-estrela--v01--1023.png",
+          "bytes": 558808
+        },
+        {
+          "arquivo": "v3t-cp-fig-estrela--v01--1023.webp",
+          "bytes": 116132
+        },
+        {
+          "arquivo": "v3t-cp-fig-estrela--v01--512.webp",
+          "bytes": 35794
+        }
+      ],
+      "segundos_pos": 19.1,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 84212,
+      "passos": null,
+      "segundos": 7.8,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cp-fig-estrela--v02--1023.png",
+          "bytes": 621634
+        },
+        {
+          "arquivo": "v3t-cp-fig-estrela--v02--1023.webp",
+          "bytes": 152848
+        },
+        {
+          "arquivo": "v3t-cp-fig-estrela--v02--512.webp",
+          "bytes": 48846
+        }
+      ],
+      "segundos_pos": 16.1,
+      "avisos": []
+    }
+  ]
+}
