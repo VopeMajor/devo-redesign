@@ -1,0 +1,59 @@
+{
+  "pedido": "v3t-cs-pac-presente",
+  "titulo": "DEVO v3 Teatro — Casa: Presente",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 87171,
+      "passos": null,
+      "segundos": 8.0,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cs-pac-presente--v01--1023.png",
+          "bytes": 1198661
+        },
+        {
+          "arquivo": "v3t-cs-pac-presente--v01--1023.webp",
+          "bytes": 196624
+        },
+        {
+          "arquivo": "v3t-cs-pac-presente--v01--512.webp",
+          "bytes": 54302
+        }
+      ],
+      "segundos_pos": 27.7,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 87172,
+      "passos": null,
+      "segundos": 8.6,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cs-pac-presente--v02--1023.png",
+          "bytes": 1132383
+        },
+        {
+          "arquivo": "v3t-cs-pac-presente--v02--1023.webp",
+          "bytes": 210260
+        },
+        {
+          "arquivo": "v3t-cs-pac-presente--v02--512.webp",
+          "bytes": 54356
+        }
+      ],
+      "segundos_pos": 27.0,
+      "avisos": []
+    }
+  ]
+}
