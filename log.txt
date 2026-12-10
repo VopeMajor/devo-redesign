@@ -1,0 +1,6 @@
+[v3t-vt-nicho] v01: @cf/black-forest-labs/flux-2-klein-9b seed=83301 768x1152 passos=None (~1,364 neurônios)
+    ok em 8.5s, 768x1152
+[v3t-vt-nicho] v02: @cf/black-forest-labs/flux-2-klein-9b seed=83302 768x1152 passos=None (~1,364 neurônios)
+    ok em 9.9s, 768x1152
+[v3t-vt-nicho] v01: rembg:birefnet-general; sem avisos
+[v3t-vt-nicho] v02: rembg:birefnet-general; sem avisos
