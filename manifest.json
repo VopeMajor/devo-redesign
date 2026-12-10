@@ -1,0 +1,60 @@
+{
+  "pedido": "v3t-ig-tambor",
+  "titulo": "DEVO v3 Teatro — Igreja: tambor antigo",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 86141,
+      "passos": null,
+      "segundos": 9.0,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "ilhas_removidas": 1,
+      "arquivos": [
+        {
+          "arquivo": "v3t-ig-tambor--v01--1023.png",
+          "bytes": 1055959
+        },
+        {
+          "arquivo": "v3t-ig-tambor--v01--1023.webp",
+          "bytes": 212444
+        },
+        {
+          "arquivo": "v3t-ig-tambor--v01--512.webp",
+          "bytes": 62024
+        }
+      ],
+      "segundos_pos": 24.6,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 86142,
+      "passos": null,
+      "segundos": 7.5,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ig-tambor--v02--1023.png",
+          "bytes": 1194481
+        },
+        {
+          "arquivo": "v3t-ig-tambor--v02--1023.webp",
+          "bytes": 212586
+        },
+        {
+          "arquivo": "v3t-ig-tambor--v02--512.webp",
+          "bytes": 59248
+        }
+      ],
+      "segundos_pos": 21.2,
+      "avisos": []
+    }
+  ]
+}
