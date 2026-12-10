@@ -1,0 +1,45 @@
+{
+  "id": "v3t-fundo-cartas2",
+  "titulo": "DEVO v3 Teatro — pano das Cartas (refeito)",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Dark fairy-tale storybook illustration in the style of a vintage gothic picture book and a Victorian paper toy theatre, confident hand-inked linework, flat gouache colours with subtle paper grain and soft aged texture, elegant and eerie, richly detailed, palette of midnight blue, soft black, ivory paper and antique champagne gold with tiny accents of deep crimson. A collector's gallery at night: a tall wall of deep midnight blue damask covered with many small gilded frames, each holding one ornate card with a dark panel, arranged in neat rows that fade into shadow, a long reading table with a brass lamp glowing warm at the bottom edge, heavy velvet drapes at the sides, soft candlelight. Painted theatre backdrop cloth, tall vertical full-bleed composition, seen straight on, the lower centre is calm and uncluttered, nothing in the foreground. No people, no characters, no faces, no text, no letters, no numbers, no watermark.",
+  "negative": "text, letters, numbers, writing, watermark, logo, signature, photo, 3d render, cgi, neon, sci-fi, futuristic, purple, violet, green, people, face, blurry, playing card suits, hearts, spades, clubs, diamonds",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 64011,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 1
+    },
+    {
+      "seed": 64012,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 2
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024
+    ],
+    "quadro_inteiro": true,
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null,
+  "referencias": []
+}
