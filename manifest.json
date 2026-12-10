@@ -1,0 +1,60 @@
+{
+  "pedido": "v3t-cs-fio",
+  "titulo": "DEVO v3 Teatro — Casa: a linha do destino",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 87181,
+      "passos": null,
+      "segundos": 9.7,
+      "neuronios_estimados": 1455,
+      "fundo": "rembg:birefnet-general",
+      "ilhas_removidas": 0,
+      "arquivos": [
+        {
+          "arquivo": "v3t-cs-fio--v01--1537.png",
+          "bytes": 273219
+        },
+        {
+          "arquivo": "v3t-cs-fio--v01--1537.webp",
+          "bytes": 82850
+        },
+        {
+          "arquivo": "v3t-cs-fio--v01--512.webp",
+          "bytes": 13824
+        }
+      ],
+      "segundos_pos": 25.2,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 87182,
+      "passos": null,
+      "segundos": 9.0,
+      "neuronios_estimados": 1455,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-cs-fio--v02--1537.png",
+          "bytes": 275524
+        },
+        {
+          "arquivo": "v3t-cs-fio--v02--1537.webp",
+          "bytes": 86672
+        },
+        {
+          "arquivo": "v3t-cs-fio--v02--512.webp",
+          "bytes": 14794
+        }
+      ],
+      "segundos_pos": 21.1,
+      "avisos": []
+    }
+  ]
+}
