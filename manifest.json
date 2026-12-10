@@ -1,0 +1,67 @@
+{
+  "pedido": "v3t-ca-cartaz",
+  "titulo": "DEVO v3 Teatro — Calendário: aviso pregado",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 85151,
+      "passos": null,
+      "segundos": 8.8,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ca-cartaz--v01--1023.png",
+          "bytes": 1063036
+        },
+        {
+          "arquivo": "v3t-ca-cartaz--v01--1023.webp",
+          "bytes": 199542
+        },
+        {
+          "arquivo": "v3t-ca-cartaz--v01--768.webp",
+          "bytes": 97068
+        },
+        {
+          "arquivo": "v3t-ca-cartaz--v01--512.webp",
+          "bytes": 49030
+        }
+      ],
+      "segundos_pos": 48.4,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 85152,
+      "passos": null,
+      "segundos": 7.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3t-ca-cartaz--v02--1023.png",
+          "bytes": 1235059
+        },
+        {
+          "arquivo": "v3t-ca-cartaz--v02--1023.webp",
+          "bytes": 232704
+        },
+        {
+          "arquivo": "v3t-ca-cartaz--v02--768.webp",
+          "bytes": 111450
+        },
+        {
+          "arquivo": "v3t-ca-cartaz--v02--512.webp",
+          "bytes": 56966
+        }
+      ],
+      "segundos_pos": 30.1,
+      "avisos": []
+    }
+  ]
+}
