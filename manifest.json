@@ -1,0 +1,96 @@
+{
+  "pedido": "tx-arcano-forca-cromo",
+  "titulo": "Transmissão — Arcano Força em cromo",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "seed": 91031,
+      "passos": null,
+      "segundos": 8.3,
+      "neuronios_estimados": 156,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "tx-arcano-forca-cromo--v01--1536.png",
+          "bytes": 3354921
+        },
+        {
+          "arquivo": "tx-arcano-forca-cromo--v01--1536.webp",
+          "bytes": 740044
+        },
+        {
+          "arquivo": "tx-arcano-forca-cromo--v01--1024.webp",
+          "bytes": 275620
+        },
+        {
+          "arquivo": "tx-arcano-forca-cromo--v01--768.webp",
+          "bytes": 150198
+        }
+      ],
+      "segundos_pos": 2.3,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "seed": 91032,
+      "passos": null,
+      "segundos": 6.8,
+      "neuronios_estimados": 156,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "tx-arcano-forca-cromo--v02--1536.png",
+          "bytes": 3291026
+        },
+        {
+          "arquivo": "tx-arcano-forca-cromo--v02--1536.webp",
+          "bytes": 673594
+        },
+        {
+          "arquivo": "tx-arcano-forca-cromo--v02--1024.webp",
+          "bytes": 251936
+        },
+        {
+          "arquivo": "tx-arcano-forca-cromo--v02--768.webp",
+          "bytes": 144368
+        }
+      ],
+      "segundos_pos": 2.4,
+      "avisos": []
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "seed": 91033,
+      "passos": null,
+      "segundos": 7.8,
+      "neuronios_estimados": 156,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "tx-arcano-forca-cromo--v03--1536.png",
+          "bytes": 3349276
+        },
+        {
+          "arquivo": "tx-arcano-forca-cromo--v03--1536.webp",
+          "bytes": 693832
+        },
+        {
+          "arquivo": "tx-arcano-forca-cromo--v03--1024.webp",
+          "bytes": 249236
+        },
+        {
+          "arquivo": "tx-arcano-forca-cromo--v03--768.webp",
+          "bytes": 138022
+        }
+      ],
+      "segundos_pos": 2.4,
+      "avisos": []
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "tx-arcano-forca-cromo",
+  "titulo": "Transmissão — Arcano Força em cromo",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+  "prompt": "chrome liquid-metal statue of a calm young woman with long hair wearing a flowing robe and a halo crown, gently holding open the jaws of a lion beside her, tarot Strength, full body, high contrast silver reflections, heavy film grain, Y2K editorial poster style, deep ultramarine background with a glowing white moon sphere behind, cold rim light, thin white electric lightning. Absolutely no text, no letters, no numbers, no logo, no watermark, no signature, no border.",
+  "negative": "",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 91031,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 1
+    },
+    {
+      "seed": 91032,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 2
+    },
+    {
+      "seed": 91033,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 3
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024,
+      768
+    ],
+    "quadro_inteiro": true,
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null,
+  "referencias": []
+}
