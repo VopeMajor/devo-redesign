@@ -1,0 +1,9 @@
+[tx-chamas-azuis] v01: @cf/black-forest-labs/flux-2-klein-4b seed=91021 1024x1024 passos=None (~104 neurônios)
+    ok em 18.3s, 1024x1024
+[tx-chamas-azuis] v02: @cf/black-forest-labs/flux-2-klein-4b seed=91022 1024x1024 passos=None (~104 neurônios)
+    ok em 5.0s, 1024x1024
+[tx-chamas-azuis] v03: @cf/black-forest-labs/flux-2-klein-4b seed=91023 1024x1024 passos=None (~104 neurônios)
+    ok em 5.4s, 1024x1024
+[tx-chamas-azuis] v01: mantido; sem avisos
+[tx-chamas-azuis] v02: mantido; sem avisos
+[tx-chamas-azuis] v03: mantido; sem avisos

@@ -1,0 +1,84 @@
+{
+  "pedido": "tx-chamas-azuis",
+  "titulo": "Transmissão — chamas azuis soltas",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "seed": 91021,
+      "passos": null,
+      "segundos": 18.3,
+      "neuronios_estimados": 104,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "tx-chamas-azuis--v01--1024.png",
+          "bytes": 445539
+        },
+        {
+          "arquivo": "tx-chamas-azuis--v01--1024.webp",
+          "bytes": 41982
+        },
+        {
+          "arquivo": "tx-chamas-azuis--v01--768.webp",
+          "bytes": 22644
+        }
+      ],
+      "segundos_pos": 0.9,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "seed": 91022,
+      "passos": null,
+      "segundos": 5.0,
+      "neuronios_estimados": 104,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "tx-chamas-azuis--v02--1024.png",
+          "bytes": 471329
+        },
+        {
+          "arquivo": "tx-chamas-azuis--v02--1024.webp",
+          "bytes": 65978
+        },
+        {
+          "arquivo": "tx-chamas-azuis--v02--768.webp",
+          "bytes": 36910
+        }
+      ],
+      "segundos_pos": 0.7,
+      "avisos": []
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "seed": 91023,
+      "passos": null,
+      "segundos": 5.4,
+      "neuronios_estimados": 104,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "tx-chamas-azuis--v03--1024.png",
+          "bytes": 549142
+        },
+        {
+          "arquivo": "tx-chamas-azuis--v03--1024.webp",
+          "bytes": 75490
+        },
+        {
+          "arquivo": "tx-chamas-azuis--v03--768.webp",
+          "bytes": 41848
+        }
+      ],
+      "segundos_pos": 0.8,
+      "avisos": []
+    }
+  ]
+}
