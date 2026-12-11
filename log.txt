@@ -1,0 +1,9 @@
+[tx-luvas-teclado] v01: @cf/black-forest-labs/flux-2-klein-4b seed=91041 1536x1024 passos=None (~156 neurônios)
+    ok em 7.6s, 1536x1024
+[tx-luvas-teclado] v02: @cf/black-forest-labs/flux-2-klein-4b seed=91042 1536x1024 passos=None (~156 neurônios)
+    ok em 7.7s, 1536x1024
+[tx-luvas-teclado] v03: @cf/black-forest-labs/flux-2-klein-4b seed=91043 1536x1024 passos=None (~156 neurônios)
+    ok em 8.7s, 1536x1024
+[tx-luvas-teclado] v01: mantido; sem avisos
+[tx-luvas-teclado] v02: mantido; sem avisos
+[tx-luvas-teclado] v03: mantido; sem avisos

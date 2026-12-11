@@ -1,0 +1,96 @@
+{
+  "pedido": "tx-luvas-teclado",
+  "titulo": "Transmissão — Casa: luvas azuis no teclado bege",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "seed": 91041,
+      "passos": null,
+      "segundos": 7.6,
+      "neuronios_estimados": 156,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "tx-luvas-teclado--v01--1536.png",
+          "bytes": 2742769
+        },
+        {
+          "arquivo": "tx-luvas-teclado--v01--1536.webp",
+          "bytes": 570432
+        },
+        {
+          "arquivo": "tx-luvas-teclado--v01--1024.webp",
+          "bytes": 181420
+        },
+        {
+          "arquivo": "tx-luvas-teclado--v01--768.webp",
+          "bytes": 88514
+        }
+      ],
+      "segundos_pos": 2.6,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "seed": 91042,
+      "passos": null,
+      "segundos": 7.7,
+      "neuronios_estimados": 156,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "tx-luvas-teclado--v02--1536.png",
+          "bytes": 2703828
+        },
+        {
+          "arquivo": "tx-luvas-teclado--v02--1536.webp",
+          "bytes": 546566
+        },
+        {
+          "arquivo": "tx-luvas-teclado--v02--1024.webp",
+          "bytes": 155418
+        },
+        {
+          "arquivo": "tx-luvas-teclado--v02--768.webp",
+          "bytes": 71968
+        }
+      ],
+      "segundos_pos": 2.6,
+      "avisos": []
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "seed": 91043,
+      "passos": null,
+      "segundos": 8.7,
+      "neuronios_estimados": 156,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "tx-luvas-teclado--v03--1536.png",
+          "bytes": 3104341
+        },
+        {
+          "arquivo": "tx-luvas-teclado--v03--1536.webp",
+          "bytes": 645606
+        },
+        {
+          "arquivo": "tx-luvas-teclado--v03--1024.webp",
+          "bytes": 200110
+        },
+        {
+          "arquivo": "tx-luvas-teclado--v03--768.webp",
+          "bytes": 93098
+        }
+      ],
+      "segundos_pos": 2.4,
+      "avisos": []
+    }
+  ]
+}
