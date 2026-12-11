@@ -1,0 +1,9 @@
+[tx-monitor-bege] v01: @cf/black-forest-labs/flux-2-klein-4b seed=91001 1024x1024 passos=None (~104 neurônios)
+    ok em 6.5s, 1024x1024
+[tx-monitor-bege] v02: @cf/black-forest-labs/flux-2-klein-4b seed=91002 1024x1024 passos=None (~104 neurônios)
+    ok em 6.1s, 1024x1024
+[tx-monitor-bege] v03: @cf/black-forest-labs/flux-2-klein-4b seed=91003 1024x1024 passos=None (~104 neurônios)
+    ok em 9.2s, 1024x1024
+[tx-monitor-bege] v01: rembg:birefnet-general; sem avisos
+[tx-monitor-bege] v02: rembg:birefnet-general; sem avisos
+[tx-monitor-bege] v03: rembg:birefnet-general; sem avisos
