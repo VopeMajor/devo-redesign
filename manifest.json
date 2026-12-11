@@ -1,0 +1,96 @@
+{
+  "pedido": "tx-espada-cromo",
+  "titulo": "Transmissão — Deadly Vote: cabo de espada cromado",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "seed": 91051,
+      "passos": null,
+      "segundos": 6.1,
+      "neuronios_estimados": 156,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "tx-espada-cromo--v01--1536.png",
+          "bytes": 493444
+        },
+        {
+          "arquivo": "tx-espada-cromo--v01--1536.webp",
+          "bytes": 114986
+        },
+        {
+          "arquivo": "tx-espada-cromo--v01--1024.webp",
+          "bytes": 54190
+        },
+        {
+          "arquivo": "tx-espada-cromo--v01--768.webp",
+          "bytes": 35028
+        }
+      ],
+      "segundos_pos": 44.6,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "seed": 91052,
+      "passos": null,
+      "segundos": 7.3,
+      "neuronios_estimados": 156,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "tx-espada-cromo--v02--1536.png",
+          "bytes": 480892
+        },
+        {
+          "arquivo": "tx-espada-cromo--v02--1536.webp",
+          "bytes": 102248
+        },
+        {
+          "arquivo": "tx-espada-cromo--v02--1024.webp",
+          "bytes": 50962
+        },
+        {
+          "arquivo": "tx-espada-cromo--v02--768.webp",
+          "bytes": 33270
+        }
+      ],
+      "segundos_pos": 27.8,
+      "avisos": []
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "seed": 91053,
+      "passos": null,
+      "segundos": 6.8,
+      "neuronios_estimados": 156,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "tx-espada-cromo--v03--1536.png",
+          "bytes": 479510
+        },
+        {
+          "arquivo": "tx-espada-cromo--v03--1536.webp",
+          "bytes": 102250
+        },
+        {
+          "arquivo": "tx-espada-cromo--v03--1024.webp",
+          "bytes": 51346
+        },
+        {
+          "arquivo": "tx-espada-cromo--v03--768.webp",
+          "bytes": 33948
+        }
+      ],
+      "segundos_pos": 27.7,
+      "avisos": []
+    }
+  ]
+}
