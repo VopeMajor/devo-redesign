@@ -1,0 +1,30 @@
+{
+  "id": "tx-monitor-bege",
+  "titulo": "Transmissão — monitor CRT bege (objeto)",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+  "prompt": "1999 beige CRT computer monitor, three-quarter view from the left, slightly yellowed ABS plastic, rounded bevels, side vent slits, small round power button, dark empty glass screen with a faint blue reflection, soft studio product render, subtle film grain, centered, whole object visible, isolated on plain light gray background. Absolutely no text, no letters, no numbers, no logo, no watermark, no signature, no border.",
+  "negative": "",
+  "largura": 1024,
+  "altura": 1024,
+  "variacoes": [
+    {
+      "seed": 91001
+    },
+    {
+      "seed": 91002
+    },
+    {
+      "seed": 91003
+    }
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1024,
+    "margem": 0.03,
+    "derivados": [
+      1024,
+      768
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "tx-poco-monitor-chamas",
+  "titulo": "Transmissão — Poço: monitor inclinado com chamas azuis sobre o mar",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+  "prompt": "Y2K 3D album cover render: a beige CRT monitor floating tilted in the air above a calm ultramarine sea under a pale cyan-blue sky, glossy airbrushed cobalt blue flames with white highlights curling out of the glowing screen, small sparkles and lens glints, soft bloom, film grain, dreamy and slightly eerie, lots of empty sky. Absolutely no text, no letters, no numbers, no logo, no watermark, no signature, no border.",
+  "negative": "",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 91011
+    },
+    {
+      "seed": 91012
+    },
+    {
+      "seed": 91013
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024,
+      768
+    ],
+    "quadro_inteiro": true
+  }
+}

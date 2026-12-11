@@ -1,0 +1,31 @@
+{
+  "id": "tx-luvas-teclado",
+  "titulo": "Transmissão — Casa: luvas azuis no teclado bege",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+  "prompt": "two hands in glossy pale blue rubber gloves typing on a beige 1990s computer keyboard seen from above at an angle, the keyboard recedes in perspective, 1990s airbrush magazine illustration, soft smooth gradients, pale cyan sky background with a soft white glow, halftone print grain, nostalgic. Absolutely no text, no letters, no numbers, no logo, no watermark, no signature, no border.",
+  "negative": "",
+  "largura": 1536,
+  "altura": 1024,
+  "variacoes": [
+    {
+      "seed": 91041
+    },
+    {
+      "seed": 91042
+    },
+    {
+      "seed": 91043
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024,
+      768
+    ],
+    "quadro_inteiro": true
+  }
+}

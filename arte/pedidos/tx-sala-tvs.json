@@ -1,0 +1,31 @@
+{
+  "id": "tx-sala-tvs",
+  "titulo": "Transmissão — Início: sala das TVs penduradas",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+  "prompt": "dark empty room with many old CRT televisions hanging from tangled black cables at different heights, cables pooling on the floor, cold blue light, a few screens glowing with blue static, grainy film photograph, shallow depth of field, moody and quiet, no people. Absolutely no text, no letters, no numbers, no logo, no watermark, no signature, no border.",
+  "negative": "",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 91061
+    },
+    {
+      "seed": 91062
+    },
+    {
+      "seed": 91063
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0.0,
+    "derivados": [
+      1024,
+      768
+    ],
+    "quadro_inteiro": true
+  }
+}
