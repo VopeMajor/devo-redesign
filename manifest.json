@@ -1,0 +1,96 @@
+{
+  "pedido": "tx-sala-tvs",
+  "titulo": "Transmissão — Início: sala das TVs penduradas",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "seed": 91061,
+      "passos": null,
+      "segundos": 6.8,
+      "neuronios_estimados": 156,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "tx-sala-tvs--v01--1536.png",
+          "bytes": 2525280
+        },
+        {
+          "arquivo": "tx-sala-tvs--v01--1536.webp",
+          "bytes": 514954
+        },
+        {
+          "arquivo": "tx-sala-tvs--v01--1024.webp",
+          "bytes": 165148
+        },
+        {
+          "arquivo": "tx-sala-tvs--v01--768.webp",
+          "bytes": 91176
+        }
+      ],
+      "segundos_pos": 2.8,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "seed": 91062,
+      "passos": null,
+      "segundos": 6.8,
+      "neuronios_estimados": 156,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "tx-sala-tvs--v02--1536.png",
+          "bytes": 2965511
+        },
+        {
+          "arquivo": "tx-sala-tvs--v02--1536.webp",
+          "bytes": 617148
+        },
+        {
+          "arquivo": "tx-sala-tvs--v02--1024.webp",
+          "bytes": 213034
+        },
+        {
+          "arquivo": "tx-sala-tvs--v02--768.webp",
+          "bytes": 117664
+        }
+      ],
+      "segundos_pos": 2.5,
+      "avisos": []
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "seed": 91063,
+      "passos": null,
+      "segundos": 8.5,
+      "neuronios_estimados": 156,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "tx-sala-tvs--v03--1536.png",
+          "bytes": 3084810
+        },
+        {
+          "arquivo": "tx-sala-tvs--v03--1536.webp",
+          "bytes": 639176
+        },
+        {
+          "arquivo": "tx-sala-tvs--v03--1024.webp",
+          "bytes": 220458
+        },
+        {
+          "arquivo": "tx-sala-tvs--v03--768.webp",
+          "bytes": 123216
+        }
+      ],
+      "segundos_pos": 2.4,
+      "avisos": []
+    }
+  ]
+}

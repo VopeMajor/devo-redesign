@@ -1,0 +1,9 @@
+[tx-sala-tvs] v01: @cf/black-forest-labs/flux-2-klein-4b seed=91061 1024x1536 passos=None (~156 neurônios)
+    ok em 6.8s, 1024x1536
+[tx-sala-tvs] v02: @cf/black-forest-labs/flux-2-klein-4b seed=91062 1024x1536 passos=None (~156 neurônios)
+    ok em 6.8s, 1024x1536
+[tx-sala-tvs] v03: @cf/black-forest-labs/flux-2-klein-4b seed=91063 1024x1536 passos=None (~156 neurônios)
+    ok em 8.5s, 1024x1536
+[tx-sala-tvs] v01: mantido; sem avisos
+[tx-sala-tvs] v02: mantido; sem avisos
+[tx-sala-tvs] v03: mantido; sem avisos
