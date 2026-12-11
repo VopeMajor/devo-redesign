@@ -1,0 +1,96 @@
+{
+  "pedido": "tx-poco-monitor-chamas",
+  "titulo": "Transmissão — Poço: monitor inclinado com chamas azuis sobre o mar",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "seed": 91011,
+      "passos": null,
+      "segundos": 7.2,
+      "neuronios_estimados": 156,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "tx-poco-monitor-chamas--v01--1536.png",
+          "bytes": 2773648
+        },
+        {
+          "arquivo": "tx-poco-monitor-chamas--v01--1536.webp",
+          "bytes": 560202
+        },
+        {
+          "arquivo": "tx-poco-monitor-chamas--v01--1024.webp",
+          "bytes": 154716
+        },
+        {
+          "arquivo": "tx-poco-monitor-chamas--v01--768.webp",
+          "bytes": 65440
+        }
+      ],
+      "segundos_pos": 2.5,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "seed": 91012,
+      "passos": null,
+      "segundos": 8.6,
+      "neuronios_estimados": 156,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "tx-poco-monitor-chamas--v02--1536.png",
+          "bytes": 2701688
+        },
+        {
+          "arquivo": "tx-poco-monitor-chamas--v02--1536.webp",
+          "bytes": 529600
+        },
+        {
+          "arquivo": "tx-poco-monitor-chamas--v02--1024.webp",
+          "bytes": 142760
+        },
+        {
+          "arquivo": "tx-poco-monitor-chamas--v02--768.webp",
+          "bytes": 65542
+        }
+      ],
+      "segundos_pos": 2.5,
+      "avisos": []
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-4b",
+      "seed": 91013,
+      "passos": null,
+      "segundos": 8.5,
+      "neuronios_estimados": 156,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "tx-poco-monitor-chamas--v03--1536.png",
+          "bytes": 2801156
+        },
+        {
+          "arquivo": "tx-poco-monitor-chamas--v03--1536.webp",
+          "bytes": 551346
+        },
+        {
+          "arquivo": "tx-poco-monitor-chamas--v03--1024.webp",
+          "bytes": 142138
+        },
+        {
+          "arquivo": "tx-poco-monitor-chamas--v03--768.webp",
+          "bytes": 72666
+        }
+      ],
+      "segundos_pos": 2.4,
+      "avisos": []
+    }
+  ]
+}
