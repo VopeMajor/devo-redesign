@@ -1,0 +1,84 @@
+{
+  "pedido": "v3-chibi-melissa-r2",
+  "titulo": "DEVO v3 Sistema — chibi ilustrado: melissa (base para o pixel) — r2: olhos e rosto fiéis à arte",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 71311,
+      "passos": null,
+      "segundos": 3.6,
+      "neuronios_estimados": 1545,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3-chibi-melissa-r2--v01--1535.png",
+          "bytes": 1274137
+        },
+        {
+          "arquivo": "v3-chibi-melissa-r2--v01--1535.webp",
+          "bytes": 200276
+        },
+        {
+          "arquivo": "v3-chibi-melissa-r2--v01--1024.webp",
+          "bytes": 98848
+        }
+      ],
+      "segundos_pos": 34.5,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 71312,
+      "passos": null,
+      "segundos": 4.2,
+      "neuronios_estimados": 1545,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3-chibi-melissa-r2--v02--1535.png",
+          "bytes": 1155735
+        },
+        {
+          "arquivo": "v3-chibi-melissa-r2--v02--1535.webp",
+          "bytes": 186760
+        },
+        {
+          "arquivo": "v3-chibi-melissa-r2--v02--1024.webp",
+          "bytes": 92728
+        }
+      ],
+      "segundos_pos": 28.8,
+      "avisos": []
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 71313,
+      "passos": null,
+      "segundos": 4.7,
+      "neuronios_estimados": 1545,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3-chibi-melissa-r2--v03--1535.png",
+          "bytes": 1140555
+        },
+        {
+          "arquivo": "v3-chibi-melissa-r2--v03--1535.webp",
+          "bytes": 184452
+        },
+        {
+          "arquivo": "v3-chibi-melissa-r2--v03--1024.webp",
+          "bytes": 92022
+        }
+      ],
+      "segundos_pos": 27.7,
+      "avisos": []
+    }
+  ]
+}
