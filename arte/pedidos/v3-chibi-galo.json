@@ -1,0 +1,32 @@
+{
+  "id": "v3-chibi-galo",
+  "titulo": "DEVO v3 Sistema — chibi ilustrado: galo (base para o pixel)",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Adorable high-quality chibi character illustration in polished modern anime game style, like official chibi art from a premium gacha game: clean confident lineart, soft cel shading with two or three tones and gentle highlights, costume details rendered faithfully and neatly, big expressive glossy eyes with detailed irises, head about one third of the total height (about two and a half to three heads tall), small hands and feet, cute but elegant and charming, not a toy, not a plastic doll. Full body from head to toe, standing and facing the viewer in a slight three-quarter turn, relaxed pose full of personality, centered with a margin around the figure, plain flat light grey background, no floor, no shadow. Chibi version of the man in the reference image, keeping his exact design: spiky red-orange hair swept up with short dark shaved sides, tanned skin, sharp confident amber eyes, smug half smile; open black jacket with a small gold pin on the lapel, dark red shirt open at the collar, black trousers, black and white two-tone shoes; hands in his pockets, cocky stance.",
+  "negative": "text, letters, numbers, watermark, logo, signature, blurry, low detail, pixel art, 3d render, cgi, plastic toy, figurine, doll joints, extra fingers, extra limbs, deformed hands, distorted face, multiple characters, background scenery, floor, frame, border",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 71201
+    },
+    {
+      "seed": 71202
+    },
+    {
+      "seed": 71203
+    }
+  ],
+  "referencias": [
+    "arte/referencias/v3-chibi/galo-corpo.png"
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1536,
+    "margem": 0.04,
+    "derivados": [
+      1024
+    ]
+  }
+}
