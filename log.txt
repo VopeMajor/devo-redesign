@@ -1,0 +1,9 @@
+[v3-chibi-melissa] v01: @cf/black-forest-labs/flux-2-klein-9b seed=71201 1024x1536 passos=None (~1,500 neurônios)
+    ok em 4.2s, 1024x1536
+[v3-chibi-melissa] v02: @cf/black-forest-labs/flux-2-klein-9b seed=71202 1024x1536 passos=None (~1,500 neurônios)
+    ok em 3.8s, 1024x1536
+[v3-chibi-melissa] v03: @cf/black-forest-labs/flux-2-klein-9b seed=71203 1024x1536 passos=None (~1,500 neurônios)
+    ok em 3.7s, 1024x1536
+[v3-chibi-melissa] v01: rembg:birefnet-general; sem avisos
+[v3-chibi-melissa] v02: rembg:birefnet-general; sem avisos
+[v3-chibi-melissa] v03: rembg:birefnet-general; sem avisos

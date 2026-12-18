@@ -1,0 +1,84 @@
+{
+  "pedido": "v3-chibi-melissa",
+  "titulo": "DEVO v3 Sistema — chibi ilustrado: melissa (base para o pixel)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 71201,
+      "passos": null,
+      "segundos": 4.2,
+      "neuronios_estimados": 1500,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3-chibi-melissa--v01--1535.png",
+          "bytes": 975413
+        },
+        {
+          "arquivo": "v3-chibi-melissa--v01--1535.webp",
+          "bytes": 163710
+        },
+        {
+          "arquivo": "v3-chibi-melissa--v01--1024.webp",
+          "bytes": 80072
+        }
+      ],
+      "segundos_pos": 35.1,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 71202,
+      "passos": null,
+      "segundos": 3.8,
+      "neuronios_estimados": 1500,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3-chibi-melissa--v02--1535.png",
+          "bytes": 1005543
+        },
+        {
+          "arquivo": "v3-chibi-melissa--v02--1535.webp",
+          "bytes": 166978
+        },
+        {
+          "arquivo": "v3-chibi-melissa--v02--1024.webp",
+          "bytes": 82978
+        }
+      ],
+      "segundos_pos": 30.2,
+      "avisos": []
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 71203,
+      "passos": null,
+      "segundos": 3.7,
+      "neuronios_estimados": 1500,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3-chibi-melissa--v03--1535.png",
+          "bytes": 960990
+        },
+        {
+          "arquivo": "v3-chibi-melissa--v03--1535.webp",
+          "bytes": 162400
+        },
+        {
+          "arquivo": "v3-chibi-melissa--v03--1024.webp",
+          "bytes": 80690
+        }
+      ],
+      "segundos_pos": 28.6,
+      "avisos": []
+    }
+  ]
+}
