@@ -1,0 +1,56 @@
+{
+  "id": "v3-chibi-galo-r2",
+  "titulo": "DEVO v3 Sistema — chibi ilustrado: galo (base para o pixel) — r2: olhos e rosto fiéis à arte",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "High-quality chibi character illustration in polished modern anime game style, like official chibi art from a premium gacha game: clean confident lineart, soft cel shading with two or three tones and gentle highlights, costume details rendered faithfully and neatly, head about one third of the total height, small hands and feet, charming and elegant. The chibi keeps the ADULT FACE of the reference: the same eye shape, eyelids, brows and face shape, only simplified, never generic big round chibi eyes. Full body from head to toe, standing and facing the viewer in a slight three-quarter turn, centered with a margin around the figure, plain flat light grey background, no floor, no shadow. Chibi version of the man in the reference images. The FIRST image is his face: copy it exactly, a long narrow oval face with a pointed chin, narrow sharp half-lidded almond eyes with olive grey-green irises, straight heavy dark brows, a cool calm smirk, tanned skin, dark crimson-red spiky hair with long strands falling over the forehead and short dark brown shaved sides. The SECOND image is his outfit: open black jacket with a small gold rooster pin on the lapel, dark red shirt open at the collar, black trousers, black and white two-tone shoes. Hands in his pockets, relaxed cocky stance, a little taller and lankier than a typical chibi.",
+  "negative": "big round eyes, huge sparkly eyes, wide-open eyes, baby face, round chubby face, blue eyes, generic face, text, letters, numbers, watermark, logo, signature, blurry, low detail, pixel art, 3d render, cgi, plastic toy, figurine, extra fingers, extra limbs, deformed hands, distorted face, multiple characters, background scenery, floor, frame, border",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 71311,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 1
+    },
+    {
+      "seed": 71312,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 2
+    },
+    {
+      "seed": 71313,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1536,
+      "prompt_extra": "",
+      "n": 3
+    }
+  ],
+  "referencias": [
+    "arte/referencias/v3-chibi/galo-rosto.png",
+    "arte/referencias/v3-chibi/galo-corpo.png"
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1536,
+    "margem": 0.04,
+    "derivados": [
+      1024
+    ],
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null
+}

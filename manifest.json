@@ -1,0 +1,84 @@
+{
+  "pedido": "v3-chibi-galo-r2",
+  "titulo": "DEVO v3 Sistema — chibi ilustrado: galo (base para o pixel) — r2: olhos e rosto fiéis à arte",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 71311,
+      "passos": null,
+      "segundos": 5.0,
+      "neuronios_estimados": 1545,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3-chibi-galo-r2--v01--1535.png",
+          "bytes": 714024
+        },
+        {
+          "arquivo": "v3-chibi-galo-r2--v01--1535.webp",
+          "bytes": 120726
+        },
+        {
+          "arquivo": "v3-chibi-galo-r2--v01--1024.webp",
+          "bytes": 61564
+        }
+      ],
+      "segundos_pos": 49.0,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 71312,
+      "passos": null,
+      "segundos": 3.5,
+      "neuronios_estimados": 1545,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3-chibi-galo-r2--v02--1535.png",
+          "bytes": 837449
+        },
+        {
+          "arquivo": "v3-chibi-galo-r2--v02--1535.webp",
+          "bytes": 136370
+        },
+        {
+          "arquivo": "v3-chibi-galo-r2--v02--1024.webp",
+          "bytes": 67944
+        }
+      ],
+      "segundos_pos": 30.8,
+      "avisos": []
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 71313,
+      "passos": null,
+      "segundos": 5.5,
+      "neuronios_estimados": 1545,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3-chibi-galo-r2--v03--1535.png",
+          "bytes": 776890
+        },
+        {
+          "arquivo": "v3-chibi-galo-r2--v03--1535.webp",
+          "bytes": 121676
+        },
+        {
+          "arquivo": "v3-chibi-galo-r2--v03--1024.webp",
+          "bytes": 63274
+        }
+      ],
+      "segundos_pos": 27.3,
+      "avisos": []
+    }
+  ]
+}
