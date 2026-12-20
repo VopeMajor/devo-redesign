@@ -1,0 +1,6 @@
+[v3s-orn-divisor] v01: @cf/black-forest-labs/flux-2-klein-9b seed=91321 1536x256 passos=None (~1,364 neurônios)
+    ok em 2.8s, 1536x256
+[v3s-orn-divisor] v02: @cf/black-forest-labs/flux-2-klein-9b seed=91322 1536x256 passos=None (~1,364 neurônios)
+    ok em 2.0s, 1536x256
+[v3s-orn-divisor] v01: mantido; sem avisos
+[v3s-orn-divisor] v02: mantido; sem avisos

@@ -1,0 +1,51 @@
+{
+  "pedido": "v3s-orn-divisor",
+  "titulo": "DEVO v3 Sistema — divisor horizontal (filigrana)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 91321,
+      "passos": null,
+      "segundos": 2.8,
+      "neuronios_estimados": 1364,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3s-orn-divisor--v01--1536.png",
+          "bytes": 176088
+        },
+        {
+          "arquivo": "v3s-orn-divisor--v01--1536.webp",
+          "bytes": 39098
+        }
+      ],
+      "segundos_pos": 0.2,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 91322,
+      "passos": null,
+      "segundos": 2.0,
+      "neuronios_estimados": 1364,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3s-orn-divisor--v02--1536.png",
+          "bytes": 184391
+        },
+        {
+          "arquivo": "v3s-orn-divisor--v02--1536.webp",
+          "bytes": 45720
+        }
+      ],
+      "segundos_pos": 0.2,
+      "avisos": []
+    }
+  ]
+}
