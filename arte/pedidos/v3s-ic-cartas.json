@@ -1,0 +1,27 @@
+{
+  "id": "v3s-ic-cartas",
+  "titulo": "DEVO v3 Sistema — ícone gravado: cartas",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "One ornate emblem icon drawn as crisp engraved line art, pure white on a pure black background, no other colours. Style of the ornate system interface of Korean fantasy webtoons (Solo Leveling) mixed with gothic art nouveau metalwork: a bold, instantly readable silhouette with a thick confident outer contour, inside it a few layered details — a second inner contour line, small spiral volutes, one tiny faceted diamond gem, a few bead dots. Designed to stay readable when shrunk to 32 pixels: few big shapes, strong negative space, no hairline clutter. Centered, filling about 80 percent of the square, symmetric where it makes sense, flat and seen straight on. The subject: a fan of three ornate playing cards seen from the back, slightly spread like a hand of cards, each back decorated with a diamond lozenge pattern.",
+  "negative": "color, colored, blue, gold, gradient background, grey background, text, letters, numbers, watermark, logo, signature, photo, 3d render, blurry, thin hairlines only, tiny details everywhere, cluttered, multiple objects, frame around the image, border, scenery, people, faces",
+  "largura": 1024,
+  "altura": 1024,
+  "variacoes": [
+    {
+      "seed": 92020
+    },
+    {
+      "seed": 92021
+    },
+    {
+      "seed": 92022
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1024,
+    "margem": 0,
+    "derivados": []
+  }
+}
