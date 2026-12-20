@@ -1,0 +1,60 @@
+{
+  "id": "v3s-orn-canto",
+  "titulo": "DEVO v3 Sistema — ornamento de canto (filigrana) para as janelas",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Intricate ornament drawn as crisp engraved line art: pure white lines on a pure black background, no other colours. Style of the ornate system windows in Korean fantasy webtoons (Solo Leveling status window) mixed with gothic art nouveau metalwork and Victorian engraving: whiplash scrolls ending in tight spiral volutes, layered acanthus leaves with fine inner veins, beaded rails made of tiny dots, double parallel rails, small faceted diamond-shaped gem, delicate tendrils, pointed gothic arch details. Lines of varied weight, very fine detail, elegant, dense but balanced, flat and seen straight on, high contrast, clean vector-like edges. The image is ONE corner piece: the top-left corner of a rectangular frame. One ornamented arm runs to the right along the top edge and one runs down along the left edge, both ending in spiral volutes, meeting at a faceted gem in the very top-left corner, mirror-symmetric along the diagonal. The rest of the image (bottom-right area) is empty black.",
+  "negative": "color, colored, blue, gold, gradient background, grey background, text, letters, numbers, watermark, logo, signature, photo, 3d render, cgi, blurry, low detail, people, faces, animals, full rectangle frame, border around the image, scenery",
+  "largura": 1024,
+  "altura": 1024,
+  "variacoes": [
+    {
+      "seed": 91301,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1024,
+      "prompt_extra": "",
+      "n": 1
+    },
+    {
+      "seed": 91302,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1024,
+      "prompt_extra": "",
+      "n": 2
+    },
+    {
+      "seed": 91303,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1024,
+      "prompt_extra": "",
+      "n": 3
+    },
+    {
+      "seed": 91304,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1024,
+      "prompt_extra": "",
+      "n": 4
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1024,
+    "margem": 0,
+    "derivados": [],
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null,
+  "referencias": []
+}
