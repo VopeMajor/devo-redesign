@@ -1,0 +1,12 @@
+[v3s-orn-brasao] v01: @cf/black-forest-labs/flux-2-klein-9b seed=91311 1536x512 passos=None (~1,364 neurônios)
+    ok em 2.6s, 1536x512
+[v3s-orn-brasao] v02: @cf/black-forest-labs/flux-2-klein-9b seed=91312 1536x512 passos=None (~1,364 neurônios)
+    ok em 2.5s, 1536x512
+[v3s-orn-brasao] v03: @cf/black-forest-labs/flux-2-klein-9b seed=91313 1536x512 passos=None (~1,364 neurônios)
+    ok em 2.5s, 1536x512
+[v3s-orn-brasao] v04: @cf/black-forest-labs/flux-2-klein-9b seed=91314 1536x512 passos=None (~1,364 neurônios)
+    ok em 2.1s, 1536x512
+[v3s-orn-brasao] v01: mantido; sem avisos
+[v3s-orn-brasao] v02: mantido; sem avisos
+[v3s-orn-brasao] v03: mantido; sem avisos
+[v3s-orn-brasao] v04: mantido; sem avisos

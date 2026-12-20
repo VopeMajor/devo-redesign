@@ -1,0 +1,93 @@
+{
+  "pedido": "v3s-orn-brasao",
+  "titulo": "DEVO v3 Sistema — brasão do topo das janelas (filigrana)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 91311,
+      "passos": null,
+      "segundos": 2.6,
+      "neuronios_estimados": 1364,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3s-orn-brasao--v01--1536.png",
+          "bytes": 517373
+        },
+        {
+          "arquivo": "v3s-orn-brasao--v01--1536.webp",
+          "bytes": 129754
+        }
+      ],
+      "segundos_pos": 0.5,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 91312,
+      "passos": null,
+      "segundos": 2.5,
+      "neuronios_estimados": 1364,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3s-orn-brasao--v02--1536.png",
+          "bytes": 578056
+        },
+        {
+          "arquivo": "v3s-orn-brasao--v02--1536.webp",
+          "bytes": 150550
+        }
+      ],
+      "segundos_pos": 0.5,
+      "avisos": []
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 91313,
+      "passos": null,
+      "segundos": 2.5,
+      "neuronios_estimados": 1364,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3s-orn-brasao--v03--1536.png",
+          "bytes": 577381
+        },
+        {
+          "arquivo": "v3s-orn-brasao--v03--1536.webp",
+          "bytes": 147680
+        }
+      ],
+      "segundos_pos": 0.5,
+      "avisos": []
+    },
+    {
+      "nome": "v04",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 91314,
+      "passos": null,
+      "segundos": 2.1,
+      "neuronios_estimados": 1364,
+      "fundo": "mantido",
+      "arquivos": [
+        {
+          "arquivo": "v3s-orn-brasao--v04--1536.png",
+          "bytes": 565870
+        },
+        {
+          "arquivo": "v3s-orn-brasao--v04--1536.webp",
+          "bytes": 131810
+        }
+      ],
+      "segundos_pos": 0.4,
+      "avisos": []
+    }
+  ]
+}
