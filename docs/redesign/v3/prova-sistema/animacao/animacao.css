@@ -1,0 +1,74 @@
+/* DEVO v3 · prova do motor de animação */
+html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+body{padding-bottom:env(safe-area-inset-bottom)}
+.topo{position:relative;z-index:2;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--vidro-borda);background:var(--vidro2);backdrop-filter:blur(8px)}
+.volta,.tema{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--vidro-borda);background:var(--vidro);color:var(--texto);text-decoration:none;font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:12px}
+.volta span{font-size:18px;letter-spacing:0}
+.tit{text-align:center}
+.tit .k,.ficha .k{display:block;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--fio)}
+.tit h1{margin:2px 0 0;font:italic 700 22px/1.2 var(--serifa)}
+main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:22px}
+
+/* o palco: vidro do Sistema com cantos, chão em grade e luz de cima */
+.palco-moldura{position:relative;padding:14px;border:1px solid var(--vidro-borda);background:var(--vidro2);box-shadow:var(--sombra)}
+.palco-moldura::before,.palco-moldura::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--fio);pointer-events:none}
+.palco-moldura::before{left:-6px;top:-6px;border-right:0;border-bottom:0}
+.palco-moldura::after{right:-6px;bottom:-6px;border-left:0;border-top:0}
+.palco{position:relative;overflow:hidden;display:flex;justify-content:center;
+  background:
+    radial-gradient(ellipse 50% 70% at 50% 0%,color-mix(in srgb,var(--fio) 16%,transparent),transparent 70%),
+    linear-gradient(180deg,transparent 0 83%,color-mix(in srgb,var(--fio) 10%,transparent) 83% 83.5%,transparent 83.5%),
+    linear-gradient(180deg,var(--fundo2),var(--fundo1));
+  border:1px solid var(--fio-fraco)}
+.palco::before{content:"";position:absolute;left:-20%;right:-20%;bottom:0;height:30%;background:repeating-linear-gradient(90deg,var(--grade) 0 1px,transparent 1px 36px),repeating-linear-gradient(0deg,var(--grade) 0 1px,transparent 1px 12px);transform:perspective(260px) rotateX(55deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent);pointer-events:none}
+.palco canvas{position:relative;display:block}
+
+/* caixa de fala: o mesmo vidro das janelas, com o nome numa aba */
+.fala{position:absolute;max-width:min(320px,80%);padding:12px 16px 12px;border:1px solid var(--fio);background:var(--vidro2);box-shadow:var(--sombra)}
+.fala::before{content:"";position:absolute;right:-5px;top:-5px;width:12px;height:12px;border:2px solid var(--fio);border-left:0;border-bottom:0}
+.fala{overflow:visible}
+.fala::after{content:"";position:absolute;left:var(--cauda,50%);bottom:-9px;width:14px;height:9px;translate:-50% 0;background:var(--fio);clip-path:polygon(0 0,100% 0,50% 100%)}
+.fala b{display:block;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--fio);margin-bottom:4px}
+.fala[data-quem="galo"] b{color:var(--carmim-txt)}
+.fala p{margin:0;font:italic 500 17px/1.4 var(--serifa);min-height:1.4em}
+
+.modos{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px;padding:0 7px}   /* as pontas inclinadas fecham com a borda do palco */
+.modos .bt[aria-pressed="true"]{border-color:var(--fio);background:color-mix(in srgb,var(--fio) 18%,var(--vidro2));box-shadow:var(--brilho)}
+
+.ficha{padding:16px 18px;border:1px solid var(--vidro-borda);background:var(--vidro)}
+.ficha h2{margin:0 0 12px;font:italic 700 20px/1.2 var(--serifa)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.perso dl{margin:0;display:grid;gap:6px}
+.perso .quem{margin:0 0 6px;font-weight:700;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--fio);padding-bottom:6px;border-bottom:1px solid var(--fio-fraco)}
+#persoGalo .quem{color:var(--carmim-txt)}
+.perso div{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.perso dt{color:var(--texto2)}
+.perso dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.nota{margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--texto2)}
+
+@media (max-width:620px){
+  .topo{padding:8px 10px;gap:8px}
+  .volta{padding:0 10px;font-size:11px}
+  .tit h1{font-size:18px}.tit .k{font-size:10px;letter-spacing:.22em}
+  main{padding:14px 10px 30px;gap:16px}
+  .palco-moldura{padding:10px}
+  .modos{grid-template-columns:1fr 1fr}
+  .cols{grid-template-columns:1fr}
+  .fala p{font-size:15px}
+}
+.fala .resto{color:transparent}
+
+.tema svg{width:24px;height:24px;color:var(--fio)}
+.tit .k,.ficha .k{font:700 11px/1.3 var(--fonte);font-style:normal}
+.ficha .k{margin-bottom:2px}
+.modos .bt[aria-pressed="true"]:focus-visible,.modos .bt:focus-visible{outline:none;box-shadow:0 0 0 2px var(--fundo0),0 0 0 4px var(--fio),var(--brilho)}
+.calmo{position:absolute;left:10px;top:10px;padding:4px 10px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--texto2);border:1px solid var(--vidro-borda);background:var(--vidro2)}
+.calmo::before{content:"";position:absolute;left:-4px;top:-4px;width:8px;height:8px;border:2px solid var(--fio);border-right:0;border-bottom:0}
+@media (max-width:400px){.tit .k{letter-spacing:.14em}}
+main{grid-template-columns:minmax(0,1fr)}
+.modos .bt{min-width:0;padding:0 8px}
+@media (max-width:360px){.modos .bt{letter-spacing:.16em;font-size:12px}.modos{gap:8px}}
+.tit .k{white-space:nowrap}
+@media (max-width:340px){.tit .k{font-size:9px;letter-spacing:.1em}}
+.palco:has(.fala:not([hidden])) .calmo{display:none}   /* a fala tem prioridade no topo do palco */
+@media (max-width:620px){.calmo .longo{display:none}}

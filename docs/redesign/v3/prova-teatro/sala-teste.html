@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>sala teste</title>
+<style>body{margin:0;background:#050609}canvas{image-rendering:pixelated;display:block;margin:10px auto}</style>
+<canvas id="c"></canvas>
+<script src="quarto-cena.js?v=t1"></script>
+<script src="sala-cena.js?v=t3"></script>
+<script>
+const S=SALA,cv=document.getElementById('c'),g=cv.getContext('2d'),k=+(new URLSearchParams(location.search).get('k')||4);
+const corte=new URLSearchParams(location.search).get('corte')!==null;
+cv.width=S.RW;cv.height=S.RH+(corte?180:0);cv.style.width=S.RW*k+'px';cv.style.height=cv.height*k+'px';g.imageSmoothingEnabled=false;
+function laco(t){g.setTransform(1,0,0,1,0,corte?90:0);g.clearRect(0,-90,S.RW,S.RH+180);if(corte){g.drawImage(S.CIMA,0,-90);g.drawImage(S.BAIXO,0,S.RH)}g.drawImage(S.fundo,0,0);S.vivo(g,t,0,false);requestAnimationFrame(laco)}
+requestAnimationFrame(laco);
+</script>

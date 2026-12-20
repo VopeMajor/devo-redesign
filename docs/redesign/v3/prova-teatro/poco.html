@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEVO: o Poço dos Milagres</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@1&family=IM+Fell+English+SC&display=swap">
+<style>
+:root{--tinta:#0b0d14;--papel:#efe6d0;--ouro:#e6d3a0;--rubi:#8e1f2b;--nanquim:#1a1710;--c:cubic-bezier(.2,.8,.2,1);
+ --r-comum:#b9b3a3;--r-incomum:#8fb4d4;--r-raro:#5f86e0;--r-epico:#b58ad0;--r-lendario:#e0b85c;--r-arcano:#d0465a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#050609;overflow:hidden;overscroll-behavior:none;color:var(--papel);font-family:"IM Fell DW Pica",Georgia,serif;font-style:italic}
+body{position:fixed;inset:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--papel);outline-offset:3px;box-shadow:0 0 0 5px #05060a}
+.sc{font-family:"IM Fell English SC",serif;font-style:normal}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* cena */
+.cena{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+.fundo{position:absolute;inset:-2%;background:url(img/pano-poco.webp) 50% 40%/cover;filter:brightness(.62)}
+.veu{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,6,10,.78),transparent 22%,transparent 52%,rgba(5,6,10,.9) 82%,#05060a)}
+.nev{position:absolute;left:-40%;width:180%;bottom:24%;height:30%;background:radial-gradient(closest-side,rgba(214,226,240,.2),transparent) 0 0/36% 100% repeat-x,radial-gradient(closest-side,rgba(180,200,225,.14),transparent) 18% 70%/24% 70% repeat-x;filter:blur(14px);animation:nev 50s linear infinite;pointer-events:none}
+@keyframes nev{to{transform:translateX(20%)}}
+/* o poço: caixa com a proporção da pintura; tudo dentro em % */
+.poco{position:absolute;left:50%;bottom:var(--pb,27%);width:var(--pw,min(92vw,58vh));aspect-ratio:.695;transform:translateX(-50%)}
+.poco>img.corpo{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 14px 12px rgba(0,0,0,.7))}
+.poco>img.frente{position:absolute;inset:0;width:100%;height:100%;clip-path:polygon(0 100%,0 62.5%,30% 62.5%,37% 65.6%,65% 65.6%,72% 62.5%,100% 62.5%,100% 100%)}
+.fio{position:absolute;left:48.8%;width:4.7%;top:16.8%;height:51%;background:url(img/pc-corrente.webp) 50% 100%/100% auto repeat-y;transition:height var(--ts,2.6s) cubic-bezier(.45,.05,.3,1)}
+.balde{position:absolute;left:38.5%;width:25%;top:67.5%;transform-origin:50% 0;transition:top var(--ts,2.6s) cubic-bezier(.45,.05,.3,1)}
+.balde img{display:block;width:100%;height:auto}
+.cima .fio{height:23.4%}.cima .balde{top:40%;animation:pend 3.2s ease-in-out 2.6s infinite}
+@keyframes pend{0%,100%{transform:rotate(0)}30%{transform:rotate(1.6deg)}70%{transform:rotate(-1.6deg)}}
+.brilho{position:absolute;left:22%;right:22%;top:52%;height:22%;border-radius:50%;background:radial-gradient(closest-side,rgba(170,215,255,.55),transparent);mix-blend-mode:screen;opacity:.5;transition:opacity .6s var(--c),transform .6s var(--c);pointer-events:none;animation:brilho 4s ease-in-out infinite}
+@keyframes brilho{50%{opacity:.75}}
+.f-moeda .brilho{opacity:1;transform:scale(1.25)}
+.maniv{position:absolute;left:-6%;top:44%;width:30%;aspect-ratio:1;transition:transform var(--ts,2.6s) cubic-bezier(.45,.05,.3,1)}
+.maniv img{width:100%;height:100%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.7))}
+.moeda-v{position:absolute;left:50%;top:30%;width:15%;margin-left:-7.5%;opacity:0;pointer-events:none}
+.moeda-v.cai{animation:cai .9s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes cai{0%{opacity:1;transform:translate(-190%,-260%) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate(0,330%) rotate(540deg) scale(.55)}}
+/* topo */
+.topo{position:absolute;left:0;right:0;top:env(safe-area-inset-top);height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;z-index:3}
+.volta{width:64px;height:48px;display:grid;place-items:center;transition:transform .2s var(--c)}
+.volta img{width:60px;transform:scaleX(-1);filter:drop-shadow(0 3px 5px rgba(0,0,0,.8))}
+.volta:active,.pint:active{transform:scale(.93)}
+.bolsa{position:relative;display:flex;align-items:center;gap:4px;min-height:48px;padding:0 6px;font-size:17px;text-shadow:0 1px 6px #000}
+.bolsa img{width:38px;height:38px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.8))}
+.tit{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);text-align:center;pointer-events:none;text-shadow:0 2px 12px #000,0 0 6px #000}
+.tit small{display:block;font-size:12px;letter-spacing:.3em;margin-right:-.3em;color:var(--ouro)}
+.tit b{display:block;font-weight:400;font-size:clamp(22px,6.4vw,30px);line-height:1.1}
+.faixa{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 66px);width:min(96vw,520px);aspect-ratio:6.04;transform:translateX(-50%);background:url(img/pc-faixa.webp) 50% 50%/100% 100% no-repeat;filter:drop-shadow(0 5px 8px rgba(0,0,0,.7));z-index:2}
+.faixa p{position:absolute;left:13%;right:13%;top:50%;transform:translateY(-52%);text-align:center;color:var(--nanquim);font-size:clamp(13px,3.7vw,16px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .5s var(--c)}
+.faixa p i{font-family:"IM Fell English SC",serif;font-style:normal;font-size:.82em;letter-spacing:.06em}
+/* pé */
+.pe{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:3}
+.etq{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:13px;color:rgba(239,230,208,.88);text-shadow:0 1px 6px #000}
+.etq span{padding:2px 10px;border-top:1px solid rgba(230,211,160,.5);border-bottom:1px solid rgba(230,211,160,.5)}
+.dica{font-size:clamp(17px,4.8vw,21px);text-align:center;padding:0 16px;min-height:1.3em;text-shadow:0 2px 10px #000,0 0 5px #000}
+.acoes{display:flex;align-items:flex-end;justify-content:center;gap:6px}
+.pint{position:relative;display:inline-grid;place-items:center;min-width:44px;min-height:44px;color:var(--nanquim);transition:transform .2s var(--c),filter .3s var(--c),opacity .3s var(--c)}
+.pint img{display:block;height:var(--h,56px);width:auto;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7));pointer-events:none}
+.pint span{position:absolute;inset:0;display:grid;place-items:center;font-size:var(--f,12px);letter-spacing:.08em;color:var(--nanquim);white-space:nowrap;line-height:1.05;text-align:center}
+.pint span small{display:block;font-size:.78em;letter-spacing:.04em;opacity:.75}
+.acoes .pint{--h:50px;--f:13px;filter:brightness(.7)}
+.acoes u,.acoes s{text-decoration:none}.acoes .pint u{display:none}.acoes .pint.vez u{display:inline}.acoes .pint.vez s{display:none}.acoes .pint.vez{--h:74px;--f:12px;filter:none}.acoes .pint.vez span{letter-spacing:.03em}
+.acoes .pint.vez img{filter:drop-shadow(0 3px 5px rgba(0,0,0,.7)) drop-shadow(0 0 12px rgba(255,226,160,.55))}
+.acel{--h:46px;position:absolute!important;right:10px;bottom:calc(env(safe-area-inset-bottom) + 200px);z-index:3}
+.erro{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 150px);transform:translateX(-50%);max-width:92vw;padding:8px 16px;background:#5d1019;border:1px solid #d0465a;color:#fff2ee;font-size:15px;text-align:center;z-index:6;box-shadow:0 8px 20px #000}
+/* folhas de papel */
+.prog{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;background:rgba(3,4,6,.8);opacity:0;visibility:hidden;transition:opacity .35s var(--c),visibility 0s .35s}
+.prog.ab{opacity:1;visibility:visible;transition:opacity .35s var(--c)}
+.folha{--fw:min(calc(100vw - 12px),560px,calc((100vh - 84px)/1.72));position:relative;width:var(--fw);height:min(calc(100vh - 84px),calc(var(--fw)*1.95));color:var(--nanquim);border-style:solid;border-color:transparent;border-width:calc(var(--fw)*.43) calc(var(--fw)*.13) calc(var(--fw)*.24);border-image:url(img/programa.webp) 26.5% 13% 15% 13% fill stretch;transform:rotate(-1deg) translateY(18px);transition:transform .45s var(--c);container-type:inline-size}
+.prog.ab .folha{transform:rotate(-1deg)}
+.mi{position:absolute;inset:-6cqw 0 5cqw;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin}
+.mi h2{font-weight:400;text-align:center;font-size:clamp(20px,8cqw,28px);line-height:1}
+.mi .k{display:block;text-align:center;font-size:12px;letter-spacing:.24em;color:#4a3f2a}
+.mi p{font-size:clamp(13px,4.6cqw,16px);line-height:1.25;color:#3a301f;margin-top:6px}
+.lin{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dotted #6b5a3a}
+.lin>img{width:44px;height:44px;object-fit:contain}
+.lin b{display:block;font-weight:400;font-size:clamp(16px,5.6cqw,20px);line-height:1.05}
+.lin em{display:block;font-size:clamp(12px,4cqw,14px);line-height:1.15;color:#4a3f2a}
+.lin.off{opacity:.5}
+.bt{min-height:44px;min-width:64px;padding:0 10px;border:1px solid var(--nanquim);border-left-width:3px;border-right-width:3px;font-size:13px;letter-spacing:.1em;color:var(--nanquim)}
+.bt:hover:not(:disabled){background:var(--nanquim);color:var(--papel)}
+.bt:disabled{opacity:.45;border-style:dashed}
+.xs{grid-column:2/4;display:flex;gap:6px;flex-wrap:wrap}
+.xs .bt{min-width:48px}
+.abas{display:flex;gap:4px;margin-top:8px}
+.abas .bt[aria-selected=true]{background:var(--nanquim);color:var(--papel)}
+.ch{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:clamp(13px,4.4cqw,16px);margin-top:6px}
+.ch i{font-style:normal;font-family:"IM Fell English SC",serif}
+.folha :focus-visible{outline:2px solid var(--rubi);outline-offset:1px;box-shadow:none}
+.fe{--h:58px;--f:12px}
+/* manivela (jogo de tempo) */
+.jogo{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(60% 50% at 50% 50%,rgba(20,26,44,.9),rgba(3,4,6,.96));opacity:0;visibility:hidden;transition:opacity .3s var(--c),visibility 0s .3s;touch-action:manipulation}
+.jogo.ab{opacity:1;visibility:visible;transition:opacity .3s var(--c)}
+.jogo h2{font-weight:400;font-size:clamp(26px,8vw,38px);text-shadow:0 2px 12px #000}
+.jogo p{font-size:17px;color:rgba(239,230,208,.9);min-height:1.3em;text-align:center;padding:0 16px}
+.most{position:relative;width:min(82vw,46vh,420px);aspect-ratio:1}
+.most>img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 12px 16px #000)}
+.jan{position:absolute;inset:9%;border-radius:50%;background:conic-gradient(from calc(var(--ja,0deg) - var(--jl,20deg)),rgba(208,70,90,.0) 0,rgba(240,120,130,.95) 0 calc(var(--jl,20deg)*2),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent 66%,#000 67% 99%,transparent 100%);mask:radial-gradient(closest-side,transparent 66%,#000 67% 99%,transparent 100%);filter:drop-shadow(0 0 8px rgba(255,120,130,.9))}
+.pont{position:absolute;left:50%;bottom:50%;width:9%;height:44%;margin-left:-4.5%;transform-origin:50% 96%;transform:rotate(var(--pa,0deg))}
+.pont img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 2px 3px #000)}
+.los{display:flex;gap:10px}
+.los i{width:14px;height:14px;transform:rotate(45deg);border:1px solid var(--ouro);transition:background .2s}
+.los i.ok{background:var(--ouro);box-shadow:0 0 10px rgba(255,226,160,.8)}
+.soltar{--h:64px;--f:11px}
+/* revelação */
+.rev{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(3,4,6,.93);opacity:0;visibility:hidden;transition:opacity .4s var(--c),visibility 0s .4s;overflow:auto;padding:12px 0}
+.rev.ab{opacity:1;visibility:visible;transition:opacity .4s var(--c)}
+.rev::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:46%;transform:translateX(-50%);background:linear-gradient(90deg,transparent,var(--rc,#fff) 50%,transparent);opacity:.22;filter:blur(18px);pointer-events:none}
+.rev .leg{font-size:20px;text-shadow:0 2px 10px #000}
+.qd{position:relative;width:min(62vw,30vh,300px);aspect-ratio:.543;filter:drop-shadow(0 16px 24px #000) drop-shadow(0 0 22px var(--rc,transparent))}
+.qd>img.mol{position:absolute;inset:0;width:100%;height:100%}
+.qd>img.it{position:absolute;left:27%;top:22%;width:46%;height:40%;object-fit:contain}
+.qd .nm{position:absolute;left:24%;right:24%;bottom:21%;text-align:center;color:var(--nanquim);font-size:clamp(15px,4.6vw,20px);line-height:1.05}
+.rev .cat{font-size:12px;letter-spacing:.24em;color:var(--ouro)}
+.selo{font-size:13px;letter-spacing:.2em;padding:3px 14px;border:1px solid var(--rc);color:var(--rc)}
+.rev .dest{font-size:16px;color:rgba(239,230,208,.9)}
+.rev details{width:min(90vw,420px);font-size:13px;color:rgba(239,230,208,.8)}
+.rev summary{min-height:44px;display:grid;place-items:center;cursor:pointer;font-family:"IM Fell English SC",serif;font-style:normal;letter-spacing:.14em}
+.rev code{display:block;font:11px/1.3 ui-monospace,monospace;font-style:normal;word-break:break-all;color:#cfc4a8;margin:2px 0 8px}
+.grade{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:min(94vw,460px);padding:4px}
+.grade div{position:relative;aspect-ratio:1;border:1px solid var(--rc);background:radial-gradient(closest-side,color-mix(in srgb,var(--rc) 28%,transparent),transparent);display:grid;place-items:center}
+.grade img{position:absolute;inset:12%;width:76%;height:76%;object-fit:contain}
+.grade b{position:absolute;right:3px;bottom:1px;font-weight:400;font-size:12px}
+.rb{display:flex;gap:10px}
+.rb .pint{--h:58px;--f:12px}
+.aviso{position:fixed;inset:0;z-index:10;display:none;place-items:center;text-align:center;background:#05060a;padding:24px}
+.aviso.ab{display:grid}
+.aviso h2{font-weight:400;font-size:28px}.aviso p{margin:10px 0 16px;font-size:17px;color:rgba(239,230,208,.85)}
+@media (min-aspect-ratio:105/100){
+ .poco{left:30%;bottom:5%;--pw:min(40vw,62vh)}
+ .pe{left:auto;right:4%;width:38%;bottom:16%;gap:14px}
+ .faixa{left:auto;right:4%;transform:none;width:38%;top:22%}
+ .tit{left:auto;right:4%;width:38%;top:8%}.tit b{font-size:clamp(28px,5vh,44px)}
+ .veu{background:linear-gradient(90deg,transparent 40%,rgba(5,6,10,.85) 72%),linear-gradient(180deg,rgba(5,6,10,.6),transparent 30%)}
+ .acoes{flex-wrap:wrap}.acel{right:4%;bottom:6%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<h1 class="sr">Poço dos Milagres</h1>
+<main class="cena f-vazio" id="cena">
+  <div class="fundo"></div><div class="nev"></div><div class="veu"></div>
+  <div class="poco" id="poco">
+    <img class="corpo" src="img/pc-poco.webp" alt="">
+    <div class="fio"></div><div class="balde" id="balde"><img id="baldeimg" src="img/pc-balde-madeira.webp" alt=""></div>
+    <img class="moeda-v" id="moedav" src="img/pc-moeda-comum.webp" alt="">
+    <img class="frente" src="img/pc-poco.webp" alt="">
+    <div class="brilho"></div>
+    <div class="maniv" id="maniv"><img src="img/pc-manivela.webp" alt=""></div>
+  </div>
+  <div class="tit"><small class="sc">Ato III</small><b>O Poço dos Milagres</b></div>
+  <div class="topo"><a class="volta" href="index.html?o=2" aria-label="Sair de cena"><img src="img/mao.webp" alt=""></a>
+    <button class="bolsa" id="bolsa" aria-label="Suas moedas"><img src="img/pc-moeda-comum.webp" alt=""><span id="bolsan"></span></button></div>
+  <div class="faixa" role="status" aria-label="Últimos prêmios do poço"><p id="faixa"></p></div>
+  <button class="pint acel sc" id="acel" hidden><img src="img/etiqueta.webp" alt=""><span>Acelerar</span></button>
+  <div class="pe">
+    <div class="etq"><span id="e1"></span><span id="e2"></span></div>
+    <p class="dica" id="dica" aria-live="polite"></p>
+    <div class="acoes">
+      <button class="pint sc" id="bM"><img src="img/etiqueta.webp" alt=""><span><u>Lançar Moeda</u><s>Moeda</s></span></button>
+      <button class="pint sc" id="bG"><img src="img/etiqueta.webp" alt=""><span><u>Girar Manivela</u><s>Girar</s></span></button>
+      <button class="pint sc" id="bB"><img src="img/etiqueta.webp" alt=""><span><u>Inspecionar Balde</u><s>Balde</s></span></button>
+    </div>
+  </div>
+  <div class="erro" id="erro" role="alert" hidden></div>
+</main>
+<div class="prog" id="folha" role="dialog" aria-modal="true" aria-labelledby="fh"><div class="folha"><div class="mi" id="fmi"></div></div><button class="pint fe sc" id="ff"><img src="img/etiqueta.webp" alt=""><span>Fechar</span></button></div>
+<div class="jogo" id="jogo" role="dialog" aria-modal="true" aria-labelledby="jh">
+  <h2 id="jh">Toque na janela</h2>
+  <button class="most" id="most" aria-label="Puxar a manivela"><img src="img/pc-mostrador.webp" alt=""><div class="jan" id="jan"></div><div class="pont" id="pont"><img src="img/pc-ponteiro.webp" alt=""></div></button>
+  <div class="los" id="los" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <p id="jp">Cada acerto melhora a coleta.</p>
+  <button class="pint soltar sc" id="soltar"><img src="img/etiqueta.webp" alt=""><span>Soltar a manivela</span></button>
+</div>
+<div class="rev" id="rev" role="dialog" aria-modal="true" aria-labelledby="rleg"><div id="rmi" style="display:contents"></div></div>
+<div class="aviso" id="aviso"><div id="avmi"></div></div>
+<script>
+const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const RAR=['Comum','Incomum','Raro','Épico','Lendário','Arcano'],RC=['comum','incomum','raro','epico','lendario','arcano'];
+const MOEDAS={comum:{n:'Dracma Comum',r:0,cat:'Sorteio base',d:'A moeda do sorteio base.',p:{lixo:70,capsula:8,fragmento:8,essencia:10,cosmetico:4}},
+ incomum:{n:'Dracma Incomum',r:1,cat:'Categoria especial',d:'Abre uma categoria com menos lixo.',p:{lixo:50,capsula:14,fragmento:14,essencia:14,cosmetico:8}},
+ rara:{n:'Dracma Rara',r:2,cat:'ainda não definida',d:'Categoria ainda não definida.',p:null}};
+const BALDES={madeira:{n:'Balde de madeira desgastado',det:'Inicial · sem efeito'},ferro:{n:'Balde de ferro batido',det:'Incomum · efeito (provisório)'},cobre:{n:'Balde de cobre polido',det:'Raro · efeito (provisório)'},prata:{n:'Balde de prata votiva',det:'Épico · efeito (provisório)'}};
+const CATS={lixo:'Nada de valor',capsula:'Cápsula do tempo',fragmento:'Fragmento de arcano',essencia:'Essência de afinidade',cosmetico:'Item estético'};
+const LIXO=['Água suja','Uma pedra','Tampão de lixo','Curativo usado','Meia sem par','Um dente','Boleto vencido','Chiclete mascado','Tampa de garrafa','Chave torta','Nada'];
+const S={fase:q.get('fase')||'vazio',tem:{comum:12,incomum:3,rara:0},gratis:true,balde:'madeira',posse:{madeira:true,ferro:false,cobre:false,prata:false},moeda:'comum',foiGratis:false,acertos:0,res:null,lote:null,subindo:false};
+const DICAS={vazio:'Lance uma moeda no poço.',moeda:'A moeda afundou. Gire a manivela.',sobe:'O balde sobe pela corrente…',cheio:'O balde subiu. Inspecione o balde.'};
+function pinta(){const c=$('cena');c.className='cena f-'+S.fase;$('dica').textContent=S.subindo?DICAS.sobe:DICAS[S.fase];
+ $('e1').textContent=BALDES[S.balde].n;$('e2').textContent=S.gratis?'Giro grátis disponível':'Giro grátis usado hoje';
+ $('bolsan').textContent='×'+(S.tem.comum+S.tem.incomum+S.tem.rara);$('baldeimg').src='img/pc-balde-'+S.balde+'.webp';
+ $('bM').classList.toggle('vez',S.fase==='vazio');$('bG').classList.toggle('vez',S.fase==='moeda'&&!S.subindo);$('bB').classList.toggle('vez',S.fase==='cheio');
+ const cima=S.fase==='cheio'||S.subindo;$('poco').classList.toggle('cima',cima);
+ $('maniv').style.transform=cima?'rotate(-720deg)':'';$('acel').hidden=!S.subindo}
+let te;function erro(m){const e=$('erro');e.textContent=m;e.hidden=false;clearTimeout(te);te=setTimeout(()=>e.hidden=true,4200)}
+/* faixa de prêmios */
+const NOMES=['Corvo','Melissa','Jinta','Rup','Galo','Íris','Bastião','Noa'],BONS=[[2,'Cápsula do tempo'],[3,'Fragmento de arcano'],[1,'Essência de afinidade'],[4,'Molde de perfil'],[2,'Cápsula do tempo']];let fi=0;
+function faixa(t){const p=$('faixa');p.style.opacity=0;setTimeout(()=>{if(t)p.innerHTML=t;else{const b=BONS[fi%BONS.length],n=NOMES[(fi*3+1)%NOMES.length];fi++;p.innerHTML=`<i>[${RAR[b[0]]}]</i> ${n} obteve ${b[1]}`}p.style.opacity=1},calmo?0:450)}
+faixa();setInterval(()=>faixa(),14000);
+/* folhas */
+let volta=null;const fundo=v=>$('cena').inert=v;
+function abre(html,quem){volta=quem||document.activeElement;$('fmi').innerHTML=html;$('folha').classList.add('ab');fundo(true);setTimeout(()=>{const b=$('fmi').querySelector('button:not(:disabled)')||$('ff');b.focus({preventScroll:true})},60)}
+function fecha(){$('folha').classList.remove('ab');fundo(false);volta&&volta.focus&&volta.focus({preventScroll:true})}
+$('ff').onclick=fecha;$('folha').addEventListener('click',e=>{if(e.target===$('folha'))fecha()});
+function fLancar(){let h=`<span class="k sc">Poço dos Milagres</span><h2 id="fh">Lançar Moeda</h2><p>Cada moeda abre a sua própria categoria de sorteio. Lançada, não volta.</p>`;
+ h+=`<div class="lin${S.gratis?'':' off'}"><img src="img/pc-moeda-comum.webp" alt=""><div><b>Giro grátis do dia</b><em>${S.gratis?'Categoria Sorteio base. Não gasta moeda.':'O giro grátis de hoje já foi usado.'}</em></div><button class="bt sc" data-l="gratis" ${S.gratis?'':'disabled'}>Usar</button></div>`;
+ for(const k in MOEDAS){const m=MOEDAS[k],n=S.tem[k],ok=n>0&&m.p;h+=`<div class="lin${ok?'':' off'}"><img src="img/pc-moeda-${k}.webp" alt=""><div><b>${m.n} ×${n}</b><em>${!m.p?'Categoria ainda não definida.':n?RAR[m.r]+' · '+m.cat:'Você não tem esta moeda.'}</em></div><button class="bt sc" data-l="${k}" ${ok?'':'disabled'}>Lançar</button>`;
+  const xs=[5,10,15,20].filter(x=>ok&&n>=x);if(xs.length)h+=`<div class="xs">${xs.map(x=>`<button class="bt sc" data-l="${k}" data-x="${x}" aria-label="Lançar ${x} de ${m.n}">×${x}</button>`).join('')}</div>`;h+='</div>'}
+ h+=`<p>Lançamento múltiplo não tem a manivela: cada giro conta zero acertos.</p>`;abre(h,$('bM'));
+ $('fmi').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>lancar(b.dataset.l,+b.dataset.x||1))}
+let aba='comum';
+function fMoedas(){let h=`<span class="k sc">Poço dos Milagres</span><h2 id="fh">Suas moedas</h2><p>Cada moeda abre a sua própria categoria de sorteio. Lançada, não volta.</p>`;
+ for(const k in MOEDAS){const m=MOEDAS[k];h+=`<div class="lin${S.tem[k]?'':' off'}"><img src="img/pc-moeda-${k}.webp" alt=""><div><b>${m.n} ×${S.tem[k]}</b><em>${RAR[m.r]} · ${m.cat}. ${m.d}</em></div><span></span></div>`}
+ h+=`<p>Todo dia há um giro grátis na categoria do Dracma Comum. ${S.gratis?'Disponível agora.':'Volta em 09:41:12'}</p><h2 style="margin-top:12px;font-size:clamp(17px,6cqw,22px)">Chances por moeda</h2><div class="abas" role="tablist">${['comum','incomum'].map(k=>`<button class="bt sc" role="tab" aria-selected="${aba===k}" data-a="${k}">${MOEDAS[k].n.replace('Dracma ','')}</button>`).join('')}</div><div class="ch">`;
+ const p=MOEDAS[aba].p,t=Object.values(p).reduce((a,b)=>a+b,0);for(const c in p)h+=`<span>${CATS[c]}</span><i>${(p[c]/t*100).toFixed(1)}%</i>`;
+ h+=`</div><p>Cada acerto na manivela diminui a chance de lixo.</p>`;abre(h,$('bolsa'));$('fmi').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{aba=b.dataset.a;fMoedas()})}
+function fBaldes(){let h=`<span class="k sc">Inspecionar Balde</span><h2 id="fh">Baldes</h2>`;
+ for(const k in BALDES){const b=BALDES[k],tem=S.posse[k],uso=S.balde===k;h+=`<div class="lin${tem?'':' off'}"><img src="img/pc-balde-${k}.webp" alt=""><div><b>${b.n}</b><em>${b.det}</em></div><button class="bt sc" data-b="${k}" ${tem&&!uso?'':'disabled'}>${uso?'Em uso':tem?'Usar':'Bloqueado'}</button></div>`}
+ h+=`<p>Há baldes mais raros que nem aparecem aqui até serem encontrados.</p>`;abre(h,$('bB'));$('fmi').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{S.balde=b.dataset.b;pinta();fBaldes()})}
+/* sorteio (simulado nesta prova; no jogo é o servidor) */
+function sorteia(k,acertos){const p={...MOEDAS[k].p};p.lixo=Math.max(p.lixo*(1-.08*acertos),.05*Object.values(p).reduce((a,b)=>a+b,0));let t=Object.values(p).reduce((a,b)=>a+b,0),r=Math.random()*t,c='lixo';for(const x in p){if((r-=p[x])<0){c=x;break}}
+ const hex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
+ const R={lixo:{nome:LIXO[Math.random()*LIXO.length|0],r:0,img:'pedra',q:1,dest:'Não vai para o inventário.'},capsula:{nome:'Cápsula do tempo',r:2,img:'capsula',q:1,dest:'Guardada no seu Diário.'},
+  fragmento:{nome:'Fragmento de arcano',r:3,img:'fragmento',q:1+(Math.random()*2|0),dest:'Guardado no seu inventário.'},essencia:{nome:'Essência de afinidade',r:1,img:'essencia',q:1+(Math.random()*3|0),dest:'Guardado no seu inventário.'},
+  cosmetico:{nome:'Molde de perfil',r:2+(Math.random()*3|0),img:'moldura',q:1,dest:'Guardado nos seus cosméticos.'}}[c];
+ return{...R,c,cat:CATS[c],acertos,comp:hex(32),seg:hex(16),giro:1000+(Math.random()*9000|0)}}
+function lancar(k,x){if(S.fase!=='vazio'){erro('Já há uma moeda no poço.');return}const gratis=k==='gratis';if(gratis){if(!S.gratis){erro('O giro grátis de hoje já foi usado.');return}k='comum'}
+ else{if(!MOEDAS[k].p){erro('Esta categoria do poço ainda não foi definida.');return}if(S.tem[k]<x){erro(`Você não tem ${x} moedas desta.`);return}}
+ fecha();S.moeda=k;S.foiGratis=gratis;S.lote=x>1?x:null;if(gratis)S.gratis=false;else S.tem[k]-=x;
+ const m=$('moedav');m.src='img/pc-moeda-'+k+'.webp';m.classList.remove('cai');void m.offsetWidth;m.classList.add('cai');S.fase='moeda';setTimeout(pinta,calmo?0:700);$('bG').focus({preventScroll:true})}
+/* manivela */
+const J={on:false,rod:0,ang:0,dir:1,vel:0,ja:0,jl:0,t0:0,ini:0};
+function nova(){J.jl=Math.max(7,22-J.rod*3.4);J.ja=(Math.random()*110-55);J.vel=(95+J.rod*34)*(calmo?1/1.6:1);J.ini=performance.now();$('jan').style.setProperty('--ja',J.ja+'deg');$('jan').style.setProperty('--jl',J.jl+'deg')}
+function girar(){if(S.fase!=='moeda'||S.subindo){erro(S.fase==='vazio'?'Lance uma moeda no poço.':'O balde está vazio.');return}J.on=true;J.rod=0;J.ang=-70;J.dir=1;S.acertos=0;[...$('los').children].forEach(i=>i.className='');$('jh').textContent='Toque na janela';$('jp').textContent='Cada acerto melhora a coleta.';
+ nova();$('jogo').classList.add('ab');fundo(true);J.t0=performance.now();requestAnimationFrame(laco);setTimeout(()=>$('most').focus({preventScroll:true}),60)}
+function laco(t){if(!J.on)return;const dt=Math.min(.033,(t-J.t0)/1000);J.t0=t;J.ang+=J.dir*J.vel*dt;if(J.ang>70){J.ang=70;J.dir=-1}if(J.ang<-70){J.ang=-70;J.dir=1}$('pont').style.setProperty('--pa',J.ang+'deg');
+ if(t-J.ini>9000){fimJogo('A manivela escapou');return}requestAnimationFrame(laco)}
+function toque(){if(!J.on)return;if(Math.abs(J.ang-J.ja)<=J.jl){$('los').children[J.rod].className='ok';J.rod++;S.acertos=J.rod;if(J.rod>=5){fimJogo('Giro perfeito');return}nova()}else fimJogo('A manivela escapou')}
+function fimJogo(tit){J.on=false;$('jh').textContent=tit;$('jp').textContent=`${S.acertos} acerto${S.acertos===1?'':'s'}: o balde está subindo.`;setTimeout(()=>{$('jogo').classList.remove('ab');fundo(false);sobe()},calmo?300:1100)}
+$('most').onclick=toque;$('soltar').onclick=()=>{if(J.on)fimJogo('Manivela solta')};
+let ts;function sobe(){S.res=S.lote?Array.from({length:S.lote},(_,i)=>sorteia(S.moeda,i?0:S.acertos)):sorteia(S.moeda,S.acertos);S.subindo=true;pinta();$('acel').focus({preventScroll:true});ts=setTimeout(chegou,calmo?50:2700)}
+function chegou(){clearTimeout(ts);S.subindo=false;S.fase='cheio';pinta();$('bB').focus({preventScroll:true})}
+$('acel').onclick=()=>{$('poco').style.setProperty('--ts','.35s');chegou();setTimeout(()=>$('poco').style.removeProperty('--ts'),500)};
+/* revelação */
+function cor(r){return `var(--r-${RC[r]})`}
+function inspecionar(){if(S.fase!=='cheio'){fBaldes();return}const R=S.res;fundo(true);const v=$('rev');
+ if(Array.isArray(R)){const best=R.reduce((a,b)=>b.r>a.r?b:a);v.style.setProperty('--rc',cor(best.r));
+  $('rmi').innerHTML=`<span class="cat sc">Poço dos Milagres · ×${R.length}</span><div class="grade">${R.map(x=>`<div style="--rc:${cor(x.r)}" title="${x.nome}"><img src="img/pc-${x.img==='moldura'?'moldura':'pr-'+x.img}.webp" alt="${x.nome}, ${RAR[x.r]}">${x.q>1?`<b>×${x.q}</b>`:''}</div>`).join('')}</div><p class="leg" id="rleg">Melhor do balde: ${best.nome}</p><span class="selo sc" style="--rc:${cor(best.r)}">${RAR[best.r]}</span><div class="rb"><button class="pint sc" id="rg"><img src="img/etiqueta.webp" alt=""><span>Guardar tudo</span></button></div>`}
+ else{v.style.setProperty('--rc',cor(R.r));const lixo=R.c==='lixo';
+  $('rmi').innerHTML=`<p class="leg" id="rleg">${lixo?'Algo pinga do balde…':R.r>=2?'O poço responde':'O balde se abre'}</p><span class="cat sc">${R.cat}${S.foiGratis?' · giro grátis':''}</span>
+  <div class="qd"><img class="mol" src="img/pc-moldura.webp" alt=""><img class="it" src="img/pc-${R.img==='moldura'?'moldura':'pr-'+R.img}.webp" alt=""><div class="nm">${R.nome}${R.q>1?' ×'+R.q:''}</div></div>
+  <span class="selo sc">${RAR[R.r]}</span><p class="dest">${R.dest}</p>
+  <details><summary>Selo do sorteio · ${R.acertos} acerto${R.acertos===1?'':'s'}</summary>Compromisso (sha256)<code>${R.comp}</code>Segredo revelado<code>${R.seg}</code>Giro<code>#${R.giro}</code></details>
+  <div class="rb"><button class="pint sc" id="rg"><img src="img/etiqueta.webp" alt=""><span>${lixo?'Devolver ao poço':'Guardar'}</span></button></div>`}
+ v.classList.add('ab');$('rg').onclick=guardar;setTimeout(()=>$('rg').focus({preventScroll:true}),60)}
+function guardar(){const R=S.res,b=Array.isArray(R)?R.reduce((a,x)=>x.r>a.r?x:a):R;$('rev').classList.remove('ab');fundo(false);if(b.r>=2)faixa(`<i>[${RAR[b.r]}]</i> Você obteve ${b.nome}`);S.res=null;S.lote=null;S.fase='vazio';pinta();$('bM').focus({preventScroll:true})}
+$('bM').onclick=()=>S.fase==='vazio'?fLancar():erro('Já há uma moeda no poço.');$('bG').onclick=girar;$('bB').onclick=inspecionar;$('bolsa').onclick=fMoedas;
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('folha').classList.contains('ab'))fecha();else if(J.on)fimJogo('Manivela solta')}});
+/* estados para conferência: ?fase=moeda|cheio  ?ver=lancar|moedas|baldes|jogo|premio|lote|trancado|carregando */
+if(S.fase==='cheio')S.res=sorteia('comum',3);pinta();
+({lancar:fLancar,moedas:fMoedas,baldes:fBaldes,jogo:()=>{S.fase='moeda';pinta();girar();J.on=false;J.rod=2;S.acertos=2;$('los').children[0].className=$('los').children[1].className='ok';nova();$('pont').style.setProperty('--pa',(J.ja-J.jl-9)+'deg')},
+ premio:()=>{S.fase='cheio';S.res={...sorteia('incomum',4),...{nome:'Cápsula do tempo',r:2,img:'capsula',q:1,c:'capsula',cat:CATS.capsula,dest:'Guardada no seu Diário.'}};pinta();inspecionar()},
+ lote:()=>{S.fase='cheio';S.res=Array.from({length:10},(_,i)=>sorteia('incomum',0));pinta();inspecionar()},
+ trancado:()=>{$('avmi').innerHTML='<span class="sc" style="letter-spacing:.24em;color:var(--ouro);font-size:12px">Sistema trancado</span><h2>Poço dos Milagres</h2><p>Vença o Deadly Vote do tutorial para abrir o Poço dos Milagres.</p><a class="pint sc" href="index.html?o=2" style="--h:58px"><img src="img/etiqueta.webp" alt=""><span>Sair de cena</span></a>';$('aviso').classList.add('ab')},
+ carregando:()=>{$('avmi').innerHTML='<p>Descendo a rua de barro…</p>';$('aviso').classList.add('ab')}}[q.get('ver')]||(()=>{}))();
+</script>
+</body>
+</html>

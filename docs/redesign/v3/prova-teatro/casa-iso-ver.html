@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>casa em corte (conferência)</title>
+<style>html,body{margin:0;background:radial-gradient(ellipse at 50% 45%,#141a2c,#06070c 70%);min-height:100%}canvas{display:block;margin:0 auto;image-rendering:pixelated}</style>
+</head><body><canvas id="c"></canvas>
+<script>
+const carrega=src=>new Promise(r=>{const e=document.createElement('script');e.src=src+'?nc='+Date.now();e.onload=r;document.head.append(e)});
+carrega('iso-motor.js').then(()=>carrega('casa-iso.js')).then(()=>{
+const q=new URLSearchParams(location.search),E=+(q.get('e')||2),cv=document.getElementById('c'),ctx=cv.getContext('2d');
+cv.width=CASA_ISO.W;cv.height=CASA_ISO.H;cv.style.width=CASA_ISO.W*E+'px';cv.style.height=CASA_ISO.H*E+'px';
+const t0=performance.now();CASA_ISO.CAIXAS.forEach(CASA_ISO.assarCaixa);window.TEMPO=performance.now()-t0;
+function quadro(t){ctx.clearRect(0,0,cv.width,cv.height);
+ CASA_ISO.CAIXAS.forEach(C=>{ctx.drawImage(C.casca.cv,C.casca.x,C.casca.y);CASA_ISO.vivo(ctx,t,false,C,null,0,0);
+  C.pecas.forEach(p=>{ctx.drawImage(p.cv,p.x,p.y);CASA_ISO.vivo(ctx,t,false,C,p.id,0,0)})});
+ if(!q.has('parado'))requestAnimationFrame(quadro)}
+requestAnimationFrame(quadro);
+});
+</script></body></html>

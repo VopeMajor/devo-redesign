@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEVO · Transmissão · Visita do Galo (esboço em código)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Chakra+Petch:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=VT323&family=UnifrakturMaguntia&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{--ultra:#0A1683;--ultra2:#1D33C4;--ele:#4D7BFF;--noite:#050A2E;--luz:#F3F7FF;--prata:#CDD3DE;--prata2:#59637A;--carmim:#8E1B2C;--carmim2:#D2283F;
+ --bege:#D8CDB3;--bege2:#C9B58A;--bege3:#A3967B;--bege4:#7d7158}
+html,body{margin:0;height:100%;background:var(--noite);overflow:hidden;color:var(--luz);-webkit-font-smoothing:antialiased}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button{pointer-events:auto}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase}
+
+/* tira de cima: a gravação */
+#rec{position:absolute;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:12px}
+#rec .esq{display:flex;align-items:baseline;gap:12px;font-family:VT323;color:#f3f7ff;text-shadow:0 0 10px rgba(154,216,240,.6),0 1px 0 #050a2e}
+#rec .ponto{font-size:24px;color:#ff5a6e;text-shadow:0 0 10px #D2283F}
+#rec .tc{font-size:30px;letter-spacing:.04em}
+#rec .sub{font-size:18px;color:#bfe3ff;opacity:.9}
+.voltar{min-height:44px;padding:0 12px 0 10px;border:1px solid rgba(205,211,222,.45);background:rgba(5,10,46,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+ color:#f3f7ff;font:600 12px 'Chakra Petch';letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.voltar:focus-visible,.tecla:focus-visible{outline:2px solid #9ad8f0;outline-offset:2px}
+#canal{position:absolute;color:#cfe0ff;text-shadow:0 1px 0 #050a2e,0 0 8px #050a2e}
+
+/* o console bege: a caixa que cobre o NPC da cintura para baixo */
+#console{position:absolute;box-sizing:border-box;border-radius:16px 16px 10px 10px;padding:14px;
+ background:linear-gradient(180deg,#e6dcc2 0%,#d3c49f 7%,#c9b58a 40%,#b8a479 78%,#9a8662 100%);
+ box-shadow:inset 0 2px 0 rgba(255,250,235,.85),inset 0 -3px 0 rgba(90,76,52,.5),inset 2px 0 0 rgba(255,248,230,.4),inset -2px 0 0 rgba(90,76,52,.3),
+ 0 -14px 22px -10px rgba(5,10,46,.55),0 -1px 0 rgba(5,10,46,.6),0 24px 60px rgba(2,5,25,.75),0 0 0 1px rgba(60,50,32,.55)}
+#console::before{content:'';position:absolute;left:18px;right:18px;top:5px;height:3px;border-radius:2px;background:repeating-linear-gradient(90deg,rgba(90,76,52,.55) 0 22px,transparent 22px 28px);opacity:.55}
+#console .grade{display:grid;gap:14px;height:100%;grid-template-rows:minmax(0,1fr)}
+.cel #console .grade{grid-template-rows:minmax(0,1fr) auto}
+#vidro{position:relative;border-radius:10px;overflow:auto;display:flex;flex-direction:column;justify-content:center;padding:16px 18px 14px;box-sizing:border-box;
+ background:radial-gradient(120% 140% at 30% 0%,#14205a 0%,#0a1240 45%,#050a2e 100%);
+ box-shadow:inset 0 0 0 2px #2a2416,inset 0 3px 10px rgba(0,0,0,.8),inset 0 0 40px rgba(29,51,196,.25),0 1px 0 rgba(255,248,230,.6)}
+#vidro::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,12,.18) 0 1px,transparent 1px 3px),
+ linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,0) 35%)}
+#fala{font-family:Spectral;font-size:20px;line-height:1.6;color:#f3f7ff;margin:0;min-height:1.6em}
+#fala i,.cena{font-style:italic;color:#a9bcf0}
+.cena{font-family:Spectral;font-size:17px;line-height:1.55;margin:8px 0 0}
+#voce{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#9ad8f0;margin:0 0 6px;min-height:0}
+#premio{display:none;margin-top:10px;font-family:VT323;font-size:21px;color:#f1de5a;text-shadow:0 0 10px rgba(241,222,90,.5)}
+#premio.ver{display:block}
+#teclado{display:flex;flex-direction:column;gap:9px}
+#teclado .titulo{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#4a3f2a;display:flex;justify-content:space-between}
+.tecla{position:relative;display:flex;align-items:center;gap:12px;text-align:left;min-height:48px;padding:7px 12px 9px 8px;border-radius:8px;cursor:pointer;
+ border:1px solid #6e6249;color:#231d12;font:500 14px/1.3 'Chakra Petch';
+ background:linear-gradient(180deg,#efe6cf 0%,#ddd0b0 55%,#cbbb94 100%);
+ box-shadow:inset 0 1px 0 #fffaf0,inset 0 -4px 0 #a89670,0 2px 0 #6e6249,0 4px 8px rgba(40,30,15,.35);transition:transform .08s,box-shadow .08s}
+.tecla .n{flex:none;width:30px;height:30px;border-radius:6px;display:grid;place-items:center;font:600 15px 'Chakra Petch';color:#f3f7ff;
+ background:linear-gradient(180deg,#1d33c4,#0a1683);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 #050a2e}
+.tecla:hover{background:linear-gradient(180deg,#f6eed9 0%,#e4d8ba 55%,#d2c39d 100%)}
+.tecla:active,.tecla.apertada{transform:translateY(2px);box-shadow:inset 0 1px 0 #fffaf0,inset 0 -2px 0 #a89670,0 0 0 #6e6249,0 2px 4px rgba(40,30,15,.35)}
+.tecla[disabled]{opacity:.45;cursor:default}
+#seguir{display:none}
+#nome{position:absolute;width:max-content;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:4px 14px 2px 5px;border-radius:8px 8px 0 0;
+ background:linear-gradient(180deg,#ebe2cc,#D8CDB3);box-shadow:inset 0 2px 0 rgba(255,250,235,.85),inset 2px 0 0 rgba(255,248,230,.4),inset -2px 0 0 rgba(90,76,52,.3),0 -1px 0 rgba(60,50,32,.55),-1px 0 0 rgba(60,50,32,.55),1px 0 0 rgba(60,50,32,.55)}
+#nome .g{font-family:UnifrakturMaguntia;font-size:32px;line-height:1;color:#f3f7ff;padding:4px 14px 6px;border-radius:5px;background:#050A2E;
+ box-shadow:inset 0 0 0 2px #2a2416,inset 0 3px 8px rgba(0,0,0,.8),inset 0 0 18px rgba(29,51,196,.35);text-shadow:0 0 12px rgba(77,123,255,.7)}
+#nome .info{display:flex;flex-direction:column;gap:2px}
+#nome .mono{color:#59637A;font-size:10.5px;letter-spacing:.14em;font-weight:500}
+.led{position:absolute;width:7px;height:7px;border-radius:50%;background:#5dff9a;box-shadow:0 0 8px #5dff9a}
+.cel #fala{font-size:16px;line-height:1.5}.cel .cena{font-size:14px}.cel .tecla{font-size:13px;min-height:44px;padding:5px 10px 7px 6px}.cel .tecla .n{width:26px;height:26px;font-size:13px}
+.cel #nome .g{font-size:24px;padding:2px 9px 4px}.cel #nome{gap:10px}.cel #nome .mono{font-size:9.5px;letter-spacing:.1em}
+.cel #console{padding:10px}.cel #console .grade{gap:10px}.cel #vidro{padding:11px 14px 10px}.cel #teclado{gap:7px}.cel #teclado .titulo{display:none}
+.cel #fala{font-size:15.5px;line-height:1.45}.cel .cena{font-size:13.5px;line-height:1.4;margin-top:5px}
+@media (prefers-reduced-motion:reduce){.tecla{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="hud">
+  <div id="rec"><div class="esq" aria-label="Gravando. Tempo no pulso"><span class="ponto" id="ponto">●</span><span class="tc">REC</span><span class="tc" id="tc">12:40:07</span><span class="sub">SP ▶</span></div>
+    <button class="voltar" type="button">◂ Início</button></div>
+  <div id="canal" class="mono">CH01 · Casa · a visita</div>
+  <div id="nome"><span class="g">Galo</span><span class="info"><span class="mono">Classe D</span><span class="mono">Ordeiro · Divertido · Combatente</span></span></div>
+  <section id="console" aria-label="Conversa com o Galo">
+    <div class="grade">
+      <div id="vidro" aria-live="polite"><p id="voce"></p><p id="fala"></p><p class="cena" id="cena"></p><div id="premio"></div></div>
+      <div id="teclado" role="group" aria-label="O que dizer">
+        <div class="titulo"><span>O que dizer</span><span>1 · 2 · 3</span></div>
+        <button class="tecla" type="button" data-op="1"><span class="n">1</span><span>Haha. Esse nome é muito engraçado.</span></button>
+        <button class="tecla" type="button" data-op="2"><span class="n">2</span><span>Você pode parar com esses apelidos estranhos? É desconfortável.</span></button>
+        <button class="tecla" type="button" data-op="3"><span class="n">3</span><span>Bacalhau… então, você é o quê? Um rabanete?</span></button>
+        <button class="tecla" type="button" id="seguir"><span class="n">▸</span><span>Continuar</span></button>
+      </div>
+    </div>
+    <i class="led" id="led"></i>
+  </section>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+
+const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const congelado=new URLSearchParams(location.search).has('congelar');
+const R=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;
+const S=new THREE.Scene();S.fog=new THREE.Fog(0x0A1683,12,26);
+const C=new THREE.PerspectiveCamera(35,1,.1,200);C.position.set(0,0,10);
+
+/* ambiente do cromo (o mesmo do Início) */
+{const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');const l=g.createLinearGradient(0,0,0,512);
+ [[0,'#ffffff'],[.2,'#c4e8ff'],[.44,'#cdd3de'],[.495,'#ffffff'],[.53,'#ffffff'],[.54,'#050a2e'],[.57,'#050a2e'],[.575,'#1d33c4'],[.615,'#1d33c4'],[.62,'#ffffff'],[.628,'#1d33c4'],[.8,'#0a1683'],[1,'#050a2e']].forEach(([p,c])=>l.addColorStop(p,c));
+ g.fillStyle=l;g.fillRect(0,0,1024,512);
+ for(const [x,w] of [[150,70],[420,26],[690,110],[900,30]]){const r=g.createLinearGradient(x,0,x+w,0);r.addColorStop(0,'rgba(255,255,255,0)');r.addColorStop(.5,'rgba(255,255,255,.95)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(x,30,w,190)}
+ const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;S.environment=new THREE.PMREMGenerator(R).fromEquirectangular(t).texture}
+
+/* fundo */
+const fundoU={res:{value:new THREE.Vector2(1,1)},t:{value:0},orb:{value:new THREE.Vector2(.5,.75)},onda:{value:.3},forca:{value:.45},
+ cA:{value:new THREE.Color('#1d33c4')},cB:{value:new THREE.Color('#0a1683')},cC:{value:new THREE.Color('#050a2e')},cD:{value:new THREE.Color('#9ad8f0')}};
+const fundo=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.ShaderMaterial({uniforms:fundoU,depthWrite:false,fog:false,
+ vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform vec2 res,orb;uniform float t,onda,forca;uniform vec3 cA,cB,cC,cD;
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ void main(){vec2 uv=gl_FragCoord.xy/res;float asp=res.x/res.y;vec3 col=mix(cC,cB,smoothstep(-.05,.7,uv.y));
+  vec2 d=(uv-orb)*vec2(asp,1.);float r=length(d);col=mix(col,cA,exp(-r*r*2.)*.95);col+=cD*exp(-r*r*9.)*.2;
+  for(int i=0;i<6;i++){float f=float(i);float y=onda+f*.022+.04*sin(uv.x*asp*(1.3+f*.22)+t*(.2+f*.04)+f*1.3)+.012*sin(uv.x*asp*4.+t*.3+f);
+   float w=.002+.0025*f;col+=cD*exp(-pow((uv.y-y)/w,2.))*forca*(1.-f*.12);}
+  vec2 g=floor(gl_FragCoord.xy/3.);float s=h(g);if(s>.9975)col+=vec3(.75,.85,1.)*(.45+.45*sin(t*1.7+s*97.))*smoothstep(onda,onda+.3,uv.y);
+  gl_FragColor=vec4(col,1.);}`}));
+fundo.position.z=-60;fundo.renderOrder=-1;S.add(fundo);
+S.add(new THREE.HemisphereLight(0xcfe0ff,0x0a1683,.55));
+const sol=new THREE.DirectionalLight(0xffffff,2.2);sol.position.set(5,5,6);S.add(sol);
+const recorte=new THREE.DirectionalLight(0x4d7bff,2.6);recorte.position.set(-6,2,-4);S.add(recorte);
+const cromo=new THREE.MeshStandardMaterial({color:0xf2f5ff,metalness:1,roughness:.05,envMapIntensity:1.4});
+const bege=new THREE.MeshPhysicalMaterial({color:0xC9B58A,roughness:.36,clearcoat:.5,clearcoatRoughness:.28,envMapIntensity:.32});
+const begeEsc=new THREE.MeshPhysicalMaterial({color:0x9A8662,roughness:.45,clearcoat:.3,clearcoatRoughness:.4,envMapIntensity:.28});
+const escuro=new THREE.MeshStandardMaterial({color:0x14161c,roughness:.35,envMapIntensity:.6});
+
+/* a lua, palco da conversa */
+const orb=new THREE.Group();S.add(orb);const orbU={t:{value:0}};
+orb.add(new THREE.Mesh(new THREE.SphereGeometry(1,96,64),new THREE.ShaderMaterial({uniforms:orbU,fog:false,
+ vertexShader:'varying vec3 n,v,lp;void main(){lp=position;n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',
+ fragmentShader:`varying vec3 n,v,lp;uniform float t;
+ float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+ float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p*=2.03;a*=.5;}return s;}
+ void main(){vec3 L=normalize(vec3(-.5,.6,.6));float dif=clamp(dot(n,L)*.55+.55,0.,1.);float m=fbm(lp*2.6+vec3(0.,0.,t*.02));
+  vec3 base=mix(vec3(.21,.33,1.),vec3(.9,.93,1.)*1.05,smoothstep(.15,.85,dif))-m*.05;float f=pow(1.-max(dot(n,v),0.),2.6);
+  gl_FragColor=vec4(mix(base,vec3(.21,.33,1.)*1.4,f),1.);}`})));
+const anel1=new THREE.Mesh(new THREE.TorusGeometry(1.5,.06,20,200),cromo);anel1.rotation.set(1.15,.35,0);orb.add(anel1);
+const anel2=new THREE.Mesh(new THREE.TorusGeometry(1.82,.024,10,200),cromo);anel2.rotation.set(1.15,-.25,.5);orb.add(anel2);
+{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),rr=g.createRadialGradient(64,64,0,64,64,64);rr.addColorStop(0,'rgba(77,123,255,1)');rr.addColorStop(.6,'rgba(77,123,255,.35)');rr.addColorStop(1,'rgba(77,123,255,0)');g.fillStyle=rr;g.fillRect(0,0,128,128);
+ const h=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));h.scale.setScalar(3.2);h.position.z=-.5;orb.add(h)}
+
+/* estrelas de cromo */
+const geoEst=(()=>{const s=new THREE.Shape(),k=.07;s.moveTo(0,1);s.quadraticCurveTo(k,k,1,0);s.quadraticCurveTo(k,-k,0,-1);s.quadraticCurveTo(-k,-k,-1,0);s.quadraticCurveTo(-k,k,0,1);
+ const g=new THREE.ExtrudeGeometry(s,{depth:.05,bevelEnabled:true,bevelThickness:.22,bevelSize:.16,bevelSegments:14,curveSegments:40});g.center();g.computeVertexNormals();return g})();
+const cromoEst=new THREE.MeshStandardMaterial({color:0xffffff,metalness:1,roughness:.03,envMapIntensity:2.2});
+const estrelas=[0,1].map(()=>{const m=new THREE.Mesh(geoEst,cromoEst);S.add(m);return m});
+
+/* monitores do fundo: a sala dos sinais ficou para trás, desfocada */
+const W=256,H=192;
+function telaCurva(w,h,b){const g=new THREE.PlaneGeometry(w,h,16,12),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)/(w/2),y=p.getY(i)/(h/2);p.setZ(i,b*(1-x*x*.6)*(1-y*y*.6))}g.computeVertexNormals();return g}
+const gm={frente:new RoundedBoxGeometry(1,.84,.3,4,.03),tras:(()=>{const g=new THREE.BoxGeometry(.86,.72,.62);g.translate(0,0,-.31);const p=g.attributes.position;
+ for(let i=0;i<p.count;i++)if(p.getZ(i)<-.5){p.setX(i,p.getX(i)*.6);p.setY(i,p.getY(i)*.6-.05)}g.computeVertexNormals();return g})(),moldura:new THREE.PlaneGeometry(.82,.6),tela:telaCurva(.8,.58,.022)};
+const ruido=document.createElement('canvas');ruido.width=128;ruido.height=96;const rg=ruido.getContext('2d');
+const fundos=[];
+const fadeCv=document.createElement('canvas');fadeCv.width=4;fadeCv.height=256;const fadeG=fadeCv.getContext('2d');const fadeTex=new THREE.CanvasTexture(fadeCv);
+function fadeCabo(ini,fim){/* ini/fim: fração da altura do cabo (de baixo para cima) onde ele começa e termina de sumir */
+ const l=fadeG.createLinearGradient(0,256,0,0);l.addColorStop(0,'#fff');l.addColorStop(ini,'#fff');l.addColorStop(Math.min(1,fim),'#000');l.addColorStop(1,fim>=1?'#fff':'#000');fadeG.fillStyle=l;fadeG.fillRect(0,0,4,256);fadeTex.needsUpdate=true}
+function monitorFundo(){const p=new THREE.Group(),c=new THREE.Group();p.add(c);c.add(new THREE.Mesh(gm.frente,bege));const t=new THREE.Mesh(gm.tras,begeEsc);t.position.z=-.1;c.add(t);
+ const m=new THREE.Mesh(gm.moldura,escuro);m.position.set(0,.035,.151);c.add(m);
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const tex=new THREE.CanvasTexture(cv);
+ const tela=new THREE.Mesh(gm.tela,new THREE.MeshBasicMaterial({map:tex,toneMapped:false,color:new THREE.Color(.9,.9,1)}));tela.position.set(0,.035,.153);c.add(tela);
+ const fioM=new THREE.MeshStandardMaterial({color:0x0F1640,roughness:.45,transparent:true,alphaMap:fadeTex});const fio=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,8,6),fioM);fio.position.y=4.3;p.add(fio);
+ S.add(p);const o={p,c,g:cv.getContext('2d'),tex,fioM};fundos.push(o);return o}
+for(let i=0;i<4;i++)monitorFundo();
+function chiado(g){const d=rg.createImageData(128,96);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=v*.75;d.data[i+1]=v*.85;d.data[i+2]=v;d.data[i+3]=255}
+ rg.putImageData(d,0,0);g.drawImage(ruido,0,0,W,H);g.fillStyle='rgba(5,10,46,.45)';g.fillRect(0,0,W,H)}
+
+/* o Galo: recorte com as cores dele, borda prata do lado da lua, tratamento VHS */
+const carregar=src=>new Promise(r=>new THREE.TextureLoader().load(src,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;r(t)},undefined,()=>r(null)));
+const EXPR=['neutro','piscadela','desdem','surpreso','timido'];const TEX={};
+const npcU={map:{value:null},t:{value:0},luz:{value:new THREE.Vector2(.7,.5)},corte:{value:0},corteY:{value:.5},px:{value:new THREE.Vector2(1/1080,1/960)}};
+const npc=new THREE.Mesh(new THREE.PlaneGeometry(1,960/1080),new THREE.ShaderMaterial({uniforms:npcU,transparent:true,depthWrite:false,fog:false,
+ vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform sampler2D map;uniform float t,corte,corteY;uniform vec2 luz,px;varying vec2 vUv;
+ float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec2 u=vUv;float ln=floor(u.y*480.);
+  u.x+=(h(vec2(ln,floor(t*10.)))-.5)*px.x*.5*step(.85,h(vec2(floor(t*10.),3.)));
+  if(corte>0.){float b=abs(u.y-corteY);u.x+=step(b,.06)*(h(vec2(floor(u.y*60.),t))-.5)*.05*corte;}
+  vec4 c=texture2D(map,u);
+  float off=px.x*2.2;vec4 cr=texture2D(map,u+vec2(off,0.)),cb=texture2D(map,u-vec2(off,0.));
+  float edge=clamp(abs(cr.a-cb.a)*1.5,0.,1.);
+  vec3 col=c.rgb;col.r=mix(col.r,cr.r,edge*.8);col.b=mix(col.b,cb.b,edge*.8);
+  float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,.78);
+  col=col*.94+vec3(.0,.012,.04);
+  vec2 dl=normalize(luz);
+  col*=mix(vec3(.86,.9,1.02),vec3(1.),clamp(dot(vUv-.5,dl)+.5,0.,1.));
+  float aOut=texture2D(map,u+dl*px*3.).a,aIn=texture2D(map,u-dl*px*2.).a;
+  float lados=smoothstep(.8,.74,vUv.x)*smoothstep(.19,.25,vUv.x);
+  float aro=c.a*(1.-aOut)*smoothstep(.2,.9,aIn)*lados;col=mix(col,vec3(.95,.97,1.),aro*.8);
+  float aOut2=texture2D(map,u-dl*px*6.).a;float aro2=c.a*(1.-aOut2)*lados;col=mix(col,col*vec3(.55,.62,.95),aro2*.5);
+  col*=.97+.03*sin(u.y*960.*3.14159);
+  float a=smoothstep(.5,.92,c.a)*mix(.0,1.,lados);col=mix(col*vec3(.55,.62,.95),col,lados);
+  gl_FragColor=vec4(col,a);}`}));
+npc.renderOrder=2;S.add(npc);
+
+const comp=new EffectComposer(R);comp.addPass(new RenderPass(S,C));
+const bokeh=new BokehPass(S,C,{focus:10,aperture:.0036,maxblur:.02});comp.addPass(bokeh);
+const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.45,.5,.92);comp.addPass(bloom);comp.addPass(new OutputPass());
+const grao=new ShaderPass({uniforms:{tDiffuse:{value:null},t:{value:0},res:{value:new THREE.Vector2(1,1)},trk:{value:0},trkY:{value:.5}},
+ vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float t,trk,trkY;uniform vec2 res;varying vec2 vUv;
+ float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec2 u=vUv;if(trk>0.&&abs(u.y-trkY)<10./res.y)u.x+=8./res.x*trk;
+  vec2 c=u-.5;float d=dot(c,c);vec2 o=c*d*.008*smoothstep(.35,.5,length(c));
+  vec3 col=vec3(texture2D(tDiffuse,u+o).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u-o).b);
+  col*=1.-d*.6;col+=(h(floor(u*res/1.5)+fract(t)*91.)-.5)*.06;gl_FragColor=vec4(col,1.);}`});
+comp.addPass(grao);
+
+/* diagramação */
+const LAYOUT={
+ celular:{fov:36,orb:[.4,.46,-9,1.05],onda:.42,npc:{cx:.5,cabeca:.155},est:[[-.8,.3,-2,.1],[.86,.14,-1,.08]],
+  fundos:[[-.68,.62,-10,1],[.62,.72,-10,1],null,null]},
+ pc:{fov:34,orb:[-.24,.46,-9,1.9],onda:.44,npc:{cx:.3,cabeca:.1},est:[[.58,.6,-2,.11],[-.9,.18,-1.5,.13]],
+  fundos:[[-.84,.4,-10,1.2],[.72,.6,-10,1.1],[.9,.1,-10,1],[.34,.8,-10,1]]}};
+let L=LAYOUT.pc,modo='pc';
+function mundo(nx,ny,z){const d=C.position.z-z,hh=Math.tan(THREE.MathUtils.degToRad(C.fov/2))*d;return new THREE.Vector3(nx*hh*C.aspect,ny*hh,z)}
+const $=id=>document.getElementById(id);
+const elCon=$('console'),elNome=$('nome'),elCanal=$('canal'),elRec=$('rec');
+function diagramar(){
+ const w=innerWidth,h=innerHeight;modo=w/h<.8?'celular':'pc';L=LAYOUT[modo];document.body.classList.toggle('cel',modo==='celular');
+ R.setSize(w,h);comp.setSize(w,h);const pr=R.getPixelRatio();fundoU.res.value.set(w*pr,h*pr);grao.uniforms.res.value.set(w*pr,h*pr);
+ fundoU.onda.value=L.onda;C.fov=L.fov;fadeCabo(modo==='celular'?.03:1,modo==='celular'?.09:1);C.aspect=w/h;C.updateProjectionMatrix();
+ const o=L.orb;orb.position.copy(mundo(o[0],o[1],o[2]));orb.scale.setScalar(o[3]);fundoU.orb.value.set((o[0]+1)/2,(o[1]+1)/2);
+ L.est.forEach((e,i)=>{estrelas[i].position.copy(mundo(e[0],e[1],e[2]));estrelas[i].scale.setScalar(e[3]*2)});
+ fundos.forEach((m,i)=>{const f=L.fundos[i];m.p.visible=!!f;if(!f)return;m.p.position.copy(mundo(f[0],f[1],f[2]));m.c.scale.setScalar(f[3]);m.c.rotation.set(.2,(f[0]>0?-.45:.4),0)});
+ /* console: no celular ocupa a metade de baixo; no computador, faixa larga embaixo */
+ const cel=modo==='celular';
+ if(cel){Object.assign(elCon.style,{left:'10px',right:'10px',bottom:`calc(10px + env(safe-area-inset-bottom))`,top:'auto',height:Math.round(Math.max(290,h*.36))+'px',width:'auto'});
+  elCon.querySelector('.grade').style.gridTemplateColumns='1fr'}
+ else{const cw=Math.min(1180,w-64);Object.assign(elCon.style,{left:((w-cw)/2)+'px',width:cw+'px',right:'auto',bottom:'22px',top:'auto',height:Math.max(200,h*.25)+'px'});
+  elCon.querySelector('.grade').style.gridTemplateColumns='minmax(0,1.55fr) minmax(0,1fr)'}
+ /* o Galo: largura em fração da tela, topo da cabeça perto do alto; a caixa cobre da cintura para baixo */
+ /* o começo do esfumado do sprite (67%) fica 20 px atrás da caixa; o alto da cabeça (11,6%) no ponto pedido */
+ const n=L.npc,conTopo=elCon.getBoundingClientRect().top-elNome.offsetHeight+1,cab=h*n.cabeca,alt=(conTopo+20-cab)/(.675-.116),larg=alt*1080/960;
+ const topoPx=cab-.116*alt;const cxPx=w*n.cx;
+ const a=new THREE.Vector3((cxPx/w)*2-1,-((topoPx+alt/2)/h)*2+1,0),p=mundo(a.x,a.y,0);npc.position.copy(p);
+ const hh=Math.tan(THREE.MathUtils.degToRad(C.fov/2))*10*2;npc.scale.setScalar(larg/h*hh);
+ /* direção da lua vista do Galo (para a borda prata) */
+ const op=orb.position.clone().project(C);npcU.luz.value.set(op.x-a.x,(op.y-a.y)/C.aspect).normalize();
+ posicionarHud();
+}
+function posicionarHud(){const c=elCon.getBoundingClientRect(),cel=modo==='celular';
+ elNome.style.left=(c.left+(cel?14:22))+'px';elNome.style.top=(c.top-elNome.offsetHeight+1)+'px';
+ const r=elRec.getBoundingClientRect();elCanal.style.left='16px';elCanal.style.top=(r.bottom+2)+'px';
+ const led=$('led');led.style.right='22px';led.style.bottom='8px'}
+addEventListener('resize',diagramar);
+
+/* conversa: texto literal do dono (Galo — Possibilidade 02) */
+const elFala=$('fala'),elCena=$('cena'),elVoce=$('voce'),elPremio=$('premio'),teclas=[...document.querySelectorAll('.tecla[data-op]')],elSeguir=$('seguir');
+const fmt=s=>s.replace(/\[([^\]]+)\]/g,'<i>[$1]</i>');
+const ROTEIRO={
+ inicio:{expr:'neutro',fala:'Opa. E aí… [encara tentando pensar] bacalhau…',cena:'[Galo se esforçou para usar uma nova palavra. Por que ele sempre faz isso?]',ops:true},
+ 1:[{expr:'piscadela',fala:'Eu sei. [pisca]'}],
+ 2:[{expr:'desdem',fala:'Eh… não, mimizento(a).'}],
+ 3:[{expr:'surpreso',fala:'Você disse R-Rabanete Go-Gostosão?!',cena:'[Silêncio estranho]'},{expr:'timido',fala:'Você… você é bom.',premio:'[+40 Karma Positivo | Essência de Afinidade do Galo: Baixa]'}]};
+const OPS={1:'Haha. Esse nome é muito engraçado.',2:'Você pode parar com esses apelidos estranhos? É desconfortável.',3:'Bacalhau… então, você é o quê? Um rabanete?'};
+let fila=[],exprAtual='';
+function trocar(expr){if(expr===exprAtual||!TEX[expr])return;exprAtual=expr;npcU.map.value=TEX[expr];if(!calmo&&!congelado){corteT=performance.now();npcU.corteY.value=.3+Math.random()*.4}}
+let corteT=-1e9;
+function mostrar(p){trocar(p.expr);elFala.innerHTML=fmt(p.fala);elCena.innerHTML=p.cena?fmt(p.cena):'';elCena.style.display=p.cena?'':'none';
+ elPremio.textContent=p.premio||'';elPremio.classList.toggle('ver',!!p.premio)}
+function inicio(){elVoce.textContent='';mostrar(ROTEIRO.inicio);teclas.forEach(b=>{b.style.display='';b.disabled=false});elSeguir.style.display='none'}
+function escolher(op){elVoce.textContent='Você: '+OPS[op];fila=[...ROTEIRO[op]];teclas.forEach(b=>b.style.display='none');proximo()}
+function proximo(){const p=fila.shift();if(!p){inicio();return}mostrar(p);elSeguir.style.display='flex';
+ elSeguir.querySelector('span:last-child').textContent=fila.length?'Continuar':'De novo';elSeguir.focus({preventScroll:true})}
+teclas.forEach(b=>b.addEventListener('click',()=>escolher(b.dataset.op)));
+elSeguir.addEventListener('click',proximo);
+addEventListener('keydown',e=>{if(['1','2','3'].includes(e.key)&&teclas[0].style.display!=='none'){const b=teclas[+e.key-1];b.classList.add('apertada');setTimeout(()=>b.classList.remove('apertada'),120);escolher(e.key)}
+ else if((e.key==='Enter'||e.key===' ')&&elSeguir.style.display!=='none'&&document.activeElement!==elSeguir){e.preventDefault();proximo()}});
+
+/* relógio da gravação = o Tempo do jogador */
+let tempo=12*3600+40*60+7;const hms=s=>[s/3600|0,(s/60|0)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');
+
+Promise.all(EXPR.map(e=>carregar(`/public/images/npc/galo/${e}.webp`).then(t=>TEX[e]=t))).then(()=>{diagramar();inicio();loop()});
+diagramar();
+
+let ultimo=0,proxVhs=5;const t0=performance.now()/1000;
+function loop(){requestAnimationFrame(loop);
+ const agora=performance.now()/1000,t=congelado?3.2:agora-t0;
+ if(!congelado&&agora-ultimo>=1){ultimo=agora;tempo--;$('tc').textContent=hms(tempo);$('ponto').style.opacity=(tempo%2)?1:.25}
+ fundoU.t.value=t;orbU.t.value=t;npcU.t.value=calmo?0:t;grao.uniforms.t.value=calmo?0:t;
+ anel1.rotation.z=t*.15;anel2.rotation.z=-t*.1;estrelas.forEach((e,i)=>e.rotation.set(0,0,(calmo?0:t*.2)+i*.7));
+ fundos.forEach((m,i)=>{m.p.rotation.z=calmo?0:Math.sin(t*.5+i*1.7)*.01;if(congelado||Math.random()<.2){chiado(m.g);m.tex.needsUpdate=true}});
+ /* o Galo respira de leve */
+ npc.position.y+=((calmo?0:Math.sin(t*1.1)*.006))-(npc.userData.r||0);npc.userData.r=calmo?0:Math.sin(t*1.1)*.006;
+ const dc=performance.now()-corteT;npcU.corte.value=dc<200?1-dc/200:0;
+ if(!calmo&&!congelado&&t>proxVhs){grao.uniforms.trkY.value=.15+Math.random()*.7;vhs=performance.now();proxVhs=t+7+Math.random()*5}
+ grao.uniforms.trk.value=performance.now()-vhs<80?1:0;
+ comp.render()}
+let vhs=0;
+</script>
+</body>
+</html>

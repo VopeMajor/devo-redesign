@@ -1,0 +1,170 @@
+/* DEVO v3 · o Sistema: tema, som, partículas, rotas e o estado de mentira da prova. */
+(function () {
+  const $ = (s, r = document) => r.querySelector(s);
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)');
+  const fino = matchMedia('(pointer: fine)');
+
+  /* ---------- tema: escuro / claro (padrão = o do aparelho) ---------- */
+  const TEMA_K = 'devo-sis-tema';
+  function temaSalvo() { try { const t = localStorage.getItem(TEMA_K); if (t === 'claro' || t === 'escuro') return t } catch {} return matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro' }
+  const qs = new URLSearchParams(location.search);
+  document.documentElement.dataset.tema = qs.get('tema') === 'claro' || qs.get('tema') === 'escuro' ? qs.get('tema') : temaSalvo();
+  function trocaTema() {
+    if (document.querySelector('.faixa-tema')) return;
+    const novo = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro';
+    SOM.tocar('tema', .7);
+    if (!calmo.matches) { const f = document.createElement('div'); f.className = 'faixa-tema'; document.body.append(f); setTimeout(() => f.remove(), 760); setTimeout(() => aplica(), 260) } else aplica();
+    function aplica() { document.documentElement.dataset.tema = novo; try { localStorage.setItem(TEMA_K, novo) } catch {} document.dispatchEvent(new CustomEvent('tema', { detail: novo })) }
+  }
+
+  /* ---------- som: arquivos de jogo (sons/), carregados no primeiro toque ---------- */
+  const SOM = (() => {
+    let ac = null, ligado = true, buf = {}, carregando = null;
+    try { ligado = localStorage.getItem('devo-sis-som') !== '0' } catch {}
+    const ARQ = { passa: 'passa.wav', toque: 'toque.wav', abre: 'abre.wav', fecha: 'fecha.wav', troca: 'troca.wav', aviso: 'aviso.wav', confirma: 'confirma.wav', premio: 'premio.wav', seleciona: 'seleciona.wav', erro: 'erro.wav', tema: 'tema.wav', link: 'link.wav', desce: 'desce.wav', baralho: 'baralho.wav', rolar: 'rolar.wav', brilho: 'brilho.mp3', raro: 'powerUp7.mp3', sobe: 'highUp.mp3', salto: 'phaseJump3.mp3', acerto: 'powerUp2.mp3' };
+    const BASE = new URL('../sons/', document.currentScript.src).href;
+    function ctx(acorda = true) { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)() } catch { return null } } if (acorda && ac.state === 'suspended') ac.resume(); return ac }
+    function carrega() {
+      if (carregando) return carregando; const a = ctx(false); if (!a) return Promise.resolve();
+      carregando = Promise.all(Object.entries(ARQ).filter(([k]) => k !== 'ambiente').map(([k, f]) => fetch(BASE + f).then(r => r.arrayBuffer()).then(b => new Promise(ok => a.decodeAudioData(b, d => { buf[k] = d; ok() }, () => ok()))).catch(() => {})));
+      return carregando;
+    }
+    function tocar(nome, vol = 1, taxa = 1) {
+      if (!ligado) return; const a = ctx(); if (!a) return; carrega();
+      const b = buf[nome]; if (!b) return;
+      const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.playbackRate.value = taxa; g.gain.value = vol * (calmo.matches ? .6 : 1) * .8; s.connect(g).connect(a.destination); s.start();
+    }
+    // o ambiente: um zumbido de cristal em laço, baixinho (desligado por padrão)
+    let amb = null;
+    function ambiente(on) { const a = ctx(); if (!a) return; if (amb) { amb.g.gain.setTargetAtTime(0, a.currentTime, .4); const v = amb; setTimeout(() => { try { v.s.stop() } catch {} }, 1500); amb = null } if (!on) return;
+      (buf.ambiente ? Promise.resolve() : fetch(BASE + ARQ.ambiente).then(r => r.arrayBuffer()).then(b => new Promise(ok => a.decodeAudioData(b, d => { buf.ambiente = d; ok() }, ok))).catch(() => {})).then(() => { const b = buf.ambiente || null; if (!b) return; const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g).connect(a.destination); s.start(); g.gain.setTargetAtTime(.16, a.currentTime, .8); amb = { s, g } }) }
+    ARQ.ambiente = 'ambiente.wav';
+    const destrava = () => { if (ligado) { ctx(); carrega() } };
+    addEventListener('pointerdown', destrava, { once: true, capture: true }); addEventListener('keydown', destrava, { once: true, capture: true });
+    return { tocar, carrega, ambiente, ctx, get ligado() { return ligado }, set ligado(v) { ligado = v; try { localStorage.setItem('devo-sis-som', v ? '1' : '0') } catch {} if (v) { ctx(); carrega() } } };
+  })();
+  // passar o mouse por um alvo: um tique baixinho (só com mouse, no máximo um a cada 70 ms)
+  let ultPassa = 0;
+  document.addEventListener('pointerover', e => { if (!fino.matches) return; const el = e.target.closest('[data-som-passa],.menu a,.bt,button'); if (!el || el.contains(e.relatedTarget)) return; const t = performance.now(); if (t - ultPassa < 70) return; ultPassa = t; SOM.tocar('passa', .32) });
+
+  /* ---------- partículas ---------- */
+  const fx = document.createElement('canvas'); fx.className = 'fx'; fx.setAttribute('aria-hidden', 'true');
+  let P = [], W = 0, H = 0, dpr = 1, rodando = false;
+  const g = fx.getContext('2d');
+  function medir() { dpr = Math.min(innerWidth <= 760 ? 1 : 1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; fx.width = W * dpr; fx.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0) }
+  addEventListener('resize', medir);
+  const CORES = {}; document.addEventListener('tema', () => { for (const k in CORES) delete CORES[k] });
+  function cor(nome) { return CORES[nome] || (CORES[nome] = getComputedStyle(document.documentElement).getPropertyValue(nome).trim() || '#8fe3ff') }
+  function laco() {
+    g.clearRect(0, 0, W, H);
+    P = P.filter(p => (p.v -= p.dv) > 0);
+    for (const p of P) { p.x += p.vx; p.y += p.vy; p.vy += p.gr; p.vx *= p.at; p.vy *= p.at; g.globalAlpha = Math.max(0, Math.min(1, p.v)) * p.a; g.fillStyle = p.c;
+      if (p.f === 'l') { g.save(); g.translate(p.x, p.y); g.rotate(Math.atan2(p.vy, p.vx)); g.fillRect(-p.r * 3, -.6, p.r * 6, 1.2); g.restore() } else if (p.f === 'q') { g.save(); g.translate(p.x, p.y); g.rotate(p.x * .05); g.fillRect(-p.r, -p.r, p.r * 2, p.r * 2); g.restore() } else { g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill() } }
+    g.globalAlpha = 1;
+    if (P.length) requestAnimationFrame(laco); else rodando = false;
+  }
+  const liga = () => { if (!rodando) { rodando = true; requestAnimationFrame(laco) } };
+  function estoura(x, y, n = 46, c) { if (calmo.matches) return; const cs = c ? [c] : [cor('--fio'), cor('--ouro'), '#ffffff'];
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 2 + Math.random() * 6; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.5, gr: .09, at: .955, r: 1 + Math.random() * 2.2, v: 1, dv: .012 + Math.random() * .014, a: 1, c: cs[i % cs.length], f: i % 3 === 0 ? 'l' : i % 3 === 1 ? 'q' : 'c' }) } liga() }
+  function poeira(n = 1) { if (calmo.matches || document.hidden || innerWidth <= 760) return; const cs = [cor('--fio'), cor('--fio'), cor('--carmim')];
+    for (let i = 0; i < n; i++) P.push({ x: Math.random() * W, y: H + 6, vx: (Math.random() - .5) * .25, vy: -.35 - Math.random() * .6, gr: 0, at: 1, r: .7 + Math.random() * 1.5, v: 1, dv: .0032 + Math.random() * .003, a: .55, c: cs[i % 3], f: 'c' }); liga() }
+  function raios(x, y, c, n = 18) { if (calmo.matches) return; for (let i = 0; i < n; i++) { const a = i / n * 6.283; P.push({ x, y, vx: Math.cos(a) * 9, vy: Math.sin(a) * 9, gr: 0, at: .9, r: 2.4, v: 1, dv: .03, a: 1, c, f: 'l' }) } liga() }
+
+  /* ---------- ícones (traço de 1,7) ---------- */
+  /* ícones em camadas: placa (f), traço, filete (o) e gema (g) */
+  const sv = (d, extra = '') => `<svg class="ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
+  const both = (cls, d) => `<path class="f" d="${d}"/><path ${cls ? `class="${cls}" ` : ''}d="${d}"/>`;
+  const alto = 'M5 12.5h4.5L16 7v18l-6.5-5.5H5z';
+  const ICONE = {
+    inicio: sv(`<circle class="f" cx="16" cy="17.5" r="10"/><circle cx="16" cy="17.5" r="10"/><circle class="o" cx="16" cy="17.5" r="7.6"/><path class="o" d="M16 10.6v1.6M16 22.8v1.6M9.1 17.5h1.6M21.3 17.5h1.6M11.1 12.6l.8.8M20.1 21.6l.8.8M20.9 12.6l-.8.8M11.9 21.6l-.8.8"/><path d="M16 17.5v-4.9M16 17.5l3.4 2.2"/><path d="M14.2 7.5h3.6M16 7.5V5.8"/><circle class="o" cx="16" cy="4.1" r="1.7"/><path class="o" d="M7 9.6q-2.6-.4-3 2.2M25 9.6q2.6-.4 3 2.2"/><circle class="g" cx="16" cy="17.5" r="2"/>`),
+    status: sv(`${both('', 'M16 3.6l10.6 6.2v12.4L16 28.4 5.4 22.2V9.8z')}<path class="o" d="M16 6.2l8.4 4.9v9.8L16 25.8l-8.4-4.9v-9.8z"/><circle cx="16" cy="13.8" r="3.1"/><path d="M10.6 23c.9-3.3 2.9-5 5.4-5s4.5 1.7 5.4 5"/><path class="g" d="M16 1.2l1.5 2-1.5 2-1.5-2z"/><path class="g" d="M16 26.8l1.5 2-1.5 2-1.5-2z"/>`),
+    cartas: sv(`<g transform="rotate(-14 11 17)">${both('', 'M6.4 8.5h10.2a1.4 1.4 0 0 1 1.4 1.4v14.2a1.4 1.4 0 0 1-1.4 1.4H6.4A1.4 1.4 0 0 1 5 24.1V9.9a1.4 1.4 0 0 1 1.4-1.4z')}</g><g transform="rotate(10 20 15)">${both('', 'M15.4 6.5h10.2A1.4 1.4 0 0 1 27 7.9v14.2a1.4 1.4 0 0 1-1.4 1.4H15.4A1.4 1.4 0 0 1 14 22.1V7.9a1.4 1.4 0 0 1 1.4-1.4z')}<rect class="o" x="16" y="8.5" width="9" height="13" rx=".6"/><path class="g" d="M20.5 11.4l2.3 3.6-2.3 3.6-2.3-3.6z"/></g>`),
+    arcanos: sv(`<g transform="rotate(-9 16 16)">${both('', 'M9.5 3.6h13a1.5 1.5 0 0 1 1.5 1.5v21.8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 8 26.9V5.1a1.5 1.5 0 0 1 1.5-1.5z')}<rect class="o" x="10.3" y="6" width="11.4" height="20" rx=".6"/><circle class="o" cx="16" cy="13.6" r="4.8"/><path class="o" d="M16 7.4v1.4M16 18.4v1.4M9.8 13.6h1.4M20.8 13.6h1.4M11.6 9.2l1 1M20.4 9.2l-1 1M11.6 18l1-1M20.4 18l-1-1"/><path d="M12.4 13.6q3.6-3.4 7.2 0q-3.6 3.4-7.2 0z"/><circle class="g" cx="16" cy="13.6" r="1.7"/><path class="o" d="M13.4 21.8l2 2.6M15.4 21.8l-2 2.6M17.9 21.8v2.6"/></g>`),
+    poco: sv(`${both('', 'M5 9.8L16 3.4l11 6.4z')}<path d="M3.6 10.6L16 3.4l12.4 7.2"/><path d="M8 10.4V20.2M24 10.4V20.2M8 12h16"/><rect class="f" x="12.4" y="10.6" width="7.2" height="2.8" rx="1"/><rect x="12.4" y="10.6" width="7.2" height="2.8" rx="1"/><path d="M24 12h3.4v3.4"/><circle class="g" cx="27.4" cy="16.6" r="1.6"/><path class="o" d="M16 13.4v2"/>${both('', 'M13.9 15.4h4.2l-.7 3h-2.8z')}${both('', 'M4.6 20.2h22.8v6.6a1.6 1.6 0 0 1-1.6 1.6H6.2a1.6 1.6 0 0 1-1.6-1.6z')}<path class="o" d="M4.6 22.8h22.8M4.6 25.6h22.8M10.4 20.2v2.6M16 20.2v2.6M21.6 20.2v2.6M7.6 22.8v2.8M13.2 22.8v2.8M18.8 22.8v2.8M24.4 22.8v2.8M10.4 25.6v2.8M16 25.6v2.8M21.6 25.6v2.8"/>`),
+    casa: sv(`${both('', 'M7 28.4V16L16 7.4l9 8.6v12.4z')}<path d="M4.4 17.6L16 6.4l11.6 11.2"/><path class="o" d="M7.6 16L16 8l8.4 8"/><path d="M16 6.4V1.8M14.2 3.2h3.6"/><path d="M21.8 10.4V5.4h2.6v7.4"/><circle class="o" cx="16" cy="15.8" r="3.1"/><path class="o" d="M16 12.7v6.2M13.3 14.2l5.4 3.1M13.3 17.4l5.4-3.1"/><circle class="g" cx="16" cy="15.8" r="1.3"/><path d="M13.3 28.4v-3.8q0-2.7 2.7-4.1q2.7 1.4 2.7 4.1v3.8"/><path class="o" d="M9.4 24.6v-2.4q0-1.5 1.3-2.4q1.3.9 1.3 2.4v2.4zM20 24.6v-2.4q0-1.5 1.3-2.4q1.3.9 1.3 2.4v2.4z"/>`),
+    sino: sv(`${both('', 'M8.2 21.4c1.4-1.6 1.6-3.4 1.6-7.2a6.2 6.2 0 0 1 12.4 0c0 3.8.2 5.6 1.6 7.2z')}<path d="M6.4 21.4h19.2"/><path d="M13.6 24.2a2.4 2.4 0 0 0 4.8 0"/><path class="o" d="M10.4 16.8h11.2M11.6 12.4h8.8"/><circle class="o" cx="16" cy="6.2" r="1.6"/><path class="o" d="M4.6 9q-1.4 2.6 0 5.2M27.4 9q1.4 2.6 0 5.2"/><circle class="g" cx="16" cy="24.8" r="1.6"/>`),
+    sol: sv(`<circle class="f" cx="16" cy="16" r="6.2"/><circle cx="16" cy="16" r="6.2"/><circle class="o" cx="16" cy="16" r="3.8"/><path d="M16 3.2v4.2M16 24.6v4.2M3.2 16h4.2M24.6 16h4.2"/><path class="g" d="M7.1 7.1l2.3.7.7 2.3-2.3-.7zM24.9 7.1l-.7 2.3-2.3.7.7-2.3zM7.1 24.9l.7-2.3 2.3-.7-.7 2.3zM24.9 24.9l-2.3-.7-.7-2.3 2.3.7z"/><circle class="g" cx="16" cy="16" r="1.3"/>`),
+    lua: sv(`${both('', 'M24.6 19.8A9.6 9.6 0 0 1 12.2 7.4a9.6 9.6 0 1 0 12.4 12.4z')}<path class="o" d="M21.4 22.6A7.2 7.2 0 0 1 9.4 10.6"/><path class="g" d="M23.2 4.4l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z"/><circle class="g" cx="27.6" cy="13.4" r=".9"/><circle class="o" cx="12.4" cy="21.8" r="1.2"/>`),
+    som: sv(`${both('', alto)}<path class="o" d="M9.5 12.5v7"/><path d="M20 12a5.6 5.6 0 0 1 0 8"/><path class="o" d="M23.4 8.8a10 10 0 0 1 0 14.4"/><circle class="g" cx="27.6" cy="16" r="1.6"/>`),
+    mudo: sv(`${both('', alto)}<path class="o" d="M9.5 12.5v7"/><path d="M20.4 12.6l6.2 6.8M26.6 12.6l-6.2 6.8"/>`),
+    seta: sv(`<path d="M12 7l9 9-9 9"/><path class="o" d="M7.6 10.4l5.6 5.6-5.6 5.6"/><circle class="g" cx="25" cy="16" r="1.6"/>`),
+    voltar: sv(`<path d="M20 7l-9 9 9 9"/><path class="o" d="M24.4 10.4L18.8 16l5.6 5.6"/><circle class="g" cx="7" cy="16" r="1.6"/>`),
+    cadeado: sv(`${both('', 'M9 14.2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2z')}<path d="M10.6 14.2v-3.6a5.4 5.4 0 0 1 10.8 0v3.6"/><rect class="o" x="9.2" y="16.4" width="13.6" height="9.6" rx="1"/><path class="g" d="M16 18.3a1.6 1.6 0 0 1 .8 3l.6 2.5h-2.8l.6-2.5a1.6 1.6 0 0 1 .8-3z"/>`),
+  };
+
+  /* ---------- o estado (prova: números de mentira, nomes do jogo) ---------- */
+  const EST = { nome: 'Jinta', estagio: 2, tempoMin: 12 * 60 + 40, tempoMax: 24 * 60, fragmentos: 340, giros: 3, avisos: 3 };
+  try { const t = localStorage.getItem('devo-tempo-prova'); if (t !== null && Number.isFinite(+t) && +t >= 0) EST.tempoMin = Math.min(EST.tempoMax, +t) } catch {}   // o mesmo Tempo do Quarto (o espelho cobra)
+  const fmtTempo = m => { const h = Math.floor(m / 60), mm = m % 60; return `${h}h ${String(mm).padStart(2, '0')}min` };
+  function pintaTempo() { const t = $('#tempo'); if (!t) return; t.style.setProperty('--v', Math.round(EST.tempoMin / EST.tempoMax * 100)); $('#tempoTxt').textContent = fmtTempo(EST.tempoMin); t.setAttribute('aria-label', 'Tempo no pulso: ' + fmtTempo(EST.tempoMin)) }
+  function ganhaTempo(min) { EST.tempoMin = Math.min(EST.tempoMax, EST.tempoMin + min); try { localStorage.setItem('devo-tempo-prova', EST.tempoMin) } catch {} pintaTempo(); document.dispatchEvent(new CustomEvent('tempo')) }
+
+  /* ---------- avisos dourados ---------- */
+  function toast(html) { while ($('#toasts').children.length >= 3) $('#toasts').firstChild.remove(); const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<span class="ic"></span><span>${html}</span>`; $('#toasts').append(t); setTimeout(() => t.remove(), 4700) }
+
+  /* ---------- abrir uma janela do Sistema (linha de luz) ---------- */
+  function inerte(on) { ['.barra', '.menu', '.miolo'].forEach(q => { const n = $(q); if (n) n.inert = on }) }
+  function abrir(el, som = 'abre', treme = false) { clearTimeout(el._tFecha); if (el.closest('.veu')) inerte(true); el.hidden = false; el.classList.remove('abre', 'treme', 'fecha-jan'); void el.offsetWidth; el.classList.add(treme ? 'treme' : 'abre'); if (som) SOM.tocar(som) }
+  function fechar(el, depois) { SOM.tocar('fecha', .7); el.classList.remove('abre', 'treme'); el.classList.add('fecha-jan'); const veu = el.closest('.veu'); if (veu) { veu.classList.add('sai'); inerte(false) } clearTimeout(el._tFecha); el._tFecha = setTimeout(() => { el.hidden = true; el.classList.remove('fecha-jan'); depois && depois() }, calmo.matches ? 10 : 300) }   // reabrir antes do fim cancela o esconder
+
+  /* ---------- rotas: cada tela se registra em SIS.telas ---------- */
+  const TELAS = {};
+  const ORDEM = ['inicio', 'status', 'cartas', 'arcanos', 'poco', 'casa'];
+  const SOM_TELA = { cartas: 'baralho', arcanos: 'rolar', poco: 'desce' };
+  const NOMES = { inicio: ['O núcleo', 'Início'], status: ['A ficha', 'Status'], cartas: ['O leque', 'Cartas'], arcanos: ['A roda', 'Arcanos'], poco: ['O abismo', 'Poço'], casa: ['A planta', 'Casa'] };
+  let atual = null, telaEl = null, saida = null, irFoco = false;
+  function vai(nome, primeira) {
+    if (!TELAS[nome]) nome = 'inicio'; if (nome === atual) return;
+    const miolo = $('#miolo');
+    const tinhaFoco = telaEl && telaEl.contains(document.activeElement);
+    inerte(false); document.querySelectorAll(".veu").forEach(n => n.remove());
+    if (telaEl) { const v = telaEl; v.classList.remove('entra'); v.classList.add('sai'); saida && saida(); setTimeout(() => v.remove(), calmo.matches ? 0 : 340) }
+    atual = nome; document.body.dataset.tela = nome;
+    const el = document.createElement('section'); el.className = 'tela t-' + nome + (primeira ? '' : ' entra'); el.setAttribute('aria-label', NOMES[nome][1]); el.tabIndex = -1;
+    miolo.append(el); telaEl = el; saida = TELAS[nome].montar(el) || null;
+    el.insertAdjacentHTML('afterbegin', `<h1 class="so-leitor" tabindex="-1">${NOMES[nome][1]} · ${NOMES[nome][0]}</h1>`);
+    if (!primeira && (tinhaFoco || irFoco || document.activeElement === document.body)) el.querySelector('h1').focus({ preventScroll: true }); irFoco = false;
+    document.querySelectorAll('.menu a').forEach(a => { if (a.dataset.t === nome) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') });
+    $('#tituloK').textContent = NOMES[nome][1].toUpperCase(); $('#tituloN').textContent = NOMES[nome][0];
+    document.title = 'DEVO · ' + NOMES[nome][1];
+    if (!primeira) SOM.tocar(SOM_TELA[nome] || 'troca', SOM_TELA[nome] ? .55 : .8);
+  }
+  addEventListener('hashchange', () => vai(location.hash.slice(1)));
+
+  /* ---------- montar a moldura ---------- */
+  function montar() {
+    document.body.insertAdjacentHTML('afterbegin', `
+<div class="fundo" aria-hidden="true"><div class="chao"><i></i></div></div>
+<header class="barra">
+  <div class="eu"><div class="rosto" aria-hidden="true"><div id="rostoEu"></div></div>
+    <div><div class="nome">${EST.nome} <small>Estágio II</small></div>
+      <div class="tempo" id="tempo" role="img"><i></i></div>
+      <div class="tempo-txt"><span>Tempo</span><strong id="tempoTxt"></strong></div></div></div>
+  <div class="titulo" aria-hidden="true"><div class="k" id="tituloK"></div><div class="n" id="tituloN"></div></div>
+  <div class="acoes">
+    <button id="btTema" aria-label="Trocar o tema"></button>
+    <button id="btSom" aria-label="Som"></button>
+    <button id="btSino" aria-label="Avisos: ${EST.avisos} novos">${ICONE.sino}<span class="ponto"></span></button>
+  </div>
+</header>
+<nav class="menu" aria-label="Menu do Sistema">${ORDEM.map(k => `<a href="#${k}" data-t="${k}" aria-label="${NOMES[k][1]}"><span class="bola">${ICONE[k]}</span><span class="rot">${NOMES[k][1]}</span></a>`).join('')}</nav>
+<main class="miolo" id="miolo"></main>
+<div class="toasts" id="toasts" aria-live="polite"></div>`);
+    document.body.append(fx); medir();
+    const t = $('#tempo'); for (let i = 1; i < 12; i++) { const b = document.createElement('b'); b.style.left = (i / 12 * 100) + '%'; t.append(b) } pintaTempo();
+    const pintaTema = () => { const e = document.documentElement.dataset.tema === 'escuro'; $('#btTema').innerHTML = e ? ICONE.sol : ICONE.lua; $('#btTema').setAttribute('aria-label', e ? 'Mudar para o tema claro' : 'Mudar para o tema escuro') };
+    const pintaSom = () => { $('#btSom').innerHTML = SOM.ligado ? ICONE.som : ICONE.mudo; $('#btSom').setAttribute('aria-pressed', SOM.ligado ? 'true' : 'false') };
+    pintaTema(); pintaSom(); document.addEventListener('tema', pintaTema);
+    $('#btTema').onclick = trocaTema;
+    $('#btSom').onclick = () => { SOM.ligado = !SOM.ligado; pintaSom(); SOM.tocar('toque') };
+    $('#btSino').onclick = () => { SOM.tocar('toque'); $('#btSino .ponto')?.remove(); $('#btSino').setAttribute('aria-label', 'Avisos'); if (atual === 'inicio') document.dispatchEvent(new CustomEvent('sino')); else { SIS.pedeAviso = true; location.hash = '#inicio' } };
+    document.querySelectorAll('.menu a').forEach(a => a.addEventListener('click', () => { irFoco = true }));
+    setInterval(() => { if (!document.hidden) poeira(1) }, 1400);
+    addEventListener('pageshow', e => { if (e.persisted) document.querySelectorAll('.link').forEach(n => n.remove()) });
+    // o rosto do jogador na barra: o sprite do Quarto (sistema/retratos.js), se carregou
+    if (window.SIS_ROSTO) window.SIS_ROSTO($('#rostoEu')); else $('#rostoEu').innerHTML = `<span class="ini">${EST.nome[0]}</span>`;
+    vai(location.hash.slice(1) || 'inicio', true);
+  }
+
+  window.SIS = { $, calmo, fino, SOM, estoura, poeira, raios, ICONE, EST, fmtTempo, pintaTempo, ganhaTempo, toast, abrir, fechar, telas: TELAS, vai, montar, cor };
+})();

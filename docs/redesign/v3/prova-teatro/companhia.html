@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEVO: a Companhia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@1&family=IM+Fell+English+SC&display=swap">
+<style>
+:root{--tinta:#0b0d14;--papel:#efe6d0;--ouro:#e6d3a0;--rubi:#8e1f2b;--sangue:#d7737d;--nanquim:#1a1710;--sepia:#4a3f2a;--c:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#050609;color:var(--papel);font-family:"IM Fell DW Pica",Georgia,serif;font-style:italic;overscroll-behavior:none}
+body{position:fixed;inset:0;overflow:hidden}
+button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}[hidden]{display:none!important}ul,ol{list-style:none;padding:0}
+input,textarea{font:inherit;font-style:normal;color:var(--nanquim)}
+:focus-visible{outline:2px solid var(--papel);outline-offset:3px;box-shadow:0 0 0 5px #05060a}
+[tabindex="-1"]:focus{outline:none;box-shadow:none}
+.sc{font-family:"IM Fell English SC",serif;font-style:normal}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+strong{font-weight:400;color:var(--ouro)}
+.fundo{position:absolute;inset:-2%;background:url(img/pano-companhia.webp) 50% 30%/cover;filter:brightness(.32)}
+.veu{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,6,10,.9),rgba(5,6,10,.55) 30%,rgba(5,6,10,.9))}
+.tela{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.topo{position:relative;flex:none;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 8px}
+.volta{width:64px;height:48px;display:grid;place-items:center}
+.volta img{width:60px;transform:scaleX(-1);filter:drop-shadow(0 3px 5px rgba(0,0,0,.8))}
+.tit{position:absolute;left:70px;right:70px;top:8px;text-align:center;pointer-events:none;text-shadow:0 2px 12px #000;font-weight:400}
+.tit small{display:block;font-size:12px;letter-spacing:.3em;margin-right:-.3em;color:var(--ouro)}
+.tit b{display:block;font-weight:400;font-size:clamp(22px,6.4vw,30px);line-height:1.1}
+.sino{position:relative;width:56px;height:52px;display:grid;place-items:center}
+.sino img{width:44px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.8)) drop-shadow(0 0 8px rgba(140,170,255,.35));transition:transform .3s var(--c)}
+.sino:active img{transform:rotate(-14deg) scale(.95)}
+.sino span{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.12em;color:var(--ouro);white-space:nowrap;text-shadow:0 1px 4px #000}
+.corpo{flex:1;min-height:0;overflow:auto;overflow-x:hidden;padding:0 0 calc(env(safe-area-inset-bottom) + 20px);scrollbar-width:thin;scrollbar-color:#5a4d32 transparent}
+.vis{display:flex;flex-direction:column;min-height:100%}
+.painel{width:100%;max-width:560px;margin:0 auto;padding:0 12px}
+.k{display:block;font-size:11px;letter-spacing:.22em;color:var(--ouro);text-align:center}
+.lk{display:inline-grid;place-items:center;min-height:44px;padding:0 10px;font-family:"IM Fell English SC",serif;font-style:normal;font-size:13px;letter-spacing:.12em;color:var(--ouro);border-bottom:1px solid rgba(230,211,160,.5)}
+.lk.rb{color:var(--sangue);border-color:rgba(215,115,125,.55)}
+.bt{display:inline-grid;place-items:center;min-width:120px;min-height:54px;padding:6px 6px;border-style:solid;border-color:transparent;border-width:0 28px;border-image:url(img/etiqueta.webp) 0 23% fill/0 28px stretch;color:var(--nanquim);font-family:"IM Fell English SC",serif;font-style:normal;font-size:13px;letter-spacing:.1em;line-height:1.15;text-align:center;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7));transition:transform .2s var(--c),filter .2s var(--c)}
+.bt:active{transform:scale(.96)}.bt small{display:block;font-size:11px;letter-spacing:.14em;color:var(--sepia)}
+.bt:disabled{filter:grayscale(.6) brightness(.55)}
+.bt.rb{color:#5c0d16}
+.msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);width:max-content;max-width:92vw;padding:8px 16px;background:#11131c;border:1px solid var(--ouro);font-size:15px;line-height:1.3;text-align:center;z-index:60;box-shadow:0 8px 20px #000}
+.msg.er{border-color:var(--sangue)}
+.bl{margin:16px 0 0;position:relative;border-style:solid;border-color:transparent;border-width:34px 26px;border-image:url(img/rc-painel.webp) 11% fill stretch;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+.bl>*{position:relative}
+.bl h3{font-weight:400;font-size:22px;text-align:center;line-height:1.1;margin:0 0 10px}
+.bl p{font-size:16.5px;line-height:1.32;color:rgba(239,230,208,.92)}
+.bl .nota,.nota{font-size:14.5px;line-height:1.3;color:rgba(239,230,208,.74)}
+.bl .vaz{text-align:center;color:rgba(239,230,208,.78)}
+.cf{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px}
+.cf+.cf,.bl .cf{margin-top:12px}
+.er-t{font-size:15px;line-height:1.3;color:var(--sangue);text-align:center;margin-top:8px}
+.ok-t{font-size:15px;line-height:1.3;color:var(--ouro);text-align:center;margin-top:8px}
+.tira{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin-top:10px;padding:8px 30px 8px 22px;text-align:left;color:var(--nanquim);background:url(img/rc-tira.webp) 50%/100% 100% no-repeat;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.tira small{display:block;font-size:11px;letter-spacing:.14em;color:var(--rubi)}.tira b{display:block;font-weight:400;font-size:19px;line-height:1.1}
+.tira>span:nth-child(2){flex:1;min-width:0}.tira>i{font-style:normal;font-size:22px;color:var(--sepia)}
+/* campo de texto pintado: tira de papel */
+.cp{display:grid;gap:4px;margin-top:10px}
+.cp label{font-size:11px;letter-spacing:.16em;color:var(--ouro)}
+.cp input,.cp textarea{width:100%;min-height:48px;padding:10px 14px;border:0;border-radius:2px;background:#efe6d0 url(img/cp-tex-guache.webp) 50%/360px;background-blend-mode:soft-light;box-shadow:inset 0 0 0 1px #8b7a52,inset 0 2px 6px rgba(60,40,10,.35);font-family:"IM Fell DW Pica",Georgia,serif;font-style:italic;font-size:17px;line-height:1.3;color:var(--nanquim)}
+.cp textarea{resize:none}
+.cp input::placeholder,.cp textarea::placeholder{color:#7d6f55}
+.cp input:focus,.cp textarea:focus{outline:2px solid var(--ouro);outline-offset:2px}
+.cp .cnt{font-size:10.5px;letter-spacing:.12em;color:rgba(239,230,208,.6);text-align:right}
+/* ---------- brasão pintado */
+.bz{position:relative;display:block;aspect-ratio:100/124;isolation:isolate}
+.bz>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bz>.bf{position:absolute;filter:drop-shadow(0 0 .6px #100d0a) drop-shadow(0 0 .6px #100d0a) drop-shadow(0 1.5px 2px rgba(0,0,0,.7))}
+.bzw{position:relative;display:grid;place-items:center;aspect-ratio:1/1.12}
+.bzw>.bo{position:absolute;left:50%;top:50%;width:100%;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.bzw>.bz{width:78%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+.bzw.om>.bz{width:58%}
+.bzw>.gota{position:absolute;right:20%;bottom:16%;width:9%;aspect-ratio:2/3;background:radial-gradient(circle at 40% 65%,#d7737d,#8e1f2b 45%,#3f060b);border-radius:50% 50% 50% 50%/62% 62% 38% 38%;transform:rotate(180deg);filter:drop-shadow(0 1px 2px #000)}
+/* ---------- o balcão (sem Corporação) */
+.balc{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:683/580;overflow:hidden}
+.balc>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 27%}
+.balc>.sm{position:absolute;left:0;right:0;bottom:0;height:10%;background:linear-gradient(180deg,transparent,rgba(5,6,10,.9))}
+.balc>.hs{position:absolute;border-radius:40%}
+.balc>.hs:focus-visible{outline-offset:-2px}
+.balc>.hs.sn{left:13%;top:63%;width:24%;height:28%}
+.balc>.hs.sn::after{content:"";position:absolute;inset:-10%;border-radius:50%;background:radial-gradient(closest-side,rgba(150,180,255,.35),transparent);mix-blend-mode:screen;animation:resp 2.8s ease-in-out infinite}
+.balc>.hs.ct{left:33%;top:72%;width:62%;height:22%}
+.balc>.hs.ct b{position:absolute;right:6%;top:-10%;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--rubi);color:var(--papel);font-weight:400;font-size:13px;display:grid;place-items:center;box-shadow:0 0 0 1.5px var(--ouro),0 2px 4px #000}
+.cap{font-size:17px;line-height:1.25;text-align:center;margin:8px auto 0;max-width:30ch;color:var(--ouro);text-shadow:0 2px 8px #000}
+.tubo{position:absolute;right:3%;top:-30%;width:22%;pointer-events:none;opacity:0}
+.tubo.cai{animation:cai 1.1s var(--c) forwards}
+@keyframes cai{0%{opacity:0;transform:translateY(0) rotate(90deg)}20%{opacity:1}100%{opacity:1;transform:translateY(240%) rotate(90deg)}}
+/* placa do código */
+.cod{position:relative;width:min(94%,400px);margin:12px auto 0;aspect-ratio:860/298}
+.cod>img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.7))}
+.cod>input{position:absolute;left:20%;right:20%;top:20%;bottom:20%;width:auto;border:0;background:transparent;text-align:center;font-family:"IM Fell English SC",serif;font-size:clamp(16px,4.6vw,24px);letter-spacing:.12em;color:#f3e7c4;text-shadow:0 1px 0 #000,0 0 8px rgba(230,211,160,.35);text-transform:uppercase}
+.cod>input::placeholder{color:rgba(230,211,160,.4)}
+.cod>input:focus{outline:none}
+.cod:focus-within>img{filter:drop-shadow(0 6px 8px rgba(0,0,0,.7)) drop-shadow(0 0 10px rgba(230,211,160,.55))}
+.cod.err>img{filter:drop-shadow(0 6px 8px rgba(0,0,0,.7)) drop-shadow(0 0 10px rgba(215,115,125,.8))}
+.etp{display:flex;justify-content:center;gap:6px;margin:12px auto 0;max-width:340px}
+.etp li{flex:1;display:grid;justify-items:center;gap:4px;font-size:10.5px;letter-spacing:.14em;color:rgba(239,230,208,.6)}
+.etp li img{width:34px;filter:grayscale(1) brightness(.6)}
+.etp li.at{color:var(--ouro)}.etp li.at img{filter:drop-shadow(0 0 6px rgba(230,211,160,.6))}
+.etp li.fe img{filter:none}
+.intro{font-size:16.5px;line-height:1.32;text-align:center;max-width:36ch;margin:10px auto 0;color:rgba(239,230,208,.9);text-shadow:0 2px 8px #000}
+/* convites: envelopes */
+.cvs{display:grid;gap:14px}
+.cv{display:grid;grid-template-columns:96px 1fr;gap:4px 12px;align-items:center}
+.cv>.env{position:relative;grid-row:1/3;width:96px;aspect-ratio:320/274}
+.cv>.env>img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 4px 5px rgba(0,0,0,.6))}
+.cv>.env>.bzw{position:absolute;right:-14px;bottom:-16px;width:56px}
+.cv b{display:block;font-weight:400;font-size:19px;line-height:1.12}
+.cv small{display:block;font-size:10.5px;letter-spacing:.12em;line-height:1.4;color:var(--ouro);margin-top:2px}
+.cv .cf{grid-column:1/3;justify-content:flex-start;margin-top:6px}
+.cv+.cv{padding-top:14px;border-top:1px solid rgba(230,211,160,.3)}
+/* carta de fundação */
+.carta{position:relative;margin:22px auto 0;width:100%;max-width:470px;padding:0 6px;color:var(--nanquim);border-style:solid;border-color:transparent;border-width:92px 36px 138px;border-image:url(img/cp-carta.webp) 230 92 333 92 fill/92px 36px 138px stretch;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+.carta>*{position:relative}
+.carta h3{font-weight:400;font-size:clamp(22px,6.4vw,27px);line-height:1.05;text-align:center}
+.carta .k{color:var(--rubi)}
+.carta p{font-size:16px;line-height:1.3}
+.carta .nota{color:#5a4b33;font-size:14px}
+.req{margin-top:10px}
+.req li{display:flex;align-items:center;gap:10px;min-height:40px;border-bottom:1px solid rgba(74,63,42,.35);font-size:16px}
+.req li:last-child{border-bottom:0}
+.req li>i{flex:none;width:22px;height:22px;display:grid;place-items:center;font-style:normal;font-size:15px;border-radius:50%;border:1.5px solid #6b5a3a;color:#6b5a3a}
+.req li.ok>i{background:#3e6b3a;border-color:#2c4a29;color:#efe6d0}
+.req li>span{flex:1;min-width:0}
+.req li>b{font-weight:400;font-family:"IM Fell English SC",serif;font-style:normal;font-size:16px;letter-spacing:.04em}
+.req li:not(.ok)>b{color:var(--rubi)}
+.inv{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(74,63,42,.5)}
+.inv span{font-size:11.5px;letter-spacing:.14em;color:var(--sepia)}
+.inv b{font-weight:400;font-size:26px;line-height:1;display:flex;align-items:center;gap:6px}
+.inv b img{height:26px;width:auto}
+.carta .cf{margin-top:12px}
+.carta .er-t{color:var(--rubi)}
+.carta .lk{color:var(--rubi);border-color:rgba(142,31,43,.5)}
+.pend{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;margin-top:12px}
+.selo-an{position:absolute;right:-26px;top:-84px;width:74px;transform:rotate(12deg);filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+/* código de regras */
+.rg button.ab{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;text-align:left}
+.rg button.ab img{width:40px;flex:none}
+.rg button.ab b{display:block;font-weight:400;font-size:19px;line-height:1.1}
+.rg button.ab small{display:block;font-size:10.5px;letter-spacing:.14em;color:var(--ouro)}
+.rg button.ab i{font-style:normal;margin-left:auto;font-size:22px;color:var(--ouro);transition:transform .3s var(--c)}
+.rg button[aria-expanded=true] i{transform:rotate(90deg)}
+.art{display:grid;gap:8px;margin-top:10px}
+.art li{font-size:16px;line-height:1.32;color:rgba(239,230,208,.92);padding-left:12px;border-left:1px solid var(--ouro)}
+.art li.nec{border-color:var(--sangue);color:var(--sangue)}
+.prov{font-size:10.5px;letter-spacing:.14em;color:rgba(239,230,208,.6);margin-top:8px;text-align:center}
+/* ---------- a minha Corporação: o estandarte */
+.est{position:relative;width:min(56vw,236px);margin:4px auto 0;aspect-ratio:640/1142}
+.est>img.pano{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.7));transform-origin:50% 0;animation:balanca 7s ease-in-out infinite}
+.est>.bzw{position:absolute;left:8%;top:17%;width:84%;animation:balanca 7s ease-in-out infinite;transform-origin:50% -40%}
+.est.nec>img.pano{filter:drop-shadow(0 10px 14px rgba(0,0,0,.7)) sepia(.35) hue-rotate(-30deg) saturate(1.4) brightness(.8)}
+@keyframes balanca{50%{transform:rotate(.8deg)}}
+.nomec{position:relative;z-index:2;display:grid;justify-items:center;gap:3px;margin-top:-14px;text-align:center;text-shadow:0 2px 8px #000}
+.nomec h2{width:min(96%,360px);min-height:70px;display:grid;place-items:center;padding:8px 15% 10px;background:url(img/placa.webp) 50%/100% 100% no-repeat;color:var(--nanquim);font-weight:400;font-size:clamp(17px,4.9vw,22px);line-height:1.02;text-wrap:balance;text-shadow:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7))}
+.nomec .lema{font-size:17px;line-height:1.3;max-width:30ch;color:rgba(239,230,208,.92)}
+.nomec .car{font-size:11.5px;letter-spacing:.18em;color:var(--ouro)}
+.selos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:6px}
+.selos span{display:inline-flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.12em;color:var(--papel)}
+.selos img{height:30px;width:auto}
+.selos .nec{color:var(--sangue)}
+.alerta{font-size:16px;line-height:1.3;color:var(--sangue);max-width:34ch;margin:10px auto 0;padding-left:12px;border-left:2px solid var(--sangue);text-align:left}
+.ldr{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin-top:4px}
+.lemaf{max-width:420px;margin:6px auto 0}
+.lemaf .cf{margin-top:8px}
+/* abas: etiquetas */
+.abas{display:flex;justify-content:center;gap:2px;margin:18px auto 0;max-width:520px;border-bottom:1px solid rgba(230,211,160,.35)}
+.abas button{position:relative;flex:1;min-width:0;min-height:48px;padding:0 4px;font-family:"IM Fell English SC",serif;font-style:normal;font-size:13px;letter-spacing:.08em;color:rgba(239,230,208,.7)}
+.abas button[aria-selected=true]{color:var(--papel)}
+.abas button[aria-selected=true]::after{content:"";position:absolute;left:14%;right:14%;bottom:-1px;height:3px;background:linear-gradient(90deg,transparent,var(--ouro),transparent)}
+.abas button i{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:4px;padding:0 5px;border-radius:10px;background:var(--rubi);color:var(--papel);font-size:12px}
+/* membros */
+.mb li{display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 0;border-top:1px solid rgba(230,211,160,.28)}
+.mb li:first-child{border-top:0}
+.mon{position:relative;flex:none;width:46px;height:46px;display:grid;place-items:center}
+.mon>img{position:absolute;inset:-23%;width:146%;height:146%;max-width:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
+.mon>.mi{position:relative;width:76%;height:76%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#1d2440,#0c1020);font-weight:400;font-size:19px;color:var(--ouro)}
+.mon.ld>img{filter:drop-shadow(0 0 6px rgba(230,211,160,.8)) drop-shadow(0 2px 3px rgba(0,0,0,.8))}
+.mb .q{flex:1;min-width:0}
+.mb .q b{display:block;font-weight:400;font-size:18px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb .q b em{font-style:normal;font-family:"IM Fell English SC",serif;font-size:11px;letter-spacing:.14em;color:rgba(239,230,208,.6);margin-left:6px}
+.mb .q small{display:block;font-size:10.5px;letter-spacing:.12em;color:rgba(239,230,208,.66)}
+.cg{flex:none;font-size:11px;letter-spacing:.1em;padding:3px 8px;border:1px solid rgba(230,211,160,.45);color:rgba(239,230,208,.8)}
+.cg.lider{border-color:var(--ouro);color:var(--ouro);background:rgba(230,211,160,.08)}
+.cg.vice{border-color:#9fb0e0;color:#c9d3f2}
+.ger{flex:none;width:44px;height:44px;display:grid;place-items:center;font-size:22px;color:var(--ouro)}
+.cvp{margin-top:10px;padding-top:6px;border-top:1px solid rgba(230,211,160,.3)}
+.cvp li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:16px}
+.cvp li small{font-size:10.5px;letter-spacing:.12em;color:rgba(239,230,208,.6)}
+.cvp .lk{min-height:40px;font-size:12px}
+.sai{display:grid;justify-items:center;margin-top:14px}
+/* pedidos */
+.pd li{padding:12px 0;border-top:1px solid rgba(230,211,160,.28)}.pd li:first-child{border-top:0;padding-top:0}
+.pd .cab{display:flex;align-items:center;gap:12px}
+.pd .cab b{display:block;font-weight:400;font-size:19px;line-height:1.1}
+.pd .cab small{display:block;font-size:10.5px;letter-spacing:.12em;color:var(--ouro)}
+.pd dl{margin-top:8px;display:grid;gap:2px}
+.pd dl div{display:flex;justify-content:space-between;gap:10px;min-height:30px;align-items:center;border-bottom:1px dotted rgba(230,211,160,.25);font-size:15.5px}
+.pd dt{font-family:"IM Fell English SC",serif;font-style:normal;font-size:11.5px;letter-spacing:.12em;color:rgba(239,230,208,.72)}
+.pd .cf{margin-top:8px}
+/* cartas */
+.qm{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.qm button{min-height:44px;padding:0 14px;border:1px solid rgba(230,211,160,.45);font-size:16px;color:rgba(239,230,208,.85);background:rgba(8,10,20,.5)}
+.qm button[aria-pressed=true]{border-color:var(--ouro);color:var(--papel);background:rgba(230,211,160,.14);box-shadow:0 0 10px rgba(230,211,160,.35)}
+.rot{font-size:11px;letter-spacing:.16em;color:var(--ouro);margin-top:14px}
+.qc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.qc button{position:relative;display:block;width:100%;aspect-ratio:600/840;transition:transform .25s var(--c),filter .25s var(--c)}
+.qc button img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.7))}
+.qc.tem button[aria-pressed=false]{filter:brightness(.55)}
+.qc button[aria-pressed=true]{transform:translateY(-6px)}
+.qc button[aria-pressed=true] img{filter:drop-shadow(0 0 8px rgba(230,211,160,.9)) drop-shadow(0 3px 4px rgba(0,0,0,.7))}
+.rumo{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;min-height:30px;margin-top:12px;font-size:17px;text-align:center}
+.rumo i{font-style:normal;color:var(--ouro)}
+.hist li{display:flex;justify-content:space-between;gap:10px;min-height:44px;align-items:center;border-top:1px solid rgba(230,211,160,.25);font-size:15.5px}
+.hist li:first-child{border-top:0}
+.hist small{flex:none;font-size:10.5px;letter-spacing:.12em;color:rgba(239,230,208,.6)}
+/* jogos e rivais */
+.jg li{padding:10px 0;border-top:1px solid rgba(230,211,160,.28)}.jg li:first-child{border-top:0;padding-top:0}
+.jg b{font-weight:400;font-size:19px}.jg .tag{float:right;font-size:10.5px;letter-spacing:.12em;padding:2px 6px;border:1px solid rgba(230,211,160,.45);color:rgba(239,230,208,.75)}
+.jg small{display:block;font-size:10.5px;letter-spacing:.12em;color:rgba(239,230,208,.62);margin-top:3px}.jg small.ok{color:var(--ouro)}
+.rv li{display:flex;align-items:center;gap:12px;min-height:60px;border-top:1px solid rgba(230,211,160,.28)}.rv li:first-child{border-top:0}
+.rv .bzw{width:48px;flex:none}.rv b{font-weight:400;font-size:18px}
+/* ---------- ficha da Corporação encontrada / gerir / sair: folha */
+.over{position:fixed;inset:0;z-index:30;overflow:auto;background:#05060a;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 30px)}
+.over .in{max-width:520px;margin:0 auto;text-align:center}
+.over h2{font-weight:400;font-size:clamp(26px,7.6vw,34px);line-height:1.05;margin-top:4px}
+.over .in>p{font-size:16.5px;line-height:1.32;color:rgba(239,230,208,.9);max-width:36ch;margin:8px auto 0}
+.over .in>p.alerta{color:var(--sangue);text-align:left}
+.over .x{position:absolute;right:max(10px,calc(50% - 270px));top:calc(env(safe-area-inset-top) + 8px);width:48px;height:48px;font-size:28px;color:var(--ouro);font-style:normal}
+.over .est{width:min(56vw,230px)}
+.over .meta{font-size:11.5px;letter-spacing:.16em;color:var(--ouro);margin-top:8px}
+.over .ops{display:grid;justify-items:center;gap:8px;margin-top:16px}
+.over.novo .in{animation:entra .45s var(--c) both}
+/* cápsula que chega pelo tubo */
+.caps{width:min(52vw,220px);margin:6px auto 0;animation:chega .9s var(--c) both}
+@keyframes chega{from{opacity:0;transform:translateY(-60px) rotate(-6deg)}}
+/* ---------- ateliê do brasão */
+.at .prev{position:sticky;top:-14px;z-index:3;margin:0 -14px;padding:10px 14px 8px;background:#05060a;box-shadow:0 12px 14px -4px #05060a}
+.at .prev .bzw{width:min(42vw,170px);margin:0 auto}
+.at .prev p{font-size:17px;line-height:1.2;margin-top:2px}
+.at .prev p small{display:block;font-size:14.5px;color:rgba(239,230,208,.75)}
+.grp{margin-top:16px;text-align:left}
+.grp>p{font-size:11px;letter-spacing:.16em;color:var(--ouro);margin-bottom:6px}
+.grp>p b{font-weight:400;color:var(--papel);letter-spacing:.06em}
+.rol{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin;scrollbar-color:#5a4d32 transparent}
+.rol button{position:relative;flex:none;width:54px;height:62px;display:grid;place-items:center;border:1px solid rgba(230,211,160,.25);background:rgba(10,12,24,.7)}
+.rol button[aria-pressed=true]{border-color:var(--ouro);box-shadow:0 0 0 1px var(--ouro),0 0 12px rgba(230,211,160,.4);background:rgba(230,211,160,.1)}
+.rol button .bz{width:34px}
+.rol button>img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 1px 2px #000)}
+.rol button.tc{width:48px;height:48px;border-radius:50%}
+.rol button.tc>span{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 -3px 6px rgba(0,0,0,.45),0 1px 2px #000;background-blend-mode:soft-light}
+.rol button.nn{font-size:12px;letter-spacing:.06em;color:rgba(239,230,208,.75)}
+.rol button.ini{font-family:"IM Fell English SC",serif;font-style:normal;font-size:26px;color:var(--ouro)}
+.at .cp{text-align:left}
+.at .cus{margin-top:18px;padding-top:12px;border-top:1px solid rgba(230,211,160,.35);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.at .cus span{font-size:11.5px;letter-spacing:.14em;color:var(--ouro)}.at .cus b{font-weight:400;font-size:26px}
+/* ---------- a chamada da Melissa */
+.ch{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#04050a;overflow:hidden;overflow:clip}
+.ch .palco{overflow:hidden;overflow:clip}
+.ch .palco{position:relative;flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);place-items:end center;padding-top:calc(env(safe-area-inset-top) + 62px);cursor:pointer}
+.ch .palco::before{content:"";position:absolute;left:50%;bottom:-10%;width:150%;height:120%;transform:translateX(-50%);background:radial-gradient(50% 60% at 50% 100%,rgba(120,160,255,.38),rgba(80,110,220,.12) 55%,transparent 75%);opacity:0;transition:opacity 1s var(--c)}
+.ch.luz .palco::before{opacity:1}
+.ch .mel{position:relative;width:min(108vw,540px,calc((100dvh - 300px)*1.07));max-height:100%;height:auto;object-fit:contain;object-position:50% 100%;opacity:0;transform:translateY(16px);filter:drop-shadow(0 0 14px rgba(130,170,255,.55)) saturate(.85);transition:opacity .9s var(--c),transform .9s var(--c)}
+.ch.vê .mel{opacity:.96;transform:none;animation:holo 5s ease-in-out infinite}
+.ch .linhas{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(150,180,255,.06) 0 1px,transparent 1px 4px);opacity:0;transition:opacity 1s}
+.ch.vê .linhas{opacity:1}
+@keyframes holo{0%,100%{opacity:.96}47%{opacity:.96}48%{opacity:.7}49%{opacity:.96}}
+.ch .cx{position:relative;flex:none;width:100%;max-width:620px;margin:0 auto;padding:0 10px calc(env(safe-area-inset-bottom) + 10px)}
+.ch .cx .bl{margin:0;min-height:190px}
+.ch .quem{position:absolute;left:4px;top:-50px;min-width:150px;height:46px;display:grid;place-items:center;padding:0 22px;background:url(img/placa.webp) 50%/100% 100% no-repeat;color:var(--nanquim);font-weight:400;font-size:20px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.7))}
+.ch .fala{font-size:18px!important;line-height:1.38!important;min-height:4.2em}
+.ch .fala.nar{color:rgba(239,230,208,.8)!important}
+.ch .fala.ent{animation:entra .4s var(--c) both}
+.ch .ops{display:grid;gap:8px;margin-top:10px;justify-items:center}
+.ch .ops .bt{width:100%;max-width:420px;font-size:13.5px;letter-spacing:.06em;min-height:56px}
+.ch .nav{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.ch .top{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);text-align:center;z-index:2;text-shadow:0 2px 8px #000}
+.ch .top b{display:block;font-weight:400;font-size:22px}
+/* ---------- trancado e espera */
+.tranc{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:10px}
+.tranc .balc{filter:brightness(.5) saturate(.5)}
+.tranc .bl p{text-align:center}
+.espera{flex:1;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px}
+.espera img{width:120px;animation:flut 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 8px #000)}
+.espera p{font-size:12px;letter-spacing:.2em;color:rgba(239,230,208,.8)}.espera p.er{font-family:inherit;font-size:17px;letter-spacing:0;max-width:30ch}
+@keyframes resp{50%{opacity:.5}}@keyframes entra{from{opacity:0;transform:translateY(10px)}}@keyframes flut{50%{transform:translateY(-6px)}}
+.vis>*{animation:entra .45s var(--c) both}
+@media(min-width:900px){
+ .painel{max-width:1060px}
+ .mp{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:0 44px;align-items:start}
+ .est{width:260px}
+ .ch .mel{width:min(46vw,520px,calc((100dvh - 300px)*1.07))}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.ch.vê .mel{opacity:.96;transform:none}}
+</style>
+</head>
+<body>
+<div class="fundo"></div><div class="veu"></div>
+<div class="tela" id="tela">
+ <header class="topo">
+  <a class="volta" href="index.html?o=8" aria-label="Voltar ao palco"><img src="img/mao.webp" alt=""></a>
+  <h1 class="tit"><small class="sc">O balcão da Companhia</small><b>A Companhia</b></h1>
+  <button class="sino" id="sino" aria-label="Chamar a Companhia"><img src="img/cp-sineta.webp" alt=""><span class="sc" aria-hidden="true">Companhia</span></button>
+ </header>
+ <main class="corpo" id="corpo"></main>
+</div>
+<div class="over" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovt" hidden></div>
+<div class="ch" id="ch" role="dialog" aria-modal="true" aria-labelledby="cht" hidden></div>
+<div class="msg" id="msg" role="status" hidden></div>
+<script>
+/* DEVO v3 · teatro de papel · A Companhia (Corporações) — prova.
+   Mantém tudo o que a tela atual faz (components/devo/corporacoes/*, /api/corporacoes): código de identificação com prévia,
+   pedido e cancelamento, convites recebidos, fundação (Tempo + aprovação, requisitos, recusa com devolução), brasão
+   (forma, cor, divisão, segunda cor, figura, ornamento), lema, membros e cargos, passar liderança, remover, sair,
+   convidar (e cancelar convite, que existia na API sem botão), pedidos com o perfil visível, transferir cartas (limite por dia),
+   recrutamento no Salão, jogos coletivos e rivais (provisórios), código de regras (provisório), Oficial/Necro, Global,
+   chamada da Melissa com o texto literal do dono (lib/devo/dialogo/cenas/melissa-corporacoes.ts), trancado, carregando e erro.
+   Testes: ?cena=padrao|pedido|fundacao|recusada|semreq|lider|vice|membro|necro · ?aba=membros|pedidos|cartas|recrutar
+           ?atelier=1 · ?chamada=1 · ?estado=trancado|carregando|erro  · códigos: CRP-RJ7K-M4QX, CRP-HW4E-PD9F, CRP-VX3Q-CANT */
+const q=new URLSearchParams(location.search),$=i=>document.getElementById(i),calmo=matchMedia('(prefers-reduced-motion: reduce)');
+const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* ---------- brasão: as mesmas opções do jogo (lib/devo/corporacoes.ts) */
+const COR={aco:['Aço champanhe','#ece5d8','#bab09f','#6b6357'],porcelana:['Porcelana','#ffffff','#e0ddd8','#8f8e8b'],onix:['Ônix','#4f4f55','#2c2c31','#0c0c0e'],ametista:['Ametista','#c2b9ec','#8a7cc8','#463d78'],vinho:['Vinho','#8a2a33','#5c1119','#2a0609'],noite:['Céu noturno','#4a4760','#2b2a35','#121118'],rubi:['Rubi','#d0707c','#a3121f','#3f060b'],marfim:['Marfim','#fbf6ea','#e6dcc4','#a79a7c'],bronze:['Bronze velho','#c8a27a','#8a6a48','#3b2a1a'],prata:['Prata fria','#f1f2f5','#b8bcc6','#5f636e'],cobalto:['Cobalto','#7c86c9','#3a4590','#141a3d'],musgo:['Musgo','#8fa08a','#4f5f4b','#1c241b']};
+const STAR=(cx,cy,r,k=.24)=>`M${cx} ${cy-r}L${cx+r*k} ${cy-r*k}L${cx+r} ${cy}L${cx+r*k} ${cy+r*k}L${cx} ${cy+r}L${cx-r*k} ${cy+r*k}L${cx-r} ${cy}L${cx-r*k} ${cy-r*k}Z`;
+const FORMA={escudo:['Escudo','M50 10L86 22V58Q86 94 50 112Q14 94 14 58V22Z'],losango:['Losango','M50 8L92 62L50 116L8 62Z'],estrela:['Estrela',STAR(50,62,50,.42)],
+ sol:['Sol',(()=>{const p=[];for(let i=0;i<24;i++){const a=i/24*Math.PI*2-Math.PI/2,r=i%2?38:48;p.push(`${(50+Math.cos(a)*r).toFixed(2)} ${(62+Math.sin(a)*r).toFixed(2)}`)}return 'M'+p.join('L')+'Z'})()],
+ coroa:['Coroa','M14 40L30 56L40 26L50 46L60 26L70 56L86 40L80 104Q50 114 20 104Z'],chave:['Chave','M50 8A28 28 0 0 1 57 63.1V84H69V93H57V100H65V109H57V116H43V63.1A28 28 0 0 1 50 8Z'],
+ lua:['Lua','M64 14A48 48 0 1 0 64 110A56 56 0 0 1 64 14Z'],relogio:['Relógio','M50 18A45 45 0 1 1 49.99 18Z M43 6H57V18H43Z'],ampulheta:['Ampulheta','M18 8H82V18L58 62L82 106V116H18V106L42 62L18 18Z'],
+ torre:['Torre','M16 8H30V20H43V8H57V20H70V8H84V36L74 46V104L84 116H16L26 104V46L16 36Z'],cruz:['Cruz','M36 8H64L58 40L92 34V76L58 70L64 116H36L42 70L8 76V34L42 40Z'],
+ rosa:['Rosácea','M50 26Q73.73 4.72 75.46 36.54Q107.28 38.27 86 62Q107.28 85.73 75.46 87.46Q73.73 119.28 50 98Q26.27 119.28 24.54 87.46Q-7.28 85.73 14 62Q-7.28 38.27 24.54 36.54Q26.27 4.72 50 26Z']};
+const CENTRO={escudo:[50,66,40],losango:[50,64,36],estrela:[50,64,30],sol:[50,64,36],coroa:[50,82,34],chave:[50,38,30],lua:[27,62,22],relogio:[50,64,38],ampulheta:[50,94,24],torre:[50,76,34],cruz:[50,55,24],rosa:[50,63,34]};
+const DIV={pleno:['Pleno'],partido:['Partido','M50 -5H110V130H50Z','M50 -5V130'],cortado:['Cortado','M-10 62H110V130H-10Z','M-10 62H110'],quartelado:['Quartelado','M50 -5H110V62H50Z M-10 62H50V130H-10Z','M50 -5V130 M-10 62H110'],
+ banda:['Em banda','M-10 6L8 -12L112 106L94 124Z','M-10 6L8 -12 M94 124L112 106'],chaveirao:['Chaveirão','M-10 104L50 44L110 104V128L50 68L-10 128Z','M-10 104L50 44L110 104 M-10 128L50 68L110 128'],faixa:['Faixa','M-10 50H110V76H-10Z','M-10 50H110 M-10 76H110']};
+const FIG={inicial:'Inicial',olho:'Olho',chave:'Chave',ampulheta:'Ampulheta',espada:'Espada',rosa:'Rosa',lua:'Lua',coroa:'Coroa',relogio:'Relógio',torre:'Torre',mascara:'Máscara',estrela:'Estrela',corvo:'Corvo'};
+const ORN={nenhum:'Nenhum',louros:'Louros',asas:'Asas',espadas:'Espadas cruzadas',correntes:'Correntes',raios:'Raios'};
+const inicialDe=n=>{const p=String(n).trim().split(/\s+/).filter(x=>x.length>2);return((p[0]??String(n).trim())[0]??'?').toLocaleUpperCase('pt-BR')};
+let BZN=0;
+function escudo(b,necro){const id='b'+(++BZN),[,d]=FORMA[b.forma],c=COR[b.cor],dv=b.divisao&&b.divisao!=='pleno'&&b.cor2?DIV[b.divisao]:null,c2=dv?COR[b.cor2]:null,[cx,cy,s]=CENTRO[b.forma];
+ const sim=b.simbolo||'inicial',lado=s*1.3;
+ let h=`<span class="bz"><svg viewBox="0 0 100 124" aria-hidden="true"><defs><clipPath id="c${id}"><path d="${d}"/></clipPath>
+ <pattern id="o${id}" patternUnits="userSpaceOnUse" width="130" height="130"><image href="img/cp-tex-ouro.webp" width="130" height="130" preserveAspectRatio="none"/></pattern>
+ <radialGradient id="l${id}" cx=".34" cy=".24" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient></defs>
+ <path d="${d}" fill="#000" opacity=".5" transform="translate(1.2 3)"/>
+ <g clip-path="url(#c${id})"><rect x="-5" y="-5" width="110" height="134" fill="${c[2]}"/>${dv?`<path d="${dv[1]}" fill="${c2[2]}"/>`:''}
+ <image href="img/cp-tex-guache.webp" x="-12" y="-6" width="136" height="136" preserveAspectRatio="none" style="mix-blend-mode:soft-light" opacity=".95"/>
+ <rect x="-5" y="-5" width="110" height="134" fill="url(#l${id})"/>
+ ${dv?`<path d="${dv[2]}" fill="none" stroke="#100d0a" stroke-width="4"/><path d="${dv[2]}" fill="none" stroke="url(#o${id})" stroke-width="2.2"/>`:''}
+ ${necro?'<path d="M58 6L50 34L60 46L44 70L54 84L46 118" fill="none" stroke="#08070a" stroke-width="2.6" stroke-linejoin="bevel"/>':''}</g>
+ <path d="${d}" fill="none" stroke="#100d0a" stroke-width="6.4" stroke-linejoin="round"/>
+ <path d="${d}" fill="none" stroke="url(#o${id})" stroke-width="4" stroke-linejoin="round"/>
+ <path d="${d}" fill="none" stroke="#100d0a" stroke-opacity=".6" stroke-width=".8" stroke-linejoin="round" transform="translate(50 62) scale(.86) translate(-50 -62)"/>
+ ${sim==='inicial'?`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family="IM Fell English SC, serif" font-size="${s*1.08}" fill="url(#o${id})" stroke="#100d0a" stroke-width="1.8" paint-order="stroke" stroke-linejoin="round">${esc(b.inicial??'?')}</text>`:''}
+ </svg>`;
+ if(sim!=='inicial')h+=`<img class="bf" src="img/cp-fig-${sim}.webp" alt="" style="left:${(cx-lado/2).toFixed(1)}%;top:${((cy-lado/2)/1.24).toFixed(1)}%;width:${lado.toFixed(1)}%">`;
+ return h+'</span>'}
+function brasao(b,o={}){const om=b.ornamento&&b.ornamento!=='nenhum';
+ return `<span class="bzw${om?' om':''}${o.cls?' '+o.cls:''}"${o.title?` role="img" aria-label="${esc(o.title)}"`:' aria-hidden="true"'}>${om?`<img class="bo" src="img/cp-orn-${b.ornamento}.webp" alt="">`:''}${escudo(b,o.necro)}</span>`}
+const descB=b=>`${FORMA[b.forma][0]} em ${COR[b.cor][0]}${b.divisao&&b.divisao!=='pleno'&&b.cor2?`, ${DIV[b.divisao][0].toLowerCase()} com ${COR[b.cor2][0]}`:''}, ${b.simbolo&&b.simbolo!=='inicial'?FIG[b.simbolo].toLowerCase():'inicial '+(b.inicial||'')}${b.ornamento&&b.ornamento!=='nenhum'?', '+ORN[b.ornamento].toLowerCase():''}`;
+/* ---------- dados de exemplo (o servidor manda o mesmo formato: CorpPayload) */
+const EU='Lírio';
+const CORP={
+ ordem:{nome:'Ordem do Relógio Partido',lema:'Nenhum ponteiro anda sozinho.',codigo:'CRP-RJ7K-M4QX',classificacao:'oficial',escopo:'local',membros:5,brasao:{forma:'escudo',cor:'cobalto',cor2:'marfim',divisao:'cortado',simbolo:'relogio',ornamento:'louros',inicial:'O'}},
+ rosas:{nome:'Casa das Rosas Azuis',lema:'Quem floresce no escuro não teme a noite.',codigo:'CRP-HW4E-PD9F',classificacao:'oficial',escopo:'global',membros:7,brasao:{forma:'rosa',cor:'noite',cor2:'prata',divisao:'partido',simbolo:'rosa',ornamento:'asas',inicial:'C'}},
+ vigilia:{nome:'Os Sem-Vigília',lema:null,codigo:'CRP-VX3Q-CANT',classificacao:'necro',escopo:'local',membros:9,brasao:{forma:'lua',cor:'onix',divisao:'pleno',simbolo:'corvo',ornamento:'correntes',inicial:'S'}},
+ coroa:{nome:'Coroa de Ferro',brasao:{forma:'coroa',cor:'rubi',divisao:'pleno',simbolo:'coroa',ornamento:'espadas',inicial:'C'}}};
+const CARTAS={weaker_barrier:'Weaker Barrier',glowstone_pebble:'Glowstone Pebble',solomon:'Solomon, the Untouchable',unfortunate_umbrella:'Unfortunate Umbrella',yellow_daystar:'Yellow Daystar',spring_blue:'Spring Blue',xadrez_peao:'Peão do Xadrez',xadrez_cavalo:'Cavalo do Xadrez',xadrez_torre:'Torre do Xadrez',xadrez_rainha:'Rainha do Xadrez'};
+const REGRAS={titulo:'Código da Companhia de Despertados',provisorio:true,artigos:['I. Toda Corporação se registra na Companhia e mantém o código de identificação em dia.','II. Nenhuma Corporação pode sabotar Deadly Votes, fraudar trocas ou coagir Records a entrar ou permanecer.','III. Cartas transferidas entre membros não podem ser revendidas para quem está fora da Corporação no mesmo dia.','IV. Líder e vice-líder respondem pelos atos da Corporação diante da Companhia.','V. A violação deste código classifica a Corporação como Necro-Corporação.']};
+const JOGOS=[{titulo:'Vigília Coletiva',descricao:'Um jogo especial em que a Corporação inteira divide o mesmo relógio.',min:3},{titulo:'Torneio entre Corporações',descricao:'Disputa entre Corporações oficiais, com prêmios para todos os membros.',min:4}];
+const CRIA={custo:360,reserva:120,max:12,provisorio:true,pulso:31*60+12,requisitos:[{rot:'Deadly Votes sobrevividos',ex:1,at:2},{rot:'Cartas no inventário',ex:3,at:10}],pendente:null,recusada:null};
+const RECORDS=['Wren','Dante Moreau','Mirela','Otávio Brum','Celeste'];
+function minha(cargo,necro){const m={...CORP.ordem,brasao:{...CORP.ordem.brasao},classificacao:necro?'necro':'oficial',meuCargo:cargo,max:12,porDia:5,hoje:1,publicado:false,
+  membrosLista:[{id:'p1',personagem:'Ícaro Vale',cargo:cargo==='lider'?'membro':'lider',entrou:'14.11'},{id:'eu',personagem:EU,cargo,entrou:'20.11',eu:true},{id:'p3',personagem:'Selene',cargo:cargo==='vice'?'membro':'vice',entrou:'21.11'},{id:'p4',personagem:'Bento Raposo',cargo:'membro',entrou:'29.11'},{id:'p5',personagem:'Aurora Lys',cargo:'membro',entrou:'03.12'}],
+  pedidos:cargo==='membro'?[]:[{id:'q1',origem:'codigo',em:'09.12',perfil:{personagem:'Dante Moreau',desde:'02.10',dv:[4,3],cartas:12,aparencia:'Raposa de Papel'}},{id:'q2',origem:'convite',por:'Selene',em:'10.12',perfil:{personagem:'Wren',desde:'28.11',dv:[1,1],cartas:4,aparencia:null}}],
+  convitesEnviados:[{id:'v1',para:'Mirela',de:cargo==='membro'?EU:'Selene',em:'08.12'}],
+  transf:[{carta:'spring_blue',de:'Selene',para:EU,em:'08.12'},{carta:'xadrez_peao',de:EU,para:'Ícaro Vale',em:'05.12'}],
+  rivais:[{...CORP.coroa}]};m.membros=m.membrosLista.length;return m}
+const CENAS={padrao:{convites:[{id:'c1',corp:CORP.rosas,de:'Cássio',direto:true,em:'10.12'}]},pedido:{pedido:{corp:CORP.ordem,origem:'codigo',em:'10.12'}},
+ fundacao:{pend:{nome:'Vigília de Cobalto',brasao:{forma:'torre',cor:'cobalto',divisao:'pleno',simbolo:'estrela',ornamento:'raios',inicial:'V'},custo:360,em:'09.12'}},
+ recusada:{rec:{nome:'Os Cartógrafos',nota:'o perfil ainda não mostra Deadly Votes suficientes.',devolvido:true}},semreq:{semreq:true},
+ lider:{minha:'lider'},vice:{minha:'vice'},membro:{minha:'membro'},necro:{minha:'vice',necro:true}};
+const C0=CENAS[q.get('cena')]||CENAS.padrao;
+const S={estado:q.get('estado')||'',aba:q.get('aba')||'membros',minha:C0.minha?minha(C0.minha,C0.necro):null,pedido:C0.pedido||null,convites:[...(C0.convites||[])],
+ cria:{...CRIA,requisitos:CRIA.requisitos.map(r=>({...r})),pendente:C0.pend||null,recusada:C0.rec||null},
+ inv:Object.keys(CARTAS).map((k,i)=>({uid:'u'+i,id:k})),rg:false,apresentado:q.get('cena')!=='novo'};
+if(C0.semreq)S.cria.requisitos[0].at=0;
+const atende=()=>S.cria.requisitos.every(r=>r.at>=r.ex);
+const fmin=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),r=m%60;return !h?`${r} min`:r?`${h}h ${String(r).padStart(2,'0')}min`:`${h}h`};
+const CARGO={lider:'Líder',vice:'Vice-líder',membro:'Membro'},decide=()=>S.minha&&S.minha.meuCargo!=='membro';
+function diz(t,er){const m=$('msg');m.textContent=t;m.className='msg'+(er?' er':'');m.hidden=false;clearTimeout(diz.t);diz.t=setTimeout(()=>m.hidden=true,4600)}
+const bt=(t,at='',sub='')=>`<button class="bt" ${at}>${t}${sub?`<small>${sub}</small>`:''}</button>`;
+const cf=(id,rot,conf,o={})=>`<div class="cf" data-cf="${id}" data-conf="${esc(conf)}"${o.arg!=null?` data-arg="${esc(o.arg)}"`:''}>${bt(rot,'data-pede'+(o.dis?' disabled':'')+(o.rb?' class="bt rb"':''),o.sub||'')}</div>`;
+/* ---------- sem Corporação: o balcão */
+function balcao(tr){const n=tr?0:S.convites.length;
+ return `<div class="balc"><img class="bg" src="img/dentro-companhia.webp" alt="O balcão da Companhia de Despertados: painéis azul-noite, tubos de latão, uma sineta e cartas amarradas com fita preta.">
+ <img class="tubo" id="tubo" src="img/cp-capsula.webp" alt=""><span class="sm"></span>
+${tr?'':'<button class="hs sn" data-chama aria-label="Tocar a sineta: chamar a Companhia"></button>'}
+ ${n?`<button class="hs ct" data-vai="cvs" aria-label="${n===1?'Um convite':n+' convites'} no balcão"><b>${n}</b></button>`:''}
+ </div><p class="cap">Poucos Records alcançam o sucesso trabalhando sozinhos.</p>`}
+function entrada(){const bloq=!!S.cria.pendente;
+ return `<section aria-labelledby="h"><span class="k sc" style="margin-top:12px">Entrar numa Corporação</span><h2 id="h" tabindex="-1" class="sr">Código de identificação</h2>
+ <p class="intro">Insira o código da Corporação. O líder ou o vice-líder aprova a sua entrada e, durante o processo, vê partes do seu perfil.</p>
+ <form id="fc" autocomplete="off"><div class="cod" id="cod"><img src="img/cp-placa.webp" alt=""><label class="sr" for="ic">Código de identificação</label><input id="ic" placeholder="CRP-····-····" maxlength="16" autocapitalize="characters" spellcheck="false" ${bloq?'disabled':''} aria-describedby="ice"></div>
+ <ol class="etp" aria-label="Etapas"><li class="at"><img src="img/rc-selo-ouro.webp" alt=""><span class="sc">1 · Código</span></li><li><img src="img/rc-selo-ouro.webp" alt=""><span class="sc">2 · Pedido</span></li><li><img src="img/rc-selo-ouro.webp" alt=""><span class="sc">3 · Aprovação</span></li></ol>
+ <p class="er-t" id="ice" role="alert"></p>
+ ${bloq?'<p class="intro" style="font-size:15px">Enquanto a sua fundação estiver em análise, não é possível pedir entrada em outra Corporação.</p>':''}
+ <div class="cf">${bt('Consultar código','type="submit" id="bc"'+(bloq?' disabled':''))}</div></form></section>`}
+function pedidoEnviado(){const p=S.pedido,c=p.corp,nec=c.classificacao==='necro';
+ return `<section class="bl" aria-labelledby="h"><span class="k sc">Pedido enviado</span><h3 id="h" tabindex="-1">${esc(c.nome)}</h3>
+ <div class="pend">${brasao(c.brasao,{necro:nec})}<div><p>Aguardando o líder ou o vice-líder aprovar a sua entrada.</p><p class="nota">${p.origem==='convite'?'Por convite':'Pelo código'} · ${p.em}</p></div></div>
+ <ol class="etp" aria-label="Etapas"><li class="fe"><img src="img/rc-selo-ouro.webp" alt=""><span class="sc">Código</span></li><li class="fe at"><img src="img/rc-selo-ouro.webp" alt=""><span class="sc">Pedido</span></li><li><img src="img/rc-selo-ouro.webp" alt=""><span class="sc">Aprovação</span></li></ol>
+ ${cf('pcan','Cancelar pedido','Confirmar: cancelar o pedido')}</section>`}
+function convites(){if(!S.convites.length)return '';
+ return `<section class="bl" id="cvs" aria-labelledby="t-cv"><span class="k sc">No balcão</span><h3 id="t-cv">Convites</h3><p class="nota" style="text-align:center;margin:-4px 0 12px">De Records que já fazem parte de uma Corporação</p><ul class="cvs">
+ ${S.convites.map(v=>{const nec=v.corp.classificacao==='necro';return `<li class="cv"><span class="env"><img src="img/cp-envelope.webp" alt="">${brasao(v.corp.brasao,{necro:nec})}</span><div><b>${esc(v.corp.nome)}</b><small class="sc">${v.de?esc(v.de)+' convidou você':'Convite da Corporação'} · ${v.direto?'entrada direta':'passa pelo líder'}${nec?' · Necro':''}</small></div>
+ <div class="cf">${bt('Aceitar',`data-cv="${v.id}" data-ac="1"`+(S.pedido||S.cria.pendente?' disabled':''))}<button class="lk" data-cv="${v.id}" data-ac="0">Recusar</button></div></li>`}).join('')}</ul>
+ ${S.pedido?'<p class="nota" style="text-align:center;margin-top:10px">Cancele o pedido em espera para aceitar um convite.</p>':''}</section>`}
+function fundar(){const c=S.cria;
+ if(c.pendente){const p=c.pendente;return `<section class="carta" aria-labelledby="t-fu"><img class="selo-an" src="img/rc-selo-rubi.webp" alt=""><span class="k sc">Carta de fundação · em análise</span><h3 id="t-fu">${esc(p.nome)}</h3>
+  <div class="pend">${brasao(p.brasao,{title:'Brasão: '+descB(p.brasao)})}<div><p>A Companhia avalia o seu perfil. Pago: ${fmin(p.custo)}. Se recusarem, o Tempo volta.</p><p class="nota">Enviada em ${p.em}</p></div></div>
+  ${cf('fcan','Desistir da fundação',`Confirmar: desistir e receber ${fmin(p.custo)} de volta`)}</section>`}
+ const ok=atende();
+ return `<section class="carta" aria-labelledby="t-fu"><span class="k sc">Companhia de Despertados</span><h3 id="t-fu">Fundar uma Corporação</h3>
+ <p class="nota" style="text-align:center;margin-top:4px">Tempo + aprovação legal${c.provisorio?' · valores provisórios':''}</p>
+ ${c.recusada?`<p style="margin-top:10px">A Companhia recusou “${esc(c.recusada.nome)}”${c.recusada.nota?': '+esc(c.recusada.nota):'.'} ${c.recusada.devolvido?'O Tempo foi devolvido.':''}</p>`:''}
+ <ul class="req" aria-label="Requisitos do perfil">${c.requisitos.map(r=>`<li class="${r.at>=r.ex?'ok':''}"><i aria-hidden="true">${r.at>=r.ex?'✓':''}</i><span>${r.rot}</span><b>${Math.min(r.at,999)}/${r.ex}</b><span class="sr">${r.at>=r.ex?'cumprido':'falta'}</span></li>`).join('')}</ul>
+ <div class="inv"><span class="sc">Investimento em Tempo</span><b>${fmin(c.custo)}</b></div>
+ <p class="nota" style="margin-top:4px">Seu pulso: ${fmin(c.pulso)}. Depois de pagar, ele precisa guardar pelo menos ${fmin(c.reserva)}.</p>
+ <div class="cf">${bt('Redigir a carta','data-atelier'+(S.pedido?' disabled':''),'nome, lema e brasão')}</div>
+ ${!ok?'<p class="er-t">Seu perfil ainda não atende a todos os requisitos.</p>':''}${S.pedido?'<p class="nota" style="text-align:center">Com um pedido de entrada em espera não é possível fundar.</p>':''}</section>`}
+function regras(){const r=REGRAS;return `<section class="bl rg" aria-labelledby="t-rg"><button class="ab" aria-expanded="${S.rg}" aria-controls="rgx" data-rg><img src="img/rc-selo-ouro.webp" alt=""><span><b id="t-rg">${r.titulo}</b><small class="sc">Oficial ou Necro-Corporação${r.provisorio?' · texto provisório':''}</small></span><i aria-hidden="true">›</i></button>
+ <ol class="art" id="rgx"${S.rg?'':' hidden'}>${r.artigos.map(a=>`<li>${esc(a)}</li>`).join('')}<li class="nec">Quando essas regras são violadas, a Corporação passa a ser classificada como terrorista: uma Necro-Corporação.</li></ol>
+ ${S.rg&&r.provisorio?'<p class="prov sc">O dono escreve o texto definitivo</p>':''}</section>`}
+function semCorp(){return `<div class="painel mp"><div class="col">${balcao()}${S.pedido?pedidoEnviado():entrada()}</div><div>${convites()}${fundar()}${regras()}</div></div>`}
+/* ---------- com Corporação */
+function heroi(){const m=S.minha,nec=m.classificacao==='necro',ld=m.meuCargo==='lider';
+ return `<div class="est${nec?' nec':''}"><img class="pano" src="img/cp-estandarte.webp" alt="">${brasao(m.brasao,{necro:nec,title:'Brasão de '+m.nome+': '+descB(m.brasao)})}</div>
+ <div class="nomec"><h2 id="h" tabindex="-1">${esc(m.nome)}</h2>${m.lema?`<p class="lema">“${esc(m.lema)}”</p>`:''}<p class="car sc">${CARGO[m.meuCargo]} · ${m.membros} de ${m.max} membros</p></div>
+ <p class="selos">${nec?'<span class="nec sc"><img src="img/rc-selo-rubi.webp" alt="">Necro-Corporação</span>':'<span class="sc"><img src="img/rc-selo-ouro.webp" alt="">Corporação oficial</span>'}${m.escopo==='global'?'<span class="sc"><img src="img/rc-selo-negro.webp" alt="">Global · provisório</span>':''}</p>
+ ${nec?'<p class="alerta">A Companhia classificou esta Corporação como terrorista por violar o código de regras.</p>':''}
+ ${ld?`<p class="ldr">${S.lemaEd?'':`<button class="lk" data-lema>${m.lema?'Trocar o lema':'Pôr um lema'}</button>`}<button class="lk" data-atelier>Redesenhar o brasão</button></p>${S.lemaEd?lemaForm():''}`:''}
+ <div class="cod" id="cod"><img src="img/cp-placa.webp" alt=""><input id="ic" value="${m.codigo}" readonly aria-label="Código de identificação da Corporação"></div>
+ <p class="cf" style="margin-top:6px"><button class="lk" data-copia>Copiar o código</button></p>`}
+function lemaForm(){const m=S.minha;return `<form class="lemaf" id="fl"><div class="cp"><label class="sc" for="il">Lema da Corporação</label><input id="il" maxlength="90" value="${esc(m.lema||'')}" placeholder="Uma frase para o brasão (opcional)"></div>
+ <div class="cf">${bt('Salvar o lema','type="submit"')}${m.lema?'<button class="lk" type="button" data-lematira>Tirar o lema</button>':''}<button class="lk" type="button" data-lemanao>Cancelar</button></div></form>`}
+function abas(){const m=S.minha,L=[['membros','Membros'],...(decide()?[['pedidos','Pedidos',m.pedidos.length]]:[]),['cartas','Cartas'],['recrutar','Recrutar']];if(!L.find(x=>x[0]===S.aba))S.aba='membros';
+ return `<div class="abas" role="tablist" aria-label="Seções da Corporação">${L.map(([k,t,n])=>`<button role="tab" id="ab-${k}" aria-selected="${S.aba===k}" aria-controls="pn" tabindex="${S.aba===k?0:-1}" data-aba="${k}">${t}${n?`<i aria-label="${n} pendentes">${n}</i>`:''}</button>`).join('')}</div>
+ <div id="pn" role="tabpanel" aria-labelledby="ab-${S.aba}">${({membros,pedidos,cartas,recrutar})[S.aba]()}</div>`}
+function mon(nome,ld){return `<span class="mon${ld?' ld':''}"><img src="img/ar-medalha.webp" alt=""><span class="mi sc">${esc(inicialDe(nome))}</span></span>`}
+function membros(){const m=S.minha,ld=m.meuCargo==='lider';
+ let h=`<section class="bl" aria-labelledby="t-mb"><h3 id="t-mb">Membros</h3><ul class="mb">${m.membrosLista.map(p=>`<li>${mon(p.personagem,p.cargo==='lider')}<span class="q"><b>${esc(p.personagem)}${p.eu?'<em>você</em>':''}</b><small class="sc">desde ${p.entrou}</small></span><span class="cg sc ${p.cargo}">${CARGO[p.cargo]}</span>${ld&&!p.eu?`<button class="ger" data-ger="${p.id}" aria-label="Gerir ${esc(p.personagem)}">⋯</button>`:''}</li>`).join('')}</ul></section>
+ <section class="bl" aria-labelledby="t-cvd"><h3 id="t-cvd">Convidar um Record</h3><form id="fcv"><div class="cp"><label class="sc" for="icv">Nome do personagem</label><input id="icv" maxlength="40" placeholder="Como os NPCs chamam o Record"></div>
+ <p class="er-t" id="icve" role="alert"></p><div class="cf">${bt('Convidar','type="submit"')}</div></form>
+ ${!decide()?'<p class="nota" style="text-align:center;margin-top:8px">Convites de membros passam pelo líder ou vice-líder antes da entrada.</p>':''}
+ ${m.convitesEnviados.length?`<ul class="cvp" aria-label="Convites pendentes">${m.convitesEnviados.map(v=>`<li><span>${esc(v.para)} <small class="sc">· por ${esc(v.de)} · ${v.em}</small></span>${decide()||v.de===EU?`<button class="lk rb" data-cvcan="${v.id}" aria-label="Cancelar o convite de ${esc(v.para)}">Cancelar</button>`:'<small class="sc">pendente</small>'}</li>`).join('')}</ul>`:''}</section>
+ <section class="bl" aria-labelledby="t-jg"><span class="k sc">${'Em breve · provisório'}</span><h3 id="t-jg">Jogos coletivos especiais</h3><ul class="jg">${JOGOS.map(j=>`<li><span class="tag sc">Em breve</span><b>${j.titulo}</b><p>${j.descricao}</p><small class="sc${m.membros>=j.min?' ok':''}">Mínimo de ${j.min} membros · vocês são ${m.membros}</small></li>`).join('')}</ul></section>
+ <section class="bl" aria-labelledby="t-rv"><span class="k sc">Provisório</span><h3 id="t-rv">Corporações rivais</h3>${m.rivais.length?`<ul class="rv">${m.rivais.map(r=>`<li>${brasao(r.brasao)}<b>${esc(r.nome)}</b></li>`).join('')}</ul>`:'<p class="vaz">Tome cuidado com as Corporações Rivais e com as Corporações Globais.</p>'}</section>
+ <div class="sai">${bt('Sair da Corporação','data-sair class="bt rb"')}</div>`;return h}
+function pedidos(){const m=S.minha;
+ return `<section class="bl" aria-labelledby="t-pd"><h3 id="t-pd">Pedidos de entrada</h3><p class="nota" style="text-align:center;margin:-4px 0 12px">Você vê só as partes do perfil permitidas pela Companhia.</p>
+ ${m.pedidos.length?`<ul class="pd">${m.pedidos.map(p=>`<li><div class="cab">${mon(p.perfil.personagem)}<div><b>${esc(p.perfil.personagem)}</b><small class="sc">${p.origem==='convite'?'Convite de '+esc(p.por||'um membro'):'Pelo código'} · ${p.em}</small></div></div>
+ <dl><div><dt>No DEVO desde</dt><dd>${p.perfil.desde}</dd></div><div><dt>Deadly Votes</dt><dd>${p.perfil.dv[0]} · sobreviveu a ${p.perfil.dv[1]}</dd></div><div><dt>Cartas</dt><dd>${p.perfil.cartas}</dd></div><div><dt>Aparência</dt><dd>${p.perfil.aparencia?esc(p.perfil.aparencia):'—'}</dd></div></dl>
+ <div class="cf">${bt('Aprovar',`data-pd="${p.id}" data-ap="1"`+(m.membros>=m.max?' disabled':''))}<button class="lk" data-pd="${p.id}" data-ap="0">Recusar</button></div></li>`).join('')}</ul>${m.membros>=m.max?`<p class="er-t">A Corporação já está completa (${m.max} membros).</p>`:''}`:'<p class="vaz">Quando alguém usar o código da Corporação, o pedido aparece aqui.</p>'}</section>`}
+function cartas(){const m=S.minha,out=m.membrosLista.filter(p=>!p.eu),c=S.inv.find(x=>x.uid===S.tc),d=out.find(p=>p.id===S.tp),resta=Math.max(0,m.porDia-m.hoje);
+ let h=`<section class="bl" aria-labelledby="t-tc"><span class="k sc">Entre membros · ${resta} de ${m.porDia} hoje</span><h3 id="t-tc">Transferir carta</h3>`;
+ if(!out.length)return h+'<p class="vaz">Convide Records para a Corporação; as cartas só circulam entre membros.</p></section>';
+ h+=`<p class="rot sc" style="margin-top:0">Para quem</p><div class="qm" role="group" aria-label="Destinatário">${out.map(p=>`<button aria-pressed="${S.tp===p.id}" data-tp="${p.id}">${esc(p.personagem)}</button>`).join('')}</div>
+ <p class="rot sc">Qual carta</p>${S.inv.length?`<div class="qc${S.tc?' tem':''}" role="group" aria-label="Suas cartas">${S.inv.slice(0,24).map(x=>`<button aria-pressed="${S.tc===x.uid}" data-tc="${x.uid}" aria-label="${esc(CARTAS[x.id])}"><img src="img/ca-${x.id}.webp" alt=""></button>`).join('')}</div>`:'<p class="vaz">Você não tem cartas para transferir.</p>'}
+ <p class="nota" style="margin-top:10px">Cartas presas no Salão das Máscaras (Bandeja ou Mercado) não podem ser transferidas. A carta sai do seu inventário na hora.</p>
+ <p class="rumo" aria-live="polite">${c?`<span>${esc(CARTAS[c.id])}</span>`:'<span class="nota">Escolha uma carta</span>'}<i aria-hidden="true">→</i>${d?`<span>${esc(d.personagem)}</span>`:'<span class="nota">e um membro</span>'}</p>
+ ${cf('tc','Transferir carta',c&&d?`Confirmar: entregar ${CARTAS[c.id]} a ${d.personagem}`:'',{dis:!c||!d||resta<=0})}${resta<=0?`<p class="er-t">Limite de ${m.porDia} transferências por dia atingido.</p>`:''}</section>
+ <section class="bl" aria-labelledby="t-ut"><h3 id="t-ut">Últimas transferências</h3>${m.transf.length?`<ul class="hist">${m.transf.map(t=>`<li><span><strong>${esc(CARTAS[t.carta])}</strong> · ${esc(t.de)} → ${esc(t.para)}</span><small class="sc">${t.em}</small></li>`).join('')}</ul>`:'<p class="vaz">As cartas trocadas entre membros aparecem aqui.</p>'}</section>`;return h}
+function recrutar(){const m=S.minha;
+ if(!decide())return `<section class="bl" aria-labelledby="t-rc"><h3 id="t-rc">Recrutamento</h3><p class="vaz">O anúncio de recrutamento no Salão das Máscaras é publicado pelo líder ou pelo vice-líder. Você pode convidar Records na aba Membros.</p></section>`;
+ return `<section class="bl" aria-labelledby="t-rc"><span class="k sc">Mural do Salão das Máscaras</span><h3 id="t-rc">Anunciar no Salão</h3><p>O código de identificação vai junto no anúncio. Um anúncio por dia.</p>
+ ${m.publicado?'<p class="ok-t" role="status">Anúncio publicado no Salão das Máscaras. O próximo fica liberado amanhã.</p>':`<form id="frc"><div class="cp"><label class="sc" for="irt">Título</label><input id="irt" maxlength="80" placeholder="Ex.: Procuramos jogadores de nervos firmes"></div>
+ <div class="cp"><label class="sc" for="irx">Texto</label><textarea id="irx" maxlength="480" rows="4" placeholder="Quem vocês procuram e o que oferecem"></textarea></div><p class="er-t" id="irce" role="alert"></p>
+ <div class="cf">${bt('Publicar no Salão','type="submit"')}</div></form>`}</section>`}
+function comCorp(){return `<div class="painel mp"><div class="col">${heroi()}</div><div>${abas()}${regras()}</div></div>`}
+/* ---------- folhas: ficha encontrada, gerir membro, sair, ateliê */
+let OV=null;
+function abreOv(tipo,dados,de){OV={tipo,...dados,de:de||document.activeElement};$('ov').classList.add('novo');pintaOv();setTimeout(()=>$('ov').classList.remove('novo'),500);const t=$('ovt');if(t)t.focus()}
+function fechaOv(){const de=OV&&OV.de;OV=null;$('ov').hidden=true;$('tela').inert=false;if(de&&de.isConnected)de.focus({preventScroll:true});else{const h=$('h');if(h)h.focus({preventScroll:true})}}
+function pintaOv(){const o=$('ov');let h='<button class="x" data-fecha aria-label="Fechar">×</button><div class="in">';
+ if(OV.tipo==='ficha'){const c=OV.corp,nec=c.classificacao==='necro';
+  h+=`<img class="caps" src="img/cp-capsula.webp" alt=""><span class="k sc">Código encontrado</span><h2 id="ovt" tabindex="-1">${esc(c.nome)}</h2>
+  <div class="est${nec?' nec':''}"><img class="pano" src="img/cp-estandarte.webp" alt="">${brasao(c.brasao,{necro:nec,title:'Brasão: '+descB(c.brasao)})}</div>
+  <p class="selos">${nec?'<span class="nec sc"><img src="img/rc-selo-rubi.webp" alt="">Necro-Corporação</span>':'<span class="sc"><img src="img/rc-selo-ouro.webp" alt="">Corporação oficial</span>'}${c.escopo==='global'?'<span class="sc"><img src="img/rc-selo-negro.webp" alt="">Global · provisório</span>':''}</p>
+  ${c.lema?`<p>“${esc(c.lema)}”</p>`:''}<p class="meta sc">${c.membros} ${c.membros===1?'membro':'membros'} · ${c.codigo}</p>
+  ${nec?'<p class="alerta">A Companhia de Despertados classificou esta Corporação como terrorista. Entrar numa Necro-Corporação é por sua conta e risco.</p>':''}
+  <p>O líder ou o vice-líder verá o nome do seu personagem, desde quando você está no DEVO, sua participação em Deadly Votes, quantas cartas tem e a sua segunda aparência.</p>
+  <div class="ops">${bt('Enviar pedido','data-envia'+(nec?' class="bt rb"':''))}<button class="lk" data-fecha>Agora não</button></div>`}
+ else if(OV.tipo==='ger'){const p=S.minha.membrosLista.find(x=>x.id===OV.id);
+  h+=`<span class="k sc">Gerir membro</span><h2 id="ovt" tabindex="-1">${esc(p.personagem)}</h2><p>${CARGO[p.cargo]} desde ${p.entrou}</p><div class="ops">
+  ${p.cargo==='membro'?bt('Tornar vice-líder',`data-cargo="vice"`):bt('Tornar membro',`data-cargo="membro"`)}
+  ${cf('lid','Passar liderança',`Confirmar: ${p.personagem} passa a liderar`,{arg:p.id})}${cf('rem','Remover da Corporação',`Confirmar: remover ${p.personagem}`,{arg:p.id,rb:1})}<button class="lk" data-fecha>Voltar</button></div>`}
+ else if(OV.tipo==='sair'){const m=S.minha,bloq=m.meuCargo==='lider'&&m.membros>1;
+  h+=`<span class="k sc">${esc(m.nome)}</span><h2 id="ovt" tabindex="-1">Sair da Corporação?</h2><p>${bloq?'Passe a liderança para outro membro antes de sair.':m.membros<=1?'Você é o último membro: ao sair, a Corporação se dissolve e o código deixa de valer.':'Você perde as vantagens da Corporação. Para voltar, precisará de um novo pedido.'}</p>
+  <div class="ops">${bt('Confirmar saída','data-saiok class="bt rb"'+(bloq?' disabled':''))}<button class="lk" data-fecha>Ficar</button></div>`}
+ else if(OV.tipo==='atelier')h+=atelier();
+ o.innerHTML=h+'</div>';o.hidden=false;$('tela').inert=true}
+/* ateliê do brasão: fundar (nome, lema, brasão, pagar) ou redesenhar (líder) */
+function atelier(){const A=OV,b={...A.b,inicial:inicialDe(A.nome||(S.minha?S.minha.nome:'Corporação'))},fund=A.modo==='fundar',ok=atende();
+ const g=(tit,val,itens)=>`<div class="grp"><p class="sc">${tit} · <b>${val}</b></p><div class="rol" role="group" aria-label="${tit}">${itens}</div></div>`;
+ const mini=(o)=>escudo({...b,...o,ornamento:'nenhum'});
+ let h=`<div class="at"><span class="k sc">${fund?'Companhia de Despertados':esc(S.minha.nome)}</span><h2 id="ovt" tabindex="-1">${fund?'Fundar Corporação':'Redesenhar o brasão'}</h2>
+ <div class="prev">${brasao(b,{title:'Prévia do brasão: '+descB(b)})}<p>${fund?esc(A.nome.trim()||'Sem nome'):esc(S.minha.nome)}${fund&&A.lema.trim()?`<small>“${esc(A.lema.trim())}”</small>`:''}</p></div>`;
+ if(fund)h+=`<p>A avaliação administrativa considera se o seu perfil corresponde aos requisitos exigidos.</p>
+ <div class="cp"><label class="sc" for="anome">Nome da Corporação</label><input id="anome" maxlength="40" value="${esc(A.nome)}" placeholder="Ex.: Ordem do Relógio Partido"></div>
+ <div class="cp"><label class="sc" for="alema">Lema (opcional)</label><input id="alema" maxlength="90" value="${esc(A.lema)}" placeholder="Uma frase para o brasão"></div>`;
+ h+=g('Forma',FORMA[b.forma][0],Object.keys(FORMA).map(k=>`<button aria-pressed="${b.forma===k}" data-bz="forma" data-k="${k}" aria-label="${FORMA[k][0]}">${mini({forma:k,divisao:'pleno',simbolo:'inicial'})}</button>`).join(''));
+ h+=g('Cor',COR[b.cor][0],Object.keys(COR).map(k=>`<button class="tc" aria-pressed="${b.cor===k}" data-bz="cor" data-k="${k}" aria-label="${COR[k][0]}"><span style="background:url(img/cp-tex-guache.webp) 50%/120px,radial-gradient(circle at 35% 30%,${COR[k][1]},${COR[k][2]} 55%,${COR[k][3]})"></span></button>`).join(''));
+ h+=g('Campo',DIV[b.divisao][0],Object.keys(DIV).map(k=>`<button aria-pressed="${b.divisao===k}" data-bz="divisao" data-k="${k}" aria-label="${DIV[k][0]}">${mini({forma:'escudo',divisao:k,cor2:b.cor2||A.c2,simbolo:'inicial',inicial:''})}</button>`).join(''));
+ if(b.divisao!=='pleno')h+=g('Segunda cor',COR[b.cor2][0],Object.keys(COR).map(k=>`<button class="tc" aria-pressed="${b.cor2===k}" data-bz="cor2" data-k="${k}" aria-label="${COR[k][0]}"><span style="background:url(img/cp-tex-guache.webp) 50%/120px,radial-gradient(circle at 35% 30%,${COR[k][1]},${COR[k][2]} 55%,${COR[k][3]})"></span></button>`).join(''));
+ h+=g('Figura',FIG[b.simbolo],Object.keys(FIG).map(k=>`<button class="${k==='inicial'?'ini':''}" aria-pressed="${b.simbolo===k}" data-bz="simbolo" data-k="${k}" aria-label="${FIG[k]}">${k==='inicial'?esc(b.inicial):`<img src="img/cp-fig-${k}.webp" alt="">`}</button>`).join(''));
+ h+=g('Ornamento',ORN[b.ornamento],Object.keys(ORN).map(k=>`<button class="${k==='nenhum'?'nn sc':''}" aria-pressed="${b.ornamento===k}" data-bz="ornamento" data-k="${k}" aria-label="${ORN[k]}">${k==='nenhum'?'Nenhum':`<img src="img/cp-orn-${k}.webp" alt="">`}</button>`).join(''));
+ if(fund){const c=S.cria;h+=`<div class="cus"><span class="sc">Investimento em Tempo</span><b>${fmin(c.custo)}</b></div><p class="er-t" id="atee" role="alert">${!ok?'Seu perfil ainda não atende aos requisitos da Companhia.':''}</p>
+  ${cf('fund','Pagar e enviar',`Confirmar: pagar ${fmin(c.custo)} e enviar`,{dis:!ok||A.nome.trim().length<3})}`}
+ else h+=`<p class="er-t" id="atee" role="alert"></p><div class="cf">${bt('Salvar o brasão','data-salvabz')}</div>`;
+ return h+'<p class="ops"><button class="lk" data-fecha>Voltar</button></p></div>'}
+function abreAtelier(de){const fund=!S.minha,b=fund?{forma:'escudo',cor:'aco',cor2:null,divisao:'pleno',simbolo:'inicial',ornamento:'nenhum'}:{...S.minha.brasao};
+ abreOv('atelier',{modo:fund?'fundar':'editar',b,nome:'',lema:'',c2:b.cor2||'onix'},de)}
+$('ov').addEventListener('input',e=>{if(!OV||OV.tipo!=='atelier')return;if(e.target.id==='anome'||e.target.id==='alema'){OV[e.target.id==='anome'?'nome':'lema']=e.target.value;
+ const p=$('ov').querySelector('.prev');const b={...OV.b,inicial:inicialDe(OV.nome||'Corporação')};p.innerHTML=brasao(b,{title:'Prévia do brasão: '+descB(b)})+`<p>${esc(OV.nome.trim()||'Sem nome')}${OV.lema.trim()?`<small>“${esc(OV.lema.trim())}”</small>`:''}</p>`;
+ const f=$('ov').querySelector('[data-cf="fund"] [data-pede]');if(f)f.disabled=!atende()||OV.nome.trim().length<3;$('ov').querySelectorAll('.rol button.ini').forEach(x=>x.textContent=b.inicial)}});
+$('ov').addEventListener('click',e=>{if(!OV)return;if(e.target.closest('[data-fecha]')){fechaOv();return}if(cliqueCf(e))return;
+ const z=e.target.closest('[data-bz]');if(z){const k=z.dataset.k,c=z.dataset.bz,sx=[...$('ov').querySelectorAll('.rol')].map(r=>r.scrollLeft),y=$('ov').scrollTop;
+  if(c==='divisao'){OV.b.divisao=k;OV.b.cor2=k==='pleno'?null:(OV.b.cor2||(OV.c2!==OV.b.cor?OV.c2:Object.keys(COR).find(x=>x!==OV.b.cor)))}else{OV.b[c]=k;if(c==='cor2')OV.c2=k}
+  pintaOv();$('ov').scrollTop=y;const rs=[...$('ov').querySelectorAll('.rol')];rs.forEach((r,i)=>{if(sx[i]!=null)r.scrollLeft=sx[i]});const nb=$('ov').querySelector(`[data-bz="${c}"][data-k="${k}"]`);if(nb)nb.focus({preventScroll:true});return}
+ if(e.target.closest('[data-envia]')){const c=OV.corp;S.pedido={corp:c,origem:'codigo',em:'10.12'};fechaOv();desenha();diz(`Pedido enviado para ${c.nome}. Aguarde o líder ou o vice-líder.`);return}
+ const cg=e.target.closest('[data-cargo]');if(cg){const p=S.minha.membrosLista.find(x=>x.id===OV.id);p.cargo=cg.dataset.cargo;diz(`${p.personagem} agora é ${CARGO[p.cargo].toLowerCase()}.`);fechaOv();refaz();return}
+ if(e.target.closest('[data-saiok]')){const n=S.minha.nome;S.minha=null;fechaOv();desenha();diz(`Você saiu de ${n}.`);return}
+ if(e.target.closest('[data-salvabz]')){S.minha.brasao={...OV.b,inicial:S.minha.brasao.inicial};fechaOv();refaz();diz('Brasão redesenhado.')}});
+/* ---------- confirmar em dois toques e ações */
+function cliqueCf(e){const b=e.target.closest('[data-pede],[data-ok],[data-nao]');if(!b)return false;const box=b.closest('.cf');if(!box||!box.dataset.cf)return false;
+ if(b.dataset.pede!=null){box._h=box.innerHTML;box.innerHTML=bt(esc(box.dataset.conf),'data-ok'+(b.classList.contains('rb')?' class="bt rb"':''))+'<button class="lk" data-nao>Cancelar</button>';box.querySelector('[data-ok]').focus()}
+ else if(b.dataset.nao!=null){box.innerHTML=box._h;box.querySelector('[data-pede]').focus()}else acao(box.dataset.cf,box.dataset.arg);return true}
+function acao(id,arg){const m=S.minha;
+ if(id==='pcan'){const n=S.pedido.corp.nome;S.pedido=null;desenha();diz(`Pedido para ${n} cancelado.`)}
+ else if(id==='fcan'){const p=S.cria.pendente;S.cria.pendente=null;S.cria.pulso+=p.custo;refaz();diz(`Fundação desfeita. ${fmin(p.custo)} voltaram ao seu pulso.`)}
+ else if(id==='fund'){const A=OV,nome=A.nome.trim(),err=$('atee');
+  if(Object.values(CORP).some(c=>c.nome.toLowerCase()===nome.toLowerCase())){err.textContent='Já existe uma Corporação com esse nome.';const box=$('ov').querySelector('[data-cf="fund"]');box.innerHTML=box._h;return}
+  if(S.cria.pulso-S.cria.custo<S.cria.reserva){err.textContent=`Seu pulso precisa guardar ${fmin(S.cria.reserva)} depois de pagar.`;return}
+  S.cria.pulso-=S.cria.custo;S.cria.recusada=null;S.cria.pendente={nome,brasao:{...A.b,inicial:inicialDe(nome)},custo:S.cria.custo,em:'10.12'};fechaOv();desenha();diz(`Carta de fundação enviada à Companhia. ${fmin(S.cria.custo)} saíram do seu pulso.`)}
+ else if(id==='lid'){m.membrosLista.forEach(p=>{if(p.cargo==='lider')p.cargo='membro'});const p=m.membrosLista.find(x=>x.id===arg);p.cargo='lider';m.meuCargo=m.membrosLista.find(x=>x.eu).cargo;fechaOv();refaz();diz(`${p.personagem} agora lidera a Corporação.`)}
+ else if(id==='rem'){const p=m.membrosLista.find(x=>x.id===arg);m.membrosLista=m.membrosLista.filter(x=>x.id!==arg);m.membros=m.membrosLista.length;if(S.tp===arg)S.tp=null;fechaOv();refaz();diz(`${p.personagem} foi removido da Corporação.`)}
+ else if(id==='tc'){const c=S.inv.find(x=>x.uid===S.tc),d=m.membrosLista.find(p=>p.id===S.tp);S.inv=S.inv.filter(x=>x!==c);m.transf.unshift({carta:c.id,de:EU,para:d.personagem,em:'10.12'});m.hoje++;S.tc=null;refaz();diz(`${CARTAS[c.id]} foi para ${d.personagem}.`)}}
+function refaz(){const c=$('corpo'),y=c.scrollTop;desenha(true);c.scrollTop=y}
+/* ---------- a chamada da Melissa (texto literal do dono) */
+const CH=[['n','Enquanto estou distraíd{o|a}, uma luz irrompe da tela do meu próprio celular. Um feixe azulado ilumina meu rosto, revelando-se semelhante à luz de uma lanterna.',{luz:1}],
+ ['n','Procuro entender o que está acontecendo, mas, antes que consiga formular qualquer hipótese, vejo um holograma se materializar diante de mim. Nele, reconheço o rosto de alguém que já conheço.',{ve:1}],
+ ['m','Olá, Record. Sou eu mais uma vez. Como vai?','sorriso'],
+ ['m','Você já deve ter ouvido falar da Companhia de Despertados, organização da qual faço parte. Na verdade, fui eu quem lhe contou sobre ela e sobre a nossa função. Certo?','explica'],
+ ['m','Pois bem. Saiba que não somos a única entidade perambulando por aí.','pensativo'],
+ ['m','Grupos menores, organizados por indivíduos como você, surgem a todo momento.','explica'],
+ ['m','Essas pequenas equipes são formadas para alcançar objetivos em comum, geralmente relacionados à sobrevivência de seus integrantes nos jogos perigosos que estão por vir.','preocupado'],
+ ['m','Todas elas são conhecidas como *Corporações* pela *Companhia de Despertados*.','apresenta'],
+ ['m','Existem muitas vantagens em fazer parte de uma *Corporação* competente. Você pode transferir cartas entre membros ou participar de jogos coletivos especiais, por exemplo.','convite'],
+ ['m','Naturalmente, algumas dessas *Corporações* acabam se desviando do caminho correto.','pensativo'],
+ ['m','Por esse motivo, nós, da *Companhia de Despertados*, estabelecemos um código de regras que toda *Corporação* precisa seguir caso queira ser reconhecida como oficial e legal.','explica'],
+ ['m','Quando essas regras são violadas, a *Corporação* passa a ser classificada como terrorista. São as chamadas *Necro-Corporações*.','preocupado'],
+ ['m','Eu recomendaria que você ficasse bem longe delas se quiser levar uma vida tranquila.','confiante'],
+ ['e',[['Como posso entrar em uma Corporação?',[['m','Entrar em uma Corporação é muito fácil, mas preciso que você espere um pouco antes de dar esse passo.','sorriso']]],
+  ['Parece interessante. Onde encontro uma Necro-Corporação?',[['m','Record... Que coisa horrível.','surpreso'],['n','Uma determinada quantidade de tempo é retirada do seu Shuffler.',{tempo:-30}],['m','Como você ainda é iniciante, vou deixar passar desta vez.','triste']]],
+  ['Eu quero mais é ficar na minha.',[['m','É uma opção, embora bastante irresponsável. Poucos Records alcançam o sucesso trabalhando sozinhos. E, entre aqueles que conseguem, a maioria já participou de alguma *Corporação* em determinado momento. Além disso, existem muito mais vantagens em fazer parte de uma equipe do que em enfrentar tudo por conta própria.','pensativo']]]]],
+ ['m','Para entrar em uma *Corporação*, você precisa adquirir o código de identificação dela e inseri-lo no campo correspondente na página de *Corporações*.','explica'],
+ ['m','Feito isso, basta aguardar até que o líder ou vice-líder aprove sua entrada. Durante o processo, ele terá acesso a determinadas partes do seu perfil.','explica'],
+ ['m','Na maioria das vezes, você não encontrará anúncios de recrutamento por aí. Portanto, é bom aproveitar as oportunidades quando surgirem. Quando acontecem, essas divulgações são mais frequentes no *Salão das Máscaras*.','apresenta'],
+ ['m','Outra possibilidade é receber um convite diretamente de um *Record* que já faça parte de alguma *Corporação*.','convite'],
+ ['e',[['Salão das Máscaras?',[['m','Caso já tenha desbloqueado esse recurso, você encontrará o ícone de uma máscara no *Menu do Devo*. Ele representa o *Salão das Máscaras*. Caso contrário... Bem, paciência.','riso']]],
+  ['E se eu quiser criar uma?',[['m','Se quiser criar sua própria *Corporação*, precisará investir uma determinada quantidade de tempo e obter aprovação legal. A avaliação administrativa levará em consideração se o seu perfil corresponde aos requisitos exigidos.','explica']]],['Entendi.',[]]]],
+ ['m','Lembre-se sempre de tomar cuidado com as *Corporações Rivais* e com as outras *Corporações Globais*. Elas não são tão boazinhas quanto nós.','confiante'],
+ ['n','A chamada é encerrada antes que eu possa me despedir de Melissa — ou perguntar a ela o que exatamente são essas tais Corporações Globais.',{some:1}],
+ ['n','Será que eu deveria tomar mais cuidado daqui em diante?']];
+const GEN=q.get('g')==='a'?'a':'o';
+const txt=t=>esc(t.replace(/\{o\|a\}/g,GEN)).replace(/\*([^*]+)\*/g,'<strong>$1</strong>');
+let CHS=null;
+function chama(de){CHS={l:CH.slice(),i:0,de:de||document.activeElement,exp:'sorriso'};const c=$('ch');
+ c.innerHTML=`<p class="top"><small class="k sc">Companhia de Despertados</small><b id="cht">Uma chamada da Companhia</b></p><div class="palco" data-seg><span class="linhas"></span><img class="mel" id="mel" src="img/ml-sorriso.webp" alt=""></div>
+ <div class="cx"><div class="bl" id="chb"></div></div>`;c.className='ch';c.hidden=false;$('tela').inert=true;passo()}
+function passo(){const s=CHS.l[CHS.i],c=$('ch'),b=$('chb');if(!s){fimCh();return}
+ if(s[0]==='e'){b.innerHTML=`<b class="quem sc">Você</b><p class="fala ent sr">Escolha o que dizer.</p><div class="ops">${s[1].map((o,i)=>bt(esc(o[0]),`data-op="${i}"`)).join('')}</div>`;b.querySelector('[data-op]').focus();return}
+ const ex=s[2]&&typeof s[2]==='object'?s[2]:{};if(ex.luz)c.classList.add('luz');if(ex.ve)c.classList.add('vê');if(ex.some){c.classList.remove('vê');c.classList.remove('luz')}if(ex.tempo)diz(`−${Math.abs(ex.tempo)} min no seu Shuffler.`,1);
+ if(s[0]==='m'){c.classList.add('luz','vê');if(s[2]!==CHS.exp){CHS.exp=s[2];$('mel').src=`img/ml-${s[2]}.webp`;$('mel').alt=`Melissa, ${s[2]}`}}
+ const fim=CHS.i===CHS.l.length-1;
+ b.innerHTML=`${s[0]==='m'?'<b class="quem sc">Melissa</b>':''}<p class="fala ent${s[0]==='n'?' nar':''}" aria-live="polite">${txt(s[1])}</p><div class="nav">${S.apresentado?'<button class="lk" data-pula>Pular</button>':'<span></span>'}${bt(fim?'Encerrar a chamada':'Continuar ›','data-seg')}</div>`;b.querySelector('[data-seg]').focus({preventScroll:true})}
+function fimCh(){const de=CHS&&CHS.de;CHS=null;$('ch').hidden=true;$('tela').inert=false;if(!S.apresentado){S.apresentado=true;desenha()}if(de&&de.isConnected)de.focus({preventScroll:true})}
+$('ch').addEventListener('click',e=>{if(!CHS)return;if(e.target.closest('[data-pula]')){fimCh();return}const o=e.target.closest('[data-op]');
+ if(o){const s=CHS.l[CHS.i],op=s[1][+o.dataset.op];CHS.l.splice(CHS.i,1,...op[1]);if(!op[1].length)passo();else passo();return}
+ if(e.target.closest('[data-seg]')){if(CHS.l[CHS.i]&&CHS.l[CHS.i][0]==='e')return;CHS.i++;passo()}});
+/* ---------- estados e desenho */
+function especial(){if(S.estado==='carregando')return `<div class="espera"><img src="img/cp-capsula.webp" alt=""><p class="sc" role="status">Consultando a Companhia…</p></div>`;
+ if(S.estado==='erro')return `<div class="espera" role="alert"><p class="er">A Companhia não respondeu. Tente de novo.</p>${bt('Tentar de novo','id="tn"')}</div>`;
+ if(S.estado==='trancado')return `<div class="painel tranc">${balcao(1)}<section class="bl" aria-label="Corporações: trancado"><span class="k sc">Sistema trancado</span><h3>Corporações</h3><p>A Companhia de Despertados ainda não entrou em contato. Corporações abrem depois da chamada da Melissa.</p></section></div>`;return ''}
+function desenha(quieto){const c=$('corpo'),esp=especial();BZN=0;
+ c.innerHTML='<div class="vis">'+(esp||(S.minha?comCorp():semCorp()))+'</div>';$('sino').hidden=S.estado==='trancado';
+ if(esp){const t=$('tn');if(t)t.onclick=()=>{S.estado='';desenha()};return}
+ ligaForms();if(!quieto){c.scrollTop=0;const h=$('h');if(h&&desenha.ja)h.focus({preventScroll:true})}desenha.ja=true}
+function ligaForms(){const fc=$('fc');if(fc)fc.onsubmit=e=>{e.preventDefault();consulta()};
+ const fl=$('fl');if(fl)fl.onsubmit=e=>{e.preventDefault();S.minha.lema=$('il').value.trim()||null;S.lemaEd=false;refaz();diz(S.minha.lema?'Lema salvo.':'Lema retirado.')};
+ const fcv=$('fcv');if(fcv)fcv.onsubmit=e=>{e.preventDefault();const n=$('icv').value.trim(),er=$('icve'),m=S.minha;er.textContent='';
+  if(n.length<2){er.textContent='Nome do personagem precisa de pelo menos 2 caracteres.';return}
+  if(m.membrosLista.some(p=>p.personagem.toLowerCase()===n.toLowerCase())){er.textContent='Esse Record já faz parte de uma Corporação.';return}
+  if(m.convitesEnviados.some(v=>v.para.toLowerCase()===n.toLowerCase())){er.textContent='Esse Record já tem um convite pendente desta Corporação.';return}
+  const r=RECORDS.find(x=>x.toLowerCase()===n.toLowerCase());if(!r){er.textContent='Nenhum Record encontrado com esse nome.';return}
+  m.convitesEnviados.push({id:'v'+Date.now(),para:r,de:EU,em:'10.12'});refaz();diz(`Convite enviado para ${r}.`);$('icv').focus()};
+ const frc=$('frc');if(frc)frc.onsubmit=e=>{e.preventDefault();const t=$('irt').value.trim(),x=$('irx').value.trim(),er=$('irce');
+  if(t.length<3){er.textContent='Título precisa de pelo menos 3 caracteres.';return}if(x.length<3){er.textContent='Texto precisa de pelo menos 3 caracteres.';return}
+  S.minha.publicado=true;refaz();diz('Anúncio publicado no Salão das Máscaras.')};
+ const ic=$('ic');if(ic&&!S.minha)ic.oninput=()=>{ic.value=ic.value.toUpperCase();$('ice').textContent='';$('cod').classList.remove('err')}}
+function norm(raw){const s=String(raw).toUpperCase().replace(/[^A-Z0-9]/g,''),c=s.startsWith('CRP')?s.slice(3):s;return c.length===8?`CRP-${c.slice(0,4)}-${c.slice(4)}`:s}
+function consulta(){const v=norm($('ic').value),er=$('ice'),cod=$('cod');er.textContent='';cod.classList.remove('err');
+ if(!$('ic').value.trim())return;
+ if(!/^CRP-[ACDEFGHJKMNPQRTUVWXY34679]{4}-[ACDEFGHJKMNPQRTUVWXY34679]{4}$/.test(v)){er.textContent='Código inválido. O formato é CRP-XXXX-XXXX.';cod.classList.add('err');diz('Código inválido.',1);return}
+ const c=Object.values(CORP).find(x=>x.codigo===v);if(!c){er.textContent='Nenhuma Corporação ativa com esse código.';cod.classList.add('err');return}
+ const t=$('tubo'),abre=()=>abreOv('ficha',{corp:c},$('bc'));if(calmo.matches||!t){abre();return}t.classList.remove('cai');t.getBoundingClientRect();t.classList.add('cai');setTimeout(abre,900)}
+$('corpo').addEventListener('click',e=>{if(cliqueCf(e))return;const t=e.target;
+ if(t.closest('[data-chama]')){chama(t.closest('[data-chama]'));return}
+ const vai=t.closest('[data-vai]');if(vai){const a=$(vai.dataset.vai);if(a){a.scrollIntoView({behavior:calmo.matches?'auto':'smooth',block:'start'});const b=a.querySelector('button:not(:disabled)');if(b)setTimeout(()=>b.focus({preventScroll:true}),400)}return}
+ const cv=t.closest('[data-cv]');if(cv){const v=S.convites.find(x=>x.id===cv.dataset.cv);S.convites=S.convites.filter(x=>x!==v);
+  if(cv.dataset.ac==='1'){if(v.direto){S.minha=minha('membro');Object.assign(S.minha,{...v.corp,brasao:{...v.corp.brasao},meuCargo:'membro',pedidos:[],convitesEnviados:[],transf:[],rivais:[]});S.minha.membrosLista=[{id:'p1',personagem:v.de||'Cássio',cargo:'lider',entrou:'02.11'},{id:'eu',personagem:EU,cargo:'membro',entrou:'10.12',eu:true}];S.minha.membros=2;desenha();diz(`Boas-vindas: agora você faz parte de ${v.corp.nome}.`)}
+   else{S.pedido={corp:v.corp,origem:'convite',em:'10.12'};desenha();diz('Convite aceito. Agora o líder ou o vice-líder decide.')}}
+  else{refaz();diz(`Convite de ${v.corp.nome} recusado.`)}return}
+ if(t.closest('[data-atelier]')){abreAtelier(t.closest('[data-atelier]'));return}
+ if(t.closest('[data-rg]')){S.rg=!S.rg;refaz();$('corpo').querySelector('[data-rg]').focus({preventScroll:true});return}
+ if(t.closest('[data-copia]')){try{navigator.clipboard.writeText(S.minha.codigo)}catch(_){}diz(`Código ${S.minha.codigo} copiado.`);return}
+ if(t.closest('[data-lema]')){S.lemaEd=true;refaz();$('il').focus();return}
+ if(t.closest('[data-lemanao]')){S.lemaEd=false;refaz();$('corpo').querySelector('[data-lema]').focus({preventScroll:true});return}
+ if(t.closest('[data-lematira]')){S.minha.lema=null;S.lemaEd=false;refaz();diz('Lema retirado.');return}
+ const ab=t.closest('[data-aba]');if(ab){S.aba=ab.dataset.aba;refaz();$('ab-'+S.aba).focus({preventScroll:true});return}
+ const g=t.closest('[data-ger]');if(g){abreOv('ger',{id:g.dataset.ger},g);return}
+ if(t.closest('[data-sair]')){abreOv('sair',{},t.closest('[data-sair]'));return}
+ const cc=t.closest('[data-cvcan]');if(cc){const m=S.minha,v=m.convitesEnviados.find(x=>x.id===cc.dataset.cvcan);m.convitesEnviados=m.convitesEnviados.filter(x=>x!==v);refaz();diz(`Convite para ${v.para} cancelado.`);return}
+ const pd=t.closest('[data-pd]');if(pd){const m=S.minha,p=m.pedidos.find(x=>x.id===pd.dataset.pd);m.pedidos=m.pedidos.filter(x=>x!==p);
+  if(pd.dataset.ap==='1'){m.membrosLista.push({id:'n'+p.id,personagem:p.perfil.personagem,cargo:'membro',entrou:'10.12'});m.membros=m.membrosLista.length;diz(`${p.perfil.personagem} entrou na Corporação.`)}else diz(`Pedido de ${p.perfil.personagem} recusado.`);
+  refaz();const nx=$('corpo').querySelector('[data-pd]')||$('ab-pedidos')||$('h');if(nx)nx.focus({preventScroll:true});return}
+ const tp=t.closest('[data-tp]');if(tp){S.tp=tp.dataset.tp;refaz();$('corpo').querySelector(`[data-tp="${S.tp}"]`).focus({preventScroll:true});return}
+ const tc=t.closest('[data-tc]');if(tc){S.tc=tc.dataset.tc;refaz();$('corpo').querySelector(`[data-tc="${S.tc}"]`).focus({preventScroll:true});return}});
+$('corpo').addEventListener('keydown',e=>{const ab=e.target.closest('[role=tab]');if(!ab||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();
+ const L=[...$('corpo').querySelectorAll('[role=tab]')],i=L.indexOf(ab),n=e.key==='Home'?0:e.key==='End'?L.length-1:(i+(e.key==='ArrowRight'?1:-1)+L.length)%L.length;L[n].click()});
+$('sino').onclick=()=>chama($('sino'));
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(CHS){if(S.apresentado)fimCh();return}if(OV)fechaOv()});
+desenha();
+if(!S.estado&&(q.has('chamada')||!S.apresentado))chama($('sino'));
+else if(q.has('atelier')&&!S.estado)abreAtelier($('sino'));
+</script>
+</body>
+</html>

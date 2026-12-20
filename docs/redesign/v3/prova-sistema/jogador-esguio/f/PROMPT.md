@@ -1,0 +1,11 @@
+Generate one sprite sheet with the built-in image_gen tool. Make exactly 1 image_gen call.
+Save the result into this folder as chibi-jogador.png by copying the generated image file (do not pass image data through a shell command). Do not edit other files. Do not write code.
+
+Attached:
+- jogador.png: the PLAYER character's approved DESIGN (a tiny big-headed pixel chibi). Keep her DESIGN: very long straight black hair to the hips with a blunt straight fringe at the brows and straight side locks framing the face, a soft grey shine band on top; crimson-red eyes with a heavy dark upper lash line and red blush under the eyes, a small closed mouth, very light skin; a black school blazer with two small gold buttons, white collar and a small red bow tie, a dark-red pleated skirt with a thin white stripe at the hem, black tights and dark shoes.
+- familia.png: the other characters of the SAME game (front, side and back views). MATCH THEIR BODY AND PIXEL STYLE EXACTLY, NOT the chibi proportions of jogador.png: slim build, the head (with hair) is about one third of the total height, no visible neck, narrow shoulders a little wider than the face, long straight legs, the same chunky pixel size, flat colour fills with 2 or 3 shades per material, a clean 1 pixel dark outline. She is the SAME HEIGHT as the boy in the grey cap (the first one in familia.png) and her head is the same size as that boy's head.
+- formato.png defines only the LAYOUT: 4 rows (walking toward the viewer, walking left, walking right, walking away), 4 columns (stand, step, stand, step), the same cell positions and generous gaps. In the walk the near leg is in front in column 2 and the far leg in column 4. Do not copy that character's look.
+
+The player is a slim teenage girl. Arms relaxed at her sides with the hands slightly away from the body, so they swing a little when she walks; the long hair and the skirt sway a little. Eyes open, mouth closed, in rows 1, 2 and 3. Row 4 shows the long black hair from behind, covering the back down to the hips, and the skirt.
+Keep the head identical in shape, size and height in every cell of a row.
+Plain solid chroma green background #00ff00, no shadow, no text, letters or watermark. Output size 1024x1024.

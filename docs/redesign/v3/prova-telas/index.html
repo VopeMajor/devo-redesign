@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEVO: prova das telas que giram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--ch:#d8bd8a;--ch2:#f3e6c8;--az:#62bcff;--pr:#05070b;--curva:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--pr);color:var(--ch2);font-family:"IBM Plex Mono",monospace;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--az);outline-offset:3px}
+.palco{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.palco.arr{cursor:grabbing}
+.fatia{position:absolute;inset:0;will-change:transform}
+.tela{position:absolute;inset:0}
+.tela>img.f{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;animation:vaga 26s ease-in-out infinite alternate}
+@keyframes vaga{from{transform:scale(1) translate(-1.2%,-.6%)}to{transform:scale(1.07) translate(1.2%,.8%)}}
+.tela>img.fd{position:absolute;object-fit:cover;filter:blur(14px) brightness(.55) saturate(1.2)}
+.nev{position:absolute;left:-60%;width:220%;height:34%;background:url(../../../../public/images/torres/nevoa.webp) repeat-x center/50% 100%;opacity:.5;animation:nev 60s linear infinite;pointer-events:none;mix-blend-mode:screen}
+.nev.b{bottom:16%}.nev.t{top:30%;opacity:.28;animation-duration:95s;animation-direction:reverse}
+@keyframes nev{to{transform:translateX(27.27%)}}
+.som{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,5,10,.82),rgba(3,5,10,.25) 30%,rgba(3,5,10,0) 46%,rgba(3,5,10,.55) 100%);pointer-events:none}
+.cisco{position:absolute;inset:0;pointer-events:none}
+.cisco i{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--ch2);box-shadow:0 0 8px 2px rgba(98,188,255,.8);opacity:0;animation:sobe linear infinite}
+@keyframes sobe{0%{transform:translateY(0);opacity:0}15%{opacity:.9}85%{opacity:.6}100%{transform:translate(18px,-46vh);opacity:0}}
+.poco{position:absolute;left:50%;top:60%;width:min(64vw,46vh);transform:translate(-50%,-50%);filter:drop-shadow(0 30px 30px rgba(0,0,0,.7))}
+.poco img{display:block;width:100%}
+.poco .br{position:absolute;inset:0;mix-blend-mode:screen;animation:pulsa 3.4s ease-in-out infinite}
+@keyframes pulsa{50%{opacity:.35;transform:scale(1.03)}}
+.carta{position:absolute;left:50%;top:57%;width:min(34vw,24vh);border-radius:10px;box-shadow:0 0 40px rgba(98,188,255,.55),0 24px 40px rgba(0,0,0,.8);animation:flut 5s ease-in-out infinite;border:1px solid var(--ch)}
+@keyframes flut{0%,100%{transform:translate(-50%,-50%) rotate(-5deg)}50%{transform:translate(-50%,-56%) rotate(-2deg)}}
+.raio{position:absolute;left:50%;top:38%;width:min(120vw,90vh);transform:translate(-50%,-50%);animation:gira 80s linear infinite;mix-blend-mode:screen;opacity:.8}
+@keyframes gira{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.txt{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 68px);padding:0 22px;text-align:center}
+.num{font-size:12px;letter-spacing:.34em;color:var(--ch)}
+.txt h2{font:700 clamp(44px,13vw,84px)/.95 "Chakra Petch",sans-serif;letter-spacing:.02em;margin:8px 0 6px;text-shadow:0 2px 24px rgba(0,0,0,.9)}
+.txt p{font-size:14px;color:var(--ch2);opacity:.9;text-shadow:0 1px 10px #000}
+.ent{margin-top:16px;padding:13px 30px;font:700 13px "Chakra Petch",sans-serif;letter-spacing:.3em;background:var(--ch2);color:#0a0c10;border-radius:3px 14px 3px 14px;min-height:44px;transition:transform .18s var(--curva)}
+.ent:active{transform:scale(.96)}
+.borda{position:absolute;width:3px;height:300vmax;margin-left:-1.5px;transform-origin:50% 100%;background:linear-gradient(0deg,var(--ch2),var(--ch) 30%,rgba(216,189,138,.5));box-shadow:0 0 14px rgba(98,188,255,.7),0 0 2px #000;pointer-events:none}
+.apar{position:absolute;pointer-events:none;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2)}
+.apar .aro{position:absolute;inset:-9%;border-radius:50%;background:repeating-conic-gradient(from -1deg,var(--ch) 0 2deg,transparent 2deg 15deg);-webkit-mask:radial-gradient(closest-side,transparent 88%,#000 89% 99%,transparent 100%);mask:radial-gradient(closest-side,transparent 88%,#000 89% 99%,transparent 100%);filter:drop-shadow(0 0 6px rgba(98,188,255,.9))}
+.apar .cx{position:absolute;inset:-2%;border-radius:50%;background:radial-gradient(closest-side,#0b1220 60%,#05070b 100%);border:2px solid var(--ch);box-shadow:0 0 0 6px #05070b,0 0 0 7px rgba(216,189,138,.6),0 0 60px rgba(98,188,255,.45),0 20px 50px #000}
+.apar .mi{position:absolute;inset:3%;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 2px var(--ch)}
+.apar img{position:absolute;left:50%;top:50%;width:172%;transform:translate(-47.4%,-43.6%);filter:hue-rotate(-52deg) saturate(1.1)}
+.pont{position:absolute;width:0;height:0;border:9px solid transparent;border-top:16px solid var(--az);margin-left:-9px;filter:drop-shadow(0 0 8px var(--az));pointer-events:none}
+.topo{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 18px 0;z-index:5;pointer-events:none}
+.topo b{font:700 13px "Chakra Petch",sans-serif;letter-spacing:.5em}
+.topo button{pointer-events:auto;width:44px;height:44px;border:1px solid rgba(243,230,200,.6);border-radius:3px 12px 3px 12px;background:rgba(5,7,11,.55)}
+.nav{position:fixed;z-index:5;width:48px;height:48px;border:1px solid var(--ch);border-radius:3px 14px 3px 14px;background:rgba(5,7,11,.7);font-size:20px;margin:-24px 0 0 -24px}
+.marcas{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:10px;justify-content:center;z-index:5;pointer-events:none}
+.marcas i{width:18px;height:3px;border-radius:2px;background:var(--ch2);opacity:.45;transition:all .3s var(--curva)}
+.marcas i.on{background:var(--az);opacity:1;width:30px}
+.dentro{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(3,5,10,.9);opacity:0;visibility:hidden;transition:opacity .4s var(--curva),visibility 0s .4s;text-align:center;padding:24px}
+.dentro.on{opacity:1;visibility:visible;transition:opacity .4s var(--curva)}
+.dentro h3{font:700 40px "Chakra Petch",sans-serif;margin-bottom:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (orientation:landscape){.txt{text-align:left;top:14vh;left:5vw;right:auto;max-width:44vw;padding:0}.txt h2{font-size:clamp(48px,8vw,104px)}.poco{left:64%;top:50%;width:38vh}.carta{left:66%;top:48%;width:24vh}}
+@media (prefers-reduced-motion:reduce){.tela>img.f,.nev,.cisco i,.poco .br,.carta,.raio{animation:none}}
+</style>
+</head>
+<body>
+<div class="topo"><b>DEVO</b><button id="pausa" aria-label="Pausar movimento" aria-pressed="false">II</button></div>
+<main class="palco" id="palco" aria-roledescription="carrossel" aria-label="Sistemas do DEVO"></main>
+<button class="nav" id="ant" aria-label="Tela anterior">‹</button>
+<button class="nav" id="prox" aria-label="Próxima tela">›</button>
+<div class="marcas" id="marcas" aria-hidden="true"></div>
+<div class="sr" aria-live="polite" id="vivo"></div>
+<div class="dentro" id="dentro" role="dialog" aria-modal="true" aria-labelledby="dt"><div><h3 id="dt"></h3><p>Aqui abre a tela de verdade.</p><button class="ent" id="voltar">VOLTAR</button></div></div>
+<script>
+const IMG='../../../../public/images/',CAM='../caminhos/img/';
+const OPC=[['I','RECORD','Seu histórico',IMG+'casa/oficina-1024.webp',''],
+['II','CARTAS','Sua coleção',IMG+'cards-spread.png','<img class="carta" src="'+CAM+'carta-ataque.webp" alt="">'],
+['III','POÇO','Tirar a sorte',IMG+'poco/cena/rua-1024.webp','<div class="poco"><img src="'+IMG+'poco/cena/poco-1024.webp" alt=""><img class="br" src="'+IMG+'poco/cena/poco-brilho.webp" alt=""></div>'],
+['IV','MUNDO','Casa, Igreja e Torres',CAM+'noite.webp','<img class="raio" src="'+CAM+'raios.webp" alt="">']];
+const N=OPC.length,$=i=>document.getElementById(i),palco=$('palco'),q=new URLSearchParams(location.search);
+const cisco=()=>'<div class="cisco">'+Array.from({length:14},(_,k)=>`<i style="left:${(k*37+11)%100}%;top:${55+(k*23)%45}%;animation-duration:${7+k%5*2}s;animation-delay:${-k*1.3}s"></i>`).join('')+'</div>';
+const fat=OPC.map((o,i)=>{const f=document.createElement('section');f.className='fatia';f.setAttribute('aria-label',o[1]);
+ f.innerHTML=`<div class="tela"><img class="fd" src="${o[3]}" alt=""><img class="f" src="${o[3]}" alt=""><div class="nev t"></div>${o[4]}<div class="nev b"></div>${cisco()}<div class="som"></div><div class="txt"><div class="num">${o[0]} / IV</div><h2>${o[1]}</h2><p>${o[2]}</p><button class="ent">ENTRAR</button></div></div><div class="borda e"></div><div class="borda d"></div>`;
+ f.querySelector('.ent').onclick=()=>entrar();palco.append(f);return f});
+const apar=document.createElement('div');apar.className='apar';apar.innerHTML='<div class="cx"></div><div class="aro"></div><div class="mi"><img src="'+CAM+'relogio.webp" alt=""></div>';palco.append(apar);
+const pont=document.createElement('div');pont.className='pont';palco.append(pont);
+OPC.forEach(()=>$('marcas').append(document.createElement('i')));
+const E={alvo:+q.get('o')||0,cur:+q.get('o')||0,vel:0,arr:null,calmo:matchMedia('(prefers-reduced-motion:reduce)').matches};
+let W,H,px,py,TH,D;
+function ajusta(){W=innerWidth;H=innerHeight;const ret=H>=W;TH=ret?96:132;D=ret?Math.min(W*.5,H*.24):Math.min(H*.42,W*.26);px=W/2;py=ret?H-D*.5-64:H-D*.12;
+ const r=Math.hypot(W,H)*2,a=TH/2*Math.PI/180,pts=[[px,py]];for(let k=-4;k<=4;k++){const b=a*k/4;pts.push([px+Math.sin(b)*r,py-Math.cos(b)*r])}
+ const cp='polygon('+pts.map(p=>p[0].toFixed(1)+'px '+p[1].toFixed(1)+'px').join(',')+')';
+ fat.forEach(f=>{f.style.transformOrigin=px+'px '+py+'px';f.firstChild.style.clipPath=cp;const fd=f.querySelector('.fd'),R=Math.hypot(Math.max(px,W-px),py)+20;fd.style.left=(px-R)+'px';fd.style.top=(py-R)+'px';fd.style.width=fd.style.height=2*R+'px';
+  f.querySelectorAll('.borda').forEach((b,k)=>{b.style.left=px+'px';b.style.top=(py-Math.max(W,H)*3)+'px';b.style.height=Math.max(W,H)*3+'px';b.style.transform='rotate('+(k?TH/2:-TH/2)+'deg)'})});
+ apar.style.setProperty('--d',D+'px');apar.style.left=px+'px';apar.style.top=py+'px';pont.style.left=px+'px';pont.style.top=(py-D*.62)+'px';
+ const nx=ret?D*.5+44:D*.5+60,ny=ret?py:H-40;$('ant').style.left=(px-nx)+'px';$('prox').style.left=(px+nx)+'px';$('ant').style.top=$('prox').style.top=ny+'px';pinta()}
+const md=k=>((k%N)+N)%N;let selAnt=-1;
+function pinta(){fat.forEach((f,i)=>{let d=i-E.cur;d-=Math.round(d/N)*N;const v=Math.abs(d)<1.6;f.style.visibility=v?'visible':'hidden';
+  if(v)f.style.transform='rotate('+(d*TH).toFixed(2)+'deg)';f.inert=Math.abs(d)>.3});
+ apar.querySelector('.aro').style.transform='rotate('+(-E.cur*TH).toFixed(2)+'deg)';
+ const s=md(Math.round(E.cur));if(s!==selAnt){selAnt=s;[...$('marcas').children].forEach((m,i)=>m.classList.toggle('on',i===s));$('vivo').textContent=OPC[s][1]+': '+OPC[s][2]}}
+function vai(k){E.alvo=k;liga()}
+let rodando=false,t0=0;
+function liga(){if(!rodando){rodando=true;t0=performance.now();requestAnimationFrame(quadro)}}
+function quadro(t){const dt=Math.min(.033,(t-t0)/1000);t0=t;
+ if(E.arr){E.cur+=(E.alvo-E.cur)*(1-Math.exp(-dt*24))}
+ else if(E.calmo){E.cur=E.alvo}
+ else{E.vel+=((E.alvo-E.cur)*70-E.vel*15)*dt;E.cur+=E.vel*dt}
+ pinta();
+ if(!E.arr&&Math.abs(E.alvo-E.cur)<.0008&&Math.abs(E.vel)<.002){E.cur=E.alvo;E.vel=0;pinta();rodando=false;return}
+ requestAnimationFrame(quadro)}
+const ang=e=>Math.atan2(e.clientX-px,py-e.clientY);
+palco.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;palco.setPointerCapture(e.pointerId);palco.classList.add('arr');
+ const perto=Math.hypot(e.clientX-px,e.clientY-py)<D*1.5;E.arr={x:e.clientX,a:ang(e),c:E.alvo,perto,t:performance.now(),mov:0,ini:E.cur};liga()});
+palco.addEventListener('pointermove',e=>{const a=E.arr;if(!a)return;let nv;
+ if(a.perto){let d=ang(e)-a.a;d=Math.atan2(Math.sin(d),Math.cos(d));a.c-=d/(TH*Math.PI/180);a.a=ang(e);nv=a.c}
+ else nv=a.c-(e.clientX-a.x)/(Math.min(W,560)*.75);
+ a.mov=Math.max(a.mov,Math.abs(nv-a.ini));E.alvo=nv});
+const solta=e=>{const a=E.arr;if(!a)return;E.arr=null;palco.classList.remove('arr');
+ const dv=E.alvo-a.ini,rap=performance.now()-a.t<320&&Math.abs(dv)>.06;let k=Math.round(E.alvo);if(rap&&k===Math.round(a.ini))k+=Math.sign(dv);
+ if(a.mov<.02&&a.perto&&Math.hypot(e.clientX-px,e.clientY-py)<D*.5){E.alvo=Math.round(a.ini);entrar();return}
+ vai(k)};
+palco.addEventListener('pointerup',solta);palco.addEventListener('pointercancel',solta);
+let rodaT=0;addEventListener('wheel',e=>{const t=performance.now();if(t-rodaT<380||$('dentro').classList.contains('on'))return;rodaT=t;vai(Math.round(E.alvo)+(e.deltaY+e.deltaX>0?1:-1))},{passive:true});
+$('ant').onclick=()=>vai(Math.round(E.alvo)-1);$('prox').onclick=()=>vai(Math.round(E.alvo)+1);
+addEventListener('keydown',e=>{if($('dentro').classList.contains('on')){if(e.key==='Escape')sair();return}
+ if(e.key==='ArrowRight'||e.key==='ArrowDown'){vai(Math.round(E.alvo)+1);e.preventDefault()}
+ if(e.key==='ArrowLeft'||e.key==='ArrowUp'){vai(Math.round(E.alvo)-1);e.preventDefault()}});
+let foco=null;
+function entrar(){foco=document.activeElement;$('dt').textContent=OPC[md(Math.round(E.alvo))][1];$('dentro').classList.add('on');palco.inert=true;$('voltar').focus()}
+function sair(){$('dentro').classList.remove('on');palco.inert=false;pinta();(foco&&foco.focus)&&foco.focus()}
+$('voltar').onclick=sair;
+$('pausa').onclick=()=>{E.calmo=!E.calmo;$('pausa').setAttribute('aria-pressed',E.calmo);document.documentElement.classList.toggle('calmo',E.calmo);
+ document.querySelectorAll('.tela *').forEach(n=>n.style.animationPlayState=E.calmo?'paused':'')};
+addEventListener('resize',ajusta);ajusta();
+</script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEVO: três caminhos</title>
+<meta name="claude:search" content="Três animações lado a lado, cada uma num celular, mostrando jeitos diferentes de organizar o jogo DEVO depois de uma cutscene: menus estilizados, tudo dentro de um relógio de pulso, ou uma cidade pintada que se explora tocando. Visual gótico em preto, mármore e ametista, com botões para pausar e recomeçar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,800;1,6..96,900&family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Oswald:wght@500&display=swap">
+<style>
+/* VOICE: gótico e contido, como a bíblia do DEVO; o movimento fala, o texto só legenda.
+   IDEA: uma bancada com três celulares rodando a mesma cena, cada um seguindo por um caminho.
+   PICTURE: os três celulares animados com as artes que já existem no projeto.
+   COLOUR and TYPE: mármore negro, porcelana, aço champanhe, ametista; Bodoni itálico, Cinzel, EB Garamond, Oswald.
+   LAYOUT: título curto, três colunas iguais; no celular, abas e um aparelho por vez. */
+:root{color-scheme:dark;--ink:#0a090d;--ink2:#15121b;--por:#f2efe9;--champ:#c9bda6;--champlo:#7d735f;--ame:#8a7cc8;--amedeep:#3b2f6e;--rubi:#a3121f;--galo:#c9542a;--mel:#4a6cf0;--txt:#d9d4ca;--mut:#9a93a6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 60% at 50% -10%,#2a2147 0,var(--ink) 60%) fixed,var(--ink);color:var(--txt);font:17px/1.55 "EB Garamond",Georgia,serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font:italic 900 clamp(34px,5vw,52px)/1.05 "Bodoni Moda",Georgia,serif;color:var(--por);margin:0 0 10px;text-shadow:3px 3px 0 var(--amedeep);text-wrap:balance}
+.lead{max-width:68ch;margin:0;color:var(--txt)}
+.lead b{color:var(--por);font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+button{font:700 14px/1 Cinzel,serif;letter-spacing:.08em;color:var(--ink);background:linear-gradient(#e6dcc7,var(--champ) 55%,#a89b80);border:0;border-radius:3px;min-height:44px;padding:0 18px;cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+button.alt{background:transparent;color:var(--champ);outline:1px solid var(--champlo);outline-offset:-1px;clip-path:none}
+button:focus-visible{outline:2px solid var(--ame);outline-offset:3px}
+.tabs{display:none;gap:6px;margin-top:18px}
+.tabs button{flex:1;padding:0 6px;background:transparent;color:var(--champ);outline:1px solid var(--champlo);outline-offset:-1px;clip-path:none}
+.tabs button[aria-selected=true]{background:var(--champ);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,36px);margin-top:28px}
+.col h2{font:italic 800 26px/1.1 "Bodoni Moda",serif;color:var(--por);margin:18px 0 4px}
+.col .num{font:600 13px/1 Cinzel,serif;color:var(--ame);letter-spacing:.12em}
+.phone{position:relative;width:100%;max-width:330px;margin:0 auto;aspect-ratio:360/780;border-radius:40px;padding:9px;background:linear-gradient(145deg,#2c2733,#0c0b10 45%,#221e29);box-shadow:0 0 0 1px #3a3343,0 30px 60px -20px #000,0 0 80px -30px var(--ame)}
+.vp{position:relative;width:100%;height:100%;overflow:hidden;border-radius:31px;background:#000}
+.scr{position:absolute;left:0;top:0;width:360px;height:780px;transform-origin:0 0;transform:scale(var(--s,1));overflow:hidden}
+.L{position:absolute}
+.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.beats{list-style:none;margin:14px 0 0;padding:0;font-size:16px}
+.beats li{padding:5px 0 5px 18px;position:relative;color:var(--mut);transition:color .3s}
+.beats li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;transform:rotate(45deg);background:#3a3343}
+.beats li.on{color:var(--por)}
+.beats li.on::before{background:var(--ame);box-shadow:0 0 10px var(--ame)}
+.bar{height:2px;background:#2a2533;margin-top:12px;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amedeep),var(--ame))}
+.tr{margin-top:14px;font-size:16px}
+.tr p{margin:6px 0}
+.tr b{font:600 13px Cinzel,serif;letter-spacing:.06em;color:var(--champ);margin-right:6px}
+.nota{margin-top:34px;padding:16px 20px;border-left:2px solid var(--ame);background:#15121bcc;max-width:76ch}
+/* peças de dentro dos celulares */
+.vn{left:14px;right:14px;bottom:26px;height:150px;background:linear-gradient(#120f18f0,#0a090df5);border:1px solid var(--champ);box-shadow:inset 0 0 0 4px #0a090d,inset 0 0 0 5px #c9bda655;padding:34px 22px 0;font:400 23px/1.35 "EB Garamond",serif;color:var(--por)}
+.vn .nome{position:absolute;left:16px;top:-22px;padding:6px 18px 4px;background:var(--ink);font:italic 900 26px/1 "Bodoni Moda",serif;color:var(--por);transform:skewX(-12deg);box-shadow:4px 4px 0 var(--galo);border:1px solid var(--champlo)}
+.vn .t1,.vn .t2{display:inline}
+.pill{right:14px;top:18px;display:flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;border-radius:30px;background:#0a090dcc;border:1px solid var(--champlo);font:500 19px/1 Oswald,sans-serif;color:var(--por);letter-spacing:.04em}
+.pill i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#2a2147 0 55%,var(--champ) 57% 64%,transparent 66%),conic-gradient(var(--ame) 0 30%,#2a2147 0)}
+.tap{width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:3px solid var(--por);box-shadow:0 0 18px var(--ame);opacity:0}
+.cardw{width:150px;height:225px;margin-left:-75px;perspective:800px}
+.card{position:absolute;inset:0}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px;box-shadow:0 0 0 2px var(--champ),0 20px 40px #000}
+.card [data-a=cf]{box-shadow:0 0 0 2px var(--champ),0 0 40px var(--ame),0 20px 40px #000}
+.plate{font:italic 900 30px/1 "Bodoni Moda",serif;color:var(--por);padding:8px 18px;background:var(--ink);transform:skewX(-12deg);box-shadow:4px 4px 0 var(--amedeep);border:1px solid var(--champlo);white-space:nowrap}
+.lbl{display:flex;align-items:center;gap:6px;font:700 13px/1 Cinzel,serif;letter-spacing:.1em;color:var(--por);padding:7px 10px;background:#0a090dd9;border:1px solid var(--champlo);white-space:nowrap;transform:translate(-50%,-50%)}
+.lbl::before{content:"";width:7px;height:7px;transform:rotate(45deg);background:var(--ame);box-shadow:0 0 8px var(--ame)}
+.lbl.off{color:var(--mut)}.lbl.off::before{background:#555}
+/* caminho 1 */
+.m-item{left:26px;font:italic 900 44px/1 "Bodoni Moda",serif;color:var(--por);text-shadow:3px 3px 0 var(--amedeep);transform-origin:left center}
+.hl{left:14px;width:250px;height:52px;background:var(--por);clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);box-shadow:none}
+.slab{left:-60px;width:520px;height:1000px;top:-110px}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.tabs{display:flex}.col:not(.on){display:none}.phone{max-width:340px}}
+@media (prefers-reduced-motion:reduce){.beats li{transition:none}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Três caminhos para o DEVO</h1>
+  <p class="lead">Os três celulares começam com <b>a mesma cena</b>: o fim de uma cutscene com o Galo. Depois, cada um segue por um caminho para chegar ao Poço e tirar uma carta. Em todos, <b>a Casa, a Igreja e as Torres continuam em RPG Maker</b>, com bonecos refeitos do zero.</p>
+  <div class="ctl">
+    <button id="play" type="button">Pausar</button>
+    <button id="again" class="alt" type="button">Recomeçar</button>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Escolher caminho">
+    <button role="tab" data-p="0" aria-selected="true">Caminho 1</button>
+    <button role="tab" data-p="1" aria-selected="false">Caminho 2</button>
+    <button role="tab" data-p="2" aria-selected="false">Caminho 3</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="nota">As artes desta página já existem no projeto e estão aqui só para mostrar o movimento. A versão de verdade teria arte nova, feita para o caminho escolhido.</p>
+</main>
+<script>
+{
+const L=16000;
+const PATHS=[
+ {nome:'Menus que são arte',ganha:'Rápido de usar, muito estiloso. Cada menu tem personagem, cortes em diagonal e transições com peso.',custa:'Continua sendo um menu: a imersão vem do estilo, não de um lugar.',
+  beats:[[0,'Fim da cutscene: o Galo fala'],[3000,'Um corte em diagonal leva ao menu'],[4400,'Escolher um item é um gesto com peso'],[6000,'O Poço abre na mesma linguagem'],[7600,'Tirar uma carta'],[10600,'Um NPC interrompe com um cut-in'],[12600,'De volta ao menu']]},
+ {nome:'Tudo dentro do relógio',ganha:'Um objeto que só o DEVO tem. Tudo fica amarrado ao Tempo no pulso.',custa:'A tela redonda aperta sistemas grandes (Record, Cartas, Sala de Jogos) e pode cansar com o uso.',
+  beats:[[0,'Fim da cutscene: o Galo fala'],[3000,'O jogador olha para o pulso'],[4600,'Gira o aro para escolher'],[6600,'A tampa abre e o Poço aparece lá dentro'],[8000,'Tirar uma carta'],[10000,'A carta volta para o relógio'],[11000,'Girar até a Casa'],[12600,'A Casa abre no modo RPG Maker']]},
+ {nome:'Cidade pintada',ganha:'A maior imersão: os sistemas são lugares, os NPCs esperam por você neles, e a cidade se revela aos poucos.',custa:'É o que pede mais arte (cada lugar pintado em camadas, de dia e de noite) e mais tempo. Precisa de um atalho no relógio.',
+  beats:[[0,'Fim da cutscene: o Galo fala'],[3000,'A câmera recua e mostra a cidade'],[4200,'Lugares e NPCs esperando'],[5400,'Tocar no Poço: a câmera entra'],[7000,'Tirar uma carta'],[9200,'Volta para a rua'],[10200,'Um lugar novo aparece na névoa'],[12000,'Tocar na Casa: modo RPG Maker']]}
+];
+const I=n=>'img/'+n+'.webp';
+const cut=`
+<img class="cover L" data-a="cbg" src="${I('rua')}" alt="">
+<div class="L" data-a="cdim" style="inset:0;background:linear-gradient(transparent 30%,#0a090dcc)"></div>
+<img class="L" data-a="g1" src="${I('galo-neutro')}" alt="" style="left:-180px;top:150px;width:720px">
+<img class="L" data-a="g2" src="${I('galo-sorriso')}" alt="" style="left:-180px;top:150px;width:720px">
+<div class="L vn" data-a="vn"><span class="nome">Galo</span><span class="t1" data-a="t1">Opa. E aí…</span> <span class="t2" data-a="t2">bacalhau…</span></div>`;
+const card=(x,y)=>`<div class="L cardw" data-a="cardw" style="left:${x}px;top:${y}px"><div class="card" data-a="card"><img data-a="cb" src="${I('carta-verso')}" alt=""><img data-a="cf" src="${I('carta-ataque')}" alt=""></div></div>`;
+const pill=`<div class="L pill" data-a="pill"><i></i>02:14:37</div>`;
+const tap=(x,y,k)=>`<div class="L tap" data-a="${k}" style="left:${x}px;top:${y}px"></div>`;
+const MENU=['Record','Poço','Cartas','Virtudes','Torres','Casa'];
+const SCENES=[
+`<div class="L" data-a="home" style="inset:0">
+  <img class="cover" src="${I('marmore')}" alt="" style="filter:brightness(.55)">
+  <div class="L" style="left:-100px;top:120px;width:620px;height:260px;background:linear-gradient(90deg,transparent,#8a7cc855 40%,transparent);transform:rotate(-22deg)"></div>
+  <img class="L" data-a="mel" src="${I('melissa')}" alt="" style="left:-80px;top:300px;width:640px">
+  <div class="L hl" data-a="hl" style="top:126px"></div>
+  ${MENU.map((m,i)=>`<div class="L m-item" data-a="mi" style="top:${130+i*62}px;margin-left:${i*9}px">${m}</div>`).join('')}
+  <div class="L m-item" data-a="mi2" style="top:192px;margin-left:9px;color:#0a090d;text-shadow:none">Poço</div>
+</div>
+<div class="L" data-a="poco1" style="inset:0">
+  <img class="cover" src="${I('noite')}" alt="" style="filter:brightness(.6)">
+  <img class="L" data-a="raios" src="${I('raios')}" alt="" style="left:-40px;top:190px;width:440px">
+  <img class="L" data-a="pwell" src="${I('poco')}" alt="" style="left:50px;top:300px;width:260px">
+  <div class="L plate" style="left:28px;top:90px">O Poço</div>
+  <div class="L" data-a="btn" style="left:110px;top:640px"><div class="plate" style="font-size:24px;background:var(--champ);color:#0a090d;box-shadow:4px 4px 0 var(--amedeep)">Tirar uma</div></div>
+  ${card(180,240)}
+</div>
+<div class="L" data-a="cutin" style="left:-40px;right:-40px;top:300px;height:170px;background:#0a090d;transform:skewY(-9deg);overflow:hidden;border-top:4px solid var(--galo);border-bottom:4px solid var(--galo)">
+  <img data-a="cutimg" src="${I('galo-cutin')}" alt="" style="position:absolute;left:0;top:-10px;height:190px">
+</div>
+${['#8a7cc8','#0a090d','#f2efe9'].map((c,i)=>`<div class="L slab" data-a="slab" style="background:${c};z-index:9"></div>`).join('')}
+${pill}`,
+`<div class="L" data-a="sky" style="inset:0"><img class="cover" src="${I('noite')}" alt=""></div>
+<div class="L" data-a="watch" style="left:30px;top:150px;width:300px;height:385px">
+  <img src="${I('relogio')}" alt="" style="width:300px">
+</div>
+<div class="L" data-a="orbit" style="left:180px;top:335px;width:0;height:0">
+  ${[['virtudes',0],['record',60],['poco',120],['cartas',180],['casa',240],['torres',300]].map(([e,a])=>`<div class="L" style="left:0;top:0;transform:rotate(${a}deg) translateY(-196px) rotate(${-a}deg)"><img data-a="emb" src="${I('em-'+e)}" alt="" style="position:absolute;width:58px;left:-29px;top:-25px;filter:drop-shadow(0 0 8px #8a7cc8)"></div>`).join('')}
+</div>
+<div class="L" data-a="ptr" style="left:172px;top:98px;width:16px;height:16px;transform:rotate(45deg);background:var(--ame);box-shadow:0 0 14px var(--ame)"></div>
+<div class="L plate" data-a="w-poco" style="left:118px;top:560px;font-size:26px">Poço</div>
+<div class="L plate" data-a="w-casa" style="left:118px;top:560px;font-size:26px">Casa</div>
+
+<img class="L" data-a="ring" src="${I('mostrador')}" alt="" style="left:-60px;top:110px;width:480px">
+<div class="L" data-a="win" style="inset:0">
+  <img class="cover" src="${I('noite')}" alt="" style="filter:brightness(.7)">
+  <img class="L" data-a="raios" src="${I('raios')}" alt="" style="left:-40px;top:160px;width:440px">
+  <img class="L" src="${I('poco')}" alt="" style="left:85px;top:240px;width:190px">
+</div>
+${card(180,250)}
+<div class="L" data-a="casa2" style="inset:0"><img class="cover" src="${I('casa')}" alt=""><div class="L plate" style="left:22px;bottom:40px;font-size:22px">Casa · RPG Maker</div></div>
+${tap(180,335,'tapA')}${tap(180,335,'tapB')}`,
+`<div class="L" data-a="city" style="left:0;top:0;width:360px;height:780px;transform-origin:0 0">
+  <img class="L" data-a="rua" src="${I('rua')}" alt="" style="left:-80px;top:0;width:520px;height:780px">
+  <div class="L" data-a="isle" style="left:222px;top:40px;width:120px"><img src="${I('ilha')}" alt="" style="width:120px;filter:drop-shadow(0 0 14px #8a7cc8)"></div>
+  <div class="L" data-a="glow" style="left:60px;top:200px;width:240px;height:200px;background:radial-gradient(closest-side,#b9a8ff 0,#8a7cc866 45%,transparent);mix-blend-mode:screen"></div>
+  <img class="L" data-a="igr" src="${I('igreja')}" alt="" style="left:115px;top:258px;width:130px;mix-blend-mode:lighten">
+  <img class="L" data-a="fog" src="${I('nevoa')}" alt="" style="left:-120px;top:250px;width:600px;opacity:.9;mix-blend-mode:screen">
+  <img class="L" src="${I('poco')}" alt="" style="left:128px;top:575px;width:104px;filter:drop-shadow(0 10px 10px #000)">
+  <div class="L" data-a="npc" style="left:250px;top:520px;width:56px;height:56px;border-radius:50%;border:2px solid var(--galo);background:#0a090d url(${I('galo-neutro')}) -96px -50px/260px auto no-repeat;box-shadow:0 0 16px var(--galo)"></div>
+  <div class="L" data-a="bang" style="left:292px;top:506px;font:italic 900 26px/1 'Bodoni Moda';color:var(--galo);text-shadow:2px 2px 0 #000">!</div>
+  <div class="L lbl" data-a="lb" style="left:180px;top:700px">Poço</div>
+  <div class="L lbl" data-a="lb" style="left:74px;top:420px">Casa</div>
+  <div class="L lbl" data-a="lb" style="left:282px;top:196px">Torres</div>
+  <div class="L lbl off" data-a="lb lbIg" style="left:180px;top:360px">?</div>
+  <div class="L lbl" data-a="lbNew" style="left:180px;top:360px">Igreja</div>
+</div>
+<div class="L" data-a="poco3" style="inset:0">
+  <img class="cover" src="${I('rua')}" alt="" style="filter:blur(6px) brightness(.45)">
+  <img class="L" data-a="raios" src="${I('raios')}" alt="" style="left:-40px;top:170px;width:440px">
+  <img class="L" src="${I('poco')}" alt="" style="left:50px;top:290px;width:260px">
+</div>
+${card(180,230)}
+<div class="L" data-a="novo" style="left:40px;right:40px;top:120px;text-align:center"><div class="plate" style="display:inline-block;font-size:22px">Um lugar novo</div></div>
+<div class="L" data-a="casa3" style="inset:0"><img class="cover" src="${I('casa')}" alt=""><div class="L plate" style="left:22px;bottom:40px;font-size:22px">Casa · RPG Maker</div></div>
+${tap(180,640,'tapA')}${tap(74,400,'tapB')}${pill}`
+];
+const grid=document.getElementById('grid');
+grid.innerHTML=PATHS.map((p,i)=>`<section class="col${i?'':' on'}" data-i="${i}" aria-label="Caminho ${i+1}">
+ <div class="phone"><div class="vp"><div class="scr">${SCENES[i]}${cut}<div class="L" data-a="black" style="inset:0;background:#000;z-index:20"></div></div></div></div>
+ <div class="bar"><i></i></div>
+ <span class="num">CAMINHO ${i+1}</span><h2>${p.nome}</h2>
+ <ul class="beats">${p.beats.map(b=>`<li>${b[1]}</li>`).join('')}</ul>
+ <div class="tr"><p><b>Ganha</b>${p.ganha}</p><p><b>Custa</b>${p.custa}</p></div></section>`).join('');
+const cols=[...grid.children];
+/* escala do celular */
+const fit=()=>cols.forEach(c=>{const v=c.querySelector('.vp');if(v.clientWidth)c.querySelector('.scr').style.setProperty('--s',v.clientWidth/360)});
+const ro=new ResizeObserver(fit);cols.forEach(c=>ro.observe(c.querySelector('.vp')));
+/* motor: trilhas em milissegundos */
+const all=[];
+function A(root,key,frames,opt={}){
+  root.querySelectorAll(`[data-a~="${key}"]`).forEach((el,n)=>{
+    const d=(opt.st||0)*n;
+    let f=frames.map(([t,p])=>Object.assign({},p,{offset:Math.min(1,Math.max(0,(t+d)/L))}));
+    if(f[0].offset>0)f.unshift(Object.assign({},f[0],{offset:0}));
+    if(f[f.length-1].offset<1)f.push(Object.assign({},f[f.length-1],{offset:1}));
+    f.forEach(k=>{if(!k.easing)k.easing='cubic-bezier(.3,0,.2,1)'});
+    all.push(el.animate(f,{duration:opt.dur||L,iterations:Infinity,fill:'both'}));
+  });
+}
+const show=(a,b,fade=300)=>[[a-fade,{opacity:0}],[a,{opacity:1}],[b,{opacity:1}],[b+fade,{opacity:0}]];
+const flip=(t,y0,y1)=>[[t,{transform:`translateY(${y0}px) scale(.3)`}],[t+150,{transform:`translateY(${y0}px) scale(.4)`}],[t+800,{transform:`translateY(${y1}px) scale(1)`}],[t+1300,{transform:`translateY(${y1}px) scale(1.05)`}]];
+const P='perspective(700px) ';
+function faces(r,t){
+  A(r,'cb',[[t+800,{transform:P+'rotateY(0deg)',opacity:1,easing:'ease-in'}],[t+1050,{transform:P+'rotateY(90deg)',opacity:1,easing:'step-end'}],[t+1060,{transform:P+'rotateY(90deg)',opacity:0}]]);
+  A(r,'cf',[[t+1050,{transform:P+'rotateY(-90deg)',opacity:0,easing:'step-end'}],[t+1060,{transform:P+'rotateY(-90deg)',opacity:1,easing:'ease-out'}],[t+1300,{transform:P+'rotateY(0deg)',opacity:1}]]);
+}
+function cutscene(r,end){
+  A(r,'cbg',[[0,{opacity:1,transform:'scale(1.12)'}],[end-200,{opacity:1,transform:'scale(1.2)'}],[end+300,{opacity:0,transform:'scale(1.2)'}]]);
+  A(r,'cdim',show(0,end-200,400));
+  A(r,'g1',[[0,{opacity:0,transform:'translateX(60px)'}],[700,{opacity:1,transform:'translateX(0)'}],[1950,{opacity:1}],[2100,{opacity:0}]]);
+  A(r,'g2',[[1950,{opacity:0}],[2100,{opacity:1,transform:'translateX(0)'}],[end-200,{opacity:1,transform:'translateX(0)'}],[end+200,{opacity:0,transform:'translateX(-40px)'}]]);
+  A(r,'vn',[[500,{opacity:0,transform:'translateY(30px)'}],[800,{opacity:1,transform:'translateY(0)'}],[end-200,{opacity:1,transform:'translateY(0)'}],[end+100,{opacity:0,transform:'translateY(30px)'}]]);
+  A(r,'t1',[[900,{clipPath:'inset(0 100% 0 0)',easing:'steps(10)'}],[1700,{clipPath:'inset(0 0 0 0)'}]]);
+  A(r,'t2',[[2100,{clipPath:'inset(0 100% 0 0)',easing:'steps(9)'}],[2800,{clipPath:'inset(0 0 0 0)'}]]);
+  A(r,'black',[[0,{opacity:1}],[400,{opacity:0}],[15500,{opacity:0}],[16000,{opacity:1}]]);
+}
+function tapAt(r,k,t){A(r,k,[[t,{opacity:0,transform:'scale(.4)'}],[t+80,{opacity:1,transform:'scale(.5)'}],[t+600,{opacity:0,transform:'scale(1.5)'}]])}
+function spin(r){A(r,'raios',[[0,{transform:'rotate(0deg)',easing:'linear'}],[12000,{transform:'rotate(360deg)'}]],{dur:12000})}
+/* caminho 1 */
+(r=>{cutscene(r,3000);
+  A(r,'slab',[[2900,{transform:'translateX(600px) skewX(-14deg)'}],[3350,{transform:'translateX(-60px) skewX(-14deg)'}],[3700,{transform:'translateX(-640px) skewX(-14deg)',easing:'step-end'}],[5899,{transform:'translateX(600px) skewX(-14deg)'}],[5900,{transform:'translateX(600px) skewX(-14deg)'}],[6300,{transform:'translateX(-60px) skewX(-14deg)'}],[6650,{transform:'translateX(-640px) skewX(-14deg)',easing:'step-end'}],[12299,{transform:'translateX(600px) skewX(-14deg)'}],[12300,{transform:'translateX(600px) skewX(-14deg)'}],[12650,{transform:'translateX(-60px) skewX(-14deg)'}],[13000,{transform:'translateX(-640px) skewX(-14deg)'}]],{st:70});
+  A(r,'home',[[3300,{opacity:0}],[3350,{opacity:1}],[6250,{opacity:1}],[6300,{opacity:0}],[12600,{opacity:0}],[12650,{opacity:1}]]);
+  A(r,'mel',[[3400,{opacity:0,transform:'translateX(160px)'}],[4000,{opacity:1,transform:'translateX(40px)'}],[5600,{opacity:1,transform:'translateX(40px)'}],[5900,{opacity:0,transform:'translateX(200px)'}],[12700,{opacity:0,transform:'translateX(160px)'}],[13300,{opacity:1,transform:'translateX(40px)'}]]);
+  A(r,'mi',[[3500,{opacity:0,transform:'translateX(-260px) rotate(-8deg)'}],[3800,{opacity:1,transform:'translateX(0) rotate(-8deg)'}],[5600,{opacity:1,transform:'translateX(0) rotate(-8deg)'}],[5900,{opacity:0,transform:'translateX(-300px) rotate(-8deg)'}],[12800,{opacity:0,transform:'translateX(-260px) rotate(-8deg)'}],[13100,{opacity:1,transform:'translateX(0) rotate(-8deg)'}]],{st:60});
+  A(r,'hl',[[4100,{opacity:0,transform:'translateY(0) rotate(-8deg) scaleX(.2)'}],[4400,{opacity:1,transform:'translateY(0) rotate(-8deg) scaleX(1)'}],[4900,{opacity:1,transform:'translateY(0) rotate(-8deg) scaleX(1)'}],[5150,{opacity:1,transform:'translateY(62px) rotate(-8deg) scaleX(1.05)'}],[5600,{opacity:1,transform:'translateY(62px) rotate(-8deg) scaleX(1.25)'}],[5800,{opacity:0,transform:'translateY(62px) rotate(-8deg) scaleX(1.4)'}],[13400,{opacity:0,transform:'translateY(0) rotate(-8deg) scaleX(.2)'}],[13700,{opacity:1,transform:'translateY(0) rotate(-8deg) scaleX(1)'}]]);
+  A(r,'mi2',[[5100,{opacity:0,transform:'rotate(-8deg) scale(1)'}],[5200,{opacity:1,transform:'rotate(-8deg) scale(1)'}],[5500,{opacity:1,transform:'rotate(-8deg) scale(1.15)'}],[5800,{opacity:0,transform:'rotate(-8deg) scale(1.3)'}]]);
+  A(r,'poco1',show(6300,12500,50));
+  spin(r);
+  A(r,'pwell',[[7700,{filter:'brightness(1)'}],[7900,{filter:'brightness(1.8)'}],[8600,{filter:'brightness(1)'}]]);
+  A(r,'btn',[[6500,{opacity:0,transform:'translateY(40px)'}],[6900,{opacity:1,transform:'translateY(0)'}],[7500,{opacity:1,transform:'scale(1)'}],[7600,{opacity:1,transform:'scale(.9)'}],[7750,{opacity:1,transform:'scale(1)'}],[8000,{opacity:0}]]);
+  A(r,'cardw',show(7800,10300,200));A(r,'card',flip(7800,160,40));faces(r,7800);
+  A(r,'cutin',[[10500,{opacity:1,transform:'skewY(-9deg) scaleX(0)'}],[10800,{opacity:1,transform:'skewY(-9deg) scaleX(1)'}],[11900,{opacity:1,transform:'skewY(-9deg) scaleX(1)'}],[12200,{opacity:0,transform:'skewY(-9deg) scaleX(1)'}]]);
+  A(r,'cutimg',[[10500,{transform:'translateX(120px)'}],[12200,{transform:'translateX(-200px)',easing:'linear'}]]);
+  A(r,'pill',show(3400,15400,300));
+})(cols[0]);
+/* caminho 2 */
+(r=>{cutscene(r,3000);
+  A(r,'sky',show(3000,12700,300));
+  A(r,'watch',[[3000,{opacity:0,transform:'translateY(420px) rotateX(40deg) scale(.6)'}],[4300,{opacity:1,transform:'translateY(0) rotateX(0) scale(1)'}],[6700,{opacity:1,transform:'scale(1)'}],[7300,{opacity:0,transform:'scale(1.9)'}],[10400,{opacity:0,transform:'scale(1.9)'}],[10900,{opacity:1,transform:'scale(1)'}],[12500,{opacity:1,transform:'scale(1)'}],[13000,{opacity:0,transform:'scale(2.4)'}]]);
+  const R=[[4300,0],[4700,0],[5100,-60],[5500,-60],[5900,-120],[10900,-120],[11300,-180],[11700,-180],[12100,-240]];
+  A(r,'orbit',[[4000,{opacity:0}],...R.map(([t,a])=>[t,{opacity:1,transform:`rotate(${a}deg)`,easing:'cubic-bezier(.5,1.6,.4,1)'}]),[6600,{opacity:1,transform:'rotate(-120deg)'}],[6900,{opacity:0,transform:'rotate(-120deg)'}],[10700,{opacity:0,transform:'rotate(-120deg)'}],[10900,{opacity:1,transform:'rotate(-120deg)'}],[12400,{opacity:1,transform:'rotate(-240deg)'}],[12700,{opacity:0,transform:'rotate(-240deg)'}]].sort((a,b)=>a[0]-b[0]));
+  A(r,'emb',R.map(([t,a])=>[t,{transform:`rotate(${-a}deg)`,easing:'cubic-bezier(.5,1.6,.4,1)'}]));
+  A(r,'ptr',[[4200,{opacity:0}],[4500,{opacity:1}],[6600,{opacity:1}],[6800,{opacity:0}],[10900,{opacity:0}],[11100,{opacity:1}],[12500,{opacity:1}],[12700,{opacity:0}]]);
+  A(r,'w-poco',show(6100,6700,200));A(r,'w-casa',show(12200,12700,200));
+  tapAt(r,'tapA',6500);tapAt(r,'tapB',12450);
+  A(r,'win',[[6800,{clipPath:'circle(0px at 50% 43%)'}],[7500,{clipPath:'circle(152px at 50% 43%)'}],[9900,{clipPath:'circle(152px at 50% 43%)'}],[10500,{clipPath:'circle(0px at 50% 43%)'}]]);
+  A(r,'ring',[[6800,{opacity:0,transform:'scale(.4) rotate(-40deg)'}],[7500,{opacity:1,transform:'scale(1) rotate(0deg)'}],[9900,{opacity:1,transform:'scale(1) rotate(0deg)'}],[10500,{opacity:0,transform:'scale(.4) rotate(40deg)'}]]);
+  spin(r);
+  A(r,'cardw',[[7900,{opacity:0}],[8000,{opacity:1}],[10100,{opacity:1,transform:'translateY(0) scale(1)'}],[10600,{opacity:0,transform:'translateY(60px) scale(.1)'}]]);
+  A(r,'card',flip(8000,120,-10));faces(r,8000);
+  A(r,'casa2',[[12700,{opacity:0,transform:'scale(1.3)'}],[13300,{opacity:1,transform:'scale(1)'}],[15400,{opacity:1,transform:'scale(1.04)'}]]);
+})(cols[1]);
+/* caminho 3 */
+(r=>{cutscene(r,3000);
+  const Z=(x,y,s)=>`translate(${180-x*s}px,${390-y*s}px) scale(${s})`;
+  A(r,'city',[[2700,{opacity:0,transform:Z(180,390,1.6)}],[3200,{opacity:1,transform:Z(180,390,1.6)}],[4300,{opacity:1,transform:Z(180,390,1)}],[5600,{opacity:1,transform:Z(180,390,1)}],[6500,{opacity:1,transform:Z(180,630,2.8)}],[6700,{opacity:0,transform:Z(180,630,3)}],[9100,{opacity:0,transform:Z(180,630,2.6)}],[9500,{opacity:1,transform:Z(180,630,2)}],[10200,{opacity:1,transform:Z(180,390,1)}],[12200,{opacity:1,transform:Z(180,390,1)}],[13000,{opacity:1,transform:Z(74,400,3)}],[13200,{opacity:0,transform:Z(74,400,3.2)}]]);
+  A(r,'rua',[[3000,{transform:'translateX(-40px)'}],[5000,{transform:'translateX(0)'}],[12000,{transform:'translateX(0)'}]]);
+  A(r,'isle',[[0,{transform:'translateY(0)',easing:'ease-in-out'}],[2000,{transform:'translateY(-10px)',easing:'ease-in-out'}],[4000,{transform:'translateY(0)'}]],{dur:4000});
+  A(r,'fog',[[0,{transform:'translateX(0)',easing:'linear',opacity:.9}],[10200,{transform:'translateX(60px)',opacity:.9}],[11400,{transform:'translateX(160px)',opacity:0}],[15000,{transform:'translateX(200px)',opacity:0}]]);
+  A(r,'igr',[[0,{filter:'brightness(.25) grayscale(1)'}],[10300,{filter:'brightness(.25) grayscale(1)'}],[11300,{filter:'brightness(1.5) grayscale(0) drop-shadow(0 0 10px #b9a8ff)'}]]);
+  A(r,'lb',[[4100,{opacity:0}],[4400,{opacity:1}]],{st:150});
+  A(r,'lbIg',[[4500,{opacity:1}],[10600,{opacity:1}],[10800,{opacity:0}]]);
+  A(r,'lbNew',[[10900,{opacity:0,transform:'translate(-50%,-50%) scale(.6)'}],[11300,{opacity:1,transform:'translate(-50%,-50%) scale(1.15)'}],[11600,{opacity:1,transform:'translate(-50%,-50%) scale(1)'}]]);
+  A(r,'novo',show(10800,11900,300));
+  A(r,'glow',[[10300,{opacity:0}],[11200,{opacity:1}],[12000,{opacity:.55}]]);
+  A(r,'npc',[[4200,{opacity:0,transform:'scale(.5)'}],[4600,{opacity:1,transform:'scale(1)'}]]);
+  A(r,'bang',[[4700,{opacity:0,transform:'translateY(0)'}],[4800,{opacity:1,transform:'translateY(-8px)'}],[5000,{opacity:1,transform:'translateY(0)'}],[5200,{opacity:1,transform:'translateY(-8px)'}],[5400,{opacity:1,transform:'translateY(0)'}]]);
+  tapAt(r,'tapA',5450);tapAt(r,'tapB',12050);
+  A(r,'poco3',show(6600,9200,250));spin(r);
+  A(r,'cardw',show(7100,9100,200));A(r,'card',flip(7100,140,20));faces(r,7100);
+  A(r,'casa3',[[13000,{opacity:0,transform:'scale(1.3)'}],[13500,{opacity:1,transform:'scale(1)'}],[15400,{opacity:1,transform:'scale(1.04)'}]]);
+  A(r,'pill',show(3600,15400,300));
+})(cols[2]);
+/* legendas e barra */
+const master=all[0];
+let playing=true;
+function tick(){
+  const t=(master.currentTime||0)%L;
+  cols.forEach((c,i)=>{
+    const b=PATHS[i].beats;let k=0;b.forEach((x,j)=>{if(t>=x[0])k=j});
+    c.querySelectorAll('.beats li').forEach((li,j)=>li.classList.toggle('on',j===k));
+    c.querySelector('.bar i').style.width=(t/L*100)+'%';
+  });
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+const btn=document.getElementById('play');
+function setPlay(p){playing=p;all.forEach(a=>p?a.play():a.pause());btn.textContent=p?'Pausar':'Tocar'}
+btn.onclick=()=>setPlay(!playing);
+document.getElementById('again').onclick=()=>{all.forEach(a=>{a.currentTime=0});setPlay(true)};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){all.forEach(a=>{a.currentTime=7400});setPlay(false)}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  cols.forEach((c,i)=>c.classList.toggle('on',String(i)===b.dataset.p));
+  all.forEach(a=>{a.currentTime=0});setPlay(true);fit();
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEVO: memória (esboço PS2)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@200;300;400&family=IM+Fell+English+SC&family=IM+Fell+English:ital@1&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;background:#000;overflow:hidden;color:#dfe6ff;font-family:'Exo 2',sans-serif}
+canvas{display:block}
+.hud{position:fixed;inset:0;pointer-events:none}
+.topo{position:absolute;left:44px;top:34px}
+.marca{font:400 34px/1 'IM Fell English SC',serif;letter-spacing:10px;color:#efe6d0}
+.sub{margin-top:10px;font:200 13px/1 'Exo 2';letter-spacing:5px;color:#7f97ff;text-transform:lowercase}
+.pulso{position:absolute;right:44px;top:34px;text-align:right}
+.pulso small{display:block;font:300 11px/1 'Exo 2';letter-spacing:5px;color:#7f97ff}
+.pulso b{display:block;margin-top:8px;font:200 40px/1 'Exo 2';letter-spacing:3px;color:#fff}
+.pulso i{display:block;margin-top:8px;font:italic 15px/1 'IM Fell English';color:#e6d3a0}
+.menu{position:absolute;left:44px;bottom:54px}
+.item{display:flex;align-items:baseline;gap:16px;padding:7px 0;font:300 15px/1 'Exo 2';letter-spacing:4px;color:#5a6aa8}
+.item span{font:400 22px/1 'IM Fell English SC',serif;letter-spacing:3px;color:#8a98d0}
+.item.sel span{color:#fff;text-shadow:0 0 14px rgba(140,170,255,.9)}
+.item.sel{color:#b9c8ff}
+.item.sel::before{content:'';width:22px;height:1px;background:#e6d3a0;align-self:center;margin-right:-6px}
+.info{position:absolute;right:44px;bottom:54px;width:320px;text-align:right}
+.info h2{font:400 26px/1.1 'IM Fell English SC',serif;letter-spacing:3px;color:#efe6d0}
+.info p{margin-top:10px;font:300 13px/1.6 'Exo 2';letter-spacing:1px;color:#9aa8e0}
+.info .linha{height:1px;margin:14px 0 0 auto;width:180px;background:linear-gradient(90deg,transparent,#8e1b2c 30%,#e6d3a0)}
+.vidro{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 60%,rgba(0,0,6,.85))}
+@media (max-width:600px){
+ .topo{left:22px;top:22px}.marca{font-size:24px;letter-spacing:7px}.sub{font-size:10px;letter-spacing:3px}
+ .pulso{right:22px;top:22px}.pulso b{font-size:28px}.pulso i{font-size:12px}
+ .menu{left:22px;right:22px;bottom:26px}.item span{font-size:19px}
+ .info{left:22px;right:22px;width:auto;bottom:206px;text-align:left}.info .linha{margin:12px 0 0}
+ .info h2{font-size:22px}.info p{font-size:12px}
+}
+</style></head><body>
+<div class="hud">
+ <div class="vidro"></div>
+ <div class="topo"><div class="marca">DEVO</div><div class="sub">memória · 7 jogadores</div></div>
+ <div class="pulso"><small>no pulso</small><b>12:40:07</b><i>a Igreja abre em 3h</i></div>
+ <div class="info"><h2>Força · XI</h2><p>Estágio III de VII. Faltam 4 Fragmentos para o próximo.</p><div class="linha"></div></div>
+ <div class="menu">
+  <div class="item"><span>Casa</span>confecção</div>
+  <div class="item sel"><span>Arcanos</span>3 despertos</div>
+  <div class="item"><span>Igreja</span>fechada</div>
+  <div class="item"><span>Torres</span>andar 6</div>
+  <div class="item"><span>Deadly Vote</span>em 2h</div>
+ </div>
+</div>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const cel=innerWidth<600;
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(innerWidth,innerHeight);document.body.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x01020a);S.fog=new THREE.FogExp2(0x01020a,.075);
+const C=new THREE.PerspectiveCamera(cel?62:46,innerWidth/innerHeight,.1,200);
+// as torres: cada uma é o Tempo de um jogador (a altura é o que ainda resta)
+const torres=new THREE.Group();S.add(torres);
+const geo=new THREE.BoxGeometry(1,1,1);geo.translate(0,.5,0);const ed=new THREE.EdgesGeometry(geo);
+const nomes=['Galo','Coruja','Rato','Javali','Herdeiro','Melissa','Corvo'];
+function torre(x,z,h,cor,op,aresta){const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:cor,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}));m.position.set(x,-2.4,z);m.scale.set(.9,h,.9);torres.add(m);
+ const l=new THREE.LineSegments(ed,new THREE.LineBasicMaterial({color:aresta,transparent:true,opacity:.55,blending:THREE.AdditiveBlending}));l.position.copy(m.position);l.scale.copy(m.scale);torres.add(l);return m}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+for(let i=-6;i<=6;i++)for(let j=-14;j<=-3;j++){if(rnd()<.45)continue;const h=.4+rnd()*rnd()*7;torre(i*1.6+(j%2)*.4,j*1.7,h,0x1d3bff,.10+rnd()*.12,0x6f8cff)}
+// a sua torre: vinho por dentro, aresta dourada
+const eu=torre(cel?.9:2.6,-4.4,5.6,0x8e1b2c,.35,0xe6d3a0);
+// poeira de luz
+const pg=new THREE.BufferGeometry(),N=900,pos=new Float32Array(N*3);for(let i=0;i<N;i++){pos[i*3]=(rnd()-.5)*40;pos[i*3+1]=rnd()*14-3;pos[i*3+2]=-rnd()*26+4}pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0x8aa2ff,size:.045,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false}));S.add(pts);
+// o objeto escolhido gira na frente, como o ícone do cartão de memória: a carta do Arcano
+const tex=new THREE.TextureLoader().load('/public/images/arcanos/forca/retrato-512.webp');tex.colorSpace=THREE.SRGBColorSpace;
+const carta=new THREE.Group();S.add(carta);
+const frente=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.1),new THREE.MeshBasicMaterial({map:tex,fog:false}));frente.position.z=.012;carta.add(frente);
+const verso=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.1),new THREE.MeshBasicMaterial({color:0x14080c,fog:false}));verso.rotation.y=Math.PI;verso.position.z=-.012;carta.add(verso);
+const borda=new THREE.Mesh(new THREE.BoxGeometry(1.6,2.2,.02),new THREE.MeshBasicMaterial({color:0xb08d4a,fog:false}));carta.add(borda);
+const vs=new THREE.Mesh(new THREE.RingGeometry(.28,.34,32),new THREE.MeshBasicMaterial({color:0xe6d3a0,fog:false,side:THREE.DoubleSide}));vs.position.z=-.03;vs.rotation.y=Math.PI;carta.add(vs);
+carta.position.set(cel?0:-.4,cel?1.6:.35,1.2);carta.scale.setScalar(cel?1:.82);
+// as luzinhas que seguem a seleção (vinho, azul, ouro)
+function brilho(cor){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,cor);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));s.scale.set(.5,.5,1);S.add(s);return s}
+const orbes=[brilho('rgba(220,40,70,.9)'),brilho('rgba(80,120,255,.9)'),brilho('rgba(240,210,140,.9)')];
+// um halo fraco atrás da carta
+const halo=brilho('rgba(60,90,255,.35)');halo.scale.set(5,5,1);halo.position.set(carta.position.x,carta.position.y,.2);
+const parado=new URLSearchParams(location.search).has('parado');
+function quadro(ms){const t=parado?2.2:ms/1000;
+ C.position.set(Math.sin(t*.05)*1.2,cel?1.2:.9,cel?7.4:6.2);C.lookAt(cel?0:.3,cel?.6:.2,-4);
+ carta.rotation.y=parado?-.45:Math.sin(t*.6)*.5-.1;carta.position.y=(cel?1.6:.35)+Math.sin(t*1.3)*.06;
+ orbes.forEach((o,i)=>{const a=t*1.1+i*2.094;o.position.set(carta.position.x+Math.cos(a)*1.25,carta.position.y+Math.sin(a*1.4)*.5,carta.position.z+Math.sin(a)*.6)});
+ eu.material.opacity=.3+.08*Math.sin(t*2);pts.rotation.y=t*.01;
+ R.render(S,C);if(!parado)requestAnimationFrame(quadro)}
+requestAnimationFrame(quadro);
+addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();if(parado)quadro(0)});
+tex.onUpdate=()=>{if(parado)quadro(0)};setTimeout(()=>{if(parado)quadro(0)},800);
+</script>
+</body></html>

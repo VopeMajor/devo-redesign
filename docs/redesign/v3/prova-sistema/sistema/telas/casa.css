@@ -1,0 +1,95 @@
+/* Casa · a planta: a casa em corte desenhada como projeto; tocar num cômodo e entrar abre o RPG Maker */
+.t-casa{display:grid;grid-template-columns:1fr minmax(300px,340px);gap:28px;align-items:center}
+.planta-caixa{position:relative;align-self:stretch;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.folha{position:relative;width:min(100%,calc((100vh - var(--barra) - 96px) * 1.322));margin:0 auto}
+.planta{width:100%;height:auto;display:block;overflow:visible}
+.planta .grade line{stroke:var(--fio);stroke-opacity:.07}
+.planta .traco{fill:none;stroke:var(--fio);stroke-width:1.4;stroke-linejoin:round}
+.planta .fino{fill:none;stroke:var(--fio);stroke-width:.8;stroke-opacity:.7}
+.planta .parede{fill:url(#hachura);stroke:var(--fio);stroke-width:1.4}
+.planta .cota{stroke:var(--fio);stroke-opacity:.45;stroke-width:.8}
+.planta .cota-t{fill:var(--texto3);font-family:var(--fonte);font-size:9px;letter-spacing:.14em}
+.planta .rotulo{fill:var(--texto);font-family:var(--serifa);font-style:italic;font-size:17px;pointer-events:none}
+.planta .rotulo-k{fill:var(--fio);font-family:var(--fonte);font-size:8.5px;letter-spacing:.32em;pointer-events:none}
+.planta .comodo{fill:transparent;stroke:transparent;stroke-width:2;cursor:pointer;transition:fill .25s}
+.planta .comodo:hover{fill:color-mix(in srgb,var(--fio) 10%,transparent)}
+.planta .comodo.sel{fill:url(#hachuraSel);stroke:var(--carmim)}
+.planta .comodo:focus-visible{outline:none;stroke:var(--fio);stroke-dasharray:4 4}
+.folha .onda{position:absolute;left:10%;top:87.6%;width:3.4%;aspect-ratio:1;margin:-1.7% 0 0 -1.7%;border-radius:50%;border:2px solid var(--carmim);pointer-events:none;animation:onda 1.8s ease-out infinite;will-change:transform}
+@keyframes onda{from{transform:scale(.4);opacity:1}to{transform:scale(2.6);opacity:0}}
+.planta .marca-t{font-family:var(--fonte);font-size:9px;font-weight:700;letter-spacing:.26em}
+.legenda{display:flex;gap:22px;justify-content:center;font-size:11px;letter-spacing:.24em;color:var(--texto2);text-transform:uppercase;margin-top:6px}
+.legenda span{display:inline-flex;align-items:center;gap:8px}
+.legenda i{width:9px;height:9px;transform:rotate(45deg);border:1.5px solid var(--fio)}
+.legenda i.v{background:var(--carmim);border-color:var(--carmim);border-radius:50%;transform:none}
+.legenda i.e{background:var(--fio)}
+
+.ficha-comodo{--chanfro:16px}
+.ficha-comodo .corpo{display:flex;flex-direction:column;gap:12px}
+.ficha-comodo .k{font-size:11px;letter-spacing:.42em;color:var(--fio);font-weight:700;text-transform:uppercase}
+.ficha-comodo h2{margin:0;font-family:var(--serifa);font-style:italic;font-size:40px;line-height:1.05}
+.ficha-comodo .quem{display:flex;align-items:center;gap:12px;padding:10px 12px;background:linear-gradient(90deg,color-mix(in srgb,var(--carmim) 16%,transparent),transparent);border-left:2px solid var(--carmim);font-size:14px}
+.ficha-comodo .quem .hex{--t:58px;animation:none}
+.ficha-comodo .quem.eu{background:linear-gradient(90deg,var(--fio-fraco),transparent);border-color:var(--fio)}
+.ficha-comodo ul{list-style:none;margin:0;padding:0;columns:1}
+.ficha-comodo li{padding:6px 0 6px 18px;position:relative;font-size:13px;border-bottom:1px solid var(--fio-fraco)}
+.ficha-comodo li::before{content:"";position:absolute;left:2px;top:12px;width:6px;height:6px;transform:rotate(45deg);border:1.2px solid var(--fio)}
+.ficha-comodo .bt{margin-top:6px}
+
+/* a entrada no RPG Maker: anéis que se fecham num ponto e um clarão */
+.link{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:all;background:rgba(2,6,16,0);animation:link-fundo 1.25s ease-in forwards}
+@keyframes link-fundo{60%{background:rgba(2,6,16,.75)}100%{background:#fff}}
+.link i{position:absolute;left:50%;top:50%;border-radius:50%;border:2px solid #fff;box-shadow:0 0 18px var(--fio);width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);animation:link-anel 1s var(--ease) forwards;animation-delay:var(--t)}
+@keyframes link-anel{from{transform:scale(1.6);opacity:0}30%{opacity:1}to{transform:scale(0);opacity:1}}
+.link b{position:relative;font-size:13px;letter-spacing:.6em;color:#fff;text-transform:uppercase;text-shadow:0 0 12px var(--fio);animation:surge .4s .2s both}
+
+@media (max-width:760px){
+  .t-casa{display:flex;flex-direction:column;gap:12px}
+  .planta-caixa{flex:none}.planta{max-height:none}
+  .ficha-comodo h2{font-size:32px}
+  .legenda{gap:14px;font-size:11px}
+}
+
+.planta .moldura{fill:none;stroke:var(--fio);stroke-width:1.4}
+.planta .moldura.fina{stroke-width:.7;stroke-opacity:.6}
+.carimbo{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--fio)}
+.carimbo div{padding:6px 10px;border:1px solid var(--fio-fraco)}
+.carimbo small{display:block;font-size:11px;letter-spacing:.24em;color:var(--texto3);text-transform:uppercase}
+.carimbo b{font-size:15px;font-weight:600}
+.ficha-comodo .filete-t{margin:4px 0 0}
+@media (max-width:760px){
+  .folha{width:100%}
+  .planta .cotas,.planta .rotulo-k{display:none}
+  .planta .rotulo{font-size:24px}
+  .planta .marca-t{font-size:17px}
+  .ficha-comodo h2{order:0}.ficha-comodo .botoes{order:1}.ficha-comodo .quem{order:2}.ficha-comodo .carimbo{order:3}.ficha-comodo .filete-t{order:4}.ficha-comodo ul{order:5}
+}
+/* no tema escuro a entrada termina no fundo da noite, sem clarão branco */
+html:not([data-tema="claro"]) .link{animation-name:link-fundo-esc}
+@keyframes link-fundo-esc{60%{background:rgba(2,6,16,.8)}100%{background:var(--fundo0)}}
+.folha-rola{min-width:0}
+.legenda{font-size:11px}
+@media (max-width:760px){
+  .folha-rola{overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px;-webkit-overflow-scrolling:touch}
+  .folha-rola::-webkit-scrollbar{display:none}
+  .folha{width:150%;max-width:none}
+  .legenda{font-size:11px}
+}
+.legenda .deslize{display:none}
+@media (max-width:760px){
+  .folha-rola{margin:0;padding:0}
+  .folha-rola.tem-mais{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+  .legenda{flex-wrap:wrap;row-gap:6px}
+  .legenda .deslize{display:inline;color:var(--fio);font-weight:700}
+  .ficha-comodo{margin:0}
+}
+.planta .placa{fill:var(--fundo0);opacity:.85}
+.legenda .deslize{min-height:44px;padding:0 6px;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--fio);font-weight:700;background:none;border:0;cursor:pointer}
+.legenda .deslize:focus-visible{outline:2px solid var(--fio);outline-offset:2px}
+.legenda .deslize[hidden]{display:none}
+@media (max-width:760px){
+  .legenda{align-items:center}
+  .legenda #legDica{order:5;flex-basis:100%}
+  .ficha-comodo{align-self:stretch;width:auto}
+}
+@media (max-width:760px){.legenda{justify-content:center}.legenda #legDica{display:none}}

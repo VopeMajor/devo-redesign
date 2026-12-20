@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEVO: o Sistema por cima do mundo (opção 1)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Noto+Serif:ital,wght@0,500;0,700;1,500&display=swap">
+<link rel="stylesheet" href="sistema.css?v=3">
+<style>
+.mundo{position:fixed;inset:0;width:100%;height:100%;border:0;pointer-events:none;filter:brightness(.82) saturate(1.05)}
+.veu{position:fixed;inset:0;pointer-events:none;background:
+  radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(2,6,16,.55) 100%),
+  linear-gradient(180deg,rgba(2,6,16,.55),transparent 18%,transparent 80%,rgba(2,6,16,.6))}
+.hud{position:fixed;left:26px;top:22px;z-index:5}
+.lugar{position:fixed;right:28px;top:24px;z-index:5;text-align:right}
+.lugar .k{font-size:11px;letter-spacing:.42em;color:var(--fio);text-shadow:var(--brilho)}
+.lugar .n{font-family:"Noto Serif",serif;font-style:italic;font-size:26px;line-height:1.1;text-shadow:0 2px 10px #000}
+.lugar .fio{height:1px;width:180px;margin:6px 0 0 auto;background:linear-gradient(90deg,transparent,var(--fio));box-shadow:var(--brilho)}
+.aneis{position:fixed;right:30px;top:50%;transform:translateY(-50%);z-index:5}
+.centro{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);z-index:8}
+.toasts{position:fixed;left:26px;bottom:28px;z-index:6;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.selo{color:#7f93b4}
+@media (max-width:700px){
+  .hud{left:14px;top:14px;gap:9px}.hud .anel{width:44px;height:44px}.hud .nome{font-size:13px}
+  .tempo,.tempo-txt{width:190px}.tempo{height:13px}
+  .lugar{right:14px;top:84px;text-align:right}.lugar .k{font-size:10px}.lugar .n{font-size:19px}.lugar .fio{width:110px}
+  .aneis{left:0;right:0;top:auto;bottom:0;transform:none;flex-direction:row;justify-content:space-around;align-items:flex-end;padding:10px 6px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(2,6,16,.85) 40%)}
+  .aneis button{flex-direction:column;gap:5px}.aneis .bola{width:44px;height:44px}.aneis .bola svg{width:21px;height:21px}
+  .aneis .rot{opacity:.85;transform:none;font-size:10px;letter-spacing:.14em}.aneis .ativo .rot{color:#ff9aac;opacity:1}
+  .centro{top:auto;bottom:108px;transform:translateX(-50%)}
+  .toasts{bottom:108px}
+  .aviso .grande{font-size:19px}.aviso .corpo{padding:16px 16px 14px}
+}
+</style>
+</head>
+<body>
+<iframe class="mundo" src="../prova-teatro/casa-iso.html?comodo=sala&cena=1" title="A sala da Casa" tabindex="-1" aria-hidden="true"></iframe>
+<div class="veu"></div>
+
+<section class="hud" aria-label="Você e o Tempo">
+  <div class="anel" aria-hidden="true"><svg viewBox="0 0 60 60" id="anel"></svg></div>
+  <div>
+    <div class="nome">Jinta <small>Nv. 7</small></div>
+    <div class="tempo" id="tempo" role="img" aria-label="Tempo no pulso: 12 horas e 40 minutos"><i></i></div>
+    <div class="tempo-txt"><span>TEMPO</span><strong id="tempoTxt">12h 40min</strong></div>
+  </div>
+</section>
+
+<div class="lugar" aria-hidden="true"><div class="k">TÉRREO</div><div class="n">A sala</div><div class="fio"></div></div>
+
+<nav class="aneis" aria-label="Menu do sistema" id="aneis"></nav>
+
+<div class="centro">
+  <section class="jan aviso" id="aviso" hidden role="dialog" aria-labelledby="avT">
+    <span class="quina q1"></span><span class="quina q2"></span>
+    <header><span class="losango"></span>Aviso do sistema<span class="num">#014</span></header>
+    <div class="corpo">
+      <h2 id="avT">VISITA</h2>
+      <p class="grande">O <b>Galo</b> bateu à porta da Casa.</p>
+      <div class="linha"><span>Missão</span><strong>Receber a visita</strong></div>
+      <div class="linha"><span>Prazo</span><strong>antes de o Tempo acabar</strong></div>
+      <div class="linha"><span>Recompensa</span><strong class="ouro">+2h no pulso · 1 Fragmento</strong></div>
+      <div class="botoes"><button class="bt" id="depois">Depois</button><button class="bt sim" id="receber">Receber</button></div>
+    </div>
+  </section>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="selo">Opção 1 · o sistema por cima do mundo</div>
+
+<script src="sistema.js?v=1"></script>
+<script>
+const $=id=>document.getElementById(id);
+// o anel do pulso: 12 marcas, as acesas são as horas que restam
+(()=>{let s='';for(let i=0;i<24;i++){const a=i/24*Math.PI*2-Math.PI/2,r1=24,r2=i%2?27:29,on=i<15;
+ s+=`<line x1="${30+Math.cos(a)*r1}" y1="${30+Math.sin(a)*r1}" x2="${30+Math.cos(a)*r2}" y2="${30+Math.sin(a)*r2}" stroke="${on?'#8fe3ff':'#2b3f60'}" stroke-width="${i%2?1.2:2}" ${on?'style="filter:drop-shadow(0 0 3px #5ec8ff)"':''}/>`}
+ s+='<circle cx="30" cy="30" r="19" fill="rgba(4,10,24,.8)" stroke="#8fe3ff" stroke-opacity=".5"/><text x="30" y="34.5" text-anchor="middle" font-size="12" font-weight="700" fill="#e9f7ff" font-family="Chakra Petch">12h</text>';$('anel').innerHTML=s})();
+SIS.tempo($('tempo'),62);
+const MENU=[['casa','Casa'],['cartas','Cartas'],['arcanos','Arcanos'],['torres','Torres'],['poco','Poço'],['perfil','Perfil']];
+$('aneis').innerHTML=MENU.map(([k,n],i)=>`<button class="${i===0?'ativo':''}" aria-label="${n}"><span class="bola">${SIS.ICONE[k]}</span><span class="rot">${n}</span></button>`).join('');
+$('aneis').querySelectorAll('button').forEach(b=>b.onclick=()=>{SIS.SOM.toque();$('aneis').querySelectorAll('button').forEach(x=>x.classList.toggle('ativo',x===b))});
+function toast(html){const t=document.createElement('div');t.className='toast';t.innerHTML=`<span class="ic"></span><span>${html}</span>`;$('toasts').append(t);setTimeout(()=>t.remove(),5200)}
+setTimeout(()=>{SIS.abrir($('aviso'),'aviso');$('aviso').classList.add('treme');$('receber').focus({preventScroll:true})},900);
+$('depois').onclick=()=>{SIS.SOM.toque();$('aviso').hidden=true;toast('A visita ficou para <strong>depois</strong>.')};
+$('receber').onclick=()=>{const r=$('receber').getBoundingClientRect();SIS.SOM.premio();SIS.estoura(r.left+r.width/2,r.top+r.height/2);$('aviso').hidden=true;
+ SIS.tempo($('tempo'),78);$('tempoTxt').textContent='14h 40min';toast('Recompensa: <strong>+2h no pulso</strong>');setTimeout(()=>toast('Você recebeu <strong>1 Fragmento</strong>'),500)};
+setInterval(()=>SIS.poeira(1),420);
+if(new URLSearchParams(location.search).has('toast'))setTimeout(()=>toast('Você recebeu <strong>1 Fragmento</strong>'),1200);
+</script>
+</body>
+</html>

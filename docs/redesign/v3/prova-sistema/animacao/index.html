@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DEVO · Prova da animação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Noto+Serif:ital,wght@0,500;0,700;1,500;1,700&display=swap">
+<link rel="stylesheet" href="../sistema/base.css?v=10">
+<link rel="stylesheet" href="animacao.css?v=9">
+<script>try{const q=new URLSearchParams(location.search),t=q.get('tema'),s=localStorage.getItem('devo-sis-tema');document.documentElement.dataset.tema=t==='claro'||t==='escuro'?t:s==='claro'||s==='escuro'?s:(matchMedia('(prefers-color-scheme: light)').matches?'claro':'escuro')}catch{}</script>
+</head>
+<body>
+<div class="fundo" aria-hidden="true"></div>
+<header class="topo">
+  <a class="volta" href="../quarto/index.html"><span aria-hidden="true">‹</span> Quarto</a>
+  <div class="tit"><span class="k">Prova · motor único</span><h1>Animação dos personagens</h1></div>
+  <button class="tema" id="tema" type="button" aria-label="Mudar para o tema claro"></button>
+</header>
+
+<main>
+  <section class="palco-moldura" aria-labelledby="palcoTit">
+    <h2 id="palcoTit" class="so-leitor">Palco: o jogador e o Galo</h2>
+    <div class="palco" id="palco">
+      <canvas id="cv" aria-hidden="true"></canvas>
+      <span class="calmo" id="calmo" hidden>Movimento reduzido<span class="longo"> · sem respirar nem piscar</span></span>
+      <div class="fala" id="fala" hidden aria-hidden="true"><b id="falaNome"></b><p id="falaTexto"></p></div>
+    </div>
+    <p class="so-leitor" id="anuncio" aria-live="polite"></p>
+    <div class="modos" role="group" aria-label="O que eles fazem">
+      <button class="bt" type="button" data-acao="parado" aria-pressed="true"><span>Parado</span></button>
+      <button class="bt" type="button" data-acao="andar" aria-pressed="false"><span>Andar</span></button>
+      <button class="bt" type="button" data-acao="conversar" aria-pressed="false"><span>Conversar</span></button>
+      <button class="bt" type="button" data-acao="sair"><span id="sairTxt">Sair</span></button>
+    </div>
+  </section>
+
+  <section class="ficha" aria-labelledby="fichaTit">
+    <h2 id="fichaTit"><span class="k">Mesmos tempos</span> Personalidades diferentes</h2>
+    <div class="cols">
+      <div class="perso" id="persoJog"></div>
+      <div class="perso" id="persoGalo"></div>
+    </div>
+    <p class="nota">Respirar e piscar param com "reduzir movimento" ligado. Andar e falar continuam, porque respondem ao que você faz.</p>
+  </section>
+</main>
+
+<script src="../quarto/boneco.js?v=6"></script>
+<script src="../sistema/anima.js?v=12"></script>
+<script src="animacao.js?v=7"></script>
+</body>
+</html>

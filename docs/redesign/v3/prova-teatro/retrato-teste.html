@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>teste retrato</title>
+<style>body{margin:0;background:#151b2c;color:#ccc;font:11px sans-serif}canvas{image-rendering:pixelated;display:block;background:#2b3657}.f{display:flex;flex-wrap:wrap;gap:4px;padding:4px}.f div{text-align:center}</style>
+</head><body><div class="f" id="f"></div>
+<script src="boneco.js?v=9"></script><script src="boneco-cabelo.js?v=9"></script><script src="boneco-retrato.js?v=9"></script>
+<script>
+const Q = new URLSearchParams(location.search), ESC = +(Q.get('e') || 2);
+const base = { pele: 'clara', cabelo: 'castanho', corte: 'bagunca', olho: 'redondo', corOlho: 'castanho', rosto: 'oval', roupa: 'casaca' };
+const lista = JSON.parse(Q.get('l') || 'null') || BONECO_CABELO.nomes.map(c => ({ corte: c }));
+lista.forEach(v => {
+  const o = { ...base, ...v }, cv = BONECO.desenhaRetrato(document.createElement('canvas'), o, { expressao: v.expressao || 'neutro', piscando: v.piscando });
+  cv.style.width = cv.width * ESC + 'px'; cv.style.height = cv.height * ESC + 'px';
+  const d = document.createElement('div'); d.append(cv, Object.values(v).join(' ')); document.getElementById('f').append(d);
+});
+</script></body></html>

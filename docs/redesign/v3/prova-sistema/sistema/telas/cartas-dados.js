@@ -1,0 +1,107 @@
+/* gerado de lib/devo/cards.ts (texto literal do jogo) */
+window.CARTAS_DADOS=[
+{
+"id": "escudo",
+"n": "Escudo de Papelão",
+"num": "I",
+"r": "comum",
+"t": "Defesa",
+"nat": null,
+"arq": null,
+"peso": null,
+"ef": "Anula a primeira penalidade de tempo recebida.",
+"fl": "Melhor que nada. Por pouco.",
+"det": null
+},
+{
+"id": "xadrez_peao",
+"n": "Peão do Xadrez",
+"num": "II",
+"r": "incomum",
+"t": "Defesa",
+"nat": "Usus",
+"arq": "Jogos de Tabuleiro",
+"peso": 1,
+"ef": "A linha de frente não é lugar para fracos e amadores. Bom, não se eles não tiverem uma armadura!",
+"fl": "",
+"det": "Permite invocar uma armadura completa de cavaleiro, confeccionada em ferro impuro. Extremamente pesada e inflexível, a armadura oferece proteção física considerável, mas compromete a mobilidade de quem a veste, dificultando movimentos rápidos e ágeis. A invocação ocorre separadamente do corpo do usuário, de modo que o equipamento surge como um objeto independente e precisa ser vestido manualmente."
+},
+{
+"id": "xadrez_rei",
+"n": "Rei do Xadrez",
+"num": "III",
+"r": "rara",
+"t": "Trapaça",
+"nat": "Benedictio",
+"arq": "Jogos de Tabuleiro",
+"peso": 2,
+"ef": "Aqueles que reconhecem o soberano o protegerão a todo custo.",
+"fl": "",
+"det": "Durante um Deadly Vote, o portador pode proferir um discurso em tom autoritário, capaz de inspirar aqueles que escutarem sua voz. Caso os ouvintes sejam convencidos e decidam obedecer às suas ordens, receberão um aumento temporário de estamina. A intensidade e a duração do efeito dependem da influência exercida pelo discurso e da receptividade dos envolvidos, cabendo ao narrador determinar os benefícios concedidos de acordo com o desenvolvimento narrativo."
+},
+{
+"id": "xadrez_cavalo",
+"n": "Cavalo do Xadrez",
+"num": "IV",
+"r": "rara",
+"t": "Ataque",
+"nat": "Mutatio",
+"arq": "Jogos de Tabuleiro",
+"peso": 2,
+"ef": "Toque em um objeto de massa semelhante e transforme-o temporariamente em um cavalo saudável.",
+"fl": "",
+"det": "Permite transformar temporariamente qualquer objeto com massa igual ou superior a 400 kg em um cavalo saudável de qualquer raça. Embora a transformação resulte em um animal plenamente funcional, sua personalidade e seu comportamento não ficam sob o controle do usuário. O cavalo pode agir de maneira selvagem, imprevisível ou até mesmo hostil, tornando sua utilização potencialmente arriscada. A carta pode ser utilizada até duas vezes por Deadly Vote ou Campanha."
+},
+{
+"id": "xadrez_bispo",
+"n": "Bispo do Xadrez",
+"num": "V",
+"r": "rara",
+"t": "Informação",
+"nat": "Usus",
+"arq": "Jogos de Tabuleiro",
+"peso": 2,
+"ef": "Como um farol, ele sempre te encontra primeiro.",
+"fl": "",
+"det": "Permite invocar uma pequena cruz branca, aproximadamente do tamanho de um palmo, que funciona como um dispositivo de alarme. O objeto pode ser fixado em uma superfície e, sempre que alguém se aproximar a até 3 metros de sua posição ou tocar na superfície à qual está preso, emitirá um apito estridente e mudará de cor para vermelho. A intensidade sonora do alarme varia entre 80 dB e 102 dB, tornando-o útil para vigiar passagens, proteger locais e alertar sobre a aproximação de possíveis intrusos."
+},
+{
+"id": "xadrez_torre",
+"n": "Torre do Xadrez",
+"num": "VI",
+"r": "rara",
+"t": "Ataque",
+"nat": "Potentia",
+"arq": "Jogos de Tabuleiro",
+"peso": 3,
+"ef": "Destrua tudo o que estiver no seu caminho, mas use seu próprio corpo para isso.",
+"fl": "",
+"det": "Ao iniciar uma corrida em determinada direção, o portador pode ativar a habilidade da carta, envolvendo o próprio corpo em um mantra de poder. Como uma torre de cerco lançada contra as defesas inimigas, o usuário avança em linha reta, utilizando o próprio corpo para romper paredes e outras superfícies resistentes. Uma vez iniciada a investida, não pode realizar curvas nem interromper voluntariamente a aceleração durante o percurso de até 20 metros. Durante a colisão com obstáculos ao longo da investida, o dano recebido é reduzido em 50%, conforme os critérios narrativos."
+},
+{
+"id": "xadrez_rainha",
+"n": "Rainha do Xadrez",
+"num": "VII",
+"r": "ultra_rara",
+"t": "Tempo",
+"nat": "Potentia",
+"arq": "Jogos de Tabuleiro",
+"peso": 4,
+"ef": "Mova-se em qualquer direção, para qualquer lugar.",
+"fl": "",
+"det": "Ao ativar a carta, o portador invoca um cetro real de ouro que lhe permite realizar um teletransporte instantâneo. Após arremessar o objeto, o usuário pode fazer com que seu corpo desapareça e reapareça exatamente no local onde o cetro aterrissar, surgindo com ele nas mãos. A distância máxima da habilidade corresponde ao alcance do arremesso realizado. Caso o teletransporte não seja ativado em até dois turnos após o lançamento, o cetro desaparece e retorna à carta, encerrando a oportunidade de utilização."
+},
+{
+"id": "xadrez_tabuleiro",
+"n": "Tabuleiro do Xadrez",
+"num": "VIII",
+"r": "ultra_rara",
+"t": "Informação",
+"nat": "Dominatio",
+"arq": "Jogos de Tabuleiro",
+"peso": 3,
+"ef": "Todas as pessoas deste mundo são apenas ferramentas.",
+"fl": "",
+"det": "Permite ao portador observar, à distância, qualquer duelo em andamento entre Records durante um Deadly Vote ou uma Campanha, desde que todos os participantes envolvidos pertençam à mesma Corporação que o usuário. Por meio da carta, é possível acompanhar visualmente os combates em tempo real, independentemente da localização dos envolvidos. Entretanto, a observação não permite ouvir sons, diálogos ou quaisquer outras informações auditivas, restringindo o efeito exclusivamente à percepção visual dos confrontos."
+}
+];

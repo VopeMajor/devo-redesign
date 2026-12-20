@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEVO: a Igreja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@1&family=IM+Fell+English+SC&display=swap">
+<style>
+:root{--tinta:#0b0d14;--papel:#efe6d0;--ouro:#e6d3a0;--rubi:#8e1f2b;--sangue:#d7737d;--nanquim:#1a1710;--sepia:#4a3f2a;--prata:#c9ced8;--c:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#050609;color:var(--papel);font-family:"IM Fell DW Pica",Georgia,serif;font-style:italic;overscroll-behavior:none}
+body{position:fixed;inset:0;overflow:hidden}
+button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}[hidden]{display:none!important}ul,ol{list-style:none;padding:0}
+:focus-visible{outline:2px solid var(--papel);outline-offset:3px;box-shadow:0 0 0 5px #05060a}
+[tabindex="-1"]:focus{outline:none;box-shadow:none}
+.sc{font-family:"IM Fell English SC",serif;font-style:normal}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+strong{font-weight:400;color:var(--ouro)}
+/* ---------- a cena pintada */
+.cena{position:absolute;inset:0;overflow:hidden;background:#05060a}
+.cena .borrao{position:absolute;inset:-6%;background:center/cover no-repeat;filter:blur(26px) brightness(.32) saturate(.7);transition:opacity .9s var(--c)}
+.cena .quadro{position:absolute;left:50%;top:0;height:100%;aspect-ratio:2/3;transform:translateX(-50%);min-width:100%;background:50% 30%/cover no-repeat;transition:opacity .9s var(--c),transform 1.4s var(--c)}
+.cena .quadro::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,6,10,.85),transparent 9%,transparent 91%,rgba(5,6,10,.85)),linear-gradient(180deg,rgba(5,6,10,.7),transparent 18%,transparent 52%,rgba(5,6,10,.92) 86%)}
+.cena.troca .quadro,.cena.troca .borrao{opacity:0}
+.cena.escuro{opacity:0;transition:opacity .45s}
+.cena .po{position:absolute;inset:0;pointer-events:none}
+.cena .po i{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(240,225,190,.55);filter:blur(.4px);animation:po 14s linear infinite}
+@keyframes po{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-38vh) translateX(14px);opacity:0}}
+.tela{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.topo{position:relative;flex:none;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;z-index:5}
+.volta{width:64px;height:48px;display:grid;place-items:center}
+.volta img{width:60px;transform:scaleX(-1);filter:drop-shadow(0 3px 5px rgba(0,0,0,.8))}
+.tit{position:absolute;left:72px;right:72px;top:8px;text-align:center;pointer-events:none;text-shadow:0 2px 12px #000;font-weight:400}
+.tit small{display:block;font-size:11px;letter-spacing:.26em;margin-right:-.26em;color:var(--ouro)}
+.tit b{display:block;font-weight:400;font-size:clamp(23px,6.6vw,30px);line-height:1.1}
+/* ---------- o boneco de papel (Erick) */
+.palco{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);bottom:0;overflow:hidden;pointer-events:none}
+.boneco{position:absolute;left:0;right:0;top:var(--t,0px);margin:0 auto;width:max-content;height:var(--v,470px);transition:top .8s var(--c),height .8s var(--c);display:flex;align-items:flex-start;justify-content:center;transform-origin:50% 100%}
+.boneco[data-perto]{overflow:hidden;overflow:clip;overflow-clip-margin:4px}
+.boneco img{height:var(--a,470px);flex:none;transition:height .8s var(--c);width:auto;max-width:none;image-rendering:auto;filter:drop-shadow(1.5px 0 0 #e9dcbd) drop-shadow(-1.5px 0 0 #e9dcbd) drop-shadow(0 1.5px 0 #e9dcbd) drop-shadow(0 -1.5px 0 #e9dcbd) drop-shadow(0 14px 14px rgba(0,0,0,.75)) brightness(.97) sepia(.08)}
+.boneco[data-perto]::after{opacity:0}
+.boneco::after{content:"";position:absolute;left:50%;bottom:-6px;width:70%;height:18px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent);z-index:-1}
+.boneco.entra{animation:entra-b 1.1s var(--c) both}
+.boneco.vira{animation:vira .34s ease-in-out}
+.boneco.inclina{animation:inclina 1.2s var(--c)}
+.boneco.murchaLenta{animation:murcha 1.6s var(--c)}
+.boneco.ergue{animation:ergue .9s var(--c)}
+.boneco.balanca{animation:respira 5.5s ease-in-out infinite}
+@keyframes entra-b{0%{transform:translateX(-46vw) rotate(-4deg);opacity:0}60%{transform:translateX(3vw) rotate(1.5deg);opacity:1}80%{transform:translateX(-1vw) rotate(-.6deg)}100%{transform:none}}
+@keyframes vira{50%{transform:scaleX(.08)}}
+@keyframes inclina{40%{transform:rotate(3.2deg)}100%{transform:none}}
+@keyframes murcha{40%{transform:translateY(8px) scaleY(.97)}100%{transform:none}}
+@keyframes ergue{40%{transform:translateY(-10px)}100%{transform:none}}
+@keyframes respira{0%,100%{transform:rotate(-.5deg)}50%{transform:rotate(.5deg) translateY(-2px)}}
+/* ---------- a caixa (fala e altar) */
+.cx{position:relative;flex:none;width:100%;max-width:640px;margin:auto auto 0;padding:0 10px calc(env(safe-area-inset-bottom) + 10px);z-index:4}
+.bl{position:relative;border-style:solid;border-color:transparent;border-width:34px 26px;border-image:url(img/rc-painel.webp) 11% fill stretch;filter:drop-shadow(0 6px 8px rgba(0,0,0,.7));padding:8px 6px 10px}
+.bl>*{position:relative}
+.fala .bl{min-height:190px;cursor:pointer}
+.quem{position:absolute;left:4px;top:-50px;min-width:150px;height:46px;display:grid;place-items:center;padding:0 22px;background:url(img/placa.webp) 50%/100% 100% no-repeat;color:var(--nanquim);font-weight:400;font-size:19px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.7));z-index:2}
+.tx{font-size:18px;line-height:1.4;min-height:4.2em;animation:surge .4s var(--c) both}
+.tx.narra{text-align:center;color:rgba(239,230,208,.86);font-size:17px}
+.tx.eu{color:#f3ead6}
+.tx.sis{text-align:center;font-family:"IM Fell English SC",serif;font-style:normal;font-size:15px;letter-spacing:.06em;color:var(--ouro)}
+.nav{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:8px}
+.esc{display:grid;gap:8px;margin-top:4px}
+.esc .bt{width:100%;min-height:52px;text-align:left;place-items:center start;padding:6px 4px;font-size:14px;text-transform:none;letter-spacing:.04em}
+.bt{display:inline-grid;place-items:center;min-width:120px;min-height:54px;padding:6px 6px;border-style:solid;border-color:transparent;border-width:0 28px;border-image:url(img/etiqueta.webp) 0 23% fill/0 28px stretch;color:var(--nanquim);font-family:"IM Fell English SC",serif;font-style:normal;font-size:13.5px;letter-spacing:.1em;line-height:1.2;text-align:center;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7));transition:transform .2s var(--c),filter .2s var(--c);animation:surge .4s var(--c) both}
+.bt:active{transform:scale(.97)}
+.lk{display:inline-grid;place-items:center;min-height:44px;padding:0 10px;font-family:"IM Fell English SC",serif;font-style:normal;font-size:13px;letter-spacing:.12em;color:var(--ouro);border-bottom:1px solid rgba(230,211,160,.5)}
+/* altar */
+.altar .bl{max-height:min(68dvh,620px);display:flex;flex-direction:column}
+.altar .rol{overflow:auto;margin:0 -6px;padding:0 6px 4px;scrollbar-width:thin;scrollbar-color:#5a4d32 transparent}
+.altar h2{font-weight:400;font-size:23px;text-align:center;line-height:1.1}
+.altar .sub{font-size:15.5px;line-height:1.32;color:rgba(239,230,208,.8);text-align:center;margin:4px 0 10px}
+.ops{display:grid;gap:12px}
+.op{position:relative;display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;width:100%;text-align:left;color:var(--nanquim);border-style:solid;border-color:transparent;border-width:20px 18px 20px;border-image:url(img/ca-pagina.webp) 150 fill/20px 18px stretch;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55));transition:transform .25s var(--c),filter .25s var(--c);animation:surge .45s var(--c) both}
+.op:not(:disabled):active{transform:scale(.98)}
+.op:disabled{filter:grayscale(.7) brightness(.62) drop-shadow(0 4px 5px rgba(0,0,0,.55))}
+.op>img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.op b{display:block;font-weight:400;font-size:18px;line-height:1.12}
+.op b em{display:block;margin-top:1px;font-size:12.5px;color:#6b5a3a;font-family:"IM Fell English SC",serif;font-style:normal;letter-spacing:.06em}
+.op small{display:block;font-size:14.5px;line-height:1.28;color:#3d3423;margin-top:2px}
+.prob{display:flex;height:8px;margin-top:7px;border:1px solid rgba(26,23,16,.55);border-radius:1px;overflow:hidden}
+.prob i{display:block;flex:var(--p);height:100%}
+.prob .nada{background:repeating-linear-gradient(135deg,#6b5a3a 0 2px,#d8c9a6 2px 5px)}
+.prob .ben{background:linear-gradient(#e6d3a0,#b8964d)}
+.prob .mal{background:linear-gradient(#a8323e,#6d1019)}
+.pl{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px;font-size:12px;letter-spacing:.04em;color:#4a3f2a;font-family:"IM Fell English SC",serif;font-style:normal}
+.pl span::before{content:"";display:inline-block;width:8px;height:8px;margin-right:4px;vertical-align:0;border:1px solid rgba(26,23,16,.5)}
+.pl .nada::before{background:#bfae88}.pl .ben::before{background:#d2b878}.pl .mal::before{background:#8e1f2b}
+.altar .fim{display:flex;justify-content:center;margin-top:12px}
+/* ---------- resultado */
+.res{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:rgba(5,6,10,.92);cursor:pointer}
+.res .halo{position:absolute;left:50%;top:40%;width:min(120vw,560px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,var(--h,rgba(255,210,130,.3)),transparent 70%);animation:halo 1.1s var(--c) both;pointer-events:none}
+.res .q{position:relative;font-size:12px;letter-spacing:.2em;color:var(--ouro);animation:fade .4s .15s both}
+.res .selo{position:relative;width:150px;margin-top:18px;animation:bate .45s cubic-bezier(.3,1.5,.5,1) .25s both}
+.res .selo img{width:100%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.7))}
+.res .selo img.ob{position:absolute;left:50%;top:44%;width:52%;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.res h2{position:relative;font-weight:400;font-size:clamp(28px,8vw,40px);line-height:1.08;margin-top:18px;animation:fade .4s .45s both}
+.res p.n{position:relative;font-size:17px;line-height:1.35;color:rgba(239,230,208,.88);max-width:32ch;margin-top:8px;animation:fade .4s .55s both}
+.res p.pd{position:relative;font-size:13.5px;color:rgba(239,230,208,.55);max-width:34ch;margin-top:8px}
+.res p.t{position:relative;font-size:11px;letter-spacing:.2em;color:rgba(239,230,208,.55);margin-top:24px;animation:fade .4s .9s both}
+@keyframes halo{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}}
+@keyframes bate{from{opacity:0;transform:scale(1.8) rotate(-12deg)}}
+@keyframes fade{from{opacity:0}}
+/* ---------- aldrava */
+.ald{position:fixed;left:50%;top:38%;width:min(52vw,230px);transform:translate(-50%,-50%);z-index:30;pointer-events:none;filter:drop-shadow(0 12px 18px rgba(0,0,0,.8))}
+.ald.bate{animation:bate-a 1s var(--c) both}
+@keyframes bate-a{0%{opacity:0;transform:translate(-50%,-50%) scale(.85)}25%{opacity:1;transform:translate(-50%,-50%) rotate(-9deg)}45%{transform:translate(-50%,-50%) rotate(4deg) scale(1.04)}55%{transform:translate(-50%,-50%) scale(.98)}100%{opacity:1;transform:translate(-50%,-50%)}}
+.tremor{animation:tremor .45s linear}
+@keyframes tremor{20%{transform:translate(3px,-2px)}40%{transform:translate(-3px,2px)}60%{transform:translate(2px,1px)}80%{transform:translate(-1px,-1px)}}
+.msg{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);width:max-content;max-width:92vw;padding:8px 16px;background:#11131c;border:1px solid var(--ouro);font-size:15px;line-height:1.3;text-align:center;z-index:70;box-shadow:0 8px 20px #000}
+@keyframes surge{from{opacity:0;transform:translateY(8px)}}
+@media(min-width:900px){
+ .cx{max-width:720px}
+ .altar .bl{max-height:min(74dvh,680px)}
+ .tela.alt .boneco{right:auto;left:max(5vw,calc(50% - 600px));transition:left .6s var(--c),top .8s var(--c),height .8s var(--c)}
+ .tela.alt .cx{position:absolute;right:max(4vw,calc(50% - 620px));top:76px;bottom:18px;width:min(50vw,660px);max-width:none;margin:0;padding:0;display:flex;align-items:center}
+ .tela.alt .altar .bl,.tela.alt .cx.altar .bl{max-height:100%;width:100%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="cena" id="cena"><div class="borrao" id="borrao"></div><div class="quadro" id="quadro" role="img" aria-label="A Catedral de Damasco"></div><div class="po" id="po" aria-hidden="true"></div></div>
+<div class="tela" id="tela">
+ <header class="topo">
+  <button class="volta" id="sair" aria-label="Sair da Catedral"><img src="img/mao.webp" alt=""></button>
+  <h1 class="tit"><small class="sc">Ato XI</small><b>A Igreja</b></h1>
+  <span style="width:64px"></span>
+ </header>
+ <div class="palco" id="palco"><div class="boneco" id="boneco" hidden><img id="erick" src="img/ig-erick-neutro.webp" alt=""></div></div>
+ <div class="cx" id="cx" aria-live="polite"></div>
+</div>
+<img class="ald" id="ald" src="img/ig-aldrava.webp" alt="" hidden>
+<div class="res" id="res" role="dialog" aria-modal="true" aria-labelledby="rest" hidden></div>
+<div class="msg" id="msg" role="status" hidden></div>
+<script>
+/* DEVO v3 · teatro de papel · A Igreja (Catedral de Damasco) — prova.
+   Mantém o que o protótipo v2 fazia (docs/redesign/v2/kit3/catedral.html, texto literal do Rup em docs/redesign/v2/NOTAS-RUP-02-11.md):
+   primeira visita (fachada, [Deixar para outro dia] / [Usar a aldrava], encontro com Erick Zorak e todas as escolhas, +100 Karma de Caos,
+   Nova área desbloqueada), saudações e despedidas sorteadas, o altar (Orar com 3 desejos; Oferendas com estoque e probabilidades;
+   Bênçãos, Maldições e "Nada"), reação do Erick ao resultado e sair da Catedral. Erick usa os sprites que já existiam (NPCs ficam).
+   Testes: ?cena=primeira|volta · ?altar=orar|ofer · ?forca=0|1|2 (resultado fixo) · ?g=a · ?recarregar=1 (estoque cheio) */
+const q=new URLSearchParams(location.search),$=i=>document.getElementById(i),calmo=matchMedia('(prefers-reduced-motion: reduce)');
+const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const ler=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},grava=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const sorteia=a=>a[Math.floor(Math.random()*a.length)];
+const g=(a,b)=>q.get('g')==='a'?b:a;
+function diz(t){const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(diz.t);diz.t=setTimeout(()=>m.hidden=true,3800)}
+for(let k=0;k<16;k++){const s=document.createElement('i');s.style.cssText=`left:${(k*37+5)%100}%;top:${40+(k*23)%55}%;animation-duration:${10+k%5*3}s;animation-delay:${-k*1.7}s`;$('po').append(s)}
+/* ---------- cena e boneco */
+let ONDE='';
+function cena(x){if(ONDE===x)return;const c=$('cena'),src=`img/ig-${x==='fora'?'fachada':'nave'}.webp`;
+ const poe=()=>{$('quadro').style.backgroundImage=$('borrao').style.backgroundImage=`url(${src})`;$('quadro').setAttribute('aria-label',x==='fora'?'A fachada da Catedral de Damasco, à noite':'A nave da Catedral, com o altar ao fundo');c.classList.remove('troca')};
+ if(ONDE&&!calmo.matches){c.classList.add('troca');setTimeout(poe,650)}else poe();ONDE=x}
+const POSES=['neutro','livro','sorriso','suspiro','observando','interessado','decepcionado','convite'],PISCA=new Set(POSES.filter(p=>p!=='suspiro'));
+const REAGE={suspiro:'murchaLenta',interessado:'inclina',decepcionado:'ergue'};
+POSES.forEach(p=>{const i=new Image();i.src=`img/ig-erick-${p}.webp`;if(PISCA.has(p)){const j=new Image();j.src=`img/ig-erick-${p}-pisca.webp`}});
+let POSE=null,INTEIRO=false;
+/* enquadramento: corpo inteiro só quando ele aparece pela primeira vez; depois a "câmera" chega perto e a caixa cobre da cintura para baixo */
+function arruma(){const b=$('boneco'),H=$('palco').clientHeight,cx=$('cx').offsetHeight,desk=innerWidth>=900;let h,t;
+ if(INTEIRO){h=Math.max(200,Math.min(H-cx-8,desk?560:470));t=H-cx-h}else{h=Math.min((H-(desk?210:200))/(desk?.66:.66),desk?880:780);t=desk?4:8}
+ b.style.setProperty('--a',h+'px');b.style.setProperty('--v',Math.min(h,H-t)+'px');b.style.setProperty('--t',t+'px');if(INTEIRO)delete b.dataset.perto;else b.dataset.perto=''}
+new ResizeObserver(()=>arruma()).observe($('cx'));addEventListener('resize',arruma);
+function erick(pose,mostra,op={}){const b=$('boneco'),im=$('erick');
+ if(!pose){b.hidden=true;POSE=null;return}
+ INTEIRO=!!op.inteiro;arruma();
+ const nova=pose!==POSE;POSE=pose;im.src=`img/ig-erick-${pose}.webp`;im.alt=`Erick Zorak, ${pose}`;
+ if(b.hidden){b.hidden=false;if(op.entra){b.className='boneco entra';b.addEventListener('animationend',()=>b.className='boneco balanca',{once:true});return}}
+ const r=op.reage||(nova?REAGE[pose]||'vira':null);if(r&&r!=='nada'){b.className='boneco';void b.offsetWidth;b.className='boneco '+r;b.addEventListener('animationend',()=>b.className='boneco balanca',{once:true})}}
+(function pisca(){setTimeout(()=>{if(POSE&&PISCA.has(POSE)&&!$('boneco').hidden){const p=POSE,im=$('erick');im.src=`img/ig-erick-${p}-pisca.webp`;setTimeout(()=>{if(POSE===p)im.src=`img/ig-erick-${p}.webp`},140)}pisca()},2600+Math.random()*3200)})();
+/* ---------- diálogo */
+const N=(t,antes)=>({q:'narra',t,antes}),J=t=>({q:'Você',t}),E=(t,pose='neutro',quem='Erick Zorak')=>({q:quem,t,antes:()=>erick(pose)}),SIS=(t,ef)=>({q:'Sistema',t,ef});
+let EMDIALOGO=false;
+function dialogo(NOS,inicio,fim){EMDIALOGO=true;let no,i=0;const cx=$('cx');
+ const vai=id=>{no=NOS[id];i=0;no.efeito&&no.efeito();passo()};
+ const passo=()=>{if(i<no.falas.length){mostra(no.falas[i++]);return}if(no.escolha){escolhe(no.escolha);return}if(no.proximo){vai(no.proximo);return}EMDIALOGO=false;fim(no.fim)};
+ const mostra=f=>{$('tela').classList.remove('alt');f.antes&&f.antes();f.ef&&f.ef();const cls=f.q==='narra'?'narra':f.q==='Você'?'eu':f.q==='Sistema'?'sis':'';
+  cx.className='cx fala';cx.innerHTML=`<div class="bl" id="caixa">${f.q!=='narra'?`<b class="quem sc">${esc(f.q)}</b>`:''}<p class="tx ${cls}">${esc(f.t)}</p><div class="nav">${bt(i>=no.falas.length&&!no.escolha&&!no.proximo&&no.fim?'Continuar':'Continuar ›','data-seg')}</div></div>`;
+  $('caixa').onclick=e=>{if(e.target.closest('.quem'))return;passo()};cx.querySelector('[data-seg]').focus({preventScroll:true})};
+ const escolhe=ops=>{const ult=no.falas[no.falas.length-1];cx.className='cx fala';
+  cx.innerHTML=`<div class="bl">${ult&&ult.q!=='narra'?`<b class="quem sc">${esc(ult.q)}</b>`:''}${ult?`<p class="tx ${ult.q==='narra'?'narra':ult.q==='Você'?'eu':''}" style="min-height:0;margin-bottom:8px">${esc(ult.t)}</p>`:''}<div class="esc" role="group" aria-label="Escolha uma resposta">${ops.map(([t,id],k)=>bt(`${k+1} — ${esc(t)}`,`data-id="${id}" style="animation-delay:${k*70}ms"`)).join('')}</div></div>`;
+  cx.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>vai(b.dataset.id));cx.querySelector('[data-id]').focus({preventScroll:true})};
+ vai(inicio)}
+const bt=(t,at='')=>`<button class="bt" ${at}>${t}</button>`;
+/* ---------- primeira visita (texto literal) */
+function primeiraVisita(){cena('fora');erick(null);
+ const NOS={
+  a:{falas:[J('“O mundo não possui mais as mesmas cores desde que esses acontecimentos estranhos começaram a fazer parte da minha vida.”'),J('“Talvez exista algum lugar onde eu ainda possa me sentir bem.”'),J('“Ouvi dizer que existe uma igreja nas redondezas...”'),J('“Eu deveria ir até lá.”'),
+   N('[ … ]'),N('[Ouço o tinido de um sino pesado.]',()=>tremor()),N('[O som é tão alto que sinto vontade de cobrir os ouvidos.]'),
+   N('[Nunca considerei a possibilidade de encontrar algo tão fantasioso nesta cidade. Parece uma igreja antiga, semelhante a uma basílica histórica da qual nunca ouvi falar em lugar algum, nem na internet, nem na televisão. Sua presença transmite uma sensação muito mais pesada e sufocante do que a de qualquer outro templo religioso. Não é acolhedora. É intimidadora.]'),
+   N('[Tanto sua arquitetura quanto o silêncio que a envolve parecem deliberadamente construídos para afastar visitantes. Nada nela me parece convidativo o bastante para despertar o desejo de entrar.]'),
+   N('[E os simbolismos espalhados pela entrada... Embora lembrem vagamente aqueles encontrados em algumas vertentes do cristianismo, são diferentes demais para serem associados a qualquer religião que eu conheça.]'),
+   J('“Mesmo com toda essa arquitetura, duvido que seja um templo comum de alguma religião convencional.”'),J('“É completamente diferente de todos os outros templos pelos quais passei até hoje.”'),
+   J('“Talvez agora, sendo alguma coisa diferente de um ser humano, eu finalmente consiga enxergar essas coisas. Essa energia absurda, essa aura... É completamente sobrenatural. Ela me lembra um Deadly Vote.”'),
+   J('“Será que eu deveria mesmo entrar?”')],
+   escolha:[['[Deixar para outro dia]','casa'],['[Usar a aldrava]','aldrava']]},
+  casa:{falas:[],fim:'casa'},
+  aldrava:{falas:[N('[Som de uma batida pesada.]',()=>aldrava()),J('“Foi bem mais alto do que eu esperava.”'),N('[ … ]',()=>{$('ald').hidden=true}),N('[Depois de alguns minutos esperando, percebi que ninguém viria me atender.]'),N('[Decidi, então, tentar abrir a porta por conta própria. E, para minha surpresa...]'),N('[Crec.]'),
+   N('[ ... ]',()=>cena('dentro')),J('“É tão grande quanto parecia por fora.”'),J('“Tudo aqui parece tão silencioso. Não vejo ninguém além de mim.”'),J('“Será que vim em um horário ruim?”'),
+   {q:'???',t:'De forma alguma, Record.'},
+   N('[O susto me faz virar imediatamente na direção da voz. Só então percebo a presença de alguém que esteve bem atrás de mim durante todo esse tempo.]',()=>erick('neutro',true,{entra:1,inteiro:1})),
+   N('[Era uma figura alta, de aparência masculina, pele acobreada e rosto completamente desprovido de pelos. Seus cabelos eram finos, e vestia uma batina preta, ornamentada com diversos acessórios prateados.]'),
+   E('Não tenha medo.','neutro','???'),E('Estive observando. Apenas fiquei curioso para saber se você realmente entraria ou não...','observando','???')],
+   escolha:[['Quem é você?','q1'],['Como você leu minha mente?','q2'],['Por quê?','q3']]},
+  q1:{falas:[E(`Meu nome é Erick Zorak. Sou o Bispo e humilde aprendiz do Arcebispo desta Catedral que tu, ${g('humilde servo','humilde serva')}, agora contemplas.`,'sorriso','???')],proximo:'obs'},
+  q2:{falas:[E('Perdão, mas isso não parece algo que alguém consiga fazer com tanta facilidade.','neutro','???')],proximo:'obs'},
+  q3:{falas:[E('...','neutro','???')],proximo:'obs'},
+  obs:{falas:[E('Consigo observar as pessoas que passam pela rua lá de cima. Geralmente fico imaginando quem será a próxima a atravessar aquela porta... E gosto de tentar adivinhar.','observando')],
+   escolha:[['O que é este lugar?','l1'],['Aqui não é normal, certo?','l2']]},
+  l1:{falas:[E('Uma Catedral... Conhecida como Igreja Ortodoxa de Damasco. Cuidamos de todos os assuntos que você possa imaginar.')],proximo:'p3'},
+  l2:{falas:[E('Isso quem deve me dizer é você. Para mim, tudo aqui parece completamente normal.','interessado')],proximo:'p3'},
+  p3:{falas:[],escolha:[['Você é um péssimo mentiroso.','r'],['Quero sair daqui. Não sei do que você está falando!','r'],['O que posso conseguir neste lugar?','r']]},
+  r:{falas:[E('[Suspiro...]','suspiro'),E('Eu estava desconfiando. Então é verdade. Você é um de nós.','neutro'),
+   E('Mencionei aquela palavra com R logo no início da nossa conversa. Mas você reagiu tão naturalmente... Nem sequer me perguntou o que eu queria dizer com aquilo. Acho que acabei acertando meu palpite.','sorriso')],
+   escolha:[['...','d'],['Você está errado.','d'],['Isso é verdade.','d'],['E daí?','d']]},
+  d:{falas:[E('Diga-me, o que um Record que nunca vi antes está fazendo por aqui?','observando')],
+   escolha:[[`Estou... ${g('confuso','confusa')}.`,'e12'],['Eu não sei.','e12'],['Senti que este lugar era especial, então decidi entrar.','e3'],['Sou um novato da Companhia de Despertados.','e4']]},
+  e12:{falas:[E('Isso era esperado.')],proximo:'fim'},
+  e3:{falas:[E('Então você sente...','interessado'),SIS('+100 Karma de Caos.',()=>{grava('v3t-karma-caos',ler('v3t-karma-caos',0)+100);diz('+100 Karma de Caos')})],proximo:'fim'},
+  e4:{falas:[E('É mesmo? Decepcionante.','decepcionado')],proximo:'fim'},
+  fim:{falas:[E('Parece existir muito conflito dentro de você. Talvez devesse aproveitar esta oportunidade que o destino lhe concedeu... Quem sabe este não seja, afinal, o seu verdadeiro lugar?'),
+   E('Por que não aproveita esta oportunidade para orar comigo?','convite'),
+   SIS('[Sistema: Nova área desbloqueada — Catedral de Damasco.]',()=>grava('v3t-catedral',1)),SIS('[Sistema: A partir de agora, sempre que sair de casa, você poderá escolher a Catedral de Damasco como um de seus destinos.]'),
+   E('Venha. Tente pelo menos uma vez.','convite')],fim:'altar'}};
+ dialogo(NOS,'a',f=>f==='casa'?vaiEmbora():altar())}
+function tremor(){if(calmo.matches)return;const c=$('cena');c.classList.remove('tremor');void c.offsetWidth;c.classList.add('tremor')}
+function aldrava(){const a=$('ald');a.hidden=false;a.classList.remove('bate');void a.offsetWidth;a.classList.add('bate');setTimeout(tremor,300)}
+/* ---------- saudações e despedidas (literais) */
+const SAUDA=[`Você de novo? Seja ${g('bem-vindo','bem-vinda')}.`,'Fico feliz que isso tenha se tornado um hábito.','É sempre bom encontrar rostos familiares.','O que há de tão interessante nesta igreja?','Você, hum?','Não sei exatamente no que acredita, mas devo admitir que sua fé é admirável.'];
+const ADEUS=['É um pouco mais cedo do que eu gostaria, mas... até logo.','Já vai, não é? Então, adeus.','É sempre bom ver você... Ficarei aguardando nosso próximo encontro.','Ora, ora. Saindo de fininho, hum? Vá pela sombra.','Ainda consigo enxergar você da torre do sino. Vá pela calçada... E tome cuidado.','[ Suspira tristemente... ]'];
+function visitaComum(){cena('dentro');const p=sorteia(['sorriso','observando','interessado','livro']);erick(p,true,{entra:1});dialogo({s:{falas:[E(sorteia(SAUDA),p)],fim:'altar'}},'s',altar)}
+function despede(){const t=sorteia(ADEUS);dialogo({d:{falas:[E(t,t.startsWith('[')?'suspiro':sorteia(['neutro','observando','sorriso']))],fim:'casa'}},'d',vaiEmbora)}
+function vaiEmbora(){$('cena').classList.add('escuro');setTimeout(()=>location.href='index.html?o=10',calmo.matches?0:420)}
+$('sair').onclick=()=>{if(ONDE==='dentro'&&!EMDIALOGO)despede();else if(!EMDIALOGO||ONDE==='fora')vaiEmbora();else vaiEmbora()};
+/* ---------- o altar */
+const BEN={
+ 'Bênção do Amigo':'Faz com que seu NPC favorito apareça em sua residência durante três dias consecutivos, a partir do seu próximo retorno para casa.',
+ 'Bênção do Guerreiro':'Reduz passivamente em 50% a perda de Tempo durante 24 horas.',
+ 'Bênção do Artista':'Aumenta em 30% suas chances de sucesso na confecção de cartas durante as próximas 4 horas.',
+ 'Bênção do Vidente':'Dobra sua recompensa de Tempo uma única vez no próximo Deadly Vote que você vencer.',
+ 'Maldição do Alcoólatra':'Reduz em 5% sua afinidade com o NPC favorito.',
+ 'Maldição do Tolo':'Aumenta em 25% a velocidade de perda de Tempo durante as próximas 24 horas.',
+ 'Maldição do Golpista':'Aumenta em 30% suas chances de falha na confecção de cartas durante as próximas 5 tentativas.',
+ 'Maldição do Charlatão':'Reduz em 30% suas recompensas de Tempo nos próximos três Deadly Votes dos quais participar.'};
+const OFERENDAS=[
+ {id:'arroz',n:'Arroz Branco',d:'Arroz fresquinho, ainda dentro do pacote. Despeje-o sobre si mesmo para atrair boa sorte.',r:[['Nada',30],['Bênção do Amigo',40],['Maldição do Alcoólatra',30]]},
+ {id:'tambor',n:'Tambor Antigo',d:'Um antigo tambor tribal. Bata nele com força até que se quebre, atraindo energias poderosas.',r:[['Nada',30],['Bênção do Guerreiro',30],['Maldição do Tolo',40]]},
+ {id:'flauta',n:'Flauta de Osso',d:'Uma flauta confeccionada com os ossos de alguém. Toque uma melodia de olhos fechados e aguarde para descobrir o que os espíritos reservaram para você.',r:[['Nada',30],['Bênção do Artista',30],['Maldição do Golpista',40]]},
+ {id:'mascara',n:'Máscara Xamã',d:'A antiga máscara de madeira de um mestre da feitiçaria. Dance enquanto a utiliza e, antes de quebrá-la, pronuncie seu nome em voz alta para tornar possível o impossível.',r:[['Nada',20],['Bênção do Vidente',40],['Maldição do Charlatão',40]]}];
+const ORAR=[
+ {id:'saude',n:'A — Desejar por saúde',d:'Possibilidade de receber uma bênção que concede Tempo adicional.',img:'exvoto-saude'},
+ {id:'estab',n:'B — Desejar estabilidade',d:'Possibilidade de receber uma bênção que concede Créditos adicionais.',img:'exvoto-estab'},
+ {id:'rel',n:'C — Desejar melhores relações',d:'Possibilidade de receber Essências de Afinidade correspondentes aos três NPCs com os quais você possui os maiores vínculos.',img:'exvoto-rel'}];
+const CHEIO={arroz:2,tambor:1,flauta:1,mascara:1};
+let INV=q.has('recarregar')?{...CHEIO}:ler('v3t-oferendas',{...CHEIO});
+const tipo=r=>r==='Nada'?'nada':r.startsWith('Bênção')?'ben':'mal';
+function painel(html,foco){$('tela').classList.add('alt');const cx=$('cx');cx.className='cx altar';cx.innerHTML=`<div class="bl"><div class="rol">${html}</div></div>`;const f=cx.querySelector(foco||'button');f&&f.focus({preventScroll:true});cx.querySelector('.rol').scrollTop=0}
+function altar(){cena('dentro');if(!POSE)erick('livro',true,{entra:1});else erick('livro');
+ painel(`<h2>Erick Zorak</h2><p class="sub">O que você deseja fazer?</p><div class="ops">
+  <button class="op" data-v="orar"><img src="img/ig-exvoto-rel.webp" alt=""><span><b>1 - Orar.</b><small>Mesmo sem oferecer qualquer objeto, você ainda pode realizar uma oração e manifestar determinados desejos.</small></span></button>
+  <button class="op" data-v="ofer" style="animation-delay:70ms"><img src="img/ig-arroz.webp" alt=""><span><b>2 - Oferecer uma oferenda.</b><small>Selecione uma das oferendas disponíveis e realize o ritual correspondente para tentar obter uma bênção ou maldição.</small></span></button></div>
+  <div class="fim">${bt('Sair da Catedral','data-v="sair"')}</div>`);
+ $('cx').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>({orar,ofer,sair:despede})[b.dataset.v]())}
+function orar(){
+ painel(`<h2>Orar</h2><p class="sub">As orações realizadas sem oferendas possuem opções limitadas e resultados mais modestos.</p><div class="ops">
+  ${ORAR.map((o,k)=>`<button class="op" data-o="${o.id}" style="animation-delay:${k*70}ms"><img src="img/ig-${o.img}.webp" alt=""><span><b>${o.n}</b><small>[${o.d}]</small></span></button>`).join('')}</div>
+  <div class="fim">${bt('Voltar','data-v="v"')}</div>`);
+ $('cx').querySelector('[data-v]').onclick=altar;
+ $('cx').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=ORAR.find(x=>x.id===b.dataset.o);
+  resultado({k:'ben',de:'Oração',tit:o.n.slice(4),txt:o.d,img:o.img,pend:`Probabilidade e valor ainda não definidos${o.id==='estab'?'; "Créditos" ainda não existe no jogo':''}.`})})}
+function ofer(){
+ painel(`<h2>Oferendas disponíveis</h2><p class="sub">Cada oferenda possui probabilidades próprias de resultado. Portanto, consulte atentamente as informações disponíveis antes de decidir o que deseja sacrificar.</p><div class="ops">
+  ${OFERENDAS.map((o,i)=>{const n=INV[o.id]||0;return `<button class="op" data-f="${o.id}" ${n?'':'disabled'} style="animation-delay:${i*70}ms" aria-label="${esc(`${o.n}, você tem ${n}. ${o.d} ${o.r.map(([r,p])=>`${r} ${p}%`).join(', ')}`)}"><img src="img/ig-${o.id}.webp" alt=""><span><b>${String(i+1).padStart(2,'0')}. ${o.n} <em>Você tem ${n}</em></b><small>${o.d}</small>
+   <span class="prob" aria-hidden="true">${o.r.map(([r,p])=>`<i class="${tipo(r)}" style="--p:${p}"></i>`).join('')}</span>
+   <span class="pl" aria-hidden="true">${o.r.map(([r,p])=>`<span class="${tipo(r)}">${r} ${p}%</span>`).join('')}</span></span></button>`}).join('')}</div>
+  <div class="fim">${bt('Voltar','data-v="v"')}</div>`,'.op:not(:disabled),[data-v]');
+ $('cx').querySelector('[data-v]').onclick=altar;
+ $('cx').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const o=OFERENDAS.find(x=>x.id===b.dataset.f);if(!INV[o.id])return;INV[o.id]--;grava('v3t-oferendas',INV);
+  let x=Math.random()*100,r='Nada';for(const [n,p] of o.r){if(x<p){r=n;break}x-=p}
+  if(q.has('forca'))r=o.r[+q.get('forca')][0];
+  resultado({k:tipo(r),de:o.n,tit:r,txt:r==='Nada'?'Nada aconteceu.':BEN[r],img:o.id,volta:ofer})})}
+let REAC=null,VOLTA=null;
+function resultado({k,de,tit,txt,img,pend,volta}){const r=$('res');
+ r.style.setProperty('--h',k==='ben'?'rgba(255,214,140,.32)':k==='mal'?'rgba(190,40,60,.34)':'rgba(150,150,170,.16)');
+ r.innerHTML=`<span class="halo"></span><p class="q sc">${esc(de)}</p><div class="selo"><img src="img/rc-selo-${k==='ben'?'ouro':k==='mal'?'rubi':'negro'}.webp" alt=""><img class="ob" src="img/ig-${img}.webp" alt=""></div>
+  <h2 id="rest">${esc(tit)}</h2><p class="n">${esc(txt)}</p>${pend?`<p class="pd">${esc(pend)}</p>`:''}<p class="t sc">Toque para continuar</p>`;
+ r.hidden=false;$('tela').inert=true;REAC=tit.startsWith('Maldição')?['sorriso','inclina']:tit==='Nada'?['suspiro','murchaLenta']:['neutro','nada'];VOLTA=volta||null}
+function fimRes(){$('res').hidden=true;$('tela').inert=false;if(VOLTA)VOLTA();else altar();if(REAC){const [p,rr]=REAC;REAC=null;erick(p,false,{reage:rr})}}
+$('res').addEventListener('click',fimRes);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('res').hidden)fimRes()});
+/* ---------- começo */
+if(q.get('cena')==='primeira'){try{localStorage.removeItem('v3t-catedral')}catch{}}
+if(q.get('cena')==='volta')grava('v3t-catedral',1);
+if(q.get('altar')){cena('dentro');erick('livro',true);(q.get('altar')==='ofer'?ofer:q.get('altar')==='orar'?orar:altar)()}
+else if(ler('v3t-catedral',0))visitaComum();else primeiraVisita();
+</script>
+</body>
+</html>

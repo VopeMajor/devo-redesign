@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEVO: as Virtudes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@1&family=IM+Fell+English+SC&display=swap">
+<style>
+:root{--tinta:#0b0d14;--papel:#efe6d0;--ouro:#e6d3a0;--rubi:#8e1f2b;--nanquim:#1a1710;--sepia:#4a3f2a;--c:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#050609;color:var(--papel);font-family:"IM Fell DW Pica",Georgia,serif;font-style:italic;overscroll-behavior:none}
+body{position:fixed;inset:0;overflow:hidden}
+button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}[hidden]{display:none!important}ul,ol{list-style:none;padding:0}
+:focus-visible{outline:2px solid var(--papel);outline-offset:3px;box-shadow:0 0 0 5px #05060a}
+[tabindex="-1"]:focus{outline:none;box-shadow:none}
+.sc{font-family:"IM Fell English SC",serif;font-style:normal}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+strong{font-weight:400;color:var(--ouro)}
+.fundo{position:absolute;inset:-2%;background:url(img/pano-virtudes.webp) 50% 30%/cover;filter:brightness(.34)}
+.veu{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,6,10,.88),rgba(5,6,10,.52) 30%,rgba(5,6,10,.88))}
+.tela{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.topo{position:relative;flex:none;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 8px}
+.volta{width:64px;height:48px;display:grid;place-items:center}
+.volta img{width:60px;transform:scaleX(-1);filter:drop-shadow(0 3px 5px rgba(0,0,0,.8))}
+.tit{position:absolute;left:70px;right:70px;top:8px;text-align:center;pointer-events:none;text-shadow:0 2px 12px #000;font-weight:400}
+.tit small{display:block;font-size:12px;letter-spacing:.3em;margin-right:-.3em;color:var(--ouro)}
+.tit b{display:block;font-weight:400;font-size:clamp(22px,6.4vw,30px);line-height:1.1}
+.corpo{flex:1;min-height:0;overflow:auto;overflow-x:hidden;padding:0 0 calc(env(safe-area-inset-bottom) + 20px);scrollbar-width:thin;scrollbar-color:#5a4d32 transparent}
+.vis{display:flex;flex-direction:column;min-height:100%}
+.painel{width:100%;max-width:560px;margin:0 auto;padding:0 12px}
+.k{display:block;font-size:11px;letter-spacing:.22em;color:var(--ouro);text-align:center}
+.lk{display:inline-grid;place-items:center;min-height:44px;padding:0 10px;font-family:"IM Fell English SC",serif;font-style:normal;font-size:13px;letter-spacing:.12em;color:var(--ouro);border-bottom:1px solid rgba(230,211,160,.5)}
+.bt{display:inline-grid;place-items:center;min-width:120px;min-height:54px;padding:6px 6px;border-style:solid;border-color:transparent;border-width:0 28px;border-image:url(img/etiqueta.webp) 0 23% fill/0 28px stretch;color:var(--nanquim);font-family:"IM Fell English SC",serif;font-style:normal;font-size:13px;letter-spacing:.1em;line-height:1.15;text-align:center;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7));transition:transform .2s var(--c),filter .2s var(--c)}
+.bt:active{transform:scale(.96)}.bt small{display:block;font-size:11px;letter-spacing:.14em;color:var(--sepia)}
+.bt:disabled{filter:grayscale(.6) brightness(.55)}
+.msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);width:max-content;max-width:92vw;padding:8px 16px;background:#11131c;border:1px solid var(--ouro);font-size:15px;line-height:1.3;text-align:center;z-index:40;box-shadow:0 8px 20px #000}
+.bl{margin:16px 0 0;position:relative;border-style:solid;border-color:transparent;border-width:34px 26px;border-image:url(img/rc-painel.webp) 11% fill stretch;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+.bl>*{position:relative}
+.bl h3{font-weight:400;font-size:22px;text-align:center;line-height:1.1;margin:0 0 10px}
+.bl p{font-size:16.5px;line-height:1.32;color:rgba(239,230,208,.92)}
+.cf{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px}
+.pp{height:1.25em;width:auto;vertical-align:-.28em;filter:drop-shadow(0 1px 2px #000)}
+/* medalhão do Arcano (peça dos Arcanos) e tiras de papel */
+.md{position:relative;display:grid;place-items:center;width:var(--m,46px);height:var(--m,46px);border-radius:50%;flex:none}
+.md>.in{position:absolute;inset:12.5%;border-radius:50%;background:#131931 50%/cover no-repeat}
+.md>img{position:absolute;inset:-23.1%;width:146.2%;height:146.2%;max-width:none;filter:drop-shadow(0 0 7px rgba(230,211,160,.9)) drop-shadow(0 2px 4px rgba(0,0,0,.8));pointer-events:none}
+.tira{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin-top:10px;padding:8px 30px 8px 22px;text-align:left;color:var(--nanquim);background:url(img/rc-tira.webp) 50%/100% 100% no-repeat;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));transition:transform .2s var(--c)}
+.tira:active{transform:scale(.985)}.tira .md{--m:40px}.tira>img{flex:none;height:42px;width:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.tira small{display:block;font-size:11px;letter-spacing:.14em;color:var(--rubi)}.tira b{display:block;font-weight:400;font-size:19px;line-height:1.1}
+.tira>span:nth-child(2){flex:1;min-width:0}.tira>i{font-style:normal;font-size:22px;color:var(--sepia)}
+.aguarda{font-size:12px;letter-spacing:.14em;line-height:1.5;color:var(--ouro);max-width:34ch;margin:12px auto 0;text-align:center}
+/* ---------- a Virtude Central */
+.cen{display:flex;align-items:center;gap:14px;margin-top:14px;text-shadow:0 2px 10px #000}
+.sol{position:relative;flex:none;width:clamp(124px,36vw,150px);margin:-8px -10px -8px -12px;aspect-ratio:1;container-type:inline-size}
+.sol>img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 12px rgba(230,211,160,.35)) drop-shadow(0 6px 8px rgba(0,0,0,.8));animation:roda 120s linear infinite}
+.sol>b{position:absolute;inset:0;display:grid;place-items:center;font-weight:400;font-size:19cqw;color:var(--nanquim);text-shadow:none}
+.sol.sobe>img{animation:roda 120s linear infinite,brilha 1.4s var(--c)}
+.ct{flex:1;min-width:0}.ct .k{text-align:left}
+.ct h2{font-weight:400;font-size:clamp(26px,7.6vw,32px);line-height:1.05}.ct h2 small{font-size:.55em;color:rgba(239,230,208,.75)}
+.barra{position:relative;height:9px;margin-top:8px;border:1px solid rgba(230,211,160,.7);background:rgba(8,10,22,.7)}
+.barra>i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,#f2e3b4,#b89a57);transition:width .7s var(--c)}
+.cl{font-size:11.5px;letter-spacing:.12em;line-height:1.45;color:rgba(239,230,208,.9);margin-top:6px}.cl b{font-weight:400;color:var(--ouro)}
+/* ---------- o retábulo: seis nichos */
+.ret{display:grid;grid-template-columns:repeat(3,minmax(0,104px));justify-content:space-evenly;gap:10px 4px;margin-top:10px}
+.ni{position:relative;display:block;width:100%;text-align:center}
+.ni>.cx{position:relative;display:block;width:100%;aspect-ratio:480/1106;container-type:inline-size;transition:transform .25s var(--c)}
+.ni:active>.cx{transform:scale(.97)}
+.cx>.nc{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.75))}
+.cx>.lz{position:absolute;left:14%;top:30%;width:72%;height:54%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,226,160,.5),transparent);mix-blend-mode:screen;opacity:0}
+.ni.pode .lz{opacity:1;animation:resp 3s ease-in-out infinite}
+.cx>.np{position:absolute;left:19%;top:41%;width:62%;filter:drop-shadow(0 4px 5px rgba(0,0,0,.75))}
+.ni.zero .np{filter:grayscale(.85) brightness(.62) drop-shadow(0 4px 5px rgba(0,0,0,.75))}
+.cx>.nn{position:absolute;left:25%;top:89.7%;width:50%;height:6.6%;display:grid;place-items:center;color:var(--nanquim);font-size:9.8cqw;letter-spacing:.02em;white-space:nowrap}
+.cx>.nl{position:absolute;right:1%;top:70.5%;width:35%;aspect-ratio:1;display:grid;place-items:center;font-size:15cqw;color:var(--nanquim)}
+.cx>.nl>img{position:absolute;inset:-23.1%;width:146.2%;height:146.2%;max-width:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.85))}.cx>.nl>b{position:relative;font-weight:400}
+.cx>.af{position:absolute;left:0;top:27.5%;width:27%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.8))}
+.cx>.tt{position:absolute;right:0;top:27.5%;width:27%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.85))}
+.cx>.hb{position:absolute;left:5%;bottom:11%;width:24%;transform:rotate(-12deg);filter:drop-shadow(0 3px 4px rgba(0,0,0,.85));animation:resp 1.8s ease-in-out infinite}
+.ni>.nr{display:block;margin-top:3px;font-size:13.5px;letter-spacing:.06em;color:var(--papel);text-shadow:0 2px 6px #000;line-height:1.2}
+.ni>.ne{display:block;font-size:10.5px;letter-spacing:.1em;color:rgba(239,230,208,.78);text-shadow:0 2px 6px #000;line-height:1.25;min-height:13px}
+.ni.pode>.ne{color:var(--ouro)}
+.leg2{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:10px;font-size:10.5px;letter-spacing:.1em;line-height:1.4;color:rgba(239,230,208,.8);text-shadow:0 2px 6px #000}
+.leg2 span{display:inline-flex;align-items:center;gap:6px}.leg2 img{height:22px;width:auto}
+.avh{margin-top:12px;text-align:center}
+/* registro, regras */
+.reg li{padding:10px 0;border-top:1px solid rgba(230,211,160,.3)}.reg li:first-child{border-top:0;padding-top:0}
+.reg b{display:block;font-weight:400;font-size:19px;line-height:1.15}
+.reg small{display:block;font-size:10.5px;letter-spacing:.14em;color:var(--ouro);margin-top:1px}.reg small i{font-style:normal;margin-left:6px;padding:0 6px;border:1px solid var(--ouro)}
+.reg .gs{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:16px;line-height:1.2}
+.reg .gs span{display:inline-flex;align-items:center;gap:6px}.reg .gs img{width:26px;height:26px;object-fit:contain}.reg .gs em{font-size:13.5px;color:rgba(239,230,208,.72)}
+.rico{display:grid;gap:10px;font-size:16.5px;line-height:1.34;color:rgba(239,230,208,.94)}
+.rico .dq{padding-left:12px;border-left:1px solid var(--ouro)}
+.notad{font-size:15px;line-height:1.3;text-align:center;max-width:34ch;margin:8px auto 0;color:rgba(239,230,208,.78);text-shadow:0 2px 8px #000}
+.fecho{font-size:17px;line-height:1.3;text-align:center;max-width:30ch;margin:18px auto 0;color:rgba(239,230,208,.9);text-shadow:0 2px 8px #000}
+/* ---------- a relíquia (uma Virtude) */
+.alt{display:grid}
+.volt{position:relative;z-index:5;height:0}.fimv{display:grid;justify-items:center;margin-top:18px}
+.volt .lk{background:rgba(6,7,12,.82);border:1px solid rgba(230,211,160,.5);margin:6px 0 0 10px;padding:0 14px 0 10px}
+.cena{position:relative;width:100%;max-width:470px;margin:0 auto;aspect-ratio:800/1094;overflow:hidden}
+.cena>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cena>.halo{position:absolute;left:50%;top:var(--hy,50%);width:84%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(230,211,160,.34),rgba(230,211,160,.07) 60%,transparent);mix-blend-mode:screen;animation:resp 5s ease-in-out infinite}
+.cena>.rel{position:absolute;left:var(--rx,33%);top:var(--ry,40.4%);width:var(--rw,34%);filter:drop-shadow(0 10px 10px rgba(0,0,0,.75)) drop-shadow(0 0 18px rgba(230,211,160,.3));animation:flut 6s ease-in-out infinite}
+.cena.zero>.rel{filter:grayscale(.8) brightness(.6) drop-shadow(0 10px 10px rgba(0,0,0,.75))}
+.cena>.luz{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;background:radial-gradient(closest-side,rgba(255,226,160,.42),transparent);mix-blend-mode:screen;animation:resp var(--d) ease-in-out var(--a) infinite}
+.cena>.som{position:absolute;left:0;right:0;bottom:0;height:15%;background:linear-gradient(180deg,transparent,rgba(6,7,12,.92) 70%,#06070c)}
+.plq{position:relative;z-index:2;margin-top:-52px;display:grid;justify-items:center;gap:2px;text-align:center;text-shadow:0 2px 8px #000}
+.plq h2{width:min(60%,236px);aspect-ratio:480/224;display:grid;place-items:center;padding:0 12% 1%;background:url(img/placa.webp) 50%/100% 100% no-repeat;color:var(--nanquim);font-weight:400;font-size:clamp(20px,5.8vw,25px);line-height:1;text-shadow:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7))}
+.plq p{font-size:11.5px;letter-spacing:.18em;color:var(--ouro)}.plq p+p{color:rgba(239,230,208,.85)}
+.breve{font-size:18px;line-height:1.3;text-align:center;max-width:32ch;margin:14px auto 0;color:rgba(239,230,208,.92)}
+.breve+.espc{font-size:11.5px;letter-spacing:.14em;line-height:1.45;text-align:center;color:var(--ouro);max-width:36ch;margin:6px auto 0}
+.ev2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ev2>div{padding:8px 6px;border-top:1px solid rgba(230,211,160,.3);border-bottom:1px solid rgba(230,211,160,.3);min-width:0}
+.ev2 dt{font-size:10.5px;letter-spacing:.14em;color:var(--ouro)}.ev2 dd{display:flex;align-items:center;gap:7px;margin-top:3px;font-size:16px;line-height:1.1}
+.ev2 dd b{font-weight:400;color:var(--ouro);font-size:24px}.ev2 dd img{height:30px;width:auto}
+.evo{display:grid;gap:10px}.evo>.nota{font-size:15px;color:rgba(239,230,208,.76)}
+.bl .conta{text-align:center;font-size:14px;letter-spacing:.12em;color:rgba(239,230,208,.9)}
+.conta b{font-weight:400;font-size:22px;color:var(--papel);letter-spacing:0}.conta strong{font-size:27px;letter-spacing:0}
+.bl .falta,.falta{font-size:11.5px;letter-spacing:.12em;line-height:1.45;color:rgba(239,230,208,.8);text-align:center}
+/* trilha de níveis */
+.tri{display:grid;grid-template-columns:repeat(6,1fr);gap:26px 0;padding-top:22px}
+.tri li{position:relative;display:grid;justify-items:center}
+.tri li::before{content:"";position:absolute;left:-50%;right:50%;top:50%;border-top:2px dotted rgba(230,211,160,.4)}
+.tri li:nth-child(6n+1)::before{display:none}.tri li.al::before,.tri li.px::before{border-top:2px solid var(--ouro)}
+.tri .co{position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:1.5px solid rgba(230,211,160,.45);background:#0d101c;color:rgba(239,230,208,.6)}
+.tri li.al .co{border-color:#fff3cf;background:radial-gradient(circle at 38% 30%,#f6e9c0,#b89a57 78%);color:var(--nanquim)}
+.tri li.px .co{border-color:var(--ouro);color:var(--ouro);box-shadow:0 0 10px rgba(230,211,160,.75);animation:resp 2.4s ease-in-out infinite}
+.tri li.fo .co{border-style:dashed;border-color:rgba(230,211,160,.28);color:rgba(239,230,208,.38)}
+.tri .mk{position:absolute;bottom:calc(100% + 1px);left:50%;transform:translateX(-50%);display:flex;gap:1px;align-items:flex-end}
+.tri .mk img{height:20px;width:auto;filter:drop-shadow(0 1px 2px #000)}.tri li.fo .mk{opacity:.6}
+.tri .tx{position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);font-size:9.5px;letter-spacing:.12em;color:var(--ouro);white-space:nowrap}
+.bl .trl{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:22px;font-size:10.5px;letter-spacing:.1em;line-height:1.4;color:rgba(239,230,208,.82)}
+.trl span{display:inline-flex;align-items:center;gap:6px}.trl img{height:20px;width:auto}
+/* habilidades guardadas */
+.habs{display:grid;gap:12px}
+.habs li{display:flex;gap:12px;padding-top:12px;border-top:1px solid rgba(230,211,160,.3)}.habs li:first-child{border-top:0;padding-top:0}
+.habs li>img{flex:none;width:42px;height:auto;align-self:flex-start;filter:drop-shadow(0 2px 4px #000)}
+.habs b{display:block;font-weight:400;font-size:20px;line-height:1.15}.habs small{display:block;font-size:10.5px;letter-spacing:.14em;color:var(--ouro);margin:1px 0 4px}
+.habs p{font-size:16px;line-height:1.3}.habs p.ef{color:var(--ouro);margin-top:4px}.habs p.ob{font-size:14.5px;color:rgba(239,230,208,.74);margin-top:4px}
+.bl .vaz{text-align:center;color:rgba(239,230,208,.8)}
+.pen{display:grid;justify-items:center;gap:6px;margin-top:12px;text-align:center}
+/* ---------- sorteio das cartas */
+.over{position:fixed;inset:0;z-index:30;overflow:auto;background:rgba(5,6,10,.97);padding:calc(env(safe-area-inset-top) + 18px) 14px calc(env(safe-area-inset-bottom) + 30px)}
+.over .in{max-width:520px;margin:0 auto;text-align:center}
+.over h2{font-weight:400;font-size:clamp(28px,8vw,36px);line-height:1.05;margin-top:4px}
+.over .in>p{font-size:16.5px;line-height:1.3;color:rgba(239,230,208,.9);max-width:36ch;margin:8px auto 0}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px auto 0;max-width:420px}
+.tres button{position:relative;display:block;width:100%;aspect-ratio:480/780;container-type:inline-size;filter:brightness(.78) drop-shadow(0 6px 8px #000);transition:filter .25s var(--c),transform .25s var(--c)}
+.tres button>img.cv{position:absolute;inset:0;width:100%;height:100%}
+.tres button[aria-pressed=true]{filter:drop-shadow(0 0 12px rgba(230,211,160,.7)) drop-shadow(0 6px 8px #000);transform:translateY(-10px)}
+.tres:not(.ab) li:nth-child(1){transform:rotate(-4deg)}.tres:not(.ab) li:nth-child(3){transform:rotate(4deg)}
+.tres .nv{position:absolute;left:36%;top:19%;width:28%}
+.tres .nt{position:absolute;left:19%;right:19%;top:44%;bottom:16%;display:grid;place-items:center;color:var(--nanquim);font-size:12.5cqw;line-height:1.08}
+.over .cf{margin-top:18px}.over .dep{margin-top:8px}
+.cg{position:relative;width:min(62vw,250px);aspect-ratio:480/780;margin:18px auto 0;perspective:1100px;container-type:inline-size}
+.cg>.fl{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1s var(--c)}
+.cg>.fl.v{transform:rotateY(180deg)}
+.cg .vs,.cg .fr{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:drop-shadow(0 10px 14px #000)}
+.cg .vs img,.cg .fr>img.cv{position:absolute;inset:0;width:100%;height:100%}
+.cg .fr{transform:rotateY(180deg);color:var(--nanquim)}
+.cg .fr .nv{position:absolute;left:38.5%;top:8.5%;width:23%}.cg .fr.es .nv{left:36%;top:18%;width:28%}.cg .fr.es .tx{top:40%;left:21%;right:21%}
+.cg .fr .tx{position:absolute;left:var(--tx,17%);right:var(--tx,17%);top:var(--tt,27%);bottom:var(--tb,13%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqw;text-align:center}
+.cg .fr b{font-weight:400;font-size:10.4cqw;line-height:1.05}.cg .fr i{font-family:"IM Fell English SC",serif;font-style:normal;font-size:4.4cqw;letter-spacing:.16em;color:var(--rubi)}
+.cg .fr p{font-size:6.3cqw;line-height:1.2}
+.over .desc{font-size:16.5px;line-height:1.32;max-width:38ch;margin:16px auto 0;color:rgba(239,230,208,.92);text-align:left}.over .desc.ob{font-size:15px;color:rgba(239,230,208,.74);margin-top:8px}
+.over .efe{color:var(--ouro);font-size:17px;line-height:1.3;max-width:38ch;margin:10px auto 0;text-align:left}
+/* ---------- trancado, espera */
+.tranc{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding-bottom:10px}
+.tranc .ret{filter:brightness(.6) saturate(.5);max-width:400px;margin-inline:auto;width:100%}
+.tranc .bl p{text-align:center}
+.espera{flex:1;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px}
+.espera .sol{width:110px}.espera .sol>img{animation-duration:9s}.espera p{font-size:12px;letter-spacing:.2em;color:rgba(239,230,208,.8)}.espera p.er{font-family:inherit;font-size:17px;letter-spacing:0;max-width:30ch}
+@keyframes resp{50%{opacity:.55}}@keyframes roda{to{transform:rotate(360deg)}}@keyframes entra{from{opacity:0;transform:translateY(10px)}}
+@keyframes flut{50%{transform:translateY(-6px)}}@keyframes brilha{30%{filter:drop-shadow(0 0 26px rgba(255,236,180,1)) brightness(1.35)}}
+@keyframes sobe{from{opacity:0;transform:translateY(22px)}}
+.vis>*,.over.novo .in{animation:entra .45s var(--c) both}
+.over .rev>h2,.over .rev>.desc,.over .rev>.cf{animation:entra .5s var(--c) .75s both}
+.ret>li{animation:sobe .6s var(--c) both;animation-delay:calc(var(--i)*70ms + 120ms)}
+@media(min-width:900px){
+ .painel{max-width:1060px}
+ .mp{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:0 44px;align-items:start}
+ .sol{width:150px}
+ .alt{grid-template-columns:minmax(340px,430px) minmax(0,1fr);gap:0 34px;align-items:start}.alt .col{position:sticky;top:0}.alt .volt{grid-column:1/3;position:sticky;top:0}.fimv{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(min-width:900px) and (min-height:900px){.ret{grid-template-columns:repeat(3,minmax(0,122px))}}
+</style>
+</head>
+<body>
+<div class="fundo"></div><div class="veu"></div>
+<div class="tela" id="tela">
+ <header class="topo">
+  <a class="volta" href="index.html?o=7" aria-label="Voltar ao palco"><img src="img/mao.webp" alt=""></a>
+  <h1 class="tit"><small class="sc">A capela das seis relíquias</small><b>As Virtudes</b></h1>
+ </header>
+ <main class="corpo" id="corpo"></main>
+</div>
+<div class="over" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovt" hidden></div>
+<div class="msg" id="msg" role="status" hidden></div>
+<script src="virtudes-dados.js"></script>
+<script>
+/* DEVO v3 · teatro de papel · As Virtudes (prova). Regras: texto do dono de 09/12/2026
+   (docs/redesign/v3/dono/VIRTUDES-pontos-de-potencial-dono.md): seis Virtudes com nível próprio, reserva de PP por Virtude,
+   custo por nível + acréscimo da Virtude Central, Teto de Virtude = Nível Central, afinidade Alta/Média/Baixa do Arcano,
+   habilidade comum a cada 3 níveis (três cartas viradas) e especial a cada 10 (três opções do Anfitrião, pelo Diário).
+   Só o que a tabela do dono define é usado: Níveis Centrais 1 a 3 (0, 125, 200 PP gastos). Do 4 em diante está em branco.
+   Guarda da tela atual: atalho para os Arcanos, textos do dono sobre cada naipe, trancado, carregando e erro.
+   Testes: ?v=espadas · ?cena=carta|especial|espera|novo · ?abre=1 · ?sem=1 · ?estado=trancado|carregando|erro */
+const q=new URLSearchParams(location.search),$=i=>document.getElementById(i),calmo=matchMedia('(prefers-reduced-motion: reduce)');
+const VK=['paus','copas','ouros','espadas','tacas','escudos'];
+const VIRT={paus:['Paus','Aumenta sua resistência e vigor.'],copas:['Copas','Seu corpo, melhorando força e velocidade.'],ouros:['Ouros','Aprimorando sua mente, seja lá o que isso signifique.'],espadas:['Espadas','Aumenta seus reflexos e capacidade motora.'],tacas:['Taças','Dizem que aumenta seu domínio sobrenatural.'],escudos:['Escudos','Dizem que aumenta sua influência.']};
+const T={abertura:'As Seis Virtudes são uma série de caminhos que um indivíduo pode seguir em busca de autoaprimoramento, adquirindo capacidades especiais físicas, mentais e até espirituais.',
+ naipes:'Elas são representadas pelos quatro naipes originais de um baralho — Paus, Ouros, Copas e Espadas — além de outros dois, menos conhecidos e originados de baralhos antigos: Taças e Escudos.',
+ regras:['Para evoluir uma Virtude, são necessários Pontos de Potencial (PP).','A participação, por si só, não garante Pontos de Potencial.','A cada três níveis alcançados em uma Virtude, o jogador recebe uma nova habilidade.','Somente os pontos efetivamente investidos nas seis Virtudes são contabilizados.'],
+ diario:'O Diário também serve como referência para a seleção de habilidades especiais.',fecho:'Seja um destaque naquilo que faz de melhor e não se compare aos outros.'};
+const MOTIVO='Vença o Deadly Vote do tutorial para despertar as Virtudes.';
+/* PP gastos que levam aos Níveis Centrais 1, 2 e 3 (tabela do dono). */
+const CENT=[0,125,200],CMAX=20;
+/* custo da tabela para ALCANÇAR o nível n: +25 por nível até o 10, e o incremento dobra a cada dezena */
+function base(n){let c=0,inc=25;for(let i=1;i<=n;i++){c+=inc;if(i%10===0)inc*=2}return c}
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const acha=(v,n)=>[...VT_HAB[v].c,...VT_HAB[v].e].find(h=>h.n===n);
+const CENAS={
+ padrao:{lv:{paus:1,copas:1,ouros:1,espadas:2,tacas:0,escudos:1},res:{paus:40,copas:70,ouros:0,espadas:120,tacas:10,escudos:60},gasto:180},
+ carta:{lv:{paus:1,copas:2,ouros:1,espadas:3,tacas:0,escudos:1},res:{paus:40,copas:15,ouros:0,espadas:35,tacas:10,escudos:60},gasto:320,pend:[{v:'espadas',nv:3,t:'c'}]},
+ especial:{lv:{paus:6,copas:9,ouros:4,espadas:7,tacas:2,escudos:10},res:{paus:120,copas:340,ouros:35,espadas:90,tacas:0,escudos:60},gasto:4925,cfix:10,
+  hab:{escudos:[['Soneto',3],['Leitor de Ambiente',6],['Diplomacia Natural',9]],espadas:[['Passos Silenciosos',3],['Mão Firme',6]],copas:[['Velocista',6]]},
+  pend:[{v:'escudos',nv:10,t:'e',ops:['Voz Hipnótica','Empatia Excepcional','Memória Eidética']}]},
+ novo:{lv:{paus:0,copas:0,ouros:0,espadas:0,tacas:0,escudos:0},res:{paus:0,copas:30,ouros:0,espadas:25,tacas:0,escudos:10},gasto:0}};
+CENAS.espera={...CENAS.especial,pend:[{v:'escudos',nv:10,t:'e',ops:null}]};
+const C0=CENAS[q.get('cena')]||CENAS.padrao,SEM=q.has('sem');
+const S={vista:'retabulo',v:null,estado:q.get('estado')||'',lv:{...C0.lv},res:{...C0.res},gasto:C0.gasto,cfix:C0.cfix||0,
+ hab:Object.fromEntries(VK.map(v=>[v,((C0.hab||{})[v]||[]).map(([n,nv])=>({...acha(v,n),em:nv,t:'c'}))])),
+ pend:(C0.pend||[]).map(p=>({...p})),arcano:SEM?null:{k:'forca',num:'XI',n:'Força',e:'II'},alta:SEM?null:'copas',baixa:SEM?null:'ouros'};
+const REG=[{t:'Baile sem Música',m:'02.12 · Dealer Melissa',mvp:true,g:[['copas',60],['espadas',80]]},{t:'O Sino da Meia-Noite',m:'24.11 · Dealer Corvo',g:[['ouros',40],['escudos',60]]}];
+const central=()=>S.cfix||CENT.filter(x=>S.gasto>=x).length,acr=()=>5*(central()-1);
+const afin=v=>v===S.alta?1:v===S.baixa?-1:0;
+function conta(v){const n=S.lv[v]+1,b=base(n),a=acr(),c=b+a,teto=S.lv[v]>=central();return{n,b,a,c,teto,falta:Math.max(0,c-S.res[v]),pode:!teto&&S.res[v]>=c}}
+const pendDe=v=>S.pend.filter(p=>p.v===v);
+function diz(t){const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(diz.t);diz.t=setTimeout(()=>m.hidden=true,4600)}
+const bt=(t,at='',sub='')=>`<button class="bt" ${at}>${t}${sub?`<small>${sub}</small>`:''}</button>`;
+const cf=(id,rot,sub,conf,dis)=>`<div class="cf" data-cf="${id}" data-conf="${conf}">${bt(rot,'data-pede'+(dis?' disabled':''),sub)}</div>`;
+const PP='<img class="pp" src="img/vt-pp.webp" alt="">';
+/* ---------- retábulo */
+function estadoN(v){const c=conta(v),p=pendDe(v);if(p.length)return p[0].t==='e'&&!p[0].ops?'Aguarda o Anfitrião':'Habilidade a revelar';if(c.teto)return 'No teto';if(c.pode)return 'Pode subir';return `Faltam ${c.falta} PP`}
+function nicho(v,i,morto){const c=conta(v),a=afin(v),p=pendDe(v).some(x=>x.t==='c'||x.ops),nome=VIRT[v][0];
+ const dentro=`<span class="cx"><img class="nc" src="img/vt-nicho.webp" alt=""><span class="lz"></span><img class="np" src="img/vt-naipe-${v}.webp" alt=""><span class="nn sc">${nome}</span>${morto?'':`<span class="nl sc"><img src="img/ar-medalha-cheia.webp" alt=""><b>${S.lv[v]}</b></span>${a?`<img class="af" src="img/rc-selo-${a>0?'ouro':'negro'}.webp" alt="">`:''}${c.teto&&S.lv[v]>0?'<img class="tt" src="img/rc-selo-rubi.webp" alt="">':''}${p?'<img class="hb" src="img/vt-carta-verso.webp" alt="">':''}`}</span>`;
+ if(morto)return `<li style="--i:${i}"><span class="ni zero">${dentro}</span></li>`;
+ return `<li style="--i:${i}"><button class="ni${c.pode?' pode':''}${S.lv[v]?'':' zero'}" data-v="${v}" aria-label="${nome}: Nível ${S.lv[v]}, reserva de ${S.res[v]} PP. ${estadoN(v)}.${a?` Afinidade ${a>0?'alta':'baixa'} com o seu Arcano.`:''}">${dentro}<span class="nr sc">${PP} ${S.res[v]} PP</span><span class="ne sc">${estadoN(v)}</span></button></li>`}
+function blocoCentral(){const c=central(),prox=S.cfix?null:CENT[c],ant=CENT[c-1]||0,f=prox?Math.min(1,(S.gasto-ant)/(prox-ant)):1;
+ return `<section class="cen" aria-labelledby="h"><div class="sol" id="sol"><img src="img/vt-central.webp" alt=""><b class="sc" aria-hidden="true">${c}</b></div>
+ <div class="ct"><span class="k sc">Virtude Central</span><h2 tabindex="-1" id="h">Nível ${c} <small>de ${CMAX}</small></h2>
+ <div class="barra" role="img" aria-label="${prox?`${S.gasto} de ${prox} PP investidos para o Nível ${c+1}`:`${S.gasto} PP investidos`}"><i style="width:${(f*100).toFixed(1)}%"></i></div>
+ <p class="cl sc">${prox?`<b>${S.gasto}</b> de <b>${prox}</b> PP investidos para o Nível ${c+1}`:`<b>${S.gasto}</b> PP investidos · próximo nível ainda não revelado`}</p>
+ <p class="cl sc">Teto das Virtudes: <b>Nível ${c}</b> · Acréscimo: <b>+${acr()} PP</b> por nível</p></div></section>`}
+function retabulo(){const A=S.arcano,temP=S.pend.find(p=>p.t==='c'||p.ops);
+ return `<div class="painel mp"><div>
+ ${blocoCentral()}
+ <ul class="ret" aria-label="As seis Virtudes">${VK.map((v,i)=>nicho(v,i)).join('')}</ul>
+ <p class="leg2 sc">${A?'<span><img src="img/rc-selo-ouro.webp" alt="">Afinidade alta: +50% dos PP recebidos</span><span><img src="img/rc-selo-negro.webp" alt="">Afinidade baixa: −50%</span>':''}<span><img src="img/rc-selo-rubi.webp" alt="">No teto da Virtude Central</span></p>
+ ${temP?`<p class="avh">${bt(temP.t==='e'?'Escolher habilidade especial':'Revelar habilidade',`data-abre="${S.pend.indexOf(temP)}"`,`${VIRT[temP.v][0]} · Nível ${temP.nv}`)}</p>`:''}
+ </div><div>
+ ${A?`<a class="tira" href="arcanos.html?arcano=${A.k}"><span class="md"><span class="in" style="background-image:url(img/ar-m-${A.k}.webp)"></span><img src="img/ar-medalha.webp" alt=""></span><span><small class="sc">Seu Arcano · Estágio ${A.e}</small><b>${A.num} · ${A.n}</b></span><i aria-hidden="true">›</i></a>`:`<p class="aguarda sc" role="status">Sua afinidade aparece quando o Anfitrião registrar o seu Arcano.</p><a class="tira" href="arcanos.html"><span><small class="sc">Arcanos</small><b>Os vinte e dois</b></span><i aria-hidden="true">›</i></a>`}
+ <section class="bl" aria-labelledby="t1"><span class="k sc">Deadly Votes</span><h3 id="t1">Potencial recebido</h3><ul class="reg">${REG.map(r=>`<li><b>${r.t}</b><small class="sc">${r.m}${r.mvp?'<i>MVP</i>':''}</small><p class="gs">${r.g.map(([v,n])=>{const a=afin(v),f=a>0?n*1.5:a<0?n*.5:n;return `<span><img src="img/vt-naipe-${v}.webp" alt="">${VIRT[v][0]} <strong>+${f} PP</strong>${a?`<em>(${n} ${a>0?'+':'−'} 50%)</em>`:''}</span>`}).join('')}</p></li>`).join('')}</ul></section>
+ <section class="bl" aria-labelledby="t2"><h3 id="t2">As Seis Virtudes</h3><div class="rico"><p>${T.abertura}</p><p>${T.naipes}</p>${T.regras.map(r=>`<p class="dq">${r}</p>`).join('')}</div></section>
+ <a class="tira" href="record.html?aba=diario"><img src="img/vt-diario.webp" alt=""><span><small class="sc">No Record</small><b>O Diário</b></span><i aria-hidden="true">›</i></a>
+ <p class="notad">${T.diario}</p>
+ <p class="fecho">${T.fecho}</p></div></div>`}
+/* ---------- a relíquia */
+const LUZES=[[7,75.6,46,2.3,0],[15.1,78.9,40,1.7,-.6],[22.7,73.1,40,2.9,-1.2],[2.9,86.4,50,2.1,-.3],[12.2,91.7,50,2.4,-2],[76,73.1,40,2.6,-1.6],[81.8,77.4,40,1.9,-.9],[91.6,77.8,46,2,-.4],[96.9,86.7,50,2.2,-1.4],[87.9,89.2,50,2.7,-.8]];
+function invest(v){const c=conta(v),ce=central(),prox=S.cfix?null:CENT[ce],nome=VIRT[v][0];
+ let h=`<dl class="ev2"><div><dt class="sc">Nível atual</dt><dd><b class="sc">${S.lv[v]}</b><span>teto ${ce}</span></dd></div><div><dt class="sc">Reserva de ${nome}</dt><dd><img src="img/vt-pp.webp" alt=""><b class="sc">${S.res[v]}</b><span>PP</span></dd></div></dl>`;
+ if(c.teto){h+=`<p>No teto. Com a Virtude Central no Nível ${ce}, nenhuma Virtude passa do Nível ${ce}. Os PP continuam guardados na reserva de ${nome}.</p><p class="nota">${prox?`A Virtude Central sobe com os PP investidos nas seis Virtudes: faltam ${prox-S.gasto} PP para o Nível ${ce+1}.`:'A Virtude Central sobe com os PP investidos nas seis Virtudes.'}</p>`}
+ else{h+=`<p class="conta sc" aria-label="Nível ${c.n}: ${c.b} mais ${c.a} igual a ${c.c} PP">Nível ${c.n}: <b>${c.b}</b> + <b>${c.a}</b> = <strong>${c.c} PP</strong></p><p class="nota">${c.b} PP da tabela${c.a?`, mais ${c.a} PP de acréscimo pela Virtude Central no Nível ${ce}`:'. Sem acréscimo com a Virtude Central no Nível 1'}.</p>`;
+  h+=cf('inv',`Subir para o Nível ${c.n}`,`${c.c} PP`,`Confirmar: investir ${c.c} PP`,c.falta>0);
+  if(c.falta>0)h+=`<p class="falta sc">Faltam ${c.falta} PP em ${nome} (você tem ${S.res[v]} de ${c.c}).</p>`}
+ return h}
+function trilha(v){const lv=S.lv[v],ce=central(),ini=lv<=9?1:Math.floor((lv-4)/6)*6+1;let h='<ol class="tri" aria-label="Trilha de níveis">';
+ for(let n=ini;n<ini+12;n++){const al=n<=lv,px=n===lv+1&&n<=ce,fo=n>ce,c3=n%3===0,c10=n%10===0;
+  h+=`<li class="${al?'al':px?'px':fo?'fo':''}"${n===lv?' aria-current="step"':''}>${c3||c10?`<span class="mk">${c3?'<img src="img/vt-carta-verso.webp" alt="">':''}${c10?'<img src="img/rc-selo-ouro.webp" alt="">':''}</span>`:''}<span class="co sc">${n}</span>${n===ce?'<span class="tx sc" aria-hidden="true">teto</span>':''}<span class="sr">${al?'alcançado':fo?'além do teto':'ainda não alcançado'}${c3?', habilidade comum':''}${c10?', habilidade especial':''}${n===ce?', teto atual':''}</span></li>`}
+ return h+'</ol><p class="trl sc"><span><img src="img/vt-carta-verso.webp" alt="">Habilidade comum a cada 3 níveis</span><span><img src="img/rc-selo-ouro.webp" alt="">Especial a cada 10</span></p>'}
+function habs(v){const L=S.hab[v],P=pendDe(v);let h='';
+ if(L.length)h+='<ul class="habs">'+L.map(x=>`<li><img src="img/vt-carta-${x.t==='e'?'especial':'frente'}.webp" alt=""><div><b>${esc(x.n)}</b><small class="sc">${x.t==='e'?'Especial':'Comum'} · Nível ${x.em}</small><p>${esc(x.d).replace(/\n\n/g,'</p><p>')}</p><p class="ef">Efeito: ${esc(x.e)}</p>${x.o?`<p class="ob">${esc(x.o)}</p>`:''}</div></li>`).join('')+'</ul>';
+ else if(!P.length)h+=`<p class="vaz">Nenhuma habilidade ainda. A primeira vem no Nível 3.</p>`;
+ P.forEach(p=>{const i=S.pend.indexOf(p);h+=`<div class="pen">${p.t==='e'&&!p.ops?`<p class="falta sc" role="status">Habilidade especial do Nível ${p.nv}: aguardando o Anfitrião escolher três opções a partir do seu Diário.</p>`:bt(p.t==='e'?'Escolher habilidade especial':'Revelar habilidade',`data-abre="${i}"`,`Nível ${p.nv}`)}</div>`});
+ return h}
+function afinTxt(v){if(!S.arcano)return '<p>Sua afinidade aparece quando o Anfitrião registrar o seu Arcano.</p>';const a=afin(v),A=`Arcano da ${S.arcano.n}`;
+ return a>0?`<p><strong>Afinidade Alta</strong> com o ${A}. Os Pontos de Potencial recebidos nessa categoria são aumentados em 50%.</p>`:a<0?`<p><strong>Afinidade Baixa</strong> com o ${A}. Os Pontos de Potencial recebidos nessa categoria são reduzidos em 50%.</p>`:`<p><strong>Afinidade Média</strong> com o ${A}. Os Pontos de Potencial são recebidos normalmente, sem modificações.</p>`}
+function reliquia(){const v=S.v,nome=VIRT[v][0],a=afin(v);
+ return `<div class="painel alt"><div class="volt"><button class="lk" id="av">‹ Retábulo</button></div>
+ <div class="col"><div class="cena${S.lv[v]?'':' zero'}"><img class="bg" src="img/vt-capela.webp" alt=""><span class="halo"></span><img class="rel" src="img/vt-naipe-${v}-g.webp" alt="">${LUZES.map(l=>`<span class="luz" style="left:${l[0]}%;top:${l[1]}%;--s:${l[2]}px;--d:${l[3]}s;--a:${l[4]}s"></span>`).join('')}<span class="som"></span></div>
+ <div class="plq"><h2 tabindex="-1" id="h">${nome}</h2><p class="sc">Nível ${S.lv[v]} · Reserva de ${S.res[v]} PP</p>${S.arcano?`<p class="sc">Afinidade ${a>0?'alta':a<0?'baixa':'média'} com o seu Arcano</p>`:''}</div></div>
+ <div class="apn"><p class="breve">${VIRT[v][1]}</p>${VT_ESP[v]?`<p class="espc sc">Especialidade: ${esc(VT_ESP[v].replace(/\.$/,''))}</p>`:''}
+ <section class="bl" aria-labelledby="t1"><h3 id="t1">Investir</h3><div class="evo" id="evo">${invest(v)}</div></section>
+ <section class="bl" aria-labelledby="t2"><h3 id="t2">Trilha de níveis</h3>${trilha(v)}</section>
+ <section class="bl" aria-labelledby="t3"><h3 id="t3">Habilidades</h3>${habs(v)}</section>
+ <section class="bl" aria-labelledby="t4"><h3 id="t4">Afinidade</h3>${afinTxt(v)}</section>
+ <p class="fimv"><button class="bt" id="av2">Voltar ao Retábulo</button></p></div></div>`}
+/* ---------- sorteio (comum) e escolha (especial) */
+let OV=null;
+function sorteia(p){if(p.ops)return true;const tem=new Set(S.hab[p.v].map(h=>h.n)),pool=VT_HAB[p.v].c.filter(h=>h.nv<=p.nv&&!tem.has(h.n));if(pool.length<3)return false;
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}p.ops=pool.slice(0,3).map(h=>h.n);return true}
+function abre(i,de){const p=S.pend[i];if(!p)return;if(p.t==='c'&&!sorteia(p)){diz(`As habilidades de ${VIRT[p.v][0]} ainda não foram escritas. A escolha fica guardada.`);return}
+ OV={p,sel:null,feita:null,de:de||document.activeElement};$('ov').classList.add('novo');pintaOv();$('ovt').focus();setTimeout(()=>$('ov').classList.remove('novo'),600)}
+function fecha(){const de=OV&&OV.de;OV=null;$('ov').hidden=true;$('tela').inert=false;refaz();const alvo=de&&de.isConnected?de:document.querySelector('[data-abre]')||$('h');if(alvo)alvo.focus({preventScroll:true})}
+function pintaOv(){const o=$('ov'),{p,sel,feita}=OV,nome=VIRT[p.v][0],esp=p.t==='e';let h=`<div class="in${feita&&!esp?' rev':''}"><span class="k sc">${nome} · Nível ${p.nv}</span>`;
+ if(feita){h+=`<h2 id="ovt" tabindex="-1">${esc(feita.n)}</h2><div class="cg"><div class="fl${esp?' v':''}" id="fl"><div class="vs"><img src="img/vt-carta-verso.webp" alt=""></div><div class="fr${esp?' es':''}"><img class="cv" src="img/vt-carta-${esp?'especial':'frente'}.webp" alt=""><img class="nv" src="img/vt-naipe-${p.v}.webp" alt=""><div class="tx"><b>${esc(feita.n)}</b><i>Efeito</i><p>${esc(feita.e)}</p></div></div></div></div>
+  <p class="desc">${esc(feita.d).replace(/\n\n/g,'</p><p class="desc">')}</p>${feita.o?`<p class="desc ob">${esc(feita.o)}</p>`:''}<div class="cf">${bt('Guardar a habilidade','data-fecha')}</div>`}
+ else if(esp){const al=sel!=null?acha(p.v,p.ops[sel]):null;h+=`<h2 id="ovt" tabindex="-1">Habilidade especial</h2><p>O Anfitrião consultou o seu Diário e separou três habilidades. Escolha uma.</p>
+  <ul class="tres ab">${p.ops.map((n,i)=>`<li><button aria-pressed="${sel===i}" data-c="${i}"><img class="cv" src="img/vt-carta-especial.webp" alt=""><img class="nv" src="img/vt-naipe-${p.v}.webp" alt=""><span class="nt">${esc(n)}</span></button></li>`).join('')}</ul>
+  ${al?`<p class="desc">${esc(al.d).replace(/\n\n/g,'</p><p class="desc">')}</p><p class="efe">Efeito: ${esc(al.e)}</p>${al.o?`<p class="desc ob">${esc(al.o)}</p>`:''}${cf('pega',`Escolher ${esc(al.n)}`,'',`Confirmar: ${esc(al.n)}`)}`:''}<p class="dep"><button class="lk" data-fecha>Decidir depois</button></p>`}
+ else{h+=`<h2 id="ovt" tabindex="-1">Habilidade comum</h2><p>Três cartas viradas para baixo. Escolha uma sem conhecer o conteúdo: só depois ela é revelada.</p>
+  <ul class="tres">${[0,1,2].map(i=>`<li><button aria-pressed="${sel===i}" data-c="${i}" aria-label="Carta ${i+1}, virada para baixo"><img class="cv" src="img/vt-carta-verso.webp" alt=""></button></li>`).join('')}</ul>
+  ${sel!=null?cf('pega','Virar esta carta','',`Confirmar: virar a carta ${sel+1}`):''}<p class="dep"><button class="lk" data-fecha>Decidir depois</button></p>`}
+ o.innerHTML=h+'</div>';o.hidden=false;$('tela').inert=true}
+$('ov').addEventListener('click',e=>{if(!OV)return;if(e.target.closest('[data-fecha]')){fecha();return}if(cliqueCf(e))return;const b=e.target.closest('[data-c]');if(!b)return;OV.sel=+b.dataset.c;pintaOv();$('ov').querySelector(`[data-c="${OV.sel}"]`).focus()});
+/* ---------- confirmar em dois toques e ações */
+function cliqueCf(e){const b=e.target.closest('[data-pede],[data-ok],[data-nao]');if(!b)return false;const box=b.closest('.cf');if(!box.dataset.cf)return false;
+ if(b.dataset.pede!=null){box._h=box.innerHTML;box.innerHTML=bt(box.dataset.conf,'data-ok')+'<button class="lk" data-nao>Cancelar</button>';box.querySelector('[data-ok]').focus()}
+ else if(b.dataset.nao!=null){box.innerHTML=box._h;box.querySelector('[data-pede]').focus()}else acao(box.dataset.cf);return true}
+function acao(id){
+ if(id==='inv'){const v=S.v,c=conta(v),antes=central();if(!c.pode)return;S.res[v]-=c.c;S.gasto+=c.c;S.lv[v]=c.n;const ce=central();
+  if(c.n%3===0)S.pend.push({v,nv:c.n,t:'c'});if(c.n%10===0)S.pend.push({v,nv:c.n,t:'e',ops:null});
+  refaz();let m=`${VIRT[v][0]}: Nível ${c.n}.`;if(ce>antes)m+=` Virtude Central: Nível ${ce}. O teto das Virtudes sobe para ${ce}.`;diz(m);
+  const nv=S.pend.findIndex(p=>p.v===v&&p.nv===c.n&&p.t==='c');if(nv>=0)setTimeout(()=>{if(!OV&&S.pend[nv])abre(nv,document.querySelector('[data-abre]'))},calmo.matches?0:900);else{const f=document.querySelector('#evo [data-pede]:not(:disabled)')||$('h');f.focus({preventScroll:true})}}
+ else if(id==='pega'){const {p,sel}=OV,h=acha(p.v,p.ops[sel]);S.hab[p.v].push({...h,em:p.nv,t:p.t});S.pend.splice(S.pend.indexOf(p),1);OV.feita=h;pintaOv();$('ovt').focus();
+  if(p.t==='c'){const f=$('fl');if(calmo.matches)f.classList.add('v');else{f.getBoundingClientRect();setTimeout(()=>f.classList.add('v'),60)}}}}
+function refaz(){const c=$('corpo'),y=c.scrollTop;desenha(true);c.scrollTop=y}
+/* ---------- estados e desenho */
+function especial(){if(S.estado==='carregando')return `<div class="espera"><div class="sol"><img src="img/vt-central.webp" alt=""></div><p class="sc" role="status">Lendo os naipes…</p></div>`;
+ if(S.estado==='erro')return `<div class="espera" role="alert"><p class="er">As Virtudes não responderam.</p>${bt('Tentar de novo','id="tn"')}</div>`;
+ if(S.estado==='trancado')return `<div class="painel tranc"><ul class="ret" aria-hidden="true">${VK.map((v,i)=>nicho(v,i,true)).join('')}</ul><section class="bl" aria-label="Virtudes: trancado"><span class="k sc">Sistema trancado</span><h3>Virtudes</h3><p>${MOTIVO}</p></section></div>`;return ''}
+function desenha(quieto){const c=$('corpo'),esp=especial();
+ c.innerHTML='<div class="vis">'+(esp||(S.vista==='reliquia'?reliquia():retabulo()))+'</div>';
+ if(esp){const t=$('tn');if(t)t.onclick=()=>{S.estado='';desenha()};return}
+ if(S.vista==='reliquia')$('av').onclick=$('av2').onclick=()=>vai('retabulo');
+ if(!quieto){c.scrollTop=0;const h=$('h');if(h&&desenha.ja)h.focus({preventScroll:true})}desenha.ja=true}
+function vai(vista,v){const de=S.v;S.vista=vista;if(v)S.v=v;desenha();if(vista==='retabulo'&&de){const b=document.querySelector(`.ni[data-v="${de}"]`);if(b)b.focus({preventScroll:true})}}
+$('corpo').addEventListener('click',e=>{if(cliqueCf(e))return;const a=e.target.closest('[data-abre]');if(a){abre(+a.dataset.abre,a);return}const n=e.target.closest('.ni[data-v]');if(n)vai('reliquia',n.dataset.v)});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(OV)fecha();else if(S.vista==='reliquia')vai('retabulo')});
+if(VK.includes(q.get('v'))){S.v=q.get('v');S.vista='reliquia'}
+desenha();if(q.has('abre')&&S.pend.length)abre(0);
+</script>
+</body>
+</html>

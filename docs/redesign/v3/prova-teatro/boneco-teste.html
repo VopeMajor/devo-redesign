@@ -1,0 +1,14 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>teste boneco</title>
+<style>body{margin:0;background:#1a2030;display:flex;flex-wrap:wrap;gap:12px;padding:12px}canvas{image-rendering:pixelated;width:192px;height:288px;background:#26304a}</style>
+<body><script src="boneco.js"></script><script>
+const q=new URLSearchParams(location.search),k=+(q.get('k')||4);
+const add=(o,e)=>{const c=document.createElement('canvas');BONECO.desenha(c,o,e);c.style.width=BONECO.W*k+'px';c.style.height=BONECO.H*k+'px';document.body.append(c)};
+const base={pele:'clara',cabelo:'castanho',corte:'bagunca',olho:'redondo',corOlho:'castanho',rosto:'redondo',roupa:'casaca'};
+if(!q.has('dirs')&&!q.has('andar')&&!q.has('ret')&&!q.has('rexpr'))[['clara','castanho','bagunca'],['morena','preto','bob'],['porcelana','ruivo','longo'],['retinta','platinado','bagunca']].forEach(([pele,cabelo,corte])=>add({...base,pele,cabelo,corte},{}));
+const addR=(o,e)=>{const c=document.createElement('canvas');BONECO.desenhaRetrato(c,o,e);c.style.width=BONECO.RW*k+'px';c.style.height=BONECO.RH*k+'px';document.body.append(c)};
+if(q.has('ret'))[['clara','castanho','bagunca','redondo'],['morena','preto','bob','amendoado'],['porcelana','ruivo','longo','caido'],['retinta','platinado','bagunca','felino']].forEach(([pele,cabelo,corte,olho])=>addR({...base,pele,cabelo,corte,olho},{}));
+if(q.has('rexpr'))Object.keys(BONECO.EXPR).forEach(e=>addR(base,{expressao:e}));
+if(q.has('expr'))Object.keys(BONECO.EXPR).forEach(e=>add(base,{expressao:e}));
+if(q.has('andar'))[0,1,3].forEach(d=>{for(let i=0;i<6;i++)add(base,{dir:d,andando:1,quadro:i})});
+if(q.has('dirs'))[['clara','castanho','bagunca'],['morena','preto','bob'],['porcelana','ruivo','longo']].forEach(([pele,cabelo,corte])=>[0,1,2,3].forEach(d=>add({...base,pele,cabelo,corte},{dir:d})));
+</script></body></html>

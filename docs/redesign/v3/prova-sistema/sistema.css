@@ -1,0 +1,98 @@
+/* DEVO v3 — o Sistema (prova de direção): vidro azul-gelo, fio de luz, carmim do DEVO como acento */
+:root{
+  --noite:#040814; --fundo:#071022;
+  --vidro:rgba(10,24,52,.62); --vidro2:rgba(14,34,72,.72);
+  --fio:#8fe3ff; --fio2:#5ec8ff; --gelo:#e9f7ff; --nevoa:#9fb7d6; --apagado:#5d7393;
+  --carmim:#ff3b5c; --carmim2:#b3122f; --ambar:#ffc05a;
+  --brilho:0 0 6px rgba(143,227,255,.75),0 0 18px rgba(94,200,255,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--noite);color:var(--gelo);font-family:"Chakra Petch",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- a janela do sistema ---------- */
+.jan{position:relative;background:linear-gradient(180deg,var(--vidro2),var(--vidro));backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3);
+  border:1px solid rgba(143,227,255,.55);box-shadow:inset 0 0 0 1px rgba(143,227,255,.08),inset 0 0 40px rgba(94,200,255,.08),0 0 24px rgba(40,140,255,.18),0 18px 40px rgba(0,0,0,.45);
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.jan::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(143,227,255,.05) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+.jan::after{content:"";position:absolute;left:0;right:0;top:-40%;height:40%;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(143,227,255,.10),transparent);animation:varre 5.5s linear infinite}
+@keyframes varre{to{top:140%}}
+.jan .quina{position:absolute;width:12px;height:12px;border:2px solid var(--fio);filter:drop-shadow(0 0 4px var(--fio2))}
+.jan .q1{left:-1px;top:-1px;border-right:0;border-bottom:0}.jan .q2{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.jan header{display:flex;align-items:center;gap:10px;padding:10px 16px 9px;border-bottom:1px solid rgba(143,227,255,.28);
+  font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--fio);text-shadow:var(--brilho)}
+.jan header .losango{width:9px;height:9px;transform:rotate(45deg);border:1.5px solid var(--fio);box-shadow:var(--brilho)}
+.jan header .num{margin-left:auto;color:var(--apagado);letter-spacing:.12em}
+.jan .corpo{padding:16px}
+
+/* o aviso do sistema (abre em fio de luz) */
+.aviso{width:min(460px,92vw);text-align:center}
+.aviso .corpo{padding:20px 22px 18px}
+.aviso h2{margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:.3em;color:var(--nevoa)}
+.aviso .grande{font-family:"Noto Serif","Spectral",serif;font-size:22px;line-height:1.35;margin:0 0 14px;color:#fff;text-shadow:0 0 14px rgba(143,227,255,.35)}
+.aviso .grande b{color:var(--carmim);font-weight:700;text-shadow:0 0 12px rgba(255,59,92,.55)}
+.aviso .linha{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;margin:0 0 6px;background:rgba(143,227,255,.06);border-left:2px solid var(--fio2);font-size:14px;text-align:left}
+.aviso .linha span{color:var(--nevoa)} .aviso .linha strong{font-weight:600;color:var(--gelo)}
+.aviso .linha strong.ouro{color:var(--ambar);text-shadow:0 0 10px rgba(255,192,90,.45)}
+.botoes{display:flex;gap:10px;margin-top:16px}
+.bt{flex:1;min-height:44px;padding:0 14px;font-size:14px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;border:1px solid rgba(143,227,255,.5);background:rgba(143,227,255,.06);
+  clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:background .15s,color .15s,box-shadow .15s}
+.bt:hover,.bt:focus-visible{background:rgba(143,227,255,.18);outline:none;box-shadow:inset 0 0 18px rgba(143,227,255,.25)}
+.bt.sim{background:linear-gradient(90deg,var(--carmim2),var(--carmim));border-color:#ff8da0;color:#fff;text-shadow:0 0 8px rgba(0,0,0,.4)}
+.bt.sim:hover,.bt.sim:focus-visible{box-shadow:0 0 22px rgba(255,59,92,.6)}
+
+/* abrir: um fio que estica, depois a janela desce do fio */
+.abre{animation:abre .62s cubic-bezier(.2,.9,.2,1) both}
+@keyframes abre{0%{clip-path:polygon(50% 49.6%,50% 49.6%,50% 50.4%,50% 50.4%);opacity:1;filter:brightness(3)}
+  35%{clip-path:polygon(0 49.6%,100% 49.6%,100% 50.4%,0 50.4%);filter:brightness(3)}
+  100%{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));filter:none}}
+.abre .corpo>*,.abre header{animation:surge .5s .42s both}
+@keyframes surge{from{opacity:0;transform:translateY(4px)}}
+.treme{animation:treme .32s steps(2) 1}
+@keyframes treme{25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-1px,2px)}}
+
+/* ---------- a barra do Tempo (o HUD do pulso) ---------- */
+.hud{display:flex;align-items:center;gap:12px}
+.hud .anel{width:58px;height:58px;flex:none;position:relative}
+.hud .anel svg{width:100%;height:100%;overflow:visible}
+.hud .nome{font-size:15px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 1px 0 #000}
+.hud .nome small{font-size:12px;color:var(--fio);letter-spacing:.14em;margin-left:8px;text-shadow:var(--brilho)}
+.tempo{position:relative;width:300px;height:16px;margin-top:6px;background:rgba(4,10,24,.72);border:1px solid rgba(143,227,255,.6);transform:skewX(-24deg);overflow:hidden;box-shadow:0 0 12px rgba(94,200,255,.25)}
+.tempo i{position:absolute;inset:0 auto 0 0;width:var(--v,62%);background:linear-gradient(90deg,#1aa9ff,#8fe3ff 70%,#fff);box-shadow:0 0 14px #5ec8ff}
+.tempo i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0,rgba(255,255,255,.65) 50%,transparent 100%);width:40%;animation:corre 2.6s ease-in-out infinite}
+@keyframes corre{from{transform:translateX(-120%)}to{transform:translateX(300%)}}
+.tempo b{position:absolute;top:0;bottom:0;width:1px;background:rgba(4,10,24,.8)}
+.tempo-txt{display:flex;justify-content:space-between;width:300px;margin-top:4px;font-size:12px;letter-spacing:.14em;color:var(--nevoa)}
+.tempo-txt strong{color:var(--gelo);font-size:14px;letter-spacing:.08em;text-shadow:var(--brilho)}
+
+/* ---------- o menu de anéis (abre em coluna) ---------- */
+.aneis{display:flex;flex-direction:column;gap:12px;align-items:flex-end}
+.aneis button{display:flex;align-items:center;gap:12px;flex-direction:row-reverse}
+.aneis .bola{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,rgba(233,247,255,.95),rgba(190,214,238,.88) 60%,rgba(140,170,205,.9));
+  box-shadow:0 0 0 1px rgba(255,255,255,.7),0 6px 16px rgba(0,0,0,.45),inset 0 -4px 8px rgba(40,70,110,.35);color:#183150;transition:transform .18s,box-shadow .18s}
+.aneis .bola svg{width:26px;height:26px}
+.aneis .rot{font-size:13px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;opacity:0;transform:translateX(8px);transition:.18s;text-shadow:0 1px 4px #000}
+.aneis button:hover .rot,.aneis button:focus-visible .rot,.aneis .ativo .rot{opacity:1;transform:none}
+.aneis button:hover .bola,.aneis button:focus-visible .bola{transform:scale(1.08)}
+.aneis button:focus-visible{outline:none}
+.aneis .ativo .bola{background:radial-gradient(circle at 50% 35%,#ff9aac,var(--carmim) 55%,var(--carmim2));color:#fff;box-shadow:0 0 0 2px #ffd0d8,0 0 22px rgba(255,59,92,.7)}
+
+/* ---------- avisos curtos (toast) e partículas ---------- */
+.toast{display:flex;align-items:center;gap:10px;padding:9px 16px 9px 12px;font-size:14px;letter-spacing:.06em;background:rgba(10,24,52,.78);border:1px solid rgba(255,192,90,.6);
+  box-shadow:0 0 18px rgba(255,192,90,.25);clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);animation:entra .5s cubic-bezier(.2,.9,.2,1) both}
+.toast .ic{width:20px;height:20px;transform:rotate(45deg);background:linear-gradient(135deg,#fff3c4,var(--ambar));box-shadow:0 0 12px var(--ambar)}
+.toast strong{color:var(--ambar)}
+@keyframes entra{from{opacity:0;transform:translateX(-20px)}}
+canvas.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+
+/* o marcador acima de alguém (cursor de personagem) */
+.marca{position:absolute;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:15px solid var(--carmim);filter:drop-shadow(0 0 8px rgba(255,59,92,.8));animation:boia 1.6s ease-in-out infinite}
+@keyframes boia{50%{transform:translateY(-5px)}}
+.etiqueta{position:absolute;font-size:12px;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;transform:translateX(-50%);text-shadow:0 0 6px #000,0 1px 0 #000}
+
+.selo{position:fixed;left:50%;top:6px;transform:translateX(-50%);font-size:11px;letter-spacing:.3em;color:var(--apagado);text-transform:uppercase;z-index:60;pointer-events:none}
+@media (max-width:700px){.selo{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}

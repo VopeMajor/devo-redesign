@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEVO: a Casa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@1&family=IM+Fell+English+SC&display=swap">
+<style>
+:root{--tinta:#0b0d14;--papel:#efe6d0;--ouro:#e6d3a0;--rubi:#8e1f2b;--sangue:#d7737d;--nanquim:#1a1710;--sepia:#4a3f2a;--c:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#050609;color:var(--papel);font-family:"IM Fell DW Pica",Georgia,serif;font-style:italic;overscroll-behavior:none}
+body{position:fixed;inset:0;overflow:hidden}
+button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}[hidden]{display:none!important}ul,ol{list-style:none;padding:0}
+:focus-visible{outline:2px solid var(--papel);outline-offset:3px;box-shadow:0 0 0 5px #05060a}
+[tabindex="-1"]:focus{outline:none;box-shadow:none}
+.sc{font-family:"IM Fell English SC",serif;font-style:normal}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+strong{font-weight:400;color:var(--ouro)}
+/* ---------- a cena pintada */
+.cena{position:absolute;inset:0;overflow:hidden;background:#05060a;transition:opacity .6s var(--c)}
+.cena .borrao{position:absolute;inset:-6%;background:center/cover no-repeat;filter:blur(26px) brightness(.32) saturate(.7);transition:opacity .9s var(--c)}
+.cena .quadro{position:absolute;left:50%;top:0;height:100%;aspect-ratio:2/3;transform:translateX(-50%);min-width:100%;background:50% 34%/cover no-repeat;transition:opacity .9s var(--c),filter 1.2s var(--c)}
+.cena .quadro::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,6,10,.85),transparent 9%,transparent 91%,rgba(5,6,10,.85)),linear-gradient(180deg,rgba(5,6,10,.7),transparent 18%,transparent 50%,rgba(5,6,10,.92) 84%)}
+.cena.troca .quadro,.cena.troca .borrao{opacity:0}
+.cena.escuro{opacity:0}
+.cena.noite .quadro{filter:brightness(.5) saturate(.6) hue-rotate(-8deg)}
+.cena.pisca{animation:pisca 1.1s steps(1) both}
+@keyframes pisca{0%{opacity:1}12%{opacity:.15}20%{opacity:1}34%{opacity:.25}40%{opacity:.9}55%{opacity:.1}70%{opacity:1}}
+.cena .po{position:absolute;inset:0;pointer-events:none}
+.cena .po i{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(240,225,190,.5);filter:blur(.4px);animation:po 14s linear infinite}
+@keyframes po{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-38vh) translateX(14px);opacity:0}}
+.tela{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);pointer-events:none}
+.tela>.topo,.tela>.cx{pointer-events:auto}
+.topo{position:relative;flex:none;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;z-index:5}
+.volta{width:64px;height:48px;display:grid;place-items:center}
+.volta img{width:60px;transform:scaleX(-1);filter:drop-shadow(0 3px 5px rgba(0,0,0,.8))}
+.tit{position:absolute;left:72px;right:72px;top:8px;text-align:center;pointer-events:none;text-shadow:0 2px 12px #000;font-weight:400}
+.tit small{display:block;font-size:11px;letter-spacing:.26em;margin-right:-.26em;color:var(--ouro)}
+.tit b{display:block;font-weight:400;font-size:clamp(23px,6.6vw,30px);line-height:1.1}
+/* ---------- o Galo (retrato de perto, atrás da caixa) */
+.palco{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);bottom:0;overflow:hidden;pointer-events:none}
+.boneco{position:absolute;left:var(--l,0px);top:var(--t,0px);width:var(--vw,300px);height:var(--a,300px);transition:top .8s var(--c);transform-origin:50% 100%;overflow:hidden;overflow:clip}
+.boneco img{display:block;width:var(--w,300px);max-width:none;height:100%;margin-left:calc((var(--vw,300px) - var(--w,300px))/2);-webkit-mask-image:linear-gradient(180deg,#000 78%,transparent 99%);mask-image:linear-gradient(180deg,#000 78%,transparent 99%);filter:drop-shadow(1.5px 0 0 #e9dcbd) drop-shadow(-1.5px 0 0 #e9dcbd) drop-shadow(0 -1.5px 0 #e9dcbd) drop-shadow(0 14px 14px rgba(0,0,0,.75)) sepia(.06)}
+.boneco.entra{animation:entra-b 1.1s var(--c) both}
+.boneco.sai{animation:sai-b .8s var(--c) both}
+.boneco.vira{animation:vira .34s ease-in-out}
+.boneco.inclina{animation:inclina 1.2s var(--c)}
+.boneco.balanca{animation:respira 5.5s ease-in-out infinite}
+@keyframes entra-b{0%{transform:translateY(40px) scale(.96);opacity:0}100%{transform:none;opacity:1}}
+@keyframes sai-b{to{transform:translateX(40vw) rotate(3deg);opacity:0}}
+@keyframes vira{50%{transform:scaleX(.08)}}
+@keyframes inclina{40%{transform:rotate(2.6deg)}100%{transform:none}}
+@keyframes respira{0%,100%{transform:rotate(-.4deg)}50%{transform:rotate(.4deg) translateY(-2px)}}
+/* ---------- a linha do destino (aula do Karma) */
+.destino{position:absolute;left:50%;top:10px;bottom:calc(var(--cx,220px) + 6px);width:220px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:surge .6s var(--c) both}
+.destino .fio{position:relative;flex:1;min-height:0;width:100%;display:flex;justify-content:center}
+.destino .fio>img.linha{height:100%;width:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.8)) drop-shadow(0 0 14px rgba(230,211,160,.25))}
+.destino .conta{position:absolute;left:50%;top:var(--y,50%);width:26px;height:auto;transform:translate(-50%,-50%);transition:top 1.1s var(--c);filter:drop-shadow(0 0 10px rgba(255,220,150,.7))}
+.destino .ponta{font-size:13px;letter-spacing:.2em;margin-right:-.2em;color:rgba(230,211,160,.55);text-shadow:0 2px 8px #000;transition:color .5s,text-shadow .5s;line-height:1.6}
+.destino .voce{position:absolute;left:calc(50% + 54px);top:var(--y,50%);transform:translateY(-50%);white-space:nowrap;font-size:13px;letter-spacing:.12em;color:var(--papel);text-shadow:0 2px 8px #000;transition:top 1.1s var(--c),opacity .4s;opacity:0}
+.destino[data-d="ambos"] .ponta,.destino[data-d="ordem"] .ponta.o,.destino[data-d="caos"] .ponta.k{color:var(--ouro);text-shadow:0 0 12px rgba(230,211,160,.8),0 2px 8px #000}
+.destino[data-d="caos"] .ponta.k{color:var(--sangue);text-shadow:0 0 12px rgba(215,115,125,.8),0 2px 8px #000}
+.destino[data-d="seu"] .voce,.destino[data-d="ordem"] .voce,.destino[data-d="caos"] .voce{opacity:1}
+/* ---------- a casa em pixel (RPG Maker) */
+.mapa{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#121a2e,#070a12 70%);touch-action:none;cursor:pointer}
+.mundo{position:absolute;left:0;top:0;width:1536px;height:1024px;transform-origin:0 0;background:url(img/px/terreo.webp) 0 0/100% 100% no-repeat;transition:filter 1.2s var(--c);will-change:transform}
+.cena.noite .mundo{filter:brightness(.56) saturate(.75) hue-rotate(-6deg)}
+.mundo .ob{position:absolute;inset:0;background:inherit;pointer-events:none}
+.ator{position:absolute;left:0;top:0;width:122px;height:242px;transform:translate(-50%,-100%);background:0 100%/100% auto no-repeat;pointer-events:none;image-rendering:auto}
+.ator i{position:absolute;inset:0;background:inherit;transform-origin:50% 100%}
+.ator.vira i{transform:scaleX(-1)}
+.ator.anda i{animation:passo .32s steps(2) infinite}
+.ator.quadros.anda i{animation:passo .32s steps(2) infinite;--sobe:-3px}
+.ator.parado i{animation:respira-px 2.6s ease-in-out infinite}
+@keyframes passo{0%{translate:0 0}50%{translate:0 var(--sobe,-6px)}}
+@keyframes respira-px{50%{scale:1 1.012}}
+.ator.some{opacity:0;transition:opacity .6s}
+.ator.chega{animation:chega .7s var(--c) both}
+@keyframes chega{from{opacity:0}}
+.sombra{position:absolute;width:86px;height:22px;transform:translate(-50%,-55%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);pointer-events:none}
+.toque{position:absolute;width:44px;height:22px;transform:translate(-50%,-50%);border:2px solid rgba(230,211,160,.8);border-radius:50%;pointer-events:none;animation:toque .6s ease-out both}
+@keyframes toque{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(-50%,-50%) scale(1.2);opacity:0}}
+.rotulos{position:absolute;inset:0;pointer-events:none;z-index:3}
+.rotulo{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:2px;transition:opacity .3s}
+.rotulo span{display:grid;place-items:center;min-height:30px;padding:2px 4px;border-style:solid;border-color:transparent;border-width:0 18px;border-image:url(img/etiqueta.webp) 0 23% fill/0 18px stretch;color:var(--nanquim);font-family:"IM Fell English SC",serif;font-style:normal;font-size:12px;letter-spacing:.08em;white-space:nowrap;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
+.rotulo i{width:10px;height:10px;background:var(--ouro);transform:rotate(45deg);box-shadow:0 0 8px rgba(230,211,160,.9);animation:boia 1.6s ease-in-out infinite}
+.rotulo b{position:absolute;right:-6px;top:-8px;min-width:22px;height:22px;display:grid;place-items:center;padding:0 5px;background:url(img/rc-selo-rubi.webp) 50%/contain no-repeat;color:var(--papel);font-family:"IM Fell English SC",serif;font-style:normal;font-weight:400;font-size:11px}
+@keyframes boia{50%{transform:translateY(-4px) rotate(45deg)}}
+.cena.alt .rotulos,.cena.fala .rotulos{opacity:0}
+.cena.alt .rotulo,.cena.fala .rotulo{pointer-events:none}
+.dica-px{text-align:center;font-size:14px;color:rgba(239,230,208,.75);text-shadow:0 2px 8px #000;padding:0 0 calc(env(safe-area-inset-bottom) + 14px)}
+/* ---------- a caixa */
+.cx{position:relative;flex:none;width:100%;max-width:640px;margin:auto auto 0;padding:0 10px calc(env(safe-area-inset-bottom) + 10px);z-index:4}
+.bl{position:relative;border-style:solid;border-color:transparent;border-width:34px 26px;border-image:url(img/rc-painel.webp) 11% fill stretch;filter:drop-shadow(0 6px 8px rgba(0,0,0,.7));padding:8px 6px 10px}
+.bl>*{position:relative}
+.fala .bl{min-height:190px;cursor:pointer}
+.quem{position:absolute;left:4px;top:-50px;min-width:150px;height:46px;display:grid;place-items:center;padding:0 22px;background:url(img/placa.webp) 50%/100% 100% no-repeat;color:var(--nanquim);font-weight:400;font-size:19px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.7));z-index:2;white-space:nowrap}
+.tx{font-size:18px;line-height:1.4;min-height:4.2em;animation:surge .4s var(--c) both}
+.tx.narra{text-align:center;color:rgba(239,230,208,.86);font-size:17px}
+.tx.eu{color:#f3ead6}
+.tx.pensa{color:rgba(239,230,208,.8)}
+.tx.pensa::before{content:"( ";color:rgba(230,211,160,.6)}.tx.pensa::after{content:" )";color:rgba(230,211,160,.6)}
+.tx.sis{font-size:16px;line-height:1.42;color:rgba(239,230,208,.92)}
+.nav{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:8px}
+.esc{display:grid;gap:8px;margin-top:4px}
+.esc .bt{width:100%;min-height:52px;text-align:left;place-items:center start;padding:6px 4px;font-size:14px;text-transform:none;letter-spacing:.04em}
+.bt{display:inline-grid;place-items:center;min-width:120px;min-height:54px;padding:6px 6px;border-style:solid;border-color:transparent;border-width:0 28px;border-image:url(img/etiqueta.webp) 0 23% fill/0 28px stretch;color:var(--nanquim);font-family:"IM Fell English SC",serif;font-style:normal;font-size:13.5px;letter-spacing:.1em;line-height:1.2;text-align:center;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7));transition:transform .2s var(--c),filter .2s var(--c);animation:surge .4s var(--c) both}
+.bt:active{transform:scale(.97)}
+.bt:disabled{filter:grayscale(.8) brightness(.6) drop-shadow(0 3px 5px rgba(0,0,0,.7))}
+.lk{display:inline-grid;place-items:center;min-height:44px;padding:0 10px;font-family:"IM Fell English SC",serif;font-style:normal;font-size:13px;letter-spacing:.12em;color:var(--ouro);border-bottom:1px solid rgba(230,211,160,.5)}
+/* ---------- painéis da casa */
+.pn .bl{max-height:min(70dvh,640px);display:flex;flex-direction:column}
+.pn .rol{overflow:auto;margin:0 -6px;padding:0 6px 4px;scrollbar-width:thin;scrollbar-color:#5a4d32 transparent}
+.pn h2{font-weight:400;font-size:24px;text-align:center;line-height:1.1}
+.pn .sub{font-size:15.5px;line-height:1.32;color:rgba(239,230,208,.8);text-align:center;margin:4px 0 12px}
+.k{display:block;font-size:11.5px;letter-spacing:.2em;color:var(--ouro);text-align:center}
+.ops{display:grid;gap:12px}
+.op{position:relative;display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;width:100%;text-align:left;color:var(--nanquim);border-style:solid;border-color:transparent;border-width:20px 18px 20px;border-image:url(img/ca-pagina.webp) 150 fill/20px 18px stretch;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55));transition:transform .25s var(--c),filter .25s var(--c);animation:surge .45s var(--c) both}
+button.op:not(:disabled):active{transform:scale(.98)}
+.op:disabled,.op.apagado{filter:grayscale(.7) brightness(.62) drop-shadow(0 4px 5px rgba(0,0,0,.55))}
+.op>img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.op b{display:block;font-weight:400;font-size:18px;line-height:1.12}
+.op b em{display:block;margin-top:1px;font-size:12.5px;color:#6b5a3a;font-family:"IM Fell English SC",serif;font-style:normal;letter-spacing:.06em}
+.op small{display:block;font-size:14.5px;line-height:1.28;color:#3d3423;margin-top:2px}
+.op .selo{position:absolute;right:-12px;top:-16px;width:30px;opacity:0;transform:scale(1.6) rotate(-14deg);transition:opacity .2s,transform .3s cubic-bezier(.3,1.5,.5,1);filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.op[aria-checked="true"] .selo{opacity:1;transform:rotate(-10deg)}
+.op[role="radio"][aria-checked="false"]{filter:brightness(.74) saturate(.8) drop-shadow(0 4px 5px rgba(0,0,0,.55))}
+.op[role="radio"][aria-checked="true"]{filter:drop-shadow(0 0 6px rgba(230,211,160,.55)) drop-shadow(0 4px 5px rgba(0,0,0,.55))}
+.op .badge{position:absolute;right:-4px;top:-10px;min-width:34px;height:34px;display:grid;place-items:center;padding:0 8px;background:url(img/rc-selo-rubi.webp) 50%/contain no-repeat;color:var(--papel);font-family:"IM Fell English SC",serif;font-style:normal;font-size:14px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duas .op,.quatro .op{grid-template-columns:1fr;text-align:center;justify-items:center;gap:2px;border-width:16px 14px}
+.duas .op b{font-size:16px}.duas .op small{font-size:13px}
+.quatro{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quatro .op>img{width:30px;height:30px}
+.quatro .op b{font-size:16px}.quatro .op small{font-size:12px;font-family:"IM Fell English SC",serif;font-style:normal;letter-spacing:.05em;color:#5a4a2e}
+.quatro .op small.ok{color:#2c2416}
+.rot{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 10px;font-size:12px;letter-spacing:.2em;color:var(--ouro)}
+.rot::before,.rot::after{content:"";flex:1;max-width:80px;height:1px;background:linear-gradient(90deg,transparent,rgba(230,211,160,.6),transparent)}
+/* mesa */
+.mesa{display:grid;grid-template-columns:1fr auto;align-items:end;gap:6px 12px;color:var(--nanquim);border-style:solid;border-color:transparent;border-width:20px 18px;border-image:url(img/ca-pagina.webp) 150 fill/20px 18px stretch;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55))}
+.mesa .nv{font-size:30px;line-height:1}.mesa .nv span{font-size:12px;letter-spacing:.18em;display:block;color:#6b5a3a;margin-bottom:2px}
+.mesa .ch{text-align:right;font-size:34px;line-height:1;color:#7a1c26}.mesa .ch span{display:block;font-size:11px;letter-spacing:.16em;color:#6b5a3a;margin-top:3px}
+.esp{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;letter-spacing:.12em;color:#4a3f2a}
+.esp img{height:38px;width:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.esp img.livre{opacity:.5;filter:grayscale(.6) brightness(.55) drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.esp span{margin-left:4px}
+.apr{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:6px;text-align:center}
+.apr small{font-size:13.5px;color:#3d3423}
+/* andamento */
+.and{display:grid;gap:10px}
+.tent{position:relative;display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;width:100%;text-align:left;color:var(--nanquim);border-style:solid;border-color:transparent;border-width:16px 16px;border-image:url(img/ca-pagina.webp) 150 fill/16px 16px stretch;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55))}
+.tent>img{width:40px;height:46px;object-fit:contain}
+.tent.pronta>img{animation:gira 2.4s ease-in-out infinite}
+@keyframes gira{50%{transform:rotate(180deg)}}
+.tent b{display:block;font-weight:400;font-size:16px;line-height:1.15}
+.tent small{display:block;font-size:11.5px;letter-spacing:.06em;color:#5a4a2e;font-family:"IM Fell English SC",serif;font-style:normal}
+.tent .rel{font-family:"IM Fell English SC",serif;font-style:normal;font-size:20px;font-variant-numeric:tabular-nums;color:#7a1c26}
+.tent .bar{grid-column:1/-1;height:6px;border:1px solid rgba(26,23,16,.5);overflow:hidden}
+.tent .bar i{display:block;height:100%;width:var(--p,0%);background:linear-gradient(90deg,#b8964d,#e6d3a0);transition:width 1s linear}
+.tent.pronta{cursor:pointer}
+.tent.pronta .rel{color:#2c5b2e}
+/* seletor de cartas */
+.cont{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 6px}
+.cont p{font-size:12.5px;letter-spacing:.14em;color:var(--ouro);font-variant-numeric:tabular-nums}
+.sel{display:grid;gap:8px}
+.lin{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;color:var(--nanquim);border-style:solid;border-color:transparent;border-width:12px 14px;border-image:url(img/ca-pagina.webp) 150 fill/12px 14px stretch;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));transition:filter .2s}
+.lin.on{filter:drop-shadow(0 0 0 #000) drop-shadow(0 0 8px rgba(230,211,160,.55))}
+.lin .ct{width:44px}
+.lin b{display:block;font-weight:400;font-size:16px;line-height:1.12}
+.lin small{display:flex;align-items:center;gap:5px;font-size:11.5px;letter-spacing:.06em;color:#5a4a2e;font-family:"IM Fell English SC",serif;font-style:normal}
+.lin small img{height:13px}
+.qtd{display:flex;align-items:center;gap:2px}
+.qtd button{width:44px;height:44px;display:grid;place-items:center;font-size:24px;font-style:normal;line-height:1;color:#7a1c26;border-radius:50%}
+.qtd button:disabled{opacity:.25}
+.qtd span{width:20px;text-align:center;font-family:"IM Fell English SC",serif;font-style:normal;font-size:19px;font-variant-numeric:tabular-nums}
+.custo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 4px;padding-top:10px;border-top:1px solid rgba(230,211,160,.35);text-align:center}
+.custo dt{font-size:11px;letter-spacing:.18em;color:var(--ouro)}
+.custo dd{margin:2px 0 0;font-size:18px;font-variant-numeric:tabular-nums}
+.aviso{font-size:14.5px;line-height:1.35;color:rgba(239,230,208,.82);text-align:center;margin-top:8px}
+.aviso.ouro{color:var(--ouro)}
+.fim{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;margin-top:14px}
+/* texto do dono */
+.texto h3{font-weight:400;font-size:13.5px;letter-spacing:.14em;color:var(--ouro);margin:14px 0 4px;font-family:"IM Fell English SC",serif;font-style:normal}
+.texto p{font-size:15.5px;line-height:1.42;color:rgba(239,230,208,.88);margin-top:6px}
+.texto table{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
+.texto th{font-weight:400;font-size:11px;letter-spacing:.14em;color:var(--ouro);text-align:left;padding:4px 0;font-family:"IM Fell English SC",serif;font-style:normal}
+.texto td{border-top:1px solid rgba(230,211,160,.25);padding:5px 0}
+.texto .fecho{font-size:17px;color:var(--papel);margin-top:14px}
+/* pacotes */
+.pac{position:relative;display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:start;color:var(--nanquim);border-style:solid;border-color:transparent;border-width:20px 18px;border-image:url(img/ca-pagina.webp) 150 fill/20px 18px stretch;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55));animation:surge .45s var(--c) both}
+.pac .fig{position:relative;width:92px}
+.pac .fig img{width:100%;height:auto;filter:drop-shadow(0 4px 5px rgba(0,0,0,.45))}
+.pac.vazio .fig img{filter:grayscale(.7) brightness(.8) drop-shadow(0 4px 5px rgba(0,0,0,.45));opacity:.75}
+.pac .tem{display:inline-block;margin-top:6px;padding:2px 10px;border:1px solid rgba(122,28,38,.5);font-size:13px;letter-spacing:.1em;color:#7a1c26}
+.pac.vazio .tem{color:#5a4a2e;border-color:rgba(26,23,16,.3)}
+.pac em.k2{display:block;font-size:11.5px;letter-spacing:.14em;color:#6b5a3a;font-family:"IM Fell English SC",serif;font-style:normal}
+.pac h3{font-weight:400;font-size:19px;line-height:1.12;margin-top:2px}
+.pac p{grid-column:1/-1;font-size:14.5px;line-height:1.32;color:#3d3423}
+.pac .acoes{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.pac .acoes .lk{color:#6b1a22;border-color:rgba(107,26,34,.45)}
+.pac .nota{grid-column:1/-1;font-size:13px;color:#5a4a2e}
+.pac table{grid-column:1/-1;width:100%;border-collapse:collapse;font-size:14px}
+.pac caption{text-align:left;font-size:11px;letter-spacing:.14em;color:#6b5a3a;font-family:"IM Fell English SC",serif;font-style:normal;padding-bottom:2px}
+.pac td{border-top:1px solid rgba(26,23,16,.22);padding:5px 0}
+.pac td+td{text-align:right;font-family:"IM Fell English SC",serif;font-style:normal;font-variant-numeric:tabular-nums;color:#4a3f2a;padding-left:8px;white-space:nowrap}
+/* livro e caderno */
+.rec{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;color:var(--nanquim);border-style:solid;border-color:transparent;border-width:16px 16px;border-image:url(img/ca-pagina.webp) 150 fill/16px 16px stretch;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55));animation:surge .45s var(--c) both}
+.rec .ct{width:52px}
+.rec b{display:block;font-weight:400;font-size:17px;line-height:1.12}
+.rec p{font-size:14.5px;line-height:1.28;color:#3d3423;margin-top:2px}
+.rec small{display:block;font-size:11.5px;letter-spacing:.06em;color:#5a4a2e;font-family:"IM Fell English SC",serif;font-style:normal;margin-top:3px}
+.reg{color:var(--nanquim);border-style:solid;border-color:transparent;border-width:16px 16px;border-image:url(img/ca-pagina.webp) 150 fill/16px 16px stretch;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55));animation:surge .45s var(--c) both}
+.reg .l1{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.reg b{font-weight:400;font-size:17px}
+.reg .st{font-family:"IM Fell English SC",serif;font-style:normal;font-size:12px;letter-spacing:.14em;white-space:nowrap}
+.reg .st.sucesso{color:#7a5a12}.reg .st.falha{color:#8e1f2b}.reg .st.sem_receita,.reg .st.andamento{color:#4a3f2a}
+.reg p{font-size:14px;line-height:1.3;color:#3d3423;margin-top:2px}
+.reg small{display:block;font-size:11.5px;letter-spacing:.06em;color:#5a4a2e;font-family:"IM Fell English SC",serif;font-style:normal;margin-top:4px}
+.vaz{font-size:15.5px;color:rgba(239,230,208,.7);text-align:center;margin:10px 0}
+/* ---------- a carta (mesma das Cartas) */
+.ct{position:relative;display:block;width:100%;aspect-ratio:640/1345;container-type:inline-size;color:var(--nanquim);--wx:22%;--wy:10%;--ww:56%;--wh:54%;--nx:24%;--ny:62.7%;--nw:52%;--nh:4.6%;--px:24.5%;--py:75%;--pw:51%;--ph:11.2%}
+.ct>img.art{position:absolute;left:var(--wx);top:var(--wy);width:var(--ww);height:var(--wh);object-fit:cover;object-position:50% 40%;background:#161a2a}
+.ct>img.mol{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 5px 6px rgba(0,0,0,.65))}
+.ct .nm{position:absolute;left:var(--nx);top:var(--ny);width:var(--nw);height:var(--nh);display:none;place-items:center;text-align:center;font-size:4.5cqw;line-height:1;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
+.ct .pl{position:absolute;left:var(--px);top:var(--py);width:var(--pw);height:var(--ph);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4cqw;text-align:center;overflow:hidden}
+.ct .pp{display:flex;gap:1cqw;justify-content:center}.ct .pp img{height:8.5cqw;width:auto}
+.ct .semarte{position:absolute;left:var(--wx);top:var(--wy);width:var(--ww);height:var(--wh);display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#232a44,#0e1120)}
+.ct .semarte img{width:46%;opacity:.8}
+@container (min-width:110px){.ct .nm{display:grid}}
+/* ---------- sobreposições (confirmar, resultado, pacote) */
+.res{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:rgba(5,6,10,.97)}
+.res.toca{cursor:pointer}
+.res .halo{position:absolute;left:50%;top:42%;width:min(120vw,620px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,var(--h,rgba(255,210,130,.3)),transparent 70%);animation:halo 1.1s var(--c) both;pointer-events:none}
+.res .q{position:relative;font-size:12px;letter-spacing:.2em;color:var(--ouro);animation:fade .4s .15s both}
+.res h2{position:relative;font-weight:400;font-size:clamp(26px,7.4vw,38px);line-height:1.08;margin-top:14px;animation:fade .4s .45s both}
+.res p.n{position:relative;font-size:16.5px;line-height:1.35;color:rgba(239,230,208,.88);max-width:34ch;margin-top:8px;animation:fade .4s .55s both}
+.res p.t{position:relative;font-size:11px;letter-spacing:.2em;color:rgba(239,230,208,.55);margin-top:22px;animation:fade .4s .9s both}
+.res .selo{position:relative;width:140px;margin-top:16px;animation:bate .45s cubic-bezier(.3,1.5,.5,1) .25s both}
+.res .selo img{width:100%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.7))}
+.res .uma{position:relative;width:min(48vw,200px);margin-top:16px;animation:vem .8s var(--c) .2s both}
+.res .vari{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:min(92vw,560px);margin-top:16px}
+.res .vari>*{width:min(17vw,96px);animation:vem .6s var(--c) both}
+.res .vari .item{display:flex;flex-direction:column;align-items:center;gap:4px;width:min(26vw,120px);font-size:13px;line-height:1.2}
+.res .vari .item img{width:72%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))}
+.res .pacote{position:relative;width:min(44vw,190px);margin-top:16px}
+.res .pacote img{width:100%;filter:drop-shadow(0 14px 22px rgba(0,0,0,.8))}
+.res .pacote.treme img{animation:treme .5s ease-in-out 3}
+.res .pacote.rasga img{animation:rasga .55s var(--c) both}
+.res .clarao{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,236,190,.9),transparent 60%);opacity:0;pointer-events:none}
+.res .clarao.on{animation:clarao .7s ease-out both}
+@keyframes treme{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@keyframes rasga{to{transform:scale(1.25);opacity:0;filter:brightness(2.4)}}
+@keyframes clarao{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@keyframes vem{from{opacity:0;transform:translateY(26px) rotate(-4deg) scale(.9)}}
+@keyframes halo{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}}
+@keyframes bate{from{opacity:0;transform:scale(1.8) rotate(-12deg)}}
+@keyframes fade{from{opacity:0}}
+.dlg{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(5,6,10,.78)}
+.dlg .bl{width:min(100%,520px);text-align:center;animation:surge .35s var(--c) both}
+.dlg h2{font-weight:400;font-size:23px;line-height:1.12}
+.dlg p{font-size:15.5px;line-height:1.38;color:rgba(239,230,208,.88);margin-top:8px}
+.dlg p.mat{font-size:14px;color:rgba(239,230,208,.7)}
+.dlg .fim{margin-top:12px}
+.tremor{animation:tremor .45s linear}
+@keyframes tremor{20%{transform:translate(3px,-2px)}40%{transform:translate(-3px,2px)}60%{transform:translate(2px,1px)}80%{transform:translate(-1px,-1px)}}
+.msg{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);width:max-content;max-width:92vw;padding:8px 16px;background:#11131c;border:1px solid var(--ouro);font-size:15px;line-height:1.3;text-align:center;z-index:70;box-shadow:0 8px 20px #000}
+@keyframes surge{from{opacity:0;transform:translateY(8px)}}
+@media(min-width:900px){
+ .cx{max-width:720px}
+ .pn .bl{max-height:min(76dvh,700px)}
+ .tela.alt .cx{position:absolute;right:max(4vw,calc(50% - 620px));top:76px;bottom:18px;width:min(50vw,640px);max-width:none;margin:0;padding:0;display:flex;align-items:center}
+ .tela.alt .pn .bl{max-height:100%;width:100%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="cena" id="cena"><div class="mapa" id="mapa" role="img" aria-label="A Casa: a sala e a oficina dos fundos"><div class="mundo" id="mundo"></div></div><div class="rotulos" id="rotulos"></div></div>
+<div class="tela" id="tela">
+ <header class="topo">
+  <button class="volta" id="sair" aria-label="Sair de casa"><img src="img/mao.webp" alt=""></button>
+  <h1 class="tit"><small class="sc">Ato IV</small><b>A Casa</b></h1>
+  <span style="width:64px"></span>
+ </header>
+ <div class="palco" id="palco">
+  <div class="boneco" id="boneco" hidden><img id="galo" src="img/ga-confiante.webp" alt=""></div>
+  <div class="destino" id="destino" hidden aria-hidden="true"><span class="ponta o sc">Ordem</span><div class="fio"><img class="linha" src="img/cs-fio.webp" alt=""><img class="conta" src="img/ct-gema-lendaria.webp" alt=""><span class="voce sc">Você · 0</span></div><span class="ponta k sc">Caos</span></div>
+ </div>
+ <div class="cx" id="cx" aria-live="polite"></div>
+</div>
+<div class="res" id="res" role="dialog" aria-modal="true" aria-labelledby="rest" hidden></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt" hidden></div>
+<div class="msg" id="msg" role="status" hidden></div>
+<script>
+/* DEVO v3 · teatro de papel · A Casa — prova.
+   Mantém o que o jogo faz (components/devo/casa/casa-app.tsx, lib/devo/confeccao.ts, lib/devo/pacotes.ts; texto do dono
+   em docs/redesign/CASA-CONFECCAO-dono.md): a visita do Galo que abre a Casa (texto literal de lib/devo/dialogo/cenas/galo-casa.ts,
+   com a aula do Karma e a linha do destino), a mesa de confecção (nível, chance, espaços, aprimorar), nova fabricação por raridade
+   ou por combinação (escolher para mim, custo, espera, chance, confirmar o sacrifício), tentativas em andamento com contagem,
+   resultado (sucesso, falha, nada aconteceu), Livro de Receitas (só as suas e as da Corporação), Histórico e Pacotes (abrir,
+   centro de informações). Cada função é um objeto da casa: a mesa, o baú, o livro e o caderno.
+   Custos e esperas são os PROVISÓRIOS do jogo (REGRAS_PADRAO). Receitas, Corporação e histórico iniciais são exemplos.
+   Na prova a espera corre 600× mais rápido (1 h em 6 s); ?real=1 usa o tempo de verdade.
+   Testes: ?cena=primeira|volta · ?abrir=mesa|nova|pacotes|livro|historico|como · ?forca=sucesso|falha · ?recarregar=1 · ?g=a */
+const q=new URLSearchParams(location.search),$=i=>document.getElementById(i),calmo=matchMedia('(prefers-reduced-motion: reduce)');
+const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const ler=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},grava=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const sorteia=a=>a[Math.floor(Math.random()*a.length)];
+const g=(a,b)=>q.get('g')==='a'?b:a;
+const ESCALA=q.has('real')?1:600;
+function diz(t){const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(diz.t);diz.t=setTimeout(()=>m.hidden=true,3800)}
+const min=m=>{m=Math.round(m);if(m<60)return `${m} min`;const h=Math.floor(m/60),r=m%60;return r?`${h} h ${r} min`:`${h} ${h===1?'hora':'horas'}`};
+/* ---------- cartas e raridades (as mesmas da tela das Cartas) */
+const RAR={comum:['Comum','Comuns',1],incomum:['Incomum','Incomuns',2],rara:['Rara','Raras',3],ultra_rara:['Ultra Rara','Ultra Raras',4],lendaria:['Lendária','Lendárias',5]};
+const C={weaker_barrier:['Weaker Barrier','comum'],glowstone_pebble:['Glowstone Pebble','comum'],unfortunate_umbrella:['Unfortunate Umbrella','comum'],yellow_daystar:['Yellow Daystar','comum'],
+ solomon:['Solomon, the Untouchable','incomum'],xadrez_peao:['Peão do Xadrez','incomum'],spring_blue:['Spring Blue','rara'],xadrez_cavalo:['Cavalo do Xadrez','rara'],xadrez_torre:['Torre do Xadrez','rara'],
+ xadrez_bispo:['Bispo do Xadrez','rara',1],xadrez_rei:['Rei do Xadrez','rara',1],xadrez_rainha:['Rainha do Xadrez','ultra_rara'],xadrez_tabuleiro:['Tabuleiro de Xadrez','ultra_rara',1]};
+const ORD={comum:0,incomum:1,rara:2,ultra_rara:3,lendaria:4};
+const nome=id=>C[id]?C[id][0]:id,rar=id=>C[id][1];
+const gema=r=>`<img src="img/ct-gema-${r}.webp" alt="">`;
+function carta(id){const [n,r,sem]=C[id];return `<span class="ct">${sem?`<span class="semarte"><img src="img/cp-fig-torre.webp" alt=""></span>`:`<img class="art" src="img/ca-${id}.webp" alt="" loading="lazy">`}<img class="mol" src="img/ct-frente-${r}.webp" alt=""><span class="nm sc">${esc(n)}</span><span class="pl"><span class="pp">${gema(r).repeat(RAR[r][2])}</span></span></span>`}
+const POOL=r=>Object.keys(C).filter(id=>C[id][1]===r);
+/* ---------- regras (dono: materiais e chance; provisórias: custo, espera, espaços, aprimorar) */
+const RECEITA_RARIDADE={incomum:['comum',5],rara:['incomum',10],ultra_rara:['rara',15],lendaria:['ultra_rara',20]},ALVOS=Object.keys(RECEITA_RARIDADE);
+const CHANCE=[50,60,70,80,90,95],ESPACOS=[1,1,2,2,3,3],APRIMORAR=[180,360,720,1440,2880];
+const CUSTO={incomum:[30,60],rara:[90,180],ultra_rara:[240,480],lendaria:[600,1440]},EXPERIMENTO=[60,120],COMB_MAX=20;
+/* receitas existentes (exemplo; no jogo o Owner cadastra) */
+const RECEITAS=[{id:'r1',m:['weaker_barrier','weaker_barrier','unfortunate_umbrella'],r:'solomon',min:60,esp:120},{id:'r2',m:['xadrez_peao','xadrez_peao','xadrez_torre'],r:'xadrez_rainha',min:240,esp:480},{id:'r3',m:['glowstone_pebble','yellow_daystar'],r:'spring_blue',min:90,esp:180}];
+const chave=a=>[...a].sort().join('+');
+const PACOTES=[
+ {id:'xadrez',nome:'Pacote Raro: Coleção de Xadrez',colecao:'Xadrez',selo:'Pacote · Coleção',desc:'Um pacote dedicado a cartas inspiradas no xadrez. Elegante, estratégico e genial — uma coleção digna de quem sabe jogar muito além do tabuleiro.',
+  premios:[['carta','xadrez_peao','Peão (Carta Incomum)',11],['carta','xadrez_bispo','Bispo (Carta Rara)',4.4],['carta','xadrez_torre','Torre (Carta Rara)',4.4],['carta','xadrez_cavalo','Cavalo (Carta Rara)',4.4],['carta','xadrez_rei','Rei (Carta Rara)',3.8],['carta','xadrez_rainha','Rainha (Carta Ultra-Rara)',1],['carta','xadrez_tabuleiro','Tabuleiro de Xadrez (Carta Ultra-Rara)',1],['item','molde','Molde de Xadrez (Item Estético)',5],['item_aleatorio',null,'Item aleatório (moedas, essências, chaves, fragmentos)',40],['carta_aleatoria',null,'Carta aleatória de qualquer coleção',25]]},
+ {id:'iniciante',nome:'Pacote Iniciante',colecao:'',selo:'Pacote',desc:'Cinco cartas para começar a montar o baralho, com a chance de uma incomum e, às vezes, uma rara a mais.',
+  cartas:[['4 cartas comuns',[['comum',4,100]]],['1 carta incomum (40%) ou uma quinta comum',[['incomum',1,40],['comum',1,60]]],['+1 carta rara (5%)',[['rara',1,5]]]]},
+ {id:'intermediario',nome:'Pacote Intermediário',colecao:'',selo:'Pacote',desc:'Nove cartas com uma rara garantida, chance de raras extras e, muito de vez em quando, uma ultra-rara.',
+  cartas:[['5 cartas comuns',[['comum',5,100]]],['3 cartas incomuns',[['incomum',3,100]]],['1 carta rara',[['rara',1,100]]],['+1 carta rara (15%) ou +2 cartas raras (10%)',[['rara',1,15],['rara',2,10]]],['+1 carta ultra-rara (0,5%)',[['ultra_rara',1,.5]]]]},
+ {id:'presente',nome:'Presente',colecao:'',selo:'Presente',desc:'Um embrulho que o poço devolveu. Só abrindo para saber o que tem dentro.',
+  premios:[['item_aleatorio',null,'Item aleatório (moedas, chaves, fragmentos)',60,['moeda','chave','fragmento']],['carta_aleatoria',null,'Carta aleatória de qualquer coleção',40]]}];
+const PACOTES_TEXTO='Pacotes são itens de luxo que oferecem uma chance bastante elevada de obter cartas. Geralmente, estão associados a uma coleção específica, com temática própria e recompensas possíveis detalhadas em seu respectivo centro de informações.';
+const ITENS={moeda:['Uma Moeda do Poço','pc-moeda-comum'],essencia:['Uma Essência','pc-pr-essencia'],chave:['Uma Chave','cp-fig-chave'],fragmento:['Um Fragmento','pc-pr-fragmento'],molde:['Molde de Xadrez','cs-pac-xadrez']};
+/* ---------- o estado do Record de exemplo */
+const INICIO=()=>({nivel:1,inv:{weaker_barrier:3,glowstone_pebble:1,unfortunate_umbrella:2,yellow_daystar:2,solomon:1,xadrez_peao:2,spring_blue:1,xadrez_cavalo:1,xadrez_torre:1,xadrez_rainha:1},
+ pacotes:{xadrez:1,iniciante:2,intermediario:1,presente:0},and:[],corp:'Os Insones',
+ livro:[{id:'r1',por:'voce'},{id:'r2',por:'Lis Navarro'}],
+ hist:[{id:'h2',modo:'raridade',alvo:'incomum',mat:['weaker_barrier','weaker_barrier','unfortunate_umbrella','glowstone_pebble','yellow_daystar'],st:'sucesso',res:'xadrez_peao',min:30,nivel:1,ch:50,em:Date.now()-26*3600e3},
+  {id:'h1',modo:'experimento',mat:['solomon','weaker_barrier'],st:'sem_receita',res:null,min:60,em:Date.now()-50*3600e3}]});
+let S=q.has('recarregar')?INICIO():ler('v3t-casa-estado',INICIO());
+const salva=()=>grava('v3t-casa-estado',S);
+const conta=r=>Object.entries(S.inv).reduce((s,[id,n])=>s+(rar(id)===r?n:0),0);
+const tira=ids=>ids.forEach(id=>{S.inv[id]--;if(!S.inv[id])delete S.inv[id]});
+const poe=ids=>ids.forEach(id=>S.inv[id]=(S.inv[id]||0)+1);
+const chance=()=>CHANCE[S.nivel-1],espacos=()=>ESPACOS[S.nivel-1];
+/* ---------- cena: a casa em pixel; 'escuro' apaga tudo; noite escurece o mapa */
+let ONDE='';
+const AREAS={sala:[430,640],oficina:[1060,660]};
+function cena(x,op={}){const c=$('cena');c.classList.toggle('noite',!!op.noite);c.classList.remove('escuro');if(x==='escuro'){c.classList.add('escuro');return}ONDE=x}
+function tremor(){if(calmo.matches)return;const c=$('cena');c.classList.remove('tremor');void c.offsetWidth;c.classList.add('tremor')}
+function piscaLuz(){if(calmo.matches)return;const c=$('cena');c.classList.remove('pisca');void c.offsetWidth;c.classList.add('pisca')}
+/* ---------- a casa em pixel: mapa, caminho, bonecos e câmera (coordenadas da arte de 1536×1024) */
+const MW=1536,MH=1024;
+const CHAO=[[[80,668],[340,540],[470,470],[770,590],[770,790],[485,905]],[[775,590],[1000,470],[1440,690],[1000,965],[775,820]],[[755,625],[795,610],[795,785],[755,795]]];
+const BLOQ=[[[90,600],[300,515],[350,560],[205,665]],[[445,440],[705,500],[705,612],[612,648],[445,578]],[[372,598],[432,572],[492,606],[468,660],[404,668]],
+ [[795,500],[910,448],[975,500],[862,585]],[[865,575],[1000,515],[1215,600],[1215,640],[1085,800],[1060,800],[875,650]],[[1195,560],[1300,488],[1425,560],[1425,680],[1330,722]],[[690,470],[760,470],[765,560],[700,560]]];
+/* peças que tapam o boneco quando ele passa atrás; 'borda' é a beirada da frente (quem está abaixo dela fica na frente) */
+const FRENTE=[{p:[[365,480],[480,480],[500,612],[470,672],[400,676],[360,640]],borda:[[360,640],[400,676],[470,672],[500,612]]},
+ {p:[[862,560],[1000,500],[1222,590],[1222,646],[1090,806],[1052,806],[868,660]],borda:[[868,660],[1052,806],[1090,806],[1222,646]]}];
+function beira(b,x){if(x<=b[0][0])return b[0][1];for(let k=1;k<b.length;k++)if(x<=b[k][0]){const [x0,y0]=b[k-1],[x1,y1]=b[k];return y0+(y1-y0)*(x-x0)/(x1-x0||1)}return b[b.length-1][1]}
+const OBJ={
+ mesa:{nome:'Mesa de confecção',x:1040,y:560,ir:[930,742],olha:[1000,600],faz:()=>mesa()},
+ bau:{nome:'O baú',x:880,y:470,ir:[822,634],olha:[880,520],faz:()=>pacotes()},
+ livro:{nome:'Livro de Receitas',x:1290,y:478,ir:[1222,724],olha:[1300,560],faz:()=>livro()},
+ relogio:{nome:'Histórico',x:716,y:300,ir:[738,640],olha:[716,520],faz:()=>historico()},
+ lareira:{nome:'Lareira',x:225,y:440,ir:[318,700],olha:[220,600],faz:()=>diz('A lenha estala. A casa fica um pouco menos fria.')}};
+const PASSO=12,GW=Math.ceil(MW/PASSO),GH=Math.ceil(MH/PASSO);
+function dentro(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c}return c}
+const GRADE=new Uint8Array(GW*GH);
+for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=i*PASSO+6,y=j*PASSO+6;GRADE[j*GW+i]=CHAO.some(p=>dentro(x,y,p))&&!BLOQ.some(b=>dentro(x,y,b))?1:0}
+const livre=(i,j)=>i>=0&&j>=0&&i<GW&&j<GH&&GRADE[j*GW+i]===1;
+function perto(x,y){let m=null,d=1e12;for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)if(livre(i,j)){const v=(i*PASSO+6-x)**2+(j*PASSO+6-y)**2;if(v<d){d=v;m=[i,j]}}return m}
+function caminho(de,para){const a=perto(...de),b=perto(...para);if(!a||!b)return[];
+ const id=(i,j)=>j*GW+i,g=new Map([[id(...a),0]]),veio=new Map(),aberto=[[...a,0]],feito=new Set();
+ while(aberto.length){let k=0;for(let n=1;n<aberto.length;n++)if(aberto[n][2]<aberto[k][2])k=n;const [i,j]=aberto.splice(k,1)[0];const ij=id(i,j);if(feito.has(ij))continue;feito.add(ij);if(i===b[0]&&j===b[1])break;
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const u=i+dx,v=j+dy;if(!livre(u,v)||dx&&dy&&(!livre(i+dx,j)||!livre(i,j+dy)))continue;
+   const n=g.get(ij)+Math.hypot(dx,dy);if(!g.has(id(u,v))||n<g.get(id(u,v))){g.set(id(u,v),n);veio.set(id(u,v),[i,j]);aberto.push([u,v,n+Math.hypot(u-b[0],v-b[1])])}}}
+ if(!g.has(id(...b)))return[];const c=[];let p=b;while(p){c.unshift([p[0]*PASSO+6,p[1]*PASSO+6]);p=veio.get(id(...p))}
+ const vis=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/4);for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,y=a[1]+(b[1]-a[1])*k/n;if(!livre(Math.floor(x/PASSO),Math.floor(y/PASSO)))return false}return true};
+ if(c.length<3)return c;const r=[c[0]];let i=0;while(i<c.length-1){let j=c.length-1;while(j>i+1&&!vis(c[i],c[j]))j--;r.push(c[j]);i=j}return r}
+FRENTE.forEach(o=>{const d=document.createElement('div');d.className='ob';d.style.clipPath=`polygon(${o.p.map(([x,y])=>`${x}px ${y}px`).join(',')})`;d.style.zIndex=0;o.el=d;$('mundo').append(d)});
+function tapa(){const at=[EU,GALO].filter(Boolean);for(const o of FRENTE){let z=0;for(const a of at)if(a.y<beira(o.borda,a.x)&&a.x>o.p.reduce((m,q)=>Math.min(m,q[0]),1e9)-40&&a.x<o.p.reduce((m,q)=>Math.max(m,q[0]),0)+40)z=Math.max(z,Math.round(a.y)+1);o.el.style.zIndex=z}}
+const VISTAS={eu:['frente','esq','esq','costas'],galo:['frente','esq','esq','costas']};
+const TAM={eu:[122,242],galo:[115,264]};
+const ANDAR={eu:[['f1','f2'],['s1','s1b','s2','s2b'],['s1','s1b','s2','s2b'],['c1','c2']]};
+Object.entries(ANDAR).forEach(([q,d])=>d.flat().forEach(f=>{const i=new Image();i.src=`img/px/${q}-${f}.webp`}));
+Object.entries(VISTAS).forEach(([q,d])=>d.forEach(f=>{const i=new Image();i.src=`img/px/${q}-${f}.webp`}));
+function boneco(quem,x,y){const el=document.createElement('div');el.className='ator parado'+(ANDAR[quem]?' quadros':'');const [bw,bh]=TAM[quem];el.style.width=bw+'px';el.style.height=bh+'px';el.innerHTML='<i></i>';const sb=document.createElement('div');sb.className='sombra';$('mundo').append(sb,el);
+ const b={quem,x,y,dir:0,rota:[],fim:null,el,sb,v:quem==='galo'?300:340,t:0,img:'',
+  desenha(){el.style.left=Math.round(this.x)+'px';el.style.top=Math.round(this.y)+'px';el.style.zIndex=Math.round(this.y);sb.style.left=Math.round(this.x)+'px';sb.style.top=Math.round(this.y)+'px';sb.style.zIndex=Math.round(this.y)-1;
+   const fr=this.rota.length&&ANDAR[quem]?ANDAR[quem][this.dir]:null,nm=fr?fr[Math.floor(this.t/.16)%fr.length]:VISTAS[quem][this.dir];if(nm!==this.img){this.img=nm;el.querySelector('i').style.backgroundImage=`url(img/px/${quem}-${nm}.webp)`}el.classList.toggle('vira',this.dir===2)},
+  vira(px,py){const dx=px-this.x,dy=py-this.y;this.dir=Math.abs(dx)>Math.abs(dy)*.8?(dx<0?1:2):(dy>0?0:3);this.desenha()},
+  vai(p,depois){const c=caminho([this.x,this.y],p);this.rota=c.length?c.slice(1):[];this.fim=depois||null;if(!this.rota.length){this.fim=null;depois&&depois()}else{el.classList.add('anda');el.classList.remove('parado')}},
+  passo(dt){if(!this.rota.length)return;this.t+=dt;const [x,y]=this.rota[0],dx=x-this.x,dy=y-this.y,d=Math.hypot(dx,dy),v=this.v*dt;
+   if(d<=v){this.x=x;this.y=y;this.rota.shift();if(!this.rota.length){el.classList.remove('anda');el.classList.add('parado');const f=this.fim;this.fim=null;f&&f()}}
+   else{this.x+=dx/d*v;this.y+=dy/d*v;this.dir=Math.abs(dx)>Math.abs(dy)*.8?(dx<0?1:2):(dy>0?0:3)}this.desenha()}};
+ b.desenha();return b}
+const EU=boneco('eu',600,770);
+let GALO=null;
+function galoMapa(op){if(op==='sai'){if(!GALO)return;const g=GALO;g.el.classList.add('some');g.sb.style.opacity=0;setTimeout(()=>{g.el.remove();g.sb.remove()},700);GALO=null;return}
+ if(GALO)return;GALO=boneco('galo',op.x,op.y);GALO.el.classList.add('chega');GALO.dir=op.dir??2;GALO.desenha()}
+/* câmera: escala fixa por tela; o foco fica no meio da parte do mapa que não está coberta pela caixa */
+let ESC=1,CAM={x:0,y:0},FOCO=null,TOQUE_OK=true;
+function escala(){const W=innerWidth,H=innerHeight;ESC=W<700?Math.min(.8,Math.max(.55,(H-110)/MH)):Math.min(1,W/MW*1.02,(H-40)/MH*1.02)}
+function regiao(){const W=innerWidth,H=innerHeight,t=$('tela'),cx=$('cx'),desk=W>=900;
+ if(t.classList.contains('alt')&&desk){const r=cx.getBoundingClientRect();return {x0:0,x1:Math.max(320,r.left-10),y0:64,y1:H}}
+ const r=cx.getBoundingClientRect(),baixo=cx.innerHTML?Math.min(H,r.top+(t.classList.contains('fala')?40:24)):H;return {x0:0,x1:W,y0:64,y1:Math.max(200,baixo)}}
+function camera(dt){const R=regiao(),f=FOCO||[EU.x,EU.y-90],mw=MW*ESC,mh=MH*ESC,cx=(R.x0+R.x1)/2,cy=(R.y0+R.y1)/2;
+ let x=cx-f[0]*ESC,y=cy-f[1]*ESC;const lim=(v,lado,a,b)=>lado<=b-a?a+(b-a-lado)/2:Math.min(a,Math.max(b-lado,v));
+ x=lim(x,mw,R.x0-(innerWidth>=900?0:0),R.x1);y=lim(y,mh,R.y0-40,R.y1+40);
+ const k=dt===0||calmo.matches?1:Math.min(1,dt*4.5);CAM.x+=(x-CAM.x)*k;CAM.y+=(y-CAM.y)*k;
+ $('mundo').style.transform=`translate(${Math.round(CAM.x)}px,${Math.round(CAM.y)}px) scale(${ESC})`}
+const ROTU={};
+function rotulos(){const box=$('rotulos');box.innerHTML='';for(const [k,o] of Object.entries(OBJ)){const b=document.createElement('button');b.className='rotulo';b.dataset.o=k;b.setAttribute('aria-label','Ir até: '+o.nome);b.innerHTML=`<span>${o.nome}</span><i></i>`;b.onclick=e=>{e.stopPropagation();usa(k)};box.append(b);ROTU[k]=b}marcaRotulos()}
+function marcaRotulos(){const and=S.and.length,tp=totalPac();for(const [k,n] of [['mesa',and],['bau',tp]]){const b=ROTU[k];if(!b)continue;b.querySelector('b')?.remove();if(n){const e=document.createElement('b');e.textContent=n;b.append(e)}}}
+function posRotulos(){for(const [k,b] of Object.entries(ROTU)){const o=OBJ[k];b.style.transform=`translate(${Math.round(CAM.x+o.x*ESC)}px,${Math.round(CAM.y+o.y*ESC)}px) translate(-50%,-100%)`}}
+let t0=performance.now();
+function laco(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;EU.passo(dt);GALO&&GALO.passo(dt);tapa();camera(dt);posRotulos();requestAnimationFrame(laco)}
+escala();addEventListener('resize',escala);
+function usa(k){if(EMDIALOGO||$('tela').classList.contains('alt'))return;const o=OBJ[k];FOCO=null;EU.vai(o.ir,()=>{EU.vira(...o.olha);setTimeout(o.faz,180)})}
+$('mapa').addEventListener('click',e=>{if(EMDIALOGO||!TOQUE_OK)return;if($('tela').classList.contains('alt')){casa();return}
+ const x=(e.clientX-CAM.x)/ESC,y=(e.clientY-CAM.y)/ESC;
+ for(const [k,o] of Object.entries(OBJ))if(Math.hypot(x-o.x,(y-o.y)*1.4)<70||(k==='mesa'&&dentro(x,y,BLOQ[4]))||(k==='bau'&&dentro(x,y,BLOQ[3]))||(k==='livro'&&dentro(x,y,BLOQ[5]))){usa(k);return}
+ const m=document.createElement('div');m.className='toque';m.style.left=x+'px';m.style.top=y+'px';m.style.zIndex=1;$('mundo').append(m);setTimeout(()=>m.remove(),650);FOCO=null;EU.vai([x,y])});
+requestAnimationFrame(t=>{t0=t;camera(0);laco(t)});
+
+/* ---------- o Galo: o retrato de perto, atrás da caixa (e o boneco dele no mapa) */
+const EXP=['confiante','desdem','entediado','irritado','malicia','neutro','piscadela','riso','sombrio','sorriso','surpreso','timido'];
+EXP.forEach(p=>{const i=new Image();i.src=`img/ga-${p}.webp`});
+let POSE=null;
+function arruma(){const b=$('boneco'),H=$('palco').clientHeight,W=innerWidth,cx=$('cx').offsetHeight,desk=W>=900,alt=$('tela').classList.contains('alt');
+ $('palco').style.setProperty('--cx',cx+'px');
+ let h=Math.min((H-(alt?0:cx)-8)*1.22,(desk?W*.5:W*1.12)*638/658,desk?720:600),t=alt?Math.max(8,H-h*.94):Math.max(8,H-cx-h*.8);const w=h*658/638;
+ b.style.setProperty('--a',h+'px');b.style.setProperty('--w',w+'px');b.style.setProperty('--t',t+'px');const vw=Math.min(w,W);b.style.setProperty('--vw',vw+'px');b.style.setProperty('--l',(alt?Math.max(10,W*.04):(W-vw)/2)+'px')}
+new ResizeObserver(()=>arruma()).observe($('cx'));addEventListener('resize',arruma);
+function galo(pose,op={}){const b=$('boneco'),im=$('galo');
+ if(!pose){if(!b.hidden&&op.sai&&!calmo.matches){b.className='boneco sai';b.addEventListener('animationend',()=>{b.hidden=true;b.className='boneco'},{once:true})}else b.hidden=true;POSE=null;return}
+ arruma();const nova=pose!==POSE;POSE=pose;im.src=`img/ga-${pose}.webp`;im.alt=`O Galo, ${pose}`;
+ if(b.hidden){b.hidden=false;b.className='boneco entra';b.addEventListener('animationend',()=>b.className='boneco balanca',{once:true});return}
+ if(nova){b.className='boneco';void b.offsetWidth;b.className='boneco '+(op.reage||'vira');b.addEventListener('animationend',()=>b.className='boneco balanca',{once:true})}}
+function destino(d){const e=$('destino');if(!d){e.hidden=true;return}e.hidden=false;e.dataset.d=d;e.style.setProperty('--y',d==='ordem'?'14%':d==='caos'?'86%':'50%');
+ e.querySelector('.voce').textContent=d==='ordem'?'Você · ordem':d==='caos'?'Você · caos':'Você · 0';arruma()}
+/* ---------- diálogo */
+const N=(t,antes)=>({q:'narra',t,antes}),J=t=>({q:'Você',t}),P=t=>({q:'Você',t,pensa:1}),
+ G=(t,pose='confiante',quem='O Galo')=>({q:quem,t,antes:()=>galo(pose)}),SIS=(t,ef,quem='Sistema')=>({q:quem,t,sis:1,ef});
+let EMDIALOGO=false;
+function dialogo(NOS,inicio,fim){EMDIALOGO=true;$('tela').classList.remove('alt');$('tela').classList.add('fala');$('cena').classList.add('fala');$('cena').classList.remove('alt');let no,i=0;const cx=$('cx');
+ const vai=id=>{no=NOS[id];i=0;passo()};
+ const passo=()=>{if(i<no.falas.length){mostra(no.falas[i++]);return}if(no.escolha){escolhe(no.escolha);return}if(no.proximo){vai(no.proximo);return}EMDIALOGO=false;$('tela').classList.remove('fala');$('cena').classList.remove('fala');fim()};
+ const cls=f=>f.q==='narra'?'narra':f.sis?'sis':f.pensa?'pensa':f.q==='Você'?'eu':'';
+ const mostra=f=>{f.antes&&f.antes();f.ef&&f.ef();const ultima=i>=no.falas.length&&!no.escolha&&!no.proximo;
+  cx.className='cx fala';cx.innerHTML=`<div class="bl" id="caixa">${f.q!=='narra'?`<b class="quem sc">${esc(f.q)}</b>`:''}<p class="tx ${cls(f)}">${esc(f.t)}</p><div class="nav">${bt(ultima?'Continuar':'Continuar ›','data-seg')}</div></div>`;
+  $('caixa').onclick=e=>{if(e.target.closest('.quem'))return;passo()};cx.querySelector('[data-seg]').focus({preventScroll:true});arruma()};
+ const escolhe=ops=>{const ult=no.falas[no.falas.length-1];cx.className='cx fala';
+  cx.innerHTML=`<div class="bl">${ult&&ult.q!=='narra'?`<b class="quem sc">${esc(ult.q)}</b>`:''}${ult?`<p class="tx ${cls(ult)}" style="min-height:0;margin-bottom:8px">${esc(ult.t)}</p>`:''}<div class="esc" role="group" aria-label="Escolha">${ops.map(([t,id],k)=>bt(`${k+1} — ${esc(t)}`,`data-id="${id}" style="animation-delay:${k*70}ms"`)).join('')}</div></div>`;
+  cx.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>vai(b.dataset.id));cx.querySelector('[data-id]').focus({preventScroll:true});arruma()};
+ vai(inicio)}
+const bt=(t,at='')=>`<button class="bt" ${at}>${t}</button>`;
+/* ---------- a visita do Galo (abre a Casa; texto literal do jogo) */
+function visitaDoGalo(){cena('escuro');galo(null);destino(null);EU.x=600;EU.y=770;EU.dir=1;EU.desenha();FOCO=[430,620];
+ const NOS={
+  a:{falas:[N('Relações são complicadas'),N('É difícil saber quando uma pessoa gosta ou não de alguém'),N('Que bom que, no seu caso, você sempre sabe'),N('…'),
+   N('[Som de porta abrindo]',()=>cena('sala',{noite:1})),J('Finalmente em casa.'),J('Esse é o endereço que encontrei entre os meus pertences.'),J('É, sem sombra de dúvidas…')],
+   escolha:[['Uma boa casa','b'],['Um apartamento adequado','b'],['Um cativeiro, completamente','b']]},
+  b:{falas:[N('Ainda que você não se lembre de tudo, algumas memórias daquele lugar começam a se tornar cada vez mais naturais')],
+   escolha:[['Talvez eu possa relaxar agora que tudo passou.','c'],[`Ainda não posso me desconcentrar. Estou pensativ${g('o','a')}.`,'c'],['…','c']]},
+  c:{falas:[N('Talvez, depois de remoer os pensamentos por algumas horas, você finalmente comece a sentir sono'),N('Mesmo se não tiver deitado, a exaustão é grande demais para simplesmente continuar',()=>cena('escuro')),
+   N('Sonhos confusos invadem sua mente'),N('Um pesadelo parece querer chegar…'),N('Só que…'),
+   N('No meio da noite, a campainha toca',()=>{cena('sala',{noite:1});setTimeout(tremor,200)}),P('Que estranho. Alguém veio me visitar?'),P('O que eu faço?')],
+   escolha:[['[Ir abrir a porta]','d'],['[Ignorar]','d'],['Vá embora','d']]},
+  d:{falas:[N('Independente do que eu pretendesse fazer, nada importou'),N('A porta se abriu sozinha. E com ela veio o surgimento da figura de um homem ruivo de terno',()=>{tremor();galoMapa({x:150,y:690,dir:2});GALO.vai([430,770],()=>{GALO.vira(EU.x,EU.y)});EU.vira(430,770);FOCO=[510,700]}),
+   N('Um Anfitrião apareceu'),G('E aí, pé de caju. Lembra de mim?','malicia','Anfitrião')],
+   escolha:[['Não…','l1'],['Wilson?','l2'],['Galo…?','l3'],['Cláudio…?','l4']]},
+  l1:{falas:[G(`É mais burr${g('o','a')} do que eu esperava!`,'riso','Anfitrião')],proximo:'e'},
+  l2:{falas:[G('Adoro aquela bola, mas não.','desdem','Anfitrião')],proximo:'e'},
+  l3:{falas:[G('Bingo! Aí sim. Pirulito!','sorriso'),N('Galo transferiu 1 hora de tempo para você',()=>diz('+1 hora de Tempo'))],proximo:'e'},
+  l4:{falas:[G('Nada mal, mas não.','entediado','Anfitrião')],proximo:'e'},
+  e:{falas:[G('Aqui é o Galo. Tipo Galo Capone. Cheguei pra fazer pirar de novo, sacou?','confiante'),G('Dessa vez eu vim ensinar, mas não é para você.','piscadela')],
+   escolha:[['Não é para mim?','f'],['Não sei se entendi.','f'],['Outra pessoa…','f']]},
+  f:{falas:[G('Shh… Cala a boquinha. Já vai começar. Deixa o "mano" ou a "mana" aí se concentrar.','malicia'),N('A luz pisca',()=>{piscaLuz();galo(null)}),
+   SIS('Karma é a consequência das ações de alguém impactando o próprio mundo como uma ressonância moral. No mundo comum, existe quem acredita nele e quem não. Já para um Record, karma é uma força objetivamente difícil de ignorar, pois demonstra sinais claros de que realmente existe.',null,'Sistema de Karma'),
+   SIS('O karma parece estar intensamente ligado ao personagem. Ele pode ser adquirido por meio de diálogos e decisões importantes tomadas no decorrer de uma narrativa — mesmo que o personagem pessoal não saiba da sua existência ou do peso de suas ações.',null,'Sistema de Karma'),
+   SIS('Cada laço e escolha feita sempre mudam o destino, afetando tanto relacionamentos quanto a impressão do mundo sobre quem age.',null,'Sistema de Karma'),
+   N('Seu karma é medido pela linha do destino',()=>destino('neutro')),N('Nenhum lado é puramente bom ou mal',()=>destino('ambos')),N('Você começa com zero de karma, o que significa neutro',()=>destino('seu')),
+   N('A linha do destino sobe conforme seu personagem se direciona ao lado da ordem',()=>destino('ordem')),N('E desce — podendo até ficar negativo — quando se move rumo ao caos',()=>destino('caos')),
+   N('Diferentes possibilidades aguardam aqueles que alcançam níveis relevantes de karma positivo e negativo',()=>destino('ambos')),
+   {q:'O Galo',t:'Em suma, pé de caju, só significa que você deve pensar bem em como quer agir daqui em diante. Já que sempre vai ter alguém anotando suas boas ações… É como se o Papai Noel tivesse de olho, mas de verdade. Sacou?',antes:()=>{destino(null);galo('piscadela')}}],
+   escolha:[['Você não disse literalmente nada.','h'],['…','h']]},
+  h:{falas:[G('Quem precisa saber, sabe.','confiante'),N('Com um sorriso brilhante e andar de dono do mundo, ele começa a invadir a casa',()=>{galo('sorriso');GALO&&GALO.vai([700,820])}),
+   N('Parece que o Galo vai até a cozinha buscar algo para comer',()=>{galo(null,{sai:1});FOCO=null;GALO&&GALO.vai([1180,860],()=>galoMapa('sai'))}),P('Eu deveria tirar uma dúvida importante antes que ele se vá como sempre fazem…'),P('Mas qual?')],
+   escolha:[['O que significa Capone?','d1'],['Por que Galo?','d2'],['Você come minhocas?','d3'],['Você sempre aparece e fica calado dizendo que tem alguém ouvindo, mas nunca vejo. Quem é?','d4'],['Pode me ajudar de alguma forma?','d5']]},
+  d1:{falas:[G('Não me lembro. Inventei agora…','entediado')],proximo:'k'},
+  d2:{falas:[G('Longa história, xuxu. Mas digamos que eu sou o melhor, sacou?','confiante')],proximo:'k'},
+  d3:{falas:[G('Tô de jejum.','desdem')],proximo:'k'},
+  d4:{falas:[N('O Galo te ignora',()=>galo('entediado'))],proximo:'k'},
+  d5:{falas:[G('Ajuda isso, ajuda aquilo. Sempre a mesma coisa. E eu achando que você podia ser diferente… Chatice.','irritado')],proximo:'k'},
+  k:{falas:[G('Escuta, Pé de Caju. [Ele tem uma lata de bebida na mão] Eu vou te dar o meu contato. Você pode ligar sempre que se sentir incapaz ou na solidão. Eu sou tanto na terapia quanto no romance.','piscadela')],
+   escolha:[['Agradeço.','m'],['Dispenso.','m'],['Eu não nado por essas águas…','m']]},
+  m:{falas:[G('Haha. Você não tem muita opção… Bem, tô indo.','riso'),SIS('Novo contato em Mensagens · O Galo',()=>diz('Novo contato em Mensagens · O Galo')),N('O Galo vai até a porta',()=>{galo(null);if(!GALO)galoMapa({x:1000,y:860,dir:1});GALO.vai([150,690])}),G('Sabe onde me encontrar.','confiante'),
+   N('A porta se fecha',()=>{galo(null,{sai:1});galoMapa('sai')}),N('…'),P('Pelo menos ele se despediu.')]}};
+ dialogo(NOS,'a',()=>{grava('v3t-casa',1);diz('Casa desbloqueada: Confecção de Cartas e Pacotes');casa()})}
+/* ---------- painéis */
+function painel(html,foco){const t=$('tela'),cx=$('cx');t.classList.add('alt');$('cena').classList.add('alt');cx.className='cx pn';cx.innerHTML=`<div class="bl"><div class="rol">${html}</div></div>`;
+ const f=cx.querySelector(foco||'button');f&&f.focus({preventScroll:true});cx.querySelector('.rol').scrollTop=0;arruma()}
+const ao=(sel,fn)=>$('cx').querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
+const totalPac=()=>Object.values(S.pacotes).reduce((s,n)=>s+n,0);
+function casa(){marca('casa');cena('sala');galo(null);destino(null);$('tela').classList.remove('alt','fala');$('cena').classList.remove('alt','fala');
+ const cx=$('cx');cx.className='cx';cx.innerHTML=`<p class="dica-px">Toque no chão para andar. Toque num objeto para usar.</p>`;
+ if(!Object.keys(ROTU).length)rotulos();marcaRotulos();FOCO=null}
+function vaiEmbora(){$('cena').classList.add('escuro');setTimeout(()=>location.href='index.html?o=3',calmo.matches?0:420)}
+$('sair').onclick=()=>{if(!$('dlg').hidden){fechaDlg();return}if(!$('res').hidden)return;if(EMDIALOGO||ATUAL==='casa')vaiEmbora();else casa()};
+let ATUAL='';const marca=n=>ATUAL=n;
+/* ---------- a mesa */
+const CICLO=[];
+function mesa(){marca('mesa');cena('oficina');const n=S.nivel,prox=n<6?{nivel:n+1,chance:CHANCE[n],esp:ESPACOS[n],min:APRIMORAR[n-1]}:null,u=S.and.length;
+ painel(`<span class="k sc">A oficina dos fundos</span><h2>Mesa de confecção</h2>
+  <div class="mesa" style="margin-top:12px"><p class="nv"><span class="sc">Nível</span>${n}</p><p class="ch">${chance()}%<span class="sc">chance de sucesso</span></p>
+   <div class="esp" role="img" aria-label="Espaços: ${u} de ${espacos()} em uso">${Array.from({length:espacos()},(_,i)=>`<img src="img/ct-verso.webp" alt="" class="${i<u?'':'livre'}">`).join('')}<span class="sc">${u}/${espacos()} ${espacos()===1?'espaço':'espaços'}</span></div>
+   <div class="apr">${prox?`${bt(`Aprimorar para o nível ${prox.nivel}`,'id="apr"')}<small>${prox.chance}% de chance${prox.esp>espacos()?` · ${prox.esp} espaços`:''} · custa ${min(prox.min)} de Tempo</small>`:'<small>A mesa está no nível máximo.</small>'}</div></div>
+  ${u?`<p class="rot sc">Em andamento</p><div class="and" id="and">${S.and.map(tent).join('')}</div>`:''}
+  <div class="fim">${bt('Nova fabricação','data-v="nova"')}<button class="lk" data-v="como">Como funciona a Confecção</button></div>
+  <div class="fim" style="margin-top:4px">${bt('Voltar','data-v="volta"')}</div>`,u&&S.and.some(t=>t.pronta<=Date.now())?'.tent.pronta':'[data-v="nova"]');
+ ao('[data-v]',b=>({nova:()=>nova(),como,volta:casa})[b.dataset.v]());
+ $('apr')&&($('apr').onclick=()=>confirma(`Aprimorar para o nível ${prox.nivel}`,`Custa ${min(prox.min)} do seu Tempo. A chance das próximas fabricações sobe para ${prox.chance}%; as que já estão na mesa continuam com a chance de quando começaram.`,'',['Agora não','Aprimorar'],()=>{S.nivel++;salva();diz(`Mesa no nível ${S.nivel}`);mesa()}));
+ ao('.tent.pronta',b=>revela(b.dataset.t))}
+function titulo(t){return t.modo==='raridade'?`Uma carta ${RAR[t.alvo][0]}`:t.modo==='receita'?'Combinação especial':'Combinação'}
+function tent(t){const falta=Math.max(0,t.pronta-Date.now()),tot=t.pronta-t.em,p=Math.min(1,1-falta/tot);const pronta=!falta;
+ return `<${pronta?'button':'div'} class="tent${pronta?' pronta':''}" data-t="${t.id}" ${pronta?`aria-label="${esc(titulo(t))}: pronta. Ver o resultado"`:''}><img src="img/cp-fig-ampulheta.webp" alt=""><span><b>${esc(titulo(t))}</b><small>${t.mat.length} cartas · ${t.modo==='experimento'?'combinação':`${t.ch}% de chance`}</small></span><span class="rel" data-rel="${t.id}">${pronta?'Pronta':relogio(falta)}</span><span class="bar" aria-hidden="true"><i style="--p:${p*100}%"></i></span></${pronta?'button':'div'}>`}
+function relogio(ms){const real=ms*ESCALA,h=Math.floor(real/3.6e6),m=Math.floor(real%3.6e6/6e4),s=Math.floor(real%6e4/1e3);return `${h?h+':':''}${String(m).padStart(h?2:1,'0')}:${String(s).padStart(2,'0')}`}
+setInterval(()=>{if(ATUAL!=='mesa'||!$('and'))return;let virou=false;S.and.forEach(t=>{const el=$('cx').querySelector(`[data-rel="${t.id}"]`);if(!el)return;const f=Math.max(0,t.pronta-Date.now());
+ if(!f&&el.textContent!=='Pronta'){virou=true;return}el.textContent=relogio(f);const bar=el.parentElement.querySelector('.bar i');bar&&bar.style.setProperty('--p',Math.min(1,1-f/(t.pronta-t.em))*100+'%')});if(virou){diz('Uma fabricação ficou pronta');mesa()}},1000);
+/* ---------- nova fabricação */
+let NV={modo:'raridade',alvo:'incomum',sel:{},aviso:''};
+function nova(reset=true){marca('nova');cena('oficina');if(reset)NV={...NV,sel:{},aviso:''};
+ const {modo,alvo,sel}=NV,[de,qtd]=RECEITA_RARIDADE[alvo],total=Object.values(sel).reduce((s,n)=>s+n,0),limite=modo==='raridade'?qtd:COMB_MAX;
+ const grupos=Object.entries(S.inv).filter(([id])=>modo==='raridade'?rar(id)===de:true).sort((a,b)=>ORD[rar(a[0])]-ORD[rar(b[0])]||nome(a[0]).localeCompare(nome(b[0])));
+ const ids=Object.entries(sel).flatMap(([id,n])=>Array(n).fill(id));
+ const conhecida=modo==='combinacao'&&ids.length>=2?S.livro.map(l=>RECEITAS.find(r=>r.id===l.id)).find(r=>chave(r.m)===chave(ids)):null;
+ const custo=modo==='raridade'?CUSTO[alvo]:conhecida?[conhecida.min,conhecida.esp]:EXPERIMENTO;
+ const lotada=S.and.length>=espacos(),pronto=modo==='raridade'?total===qtd:total>=2;
+ painel(`<span class="k sc">Mesa de confecção</span><h2>Nova fabricação</h2>
+  <div class="duas" role="radiogroup" aria-label="Tipo de fabricação" style="margin-top:12px">${[['raridade','Por raridade','Cartas iguais em raridade'],['combinacao','Combinação','Receitas exatas']].map(([v,t,h])=>`<button class="op" role="radio" aria-checked="${modo===v}" data-m="${v}"><b>${t}</b><small>${h}</small><img class="selo" src="img/rc-selo-rubi.webp" alt=""></button>`).join('')}</div>
+  ${modo==='raridade'?`<p class="rot sc">Carta desejada</p><div class="quatro" role="radiogroup" aria-label="Carta desejada">${ALVOS.map(r=>{const [d,n]=RECEITA_RARIDADE[r],tem=conta(d);return `<button class="op" role="radio" aria-checked="${alvo===r}" data-a="${r}">${gema(r)}<b>${RAR[r][0]}</b><small class="${tem>=n?'ok':''}">${n} ${RAR[d][1]} · tem ${tem}</small><img class="selo" src="img/rc-selo-rubi.webp" alt=""></button>`}).join('')}</div>`
+   :`<p class="aviso">Escolha exatamente as cartas da receita, sem nada a mais. Se a combinação não for receita nenhuma, o Tempo é gasto e as cartas voltam para você.</p>`}
+  <div class="cont"><p class="sc" aria-live="polite">${total}/${modo==='raridade'?qtd:`até ${COMB_MAX}`} escolhidas</p>${modo==='raridade'&&grupos.length?`<button class="lk" data-v="auto">Escolher para mim</button>`:''}</div>
+  ${grupos.length?`<ul class="sel">${grupos.map(([id,n])=>{const k=sel[id]||0;return `<li class="lin${k?' on':''}">${carta(id)}<span><b>${esc(nome(id))}</b><small>${gema(rar(id))}${RAR[rar(id)][0]} · ${n} ${n===1?'cópia':'cópias'}</small></span><span class="qtd"><button data-tira="${id}" ${k?'':'disabled'} aria-label="Tirar ${esc(nome(id))}">−</button><span aria-label="${k} escolhidas">${k}</span><button data-poe="${id}" ${k>=n||total>=limite?'disabled':''} aria-label="Pôr ${esc(nome(id))}">+</button></span></li>`}).join('')}</ul>`
+   :`<p class="vaz">${modo==='raridade'?`Você não tem cartas ${RAR[de][1]}.`:'Você não tem cartas.'}</p>`}
+  ${conhecida?`<p class="aviso ouro">Receita do seu livro: vira ${esc(nome(conhecida.r))}.</p>`:''}
+  <dl class="custo"><div><dt class="sc">Tempo</dt><dd>${min(custo[0])}</dd></div><div><dt class="sc">Espera</dt><dd>${min(custo[1])}</dd></div><div><dt class="sc">Chance</dt><dd>${chance()}%</dd></div></dl>
+  ${modo==='combinacao'&&!conhecida&&total>=2?`<p class="aviso" style="font-size:13px">Se for uma receita que você ainda não conhece, o custo e a espera são os dela.</p>`:''}
+  <div class="fim">${bt(lotada?'Mesa ocupada':'Levar à mesa',`id="levar" ${!pronto||lotada?'disabled':''}`)}</div>
+  ${NV.aviso?`<p class="aviso" role="status">${esc(NV.aviso)}</p>`:''}
+  <div class="fim" style="margin-top:4px">${bt('Voltar','data-v="volta"')}</div>`,NV.foco||null);
+ NV.foco=null;
+ ao('[data-m]',b=>{NV.modo=b.dataset.m;NV.foco=`[data-m="${b.dataset.m}"]`;nova()});
+ ao('[data-a]',b=>{NV.alvo=b.dataset.a;NV.foco=`[data-a="${b.dataset.a}"]`;nova()});
+ const mexe=(id,d,foco)=>{const n=Math.max(0,(NV.sel[id]||0)+d);NV.sel={...NV.sel,[id]:n};if(!n)delete NV.sel[id];NV.foco=foco;const rol=$('cx').querySelector('.rol').scrollTop;nova(false);$('cx').querySelector('.rol').scrollTop=rol};
+ ao('[data-tira]',b=>mexe(b.dataset.tira,-1,`[data-tira="${b.dataset.tira}"]:not(:disabled),[data-poe="${b.dataset.tira}"]`));
+ ao('[data-poe]',b=>mexe(b.dataset.poe,1,`[data-poe="${b.dataset.poe}"]:not(:disabled),[data-tira="${b.dataset.poe}"]`));
+ ao('[data-v]',b=>({auto:()=>{const out={};let f=qtd;for(const [id,n] of [...grupos].sort((a,b)=>b[1]-a[1])){if(!f)break;const k=Math.min(f,n);out[id]=k;f-=k}NV.sel=out;NV.foco='#levar';nova(false)},volta:mesa})[b.dataset.v]());
+ $('levar').onclick=()=>confirma('Sacrificar estas cartas?',`Você paga ${min(custo[0])} de Tempo agora e espera ${min(custo[1])}. A chance de sucesso é de ${chance()}%. Se falhar, as cartas e o Tempo se perdem.`,ids.map(nome).join(', '),['Voltar','Sacrificar'],()=>{
+  const receita=modo==='combinacao'?RECEITAS.find(r=>chave(r.m)===chave(ids)):null,m2=modo==='raridade'?'raridade':receita?'receita':'experimento';
+  let st,res=null;if(m2==='experimento')st='sem_receita';else{const ok=q.get('forca')?q.get('forca')==='sucesso':Math.random()*100<chance();st=ok?'sucesso':'falha';if(ok)res=m2==='receita'?receita.r:sorteia(POOL(alvo).filter(id=>!C[id][2]))}
+  tira(ids);const agora=Date.now();S.and.push({id:'t'+agora,modo:m2,alvo:m2==='raridade'?alvo:receita?rar(receita.r):null,mat:ids,ch:chance(),nivel:S.nivel,min:custo[0],em:agora,pronta:agora+custo[1]*6e4/ESCALA,st,res,receita:receita&&receita.id});salva();
+  NV.sel={};NV.aviso='';diz(`−${min(custo[0])} de Tempo. As cartas estão na mesa. Volte quando o tempo terminar.`);mesa()})}
+/* ---------- resultado de uma tentativa */
+function revela(id){const t=S.and.find(x=>x.id===id);if(!t)return;S.and=S.and.filter(x=>x.id!==id);
+ let desc=false;if(t.st==='sucesso'){poe([t.res]);if(t.modo==='receita'&&!S.livro.some(l=>l.id===t.receita)){S.livro.push({id:t.receita,por:'voce'});desc=true}}
+ if(t.st==='sem_receita')poe(t.mat);
+ S.hist.unshift({id:'h'+Date.now(),modo:t.modo,alvo:t.alvo,mat:t.mat,st:t.st,res:t.res,min:t.min,nivel:t.nivel,ch:t.ch,em:t.em,desc});salva();
+ const r=$('res');r.className='res toca';
+ r.style.setProperty('--h',t.st==='sucesso'?'rgba(255,214,140,.32)':t.st==='falha'?'rgba(190,40,60,.34)':'rgba(150,150,170,.16)');
+ r.innerHTML=`<span class="halo"></span><p class="q sc">${esc(titulo(t))}</p>${t.st==='sucesso'?`<div class="uma">${carta(t.res)}</div><h2 id="rest">${esc(nome(t.res))}</h2><p class="n">A carta foi para o seu inventário.${desc?' Receita nova no livro.':''}</p>`
+  :t.st==='falha'?`<div class="selo"><img src="img/rc-selo-rubi.webp" alt=""></div><h2 id="rest">A tentativa falhou</h2><p class="n">As cartas sacrificadas e o Tempo se perderam.</p>`
+  :`<div class="selo"><img src="img/rc-selo-negro.webp" alt=""></div><h2 id="rest">Nada aconteceu</h2><p class="n">Essa combinação não é receita nenhuma. As cartas voltaram para o inventário.</p>`}<p class="t sc">Toque para continuar</p>`;
+ abre(r,()=>mesa())}
+let FECHA=null;
+function abre(r,depois){r.hidden=false;$('tela').inert=true;FECHA=()=>{r.hidden=true;$('tela').inert=false;FECHA=null;depois&&depois()};r.onclick=()=>{if(r.classList.contains('toca'))FECHA()};}
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('dlg').hidden)fechaDlg();else if(FECHA&&$('res').classList.contains('toca'))FECHA()});
+function confirma(tit,desc,mat,[nao,sim],ok){const d=$('dlg');d.innerHTML=`<div class="bl"><h2 id="dlgt">${esc(tit)}</h2><p>${esc(desc)}</p>${mat?`<p class="mat">${esc(mat)}</p>`:''}<div class="fim"><button class="lk" data-n>${nao}</button>${bt(sim,'data-s')}</div></div>`;
+ d.hidden=false;$('tela').inert=true;d.querySelector('[data-s]').focus();d.querySelector('[data-n]').onclick=fechaDlg;d.querySelector('[data-s]').onclick=()=>{fechaDlg();ok()};d.onclick=e=>{if(e.target===d)fechaDlg()}}
+function fechaDlg(){$('dlg').hidden=true;$('tela').inert=false}
+/* ---------- como funciona (texto do dono, literal) */
+function como(){marca('como');cena('oficina');
+ painel(`<span class="k sc">Mesa de confecção</span><h2>Confecção de Cartas</h2><div class="texto">
+  <p>Bem-vindo à Confecção de Cartas! Aqui, você pode sacrificar cartas para tentar obter outras de raridades superiores ou descobrir combinações especiais capazes de produzir resultados específicos. Entretanto, nem toda tentativa será bem-sucedida. Prepare seus materiais, reserve um pouco de Tempo e torça para que a sorte esteja ao seu lado!</p>
+  <h3>Fabricação por raridade</h3><p>A maneira mais comum de fabricar cartas consiste em utilizar várias cartas de uma mesma raridade para tentar obter uma carta da categoria imediatamente superior.</p>
+  <table><thead><tr><th>Carta desejada</th><th>Materiais necessários</th></tr></thead><tbody><tr><td>Incomum</td><td>5 cartas Comuns</td></tr><tr><td>Rara</td><td>10 cartas Incomuns</td></tr><tr><td>Ultrarrara</td><td>15 cartas Raras</td></tr><tr><td>Lendária</td><td>20 cartas Ultra-Raras</td></tr></tbody></table>
+  <p>Ao iniciar uma fabricação, você deve pagar o custo em Tempo e aguardar o período de conclusão. Se tudo der certo, receberá uma carta aleatória da raridade desejada. Você não pode escolher qual carta será obtida: o resultado depende da sorte!</p>
+  <h3>Chance de sucesso</h3><p>Toda fabricação possui uma chance de falhar. Se isso acontecer, você não receberá uma nova carta, e os materiais utilizados, incluindo as carta sacrificadas, serão perdidos.</p><p>A boa notícia é que você pode aprimorar sua mesa de confecção para aumentar suas chances de sucesso.</p>
+  <table><thead><tr><th>Nível da mesa</th><th>Chance de sucesso</th></tr></thead><tbody>${CHANCE.map((c,i)=>`<tr><td>Nível ${i+1}</td><td>${c}%</td></tr>`).join('')}</tbody></table>
+  <p>A chance de sucesso depende do nível da sua mesa no início da tentativa. Melhorá-la não garante resultados, mas torna suas próximas fabricações menos arriscadas.</p>
+  <h3>Combinações especiais</h3><p>Nem toda fabricação precisa seguir a progressão tradicional de raridades! Algumas cartas podem ser obtidas por meio de combinações exatas, nas quais determinados materiais, quando reunidos, produzem uma carta específica.</p>
+  <p>Pense nisso como uma receita: assim como a mistura de azul e vermelho pode resultar em roxo, certas cartas podem formar uma combinação capaz de produzir um resultado predeterminado.</p><p>Essas receitas possuem regras próprias:</p>
+  <p><strong>Combinações exatas:</strong> você precisa utilizar exatamente as cartas exigidas pela receita, sem adicionar materiais extras.</p>
+  <p><strong>Sem sacrifício adicional:</strong> as cartas que fazem parte da combinação já são os únicos materiais necessários. Não é preciso oferecer mais cartas além das presentes na receita como sacrifício.</p>
+  <p><strong>Custo em Tempo:</strong> mesmo conhecendo a receita, você ainda precisa pagar o custo em Tempo para tentar realizá-la.</p>
+  <p><strong>Possibilidade de falha:</strong> as combinações especiais também estão sujeitas à chance de falha da sua mesa de confecção.</p>
+  <p><strong>Resultado específico:</strong> se a tentativa for bem-sucedida, você recebe a carta definida pela combinação, em vez de uma carta aleatória da mesma raridade.</p>
+  <h3>Aprimore sua mesa</h3><p>Sua mesa de confecção pode ser aprimorada para aumentar a chance de sucesso e desbloquear espaços adicionais de fabricação. Com mais espaços, você poderá manter várias tentativas em andamento ao mesmo tempo, sem precisar esperar que uma termine para iniciar outra.</p>
+  <p>Lembre-se de que cada fabricação possui seu próprio custo em Tempo e período de espera. Planeje seus recursos com cuidado!</p>
+  <p class="fecho">Reúna suas cartas, descubra novas receitas e aprimore sua mesa. Afinal, uma carta extraordinária pode estar a apenas uma combinação de distância!</p></div>
+  <div class="fim">${bt('Voltar','data-v="volta"')}</div>`);
+ ao('[data-v]',()=>mesa())}
+/* ---------- Livro de Receitas */
+const agrupa=ids=>{const m=new Map;ids.forEach(i=>m.set(i,(m.get(i)||0)+1));return [...m].map(([id,n])=>`${n}× ${nome(id)}`).join(' + ')};
+function livro(){marca('livro');cena('oficina');const L=S.livro.map(l=>({...RECEITAS.find(r=>r.id===l.id),por:l.por}));
+ painel(`<span class="k sc">Na estante da oficina</span><h2>Livro de Receitas</h2><p class="sub">Toda combinação especial descoberta fica registrada no Livro de Receitas. Você só poderá consultar receitas descobertas por você ou por outros membros da sua própria Corporação.</p>
+  <span class="k sc" style="margin-bottom:12px">${S.corp?`Corporação: ${esc(S.corp)}`:'Sem Corporação · só as suas descobertas'}</span>
+  ${L.length?`<div class="ops">${L.map((r,i)=>`<div class="rec" style="animation-delay:${i*70}ms">${carta(r.r)}<span><b>${esc(nome(r.r))}</b><p>${esc(agrupa(r.m))}</p><small>${min(r.min)} de Tempo · ${min(r.esp)} de espera · ${r.por==='voce'?'descoberta sua':`descoberta de ${esc(r.por)}`}</small></span></div>`).join('')}</div>`
+   :`<p class="vaz">O livro ainda está em branco. Experimente combinações na mesa: o que der certo fica anotado aqui.</p>`}
+  <div class="fim">${bt('Voltar','data-v="volta"')}</div>`);
+ ao('[data-v]',()=>casa())}
+/* ---------- Histórico */
+const ROT={andamento:'Em andamento',sucesso:'Sucesso',falha:'Falhou',sem_receita:'Nada aconteceu'};
+function historico(){marca('historico');cena('oficina');const dt=t=>new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+ const H=[...S.and.map(t=>({...t,st:'andamento',res:null})),...S.hist];
+ painel(`<span class="k sc">O caderno da oficina</span><h2>Histórico de fabricação</h2><p class="sub">Os materiais usados, a carta desejada, o resultado e a recompensa de cada tentativa.</p>
+  ${H.length?`<div class="ops">${H.map((t,i)=>`<div class="reg" style="animation-delay:${Math.min(i,6)*60}ms"><div class="l1"><b>${esc(titulo(t))}</b><span class="st ${t.st}">${ROT[t.st]}</span></div><p>Materiais: ${esc(agrupa(t.mat))}</p>${t.res&&t.st==='sucesso'?`<p>Recebeu: ${esc(nome(t.res))}${t.desc?' · receita nova no livro':''}</p>`:''}${t.st==='sem_receita'?'<p>As cartas voltaram para o inventário.</p>':''}<small>${dt(t.em)} · ${min(t.min)} de Tempo${t.modo!=='experimento'?` · mesa nível ${t.nivel} (${t.ch}%)`:''}</small></div>`).join('')}</div>`
+   :'<p class="vaz">Nenhuma tentativa ainda.</p>'}
+  <div class="fim">${bt('Voltar','data-v="volta"')}</div>`);
+ ao('[data-v]',()=>casa())}
+/* ---------- Pacotes (o baú) */
+let INFO=null;
+const somaCh=o=>o.reduce((s,x)=>s+x[2],0);
+function pacotes(foco){marca('pacotes');cena('sala');
+ painel(`<span class="k sc">O baú</span><h2>Pacotes</h2><p class="sub">${PACOTES_TEXTO}</p><div class="ops">
+  ${PACOTES.map((p,i)=>{const n=S.pacotes[p.id]||0;return `<section class="pac${n?'':' vazio'}" aria-label="${esc(p.nome)}" style="animation-delay:${i*70}ms"><span class="fig"><img src="img/cs-pac-${p.id}.webp" alt=""></span>
+   <span><em class="k2">${p.colecao?`Coleção ${p.colecao}`:p.selo}</em><h3>${esc(p.nome)}</h3><span class="tem sc">Você tem ${n}</span></span><p>${esc(p.desc)}</p>
+   <span class="acoes">${bt('Abrir pacote',`data-abre="${p.id}" ${n?'':'disabled'}`)}<button class="lk" data-info="${p.id}" aria-expanded="${INFO===p.id}">Centro de informações</button></span>
+   ${n?'':'<p class="nota">Pacotes chegam como prêmio semanal da Sala de Jogos ou por concessão da casa.</p>'}
+   ${INFO===p.id?`<table><caption>Recompensas possíveis</caption><tbody>${(p.cartas||[]).map(([l,o])=>`<tr><td>${esc(l)}</td><td>${somaCh(o)>=100?'sempre':`${String(somaCh(o)).replace('.',',')}%`}</td></tr>`).join('')}${(p.premios||[]).map(x=>`<tr><td>${esc(x[2])}</td><td>${String(x[3]).replace('.',',')}%</td></tr>`).join('')}</tbody></table>`:''}</section>`}).join('')}</div>
+  <div class="fim">${bt('Voltar','data-v="volta"')}</div>`,foco);
+ ao('[data-abre]',b=>abrePacote(b.dataset.abre));
+ ao('[data-info]',b=>{INFO=INFO===b.dataset.info?null:b.dataset.info;const rol=$('cx').querySelector('.rol').scrollTop;pacotes(`[data-info="${b.dataset.info}"]`);$('cx').querySelector('.rol').scrollTop=rol});
+ ao('[data-v]',()=>casa())}
+function sorteiaPremio(p){
+ if(p.cartas){const out=[];for(const [,ops] of p.cartas){let x=Math.random()*100;for(const [r,n,c] of ops){if(x<c){for(let k=0;k<n;k++)out.push(sorteia(POOL(r).filter(id=>!C[id][2])));break}x-=c}}return {tipo:'cartas',cartas:out,rot:`${out.length} cartas`}}
+ let x=Math.random()*100;for(const pr of p.premios){if(x<pr[3]){
+  if(pr[0]==='carta')return {tipo:'carta',id:pr[1],rot:nome(pr[1])};
+  if(pr[0]==='item')return {tipo:'item',item:'molde',rot:'Molde de Xadrez'};
+  if(pr[0]==='item_aleatorio'){const k=sorteia(pr[4]||['moeda','essencia','chave','fragmento']);return {tipo:'item',item:k,rot:ITENS[k][0]}}
+  const id=sorteia(Object.keys(C).filter(i=>!C[i][2]));return {tipo:'carta',id,rot:nome(id)}}x-=pr[3]}
+ return {tipo:'item',item:'moeda',rot:ITENS.moeda[0]}}
+function abrePacote(id){const p=PACOTES.find(x=>x.id===id);if(!S.pacotes[id])return;S.pacotes[id]--;const pr=sorteiaPremio(p);
+ if(pr.tipo==='cartas')poe(pr.cartas);if(pr.tipo==='carta')poe([pr.id]);salva();
+ const r=$('res');r.className='res';r.style.setProperty('--h','rgba(255,214,140,.3)');
+ r.innerHTML=`<span class="halo"></span><p class="q sc">${esc(p.nome)}</p><div class="pacote treme"><img src="img/cs-pac-${p.id}.webp" alt=""></div><h2 id="rest">Abrindo…</h2><span class="clarao"></span>`;
+ abre(r,()=>pacotes(`[data-abre="${id}"]:not(:disabled),[data-info="${id}"]`));
+ setTimeout(()=>{const pc=r.querySelector('.pacote');if(!pc)return;pc.className='pacote rasga';r.querySelector('.clarao').classList.add('on')},calmo.matches?0:1500);
+ setTimeout(()=>{r.classList.add('toca');
+  const corpo=pr.tipo==='cartas'?`<div class="vari">${pr.cartas.map((c,i)=>`<span style="animation-delay:${i*90}ms">${carta(c)}</span>`).join('')}</div>`
+   :pr.tipo==='carta'?`<div class="uma">${carta(pr.id)}</div>`:`<div class="vari"><span class="item"><img src="img/${ITENS[pr.item][1]}.webp" alt=""></span></div>`;
+  r.innerHTML=`<span class="halo"></span><p class="q sc">${esc(p.nome)}</p>${corpo}<h2 id="rest">${esc(pr.rot)}</h2><p class="n">${pr.tipo==='cartas'?'As cartas foram para o seu inventário.':pr.tipo==='carta'?'A carta foi para o seu inventário.':'O item foi para o seu inventário.'}</p><p class="t sc">Toque para guardar</p>`},calmo.matches?50:2050)}
+/* ---------- começo */
+if(q.get('cena')==='primeira'){try{localStorage.removeItem('v3t-casa')}catch{}}
+if(q.get('cena')==='volta'||q.get('abrir'))grava('v3t-casa',1);
+if(q.has('recarregar'))salva();
+const AB=q.get('abrir');
+if(AB)({mesa,nova:()=>nova(),pacotes:()=>pacotes(),livro,historico,como})[AB]?.();
+else if(ler('v3t-casa',0))casa();else visitaDoGalo();
+</script>
+</body>
+</html>

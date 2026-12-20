@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEVO: tudo dentro do relógio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{--ink:#05070b;--por:#f3e6c8;--champ:#d8bd8a;--champlo:#8a7650;--ame:#62bcff;--amedeep:#0e5fc0;--c:cubic-bezier(.3,0,.2,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;overflow:hidden;overscroll-behavior:none;color:var(--por)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--por);outline-offset:3px}
+.ceu{position:fixed;inset:-4%;background:url(img/fundo.webp) center 70%/cover;animation:ceu 40s ease-in-out infinite alternate}
+@keyframes ceu{from{transform:scale(1) translateY(-1%)}to{transform:scale(1.08) translateY(1%)}}
+.nev{position:fixed;left:-60%;width:220%;height:26%;bottom:6%;background:radial-gradient(closest-side,rgba(98,188,255,.22),transparent) 0 0/25% 100% repeat-x,radial-gradient(closest-side,rgba(160,210,255,.14),transparent) 12% 40%/18% 70% repeat-x;filter:blur(14px);animation:nev 70s linear infinite;pointer-events:none}
+@keyframes nev{to{transform:translateX(22.727%)}}
+.est{position:fixed;inset:0;pointer-events:none}
+.est i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px #9fd4ff;animation:pisca 4s ease-in-out infinite}
+@keyframes pisca{0%,100%{opacity:.1;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
+.palco{position:fixed;left:50%;top:50%;width:360px;height:780px;margin:-390px 0 0 -180px;transform:translate(var(--tx,0px),var(--ty,0px)) scale(var(--s,1));touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.L{position:absolute}
+.watch{left:30px;top:180px;width:300px;transition:transform .6s var(--c),opacity .5s var(--c);pointer-events:none}
+.watch img{width:300px;height:310px;object-fit:contain;display:block;animation:boia 6s ease-in-out infinite;filter:drop-shadow(0 24px 30px #000)}
+@keyframes boia{50%{transform:translateY(-8px) rotate(.6deg)}}
+.orbit{left:180px;top:335px;width:0;height:0;transition:opacity .3s var(--c)}
+.raia{left:0;top:0}
+.emb{position:absolute;width:64px;height:64px;left:-32px;top:-32px;display:grid;place-items:center;border-radius:50%}
+.emb img{max-width:62px;max-height:62px;filter:drop-shadow(0 0 7px rgba(98,188,255,.9)) drop-shadow(0 4px 6px #000);transition:transform .3s var(--c),filter .3s var(--c);pointer-events:none}
+.emb.on img{transform:scale(1.45);filter:drop-shadow(0 0 16px #bfe2ff) brightness(1.2)}
+.ptr{left:172px;top:96px;width:16px;height:16px;transform:rotate(45deg);background:var(--ame);box-shadow:0 0 14px var(--ame);transition:opacity .3s}
+.plate{font:700 30px/1 "Chakra Petch",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--por);padding:10px 20px 9px;background:rgba(5,7,11,.82);border:1px solid var(--champ);border-radius:3px 14px 3px 14px;box-shadow:inset 0 -2px 0 var(--ame),0 0 24px rgba(98,188,255,.25);white-space:nowrap}
+.nome{left:0;right:0;top:572px;text-align:center;transition:opacity .3s}
+.nome .plate{display:inline-block}
+.sub{left:0;right:0;top:632px;text-align:center;font:500 13px "IBM Plex Mono",monospace;letter-spacing:.06em;color:var(--por);text-shadow:0 1px 8px #000;transition:opacity .3s}
+.ent{left:110px;top:668px;width:140px;min-height:46px;font:700 14px "Chakra Petch",sans-serif;letter-spacing:.3em;color:var(--ink);background:var(--por);border-radius:3px 14px 3px 14px;transition:opacity .3s,transform .15s}
+.ent:active{transform:scale(.95)}
+.seta{top:586px;width:48px;height:48px;font:700 24px/1 "Chakra Petch",sans-serif;color:var(--por);border:1px solid var(--champ);background:rgba(5,7,11,.75);border-radius:3px 14px 3px 14px}
+.pill{right:14px;top:18px;display:flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;border-radius:30px;background:#0a090dcc;border:1px solid var(--champlo);font:500 17px/1 "IBM Plex Mono",monospace;letter-spacing:.04em}
+.pill i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#0b1a30 0 55%,var(--champ) 57% 64%,transparent 66%),conic-gradient(var(--ame) 0 30%,#0b1a30 0)}
+.ring{left:-55px;top:99px;width:470px;opacity:0;transform:scale(.4) rotate(-40deg);transition:transform .7s var(--c),opacity .5s var(--c);pointer-events:none}
+.win{inset:0;clip-path:circle(0px at 180px 335px);transition:clip-path .7s var(--c);pointer-events:none;overflow:hidden}
+.win>*{position:absolute}
+.win .f{inset:0;width:100%;height:100%;object-fit:cover}
+.win .fb{inset:0;background:radial-gradient(circle at 180px 335px,#12407a 0,#071326 34%,#05070b 60%)}
+.raios{left:40px;top:195px;width:280px;height:280px;border-radius:50%;background:repeating-conic-gradient(rgba(98,188,255,.28) 0 4deg,transparent 4deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 10%,transparent 78%);mask:radial-gradient(closest-side,#000 10%,transparent 78%);animation:gira 30s linear infinite}
+.win .cena{left:62px;top:217px;width:236px;height:236px;object-fit:cover;animation:resp 9s ease-in-out infinite alternate}
+@keyframes resp{to{transform:scale(1.08)}}
+.win .obj{left:180px;top:335px;max-width:170px;max-height:170px;translate:-50% -50%;filter:drop-shadow(0 0 18px rgba(98,188,255,.8))}
+@keyframes gira{to{transform:rotate(360deg)}}
+.obj{animation:boia 5s ease-in-out infinite}
+.volta{left:120px;top:668px;width:120px;min-height:46px;font:700 13px "Chakra Petch",sans-serif;letter-spacing:.3em;color:var(--por);border:1px solid var(--champ);border-radius:3px 14px 3px 14px;background:rgba(5,7,11,.75);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.titulo{left:0;right:0;top:52px;text-align:center;opacity:0;transition:opacity .4s}
+.titulo .plate{display:inline-block}
+.ab .watch{transform:scale(1.9);opacity:0}
+.ab .orbit,.ab .ptr,.ab .nome,.ab .sub{opacity:0;pointer-events:none}
+.ab .ent,.ab .seta{opacity:0;visibility:hidden}
+.ab .ring{opacity:1;transform:none}
+.ab .win{clip-path:circle(117px at 180px 335px);transition-delay:.1s}
+.ab .volta{opacity:1;visibility:visible;transition:opacity .3s .5s}
+.ab .titulo{opacity:1;transition-delay:.5s}
+.pai .nome,.pai .sub,.pai .titulo{left:calc(var(--lx) - 180px);right:auto;width:360px}
+.pai .nome,.pai .titulo{top:262px}.pai .sub{top:326px}
+.pai .nome .plate,.pai .titulo .plate{font-size:40px}
+.pai .ent{left:calc(var(--lx) - 70px);top:366px}.pai .volta{left:calc(var(--lx) - 60px);top:366px}
+.pai .seta{top:436px}.pai #ant{left:calc(var(--lx) - 58px)!important}.pai #prox{left:calc(var(--lx) + 10px)!important}
+.pai .pill{right:auto;left:calc(var(--lx) - 62px);top:196px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="ceu"></div><div class="est" id="est"></div><div class="nev"></div>
+<main class="palco" id="palco">
+  <div class="L pill"><i></i><span id="tempo">02:14:37</span></div>
+  <div class="L watch"><img src="img/aparelho.webp" alt=""></div>
+  <div class="L orbit" id="orbit" role="listbox" aria-label="Sistemas"></div>
+  <div class="L ptr"></div>
+  <div class="L nome"><div class="plate" id="nome"></div></div>
+  <div class="L sub" id="sub"></div>
+  <button class="L seta" id="ant" style="left:22px" aria-label="Anterior">‹</button>
+  <button class="L seta" id="prox" style="left:290px" aria-label="Próximo">›</button>
+  <button class="L ent" id="ent">ABRIR</button>
+  <img class="L ring" src="img/janela.webp" alt="">
+  <div class="L win" id="win"></div>
+  <div class="L titulo"><div class="plate" id="tit"></div></div>
+  <button class="L volta" id="volta">VOLTAR</button>
+</main>
+<div class="sr" aria-live="polite" id="vivo"></div>
+<script>
+const C='img/',fb='<div class="fb"></div><div class="raios"></div>',ob=n=>fb+`<img class="obj" src="${C}em-${n}.webp" alt="">`,cn=n=>`<img class="cena" src="${C}tela-${n}.webp" alt="">`;
+const OPC=[['virtudes','Virtudes','O que você se tornou',ob('virtudes')],['record','Record','Seu histórico',ob('record')],['poco','Poço','Tirar a sorte',cn('poco')],
+ ['cartas','Cartas','Sua coleção',ob('cartas')],['casa','Casa','Onde você mora',cn('casa')],['torres','Torres','Subir',ob('torres')]];
+const N=OPC.length,PASSO=360/N,$=i=>document.getElementById(i),palco=$('palco'),orbit=$('orbit'),q=new URLSearchParams(location.search);
+const embs=OPC.map((o,i)=>{const r=document.createElement('div');r.className='L raia';const b=document.createElement('button');b.className='emb';b.setAttribute('role','option');b.setAttribute('aria-label',o[1]);
+ b.innerHTML=`<img src="${C}em-${o[0]}.webp" alt="">`;r.append(b);orbit.append(r);b.onclick=()=>{if(mexeu)return;sel()===i?abrir():vaiSel(i)};return{r,b}});
+for(let k=0;k<26;k++){const s=document.createElement('i');s.style.cssText=`left:${(k*37+7)%100}%;top:${(k*53+11)%70}%;animation-delay:${-k*.37}s;animation-duration:${3+k%4}s`;$('est').append(s)}
+const E={alvo:+q.get('o')||0,cur:+q.get('o')||0,vel:0,arr:null,aberto:false,calmo:matchMedia('(prefers-reduced-motion:reduce)').matches};
+const md=k=>((k%N)+N)%N,sel=()=>md(Math.round(E.alvo));let selAnt=-1,mexeu=false;
+function pinta(){embs.forEach((e,i)=>{const a=(i-E.cur)*PASSO;e.r.style.transform=`rotate(${a.toFixed(2)}deg) translateY(-176px) rotate(${(-a).toFixed(2)}deg)`});
+ const s=md(Math.round(E.cur));if(s!==selAnt){selAnt=s;embs.forEach((e,i)=>{e.b.classList.toggle('on',i===s);e.b.setAttribute('aria-selected',i===s)});$('nome').textContent=OPC[s][1];$('sub').textContent=OPC[s][2];$('vivo').textContent=OPC[s][1]+': '+OPC[s][2]}}
+let rod=false,t0=0;
+function liga(){if(!rod){rod=true;t0=performance.now();requestAnimationFrame(quadro)}}
+function quadro(t){const dt=Math.min(.033,(t-t0)/1000);t0=t;
+ if(E.arr)E.cur+=(E.alvo-E.cur)*(1-Math.exp(-dt*26));else if(E.calmo)E.cur=E.alvo;else{E.vel+=((E.alvo-E.cur)*150-E.vel*13)*dt;E.cur+=E.vel*dt}
+ pinta();if(!E.arr&&Math.abs(E.alvo-E.cur)<.001&&Math.abs(E.vel)<.004){E.cur=E.alvo;E.vel=0;pinta();rod=false;return}requestAnimationFrame(quadro)}
+function vai(k){if(E.aberto)return;E.alvo=k;liga()}
+function vaiSel(i){let d=i-md(Math.round(E.alvo));d-=Math.round(d/N)*N;vai(Math.round(E.alvo)+d)}
+function centro(){const r=palco.getBoundingClientRect(),s=r.width/360;return{x:r.left+180*s,y:r.top+335*s,s}}
+const ang=(e,c)=>Math.atan2(e.clientX-c.x,c.y-e.clientY);
+palco.addEventListener('pointerdown',e=>{if(E.aberto||e.target.closest('.ent,.seta,.volta'))return;const c=centro();mexeu=false;
+ E.arr={c,a:ang(e,c),v:E.alvo,ini:E.alvo,x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId,cap:false}});
+palco.addEventListener('pointermove',e=>{const a=E.arr;if(!a)return;if(!a.cap){if(Math.hypot(e.clientX-a.x,e.clientY-a.y)<8)return;a.cap=true;mexeu=true;palco.setPointerCapture(a.id);a.a=ang(e,a.c);liga()}
+ let d=ang(e,a.c)-a.a;d=Math.atan2(Math.sin(d),Math.cos(d));a.v-=d/(PASSO*Math.PI/180);a.a=ang(e,a.c);E.alvo=a.v});
+const solta=e=>{const a=E.arr;if(!a)return;E.arr=null;if(!a.cap){const d=Math.hypot(e.clientX-a.c.x,e.clientY-a.c.y)/a.c.s;if(d<120&&!e.target.closest('.emb'))abrir();return}
+ const dv=E.alvo-a.ini;let k=Math.round(E.alvo);if(performance.now()-a.t<300&&Math.abs(dv)>.08&&k===Math.round(a.ini))k+=Math.sign(dv);E.alvo=k;liga();setTimeout(()=>mexeu=false,60)};
+palco.addEventListener('pointerup',solta);palco.addEventListener('pointercancel',solta);
+let rt=0;addEventListener('wheel',e=>{const t=performance.now();if(t-rt<260)return;rt=t;vai(Math.round(E.alvo)+(e.deltaY+e.deltaX>0?1:-1))},{passive:true});
+$('ant').onclick=()=>vai(Math.round(E.alvo)-1);$('prox').onclick=()=>vai(Math.round(E.alvo)+1);$('ent').onclick=abrir;$('volta').onclick=fechar;
+addEventListener('keydown',e=>{if(E.aberto){if(e.key==='Escape')fechar();return}
+ if(e.key==='ArrowRight'||e.key==='ArrowDown'){vai(Math.round(E.alvo)+1);e.preventDefault()}
+ if(e.key==='ArrowLeft'||e.key==='ArrowUp'){vai(Math.round(E.alvo)-1);e.preventDefault()}});
+function abrir(){if(E.aberto)return;const o=OPC[sel()];$('win').innerHTML=o[3];$('tit').textContent=o[1];E.aberto=true;palco.classList.add('ab');palco.style.cursor='default';orbit.inert=true;$('volta').focus({preventScroll:true})}
+function fechar(){E.aberto=false;palco.classList.remove('ab');palco.style.cursor='';orbit.inert=false;$('ent').focus({preventScroll:true})}
+function ajusta(){const W=innerWidth,H=innerHeight,pai=W>H*1.15,st=palco.style;palco.classList.toggle('pai',pai);
+ if(pai){const k=Math.min(H/540,W/900),cx=W*.64;st.setProperty('--s',k);st.setProperty('--tx',(cx-W/2)+'px');st.setProperty('--ty',(55*k)+'px');st.setProperty('--lx',((W*.25-cx)/k+180)+'px')}
+ else{st.setProperty('--s',Math.min(W/360,H/780,1.6));st.setProperty('--tx','0px');st.setProperty('--ty','0px')}}
+addEventListener('resize',ajusta);ajusta();pinta();if(q.get('ab'))abrir();
+let seg=2*3600+14*60+37;setInterval(()=>{seg=Math.max(0,seg-1);const z=n=>String(n).padStart(2,'0');$('tempo').textContent=z(seg/3600|0)+':'+z(seg/60%60|0)+':'+z(seg%60)},1000);
+</script>
+</body>
+</html>

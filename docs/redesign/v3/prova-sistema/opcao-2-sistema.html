@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEVO: só o Sistema (opção 2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Noto+Serif:ital,wght@0,500;0,700;1,500&display=swap">
+<link rel="stylesheet" href="sistema.css?v=3">
+<style>
+body{background:radial-gradient(ellipse 80% 60% at 50% 40%,#0c2050 0%,#061230 45%,#030713 100%)}
+/* o chão de grade que foge para o horizonte e a névoa */
+.chao{position:fixed;left:-50%;right:-50%;bottom:-10%;height:55%;pointer-events:none;transform:perspective(420px) rotateX(62deg);transform-origin:50% 100%;
+  background:linear-gradient(rgba(94,200,255,.22) 1px,transparent 1px) 0 0/64px 64px,linear-gradient(90deg,rgba(94,200,255,.22) 1px,transparent 1px) 0 0/64px 64px;
+  mask-image:linear-gradient(0deg,#000 10%,transparent 90%);-webkit-mask-image:linear-gradient(0deg,#000 10%,transparent 90%);animation:anda 6s linear infinite}
+@keyframes anda{to{background-position:0 64px,0 64px}}
+.ceu{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 38%,rgba(143,227,255,.16),transparent 38%)}
+.tela{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:300px 1fr 320px;grid-template-rows:auto 1fr auto;gap:18px 26px;padding:20px 28px 22px}
+.topo{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+.lugar{text-align:center}.lugar .k{font-size:11px;letter-spacing:.42em;color:var(--fio);text-shadow:var(--brilho)}
+.lugar .n{font-family:"Noto Serif",serif;font-style:italic;font-size:24px}
+.sino{width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(143,227,255,.5);color:var(--fio);position:relative}
+.sino svg{width:22px}.sino i{position:absolute;right:6px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--carmim);box-shadow:0 0 8px var(--carmim)}
+.esq,.dir{display:flex;flex-direction:column;gap:18px;min-height:0}
+.meio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;min-height:0}
+/* o grande relógio do Tempo */
+.relogio{position:relative;width:min(300px,34vh);aspect-ratio:1}
+.relogio svg{width:100%;height:100%;overflow:visible}
+.relogio .gira{transform-origin:50% 50%;animation:gira 60s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.relogio .txt{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.relogio .k{font-size:11px;letter-spacing:.38em;color:var(--fio)}
+.relogio .h{font-size:48px;font-weight:700;letter-spacing:.04em;line-height:1.05;text-shadow:0 0 18px rgba(143,227,255,.6)}
+.relogio .s{font-size:13px;color:var(--nevoa);letter-spacing:.2em}
+/* status */
+.st .lin{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(143,227,255,.12);font-size:14px}
+.st .lin span{color:var(--nevoa);flex:1;letter-spacing:.08em}.st .lin strong{font-weight:600}
+.st .barra{height:6px;width:96px;background:rgba(143,227,255,.12);transform:skewX(-24deg)}.st .barra i{display:block;height:100%;background:linear-gradient(90deg,#1aa9ff,#8fe3ff);box-shadow:0 0 8px #5ec8ff}
+.st .arcano{display:flex;gap:12px;align-items:center;margin-top:12px}
+.st .arcano img{width:56px;height:auto;border:1px solid rgba(255,192,90,.6);box-shadow:0 0 14px rgba(255,192,90,.35)}
+.st .arcano b{display:block;font-family:"Noto Serif",serif;font-size:17px}.st .arcano small{color:var(--ambar);letter-spacing:.16em;font-size:12px}
+/* missões */
+.mi li{list-style:none;display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid rgba(143,227,255,.12);font-size:14px;line-height:1.35}
+.mi ul{margin:0;padding:0}.mi .c{width:10px;height:10px;margin-top:4px;flex:none;transform:rotate(45deg);border:1.5px solid var(--fio)}
+.mi .urg .c{background:var(--carmim);border-color:#ff9aac;box-shadow:0 0 10px var(--carmim)}.mi .urg strong{color:#fff}
+.mi small{display:block;color:var(--apagado);letter-spacing:.08em;font-size:12px}
+/* presença do NPC */
+.pr .corpo{display:flex;gap:14px;align-items:center}
+.rosto{width:92px;height:92px;flex:none;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:#0b1a3a url("../../../../public/images/npc/galo/confiante.webp") no-repeat;background-size:270px auto;background-position:-89px -36px;position:relative}
+.rosto-moldura{width:98px;height:98px;flex:none;display:grid;place-items:center;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:linear-gradient(135deg,#ffd0d8,var(--carmim),#5a0a1a);animation:pulsa 1.8s ease-in-out infinite}
+@keyframes pulsa{50%{filter:brightness(1.5) drop-shadow(0 0 10px var(--carmim))}}
+.pr b{font-family:"Noto Serif",serif;font-size:19px;display:block}.pr small{color:var(--nevoa);font-size:13px;letter-spacing:.06em}
+.pr .bt{margin-top:10px;width:100%}
+/* menu de baixo */
+.menu{grid-column:1/-1;display:flex;justify-content:center;gap:22px}
+.menu button{display:flex;flex-direction:column;align-items:center;gap:6px;flex-direction:column}
+.menu .rot{font-size:12px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;opacity:.85}
+.menu .bola{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,rgba(233,247,255,.95),rgba(190,214,238,.88) 60%,rgba(140,170,205,.9));box-shadow:0 0 0 1px rgba(255,255,255,.7),0 6px 16px rgba(0,0,0,.45);color:#183150;transition:transform .18s}
+.menu .bola svg{width:26px;height:26px}.menu button:hover .bola,.menu button:focus-visible .bola{transform:scale(1.08)}.menu button:focus-visible{outline:none}
+.menu .ativo .bola{background:radial-gradient(circle at 50% 35%,#ff9aac,var(--carmim) 55%,var(--carmim2));color:#fff;box-shadow:0 0 0 2px #ffd0d8,0 0 22px rgba(255,59,92,.7)}
+.menu .ativo .rot{color:#ff9aac;opacity:1}
+.toasts{position:fixed;left:28px;bottom:100px;z-index:6;display:flex;flex-direction:column;gap:8px}
+@media (max-width:700px){
+  html,body{overflow:auto}
+  .tela{display:flex;flex-direction:column;gap:14px;padding:12px 12px 96px;height:auto}
+  .topo .hud{gap:9px}.hud .anel{display:none}.tempo,.tempo-txt{width:170px}.lugar .n{font-size:19px}
+  .meio{order:1}.esq{order:3}.dir{order:2}
+  .relogio{width:220px}.relogio .h{font-size:38px}.relogio .k{font-size:9px;letter-spacing:.24em}.relogio .s{font-size:10px;letter-spacing:.14em}
+  .topo .lugar{display:none}
+  .menu{position:fixed;left:0;right:0;bottom:0;padding:10px 6px calc(10px + env(safe-area-inset-bottom));gap:4px;justify-content:space-around;background:linear-gradient(180deg,transparent,rgba(3,7,19,.92) 30%);z-index:9}
+  .menu .bola{width:44px;height:44px}.menu .bola svg{width:22px;height:22px}.menu .rot{font-size:10px;letter-spacing:.14em}
+  .aviso .grande{font-size:19px}
+  .toasts{left:12px;bottom:96px}
+}
+</style>
+</head>
+<body>
+<div class="ceu"></div><div class="chao"></div>
+<main class="tela">
+  <div class="topo">
+    <section class="hud" aria-label="Você e o Tempo">
+      <div class="anel" aria-hidden="true"><svg viewBox="0 0 60 60" id="anel"></svg></div>
+      <div><div class="nome">Jinta <small>Nv. 7</small></div>
+        <div class="tempo" id="tempo" role="img" aria-label="Tempo no pulso: 12 horas e 40 minutos"><i></i></div>
+        <div class="tempo-txt"><span>TEMPO</span><strong id="tempoTxt">12h 40min</strong></div></div>
+    </section>
+    <div class="lugar" aria-hidden="true"><div class="k">CASA · TÉRREO</div><div class="n">A sala</div></div>
+    <button class="sino" aria-label="Avisos: 1 novo"><span id="sinoIc"></span><i></i></button>
+  </div>
+
+  <div class="esq">
+    <section class="jan st"><span class="quina q1"></span><span class="quina q2"></span>
+      <header><span class="losango"></span>Status</header>
+      <div class="corpo">
+        <div class="lin"><span>Nível</span><strong>7</strong></div>
+        <div class="lin"><span>Virtudes</span><div class="barra"><i style="width:43%"></i></div><strong>3/7</strong></div>
+        <div class="lin"><span>PP</span><div class="barra"><i style="width:64%"></i></div><strong>128</strong></div>
+        <div class="lin"><span>Fragmentos</span><strong>340</strong></div>
+        <div class="arcano"><img src="../prova-teatro/img/ar-m-forca.webp" alt="A carta da Força"><div><small>ARCANO · XI</small><b>A Força</b><span style="color:var(--nevoa);font-size:13px">Estágio II</span></div></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="meio">
+    <div class="relogio" aria-hidden="true"><svg viewBox="0 0 200 200" id="relogio"></svg>
+      <div class="txt"><div class="k">TEMPO NO PULSO</div><div class="h" id="rH">12:40</div><div class="s">HORAS RESTANTES</div></div></div>
+    <section class="jan aviso" id="aviso" hidden role="dialog" aria-labelledby="avT">
+      <span class="quina q1"></span><span class="quina q2"></span>
+      <header><span class="losango"></span>Aviso do sistema<span class="num">#014</span></header>
+      <div class="corpo">
+        <h2 id="avT">VISITA</h2>
+        <p class="grande">O <b>Galo</b> bateu à porta da Casa.</p>
+        <div class="linha"><span>Missão</span><strong>Receber a visita</strong></div>
+        <div class="linha"><span>Recompensa</span><strong class="ouro">+2h no pulso · 1 Fragmento</strong></div>
+        <div class="botoes"><button class="bt" id="depois">Depois</button><button class="bt sim" id="receber">Receber</button></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="dir">
+    <section class="jan pr"><span class="quina q1"></span><span class="quina q2"></span>
+      <header><span class="losango"></span>Presença<span class="num">NA PORTA</span></header>
+      <div class="corpo"><div class="rosto-moldura"><div class="rosto" role="img" aria-label="O Galo"></div></div>
+        <div style="flex:1"><b>O Galo</b><small>espera na porta da Casa</small><button class="bt sim" id="atender">Atender</button></div></div>
+    </section>
+    <section class="jan mi"><span class="quina q1"></span><span class="quina q2"></span>
+      <header><span class="losango"></span>Missões<span class="num">3</span></header>
+      <div class="corpo"><ul>
+        <li class="urg"><span class="c"></span><div><strong>Receber a visita do Galo</strong><small>URGENTE · ANTES DE O TEMPO ACABAR</small></div></li>
+        <li><span class="c"></span><div>Confeccionar uma carta na Casa<small>1 MOLDE · 2 PAPÉIS</small></div></li>
+        <li><span class="c"></span><div>Subir a Torre até o andar 3<small>ANDAR 1 DE 3</small></div></li>
+      </ul></div>
+    </section>
+  </div>
+
+  <nav class="menu" aria-label="Menu do sistema" id="menu"></nav>
+</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="selo">Opção 2 · só o sistema</div>
+
+<script src="sistema.js?v=1"></script>
+<script>
+const $=id=>document.getElementById(id);
+(()=>{let s='';for(let i=0;i<24;i++){const a=i/24*Math.PI*2-Math.PI/2,r1=24,r2=i%2?27:29,on=i<15;
+ s+=`<line x1="${30+Math.cos(a)*r1}" y1="${30+Math.sin(a)*r1}" x2="${30+Math.cos(a)*r2}" y2="${30+Math.sin(a)*r2}" stroke="${on?'#8fe3ff':'#2b3f60'}" stroke-width="${i%2?1.2:2}"/>`}
+ s+='<circle cx="30" cy="30" r="19" fill="rgba(4,10,24,.8)" stroke="#8fe3ff" stroke-opacity=".5"/><text x="30" y="34.5" text-anchor="middle" font-size="12" font-weight="700" fill="#e9f7ff" font-family="Chakra Petch">12h</text>';$('anel').innerHTML=s})();
+// o relógio grande: anel de 60 marcas, arco do que resta, um anel de runas que gira devagar
+(()=>{let s='<defs><filter id="br"><feGaussianBlur stdDeviation="2.2"/></filter></defs>';const C=100,f=12.67/24;
+ s+=`<circle cx="${C}" cy="${C}" r="92" fill="none" stroke="rgba(143,227,255,.15)"/>`;
+ s+='<g class="gira">';for(let i=0;i<72;i++){const a=i/72*Math.PI*2;s+=`<line x1="${C+Math.cos(a)*86}" y1="${C+Math.sin(a)*86}" x2="${C+Math.cos(a)*(i%6?89:92)}" y2="${C+Math.sin(a)*(i%6?89:92)}" stroke="#5ec8ff" stroke-opacity="${i%6?.35:.8}"/>`}s+='</g>';
+ const L=2*Math.PI*76;s+=`<circle cx="${C}" cy="${C}" r="76" fill="none" stroke="rgba(143,227,255,.12)" stroke-width="8"/>`;
+ s+=`<circle cx="${C}" cy="${C}" r="76" fill="none" stroke="#8fe3ff" stroke-width="8" stroke-dasharray="${L*f} ${L}" transform="rotate(-90 ${C} ${C})" filter="url(#br)"/>`;
+ s+=`<circle id="arco" cx="${C}" cy="${C}" r="76" fill="none" stroke="#e9f7ff" stroke-width="3" stroke-dasharray="${L*f} ${L}" transform="rotate(-90 ${C} ${C})"/>`;
+ for(let i=0;i<24;i++){const a=i/24*Math.PI*2-Math.PI/2;s+=`<line x1="${C+Math.cos(a)*64}" y1="${C+Math.sin(a)*64}" x2="${C+Math.cos(a)*(i%6?67:70)}" y2="${C+Math.sin(a)*(i%6?67:70)}" stroke="${i<13?'#e9f7ff':'#2b3f60'}" stroke-width="${i%6?1:2}"/>`}
+ const a=f*Math.PI*2-Math.PI/2;s+=`<circle cx="${C+Math.cos(a)*76}" cy="${C+Math.sin(a)*76}" r="5" fill="#ff3b5c" style="filter:drop-shadow(0 0 6px #ff3b5c)"/>`;
+ $('relogio').innerHTML=s})();
+SIS.tempo($('tempo'),62);$('sinoIc').innerHTML=SIS.ICONE.sino;
+const MENU=[['casa','Casa'],['cartas','Cartas'],['arcanos','Arcanos'],['torres','Torres'],['poco','Poço'],['perfil','Perfil']];
+$('menu').innerHTML=MENU.map(([k,n],i)=>`<button class="${i===0?'ativo':''}"><span class="bola">${SIS.ICONE[k]}</span><span class="rot">${n}</span></button>`).join('');
+$('menu').querySelectorAll('button').forEach(b=>b.onclick=()=>{SIS.SOM.toque();$('menu').querySelectorAll('button').forEach(x=>x.classList.toggle('ativo',x===b))});
+function toast(html){const t=document.createElement('div');t.className='toast';t.innerHTML=`<span class="ic"></span><span>${html}</span>`;$('toasts').append(t);setTimeout(()=>t.remove(),5200)}
+setTimeout(()=>{SIS.abrir($('aviso'),'aviso');$('aviso').classList.add('treme')},900);
+$('depois').onclick=()=>{SIS.SOM.toque();$('aviso').hidden=true;toast('A visita ficou para <strong>depois</strong>.')};
+const receber=()=>{const r=$('receber').getBoundingClientRect();SIS.SOM.premio();SIS.estoura(r.left+r.width/2||innerWidth/2,r.top+r.height/2||innerHeight/2);$('aviso').hidden=true;
+ SIS.tempo($('tempo'),78);$('tempoTxt').textContent='14h 40min';$('rH').textContent='14:40';toast('Recompensa: <strong>+2h no pulso</strong>')};
+$('receber').onclick=receber;$('atender').onclick=receber;
+setInterval(()=>SIS.poeira(1),380);
+</script>
+</body>
+</html>

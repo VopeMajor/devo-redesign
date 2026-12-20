@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEVO: três formas imersivas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+@property --r{syntax:'<length>';inherits:false;initial-value:238px}
+:root{color-scheme:dark;--pr:#05070b;--ch:#d8bd8a;--ch2:#f3e6c8;--az:#62bcff;--T:16s}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:radial-gradient(120% 60% at 50% -10%,#0d2748 0,var(--pr) 60%) fixed,var(--pr);color:#d6dbe4;font:500 15px/1.55 "IBM Plex Mono",monospace;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1{font:700 clamp(30px,5vw,46px)/1.05 "Chakra Petch",sans-serif;color:var(--ch2);letter-spacing:.02em;text-wrap:balance}
+.lead{max-width:70ch;margin-top:10px}
+.tabs{display:none;gap:6px;margin-top:18px}
+button{font:700 13px "Chakra Petch",sans-serif;letter-spacing:.12em;min-height:44px;padding:0 14px;color:var(--ch2);background:rgba(5,7,11,.7);border:1px solid var(--ch);border-radius:3px 12px 3px 12px;cursor:pointer}
+.tabs button{flex:1}.tabs button[aria-selected=true]{background:var(--ch2);color:var(--pr)}
+button:focus-visible{outline:2px solid var(--az);outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,36px);margin-top:26px}
+.col h2{font:700 24px/1.1 "Chakra Petch",sans-serif;color:var(--ch2);margin:16px 0 6px;letter-spacing:.04em}
+.col .num{font-size:12px;letter-spacing:.2em;color:var(--az)}
+.col ul{list-style:none;padding:0;margin-top:8px;font-size:14px}.col li{padding:3px 0 3px 16px;position:relative}
+.col li::before{content:"";position:absolute;left:2px;top:12px;width:6px;height:2px;background:var(--ch)}
+.phone{width:100%;max-width:330px;margin:0 auto;aspect-ratio:360/780;border-radius:38px;padding:8px;background:linear-gradient(145deg,#20242c,#07090d 45%,#1a1e26);box-shadow:0 0 0 1px #2c3340,0 30px 60px -20px #000,0 0 80px -34px var(--az)}
+.vp{position:relative;width:100%;height:100%;overflow:hidden;border-radius:30px;background:#000}
+.scr{position:absolute;left:0;top:0;width:360px;height:780px;transform-origin:0 0;transform:scale(var(--s,1));overflow:hidden;font-family:"Chakra Petch",sans-serif}
+.scr *{position:absolute}
+.scr img.cv{inset:0;width:100%;height:100%;object-fit:cover}
+.scr *{animation-duration:var(--T);animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.3,0,.2,1)}
+.pausa .scr *{animation-play-state:paused}
+.nome{font:700 30px/1 "Chakra Petch";letter-spacing:.1em;color:var(--ch2);text-shadow:0 2px 18px #000;white-space:nowrap}
+.tempo{font:500 15px "IBM Plex Mono";color:var(--az);letter-spacing:.08em;text-shadow:0 0 10px var(--az)}
+/* A: FUSO */
+.fu{inset:0;background:radial-gradient(90% 55% at 50% 42%,#12345f 0,#081425 45%,#05070b 80%)}
+.fu .chao{left:-20%;right:-20%;bottom:0;height:30%;background:linear-gradient(180deg,transparent,rgba(98,188,255,.14) 60%,rgba(98,188,255,.05));transform:perspective(400px) rotateX(60deg);transform-origin:50% 100%}
+.fu .eixo{left:6px;right:6px;top:356px;height:6px;border-radius:3px;background:linear-gradient(180deg,#f3e6c8,#8a7650);box-shadow:0 0 16px rgba(98,188,255,.5)}
+.fu .cena3{inset:0;perspective:900px;perspective-origin:50% 46%;animation-name:fuEntra}
+.fu .tambor{left:180px;top:360px;width:0;height:0;transform-style:preserve-3d;animation-name:fuGira}
+.fu .face{left:-138px;top:-176px;width:276px;height:352px;backface-visibility:hidden;border-radius:10px;overflow:hidden;border:3px solid var(--ch);box-shadow:0 0 0 6px #05070b,0 0 0 7px rgba(216,189,138,.5),0 0 50px rgba(98,188,255,.35);background:radial-gradient(circle at 50% 45%,#16498a,#071326 55%,#05070b)}
+.fu .face .em{left:50%;top:44%;max-width:190px;max-height:190px;translate:-50% -50%;filter:drop-shadow(0 0 22px rgba(98,188,255,.8));animation-name:boia;animation-duration:5s}
+.fu .face .cv{animation-name:resp;animation-duration:9s;animation-direction:alternate}
+.fu .face .vid{inset:0;background:linear-gradient(115deg,rgba(255,255,255,.16),transparent 30%,transparent 70%,rgba(98,188,255,.12));animation-name:fuVidro}
+.fu .face .nome{left:0;right:0;bottom:16px;text-align:center;font-size:26px;animation-name:fuVidro}
+.fu .fio{inset:0;width:360px;height:780px}
+.fu .fio path{fill:none;stroke:var(--az);stroke-width:2.2;filter:drop-shadow(0 0 6px var(--az));stroke-dasharray:6 10;animation:fio 1.2s linear infinite}
+.fu .tempo{left:16px;top:330px}
+.fu .po{width:3px;height:3px;border-radius:50%;background:#cfe8ff;box-shadow:0 0 8px 2px var(--az);animation-name:sobe;animation-timing-function:linear}
+@keyframes fuGira{0%,14%{transform:translateZ(-305px) rotateX(0)}20%,40%{transform:translateZ(-305px) rotateX(60deg)}46%,92%{transform:translateZ(-305px) rotateX(120deg)}100%{transform:translateZ(-305px) rotateX(360deg)}}
+@keyframes fuEntra{0%,56%{transform:scale(1)}64%,84%{transform:scale(2.6)}92%,100%{transform:scale(1)}}
+@keyframes fuVidro{0%,56%{opacity:1}62%,86%{opacity:0}92%,100%{opacity:1}}
+@keyframes fio{to{stroke-dashoffset:-16}}
+@keyframes boia{50%{transform:translateY(-8px)}}
+@keyframes resp{to{transform:scale(1.1)}}
+@keyframes sobe{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translate(14px,-300px);opacity:0}}
+/* B: IRIS */
+.ir{inset:0;background:#000}
+.ir .c1{animation-name:irA}.ir .c2{animation-name:irB}.ir .c3{animation-name:irC}
+.ir .cn{inset:-5%;width:110%;height:110%;object-fit:cover}
+.ir .cn.e{background:radial-gradient(circle at 50% 45%,#16498a,#071326 55%,#05070b)}
+.ir .cn.e img{left:50%;top:45%;width:230px;translate:-50% -50%;filter:drop-shadow(0 0 24px rgba(98,188,255,.8))}
+.ir .lam{left:-310px;top:-100px;width:980px;height:980px;background:repeating-conic-gradient(from 8deg,#05070b 0 42deg,#d8bd8a 42deg 43.2deg,#0b1220 43.2deg 45deg);-webkit-mask:radial-gradient(circle at 50% 46%,transparent var(--r),#000 calc(var(--r) + 1.5px));mask:radial-gradient(circle at 50% 46%,transparent var(--r),#000 calc(var(--r) + 1.5px));animation-name:irLam}
+.ir .arc{left:-310px;top:-100px;width:980px;height:980px;border-radius:50%;background:conic-gradient(from 200deg,var(--az) 0 62deg,transparent 62deg);-webkit-mask:radial-gradient(circle at 50% 46%,transparent 216px,#000 217px 220px,transparent 221px);mask:radial-gradient(circle at 50% 46%,transparent 216px,#000 217px 220px,transparent 221px);filter:drop-shadow(0 0 6px var(--az));display:none}
+.ir .anel{left:60px;top:640px;width:240px;height:240px;border-radius:50%;border:2px solid var(--ch);background:repeating-conic-gradient(var(--ch) 0 1.2deg,transparent 1.2deg 10deg);-webkit-mask:radial-gradient(closest-side,transparent 84%,#000 85%);mask:radial-gradient(closest-side,transparent 84%,#000 85%);animation-name:irAnel}
+.ir .nome{left:0;right:0;top:596px;text-align:center}
+.ir .n1{animation-name:irA}.ir .n2{animation-name:irB}.ir .n3{animation-name:irC}
+.ir .tempo{left:0;right:0;top:44px;text-align:center}
+.ir .barra{left:60px;top:70px;width:240px;height:2px;background:rgba(98,188,255,.25)}.ir .barra i{left:0;top:0;height:2px;width:64%;background:var(--az);box-shadow:0 0 8px var(--az)}
+.ir .sis{left:20px;right:20px;top:150px;height:400px;border:1px solid var(--ch);border-radius:4px 18px 4px 18px;background:rgba(5,7,11,.72);backdrop-filter:blur(3px);animation-name:irSis;padding:0}
+.ir .sis b{left:20px;top:18px;font:700 22px "Chakra Petch";color:var(--ch2);letter-spacing:.1em}.ir .sis i{left:20px;right:20px;height:54px;border:1px solid rgba(216,189,138,.4);border-radius:3px 10px 3px 10px}
+@keyframes irLam{0%,13%{--r:238px;transform:rotate(0)}18%{--r:4px;transform:rotate(40deg)}24%,39%{--r:238px;transform:rotate(45deg)}44%{--r:4px;transform:rotate(85deg)}50%,60%{--r:238px;transform:rotate(90deg)}66%,84%{--r:470px;transform:rotate(90deg)}90%{--r:238px;transform:rotate(90deg)}95%{--r:4px;transform:rotate(130deg)}100%{--r:238px;transform:rotate(135deg)}}
+@keyframes irA{0%,18%{opacity:1}18.1%,94.9%{opacity:0}95%,100%{opacity:1}}
+@keyframes irB{0%,18%{opacity:0}18.1%,44%{opacity:1}44.1%,100%{opacity:0}}
+@keyframes irC{0%,44%{opacity:0}44.1%,95%{opacity:1}95.1%,100%{opacity:0}}
+@keyframes irAnel{0%,13%{transform:rotate(0)}24%,39%{transform:rotate(60deg)}50%,90%{transform:rotate(120deg)}100%{transform:rotate(180deg)}}
+@keyframes irSis{0%,62%{opacity:0;transform:translateY(40px)}68%,82%{opacity:1;transform:none}88%,100%{opacity:0;transform:translateY(40px)}}
+/* C: HORIZONTE */
+.ho{inset:0;background:#05070b}
+.ho .mundo{inset:0;transform-origin:50% 66%;animation-name:hoEntra}
+.ho .ceu{left:-10%;top:-6%;width:120%;height:78%;object-fit:cover;object-position:50% 10%;animation-name:resp;animation-duration:20s;animation-direction:alternate}
+.ho .ecl{left:230px;top:92px;width:70px;height:70px;border-radius:50%;background:#05070b;box-shadow:0 0 0 2px var(--az),0 0 30px 6px rgba(98,188,255,.7),inset -14px 0 0 -4px #9fd4ff}
+.ho .tempo{left:214px;top:172px;width:104px;text-align:center}
+.ho .roda{left:-470px;top:545px;width:1300px;height:1300px;border-radius:50%;background:radial-gradient(closest-side,#05070b 90%,#081a30 94%,#0d2748 96.5%,#d8bd8a 97%,#0a1626 98%,#d8bd8a 99.4%,#05070b 100%);box-shadow:0 -6px 50px rgba(98,188,255,.45);animation-name:hoGira}
+.ho .lug{left:650px;top:650px;width:0;height:0}
+.ho .lug img{bottom:-18px;left:-150px;width:300px;height:330px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 0 26px rgba(98,188,255,.55))}
+.ho .nev{left:-30%;width:160%;top:500px;height:120px;background:radial-gradient(closest-side,rgba(98,188,255,.25),transparent) 0 0/30% 100% repeat-x;filter:blur(12px);animation:nev 30s linear infinite}
+.ho .nome{left:0;right:0;top:692px;text-align:center}
+.ho .n1{animation-name:hoA}.ho .n2{animation-name:hoB}.ho .n3{animation-name:hoC}
+.ho .dentro{inset:0;animation-name:hoDentro}
+@keyframes nev{to{transform:translateX(18.75%)}}
+@keyframes hoGira{0%,14%{transform:rotate(0)}22%,40%{transform:rotate(-34deg)}48%,92%{transform:rotate(-68deg)}100%{transform:rotate(0)}}
+@keyframes hoEntra{0%,58%{transform:scale(1)}68%,84%{transform:scale(3.2)}92%,100%{transform:scale(1)}}
+@keyframes hoDentro{0%,62%{opacity:0}68%,84%{opacity:1}90%,100%{opacity:0}}
+@keyframes hoA{0%,14%{opacity:1}18%,96%{opacity:0}100%{opacity:1}}
+@keyframes hoB{0%,18%{opacity:0}22%,40%{opacity:1}44%,100%{opacity:0}}
+@keyframes hoC{0%,44%{opacity:0}48%,58%{opacity:1}62%,90%{opacity:0}92%{opacity:1}96%,100%{opacity:0}}
+.nota{margin-top:30px;padding:14px 18px;border-left:2px solid var(--az);background:rgba(8,14,24,.8);max-width:78ch}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.tabs{display:flex}.col:not(.on){display:none}}
+@media (prefers-reduced-motion:reduce){.scr *{animation-play-state:paused}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Três formas imersivas</h1>
+  <p class="lead">Rascunhos em movimento, para dar a ideia. Em cada celular acontece a mesma coisa: girar por três lugares, entrar no Poço e voltar. A arte final seria feita sob medida para a forma escolhida.</p>
+  <p style="margin-top:14px"><button id="play" type="button">PAUSAR</button></p>
+  <div class="tabs" role="tablist" aria-label="Escolher forma">
+    <button role="tab" data-p="0" aria-selected="true">FUSO</button><button role="tab" data-p="1" aria-selected="false">ÍRIS</button><button role="tab" data-p="2" aria-selected="false">HORIZONTE</button>
+  </div>
+  <div class="grid" id="grid">
+   <section class="col on" aria-label="O Fuso"><div class="phone"><div class="vp"><div class="scr"><div class="fu">
+     <div class="chao"></div><div class="eixo"></div>
+     <svg class="fio" viewBox="0 0 360 780"><path d="M360 60 C250 120 330 250 352 356 M8 362 C30 470 120 640 0 730"/></svg>
+     <div class="cena3"><div class="tambor">
+       <div class="face" style="transform:rotateX(0deg) translateZ(305px)"><img class="em" src="img/em-cartas.webp" alt=""><div class="vid"></div><div class="nome">CARTAS</div></div>
+       <div class="face" style="transform:rotateX(-60deg) translateZ(305px)"><img class="cv" src="img/tela-casa.webp" alt=""><div class="vid"></div><div class="nome">CASA</div></div>
+       <div class="face" style="transform:rotateX(-120deg) translateZ(305px)"><img class="cv" src="img/tela-poco.webp" alt=""><div class="vid"></div><div class="nome">POÇO</div></div>
+       <div class="face" style="transform:rotateX(-180deg) translateZ(305px)"><img class="em" src="img/em-record.webp" alt=""><div class="vid"></div><div class="nome">RECORD</div></div>
+       <div class="face" style="transform:rotateX(-240deg) translateZ(305px)"><img class="em" src="img/em-virtudes.webp" alt=""><div class="vid"></div><div class="nome">VIRTUDES</div></div>
+       <div class="face" style="transform:rotateX(-300deg) translateZ(305px)"><img class="em" src="img/em-torres.webp" alt=""><div class="vid"></div><div class="nome">TORRES</div></div>
+     </div></div>
+     <div class="tempo">02:14:37</div>
+     <i class="po" style="left:60px;top:700px;animation-duration:7s"></i><i class="po" style="left:300px;top:650px;animation-duration:9s;animation-delay:-3s"></i><i class="po" style="left:200px;top:740px;animation-duration:8s;animation-delay:-5s"></i><i class="po" style="left:120px;top:600px;animation-duration:10s;animation-delay:-2s"></i>
+   </div></div></div></div>
+   <span class="num">FORMA A</span><h2>O Fuso</h2>
+   <ul><li>Um tambor de vidro e metal onde o seu Tempo, um fio de luz azul, se enrola.</li><li>Cada face é uma janela viva para um lugar.</li><li>Dedo para cima ou para baixo: o tambor rola e trava.</li><li>Tocar: o vidro some e você atravessa para dentro.</li></ul></section>
+
+   <section class="col" aria-label="A Íris"><div class="phone"><div class="vp"><div class="scr"><div class="ir">
+     <div class="cn e c1"><img src="img/em-cartas.webp" alt=""></div><img class="cn c2" src="img/tela-casa.webp" alt=""><img class="cn c3" src="img/tela-poco.webp" alt="">
+     <div class="sis"><b>POÇO</b><i style="top:70px"></i><i style="top:136px"></i><i style="top:202px"></i><i style="top:268px"></i></div>
+     <div class="lam"></div>
+     <div class="tempo">02:14:37</div><div class="barra"><i></i></div>
+     <div class="nome n1">CARTAS</div><div class="nome n2">CASA</div><div class="nome n3">POÇO</div>
+     <div class="anel"></div>
+   </div></div></div></div>
+   <span class="num">FORMA B</span><h2>A Íris</h2>
+   <ul><li>Você olha por dentro de uma lente: o lugar ocupa a tela inteira.</li><li>Girar o anel de baixo: as lâminas fecham e abrem já em outro lugar.</li><li>Empurrar para cima: a íris abre toda e o sistema aparece sobre a cena.</li><li>O Tempo é uma linha de luz azul que encurta.</li></ul></section>
+
+   <section class="col" aria-label="O Horizonte"><div class="phone"><div class="vp"><div class="scr"><div class="ho">
+     <div class="mundo"><img class="ceu" src="img/fundo.webp" alt=""><div class="ecl"></div><div class="tempo">02:14:37</div>
+      <div class="roda">
+        <div class="lug" style="transform:rotate(0deg) translateY(-650px)"><img src="img/em-torres.webp" alt=""></div>
+        <div class="lug" style="transform:rotate(34deg) translateY(-650px)"><img src="img/em-casa.webp" alt=""></div>
+        <div class="lug" style="transform:rotate(68deg) translateY(-650px)"><img src="img/em-poco.webp" alt=""></div>
+        <div class="lug" style="transform:rotate(102deg) translateY(-650px)"><img src="img/em-cartas.webp" alt=""></div>
+        <div class="lug" style="transform:rotate(-34deg) translateY(-650px)"><img src="img/em-virtudes.webp" alt=""></div>
+      </div><div class="nev"></div></div>
+     <img class="cv dentro" src="img/tela-poco.webp" alt="">
+     <div class="nome n1">TORRES</div><div class="nome n2">CASA</div><div class="nome n3">POÇO</div>
+   </div></div></div></div>
+   <span class="num">FORMA C</span><h2>O Horizonte</h2>
+   <ul><li>A cidade fica sobre uma roda enorme; você está de pé na borda.</li><li>Arrastar: o chão rola e o próximo lugar sobe pelo horizonte.</li><li>Tocar: você caminha para dentro do lugar.</li><li>O Tempo é um eclipse azul no céu, fechando.</li></ul></section>
+  </div>
+  <p class="nota">Isto é rascunho de movimento. Os lugares sem pintura própria aparecem aqui como um objeto sobre um brilho azul; na versão de verdade cada um teria a sua cena pintada, com profundidade.</p>
+</main>
+<script>
+const cols=[...document.querySelectorAll('.col')];
+const fit=()=>cols.forEach(c=>{const v=c.querySelector('.vp');if(v.clientWidth)c.querySelector('.scr').style.setProperty('--s',v.clientWidth/360)});
+new ResizeObserver(fit).observe(document.body);fit();
+const b=document.getElementById('play');b.onclick=()=>{const p=document.body.classList.toggle('pausa');b.textContent=p?'TOCAR':'PAUSAR'};
+document.querySelectorAll('.tabs button').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===t));cols.forEach((c,i)=>c.classList.toggle('on',String(i)===t.dataset.p));fit()});
+</script>
+</body>
+</html>

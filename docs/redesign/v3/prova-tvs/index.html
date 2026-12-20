@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEVO: a sala das TVs (esboço)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=IM+Fell+English+SC&family=IM+Fell+English:ital@1&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#05070f;overflow:hidden}
+body{font-family:'IM Fell English',Georgia,serif;color:#efe6d0}
+.cena{position:relative;width:100vw;height:100vh;overflow:hidden;background:#0b1026}
+.parede{position:absolute;inset:0 0 34% 0;background:
+ repeating-linear-gradient(90deg,rgba(150,170,255,.05) 0 2px,transparent 2px 38px),
+ radial-gradient(120% 90% at 60% 30%,#3a4aa8 0%,#222c72 38%,#121845 75%,#0b1026 100%)}
+.chao{position:absolute;inset:66% 0 0 0;background:
+ repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 3px,transparent 3px 9px),
+ radial-gradient(90% 120% at 50% 0%,#2a3580 0%,#151c4c 45%,#090d24 100%)}
+.rodape-parede{position:absolute;left:0;right:0;top:66%;height:6px;background:#0a0e26;box-shadow:0 -1px 0 rgba(160,180,255,.25)}
+.fios{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tv{position:absolute;border-radius:14px;background:linear-gradient(160deg,#d4d7e2 0%,#a9aec2 45%,#7d8299 100%);
+ box-shadow:0 26px 40px rgba(0,0,12,.65),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,0,0,.25)}
+.corpo{padding:5% 17% 6% 5%}
+.tv::after{content:'';position:absolute;right:5%;top:18%;width:8%;aspect-ratio:1;border-radius:50%;background:#4b5170;box-shadow:0 0 0 2px #9aa0b8,0 180% 0 -1px #4b5170,0 340% 0 -2px #3a3f58}
+.tv .grade{position:absolute;right:4%;bottom:12%;width:10%;height:26%;background:repeating-linear-gradient(#5a607a 0 2px,transparent 2px 5px)}
+.scr{position:relative;width:100%;aspect-ratio:4/3;border-radius:13%/16%;overflow:hidden;background:#0a0f2e;
+ box-shadow:0 0 0 3px #2a2e3c,0 0 0 5px #c9ccd8}
+.scr>img,.scr>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scr::before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;
+ background:repeating-linear-gradient(rgba(0,0,0,.32) 0 1px,transparent 1px 3px),radial-gradient(110% 100% at 50% 45%,transparent 55%,rgba(0,0,20,.75) 100%)}
+.scr::after{content:'';position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(140deg,rgba(255,255,255,.16) 0%,transparent 28%);box-shadow:inset 0 0 22px rgba(0,0,0,.85),inset 2px 0 0 rgba(255,60,90,.25),inset -2px 0 0 rgba(80,140,255,.3)}
+.crt img{filter:saturate(.85) contrast(1.15) brightness(1.08)}
+.rgb{position:absolute;inset:0;z-index:2;mix-blend-mode:screen;opacity:.35;transform:translateX(2px);filter:url(#soVermelho)}
+.luz{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(closest-side,rgba(140,160,255,.42),rgba(90,110,255,.12) 60%,transparent)}
+.canal{position:absolute;z-index:5;top:6%;left:7%;font:clamp(10px,1.1vw,15px)/1 VT323,monospace;color:#b9c6ff;letter-spacing:1px;text-shadow:1px 0 #ff3c5a80,-1px 0 #4f8cff80}
+.legenda{position:absolute;z-index:5;left:0;right:0;bottom:8%;text-align:center;font:italic clamp(11px,1.15vw,17px)/1 'IM Fell English',serif;color:#efe6d0;text-shadow:0 0 6px #000,0 0 2px #000}
+.costas{position:absolute;background:linear-gradient(170deg,#9aa0b8,#5d6280);border-radius:30% 30% 18% 18%/40% 40% 20% 20%;box-shadow:0 22px 34px rgba(0,0,12,.6),inset 0 2px 0 rgba(255,255,255,.35)}
+.costas::before{content:'';position:absolute;left:22%;right:22%;top:30%;height:30%;background:repeating-linear-gradient(90deg,#3d4260 0 3px,transparent 3px 7px);border-radius:4px}
+.longe{filter:blur(.7px) brightness(.85)}.perto{filter:blur(1.2px)}
+.poste{position:absolute;top:0;bottom:0;width:10px;background:linear-gradient(90deg,#3a4686,#b9c4ff 40%,#5b66a8 60%,#232c66);box-shadow:0 0 18px rgba(120,140,255,.25)}
+.sombra{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,10,.7),transparent)}
+.foco{outline:2px solid #e6d3a0;outline-offset:6px;box-shadow:0 26px 40px rgba(0,0,12,.65),0 0 0 9px rgba(230,211,160,.12),inset 0 2px 0 rgba(255,255,255,.55)}
+.placa{position:absolute;z-index:9;padding:7px 14px 8px;background:#0f1626;border:1px solid #8c7239;box-shadow:0 0 0 3px #07090f,0 8px 18px rgba(0,0,0,.6);white-space:nowrap}
+.placa b{display:block;font:400 12px/1 'IM Fell English SC',serif;letter-spacing:2px;color:#e6d3a0}
+.placa i{display:block;margin-top:4px;font:italic 17px/1 'IM Fell English',serif;color:#efe6d0}
+.topo{position:absolute;z-index:10;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:18px 26px;pointer-events:none}
+.marca{font:400 30px/1 'IM Fell English SC',serif;letter-spacing:8px;color:#efe6d0;text-shadow:2px 0 rgba(255,60,90,.45),-2px 0 rgba(80,140,255,.5)}
+.marca small{display:block;margin-top:6px;font:italic 14px/1 'IM Fell English',serif;letter-spacing:1px;color:#9fb3ff}
+.pulso{text-align:right;font:22px/1 VT323,monospace;color:#efe6d0;text-shadow:1px 0 #ff3c5a80,-1px 0 #4f8cff80}
+.pulso small{display:block;font:400 11px/1 'IM Fell English SC',serif;letter-spacing:3px;color:#9fb3ff;margin-bottom:5px}
+.vidro{position:absolute;inset:0;z-index:20;pointer-events:none;
+ background:repeating-linear-gradient(rgba(0,0,0,.18) 0 1px,transparent 1px 3px),radial-gradient(130% 100% at 50% 50%,transparent 55%,rgba(2,3,12,.8) 100%)}
+.ruido{position:absolute;inset:0;z-index:21;pointer-events:none;opacity:.09;mix-blend-mode:screen}
+.tempo{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(80% 80% at 50% 50%,#17205a,#0a0f2e)}
+.tempo small{font:400 clamp(10px,1vw,14px)/1 'IM Fell English SC',serif;letter-spacing:4px;color:#9fb3ff}
+.tempo strong{font:400 clamp(40px,5.6vw,84px)/1 VT323,monospace;color:#efe6d0;letter-spacing:4px;text-shadow:3px 0 rgba(255,60,90,.5),-3px 0 rgba(80,140,255,.6),0 0 18px rgba(200,210,255,.35)}
+.tempo .barra{width:62%;height:6px;margin-top:10px;background:#8e1b2c;box-shadow:0 0 0 1px #07090f}
+.tempo .barra i{display:block;width:64%;height:100%;background:#e6d3a0}
+.tempo em{margin-top:10px;font:italic clamp(11px,1vw,15px)/1 'IM Fell English',serif;color:#e6d3a0}
+.voto{position:absolute;inset:0;z-index:1;padding:14% 12%;background:#0e0a1e;font:clamp(12px,1.15vw,17px)/1.25 VT323,monospace;color:#efe6d0}
+.voto b{display:block;font:400 clamp(11px,1vw,14px)/1 'IM Fell English SC',serif;letter-spacing:3px;color:#ff6a7e;margin-bottom:6px}
+.voto span{color:#8e1b2c;background:#e6d3a0;padding:0 3px}
+/* celular */
+.cel .parede{inset:0 0 22% 0}.cel .chao{inset:78% 0 0 0}.cel .rodape-parede{top:78%}
+.cel .topo{padding:14px 16px}.cel .marca{font-size:22px;letter-spacing:6px}.cel .pulso{font-size:19px}
+.trilho{position:absolute;z-index:8;left:0;right:0;bottom:3.5%;display:flex;gap:10px;justify-content:center;align-items:flex-end}
+.mini{width:62px;border-radius:7px;padding:4px 9px 4px 4px;position:relative;background:linear-gradient(160deg,#c9ccd8,#8a8fa6);box-shadow:0 8px 14px rgba(0,0,12,.6)}
+.mini .scr{border-radius:12%/16%;box-shadow:0 0 0 2px #2a2e3c}
+.mini.ativo{outline:2px solid #e6d3a0;outline-offset:4px;transform:translateY(-6px)}
+.botoes{position:absolute;z-index:8;left:50%;transform:translateX(-50%);display:flex;gap:16px}
+.botao{width:78px;height:48px;border-radius:10px;background:linear-gradient(#232c66,#141a45);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px #07090f,0 6px 12px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font:20px/1 VT323,monospace;color:#e6d3a0;letter-spacing:2px}
+.dica{position:absolute;z-index:8;left:0;right:0;text-align:center;font:italic 15px/1.3 'IM Fell English',serif;color:#c9d2ff;text-shadow:0 0 4px #000}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="soVermelho"><feColorMatrix values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter></svg>
+<div class="cena" id="cena"></div>
+<script>
+const cel=new URLSearchParams(location.search).has('celular')||innerWidth<600;
+const IMG={galo:'/public/images/npc/galo/malicia.webp',forca:'/public/images/arcanos/forca/retrato-512.webp',morte:'/public/images/arcanos/morte/retrato-512.webp',
+ casa:'/docs/redesign/v3/prova-teatro/capturas-casa-iso/arte-3x-sala.png',coruja:'/public/images/npc/coruja/malicia.webp'};
+const $c=document.getElementById('cena');if(cel)$c.classList.add('cel');
+$c.innerHTML='<div class="parede"></div><div class="rodape-parede"></div><div class="chao"></div><svg class="fios" id="fios"></svg>';
+function tela(tipo,canal,legenda){let dentro='';
+ if(IMG[tipo])dentro=`<img src="${IMG[tipo]}" alt=""><img class="rgb" src="${IMG[tipo]}" alt="">`;
+ else if(tipo==='tempo')dentro='<div class="tempo"><small>no pulso</small><strong>12:40</strong><div class="barra"><i></i></div><em>a Igreja abre em 3h</em></div>';
+ else if(tipo==='voto')dentro='<div class="voto"><b>Deadly Vote</b>Rato ........ 2<br>Javali ...... 1<br><span>Você ....... 3</span><br>Coruja ...... 0</div>';
+ else dentro='<canvas class="chiado" width="96" height="72"></canvas>';
+ return `<div class="corpo"><div class="scr crt">${dentro}${canal?`<div class="canal">${canal}</div>`:''}${legenda?`<div class="legenda">${legenda}</div>`:''}</div></div><div class="grade"></div>`}
+function tv(x,y,w,rot,tipo,canal,legenda,extra=''){const d=document.createElement('div');d.className='tv '+extra;Object.assign(d.style,{left:x+'%',top:y+'%',width:w+'%',transform:`rotate(${rot}deg)`});d.innerHTML=tela(tipo,canal,legenda);$c.append(d);
+ const l=document.createElement('div');l.className='luz';const W=w*2.6;Object.assign(l.style,{left:(x+w/2-W/2)+'%',top:(y-w*.35)+'%',width:W+'%',height:(w*2.4)+'vw'});$c.insertBefore(l,d);return d}
+function costas(x,y,w,rot){const d=document.createElement('div');d.className='costas';Object.assign(d.style,{left:x+'%',top:y+'%',width:w+'%',aspectRatio:'1.15',transform:`rotate(${rot}deg)`});$c.append(d);return d}
+const ganchos=[];
+if(!cel){
+ costas(4,6,9,-12).classList.add('longe');costas(70,3,8,10).classList.add('longe');
+ ganchos.push([8.5,6],[74,3]);
+ tv(6,24,15,-7,'galo','CH 07','O Galo');ganchos.push([13,24.5]);
+ tv(27,8,13,4,'forca','CH 11','Força · XI');ganchos.push([33,8.5]);
+ tv(47,20,11,-4,'','CH 00','','longe');ganchos.push([52,20.5]);
+ const casa=tv(67,22,19,6,'casa','CH 03','A casa','foco');ganchos.push([76,22.5]);
+ tv(88,10,10,-9,'coruja','CH 09','','longe');ganchos.push([93,10.5]);
+ tv(34,52,28,0,'tempo','','');
+ tv(9,60,15,-6,'voto','CH 12','');
+ tv(-4,70,24,-3,'','','','perto');
+ tv(70,62,12,8,'morte','CH 13','');
+ const p=document.createElement('div');p.className='placa';p.innerHTML='<b>Canal 3</b><i>A casa — entrar</i>';Object.assign(p.style,{left:'69%',top:'52%'});$c.append(p);
+ $c.insertAdjacentHTML('beforeend','<div class="topo"><div class="marca">DEVO<small>a sala das televisões</small></div><div class="pulso"><small>No pulso</small>12h 40min</div></div>');
+}else{
+ costas(-6,9,26,-12);costas(78,7,26,10);ganchos.push([7,9],[91,7]);
+ tv(7,19,86,2,'casa','CH 03','A casa','foco');ganchos.push([48,19.5]);
+ tv(22,66,56,-2,'tempo','','');
+ $c.insertAdjacentHTML('beforeend',`<div class="topo"><div class="marca">DEVO</div><div class="pulso"><small>No pulso</small>12h 40min</div></div>
+ <div class="dica" style="top:51%">Toque na tela para entrar. Arraste para trocar de canal.</div>
+ <div class="botoes" style="top:56.5%"><div class="botao">CH −</div><div class="botao">CH +</div></div>
+ <div class="trilho">${[['galo','07'],['forca','11'],['casa','03'],['morte','13'],['coruja','09']].map(([t,c])=>`<div class="mini${t==='casa'?' ativo':''}"><div class="scr crt">${t==='tempo'?'<div class="tempo" style="font-size:8px"><strong style="font-size:15px">12:40</strong></div>':t==='voto'?'<div class="voto" style="font-size:7px;padding:10%">VOTO<br>3</div>':`<img src="${IMG[t]}" alt="">`}<div class="canal" style="font-size:9px">${c}</div></div></div>`).join('')}</div>`);
+}
+// os fios: do teto até cada TV, e um emaranhado no chão
+const S=document.getElementById('fios'),W=innerWidth,H=innerHeight;S.setAttribute('viewBox',`0 0 ${W} ${H}`);
+let fios='';const r=(a,b)=>a+Math.random()*(b-a);
+ganchos.forEach(([gx,gy])=>{for(let k=0;k<2;k++){const x=gx/100*W+(k?14:-14)*(cel?.6:1),y=gy/100*H;fios+=`<path d="M${x+r(-40,40)} -10 C${x+r(-30,30)} ${y*.3} ${x+r(-20,20)} ${y*.7} ${x} ${y}" />`}});
+for(let i=0;i<(cel?10:26);i++){const x=r(0,W);fios+=`<path d="M${x} -10 C${x+r(-60,60)} ${H*.3} ${x+r(-90,90)} ${H*.55} ${x+r(-80,80)} ${H*r(.68,.95)} S ${r(0,W)} ${H*r(.8,.98)} ${r(0,W)} ${H+10}" opacity="${r(.35,.8).toFixed(2)}"/>`}
+for(let i=0;i<(cel?6:16);i++){const y=H*r(.72,.98);fios+=`<path d="M${r(-20,W*.5)} ${y} C${r(0,W)} ${y+r(-40,40)} ${r(0,W)} ${y+r(-30,30)} ${r(W*.5,W+20)} ${y+r(-20,20)}" opacity=".7"/>`}
+S.innerHTML=`<g fill="none" stroke="#141a44" stroke-width="2.6" stroke-linecap="round">${fios}</g><g fill="none" stroke="#7d8ee6" stroke-width=".9" opacity=".55" transform="translate(-.8,0)">${fios}</g>`;
+// chiado nas telas sem canal e no vidro inteiro
+function chiar(cv){const g=cv.getContext('2d'),d=g.createImageData(cv.width,cv.height);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255,b=Math.random()<.5;d.data[i]=v*(b?.7:.9);d.data[i+1]=v*(b?.75:.9);d.data[i+2]=Math.min(255,v*1.2+30);d.data[i+3]=255}g.putImageData(d,0,0)}
+document.querySelectorAll('canvas.chiado').forEach(chiar);
+if(!cel){$c.insertAdjacentHTML('beforeend','<div class="poste" style="left:63%"></div>');[[34,90,28],[9,80,15],[70,82,12]].forEach(([x,y,w])=>$c.insertAdjacentHTML('afterbegin',''));}
+$c.insertAdjacentHTML('beforeend','<div class="vidro"></div><canvas class="ruido" width="320" height="200"></canvas>');
+const ru=$c.querySelector('.ruido');Object.assign(ru.style,{width:'100%',height:'100%'});chiar(ru);
+setInterval(()=>{document.querySelectorAll('canvas.chiado').forEach(chiar);chiar(ru)},90);
+</script>
+</body></html>

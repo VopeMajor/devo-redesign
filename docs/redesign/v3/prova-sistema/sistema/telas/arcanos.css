@@ -1,0 +1,92 @@
+/* Arcanos · a roda: os 22 numa roda que gira, o escolhido no centro e a escada dos Estágios */
+.t-arcanos{display:grid;grid-template-columns:minmax(230px,290px) 1fr minmax(260px,300px);gap:24px;align-items:center}
+.ar-info{display:flex;flex-direction:column;gap:10px}
+.ar-info .k{font-size:11px;letter-spacing:.42em;color:var(--fio);font-weight:700;text-transform:uppercase}
+.ar-info h2{margin:0;font-family:var(--serifa);font-style:italic;font-size:40px;line-height:1.05}
+.ar-info .num{font-family:var(--serifa);font-size:64px;line-height:.9;color:transparent;-webkit-text-stroke:1.2px var(--fio);opacity:.85}
+.ar-info .selo{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.26em;text-transform:uppercase;font-weight:700;padding:8px 14px;border:1px solid var(--vidro-borda);background:var(--vidro);align-self:flex-start;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.ar-info .selo.seu{color:var(--ouro);border-color:color-mix(in srgb,var(--ouro) 55%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--ouro) 14%,transparent),var(--vidro))}
+.ar-info .selo.velado{color:var(--texto2)}
+.ar-info .filete{width:200px;margin:2px 0;background-position:left center}
+.ar-info p{margin:0;font-size:13px;line-height:1.6;color:var(--texto2)}
+.ar-info .contagem{font-size:12px;letter-spacing:.2em;color:var(--texto3);text-transform:uppercase}
+.ar-info .contagem b{color:var(--texto);font-size:15px;font-variant-numeric:tabular-nums}
+
+.roda-zona{position:relative;justify-self:center;width:min(100%,calc(100vh - var(--barra) - 150px),600px);aspect-ratio:1;margin-bottom:84px}
+.roda-recorte{position:absolute;inset:0}
+.roda-caixa{position:relative;width:100%;aspect-ratio:1;touch-action:pan-y}
+.roda-caixa svg.aro{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.roda-caixa svg.gira{animation:gira 120s linear infinite;will-change:transform}
+.giro{position:absolute;inset:0;transition:transform .7s var(--ease)}
+.lamina{position:absolute;left:50%;top:50%;width:10.5%;aspect-ratio:3/4;margin:-7% 0 0 -5.25%;padding:0;transform:rotate(var(--a)) translateY(calc(var(--raio) * -1));transform-origin:50% 50%}
+.lamina span{display:block;width:100%;height:100%;background:var(--fundo2) center/cover;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));box-shadow:inset 0 0 0 1px var(--vidro-borda);transition:transform .3s var(--ease),filter .3s}
+.lamina b{position:absolute;left:0;right:0;bottom:-17px;text-align:center;font-family:var(--serifa);font-size:11px;font-weight:700;color:var(--texto2);letter-spacing:.04em;transition:opacity .3s}
+.lamina.velado span{filter:grayscale(1) brightness(.5) contrast(.95)}
+html[data-tema="claro"] .lamina.velado span{filter:grayscale(1) sepia(.4) hue-rotate(175deg) saturate(1.6) contrast(.85) brightness(1.3);background-color:var(--fundo2)}
+html[data-tema="claro"] .lamina.velado span::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--fundo2) 35%,transparent)}
+.lamina.velado span{position:relative}
+.lamina.seu span{box-shadow:inset 0 0 0 2px var(--ouro)}
+.lamina.seu b{color:var(--ouro)}
+.lamina:hover span,.lamina:focus-visible span{transform:scale(1.14)}
+.lamina:focus-visible{outline:none}
+.lamina[aria-selected="true"] span{transform:scale(1.28);box-shadow:inset 0 0 0 2px var(--carmim),0 0 18px rgba(255,59,92,.5)}
+.lamina[aria-selected="true"] b{opacity:0}
+.lamina b.vira{transform:rotate(180deg)}
+.lamina:focus-visible span{box-shadow:inset 0 0 0 2px var(--fio),0 0 0 3px var(--fio)}
+.centro-ar{position:absolute;left:50%;top:50%;width:37%;aspect-ratio:3/4.1;transform:translate(-50%,-50%);perspective:900px;pointer-events:none}
+.centro-ar .face{position:absolute;inset:0;padding:7px;background:linear-gradient(160deg,#fff8e6,var(--ouro) 35%,#6b4706);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));box-shadow:0 26px 50px rgba(0,0,0,.45)}
+html[data-tema="claro"] .centro-ar .face{background:linear-gradient(160deg,#fff8e6,#c99a2e 35%,#6b4706)}
+.centro-ar .face::after{content:"";position:absolute;inset:3px;border:1px solid rgba(255,255,255,.5);clip-path:inherit}
+.centro-ar.velado .face{background:linear-gradient(160deg,#c9d6e6,#5d7393 40%,#1d2a40)}
+.centro-ar .dentro{position:relative;height:100%;background:#050a16 center/cover;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.centro-ar.velado .dentro{filter:grayscale(1) brightness(.35)}
+.centro-ar .dentro::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(5,10,22,.92))}
+.centro-ar .rot{position:absolute;left:0;right:0;bottom:12px;z-index:2;text-align:center;color:#e9f7ff;font-family:var(--serifa);font-size:15px;letter-spacing:.14em;text-transform:uppercase}
+.centro-ar .sigilo{position:absolute;inset:0;z-index:2;display:grid;place-items:center}
+.centro-ar .sigilo img{width:44%;opacity:.85;filter:drop-shadow(0 0 10px rgba(143,227,255,.6))}
+.centro-ar.troca .face{animation:vira .5s var(--ease)}
+.roda-legenda{position:absolute;left:50%;bottom:-92px;transform:translateX(-50%);display:flex;gap:16px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--texto2);white-space:nowrap}
+.roda-legenda i{display:inline-block;width:10px;height:13px;margin-right:6px;vertical-align:-2px;box-shadow:inset 0 0 0 2px var(--ouro)}
+.roda-legenda i.e{box-shadow:inset 0 0 0 2px var(--carmim)}
+.roda-zona .setas{position:absolute;left:50%;bottom:-54px;transform:translateX(-50%);display:flex;gap:12px}
+.roda-zona .setas button{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--vidro-borda);background:var(--vidro);clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);--ic-gema:var(--carmim)}
+.roda-zona .setas button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--fio)}
+.roda-zona .setas svg{width:24px;height:24px;color:var(--fio)}
+
+.escada{--chanfro:16px;align-self:center}
+.degraus{list-style:none;margin:0;padding:0 0 0 22px;position:relative;display:flex;flex-direction:column-reverse;gap:4px}
+.degraus::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--fio-fraco)}
+.degraus::after{content:"";position:absolute;left:6px;bottom:8px;top:8px;width:2px;transform:scaleY(var(--feito,0));transform-origin:50% 100%;background:var(--fio);box-shadow:var(--brilho);transition:transform .8s var(--ease)}
+.degraus li{position:relative;display:flex;align-items:center;justify-content:space-between;padding:5px 10px;font-size:13px;color:var(--texto2);transition:background .4s,color .4s}
+.degraus li::before{content:"";position:absolute;left:-21px;width:12px;height:12px;transform:rotate(45deg);background:var(--fundo0);border:2px solid var(--vidro-borda);z-index:1;transition:background .4s,border-color .4s,box-shadow .4s}
+.degraus li b{font-family:var(--serifa);font-size:17px;width:44px;color:inherit}
+.degraus li.feito{color:var(--texto)}.degraus li.feito::before{background:var(--fio);border-color:var(--fio)}
+.degraus li.agora{color:var(--texto);background:linear-gradient(90deg,var(--fio-fraco),transparent);border-left:2px solid var(--carmim)}
+.degraus li.agora::before{background:var(--carmim);border-color:#ffd0d8;box-shadow:0 0 10px var(--carmim)}
+.degraus li.prox{color:var(--texto)}
+.degraus li.prox::before{border-color:var(--ouro)}
+.degraus li span{font-size:12px;letter-spacing:.06em}
+.escada .custo{font-size:13px;color:var(--texto2);margin-top:12px;line-height:1.5}
+.escada .custo b{color:var(--ouro)}
+.escada .botoes{margin-top:12px}
+
+@media (max-width:1100px) and (min-width:761px){.t-arcanos{grid-template-columns:1fr 270px}.ar-info{grid-column:1/-1;flex-direction:row;align-items:baseline;gap:18px;flex-wrap:wrap}.ar-info p,.ar-info .filete{display:none}}
+@media (max-width:760px){
+  .t-arcanos{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+  /* no celular a roda vira um arco: só a parte de cima aparece, e o escolhido fica embaixo dele */
+  .roda-zona{width:100%;aspect-ratio:auto;margin:0}
+  .roda-recorte{position:relative;height:48vw;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+  .roda-caixa{width:136vw;margin-left:calc(50% - 68vw);margin-top:2px}
+  .lamina b{display:none}
+  .lamina::before{content:"";position:absolute;inset:-6px}
+  .centro-ar{position:relative;left:auto;top:auto;transform:none;width:44vw;margin:-6vw auto 0}
+  .roda-zona .setas{left:0;right:0;bottom:auto;top:calc(48vw + 22vw);transform:none;justify-content:space-between;padding:0 10px;pointer-events:none}
+  .roda-zona .setas button{pointer-events:auto}
+  .escada{width:100%}
+  .roda-legenda{position:static;transform:none;justify-content:center;margin:12px 0 0}
+  .ar-info{order:2;align-items:center;text-align:center}
+  .ar-info .selo{align-self:center}
+  .ar-info .filete{background-position:center}
+  .ar-info h2{font-size:32px}.ar-info .num{display:none}
+  .escada{order:3}
+}

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEVO: o seu boneco (prova)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@1&family=IM+Fell+English+SC&display=swap">
+<style>
+:root{--tinta:#0b0d14;--papel:#efe6d0;--ouro:#e6d3a0;--rubi:#8e1f2b;--nanquim:#1a1710;--c:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#050609;color:var(--papel);font-family:"IM Fell DW Pica",Georgia,serif;font-style:italic;overscroll-behavior:none}
+body{position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--papel);outline-offset:3px;box-shadow:0 0 0 5px #05060a}
+.sc{font-family:"IM Fell English SC",serif;font-style:normal}
+.topo{position:relative;flex:none;height:60px;display:flex;align-items:center;padding:0 8px;padding-top:env(safe-area-inset-top);z-index:3}
+.volta{width:60px;height:48px;display:grid;place-items:center}
+.volta img{width:56px;transform:scaleX(-1);filter:drop-shadow(0 3px 5px rgba(0,0,0,.8))}
+.tit{position:absolute;left:70px;right:70px;top:calc(env(safe-area-inset-top) + 8px);text-align:center;pointer-events:none;text-shadow:0 2px 12px #000}
+.tit .k{display:block;font-size:11px;letter-spacing:.24em;color:var(--ouro)}
+.tit b{display:block;font-weight:400;font-size:22px;line-height:1.1}
+.corpo{flex:1;min-height:0;display:flex;flex-direction:column}
+.palco{position:relative;flex:1;min-height:52vh;overflow:hidden;cursor:pointer;touch-action:none;background:#05060a}
+.palco canvas{position:absolute;left:50%;top:50%;image-rendering:pixelated;transform:translate(-50%,-50%)}
+.palco .dica{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:14px;color:rgba(239,230,208,.78);text-shadow:0 2px 8px #000;pointer-events:none;transition:opacity .6s}
+.painel{flex:none;position:relative;z-index:2;padding:0 10px calc(env(safe-area-inset-bottom) + 8px)}
+.bl{position:relative;border-style:solid;border-color:transparent;border-width:30px 24px;border-image:url(img/rc-painel.webp) 11% fill stretch;filter:drop-shadow(0 6px 8px rgba(0,0,0,.7));padding:2px 2px 4px}
+.cara{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.moldura{position:relative;width:104px;height:104px;flex:none;background:radial-gradient(circle at 50% 40%,#2b3553,#121828 70%);box-shadow:inset 0 0 0 2px #e6d3a0,inset 0 0 0 4px #1a1710,inset 0 0 0 5px #8a7038,0 4px 10px rgba(0,0,0,.6)}
+.moldura canvas{position:absolute;inset:4px;width:96px;height:96px;image-rendering:pixelated}
+.nome{font-size:12px;letter-spacing:.2em;color:var(--ouro)}
+.fala{font-size:16px;line-height:1.35;margin-top:4px;min-height:44px}
+.abas{display:flex;gap:2px;margin-top:8px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid rgba(230,211,160,.3)}
+.abas::-webkit-scrollbar{display:none}
+.aba{flex:none;min-height:40px;padding:0 10px;font-family:"IM Fell English SC",serif;font-style:normal;font-size:12px;letter-spacing:.1em;color:rgba(239,230,208,.7);border-bottom:2px solid transparent}
+.aba[aria-selected="true"]{color:var(--ouro);border-bottom-color:var(--ouro)}
+.ch{min-height:36px;padding:0 9px;border-radius:2px;font-family:"IM Fell English SC",serif;font-style:normal;font-size:12px;letter-spacing:.08em;color:var(--papel);background:rgba(239,230,208,.06);box-shadow:inset 0 0 0 1px rgba(230,211,160,.35)}
+.ch[aria-pressed="true"]{background:#e6d3a0;color:var(--nanquim);box-shadow:inset 0 0 0 1px #fff3cc,0 0 10px rgba(230,211,160,.35)}
+.opcoes{margin-top:8px;min-height:44px}
+.opcoes .linha{flex-wrap:nowrap;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin;scrollbar-color:#8a7038 transparent}
+.opcoes .ch{flex:none}
+.grupo{margin-top:8px}
+.grupo>span{display:block;font-size:11px;letter-spacing:.22em;color:var(--ouro);margin-bottom:4px}
+.linha{display:flex;flex-wrap:wrap;gap:5px}
+.amostra{display:block;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.45),0 0 0 1px rgba(230,211,160,.35);position:relative}
+.amostra[aria-pressed="true"]{box-shadow:inset 0 0 0 2px rgba(0,0,0,.45),0 0 0 2px #e6d3a0,0 0 12px rgba(230,211,160,.55)}
+.acoes{display:flex;gap:8px;justify-content:center;margin-top:4px}
+.bt{display:inline-grid;place-items:center;min-width:120px;min-height:50px;padding:4px 6px;border-style:solid;border-color:transparent;border-width:0 26px;border-image:url(img/etiqueta.webp) 0 23% fill/0 26px stretch;color:var(--nanquim);font-family:"IM Fell English SC",serif;font-style:normal;font-size:13px;letter-spacing:.1em;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7));transition:transform .2s var(--c)}
+.bt:active{transform:scale(.97)}
+@media (min-width:900px){
+ .corpo{flex-direction:row}
+ .painel{width:460px;padding:0 16px 16px 0;display:flex;align-items:center}
+ .painel .bl{width:100%}
+ .moldura{width:200px;height:200px}.moldura canvas{inset:4px;width:192px;height:192px}
+ .opcoes .linha{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){.bt{transition:none}}
+</style>
+</head>
+<body>
+<header class="topo"><a class="volta" href="index.html?o=3" aria-label="Voltar ao programa"><img src="img/mao.webp" alt=""></a>
+ <h1 class="tit"><span class="k sc">Prova do boneco</span><b>O seu reflexo</b></h1></header>
+<main class="corpo">
+ <div class="palco" id="palco" role="img" aria-label="Um quarto de teste com o seu boneco. Toque no chão para andar."><canvas id="tela"></canvas><p class="dica" id="dica">Toque no chão para andar.</p></div>
+ <section class="painel" aria-label="O espelho"><div class="bl">
+  <div class="cara"><div class="moldura"><canvas id="ret" width="80" height="80" aria-hidden="true"></canvas></div>
+   <div><p class="nome sc">Você</p><p class="fala" id="fala">Então é assim que eu sou.</p></div></div>
+  <div class="abas" id="abas" role="tablist" aria-label="O que mudar"></div>
+  <div class="opcoes" id="opcoes" role="tabpanel"></div>
+  <div class="acoes"><button class="bt" id="aleat">Aleatório</button></div>
+ </div></section>
+</main>
+<script src="boneco.js"></script>
+<script>
+const $=id=>document.getElementById(id),B=BONECO,calmo=matchMedia('(prefers-reduced-motion:reduce)');
+const q=new URLSearchParams(location.search);
+let O={pele:'clara',cabelo:'castanho',corte:'bagunca',olho:'redondo',corOlho:'castanho',rosto:'redondo',roupa:'casaca'};
+try{O={...O,...JSON.parse(localStorage.getItem('v3t-boneco')||'{}')}}catch{}
+let EX='neutro';
+/* ---------- o quarto de teste, desenhado em pixel (240×150) */
+const RW=240,RH=150,CHAO=[16,224,86,146];
+const quarto=document.createElement('canvas');quarto.width=RW;quarto.height=RH;
+(function(){const c=quarto.getContext('2d'),r=(x,y,w,h,cor)=>{c.fillStyle=cor;c.fillRect(x,y,w,h)};
+ // parede: papel de parede azul-noite com damasco
+ r(0,0,RW,80,'#151d33');
+ for(let y=0;y<62;y+=12)for(let x=(y/12%2)*6;x<RW;x+=12){r(x+5,y+2,2,1,'#1f2a48');r(x+4,y+3,4,1,'#1f2a48');r(x+3,y+4,6,2,'#223052');r(x+4,y+6,4,1,'#1f2a48');r(x+5,y+7,2,2,'#1f2a48');r(x+6,y+4,1,1,'#3a4466')}
+ for(let x=0;x<RW;x+=24)r(x+11,3,1,1,'#8c7239');
+ // lambri de madeira escura
+ r(0,58,RW,22,'#1d1512');for(let x=0;x<RW;x+=20){r(x,58,1,22,'#120c0a');r(x+1,58,1,22,'#2b201b');r(x+4,62,12,13,'#241a16');r(x+4,62,12,1,'#33261f');r(x+4,74,12,1,'#120c0a')}
+ r(0,57,RW,1,'#8c7239');r(0,56,RW,1,'#e6d3a0');r(0,79,RW,1,'#0c0807');r(0,78,RW,1,'#3a2b22');
+ // janela em arco com lua
+ const jx=36;r(jx-2,8,30,44,'#0a0d16');r(jx,12,26,38,'#2a3d6b');for(let y=12;y<50;y++)r(jx,y,26,1,y<30?'#22355f':'#2d4677');
+ c.fillStyle='#0a0d16';for(let y=0;y<8;y++){const w=Math.round(13-Math.sqrt(64-(8-y)**2)*1.6);r(jx,12+y,Math.max(0,w),1,'#0a0d16');r(jx+26-Math.max(0,w),12+y,Math.max(0,w),1,'#0a0d16')}
+ r(jx+12,12,2,38,'#0a0d16');r(jx,30,26,2,'#0a0d16');
+ [[0,0,1,1,1,0],[0,1,1,1,1,1],[1,1,0,0,1,1],[1,1,0,0,0,1],[0,1,1,0,1,1],[0,0,1,1,1,0]].forEach((l,y)=>l.forEach((v,x)=>v&&r(jx+16+x,17+y,1,1,'#f4ecd4')));
+ r(jx-4,50,34,3,'#3a2b22');r(jx-4,50,34,1,'#e6d3a0');
+ // espelho de pé (a futura penteadeira)
+ const ex=176;r(ex,14,30,46,'#8c7239');r(ex+1,15,28,44,'#e6d3a0');r(ex+3,17,24,40,'#4a3a1c');r(ex+4,18,22,38,'#2a3552');
+ for(let y=18;y<56;y++)r(ex+4+((y*3)%22),y,1,1,'#3e4c70');r(ex+7,20,1,14,'#56658f');r(ex+9,20,1,6,'#56658f');
+ r(ex+13,10,4,4,'#e6d3a0');r(ex+14,9,2,1,'#fff3cc');
+ // arandela com vela
+ r(118,24,6,2,'#8c7239');r(120,18,2,6,'#efe6d0');
+ // assoalho
+ for(let y=80;y<RH;y+=6){const off=(y/6%3)*13;r(0,y,RW,6,'#4a3022');r(0,y,RW,1,'#5c3d2c');r(0,y+5,RW,1,'#2c1c14');for(let x=off;x<RW;x+=40)r(x,y,1,6,'#22160f')}
+ // luz da janela no chão
+ c.globalAlpha=.18;for(let y=82;y<130;y++){const w=40+(y-82)*.6;r(jx-6+(y-82)*.9,y,w,1,'#9fb6e6')}c.globalAlpha=1;
+ // tapete carmim
+ const tx=78,ty=104;r(tx,ty,86,30,'#4a0d17');r(tx+2,ty+2,82,26,'#8e1b2c');r(tx+4,ty+4,78,22,'#6c1322');r(tx+4,ty+4,78,1,'#e6d3a0');r(tx+4,ty+25,78,1,'#e6d3a0');r(tx+4,ty+4,1,22,'#e6d3a0');r(tx+81,ty+4,1,22,'#e6d3a0');
+ for(let x=tx+10;x<tx+78;x+=10){r(x,ty+13,2,2,'#e6d3a0');r(x+1,ty+12,1,1,'#bb9e5e');r(x-1,ty+15,1,1,'#bb9e5e')}
+ // sombra nos cantos
+ const g=c.createRadialGradient(RW/2,RH*.62,20,RW/2,RH*.62,170);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');c.fillStyle=g;c.fillRect(0,0,RW,RH);
+})();
+/* ---------- quadros do boneco guardados (cada desenho é feito uma vez só) */
+const CACHE=new Map();
+function sprite(est){const k=JSON.stringify([O,EX,est]);let cv=CACHE.get(k);if(!cv){cv=B.desenha(document.createElement('canvas'),O,{...est,expressao:EX});CACHE.set(k,cv);if(CACHE.size>400)CACHE.delete(CACHE.keys().next().value)}return cv}
+/* ---------- o palco */
+const tela=$('tela'),ctx=tela.getContext('2d');let ESC=3,VW=120;
+function medir(){const p=$('palco'),w=p.clientWidth,h=p.clientHeight;ESC=Math.max(2,Math.min(4,Math.round(h/RH)));VW=Math.min(RW,Math.ceil(w/ESC));tela.width=VW;tela.height=RH;tela.style.width=VW*ESC+'px';tela.style.height=RH*ESC+'px';$('dica').style.bottom=Math.max(10,(h-RH*ESC)/2+12)+'px'}
+addEventListener('resize',medir);
+const EU={x:120,y:124,dir:0,anda:0,alvo:null,dist:0};
+let cam=0,t0=performance.now(),resp=0,pisca=0,proxPisca=performance.now()+2500,chama=0;
+function laco(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;
+ if(EU.alvo){const dx=EU.alvo[0]-EU.x,dy=EU.alvo[1]-EU.y,d=Math.hypot(dx,dy),v=58*dt;
+  if(d<=v){EU.x=EU.alvo[0];EU.y=EU.alvo[1];EU.alvo=null}else{EU.x+=dx/d*v;EU.y+=dy/d*v;EU.dist+=v;EU.dir=Math.abs(dx)>Math.abs(dy)*.9?(dx<0?1:2):(dy>0?0:3)}}
+ resp=(t%2600)<1300?0:1;if(t>proxPisca){pisca=t+130;proxPisca=t+2600+Math.random()*2600}
+ const piscando=t<pisca;chama=Math.floor(t/140)%4;
+ cam+=((Math.max(0,Math.min(RW-VW,EU.x-VW/2)))-cam)*(calmo.matches?1:Math.min(1,dt*5));
+ ctx.clearRect(0,0,VW,RH);ctx.drawImage(quarto,-Math.round(cam),0);
+ // chama da vela (4 quadros)
+ const fx=120-Math.round(cam);ctx.fillStyle='#ffd27a';ctx.fillRect(fx,15-(chama%2),2,3);ctx.fillStyle='#fff6d8';ctx.fillRect(fx+(chama>1?1:0),16,1,2);
+ const gl=ctx.createRadialGradient(fx+1,17,1,fx+1,17,26);gl.addColorStop(0,`rgba(255,207,128,${.22+.05*(chama%2)})`);gl.addColorStop(1,'rgba(255,207,128,0)');ctx.fillStyle=gl;ctx.fillRect(fx-26,-9,54,54);
+ // sombra e boneco
+ const sx=Math.round(EU.x-cam),sy=Math.round(EU.y);ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(sx,sy,17,4.5,0,0,7);ctx.fill();
+ const andando=!!EU.alvo,quadro=Math.floor(EU.dist/7)%6;
+ ctx.drawImage(sprite({dir:EU.dir,andando,quadro,resp:andando?0:resp,piscando}),sx-32,sy-94);
+ if(piscando!==retPisca){retPisca=piscando;desenhaRet()}
+ requestAnimationFrame(laco)}
+let retPisca=false;
+function desenhaRet(){B.desenhaRetrato($('ret'),O,{expressao:EX,piscando:retPisca})}
+$('palco').addEventListener('pointerdown',e=>{const r=tela.getBoundingClientRect();const x=(e.clientX-r.left)/ESC+cam,y=(e.clientY-r.top)/ESC;
+ EU.alvo=[Math.max(CHAO[0],Math.min(CHAO[1],x)),Math.max(CHAO[2],Math.min(CHAO[3],y+10))];$('dica').style.opacity=0});
+addEventListener('keydown',e=>{const k={ArrowLeft:[-30,0],ArrowRight:[30,0],ArrowUp:[0,-14],ArrowDown:[0,14]}[e.key];if(!k)return;e.preventDefault();
+ EU.alvo=[Math.max(CHAO[0],Math.min(CHAO[1],EU.x+k[0])),Math.max(CHAO[2],Math.min(CHAO[3],EU.y+k[1]))]});
+/* ---------- expressões e opções */
+const FALAS={neutro:'Então é assim que eu sou.',sorriso:'Nada mal.',riso:'Ha! Até que combina.',surpresa:'Espera… sou eu mesmo?',triste:'Já fui mais bonito.',raiva:'Não me olhe assim.',pensativo:'Talvez outro corte…',timido:'Ninguém está vendo, né?'};
+const NOMES_EX={neutro:'Neutro',sorriso:'Sorriso',riso:'Riso',surpresa:'Surpresa',triste:'Triste',raiva:'Raiva',pensativo:'Pensativo',timido:'Tímido'};
+const cor=a=>`rgb(${a[1].join(',')})`;
+const GRUPOS=[
+ ['Expressão','expr',Object.keys(B.EXPR),k=>NOMES_EX[k]],
+ ['Pele','pele',Object.keys(B.PELES),k=>`<span class="amostra" style="background:${cor(B.PELES[k])}"></span>`],
+ ['Rosto','rosto',B.ROSTOS,k=>({redondo:'Redondo',oval:'Oval',fino:'Fino',quadrado:'Quadrado'})[k]],
+ ['Cabelo','corte',Object.keys(B.CORTES),k=>B.CORTES[k].nome],
+ ['Cor do cabelo','cabelo',Object.keys(B.CABELOS),k=>`<span class="amostra" style="background:${cor(B.CABELOS[k])}"></span>`],
+ ['Olhos','olho',B.OLHO_FORMAS,k=>({redondo:'Redondos',amendoado:'Amendoados',caido:'Caídos',felino:'Felinos'})[k]],
+ ['Cor dos olhos','corOlho',Object.keys(B.OLHOS),k=>`<span class="amostra" style="background:${B.OLHOS[k][1]}"></span>`]];
+const NOMES={porcelana:'porcelana',clara:'clara',rosada:'rosada',oliva:'oliva',dourada:'dourada',morena:'morena',escura:'escura',retinta:'retinta',preto:'preto',castanho_escuro:'castanho escuro',castanho:'castanho',ruivo:'ruivo',cobre:'cobre',mel:'mel',platinado:'platinado',cinza:'cinza',azul_noite:'azul-noite',carmim:'carmim',vinho:'vinho',rosa_antigo:'rosa antigo',verde:'verde',azul:'azul',vermelho:'vermelho',dourado:'dourado'};
+let ABA=0;
+const valor=ch=>ch==='expr'?EX:O[ch];
+function abas(){$('abas').innerHTML=GRUPOS.map(([t],i)=>`<button class="aba" role="tab" id="aba${i}" aria-selected="${i===ABA}" aria-controls="opcoes" tabindex="${i===ABA?0:-1}">${t}</button>`).join('');
+ $('abas').querySelectorAll('.aba').forEach((b,i)=>{b.onclick=()=>{ABA=i;abas();opcoes()};b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;ABA=(ABA+d+GRUPOS.length)%GRUPOS.length;abas();opcoes();$('aba'+ABA).focus()}});
+ $('aba'+ABA).scrollIntoView({block:'nearest',inline:'nearest'})}
+function opcoes(){const [t,ch,ks,f]=GRUPOS[ABA];$('opcoes').setAttribute('aria-labelledby','aba'+ABA);
+ $('opcoes').innerHTML=`<div class="linha">${ks.map(k=>{const h=f(k),am=h.startsWith('<span');return `<button class="${am?'':'ch'}" data-c="${ch}" data-v="${k}" aria-pressed="${valor(ch)===k}" ${am?`aria-label="${t}: ${NOMES[k]||k}"`:''}>${am?h.replace('class="amostra"',`class="amostra" aria-pressed="${valor(ch)===k}"`):h}</button>`}).join('')}</div>`;
+ $('opcoes').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(ch==='expr'){EX=b.dataset.v;$('fala').textContent=FALAS[EX]}else{O={...O,[ch]:b.dataset.v};salva()}
+  const l=$('opcoes').querySelector('.linha').scrollLeft;opcoes();$('opcoes').querySelector('.linha').scrollLeft=l;desenhaRet()})}
+function salva(){try{localStorage.setItem('v3t-boneco',JSON.stringify(O))}catch{}}
+const sorteia=a=>a[Math.floor(Math.random()*a.length)];
+$('aleat').onclick=()=>{O={...O,pele:sorteia(Object.keys(B.PELES)),rosto:sorteia(B.ROSTOS),corte:sorteia(Object.keys(B.CORTES)),cabelo:sorteia(Object.keys(B.CABELOS)),olho:sorteia(B.OLHO_FORMAS),corOlho:sorteia(Object.keys(B.OLHOS))};salva();opcoes();desenhaRet()};
+if(q.get('expr')&&B.EXPR[q.get('expr')]){EX=q.get('expr');$('fala').textContent=FALAS[EX]}
+if(q.get('aba'))ABA=+q.get('aba');
+medir();abas();opcoes();desenhaRet();requestAnimationFrame(t=>{t0=t;laco(t)});
+</script>
+</body>
+</html>

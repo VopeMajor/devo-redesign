@@ -1,0 +1,22 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>chibi teste</title>
+<style>body{margin:0;background:#1a1f30;color:#ccd;font:12px sans-serif}canvas{image-rendering:pixelated;background:#2a3048;margin:2px}.l{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px;padding:4px}h3{margin:6px 8px 0;font-size:12px}</style></head><body>
+<div id="r"></div>
+<script>document.write('<script src="chibi.js?t='+Date.now()+'"><\/script>')</script>
+<script>
+const B=BONECO,q=new URLSearchParams(location.search),K=+(q.get('k')||3),r=document.getElementById('r');
+const base={pele:'clara',cabelo:'castanho',corte:'bagunca',olho:'redondo',corOlho:'castanho',rosto:'redondo',roupa:'casaca',sobrancelha:'natural',cilios:'curtos',boca:'natural',batom:'nenhum',mechas:'nenhuma',oculos:'nenhum',brincos:'nenhum'};
+function sec(t,itens){const h=document.createElement('h3');h.textContent=t;r.append(h);const d=document.createElement('div');d.className='l';r.append(d);
+ itens.forEach(([o,est])=>{const c=B.desenha(document.createElement('canvas'),{...base,...o},est);const crop=q.get('crop');c.style.width=64*K+'px';c.style.height=96*K+'px';d.append(c)})}
+const modo=q.get('m')||'cortes';
+if(modo==='cortes'){const cs=Object.keys(B.CORTES);[0,1,2,3].forEach(dir=>sec('dir '+dir,cs.map(c=>[{corte:c,cabelo:['castanho','preto','loiro','vinho','platinado','ruivo','azul_noite'][cs.indexOf(c)%7],roupa:['casaca','vestido','colete','sobretudo'][cs.indexOf(c)%4]},{dir}])))}
+if(modo==='andar'){[0,1,2,3].forEach(dir=>sec('andar '+dir,[0,1,2,3,4,5].map(n=>[{corte:q.get('c')||'bagunca',roupa:q.get('r')||'casaca'},{dir,andando:true,quadro:n}])))}
+if(modo==='expr'){sec('expr',Object.keys(B.EXPR).map(e=>[{corte:q.get('c')||'chanel',cabelo:'preto'},{dir:0,expressao:e}]));sec('pisca/fala',[[{},{piscando:1}],[{},{piscando:2}],[{},{fala:1}],[{},{fala:2}],[{},{resp:2}],[{oculos:'redondos'},{}],[{oculos:'monoculo',brincos:'perola'},{}],[{olho:'grande',cilios:'longos'},{}],[{olho:'felino'},{}],[{olho:'sonolento'},{}],[{mechas:'pontas',cabelo2:'carmim'},{}],[{mechas:'metade',cabelo2:'branco'},{}]])}
+if(modo==='roupas'){Object.keys(B.ROUPAS).forEach(rp=>sec(rp,[0,2,3].map(dir=>[{roupa:rp,corte:'longo',cabelo:'preto'},{dir}])))}
+if(modo==='folha'){const dirs=(q.get('d')||'1').split(',').map(Number),o={...base,corte:q.get('c')||'bagunca',roupa:q.get('r')||'casaca',cabelo:q.get('h')||'castanho'};
+ dirs.forEach(dir=>{const cv=document.createElement('canvas'),Y0=20,HH=76;cv.width=6*48*K;cv.height=HH*K;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+ for(let n=0;n<6;n++){const t=B.desenha(document.createElement('canvas'),o,{dir,andando:true,quadro:n});g.drawImage(t,8,Y0,48,HH,n*48*K,0,48*K,HH*K)}
+ cv.style.width=cv.width+'px';r.append(cv)})}
+if(modo==='galo'){const G={pele:'dourada',cabelo:'acaju',corte:'espetado',olho:'amendoado',corOlho:'cinza',rosto:'fino',roupa:'jaqueta',sobrancelha:'reta'};[0,1,2,3].forEach(dir=>{const cv=B.desenha(document.createElement('canvas'),G,{dir});cv.style.width=64*K+'px';cv.style.height=96*K+'px';r.append(cv)})}
+if(modo==='salvo'){const o=JSON.parse(localStorage.getItem('v3t-boneco')||'{}');[0,1,3].forEach(dir=>{const cv=B.desenha(document.createElement('canvas'),o,{dir});cv.style.width=64*K+'px';cv.style.height=96*K+'px';r.append(cv)});const rc=B.desenhaRetrato(document.createElement('canvas'),o,{});rc.style.width=96*K+'px';r.append(rc)}
+if(modo==='peles'){sec('peles',Object.keys(B.PELES).map(p=>[{pele:p,corte:'curto'},{}]))}
+</script></body></html>

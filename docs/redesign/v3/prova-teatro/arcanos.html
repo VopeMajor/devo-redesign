@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEVO: os Arcanos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@1&family=IM+Fell+English+SC&display=swap">
+<style>
+:root{--tinta:#0b0d14;--papel:#efe6d0;--ouro:#e6d3a0;--rubi:#8e1f2b;--nanquim:#1a1710;--sepia:#4a3f2a;--c:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#050609;color:var(--papel);font-family:"IM Fell DW Pica",Georgia,serif;font-style:italic;overscroll-behavior:none}
+body{position:fixed;inset:0;overflow:hidden}
+button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}[hidden]{display:none!important}ul,ol{list-style:none;padding:0}
+:focus-visible{outline:2px solid var(--papel);outline-offset:3px;box-shadow:0 0 0 5px #05060a}
+[tabindex="-1"]:focus{outline:none;box-shadow:none}
+.sc{font-family:"IM Fell English SC",serif;font-style:normal}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+strong{font-weight:400;color:var(--ouro)}
+.fundo{position:absolute;inset:-2%;background:url(img/pano-arcanos.webp) 50% 30%/cover;filter:brightness(.36)}
+.veu{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,6,10,.86),rgba(5,6,10,.5) 30%,rgba(5,6,10,.86))}
+.tela{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.topo{position:relative;flex:none;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 8px}
+.volta{width:64px;height:48px;display:grid;place-items:center}
+.volta img{width:60px;transform:scaleX(-1);filter:drop-shadow(0 3px 5px rgba(0,0,0,.8))}
+.tit{position:absolute;left:70px;right:70px;top:8px;text-align:center;pointer-events:none;text-shadow:0 2px 12px #000;font-weight:400}
+.tit small{display:block;font-size:12px;letter-spacing:.3em;margin-right:-.3em;color:var(--ouro)}
+.tit b{display:block;font-weight:400;font-size:clamp(22px,6.4vw,30px);line-height:1.1}
+.corpo{flex:1;min-height:0;overflow:auto;overflow-x:hidden;padding:0 0 calc(env(safe-area-inset-bottom) + 20px);scrollbar-width:thin;scrollbar-color:#5a4d32 transparent}
+.vis{display:flex;flex-direction:column;min-height:100%}
+.painel{width:100%;max-width:560px;margin:0 auto;padding:0 12px}
+.k{display:block;font-size:11px;letter-spacing:.22em;color:var(--ouro);text-align:center}
+.lk{display:inline-grid;place-items:center;min-height:44px;padding:0 10px;font-family:"IM Fell English SC",serif;font-style:normal;font-size:13px;letter-spacing:.12em;color:var(--ouro);border-bottom:1px solid rgba(230,211,160,.5)}
+/* botão de etiqueta pintada: as pontas não esticam */
+.bt{display:inline-grid;place-items:center;min-width:120px;min-height:54px;padding:6px 6px;border-style:solid;border-color:transparent;border-width:0 28px;border-image:url(img/etiqueta.webp) 0 23% fill/0 28px stretch;color:var(--nanquim);font-family:"IM Fell English SC",serif;font-style:normal;font-size:13px;letter-spacing:.1em;line-height:1.15;text-align:center;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7));transition:transform .2s var(--c),filter .2s var(--c)}
+.bt:active{transform:scale(.96)}.bt small{display:block;font-size:11px;letter-spacing:.14em;color:var(--sepia)}
+.bt:disabled{filter:grayscale(.6) brightness(.55)}
+.bt[aria-pressed=false]{filter:brightness(.58) drop-shadow(0 3px 5px rgba(0,0,0,.7))}
+.msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);width:max-content;max-width:92vw;padding:8px 16px;background:#11131c;border:1px solid var(--ouro);font-size:15px;text-align:center;z-index:40;box-shadow:0 8px 20px #000}
+.bl{margin:16px 0 0;position:relative;border-style:solid;border-color:transparent;border-width:34px 26px;border-image:url(img/rc-painel.webp) 11% fill stretch;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+.bl>*{position:relative}
+.bl h3{font-weight:400;font-size:22px;text-align:center;line-height:1.1;margin:0 0 10px}
+.abas{flex:none;display:flex;justify-content:center;gap:12px;padding:0 0 4px}
+/* ---------- a lâmina (moldura pintada + pintura na janela) */
+.lam{position:relative;display:block;width:100%;aspect-ratio:919/1475;container-type:inline-size;color:var(--nanquim);--wx:16.6%;--wy:12.6%;--ww:65.4%;--wh:67.8%;--nx:17%;--ny:80.4%;--nw:66%;--nh:6.4%}
+.lam>img.art{position:absolute;left:var(--wx);top:var(--wy);width:var(--ww);height:var(--wh);object-fit:cover;object-position:50% 100%}
+.lam::before{content:"";position:absolute;left:var(--wx);top:var(--wy);width:var(--ww);height:var(--wh);background:#141a30 url(img/ar-ceu.webp) 50%/cover}
+.lam>img.mol{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))}
+.lam>.nm{position:absolute;left:var(--nx);top:var(--ny);width:var(--nw);height:var(--nh);display:grid;place-items:center;font-size:5cqw;letter-spacing:.04em;white-space:nowrap}.lam>.nm.lg{font-size:4.1cqw;letter-spacing:.01em}
+.lam.sel>img.art{filter:brightness(0) drop-shadow(0 0 1.5px rgba(230,211,160,.75))}
+.lam.sel>.tin{position:absolute;left:var(--wx);top:var(--wy);width:var(--ww);height:var(--wh);background:rgba(8,10,22,.3)}
+.lam>.selo{position:absolute;left:39%;top:40%;width:22%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.8))}
+.lam.meu>img.mol{filter:drop-shadow(0 0 14px rgba(230,211,160,.55)) drop-shadow(0 6px 10px rgba(0,0,0,.7))}
+/* ---------- medalhão */
+.md{position:relative;display:grid;place-items:center;width:var(--m,46px);height:var(--m,46px);border-radius:50%;flex:none}
+.md>.in{position:absolute;inset:12.5%;border-radius:50%;background:#131931 50% 18%/250% auto no-repeat;display:grid;place-items:center;font-family:"IM Fell English SC",serif;font-style:normal;font-size:calc(var(--m,46px)*.3);color:var(--ouro);letter-spacing:0}
+.md>img{position:absolute;inset:-23.1%;width:146.2%;height:146.2%;max-width:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.8));pointer-events:none}
+.md.sel>img{filter:grayscale(.75) brightness(.6) drop-shadow(0 2px 4px rgba(0,0,0,.8))}
+.md.meu>img{filter:drop-shadow(0 0 7px rgba(230,211,160,.9)) drop-shadow(0 2px 4px rgba(0,0,0,.8))}
+.md.ch>.in{background:none;color:var(--nanquim)}
+/* ---------- mapa: a mesa redonda */
+.mp{display:grid;gap:4px}
+.rd{position:relative;width:min(100%,62svh,540px);aspect-ratio:1;margin:0 auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;--m:clamp(44px,12.4cqw,62px);container-type:inline-size}
+.rd>.mesa{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.8));pointer-events:none}
+.rd>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.rd>svg path{fill:none;stroke:var(--ouro);stroke-opacity:.42;stroke-width:.45;stroke-dasharray:.4 1.3;stroke-linecap:round}
+.rd>button.md{position:absolute;left:0;top:0;margin:calc(var(--m)/-2) 0 0 calc(var(--m)/-2);will-change:transform}
+.rd>button.md::after{content:"";position:absolute;inset:-3px}
+.rd>button.meio{position:absolute;left:50%;top:50%;--m:clamp(64px,20cqw,104px);margin:calc(var(--m)/-2) 0 0 calc(var(--m)/-2)}
+.leg{min-height:30px;display:grid;place-items:center;font-size:14px;letter-spacing:.18em;color:var(--ouro);text-shadow:0 2px 8px #000;text-align:center}
+.mt{text-align:center;text-shadow:0 2px 10px #000}
+.mt h2{font-weight:400;font-size:clamp(28px,8.4vw,38px);line-height:1.05;margin-top:2px}
+.mt>p{font-size:16.5px;line-height:1.3;color:rgba(239,230,208,.88);max-width:34ch;margin:8px auto 0}
+.tira{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:70px;margin-top:12px;padding:10px 30px 10px 22px;text-align:left;color:var(--nanquim);background:url(img/rc-tira.webp) 50%/100% 100% no-repeat;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));transition:transform .2s var(--c)}
+.tira:active{transform:scale(.985)}.tira .md{--m:48px}
+.tira small{display:block;font-size:11px;letter-spacing:.14em;color:var(--rubi)}.tira b{display:block;font-weight:400;font-size:21px;line-height:1.1}
+.tira>span:nth-child(2){flex:1;min-width:0}.tira>i{font-style:normal;font-size:22px;color:var(--sepia)}
+.tira.men{min-height:58px;filter:brightness(.92) drop-shadow(0 4px 6px rgba(0,0,0,.6))}.tira.men .md{--m:40px}.tira.men b{font-size:18px}
+.aguarda{font-size:12px;letter-spacing:.14em;line-height:1.5;color:var(--ouro);max-width:34ch;margin:14px auto 0;text-align:center}
+.moedas{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin-top:16px;font-size:12px;letter-spacing:.14em;color:rgba(239,230,208,.9);text-shadow:0 2px 8px #000}
+.moedas span{display:inline-flex;align-items:center;gap:7px}.moedas img{height:30px;width:auto;filter:drop-shadow(0 2px 3px #000)}.moedas b{font-weight:400;font-size:20px;color:var(--ouro)}
+.dica{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 14px;margin-top:8px;font-size:11px;letter-spacing:.18em;color:rgba(239,230,208,.72);text-align:center}
+/* ---------- galeria */
+.gl{flex:1;display:flex;flex-direction:column;min-height:0}
+.car{position:relative;flex:1;min-height:calc(var(--card)*1.86);display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;--card:min(56vw,236px,31svh);padding-inline:calc(50% - var(--card)/2)}
+.car::-webkit-scrollbar{display:none}
+.car ul{display:flex;align-items:center;padding:14px 0}
+.car li{position:relative;flex:none;width:var(--card);margin:0 calc(var(--card)*-.13);scroll-snap-align:center;--t:1;--s:1}
+.car li>button{display:block;width:100%;transform:perspective(900px) translateY(calc(min(var(--t),1)*10px)) rotateY(calc(var(--s)*min(var(--t),1)*-38deg)) scale(calc(1 - min(var(--t),1)*.26));filter:brightness(calc(1 - min(var(--t),1)*.55)) saturate(calc(1 - min(var(--t),1)*.7))}
+.luzc{position:absolute;left:50%;top:0;width:78%;max-width:420px;height:100%;transform:translateX(-50%);background:linear-gradient(180deg,rgba(230,211,160,.2),rgba(230,211,160,.05) 60%,transparent);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);filter:blur(10px);pointer-events:none}
+.glw{position:relative;flex:1;display:flex;min-height:0}
+.ctl{flex:none;display:flex;align-items:center;gap:2px;padding:0 4px}
+.seta{flex:none;width:48px;height:56px;display:grid;place-items:center;transition:opacity .2s}.seta img{width:46px;filter:drop-shadow(0 3px 4px #000)}.seta.e img{transform:scaleX(-1)}.seta:disabled{opacity:.25}
+.cart{flex:1;min-width:0;min-height:118px;text-align:center;text-shadow:0 2px 10px #000}
+.cart .nu{font-size:13px;letter-spacing:.22em;color:var(--ouro)}
+.cart h2{font-weight:400;font-size:clamp(26px,7.6vw,34px);line-height:1.05}
+.cart .st{font-size:11px;letter-spacing:.16em;color:var(--ouro);margin-top:3px}
+.cart p{font-size:15.5px;line-height:1.25;color:rgba(239,230,208,.88);max-width:30ch;margin:6px auto 0}
+.gac{flex:none;min-height:64px;display:grid;place-items:center;padding:6px 10px 0;text-align:center}
+.selado{font-size:11px;letter-spacing:.16em;color:rgba(239,230,208,.7)}
+.cf{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px}
+/* ---------- altar */
+.alt{display:grid}
+.volt{position:relative;z-index:5;height:0}.fimv{display:grid;justify-items:center;margin-top:18px}
+.volt .lk{background:rgba(6,7,12,.82);border:1px solid rgba(230,211,160,.5);margin:6px 0 0 10px;padding:0 14px 0 10px}
+.cena{position:relative;width:100%;max-width:470px;margin:0 auto;aspect-ratio:2/3;overflow:hidden}
+.cena>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cena>.halo{position:absolute;left:50%;top:36%;width:86%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(230,211,160,.3),rgba(230,211,160,.06) 60%,transparent);mix-blend-mode:screen;animation:resp 5s ease-in-out infinite}
+.cena>.luz{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;background:radial-gradient(closest-side,rgba(255,226,160,.42),transparent);mix-blend-mode:screen;animation:resp var(--d) ease-in-out var(--a) infinite}
+.cena>.pe{position:absolute;left:30%;top:16%;width:40%}
+.cena>.som{position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(180deg,transparent,rgba(6,7,12,.92) 70%,#06070c)}
+.plq{position:absolute;left:0;right:0;bottom:6px;display:grid;justify-items:center;gap:2px;text-align:center;text-shadow:0 2px 8px #000}
+.plq h2{width:min(60%,236px);aspect-ratio:480/224;display:grid;place-items:center;padding:0 12% 1%;background:url(img/placa.webp) 50%/100% 100% no-repeat;color:var(--nanquim);font-weight:400;font-size:clamp(16px,4.6vw,20px);line-height:1;text-shadow:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7))}
+.plq p{font-size:11.5px;letter-spacing:.18em;color:var(--ouro)}.plq p+p{color:rgba(239,230,208,.85)}
+.plq .prov{margin-top:3px;padding:2px 8px;border:1px solid rgba(230,211,160,.6);font-size:10px;letter-spacing:.14em;color:var(--ouro)}
+.breve{font-size:18px;line-height:1.3;text-align:center;max-width:32ch;margin:14px auto 0;color:rgba(239,230,208,.92)}
+.rico{display:grid;gap:11px;font-size:16.5px;line-height:1.34;color:rgba(239,230,208,.94)}
+.rico h4{font-weight:400;font-size:13.5px;letter-spacing:.12em;color:var(--ouro);margin-top:4px;display:flex;align-items:center;gap:8px}
+.rico h4::before{content:"";flex:none;width:6px;height:6px;background:var(--rubi);outline:1px solid var(--ouro);transform:rotate(45deg)}
+.rico .dq{padding-left:12px;border-left:1px solid var(--ouro)}
+.nat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.nat>div{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 6px;border-top:1px solid rgba(230,211,160,.3);border-bottom:1px solid rgba(230,211,160,.3)}
+.nat img{flex:none;width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 2px 3px #000)}
+.nat small{display:block;font-size:10.5px;letter-spacing:.14em;color:var(--ouro)}.nat b{display:block;font-weight:400;font-size:19px;line-height:1.1}
+.nat>.bx{opacity:.78}.nat>.bx img{filter:grayscale(.9) brightness(.8) drop-shadow(0 2px 3px #000)}.nat>.bx small{color:rgba(239,230,208,.75)}
+.ev2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ev2>div{padding:8px 6px;border-top:1px solid rgba(230,211,160,.3);border-bottom:1px solid rgba(230,211,160,.3);min-width:0}
+.ev2 dt{font-size:10.5px;letter-spacing:.14em;color:var(--ouro)}.ev2 dd{display:flex;align-items:center;gap:7px;margin-top:3px;font-size:18px;line-height:1.1}
+.ev2 dd b{font-weight:400;color:var(--ouro);font-size:20px}.ev2 dd img{height:30px;width:auto}
+.evo{display:grid;gap:10px}.evo>p{font-size:16.5px;line-height:1.32;color:rgba(239,230,208,.92)}.evo>.nota{font-size:15px;color:rgba(239,230,208,.74)}
+.evo>.falta{font-size:11.5px;letter-spacing:.12em;line-height:1.45;color:rgba(239,230,208,.78);text-align:center}
+.evo>.av{color:var(--ouro);text-align:center}
+/* linha dos Estágios */
+.est{display:grid}
+.est li{position:relative;display:flex;gap:12px;padding-bottom:16px}.est li:last-child{padding-bottom:0}
+.est li:not(:last-child)::before{content:"";position:absolute;left:21px;top:46px;bottom:0;border-left:2px dotted rgba(230,211,160,.38)}
+.est li.fe:not(:last-child)::before{border-left:2px solid var(--ouro)}
+.est .md{--m:44px}.est li.fu .md{filter:brightness(.5) grayscale(.6)}
+.est li.at .md{filter:drop-shadow(0 0 8px rgba(230,211,160,.95));animation:resp 2.6s ease-in-out infinite}
+.est .tx{flex:1;min-width:0;padding-top:4px;text-align:left}.est .tx *{text-align:left}
+.est .nmE{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.est .nmE b{font-weight:400;font-size:20px;line-height:1.15}.est .nmE i{font-family:"IM Fell English SC",serif;font-style:normal;font-size:10.5px;letter-spacing:.16em;color:var(--ouro)}
+.est li.fu .nmE b,.est li.nr .nmE b{color:rgba(239,230,208,.62)}.est li.nr .nmE b{font-size:17px}
+.est .ln{font-size:16px;line-height:1.3;color:rgba(239,230,208,.88);margin-top:2px}.est li.fu .ln{color:rgba(239,230,208,.6);font-size:15px}
+.est details{margin-top:4px}.est summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;list-style:none;font-family:"IM Fell English SC",serif;font-style:normal;font-size:12px;letter-spacing:.14em;color:var(--ouro)}
+.est summary::-webkit-details-marker{display:none}.est summary::before{content:"›";font-size:16px;transition:transform .2s}.est details[open] summary::before{transform:rotate(90deg)}
+.est details[open] .ab,.est details:not([open]) .fc{display:none}
+/* ---------- escolha do prêmio, trancado, espera */
+.over{position:fixed;inset:0;z-index:30;overflow:auto;background:rgba(5,6,10,.95);padding:calc(env(safe-area-inset-top) + 18px) 14px calc(env(safe-area-inset-bottom) + 30px)}
+.over .in{max-width:520px;margin:0 auto;text-align:center}
+.over h2{font-weight:400;font-size:clamp(28px,8vw,36px);line-height:1.05;margin-top:4px}
+.over .in>p{font-size:16.5px;line-height:1.3;color:rgba(239,230,208,.9);max-width:36ch;margin:8px auto 0}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.ops button{display:grid;gap:4px;width:100%;padding:4px 2px 8px;filter:brightness(.72);transition:filter .25s var(--c),transform .25s var(--c)}
+.ops button[aria-pressed=true]{filter:none;transform:translateY(-6px)}
+.ops small{font-size:11px;letter-spacing:.16em;color:var(--ouro)}.ops b{font-weight:400;font-size:17px;line-height:1.1}
+.ops+.breve{font-size:17px}.over .cf{margin-top:14px}
+.tranc{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding-bottom:10px}
+.leque{position:relative;height:min(46svh,360px);margin:0 auto;width:100%}
+.leque img{position:absolute;left:50%;bottom:0;height:92%;width:auto;transform-origin:50% 100%;filter:brightness(.7) drop-shadow(0 8px 12px #000)}
+.leque img:nth-child(1){transform:translateX(-50%) rotate(-16deg) translateX(-26%)}.leque img:nth-child(2){transform:translateX(-50%) rotate(16deg) translateX(26%)}.leque img:nth-child(3){transform:translateX(-50%);filter:brightness(.9) drop-shadow(0 8px 12px #000)}
+.bl p{font-size:16.5px;line-height:1.32;color:rgba(239,230,208,.92);text-align:center}
+.espera{flex:1;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px}
+.espera .md{--m:72px;animation:roda 6s linear infinite}.espera p{font-size:12px;letter-spacing:.2em;color:rgba(239,230,208,.8)}.espera p.er{font-family:inherit;font-size:17px;letter-spacing:0;max-width:30ch}
+@keyframes resp{50%{opacity:.6}}@keyframes roda{to{transform:rotate(360deg)}}@keyframes entra{from{opacity:0;transform:translateY(10px)}}
+.vis>*,.over .in{animation:entra .45s var(--c) both}
+@media(min-width:900px){
+ .painel{max-width:1060px}
+ .mp{grid-template-columns:minmax(0,540px) minmax(0,1fr);gap:8px 40px;align-items:center}.mp .leg{grid-column:1}.mp .mt{grid-column:2;grid-row:1/3}
+ .rd{width:min(100%,74svh,540px)}
+ .car{--card:min(236px,34svh)}
+ .alt{grid-template-columns:minmax(340px,430px) minmax(0,1fr);gap:0 34px;align-items:start}.alt .cena{position:sticky;top:0}.alt .volt{grid-column:1/3;position:sticky;top:0}.fimv{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="fundo"></div><div class="veu"></div>
+<div class="tela" id="tela">
+ <header class="topo">
+  <a class="volta" href="index.html?o=6" aria-label="Voltar ao palco"><img src="img/mao.webp" alt=""></a>
+  <h1 class="tit"><small class="sc">A tenda da cartomante</small><b>Os Arcanos</b></h1>
+ </header>
+ <main class="corpo" id="corpo"></main>
+</div>
+<div class="over" id="esc" role="dialog" aria-modal="true" aria-labelledby="esct" hidden></div>
+<div class="msg" id="msg" role="status" hidden></div>
+<script src="arcanos-dados.js"></script>
+<script>
+/* DEVO v3 · teatro de papel · Os Arcanos (prova). Guarda as funções de components/devo/arcanos/*:
+   Mapa (medalhões que giram), Galeria (carrossel), Altar (Descrição, Fisiologia, Evolução ou Despertar, Estágios 0..VII),
+   escolha do prêmio "Arcano", sistema trancado, carregando e erro. Textos: os do jogo (arcanos-dados.js).
+   Testes: ?vista=galeria&i=11 · ?arcano=forca · ?equipe=1 · ?gf=0 · ?frag=20 · ?e=7 · ?sem=1 · ?escolha=1 · ?estado=trancado|carregando|erro */
+const q=new URLSearchParams(location.search),$=i=>document.getElementById(i),calmo=matchMedia('(prefers-reduced-motion: reduce)');
+const NUM=['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
+const ARC=[['louco','Arcano do Louco'],['mago','Arcano do Mago'],['sacerdotisa','Arcano da Sacerdotisa'],['imperatriz','Arcano da Imperatriz'],['imperador','Arcano do Imperador'],['hierofante','Arcano do Hierofante'],['enamorados','Arcano dos Enamorados'],['carro','Arcano do Carro'],['justica','Arcano da Justiça'],['eremita','Arcano do Eremita'],['fortuna','Arcano da Roda da Fortuna'],['forca','Arcano da Força'],['enforcado','Arcano do Enforcado'],['morte','Arcano da Morte'],['temperanca','Arcano da Temperança'],['diabo','Arcano do Diabo'],['torre','Arcano da Torre'],['estrela','Arcano da Estrela'],['lua','Arcano da Lua'],['sol','Arcano do Sol'],['julgamento','Arcano do Julgamento'],['mundo','Arcano do Mundo']];
+const VIRT={paus:'Paus',copas:'Copas',ouros:'Ouros',espadas:'Espadas',tacas:'Taças',escudos:'Escudos'};
+const CUSTO=[0,25,50,100,200,400,800,1600],EMAX=7,MOTIVO='Vença o Deadly Vote do tutorial para despertar as Virtudes.';
+/* onde fica o rosto de cada lâmina, para o medalhão: x% y% zoom% */
+const FOCO={};
+const curto=t=>t.replace(/^Arcano d[aoe]s? /,''),esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const num=v=>Math.max(0,+v||0);
+const SEM=q.has('sem')||q.has('escolha');
+const S={vista:q.get('vista')==='galeria'?'galeria':'mapa',i:0,equipe:q.has('equipe'),frag:q.has('frag')?num(q.get('frag')):140,gf:q.has('gf')?num(q.get('gf')):1,
+ posse:SEM?{}:{forca:{e:Math.min(EMAX,q.has('e')?num(q.get('e')):2),o:true},lua:{e:0,o:false}},roda:true,
+ estado:q.get('estado')||'',escolha:q.has('escolha')?{id:'p1',origem:'',opcoes:['eremita','estrela','carro']}:null};
+function lista(){return ARC.map(([k,tit],i)=>{const p=S.posse[k]||null;return{k,i,num:NUM[i],tit,breve:ARC_TXT[k].b,posse:p,proprio:!!(p&&p.o),aberto:!!p||S.equipe}})}
+let L=lista();
+const meuI=()=>L.findIndex(a=>a.proprio);
+const nomeEst=n=>n||'Ainda não revelado';
+function estagios(a){return ARC_TXT[a.k].e.map((x,i)=>{const v={i,nome:x.n,rev:!!x.n};if(!a.posse)return{...v,l:x.l,t:x.t,st:'aberto'};const st=i<a.posse.e?'passado':i===a.posse.e?'atual':'futuro';return st==='futuro'&&!S.equipe?{...v,st}:{...v,l:x.l,t:x.t,st}})}
+function rico(t){return '<div class="rico">'+t.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>{const m=/^\*([^*]+)\*$/.exec(b);if(m&&!/[.!?…:]$/.test(m[1].trim()))return `<h4 class="sc">${esc(m[1].trim())}</h4>`;if(m)return `<p class="dq">${esc(m[1].trim())}</p>`;return `<p>${esc(b).replace(/\*([^*\n]+)\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}</p>`}).join('')+'</div>'}
+function diz(t){const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(diz.t);diz.t=setTimeout(()=>m.hidden=true,3600)}
+/* ---------- peças */
+function lam(a,lazy){const s=!a.aberto;return `<span class="lam${s?' sel':''}${a.posse?' meu':''}"><img class="art" ${lazy?'data-src':'src'}="img/arc-${a.k}.webp" alt=""><span class="tin"></span><img class="mol" src="img/ar-moldura.webp" alt=""><span class="nm sc${(a.num+curto(a.tit)).length>15?' lg':''}">${a.num} · ${curto(a.tit)}</span>${s?'<img class="selo" src="img/rc-selo-rubi.webp" alt="">':''}</span>`}
+function med(a,cls=''){const s=!a.aberto,f=FOCO[a.k];return `<span class="md${s?' sel':''}${a.posse?' meu':''} ${cls}"><span class="in"${s?'':` style="background-image:url(img/ar-m-${a.k}.webp);background-size:cover;background-position:50%"`}>${s?a.num:''}</span><img src="img/ar-medalha.webp" alt=""></span>`}
+const medN=(n,cls='')=>`<span class="md ch ${cls}"><img src="img/ar-medalha-cheia.webp" alt=""><span class="in">${n}</span></span>`;
+const bt=(t,at='',sub='')=>`<button class="bt" ${at}>${t}${sub?`<small>${sub}</small>`:''}</button>`;
+const cf=(id,rot,sub,conf,dis)=>`<div class="cf" data-cf="${id}" data-conf="${conf}">${bt(rot,'data-pede'+(dis?' disabled':''),sub)}</div>`;
+function rotulo(a){return `${a.num} · ${curto(a.tit)}${a.proprio?', seu Arcano':a.posse?', despertado':a.aberto?'':' (trancado)'}`}
+/* ---------- mapa */
+function mapa(){const meu=L[meuI()],desp=L.filter(a=>a.posse&&!a.proprio);
+ return `<div class="painel mp"><section class="rd" id="rd" aria-label="Mapa dos vinte e dois Arcanos" aria-describedby="dica"><img class="mesa" src="img/ar-roda.webp" alt=""><svg viewBox="0 0 100 100" aria-hidden="true"><path id="fio"/></svg>
+ <button class="md meio${meu?' meu':''}" id="meio" aria-label="${meu?`Seu Arcano: ${curto(meu.tit)}. Abrir na galeria`:'Abrir a galeria'}">${meu?`<span class="in" style="background-image:url(img/ar-m-${meu.k}.webp);background-size:cover;background-position:50%"></span><img src="img/ar-medalha.webp" alt="">`:''}</button>
+ ${L.map(a=>med(a).replace('<span class="md','<button data-i="'+a.i+'" aria-label="'+rotulo(a)+'" class="md').replace(/<\/span>$/,'</button>')).join('')}</section>
+ <p class="leg sc" id="leg" aria-hidden="true">✦</p>
+ <div class="mt"><span class="k sc">Arcanos maiores</span><h2 tabindex="-1" id="h">Os vinte e dois</h2>
+ <p>${S.equipe?'Acesso da equipe: todos os Arcanos abrem. O jogador só abre o próprio.':'Cada pessoa desperta sob um Arcano. Outros só despertam com um Grande Fragmento Arcano; dos que você não tem, só se sabe o nome.'}</p>
+ ${meu?`<button class="tira" data-i="${meu.i}">${med(meu)}<span><small class="sc">Seu Arcano · Estágio ${NUM[meu.posse.e]}</small><b>${meu.num} · ${curto(meu.tit)}</b></span><i aria-hidden="true">›</i></button>`:S.equipe?'':'<p class="aguarda sc" role="status">Seu Arcano aparece quando o Anfitrião registrá-lo.</p>'}
+ ${desp.length?`<ul aria-label="Arcanos despertados">${desp.map(a=>`<li><button class="tira men" data-i="${a.i}">${med(a)}<span><small class="sc">Despertado · Estágio ${NUM[a.posse.e]}</small><b>${a.num} · ${curto(a.tit)}</b></span><i aria-hidden="true">›</i></button></li>`).join('')}</ul>`:''}
+ <p class="moedas sc"><span><img src="img/pc-pr-fragmento.webp" alt="">Fragmentos Arcanos <b>${S.frag}</b></span><span><img src="img/ar-grande-fragmento.webp" alt="">Grandes Fragmentos <b>${S.gf}</b></span></p>
+ <p class="dica sc" id="dica"><span>Arraste para girar · toque num medalhão</span>${calmo.matches?'':`<button class="lk" id="pr" aria-pressed="${!S.roda}">${S.roda?'Parar a roda':'Girar a roda'}</button>`}</p></div></div>`}
+const AN=[{de:0,n:8,r:.232,v:1},{de:8,n:14,r:.4,v:-.55}],an=i=>i<8?AN[0]:AN[1],base=i=>{const a=an(i);return(i-a.de)/a.n*Math.PI*2+a.de*.37-Math.PI/2},OMEGA=Math.PI*2/180;
+const R={auto:0,man:0,vel:0,arr:null,raf:0,t:0,W:0,moveu:false,pausa:false,meds:[]};
+function poe(){const rd=$('rd');if(!rd)return;const W=R.W||(R.W=rd.clientWidth),c=W/2;let d='';R.meds.forEach((m,i)=>{const a=an(i),g=base(i)+R.auto*a.v+R.man,x=c+Math.cos(g)*a.r*W,y=c+Math.sin(g)*a.r*W;m.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;d+=(i?'L':'M')+(x/W*100).toFixed(2)+' '+(y/W*100).toFixed(2)});$('fio').setAttribute('d',d)}
+const girando=()=>S.roda&&!calmo.matches&&!R.pausa;
+function gira(t){R.raf=0;const dt=Math.min(.05,Math.max(0,(t-R.t)/1000));R.t=t;if(!R.arr){if(girando())R.auto+=OMEGA*dt;if(Math.abs(R.vel)>.02){R.man+=R.vel*dt;R.vel*=Math.pow(.03,dt)}else R.vel=0}poe();if(S.vista==='mapa'&&!document.hidden&&$('rd')&&(R.arr||R.vel||girando()))R.raf=requestAnimationFrame(gira)}
+function ligaRoda(){if(!R.raf&&$('rd')){R.t=performance.now();R.raf=requestAnimationFrame(gira)}}
+function ligaMapa(){const rd=$('rd'),leg=$('leg');R.meds=[...rd.querySelectorAll('button[data-i]')];R.W=0;poe();ligaRoda();
+ const fala=i=>{leg.textContent=i==null?'✦':L[i].num+' · '+curto(L[i].tit)+(L[i].proprio?' · seu Arcano':L[i].posse?' · despertado':'')};
+ rd.addEventListener('pointerover',e=>{const b=e.target.closest('button[data-i]');if(b){fala(+b.dataset.i);if(e.pointerType==='mouse')R.pausa=true}});
+ rd.addEventListener('pointerout',e=>{if(e.target.closest('button[data-i]')){fala(null);if(R.pausa&&!rd.matches(':focus-within')){R.pausa=false;ligaRoda()}}});
+ rd.addEventListener('focusin',e=>{const b=e.target.closest('button[data-i]');if(b){fala(+b.dataset.i);if(b.matches(':focus-visible'))R.pausa=true}});
+ rd.addEventListener('focusout',()=>{fala(null);R.pausa=false;ligaRoda()});
+ rd.addEventListener('pointerdown',e=>{if(e.button)return;const b=rd.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;R.arr={id:e.pointerId,cx,cy,a:Math.atan2(e.clientY-cy,e.clientX-cx),x:e.clientX,y:e.clientY,t:performance.now()};R.moveu=false;R.vel=0});
+ rd.addEventListener('pointermove',e=>{const A=R.arr;if(!A||e.pointerId!==A.id)return;if(!R.moveu){if(Math.hypot(e.clientX-A.x,e.clientY-A.y)<8)return;R.moveu=true;try{rd.setPointerCapture(A.id)}catch(_){}}
+  const a=Math.atan2(e.clientY-A.cy,e.clientX-A.cx);let d=a-A.a;if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;const n=performance.now(),dt=Math.max(.008,(n-A.t)/1000);R.man+=d;R.vel=calmo.matches?0:.6*R.vel+.4*Math.max(-6,Math.min(6,d/dt));A.a=a;A.t=n;ligaRoda()});
+ const solta=()=>{if(R.arr){R.arr=null;ligaRoda()}};rd.addEventListener('pointerup',solta);rd.addEventListener('pointercancel',solta);
+ rd.addEventListener('click',e=>{if(R.moveu){R.moveu=false;e.preventDefault();e.stopPropagation();return}const b=e.target.closest('button');if(!b)return;vai('galeria',b.id==='meio'?Math.max(0,meuI()):+b.dataset.i)},true);
+ rd.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const b=document.activeElement.closest('button[data-i]');if(!b)return;e.preventDefault();const i=(+b.dataset.i+(e.key==='ArrowRight'?1:21))%22;R.meds[i].focus()});
+ document.querySelectorAll('.mt [data-i]').forEach(b=>b.onclick=()=>vai('galeria',+b.dataset.i));
+ const pr=$('pr');if(pr)pr.onclick=()=>{S.roda=!S.roda;pr.textContent=S.roda?'Parar a roda':'Girar a roda';pr.setAttribute('aria-pressed',!S.roda);ligaRoda()}}
+/* ---------- galeria */
+function galeria(){return `<div class="gl"><div class="glw"><span class="luzc" aria-hidden="true"></span><div class="car" id="car" role="region" aria-roledescription="carrossel" aria-label="Galeria dos Arcanos" tabindex="0"><ul>${L.map(a=>`<li role="group" aria-roledescription="Arcano" aria-label="${rotulo(a)}"><button tabindex="-1" aria-hidden="true" data-i="${a.i}">${lam(a,true)}</button></li>`).join('')}</ul></div></div>
+ <div class="painel"><div class="ctl"><button class="seta e" id="gant" aria-label="Arcano anterior"><img src="img/mao.webp" alt=""></button><div class="cart" id="cart" aria-live="polite"></div><button class="seta" id="gprox" aria-label="Próximo Arcano"><img src="img/mao.webp" alt=""></button></div><div class="gac" id="gac"></div></div></div>`}
+const G={q:0,its:[]};
+function cartela(){const a=L[S.i];$('cart').innerHTML=`<p class="nu sc">${a.num}</p><h2 tabindex="-1" id="h">${curto(a.tit)}${a.aberto?'':' <span class="sr">(trancado)</span>'}</h2>${a.posse?`<p class="st sc">${a.posse.o?'Seu Arcano':'Despertado'} · Estágio ${NUM[a.posse.e]}</p>`:a.aberto?'':'<p class="st sc" aria-hidden="true">Selado</p>'}<p>${esc(a.breve)}</p>`;
+ $('gac').innerHTML=a.aberto?bt(a.proprio?'Abrir seu Arcano':a.posse?'Abrir Arcano despertado':'Abrir','id="gab"'):S.gf>0?cf('despg','Despertar este Arcano',S.equipe?'sem custo':'1 Grande Fragmento Arcano',S.equipe?`Despertar ${curto(a.tit)}`:`Confirmar: gastar 1 para ${curto(a.tit)}`):'<p class="selado sc">Selado · só o portador conhece o resto</p>';
+ $('gant').disabled=S.i===0;$('gprox').disabled=S.i===L.length-1;const g=$('gab');if(g)g.onclick=()=>vai('altar',S.i);
+ G.its.forEach((li,i)=>{if(Math.abs(i-S.i)<=2){const im=li.querySelector('img[data-src]');if(im){im.src=im.dataset.src;im.removeAttribute('data-src')}}})}
+function ligaGaleria(){const car=$('car');G.its=[...car.querySelectorAll('li')];
+ const centro=i=>{const it=G.its[i];return it.offsetLeft+it.offsetWidth/2-car.clientWidth/2};
+ const mede=()=>{G.q=0;const meio=car.scrollLeft+car.clientWidth/2;let m=S.i,mn=1e9;G.its.forEach((it,i)=>{const d=it.offsetLeft+it.offsetWidth/2-meio,t=Math.min(1.6,Math.abs(d)/it.offsetWidth);it.style.setProperty('--t',t.toFixed(3));it.style.setProperty('--s',d<0?-1:1);it.style.zIndex=100-Math.round(Math.abs(d)/10);if(Math.abs(d)<mn){mn=Math.abs(d);m=i}});if(m!==S.i){S.i=m;cartela()}};
+ const ir=i=>car.scrollTo({left:centro(Math.max(0,Math.min(L.length-1,i))),behavior:calmo.matches?'auto':'smooth'});G.ir=ir;
+ car.addEventListener('scroll',()=>{if(!G.q)G.q=requestAnimationFrame(mede)});
+ car.addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowRight')ir(S.i+1);else if(k==='ArrowLeft')ir(S.i-1);else if(k==='Home')ir(0);else if(k==='End')ir(L.length-1);else if(k==='Enter'&&L[S.i].aberto)vai('altar',S.i);else return;e.preventDefault()});
+ car.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i;if(i===S.i){if(L[i].aberto)vai('altar',i)}else ir(i)});
+ $('gant').onclick=()=>ir(S.i-1);$('gprox').onclick=()=>ir(S.i+1);
+ car.scrollLeft=centro(S.i);cartela();mede();addEventListener('resize',()=>{if($('car')===car){car.scrollLeft=centro(S.i);mede()}})}
+/* ---------- altar */
+const LUZES=[[10,66,70,2.3,0],[22,72,56,1.7,-.6],[33,78,46,2.9,-1.2],[67,78,46,2.1,-.3],[78,72,56,2.6,-1.6],[90,66,70,1.9,-.9],[16,86,60,2.4,-2],[84,86,60,2,-.4]];
+function evol(a){const p=a.posse,at=p.e,custo=at>=EMAX?null:CUSTO[at+1],para=at+1,E=ARC_TXT[a.k].e,falta=custo!=null&&!S.equipe?Math.max(0,custo-S.frag):0;
+ let h=`<dl class="ev2"><div><dt class="sc">Estágio atual</dt><dd><b class="sc">${NUM[at]}</b><span>${nomeEst(E[at].n)}</span></dd></div><div><dt class="sc">Fragmentos Arcanos</dt><dd><img src="img/pc-pr-fragmento.webp" alt=""><b class="sc">${S.frag}</b></dd></div></dl>`;
+ if(custo==null)h+=`<p>Estágio ${NUM[EMAX]} alcançado. Não há Estágio além deste.</p>`;
+ else{h+=`<p>Próximo: <strong>Estágio ${NUM[para]}</strong>${E[para].n?' — '+E[para].n:''}. ${S.equipe?'Para a equipe, sem custo.':`Custa ${custo} Fragmentos Arcanos.`}</p>`;
+  if(p.o)h+='<p class="nota">Este é o seu Arcano original: ao evoluir, os Pontos de Potencial acumulados se espalham pelas Virtudes.</p>';
+  h+=cf('evo',`Evoluir para o Estágio ${NUM[para]}`,S.equipe?'sem custo':`${custo} Fragmentos`,S.equipe?'Confirmar Evolução':`Confirmar: gastar ${custo}`,falta>0);
+  if(falta>0)h+=`<p class="falta sc">Faltam ${falta} Fragmentos Arcanos (você tem ${S.frag} de ${custo}).</p>`}
+ return h}
+function desp(a){const tem=S.gf;return `<p>Despertar este Arcano o coloca no Estágio 0, A Essência, com evolução própria. Seu Arcano original continua definindo as Virtudes. ${S.equipe?'Para a equipe, sem custo.':tem?`Você tem ${tem} ${tem===1?'Grande Fragmento Arcano':'Grandes Fragmentos Arcanos'}.`:''}</p>${cf('desp','Despertar este Arcano',S.equipe?'sem custo':'1 Grande Fragmento Arcano',S.equipe?`Despertar ${curto(a.tit)}`:`Confirmar: gastar 1 para ${curto(a.tit)}`,!S.equipe&&tem<1)}${!S.equipe&&tem<1?'<p class="falta sc">Você não tem um Grande Fragmento Arcano.</p>':''}`}
+function linha(a){const es=estagios(a),at=es.findIndex(e=>e.st==='atual'),ate=at>=0?at:es.every(e=>e.st==='aberto')?es.length-1:-1;
+ return '<ol class="est">'+es.map((e,i)=>{const fu=e.st==='futuro',cur=e.st==='atual';return `<li class="${cur?'at':fu?'fu':''}${i<ate?' fe':''}${e.rev?'':' nr'}"${cur?' aria-current="step"':''}>${medN(NUM[e.i])}<div class="tx"><p class="nmE"><span class="sr">Estágio ${NUM[e.i]}: </span><b>${nomeEst(e.nome)}</b>${cur?'<i>Atual</i>':''}${e.st==='passado'?'<i>Alcançado</i>':''}${fu?'<span class="sr">(ainda não alcançado)</span>':''}</p>${e.l?`<p class="ln">${esc(e.l)}</p>`:fu&&e.rev?'<p class="ln">Ainda velado.</p>':''}${e.t?`<details${cur?' open':''}><summary><span class="ab">Ler o Estágio</span><span class="fc">Fechar</span></summary>${rico(e.t)}</details>`:''}</div></li>`}).join('')+'</ol>'}
+function altar(){const a=L[S.i],T=ARC_TXT[a.k];
+ return `<div class="painel alt"><div class="volt"><button class="lk" id="av">‹ Galeria</button></div>
+ <div class="cena"><img class="bg" src="img/ar-altar.webp" alt=""><span class="halo"></span><div class="pe">${lam(a)}</div>${LUZES.map(l=>`<span class="luz" style="left:${l[0]}%;top:${l[1]}%;--s:${l[2]}px;--d:${l[3]}s;--a:${l[4]}s"></span>`).join('')}<span class="som"></span>
+ <div class="plq"><h2 tabindex="-1" id="h">${curto(a.tit)}</h2><p class="sc">Arcano ${a.num}${a.posse?` · Estágio ${NUM[a.posse.e]}`:''}</p>${a.posse?`<p class="sc">${a.posse.o?'Seu Arcano original':'Arcano despertado'}</p>`:''}${S.equipe&&a.k!=='forca'?'<span class="prov sc">Texto provisório</span>':''}</div></div>
+ <div class="apn"><p class="breve">${esc(a.breve)}</p>
+ <section class="bl" aria-labelledby="t1"><h3 id="t1">Descrição</h3>${rico(T.d)}</section>
+ <section class="bl" aria-labelledby="t2"><h3 id="t2">Fisiologia</h3>${rico(T.f)}<div class="nat"><div><img src="img/vt-naipe-${T.ex}.webp" alt=""><span><small class="sc">Mais natural</small><b>${VIRT[T.ex]}</b></span></div><div class="bx"><img src="img/vt-naipe-${T.de}.webp" alt=""><span><small class="sc">Mais custosa</small><b>${VIRT[T.de]}</b></span></div></div></section>
+ <section class="bl" aria-labelledby="t3"><h3 id="t3">${a.posse?'Evolução':'Despertar'}</h3><div class="evo" id="evo">${a.posse?evol(a):desp(a)}</div></section>
+ <section class="bl" aria-labelledby="t4"><h3 id="t4">Estágios de evolução</h3>${linha(a)}</section><p class="fimv"><button class="bt" id="av2">Voltar à Galeria</button></p></div></div>`}
+/* ---------- escolha do prêmio */
+function escolha(){const E=S.escolha,o=$('esc');if(!E){o.hidden=true;$('tela').inert=false;return}const ops=E.opcoes.map(k=>L.find(a=>a.k===k)),alvo=ops.find(a=>a.k===E.sel);
+ o.innerHTML=`<div class="in"><span class="k sc">${E.origem||'Prêmio'}</span><h2 id="esct" tabindex="-1">Escolha o seu Arcano</h2><p>O narrador separou ${ops.length===1?'um Arcano':ops.length+' Arcanos'} para você. O que escolher vira o seu Arcano original, no Estágio 0, e não poderá ser trocado.</p>
+ <ul class="ops">${ops.map(a=>`<li><button aria-pressed="${E.sel===a.k}" data-op="${a.k}">${lam({...a,aberto:true})}<small class="sc">${a.num}</small><b>${curto(a.tit)}</b></button></li>`).join('')}</ul>
+ ${alvo?`<p class="breve">${esc(alvo.breve)}</p>${cf('esc',`Escolher o ${alvo.tit}`,'',`Confirmar: ${alvo.tit}`)}`:''}</div>`;
+ o.hidden=false;$('tela').inert=true}
+$('esc').addEventListener('click',e=>{if(cliqueCf(e))return;const b=e.target.closest('[data-op]');if(!b)return;S.escolha.sel=b.dataset.op;escolha();$('esc').querySelector(`[data-op="${b.dataset.op}"]`).focus()});
+/* ---------- confirmar em dois toques e ações */
+function cliqueCf(e){const b=e.target.closest('[data-pede],[data-ok],[data-nao]');if(!b)return false;const box=b.closest('.cf');
+ if(b.dataset.pede!=null){box._h=box.innerHTML;box.innerHTML=bt(box.dataset.conf,'data-ok')+'<button class="lk" data-nao>Cancelar</button>';box.querySelector('[data-ok]').focus()}
+ else if(b.dataset.nao!=null){box.innerHTML=box._h;box.querySelector('[data-pede]').focus()}else acao(box.dataset.cf);return true}
+function acao(id){const a=L[S.i];
+ if(id==='evo'){const para=a.posse.e+1;if(!S.equipe)S.frag-=CUSTO[para];S.posse[a.k].e=para;L=lista();refaz();diz(`Estágio ${NUM[para]} alcançado.`)}
+ else if(id==='desp'||id==='despg'){if(!S.equipe)S.gf--;S.posse[a.k]={e:0,o:false};L=lista();refaz();diz(`${a.tit} despertou. Estágio 0, A Essência.`)}
+ else if(id==='esc'){const k=S.escolha.sel,al=L.find(x=>x.k===k);S.posse[k]={e:0,o:true};S.escolha=null;L=lista();S.i=al.i;escolha();desenha();diz(`O ${al.tit} agora é seu.`)}}
+function refaz(){const c=$('corpo'),y=c.scrollTop;desenha(true);c.scrollTop=y}
+/* ---------- estados e desenho */
+function especial(){if(S.estado==='carregando')return `<div class="espera">${medN('')}<p class="sc" role="status">Alinhando os Arcanos…</p></div>`;
+ if(S.estado==='erro')return `<div class="espera" role="alert"><p class="er">Não foi possível carregar os Arcanos. Confira a conexão.</p>${bt('Tentar de novo','id="tn"')}</div>`;
+ if(S.estado==='trancado')return `<div class="painel tranc"><div class="leque" aria-hidden="true"><img src="img/ar-velada.webp" alt=""><img src="img/ar-velada.webp" alt=""><img src="img/ar-velada.webp" alt=""></div><section class="bl" aria-label="Arcanos: trancado"><span class="k sc">Sistema trancado</span><h3>Arcanos</h3><p>${MOTIVO}</p></section></div>`;return ''}
+function abas(){return `<nav class="abas" aria-label="Vistas dos Arcanos">${[['mapa','Mapa'],['galeria','Galeria']].map(([t,r])=>bt(r,`data-aba="${t}" aria-pressed="${S.vista===t}"`)).join('')}</nav>`}
+function desenha(quieto){const c=$('corpo'),esp=especial();cancelAnimationFrame(R.raf);R.raf=0;
+ c.innerHTML='<div class="vis">'+(esp||(S.vista==='altar'?altar():abas()+(S.vista==='galeria'?galeria():mapa())))+'</div>';
+ if(esp){const t=$('tn');if(t)t.onclick=()=>{S.estado='';desenha()};return}
+ if(S.vista==='mapa')ligaMapa();else if(S.vista==='galeria')ligaGaleria();else $('av').onclick=$('av2').onclick=()=>vai('galeria',S.i);
+ c.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{if(S.vista!==b.dataset.aba)vai(b.dataset.aba,b.dataset.aba==='galeria'?(S.vista==='galeria'?S.i:Math.max(0,meuI())):S.i,true)});
+ if(!quieto){c.scrollTop=0;const h=$('h');if(h&&desenha.ja)h.focus({preventScroll:true})}desenha.ja=true}
+function vai(v,i,aba){if(v==='altar'&&!L[i].aberto)return;S.vista=v;if(i!=null)S.i=i;desenha();if(aba){const b=document.querySelector(`[data-aba="${v}"]`);if(b)b.focus({preventScroll:true})}}
+$('corpo').addEventListener('click',e=>{cliqueCf(e)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.vista==='altar'&&!S.escolha)vai('galeria',S.i)});
+addEventListener('resize',()=>{R.W=0;poe()});document.addEventListener('visibilitychange',ligaRoda);
+if(q.get('arcano')){const i=ARC.findIndex(a=>a[0]===q.get('arcano'));if(i>=0){S.i=i;S.vista=L[i].aberto?'altar':'galeria'}}else if(q.has('i'))S.i=Math.max(0,Math.min(21,num(q.get('i'))));else S.i=Math.max(0,meuI());
+desenha();escolha();if(S.escolha)$('esct').focus();
+</script>
+</body>
+</html>

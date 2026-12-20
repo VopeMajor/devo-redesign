@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEVO: o Horizonte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+@property --t{syntax:'<number>';inherits:true;initial-value:.62}
+:root{--pr:#05070b;--ch:#d8bd8a;--ch2:#f3e6c8;--az:#62bcff;--c:cubic-bezier(.2,.8,.2,1);--hy:72vh}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--pr);overflow:hidden;overscroll-behavior:none;color:var(--ch2);font-family:"Chakra Petch",sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid var(--az);outline-offset:4px}
+.palco{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.mundo{position:absolute;inset:0;transform-origin:50% calc(var(--hy) - 6vh);transition:transform .7s var(--c),filter .7s var(--c)}
+.ceu{position:absolute;left:-12%;top:-6%;width:124%;height:calc(var(--hy) + 12vh);object-fit:cover;object-position:50% 20%;will-change:transform}
+.ceu2{position:absolute;inset:0;animation:ceu 50s ease-in-out infinite alternate}
+@keyframes ceu{from{transform:scale(1) rotate(-.6deg)}to{transform:scale(1.06) rotate(.8deg)}}
+.cidade{position:absolute;left:-30%;width:160%;top:calc(var(--hy) - 22vh);height:24vh;object-fit:cover;object-position:50% 100%;mix-blend-mode:screen;opacity:.85;will-change:transform}
+.brilho{position:absolute;left:-20%;right:-20%;top:calc(var(--hy) - 30vh);height:36vh;background:radial-gradient(60% 100% at 50% 100%,rgba(98,188,255,calc(.5*var(--luz,1))),transparent 70%);pointer-events:none}
+.ecl{position:absolute;right:max(18px,5vw);top:calc(env(safe-area-inset-top) + 26px);width:64px;text-align:center;pointer-events:none}
+.ecl i{display:block;width:64px;height:64px;border-radius:50%;background:radial-gradient(closest-side,#03050a 78%,transparent 80%),conic-gradient(from -90deg,#cfe8ff 0,var(--az) calc(var(--t)*360deg),rgba(98,188,255,.12) calc(var(--t)*360deg));box-shadow:0 0 26px 2px rgba(98,188,255,.55);animation:cor 1s ease-in-out infinite}
+@keyframes cor{50%{box-shadow:0 0 34px 6px rgba(98,188,255,.75)}}
+.ecl b{display:block;margin-top:8px;font:500 12px "IBM Plex Mono",monospace;letter-spacing:.06em;color:var(--ch2);text-shadow:0 0 8px #000}
+.roda{position:absolute;inset:0}
+.lug{position:absolute;width:0;height:0;will-change:transform}
+.lug button{position:absolute;bottom:0;left:0;transform:translateX(-50%);display:block;line-height:0;cursor:inherit;-webkit-tap-highlight-color:transparent}
+.lug img.p{display:block;height:var(--ph);width:auto;margin-bottom:calc(var(--ph)*-.02);filter:brightness(var(--b,.45)) saturate(var(--sa,.7));transition:filter .5s var(--c) .18s}
+.lug img.r{position:absolute;left:0;top:100%;height:var(--ph);width:100%;transform:scaleY(-1);transform-origin:50% 0;margin-top:calc(var(--ph)*-.04);opacity:.28;filter:blur(3px) brightness(.8);-webkit-mask:linear-gradient(0deg,#000,transparent 38%);mask:linear-gradient(0deg,#000,transparent 38%);pointer-events:none}
+.lug .gl{position:absolute;left:50%;bottom:6%;width:70%;height:50%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(98,188,255,.5),transparent);mix-blend-mode:screen;opacity:0;transition:opacity .6s var(--c) .18s;animation:resp 3.6s ease-in-out infinite;pointer-events:none}
+.lug.q .gl{background:radial-gradient(closest-side,rgba(255,214,150,.45),transparent)}
+.lug.at .gl{opacity:1}
+@keyframes resp{50%{transform:translateX(-50%) scale(1.08);filter:brightness(1.25)}}
+.chao{position:absolute;border-radius:50%;background:#05070b url(img/chao.webp) 50% 0/var(--cw) auto no-repeat;box-shadow:inset 0 3px 0 rgba(243,230,200,.85),inset 0 8px 18px rgba(98,188,255,.35),0 -10px 60px rgba(98,188,255,.35);pointer-events:none}
+.chao::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(180deg,transparent 0,rgba(5,7,11,.55) 14vh,rgba(5,7,11,.95) 30vh)}
+.nev{position:absolute;left:-40%;width:180%;top:calc(var(--hy) - 9vh);height:16vh;background:radial-gradient(closest-side,rgba(140,200,255,.22),transparent) 0 0/34% 100% repeat-x,radial-gradient(closest-side,rgba(98,188,255,.16),transparent) 17% 60%/22% 70% repeat-x;filter:blur(16px);animation:nev 46s linear infinite;pointer-events:none}
+@keyframes nev{to{transform:translateX(18.888%)}}
+.mo{position:absolute;inset:0;pointer-events:none}
+.mo i{position:absolute;width:3px;height:3px;border-radius:50%;background:#dff0ff;box-shadow:0 0 8px 2px var(--az);opacity:0;animation:sobe linear infinite}
+@keyframes sobe{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translate(16px,-34vh);opacity:0}}
+.nome{position:absolute;left:0;right:0;top:calc(var(--hy) + 9vh);text-align:center;pointer-events:none;transition:opacity .25s var(--c)}
+.nome b{font:700 clamp(34px,11vw,64px)/1 "Chakra Petch";letter-spacing:.34em;margin-right:-.34em;color:transparent;background:linear-gradient(180deg,#fff3d6,var(--ch) 55%,#7c6845);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 -1px 0 rgba(0,0,0,.9)) drop-shadow(0 0 14px rgba(98,188,255,.45))}
+.nome span{display:block;margin-top:10px;font:500 12px "IBM Plex Mono",monospace;letter-spacing:.14em;color:rgba(243,230,200,.75)}
+.dentro{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s var(--c) .25s,visibility 0s .75s;background:#03050a}
+.dentro img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform 1.2s var(--c) .25s}
+.dentro .veu{position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,rgba(98,188,255,.25),rgba(3,5,10,.9) 70%)}
+.dentro h2{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 9vh);text-align:center;font:700 clamp(30px,9vw,56px)/1 "Chakra Petch";letter-spacing:.3em;margin-right:-.3em;color:var(--ch2);text-shadow:0 2px 24px #000}
+.dentro p{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 9vh + 70px);text-align:center;font:500 12px "IBM Plex Mono",monospace;letter-spacing:.12em;opacity:.8}
+.sol{position:absolute;left:0;right:0;bottom:0;height:72px;display:block;width:100%;cursor:pointer}
+.sol::before{content:"";position:absolute;left:14%;right:14%;bottom:calc(env(safe-area-inset-bottom) + 18px);height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff3d6,transparent);box-shadow:0 0 22px 4px rgba(98,188,255,.7);animation:cor 2s ease-in-out infinite}
+.in .mundo{transform:scale(3.4);filter:brightness(1.6)}
+.in .dentro{opacity:1;visibility:visible;transition:opacity .5s var(--c) .25s}
+.in .dentro img{transform:scale(1)}
+.in{cursor:default}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (orientation:landscape){:root{--hy:70vh}.nome{top:calc(var(--hy) + 7vh)}.nome b{font-size:clamp(34px,6vh,60px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.mundo,.dentro,.dentro img{transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<main class="palco" id="palco">
+  <div class="mundo" id="mundo">
+    <div class="ceu2"><img class="ceu" id="ceu" src="img/ceu.webp" alt=""></div>
+    <div class="ecl"><i></i><b id="tempo">02:14:37</b></div>
+    <img class="cidade" id="cidade" src="img/cidade.webp" alt="">
+    <div class="brilho"></div>
+    <div class="chao" id="chao"></div>
+    <div class="roda" id="roda" role="group" aria-label="Lugares do DEVO"></div>
+    <div class="nev"></div><div class="mo" id="mo"></div>
+    <div class="nome" id="nome"><b></b><span></span></div>
+  </div>
+  <section class="dentro" id="dentro" role="dialog" aria-modal="true" aria-labelledby="dt"><img id="di" alt=""><div class="veu" id="dv"></div><h2 id="dt"></h2><p id="dp"></p><button class="sol" id="sol" aria-label="Sair e voltar para a roda"></button></section>
+</main>
+<div class="sr" aria-live="polite" id="vivo"></div>
+<script>
+const OPC=[['poco','POÇO','Tirar a sorte'],['cartas','CARTAS','Sua coleção'],['record','RECORD','Seu histórico'],['casa','CASA','Onde você mora'],['igreja','IGREJA','Onde se pede'],['torres','TORRES','Subir']];
+const N=OPC.length,PASSO=20,$=i=>document.getElementById(i),palco=$('palco'),roda=$('roda'),q=new URLSearchParams(location.search);
+const lug=OPC.map((o,i)=>{const d=document.createElement('div');d.className='lug'+(o[0]==='casa'?' q':'');
+ d.innerHTML=`<button aria-label="${o[1]}: ${o[2]}"><img class="p" src="img/${o[0]}.webp" alt="" draggable="false"><img class="r" src="img/${o[0]}.webp" alt="" draggable="false"><i class="gl"></i></button>`;roda.append(d);return d});
+for(let k=0;k<18;k++){const s=document.createElement('i');s.style.cssText=`left:${(k*37+9)%100}%;top:${62+(k*13)%30}%;animation-duration:${7+k%5*2}s;animation-delay:${-k*1.1}s`;$('mo').append(s)}
+const E={alvo:+q.get('o')||0,cur:(+q.get('o')||0)+(q.has('o')?0:.12),vel:0,arr:null,dentro:false,calmo:matchMedia('(prefers-reduced-motion:reduce)').matches};
+let W,H,R,cx,cy,hy,selAnt=-1,mexeu=false;const md=k=>((k%N)+N)%N,sel=()=>md(Math.round(E.alvo));
+function ajusta(){W=innerWidth;H=innerHeight;const pai=W>H;hy=H*(pai?.70:.72);R=pai?H*1.7:H*1.154;cx=W/2;cy=hy+R;
+ document.documentElement.style.setProperty('--ph',(pai?H*.64:Math.min(H*.6,W*1.36))+'px');
+ const c=$('chao').style;c.left=(cx-R)+'px';c.top=hy+'px';c.width=c.height=2*R+'px';c.setProperty('--cw',Math.max(W*1.15,H*.6)+'px');pinta()}
+function pinta(){lug.forEach((l,i)=>{let d=i-E.cur;d-=Math.round(d/N)*N;const v=Math.abs(d)<2.6;l.style.visibility=v?'visible':'hidden';if(!v)return;
+  const a=d*PASSO,ad=Math.min(1,Math.abs(d));l.style.transform=`translate(${cx}px,${cy}px) rotate(${a.toFixed(2)}deg) translateY(${-R}px)`;
+  l.style.setProperty('--b',(1-.55*ad).toFixed(2));l.style.setProperty('--sa',(1-.35*ad).toFixed(2));l.style.zIndex=Math.abs(d)<.5?2:1});
+ $('ceu').style.transform=`rotate(${(E.cur*PASSO*.15).toFixed(2)}deg) scale(1.12)`;$('cidade').style.transform=`translateX(${(-(E.cur%N)*W*.05).toFixed(1)}px)`;
+ const f=Math.abs(E.cur-Math.round(E.cur));$('nome').style.opacity=Math.max(0,1-f*5);
+ const s=md(Math.round(E.cur));if(s!==selAnt){selAnt=s;lug.forEach((l,i)=>l.classList.toggle('at',i===s));const n=$('nome');n.firstChild.textContent=OPC[s][1];n.lastChild.textContent=OPC[s][2];$('vivo').textContent=OPC[s][1]+': '+OPC[s][2]}}
+let rod=false,t0=0;
+function liga(){if(!rod){rod=true;t0=performance.now();requestAnimationFrame(quadro)}}
+function quadro(t){const dt=Math.min(.033,(t-t0)/1000);t0=t;
+ if(E.arr&&E.arr.cap)E.cur+=(E.alvo-E.cur)*(1-Math.exp(-dt*30));else if(E.calmo)E.cur=E.alvo;else{E.vel+=((E.alvo-E.cur)*110-E.vel*14)*dt;E.cur+=E.vel*dt}
+ pinta();if(!E.arr&&Math.abs(E.alvo-E.cur)<.0008&&Math.abs(E.vel)<.003){E.cur=E.alvo;E.vel=0;pinta();rod=false;return}requestAnimationFrame(quadro)}
+function vai(k){if(E.dentro)return;E.alvo=k;liga()}
+palco.addEventListener('pointerdown',e=>{if(E.dentro)return;E.arr={x:e.clientX,y:e.clientY,v:E.alvo,ini:E.alvo,t:performance.now(),id:e.pointerId,cap:false}});
+palco.addEventListener('pointermove',e=>{const a=E.arr;if(!a)return;if(!a.cap){if(Math.hypot(e.clientX-a.x,e.clientY-a.y)<8)return;a.cap=true;palco.setPointerCapture(a.id);liga()}
+ E.alvo=a.v-(e.clientX-a.x)/(2*R*Math.sin(PASSO*Math.PI/360))});
+const solta=e=>{const a=E.arr;if(!a)return;E.arr=null;
+ if(!a.cap){const dx=(e.clientX-cx)/(2*R*Math.sin(PASSO*Math.PI/360));if(e.clientY<hy+H*.2&&Math.abs(dx)>.55)vai(Math.round(E.alvo)+Math.sign(dx));else if(e.clientY<hy+H*.22&&e.clientY>hy-H*.62)entrar();return}
+ const dv=E.alvo-a.ini;let k=Math.round(E.alvo);if(performance.now()-a.t<300&&Math.abs(dv)>.06&&k===Math.round(a.ini))k+=Math.sign(dv);E.alvo=k;liga()};
+palco.addEventListener('pointerup',solta);palco.addEventListener('pointercancel',solta);
+let rt=0;addEventListener('wheel',e=>{const t=performance.now();if(t-rt<300)return;rt=t;vai(Math.round(E.alvo)+(e.deltaY+e.deltaX>0?1:-1))},{passive:true});
+lug.forEach((l,i)=>{const b=l.firstChild;b.addEventListener('focus',()=>{let d=i-md(Math.round(E.alvo));d-=Math.round(d/N)*N;if(d)vai(Math.round(E.alvo)+d)});b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();entrar()}})});
+addEventListener('keydown',e=>{if(E.dentro){if(e.key==='Escape')sair();return}
+ if(e.key==='ArrowRight'){vai(Math.round(E.alvo)+1);e.preventDefault()}if(e.key==='ArrowLeft'){vai(Math.round(E.alvo)-1);e.preventDefault()}});
+function entrar(){if(E.dentro)return;const o=OPC[sel()];E.alvo=Math.round(E.alvo);liga();const di=$('di');
+ if(o[0]==='poco'){di.src='img/poco-dentro.webp';di.style.objectPosition='50% 50%';$('dv').style.opacity=0;$('dp').textContent=''}
+ else{di.src='img/'+o[0]+'.webp';di.style.objectPosition='50% 82%';$('dv').style.opacity=1;$('dp').textContent='A tela deste lugar entra aqui'}
+ $('dt').textContent=o[1];E.dentro=true;palco.classList.add('in');$('mundo').inert=true;setTimeout(()=>$('sol').focus({preventScroll:true}),60)}
+function sair(){E.dentro=false;palco.classList.remove('in');$('mundo').inert=false;lug[sel()].firstChild.focus({preventScroll:true})}
+$('sol').onclick=sair;let sy=null;$('dentro').addEventListener('pointerdown',e=>{sy=e.clientY});$('dentro').addEventListener('pointerup',e=>{if(sy!==null&&e.clientY-sy>50)sair();sy=null});
+addEventListener('resize',ajusta);ajusta();if(q.get('in'))entrar();else liga();
+let seg=2*3600+14*60+37;setInterval(()=>{seg=Math.max(0,seg-1);const z=n=>String(n|0).padStart(2,'0');$('tempo').textContent=z(seg/3600)+':'+z(seg/60%60)+':'+z(seg%60)},1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,658 @@
+/* DEVO v3 · a Casa em pixel: o Quarto (sótão), a Sala e a Oficina. Andar, colidir, examinar, trocar de cômodo.
+   Cada cômodo é uma ficha em comodos.js (arte, colisão, objetos, entradas, luzes). Medidas em pixels da arte (512×341).
+   A arte é desenhada a 1:1 num canvas e ampliada por um inteiro (pixel nítido). ?c=sala|oficina|quarto escolhe o cômodo. */
+(function () {
+  const { SOM, calmo, ICONE, EST, fmtTempo } = SIS;
+  const $ = s => document.querySelector(s);
+  const SW = 512, SH = 341;
+  const qs = new URLSearchParams(location.search);
+  const FOTO = document.documentElement.classList.contains('foto');
+  const SAIDA = '../sistema/index.html#casa';
+
+  /* ---------- o que o jogador guardou ---------- */
+  const CHAVE = 'devo-quarto';
+  const EU = (() => { try { const v = JSON.parse(localStorage.getItem(CHAVE)); if (v && v.ap) return v } catch {} return { ap: { ...BONECO.PADRAO }, espelhoUsado: false } })();
+  try { const t = localStorage.getItem('devo-tempo-prova'); if (t !== null && Number.isFinite(+t) && +t >= 0) EST.tempoMin = Math.min(EST.tempoMax, +t) } catch {}   // 0 também vale
+  function guarda() { try { localStorage.setItem(CHAVE, JSON.stringify(EU)); localStorage.setItem('devo-tempo-prova', EST.tempoMin) } catch {} }
+  if (qs.get('ap')) try { Object.assign(EU.ap, JSON.parse(qs.get('ap'))) } catch {}
+  // save antigo ou incompleto: completa com o padrão (senão escolher o padrão contaria como mudança e cobraria)
+  EU.ap = { ...BONECO.PADRAO, ...EU.ap }; EU.ap.detalhes = Array.isArray(EU.ap.detalhes) ? [...new Set(EU.ap.detalhes.filter(d => ['sardas', 'pinta', 'olheiras'].includes(d)))].sort() : [];
+
+  /* ---------- o cômodo atual ---------- */
+  let C = null, CID = '', OBJ = {};
+  const dentro = (z, x, y) => x >= z[0] && x <= z[2] && y >= z[1] && y <= z[3];
+  // onde dá para pisar: dentro da borda, fora dos móveis e dos pés de quem está de visita (os pés do jogador: 14×5)
+  let BLOQ = [];
+  function livre(x, y) {
+    const B = C.borda;
+    if (x - 7 < B[0] || x + 7 > B[2] || y - 4 < B[1] || y > B[3]) return false;
+    for (const [a, b, c, d] of BLOQ) if (x + 7 > a && x - 7 < c && y > b && y - 4 < d) return false;
+    return true;
+  }
+
+  /* grade de 2 px para o caminho do clique (8 vizinhos) */
+  const GC = 2, GW = SW / GC | 0, GH = Math.ceil(SH / GC);
+  const GRADE = new Uint8Array(GW * GH);
+  function grade() { for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) GRADE[j * GW + i] = livre(i * GC + 1, j * GC + 1) ? 1 : 0 }
+  function caminho(x0, y0, x1, y1) {
+    const a = ((Math.max(0, y0) / GC | 0) * GW + (Math.max(0, x0) / GC | 0));
+    let b = ((y1 / GC | 0) * GW + (x1 / GC | 0));
+    if (!GRADE[b]) {   // o ponto pedido está em cima de um móvel: o livre mais perto
+      let melhor = -1, md = 1e9; const bx = x1 / GC | 0, by = y1 / GC | 0;
+      for (let r = 1; r < 40 && melhor < 0; r++) for (let j = by - r; j <= by + r; j++) for (let i = bx - r; i <= bx + r; i++) {
+        if (i < 0 || j < 0 || i >= GW || j >= GH || !GRADE[j * GW + i]) continue; const d = (i - bx) ** 2 + (j - by) ** 2; if (d < md) { md = d; melhor = j * GW + i }
+      }
+      if (melhor < 0) return null; b = melhor;
+    }
+    const de = new Int32Array(GW * GH).fill(-1); de[a] = a; const fila = [a];
+    for (let q = 0; q < fila.length && de[b] < 0; q++) {
+      const c = fila[q], ci = c % GW, cj = c / GW | 0;
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= GW || j >= GH) continue; const n = j * GW + i;
+        if (de[n] >= 0 || !GRADE[n]) continue; if (di && dj && (!GRADE[cj * GW + i] || !GRADE[j * GW + ci])) continue;
+        de[n] = c; fila.push(n);
+      }
+    }
+    if (de[b] < 0) return null;
+    const pts = []; for (let c = b; c !== a; c = de[c]) pts.push([(c % GW) * GC + 1, (c / GW | 0) * GC + 1]); pts.reverse();
+    // puxa a corda: só os pontos onde a reta deixa de passar
+    const ve = (p, q) => { const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 1.5); for (let k = 1; k <= n; k++) { if (!livre(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n)) return false } return true };
+    const res = []; let p = [x0, y0], k = 0;
+    while (k < pts.length) { let m = k; while (m + 1 < pts.length && ve(p, pts[m + 1])) m++; res.push(pts[m]); p = pts[m]; k = m + 1 }
+    if (b === ((y1 / GC | 0) * GW + (x1 / GC | 0)) && livre(x1, y1)) res[res.length - 1] = [x1, y1];
+    return res;
+  }
+
+  /* ---------- canvas, escala e câmera ---------- */
+  const cv = $('#cena'), g = cv.getContext('2d');
+  const mundo = $('#mundo'), palco = $('#palco'), marcas = $('#marcas');
+  let ES = 2, VW = SW, VH = SH, camX = 0, camY = 0, camAlvoX = 0, camAlvoY = 0;
+  function medir() {
+    const r = palco.getBoundingClientRect();
+    const celular = innerWidth <= 760;
+    ES = Math.max(2, Math.floor(Math.min(r.width / SW, r.height / SH)));
+    if (celular) ES = Math.max(2, Math.floor(Math.min(r.width / 190, r.height / SH)));
+    // no celular os controles ficam numa faixa própria embaixo (DOCK), fora da arte
+    const DOCK = celular ? 150 : 0;
+    VW = Math.min(SW, Math.floor(r.width / ES)); VH = Math.min(SH, Math.floor((r.height - DOCK) / ES));
+    document.documentElement.style.setProperty('--mw', VW * ES + 'px'); document.documentElement.style.setProperty('--mh', VH * ES + 'px');
+    cv.width = VW; cv.height = VH;
+    cv.style.width = VW * ES + 'px'; cv.style.height = VH * ES + 'px';
+    mundo.style.width = VW * ES + 'px'; mundo.style.height = VH * ES + 'px';
+    document.body.classList.toggle('cam', VW < SW || VH < SH);
+    g.imageSmoothingEnabled = false;
+    if (C) { camera(true); marcasPos(); if (FOLHA) desenha(performance.now()) }   // o canvas se apaga ao mudar de tamanho
+  }
+
+  /* ---------- a arte de cada cômodo (carregada uma vez) ---------- */
+  const ARTE = {};
+  function arte(id) {
+    if (ARTE[id]) return ARTE[id];
+    const im = new Image(); im.src = COMODOS[id].img;
+    return ARTE[id] = new Promise((ok, erro) => { im.onload = () => ok(im); im.onerror = erro });
+  }
+  let fundo = null, FD = null;   // os pixels do fundo (para saber se o pé está no tapete)
+
+  /* ---------- o jogador ---------- */
+  const P = { x: 0, y: 0, r: 0, vel: 0, anda: false, rota: null, depois: null, auto: false };
+  // os quadros (passo, piscar, respirar) vêm do motor único, com os mesmos tempos de todo personagem do jogo
+  const J = ANIMA.ator({ nome: 'Você', cintura: 68, sombra: false, x: 0, y: 0, dir: 0 });
+  let FOLHA = null, PES = [94, 94, 94, 94], versaoFolha = 0, quadroAnt = '';
+  async function vestir() {
+    // valores que não existem no catálogo voltam ao padrão
+    try { const M = await BONECO.carregaMeta() || BONECO.META, ok = { corte: M.cortes, rosto: M.rostos, barba: M.barbas, roupa: M.roupas, pele: Object.keys(M.peles), cor: Object.keys(M.cores), olhos: Object.keys(M.olhos) }; for (const k in ok) if (!ok[k].includes(EU.ap[k])) EU.ap[k] = BONECO.PADRAO[k] } catch {}
+    // aparência guardada que não existe mais (ou folha que não carrega): volta para a padrão, o jogo não fica preso
+    let c; try { c = await BONECO.canvas(EU.ap, true) } catch { EU.ap = { ...BONECO.PADRAO }; c = await BONECO.canvas(EU.ap, true) }
+    PES = pes(c);
+    FOLHA = c; J.folha = c; J.chave = ''; versaoFolha++;
+  }
+  // a linha dos pés de cada vista (o último pixel do quadro parado)
+  function pes(c) {
+    let x = c.getContext && c.getContext('2d');
+    if (!x) { const t = document.createElement('canvas'); t.width = c.width; t.height = c.height; x = t.getContext('2d'); x.drawImage(c, 0, 0) }
+    const r = [94, 94, 94, 94];
+    for (let v = 0; v < 4; v++) { const d = x.getImageData(320, v * 96, 80, 96).data; let b = 0; for (let y = 0; y < 96; y++) for (let i = 0; i < 80; i++) if (d[(y * 80 + i) * 4 + 3]) b = y; r[v] = b }
+    return r;
+  }
+  const tmp = document.createElement('canvas'); tmp.width = 80; tmp.height = 96; const tg = tmp.getContext('2d');
+
+  /* ---------- quem está de visita (o Galo na sala), com a folha do elenco ---------- */
+  const NPC = {};   // id → { ator, folha, pes, ficha }
+  function visitas() {
+    for (const k in NPC) delete NPC[k];
+    for (const [id, f] of Object.entries(C.npc || {})) {
+      const E = ANIMA.ELENCO[id]; if (!E || !E.folha) continue;
+      const a = ANIMA.ator({ nome: E.nome, cintura: E.cintura, perso: E.perso, sombra: false, x: f.x, y: f.y, dir: f.dir });
+      NPC[id] = { ator: a, ficha: f, folha: null, pes: [94, 94, 94, 94] };
+      // sem a folha, ninguém de visita (e o lugar dele fica livre)
+      ANIMA.folha(E.folha).then(fl => { if (!NPC[id] || NPC[id].ator !== a) return; NPC[id].folha = fl; NPC[id].pes = pes(fl); a.troca(fl); quadroAnt = ''; ANIMA.acorda() })
+        .catch(e => { console.error(e); window.__erroNPC = String(e && e.stack); if (NPC[id] && NPC[id].ator === a) { delete NPC[id]; BLOQ = BLOQ.filter(b => b !== f.bloq); grade() } });
+    }
+  }
+
+  /* ---------- entrada: teclas, cruz, clique ---------- */
+  const TECLA = { ArrowUp: 'cima', KeyW: 'cima', ArrowDown: 'baixo', KeyS: 'baixo', ArrowLeft: 'esq', KeyA: 'esq', ArrowRight: 'dir', KeyD: 'dir' };
+  const segura = new Set();
+  let travado = true;   // janela aberta ou trocando de cômodo (começa travado até o primeiro cômodo carregar)
+  addEventListener('keydown', e => {
+    if (travado || (e.target.closest && e.target.closest('input,textarea'))) return;
+    const d = TECLA[e.code]; if (d && P.auto) { e.preventDefault(); return }   // ainda chegando ao cômodo (~1 s)
+    if (d) { segura.add(d); P.rota = null; P.depois = null; pendente = null; mexeuJogador = true; e.preventDefault(); somPasso.liga(); return }
+    if (e.code === 'KeyE' || ((e.code === 'Enter' || e.code === 'Space') && (e.target === document.body || e.target === cv))) { e.preventDefault(); examina() }
+  });
+  addEventListener('keyup', e => { const d = TECLA[e.code]; if (d) segura.delete(d) });
+  addEventListener('blur', () => segura.clear());
+  document.querySelectorAll('.cruz button').forEach(b => {
+    const d = b.dataset.d;
+    b.addEventListener('pointerdown', e => { e.preventDefault(); if (atravessando || travado) return; dedoNaCruz = performance.now(); if (P.auto) { b.setPointerCapture(e.pointerId); b.classList.add('on'); SOM.tocar('passa', .2); return } b.setPointerCapture(e.pointerId); segura.add(d); P.rota = null; P.depois = null; pendente = null; mexeuJogador = true; b.classList.add('on'); somPasso.liga() });
+    const solta = () => { segura.delete(d); b.classList.remove('on') };
+    b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta); b.addEventListener('lostpointercapture', solta);
+    b.addEventListener('contextmenu', e => e.preventDefault());
+    b.addEventListener('click', () => { if (performance.now() - dedoNaCruz < 1500 || atravessando || travado || P.auto) return; segura.add(d); P.rota = null; P.depois = null; pendente = null; mexeuJogador = true; setTimeout(() => segura.delete(d), 300) });   // Enter, Espaço ou toque do leitor de tela: um passo curto
+  });
+  // o objeto sob o ponto: se duas caixas se cruzam, vale quem está na frente (a base mais baixa); empate, a menor
+  function sob(x, y) { let m = null, mb = -1, ma = 1e9; for (const [id, o] of Object.entries(OBJ)) if (dentro(o.caixa, x, y)) { const b = o.caixa[3], a = (o.caixa[2] - o.caixa[0]) * (o.caixa[3] - o.caixa[1]); if (b > mb || (b === mb && a < ma)) { mb = b; ma = a; m = id } } return m }
+  function cenaXY(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / ES + camX, (e.clientY - r.top) / ES + camY] }
+  cv.addEventListener('pointerdown', e => {
+    if (travado) return; somPasso.liga();
+    const [x, y] = cenaXY(e);
+    const em = sob(x, y); if (em) { vaiAte(em); return }
+    mexeuJogador = true;
+    if (P.auto) { pendente = [x, y]; alvoChao([x, y]); return }   // chegando: vira o destino
+    pendente = null;
+    const rota = caminho(P.x, P.y, x, y); if (rota) { P.rota = rota; P.depois = null; alvoChao(rota[rota.length - 1]) }
+  });
+  cv.addEventListener('pointermove', e => { if (!SIS.fino.matches) return; const [x, y] = cenaXY(e); const em = sob(x, y); cv.style.cursor = em ? 'pointer' : 'default'; sobre = em });
+  cv.addEventListener('pointerleave', () => { sobre = null });
+  let sobre = null, marcaChao = null;
+  function alvoChao(p) { marcaChao = { x: p[0], y: p[1], t: 0 } }
+  let pendente = null, mexeuJogador = false, dedoNaCruz = 0;   // pedido feito durante a chegada: cumpre quando o boneco termina de entrar
+  function vaiAte(id) {
+    if (!OBJ[id]) return;
+    if (P.auto) { pendente = id; return }
+    pendente = null; mexeuJogador = true;
+    const o = OBJ[id];
+    if (dentro(o.zona, P.x, P.y)) { P.r = o.olha; examina(id); return }
+    const rota = caminho(P.x, P.y, o.alvo[0], o.alvo[1]); if (!rota) return;
+    P.rota = rota; P.depois = id; alvoChao(o.alvo);
+  }
+  $('#acao').addEventListener('click', () => examina());
+
+  /* ---------- examinar ---------- */
+  let perto = null;
+  // se duas zonas se cruzam, fica o objeto cujo ponto de parada está mais perto
+  function quemPerto() { if (P.auto) return null; let m = null, md = 1e9; for (const [id, o] of Object.entries(OBJ)) if (dentro(o.zona, P.x, P.y) && (!o.exigeOlhar || P.r === o.olha)) { const d = Math.hypot(P.x - o.alvo[0], P.y - o.alvo[1]); if (d < md) { md = d; m = id } } return m }
+  const anuncia = t => { const oe = $('#ondeEstou'); oe.textContent = ''; requestAnimationFrame(() => { oe.textContent = t }) };
+  // o aviso dourado do Sistema (visível); quem lê a tela ouve o mesmo texto uma vez só, pelo #ondeEstou
+  function aviso(t) { SIS.toast(t); const u = $('#toasts').lastElementChild; if (u) u.setAttribute('aria-hidden', 'true') }
+  const de = o => o.n.replace(/^o /, 'do ').replace(/^a /, 'da ').replace(/^os /, 'dos ').replace(/^as /, 'das ');
+  function examina(id = perto) {
+    if (!travado && !id) { SOM.tocar('passa', .2); anuncia(C.nada); return }
+    if (!id || travado) return; const o = OBJ[id];
+    P.r = o.olha; P.anda = false; segura.clear();
+    if (o.galo && NPC.galo) { const a = NPC.galo.ator; P.r = P.x < a.x - 8 ? 2 : P.x > a.x + 8 ? 1 : P.y > a.y ? 3 : 0 }   // você olha para ele, de onde estiver
+    if (o.vai || o.sai) { atravessa(id); return }
+    if (o.abre) { abreJanela(o); return }
+    if (o.conversa && window.CONVERSA && NPC.galo && NPC.galo.folha && FOLHA) { abreConversa(o); return }
+    SOM.tocar('toque', .5);
+    if (o.galo && NPC.galo) olhaParaMim(NPC.galo);
+    // um link (a Confecção pelo Sistema): o 1º toque avisa e o botão de ação vira o link; o 2º toque segue (não some com o aviso)
+    if (o.link) {
+      if (linkPronto === id) { linkSai(o.link.url, o.link.rot); return }
+      linkPronto = id; acaoPinta();
+      aviso(o.link.t); anuncia(`${o.link.t} ${matchMedia('(pointer:coarse)').matches ? 'Toque' : 'Aperte E'} de novo para ${o.link.rot.charAt(0).toLowerCase() + o.link.rot.slice(1)}.`); return
+    }
+    const t = typeof o.diz === 'function' ? o.diz() : o.diz || `Você está perto ${de(o)}.`;
+    aviso(t); anuncia(t);
+  }
+  // o Galo vira para você enquanto estiver perto; quando você se afasta, volta a olhar para a sala
+  let tVolta = 0;
+  function olhaParaMim(n) {
+    const a = n.ator; a.olha(P.x < a.x - 8 ? 1 : P.x > a.x + 8 ? 2 : 0);
+    clearTimeout(tVolta); const espera = () => { tVolta = setTimeout(() => { if ((perto === 'galo' || conversando) && NPC.galo === n) { espera(); return } a.olha(n.ficha.dir); ANIMA.acorda() }, 1800) }; espera();
+  }
+
+  /* conversa: o Galo fala (texto literal do dono), você responde; a cena fica à vista e os dois falam nela */
+  let conversando = false;
+  function abreConversa(o) {
+    travado = true; conversando = true; segura.clear(); P.rota = null; P.anda = false;
+    const n = NPC.galo; olhaParaMim(n);
+    const { inicios } = window.GALO_CONVERSAS;
+    let comeco = qs.get('conversa') && inicios[+qs.get('conversa') - 1];
+    if (!comeco) { let ult = ''; try { ult = localStorage.getItem('v3t-galo-ult') || '' } catch {} const op = inicios.filter(i => i !== ult); comeco = op[Math.floor(Math.random() * op.length)] }
+    try { localStorage.setItem('v3t-galo-ult', comeco) } catch {}
+    CONVERSA.abre({
+      quem: 'galo', nome: 'Galo', rotulo: 'Conversa com o Galo', comeco,
+      falante: { galo: n.ator, eu: J }, folhas: { galo: n.folha, eu: FOLHA },
+      elenco: { galo: ANIMA.ELENCO.galo, eu: ANIMA.ELENCO.jogador },
+      fecha: () => { conversando = false; travado = false; ANIMA.acorda(); cv.focus({ preventScroll: true }); anuncia('Fim da conversa.') },
+    });
+  }
+
+  /* ---------- "Uma visita no meio da noite": a cena do dono encenada na sala (?cena=visita) ----------
+     O texto é o do jogo (quarto/visita-noite.js); aqui só o que acontece na sala: você chega, a noite cai, a campainha,
+     o Galo entra, vai à cozinha (a passagem), volta e sai pela porta. Com reduzir movimento, ninguém anda: aparece no lugar. */
+  let painelOff = null, ctxCena = null, noiteViva = false, emCena = false, esperaJ = null, pressa = false, foco = null, atual = null, saiu = false;
+  // pressa: "Continuar" antes do fim — o resto do movimento acontece de uma vez. foco: para onde a câmera olha (celular)
+  const camada = c => { const d = document.createElement('div'); d.className = c; d.setAttribute('aria-hidden', 'true'); return d };
+  const noite = camada('noite'), negro = camada('negro'), clarao = camada('clarao');
+  clarao.innerHTML = '<i class="chao"></i><i class="anel"></i>';
+  $('#mundo').append(noite, negro, clarao);
+  // a noite não apaga o fogo: buracos de luz na lareira, nas velas, no lampião e na janela (coordenadas da arte)
+  const LUZES = { sala: [[236, 151, 56], [202, 81, 22], [271, 81, 22], [165, 98, 32], [306, 128, 32], [461, 206, 40], [151, 61, 34], [477, 102, 22]] };
+  let luzAnt = '', extraLuz = [];
+  function luzes(forca) {
+    if (!noiteViva && !forca) return;   // noite apagada (e já sumida): nada a recalcular
+    const L = [...(LUZES[CID] || []), ...extraLuz]; const k = Math.round(camX / 2) + ',' + Math.round(camY / 2) + ',' + ES + ',' + Math.round(P.x / 2) + ',' + Math.round(P.y / 2) + ',' + extraLuz.length;   // de 2 em 2 px da arte
+    if (k === luzAnt) return; luzAnt = k;
+    // você leva uma luz fraca de ambiente (o protagonista não some na própria cena)
+    const eu = `radial-gradient(circle ${38 * ES}px at ${Math.round((P.x - camX) * ES)}px ${Math.round((P.y - 22 - camY) * ES)}px, transparent 0, transparent 35%, #000 100%)`;
+    const m = [eu, ...L.map(([x, y, r]) => `radial-gradient(circle ${r * ES}px at ${Math.round((x - camX) * ES)}px ${Math.round((y - camY) * ES)}px, transparent 18%, #000 100%)`)].join(',');
+    noite.style.maskImage = noite.style.webkitMaskImage = m || 'none';
+    noite.style.setProperty('--fogo', `${Math.round((236 - camX) * ES)}px ${Math.round((151 - camY) * ES)}px`);
+  }
+  const luz = (el, v, ms) => { el.style.transitionDuration = (calmo.matches || pressa ? 0 : ms) + 'ms'; el.style.opacity = v };
+  const escuro = (v, ms = 900) => { if (v > 0) noiteViva = true; luzes(true); luz(noite, v, ms); if (!v && (calmo.matches || pressa || !ms)) noiteViva = false };   // a noite (mudança de luz ~900 ms; passagem de tempo ~1600 ms)
+  const apaga = (v, ms = 1600) => { luz(negro, v, ms); document.body.classList.toggle('em-breu', v >= .9) };   // o breu: nada se vê
+  const somCena = (() => {   // porta, campainha e o estalo da luz: sintetizados, baixinhos, no mesmo áudio do Sistema
+    const a = () => SOM.ligado ? SOM.ctx() : null;
+    const tom = (f, t0, dur, vol, tipo = 'sine') => { const c = a(); if (!c) return; const o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(0, c.currentTime + t0); g.gain.linearRampToValueAtTime(vol, c.currentTime + t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + t0 + dur); o.connect(g).connect(c.destination); o.start(c.currentTime + t0); o.stop(c.currentTime + t0 + dur + .05) };
+    const ruido = (t0, dur, vol, freq) => { const c = a(); if (!c) return; const n = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = n; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 3; g.gain.value = vol; s.connect(f).connect(g).connect(c.destination); s.start(c.currentTime + t0) };
+    return {
+      porta() { ruido(0, .55, .22, 420); tom(70, .5, .35, .25, 'triangle') },
+      fecha() { tom(62, 0, .4, .3, 'triangle'); ruido(0, .12, .2, 900) },
+      campainha() { tom(784, 0, 1.1, .16); tom(622, .45, 1.4, .16) },
+      luz() { for (const t of [.14, .45]) ruido(t, .05, .14, 2400) },   // no mesmo instante das duas quedas da luz
+    };
+  })();
+  function jogadorVai(pontos, dir) {
+    return new Promise(ok => {
+      if (calmo.matches || pressa) { const [x, y] = pontos[pontos.length - 1]; P.x = x; P.y = y; P.rota = null; P.auto = false; if (dir != null) P.r = dir; quadroAnt = ''; ANIMA.acorda(); ok(); return }
+      P.rota = pontos.map(q => [...q]); P.auto = true; P.fimDir = dir; P.depois = null; esperaJ = ok; ANIMA.acorda();
+    });
+  }
+  function galoVai(pontos, vira) {
+    const n = NPC.galo; if (!n) return Promise.resolve();
+    if (calmo.matches || pressa) { n.ator.para(); const [x, y] = pontos[pontos.length - 1]; n.ator.x = x; n.ator.y = y; if (vira != null) n.ator.olha(vira); quadroAnt = ''; ANIMA.acorda(); return Promise.resolve() }
+    const pr = n.ator.anda(pontos, { vira }); ANIMA.acorda(); return pr;
+  }
+  // o Galo aparece e some com um esmaecer curto (220 ms), não de uma vez
+  const galoEm = (x, y, dir) => { const n = NPC.galo; if (!n) return; n.ator.para(); n.ator.x = x; n.ator.y = y; n.ator.olha(dir); quadroAnt = ''; ANIMA.acorda() };
+  function galoMostra(sim) {
+    const n = NPC.galo; if (!n) return Promise.resolve(); n.alfaAlvo = sim ? 1 : 0; if (sim) n.oculto = false;
+    if (calmo.matches || pressa) { n.alfa = n.alfaAlvo; n.oculto = !sim; quadroAnt = ''; ANIMA.acorda(); return Promise.resolve() }
+    ANIMA.acorda(); return espera(240);
+  }
+  const vira = d => { P.r = d; J.dir = d; quadroAnt = ''; ANIMA.acorda() };
+  const esperas = new Set();
+  const espera = ms => new Promise(ok => { if (calmo.matches || pressa) { ok(); return } const id = setTimeout(ok, ms); const f = () => { clearTimeout(id); esperas.delete(f); ok() }; esperas.add(f) });
+  function adianta() {   // a próxima ação vai começar (ou a cena fecha): todo mundo chega onde ia
+    pressa = true; for (const f of [...esperas]) f(); esperas.clear();
+    if (P.rota) { const [x, y] = P.rota[P.rota.length - 1]; P.x = x; P.y = y; P.rota = null; P.auto = false }
+    const n = NPC.galo; if (n) { if (n.ator.rota) n.ator.conclui(); if (n.alfaAlvo != null) { n.alfa = n.alfaAlvo; n.oculto = !n.alfa } }
+    quadroAnt = ''; ANIMA.acorda();
+  }
+  function revela() {   // a materialização do Sistema: uma coluna de luz ciano com faíscas quadradas, nos pés do Anfitrião
+    const n = NPC.galo; if (!n) return;
+    clarao.style.left = Math.round((n.ator.x - camX) * ES) + 'px'; clarao.style.top = Math.round((n.ator.y - camY) * ES) + 'px';
+    clarao.style.setProperty('--es', ES);
+    clarao.classList.remove('vai'); void clarao.offsetWidth; clarao.classList.add('vai'); SOM.tocar('aviso', .6);
+    extraLuz = [[n.ator.x, n.ator.y - 24, 46]]; luzes(true);   // o ciano toca o tapete e o Anfitrião
+    clearTimeout(clarao.t); clarao.t = setTimeout(() => { clarao.classList.remove('vai'); extraLuz = []; luzes(true) }, calmo.matches ? 1200 : 1400);
+  }
+  const olhaGalo = () => NPC.galo.ator.x;
+  const PALCO = {
+    breu: () => { apaga(1, 0); escuro(0, 0); galoEm(52, 178, 0); NPC.galo.alfa = NPC.galo.alfaAlvo = 0; NPC.galo.oculto = true; P.x = 52; P.y = 176; P.rota = null; P.auto = false; vira(0); camera(true) },
+    chega: async () => { somCena.porta(); apaga(0, 1600); await espera(500); await jogadorVai([[52, 204], [150, 226]], 2) },
+    portaAtras: () => somCena.fecha(),
+    tempo: () => {   // o relógio de cima soma o tempo recebido, só na tela (nada é salvo)
+      const m = EST.tempoMin + 60; $('#tempoTxt').textContent = fmtTempo(m); $('#tempoQ').setAttribute('aria-label', 'Tempo: ' + fmtTempo(m));
+      const q = $('#tempoQ'); q.classList.remove('sobe'); void q.offsetWidth; q.classList.add('sobe');
+    },
+    senta: async () => { await jogadorVai([[368, 246]], 2) },   // perto da poltrona
+    escurece: () => escuro(.82, 1600),
+    sonho: () => apaga(1, 1600),
+    campainha: async () => { apaga(0, 900); somCena.campainha(); await espera(700); vira(1) },
+    galoEntra: async () => {
+      foco = olhaGalo; somCena.porta(); galoEm(52, 178, 0); await galoMostra(true);
+      await galoVai([[52, 206], [308, 234]], 2); vira(1); foco = null;
+    },
+    revela: () => { revela(); return espera(300) },   // o texto entra no auge da coluna
+    luzPisca: () => {
+      if (calmo.matches) { luz(noite, .97, 0); clearTimeout(noite.t); noite.t = setTimeout(() => luz(noite, .82, 0), 700); somCena.luz(); return }
+      noite.classList.remove('pisca'); void noite.offsetWidth; noite.classList.add('pisca'); somCena.luz();
+    },
+    galoInvade: async () => { foco = olhaGalo; await galoVai([[300, 214], [300, 203], [330, 196], [400, 197], [440, 206]], 2); vira(2) },   // passa por trás de você, meio corpo acima, rumo à cozinha
+    galoCozinha: async () => { foco = olhaGalo; await galoVai([[482, 198], [482, 178]], 3); await galoMostra(false); foco = null },
+    galoVolta: async () => {
+      foco = olhaGalo; galoEm(482, 178, 0); await galoMostra(true);
+      await galoVai([[482, 204], [430, 214], [330, 220], [308, 234]], 2); vira(1); foco = null;
+    },
+    galoPorta: async () => { foco = () => Math.min(NPC.galo.ator.x + VW * .32, (NPC.galo.ator.x + P.x) / 2);   // ele e a direção em que olha
+      const ida = galoVai([[200, 238], [64, 214], [52, 200]], 2); await espera(400); vira(1); await ida },   // chega à porta olhando para você
+    portaFecha: async () => { const n = NPC.galo; n.ator.olha(3); await espera(250); await galoMostra(false); somCena.fecha(); saiu = true; foco = null },
+  };
+  const SO_EFEITO = new Set(['portaAtras', 'escurece', 'sonho', 'luzPisca', 'tempo']);
+  noite.addEventListener('animationend', () => noite.classList.remove('pisca'));
+  noite.addEventListener('transitionend', () => { if (noite.style.opacity === '0') noiteViva = false });   // os furos de luz acompanham a câmera até a noite sumir de vez
+  function abreVisita() {
+    const V = window.VISITA_NOITE, n = NPC.galo;
+    if (!V || !window.CONVERSA || !n || !n.folha || !FOLHA) return;
+    somPasso.liga(); travado = true; conversando = true; emCena = true; saiu = false; segura.clear(); P.rota = null; P.anda = false;
+    document.body.classList.add('em-cena');
+    CONVERSA.abre(ctxCena = {
+      quem: 'galo', nome: 'Galo', rotulo: V.titulo, roteiro: V.passos, tempo: V.tempo, fim: 'Encerrar a cena',
+      genero: EU.ap.rosto === 'menina' ? 'a' : 'o',
+      falante: { galo: n.ator, eu: J }, folhas: { galo: n.folha, eu: FOLHA },
+      elenco: { galo: ANIMA.ELENCO.galo, eu: ANIMA.ELENCO.jogador },
+      // uma ação por vez: a anterior termina (de uma vez, se ainda estava andando) antes de a próxima começar
+      palco: async id => {
+        if (SO_EFEITO.has(id)) { PALCO[id](); return atual }   // luz e som não apressam quem está andando
+        if (id === 'revela') { atual = Promise.resolve(atual).then(() => emCena && PALCO.revela()); return atual }   // a coluna nasce quando ele para
+        if (atual) { adianta(); await atual } if (!emCena) return;
+        pressa = false; atual = Promise.resolve(PALCO[id] && PALCO[id]()); return atual;
+      },
+      pronto: () => Promise.resolve(atual), adianta, painelMudou: () => { painelOff = null },
+      topoPainel: () => { const r = $('#mundo').getBoundingClientRect(); return r.top + (108 - camY) * ES },   // logo abaixo das chamas das velas (y 108 da arte): a borda não corta chama
+      fecha: async () => {
+        adianta(); await atual; atual = null; foco = null; pressa = false;
+        noite.classList.remove('pisca'); clearTimeout(noite.t); clarao.classList.remove('vai'); extraLuz = [];
+        const volta = () => { escuro(0, 900); apaga(0, 900); pintaTempo(); emCena = false; conversando = false; travado = false; document.body.classList.remove('em-cena'); ANIMA.acorda(); cv.focus({ preventScroll: true }); anuncia('Fim da cena.') };
+        if (saiu) {   // ele foi embora: a sala fica sem o Galo (sem etiqueta, sem botão, sem o bloqueio dele) até você sair dela
+          delete OBJ.galo; BLOQ = BLOQ.filter(b => b !== n.ficha.bloq); grade();
+          for (const el of document.querySelectorAll('#marcas [data-o="galo"], #atalhos [data-ir="galo"]')) el.remove();
+          perto = quemPerto(); acaoPinta(); marcasPos(); volta(); return
+        }
+        apaga(1, 150); await new Promise(ok => setTimeout(ok, calmo.matches ? 0 : 170));   // saiu no meio: um piscar de escuro e a sala volta a ser como era
+        galoEm(n.ficha.x, n.ficha.y, n.ficha.dir); n.alfa = n.alfaAlvo = 1; n.oculto = false; volta();
+      },
+    });
+  }
+
+  function abreJanela(o) {
+    travado = true; document.body.classList.add('janela');
+    SOM.tocar('toque', .6);
+    const ctx = {
+      ap: { ...EU.ap }, usado: EU.espelhoUsado, tempo: EST.tempoMin, atual: () => EU.ap,
+      prova: ap => BONECO.canvas(ap, false),
+      aplica: async (ap, custo) => {
+        EU.ap = { ...ap }; if (o.abre === 'espelho') { if (custo) { EST.tempoMin = Math.max(0, EST.tempoMin - custo) } EU.espelhoUsado = true }
+        guarda(); pintaTempo(); if (custo) { const q = $('#tempoQ'); q.classList.remove('cai'); void q.offsetWidth; q.classList.add('cai') } await vestir(); brilho = 1;
+      },
+      fecha: () => { travado = false; ANIMA.acorda(); document.body.classList.remove('janela'); cv.focus({ preventScroll: true }); if (ctx.aviso) anuncia(ctx.aviso) },
+    };
+    if (o.abre === 'espelho') JAN.espelho(ctx); else JAN.guarda(ctx);
+  }
+
+  /* ---------- passagens: escada, porta, vão. Andar até sumir e trocar de cômodo (ou sair para o Sistema) ---------- */
+  let atravessando = false;
+  function atravessa(id) {
+    if (atravessando) return; const o = OBJ[id];
+    atravessando = true; travado = true; segura.clear();
+    P.rota = o.saida ? o.saida(P) : [[o.alvo[0], o.alvo[1]]]; P.depois = null; P.auto = true;
+    SOM.tocar('passa', .5);
+    if (o.sai) { if (o.aviso) anuncia(o.aviso); setTimeout(() => linkSai(), calmo.matches ? 0 : 500); return }
+    setTimeout(() => muda(o.vai, CID), calmo.matches ? 0 : 520);
+  }
+  // a troca de cômodo: a cena escurece, o cômodo novo entra e o jogador aparece na porta por onde veio
+  async function muda(id, deOnde) {
+    mundo.classList.add('troca', 'apaga');
+    await new Promise(ok => setTimeout(ok, calmo.matches ? 0 : 240));
+    try { await entra(id, deOnde) } catch { atravessando = false; travado = false }
+    mundo.classList.remove('apaga'); setTimeout(() => mundo.classList.remove('troca'), 260);   // a entrada da página (0,5 s / 0,7 s) continua a de antes
+  }
+  let saindo = false, linkPronto = null;
+  function linkSai(url = SAIDA, rot = 'A planta da Casa') {
+    if (saindo) return; saindo = true; travado = true;
+    SOM.tocar('link');
+    const SAIDA_ = url, ROT = rot.replace(/^Abrir no /, 'O ');
+    const L = document.createElement('div'); L.className = 'link'; L.setAttribute('role', 'status');
+    if (calmo.matches) { L.classList.add('calmo'); L.innerHTML = `<b>Saindo · ${ROT}</b>`; document.body.append(L); setTimeout(() => { location.href = SAIDA_ }, 180); return }
+    L.innerHTML = [520, 400, 300, 210, 140, 80].map((d, i) => `<i style="--d:${d}vmin;--t:${i * .04}s"></i>`).join('') + `<b>Saindo · ${ROT}</b>`;
+    document.body.append(L); setTimeout(() => { location.href = SAIDA_ }, 950);   // o último anel fecha aos 0,9 s
+  }
+  $('#sair').addEventListener('click', e => { e.preventDefault(); if (travado && !atravessando) return; linkSai() });
+
+  /* ---------- entrar num cômodo ---------- */
+  async function entra(id, deOnde) {
+    travado = true;
+    const im = await arte(id);
+    C = COMODOS[id]; CID = id; OBJ = { ...C.obj }; fundo = im; document.body.dataset.c = id;   // OBJ é cópia: a cena pode tirar alguém da sala sem mudar o cômodo
+    try { localStorage.setItem('v3t-comodo', id) } catch {}
+    try { const u = new URL(location.href); u.searchParams.set('c', id); u.searchParams.delete('pos'); u.searchParams.delete('de'); history.replaceState(null, '', u) } catch {}
+    const c = document.createElement('canvas'); c.width = SW; c.height = SH; const x = c.getContext('2d'); x.drawImage(fundo, 0, 0);
+    FD = x.getImageData(0, 0, SW, SH).data;
+    if (C.prepara) C.prepara(FD, SW, SH);
+    BLOQ = [...C.bloq]; for (const f of Object.values(C.npc || {})) if (f.bloq) BLOQ.push(f.bloq);
+    grade(); visitas();
+    // a barra, o título e os atalhos de quem não usa as setas
+    document.title = 'DEVO · ' + C.titulo;
+    $('.onde .k').textContent = C.k; $('.onde .n').textContent = C.n;
+    cv.setAttribute('aria-label', C.rotulo);
+    const lista = Object.entries(OBJ).filter(([, o]) => o.ir);
+    $('#cenaAjuda').textContent = 'Logo depois da cena há botões para ir direto: ' + lista.map(([, o]) => o.ir.charAt(0).toLowerCase() + o.ir.slice(1)).join('; ') + '.';
+    const tinha = document.activeElement && document.activeElement.closest && document.activeElement.closest('#atalhos');
+    $('#atalhos').innerHTML = lista.map(([k, o]) => `<button data-ir="${k}">${o.ir}</button>`).join('');
+    $('#atalhos').querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { if (travado) return; vaiAte(b.dataset.ir) });
+    marcas.innerHTML = Object.entries(OBJ).filter(([, o]) => o.marca !== false).map(([k, o]) => `<div class="marca" data-o="${k}" aria-hidden="true"><span class="l"></span><b>${o.rot}</b><kbd>E</kbd></div>`).join('');
+    // por onde chega
+    const E = C.entradas[deOnde] || C.entradas[C.entrada];
+    P.rota = null; P.depois = null; P.vel = 0; P.anda = false; segura.clear(); pendente = null; mexeuJogador = false;
+    perto = null; sobre = null; marcaChao = null; faisca = []; clearTimeout(tVolta); linkPronto = null;
+    if (qs.get('pos') && !deOnde && !entrou) { const [px, py, pr] = qs.get('pos').split(',').map(Number); P.x = px; P.y = py; P.r = pr || 0; P.auto = false }
+    else if (calmo.matches) { [P.x, P.y] = E.calmo; P.r = E.dir; P.auto = false }
+    else { [P.x, P.y] = E.pos; P.rota = E.rota.map(p => [...p]); P.auto = true; P.r = E.dir; P.fimDir = E.dir }
+    entrou = true;
+    J.x = P.x; J.y = P.y; J.dir = P.r; J.dist = 0;
+    atravessando = false; saindo = false; travado = false; quadroAnt = '';
+    ladoCam = P.r === 1 ? -1 : 1; ladoPend = 0;   // cada cômodo começa com a câmera olhando para onde você entra
+    camera(true); marcasPos(); acaoPinta(); ANIMA.acorda();
+    if (tinha || document.activeElement === document.body) cv.focus({ preventScroll: true });   // quem veio pelos atalhos continua na cena
+    if (deOnde) anuncia(C.n + '.');
+  }
+  let entrou = false;
+
+  /* ---------- passos: madeira, bem baixinho (WebAudio, sem arquivo) ---------- */
+  const somPasso = (() => {
+    let ac = null, ruido = null;
+    function liga() { if (ac) return; try { ac = SOM.ctx(false); if (!ac) return;   // o mesmo áudio do Sistema (um contexto só)
+      const n = ac.sampleRate * .12; ruido = ac.createBuffer(1, n, ac.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3) } catch { ac = null } }
+    let lado = 0;
+    function passo(vol = .09, base = 520) {
+      if (!ac || !SOM.ligado) return; if (ac.state === 'suspended') ac.resume();
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), gg = ac.createGain(); s.buffer = ruido;
+      f.type = 'lowpass'; f.frequency.value = base + (lado ^= 1) * 140; f.Q.value = 1.6;
+      gg.gain.value = vol; s.playbackRate.value = .9 + Math.random() * .2; s.connect(f).connect(gg).connect(ac.destination); s.start();
+    }
+    return { liga, passo };
+  })();
+
+  /* ---------- o laço ---------- */
+  const { TEMPO } = ANIMA, VEL = TEMPO.vel;   // px por segundo na arte (o mesmo de todos)
+  let brilho = 0, passoAnt = -1;
+  function anda(dt) {
+    let dx = 0, dy = 0;
+    if (!travado || atravessando || emCena) {
+      if (segura.size && !emCena && !atravessando) { if (segura.has('esq')) dx -= 1; if (segura.has('dir')) dx += 1; if (segura.has('cima')) dy -= 1; if (segura.has('baixo')) dy += 1 }
+      else if (P.rota && P.rota.length) {
+        const [tx, ty] = P.rota[0]; const ex = tx - P.x, ey = ty - P.y, d = Math.hypot(ex, ey);
+        if (d < 1.2) { P.x = tx; P.y = ty; P.rota.shift(); if (!P.rota.length) { P.rota = null; if (P.depois) { const id = P.depois; P.depois = null; P.r = OBJ[id].olha; perto = quemPerto() || perto; examina(id) } } }
+        else { dx = ex / d; dy = ey / d }
+      }
+    }
+    const m = Math.hypot(dx, dy);
+    if (m > 0) {
+      dx /= m; dy /= m;
+      const vMax = VEL * (P.auto && !emCena ? .8 : 1), ac = vMax / TEMPO.acel;
+      let resta = Infinity; if (!segura.size && P.rota && !atravessando) { resta = 0; let px = P.x, py = P.y; for (const [qx, qy] of P.rota) { resta += Math.hypot(qx - px, qy - py); px = qx; py = qy } }   // saindo por uma passagem: não freia, some andando
+      P.vel = Math.min(P.vel + ac * dt, vMax, Math.sqrt(2 * ac * resta) + 4);
+      const v = P.vel * dt, x0 = P.x, y0 = P.y;
+      if (Math.abs(dx) > Math.abs(dy) + .05) P.r = dx < 0 ? 1 : 2; else P.r = dy < 0 ? 3 : 0;
+      const livreAqui = (x, y) => P.auto || atravessando || livre(x, y);
+      // num canto, desliza pelo eixo livre; o caminho só cai se não der para andar em nenhum dos dois
+      let mexeu = false;
+      if (livreAqui(P.x + dx * v, P.y)) { P.x += dx * v; mexeu = true }
+      if (livreAqui(P.x, P.y + dy * v)) { P.y += dy * v; mexeu = true }
+      if (!mexeu && P.rota) { P.rota = null; P.depois = null }
+      P.anda = mexeu; if (mexeu) J.dist += Math.hypot(P.x - x0, P.y - y0); else { J.dist = 0; P.vel = 0 }
+      // pisar numa passagem andando para dentro dela também atravessa (como um evento de tocar no RPG Maker); encostar também
+      if (!travado && !P.auto) for (const [id, o] of Object.entries(OBJ)) if (o.pisa && o.pisa(P, dx, dy)) { atravessa(id); break }
+    } else { P.anda = false; J.dist = 0; P.vel = 0 }
+    J.x = P.x; J.y = P.y; J.dir = P.r; J.movido = P.anda;
+    if (P.auto && !P.rota && !atravessando) { P.auto = false; if (!pendente && !mexeuJogador) P.r = P.fimDir ?? 0; P.fimDir = null; if (pendente) { const q = pendente; pendente = null; if (typeof q === 'string') vaiAte(q); else { const rota = caminho(P.x, P.y, q[0], q[1]); if (rota) { P.rota = rota; P.depois = null } } } }
+    const q = P.anda ? Math.floor(J.dist / TEMPO.passo) % 4 : -1;
+    if (q !== passoAnt && (q === 1 || q === 3)) somPasso.passo(); passoAnt = q;
+  }
+  // ao fim da rota de entrada o jogador fica virado para onde a entrada manda (na oficina, para a mesa)
+  let ladoCam = 1, ladoPend = 0, ladoDesde = 0, advX = 0;
+  const subida = () => { const h = conversando && document.querySelector('.conversa.escolhendo') && ctxCena ? ctxCena.alturaCaixa : 0; return h ? Math.max(44, Math.round(h / ES) - 60) : 44 };
+  function camera(ja) {
+    // em cômodos largos a câmera olha um pouco para onde você está virado: só troca de lado depois de 150 ms virado,
+    // desliza devagar (~250 ms) e não volta ao meio quando você olha para cima ou para baixo; com reduzir movimento fica fixa
+    let adiante = 0;
+    if (C.adiante) {
+      if (calmo.matches) adiante = C.adiante;
+      else {
+        const lado = P.r === 2 ? 1 : P.r === 1 ? -1 : 0, ag = performance.now();
+        if (lado && lado !== ladoCam && !P.auto) { if (lado !== ladoPend) { ladoPend = lado; ladoDesde = ag } else if (ag - ladoDesde > 150) ladoCam = lado } else ladoPend = 0;
+        if (ja) advX = ladoCam * C.adiante; else advX += (ladoCam * C.adiante - advX) * (1 - Math.pow(.94, DT * 60));
+        adiante = advX;
+      }
+    }
+    let ox = P.x; if (emCena && NPC.galo) { const gx = NPC.galo.ator.x; if (foco) ox = foco(); else if (!NPC.galo.oculto && Math.abs(gx - P.x) < VW - 60) ox = (gx + P.x) / 2 }
+    if (emCena && conversando && document.body.classList.contains('conversa-pe')) ox -= 30;   // celular: o retrato fica à esquerda; a cena anda um pouco para o lado, e o boneco não fica embaixo dele
+    camAlvoX = Math.max(0, Math.min(SW - VW, ox - VW / 2 + adiante)); camAlvoY = Math.max(0, Math.min(SH - VH, P.y - (C.camY || 40) + (conversando && document.body.classList.contains('conversa-pe') ? subida() : 0) - VH / 2));   // celular conversando: a cena sobe e o painel de escolhas não raspa os pés
+    if (emCena && innerHeight <= 500 && document.querySelector('.cv-painel:not([hidden])')) camAlvoY = 0;   // celular deitado com a janela aberta: na faixa de cima só a parede (nenhuma cabeça solta)
+    if (emCena && document.body.classList.contains('conversa-pe') && innerHeight > 500) {   // celular em pé com a janela do Sistema: ela corta os dois na cintura
+      const pn = document.querySelector('.cv-painel:not([hidden])');
+      if (pn) { if (painelOff == null) painelOff = (pn.getBoundingClientRect().top - mundo.getBoundingClientRect().top) / ES; camAlvoY = Math.max(0, Math.min(SH - VH, P.y - 29 - painelOff)) } else painelOff = null;
+    }
+    if (ja || calmo.matches) { camX = camAlvoX; camY = camAlvoY } else { const k = 1 - Math.pow(.88, DT * 60); camX += (camAlvoX - camX) * k; camY += (camAlvoY - camY) * k }
+  }
+  // um personagem com a luz do cômodo: sombra oval nos pés, o quadro do motor, o calor das velas e o escuro das passagens
+  function pinta(a, folha, pe, x, y, extra) {
+    const fx = Math.round(x), fy = Math.round(y), i = (Math.max(0, Math.min(SH - 1, fy)) * SW + Math.max(0, Math.min(SW - 1, fx))) * 4;
+    const L = C.luz(x, y);
+    if (L.escuro < .8) { g.globalCompositeOperation = 'multiply'; g.fillStyle = C.sombra(FD, i); g.beginPath(); g.ellipse(fx, fy - 1, 11, 3, 0, 0, 6.283); g.fill(); g.globalCompositeOperation = 'source-over' }
+    tg.clearRect(0, 0, 80, 96); tg.globalCompositeOperation = 'source-over'; ANIMA.recorta(tg, a, 0, 0, folha);
+    tg.globalCompositeOperation = 'source-atop';
+    tg.fillStyle = `rgba(255,140,70,${L.quente.toFixed(3)})`; tg.fillRect(0, 0, 80, 96);
+    if (L.escuro > 0) { tg.fillStyle = `rgba(14,6,6,${L.escuro.toFixed(2)})`; tg.fillRect(0, 0, 80, 96) }
+    if (extra) extra();
+    tg.globalCompositeOperation = 'source-over';
+    g.drawImage(tmp, fx - 40, fy - pe[a.dir]);
+  }
+  function desenha(t) {
+    if (!C || !fundo) return;
+    const cx = Math.round(camX), cy = Math.round(camY);
+    g.setTransform(1, 0, 0, 1, -cx, -cy);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    g.drawImage(fundo, 0, 0);
+    const vivo = !calmo.matches && !FOTO;
+    if (C.atras) C.atras(g, t, vivo, DT);
+    // marca do clique no chão
+    if (marcaChao) { const k = Math.min(1, marcaChao.t / .35), a = 1 - marcaChao.t / .6; if (a > 0) { g.strokeStyle = `rgba(143,227,255,${a.toFixed(2)})`; g.lineWidth = 1; g.beginPath(); g.ellipse(Math.round(marcaChao.x) + .5, Math.round(marcaChao.y) + .5, 3 + 5 * k, 1 + 2 * k, 0, 0, 6.283); g.stroke() } }
+    // os personagens, de trás para a frente (quem está mais embaixo na tela passa na frente)
+    const fila = [];
+    if (FOLHA) fila.push({ y: P.y, f: () => pinta(J, FOLHA, PES, P.x, P.y, brilho > 0 ? () => { tg.fillStyle = `rgba(255,236,200,${(brilho * .55).toFixed(2)})`; tg.fillRect(0, 0, 80, 96) } : null) });
+    for (const n of Object.values(NPC)) if (n.folha && !n.oculto) fila.push({ y: n.ator.y, f: () => { g.globalAlpha = n.alfa ?? 1; pinta(n.ator, n.folha, n.pes, n.ator.x, n.ator.y); g.globalAlpha = 1 } });
+    // os móveis que ficam na frente de quem passa atrás deles: redesenha só os pedaços do móvel, na ordem certa
+    for (const m of C.frenteDe || []) fila.push({ y: m.base, f: () => { for (const [a, b, c, e] of m.rects) g.drawImage(fundo, a, b, c - a, e - b, a, b, c - a, e - b) } });
+    fila.sort((a, b) => a.y - b.y).forEach(q => q.f());
+    if (FOLHA && brilho > 0) { brilho = Math.max(0, brilho - 1.1 * DT); if (vivo) for (let k = 0; k < 2; k++) faisca.push({ x: P.x - 14 + Math.random() * 28, y: P.y - PES[P.r] + 20 + Math.random() * 70, v: 1 }) }
+    // faíscas (ao trocar de aparência ou de roupa)
+    for (const f of faisca) { f.y -= 30 * DT; f.v -= 1.8 * DT; g.fillStyle = `rgba(255,236,190,${Math.max(0, f.v).toFixed(2)})`; g.fillRect(Math.round(f.x), Math.round(f.y), 1, 1); if (f.v > .6) { g.fillRect(Math.round(f.x) - 1, Math.round(f.y), 3, 1); g.fillRect(Math.round(f.x), Math.round(f.y) - 1, 1, 3) } }
+    faisca = faisca.filter(f => f.v > 0);
+    if (C.frente) C.frente(g, t, vivo);
+    // destaque do que está perto (ou sob o mouse): cantoneiras do Sistema em volta
+    const d = conversando ? null : perto || sobre;   // conversando, a cena é palco: sem cantoneiras
+    if (d && OBJ[d]) {
+      const o = OBJ[d], [a, b, c, e] = o.caixa, k = vivo ? (Math.sin(t / 260) + 1) / 2 : 1, m = 2 + Math.round(k);
+      g.globalCompositeOperation = 'source-over'; g.fillStyle = perto ? 'rgba(143,227,255,.9)' : 'rgba(143,227,255,.55)';
+      const L = 6; [[a - m, b - m, 1, 1], [c + m, b - m, -1, 1], [a - m, e + m, 1, -1], [c + m, e + m, -1, -1]].forEach(([x, y, sx_, sy_]) => { g.fillRect(sx_ > 0 ? x : x - L + 1, y, L, 1); g.fillRect(x, sy_ > 0 ? y : y - L + 1, 1, L) });
+    }
+    g.globalCompositeOperation = 'source-over'; g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  let faisca = [], DT = 1 / 60, camAnt = '', passoGalo = -1;
+  function laco(dt, now) {
+    DT = dt;
+    if (!C) return;
+    if (FOLHA) { anda(dt); camera(false); ANIMA.atualiza(J, dt, now, !FOTO) }
+    for (const n of Object.values(NPC)) if (n.folha) ANIMA.atualiza(n.ator, dt, now, !FOTO);
+    if (esperaJ && !P.rota) { const f = esperaJ; esperaJ = null; f() }
+    if (emCena && NPC.galo) { const a = NPC.galo.ator, q = a.rota && !NPC.galo.oculto ? Math.floor(a.dist / TEMPO.passo) % 4 : -1;   // os passos dele também soam (mais graves)
+      if (q !== passoGalo && (q === 1 || q === 3)) somPasso.passo(.07, 380); passoGalo = q }
+    for (const n of Object.values(NPC)) if (n.alfaAlvo != null && n.alfa !== n.alfaAlvo) { n.alfa = Math.max(0, Math.min(1, n.alfa + Math.sign(n.alfaAlvo - n.alfa) * dt / .22)); if (n.alfa === 0) n.oculto = true; quadroAnt = '' }
+    if (emCena || noiteViva) luzes();
+    if (emCena) { if (clarao.classList.contains('vai') && NPC.galo) { clarao.style.setProperty('--es', ES); clarao.style.left = Math.round((NPC.galo.ator.x - camX) * ES) + 'px'; clarao.style.top = Math.round((NPC.galo.ator.y - camY) * ES) + 'px' } }
+    if (marcaChao) { marcaChao.t += dt; if (marcaChao.t >= .6) marcaChao = null }   // a marca do clique some no tempo, desenhando ou não
+    if (P.anda) marcasSob();
+    const p = quemPerto(); if (p !== perto) { perto = p; acaoPinta(); marcasPos(); if (p) SOM.tocar('passa', .35) }
+    if (travado && !atravessando && document.body.classList.contains('janela')) return;
+    // com movimento reduzido nada pulsa: só redesenha quando algo mudou
+    const vivoL = !calmo.matches && !FOTO, qk = vivoL ? '' : [CID, P.x, P.y, P.r, P.anda, J.col, J.r, camX, camY, perto, sobre, faisca.length, brilho, versaoFolha, atravessando, marcaChao ? Math.round(marcaChao.t * 20) : -1, Object.values(NPC).map(n => n.ator.chave + (n.folha ? 1 : 0)).join('/')].join();
+    if (vivoL || qk !== quadroAnt) { quadroAnt = qk; desenha(now) }
+    const cq = Math.round(camX * ES) + ',' + Math.round(camY * ES); if (cq !== camAnt) { const yMudou = camAnt.split(',')[1] !== cq.split(',')[1]; camAnt = cq; marcasPos(); if (yMudou && emCena && ctxCena && ctxCena.camMudou) ctxCena.camMudou() }   // o topo da janela só depende da altura
+  }
+
+  /* ---------- a etiqueta do Sistema sobre o que dá para examinar ---------- */
+  function marcasPos() {
+    if (!marcas.children.length) return;
+    for (const el of marcas.children) {
+      const o = OBJ[el.dataset.o]; if (!o) continue;
+      const W = VW * ES, meia = (el.offsetWidth || 120) / 2 + 6;
+      const [ca, cb, cc] = o.caixa, saida = !!(o.vai || o.sai), lo = Math.max(ca, camX + 12), hi = Math.min(cc, camX + VW - 12), ax = saida ? o.ancora[0] : lo > hi ? Math.max(ca, Math.min(cc, camX + VW / 2)) : Math.max(lo, Math.min(hi, o.ancora[0])), t = saida ? 0 : Math.min(1, Math.abs(o.ancora[0] - ax) / 24), ay = o.ancora[1] + (Math.max(o.ancora[1], cb + 26) - o.ancora[1]) * t;   // âncora fora da câmera: vai para o meio da parte visível do objeto
+      const x0 = Math.round((ax - camX) * ES), x = Math.max(meia, Math.min(W - meia, x0));   // a etiqueta não sai da tela
+      const alto = (el.offsetHeight || 28) + 8, y = Math.max(alto, Math.round((ay - camY) * ES));   // nem por cima
+      const [a, , c] = o.caixa, vis = Math.max(0, Math.min(c, camX + VW) - Math.max(a, camX)) / (c - a); if (saida) el.classList.remove('fora'); else if (vis < .25) el.classList.add('fora'); else if (vis > .35) el.classList.remove('fora');   // some abaixo de 25% à vista e volta acima de 35% (com folga, para não piscar)   // as saídas ficam sempre à vista, presas na borda
+      el.style.transform = `translate(${x}px,${y}px)`; el._r = [x - meia + 6, y - alto + 8, x + meia - 6, y];
+      el.classList.toggle('on', perto === el.dataset.o);
+    }
+    marcasSob();
+  }
+  // a etiqueta que cai em cima do jogador fica transparente (ele está na cena; a etiqueta não pode parecer colada nele)
+  function marcasSob() {
+    const a = (P.x - 15 - camX) * ES, b = (P.y - 84 - camY) * ES, c = (P.x + 15 - camX) * ES, d = (P.y - camY) * ES;
+    for (const el of marcas.children) { const q = el._r; el.classList.toggle('sob', !!q && q[0] < c && q[2] > a && q[1] < d && q[3] > b) }
+  }
+  marcas.addEventListener('pointerdown', e => { const m = e.target.closest('.marca'); if (!m || travado) return; e.preventDefault(); vaiAte(m.dataset.o) });
+  function acaoPinta() {
+    if (linkPronto && linkPronto !== perto) linkPronto = null;   // saiu de perto: volta a ser só examinar
+    const b = $('#acao'), o = OBJ[perto]; b.disabled = !perto; $('#acaoTxt').textContent = o ? (linkPronto === perto && o.link ? o.link.rot : o.acao || 'Examinar') : 'Examinar';
+    b.classList.toggle('pronto', !!perto);
+    const toque = matchMedia('(pointer:coarse)').matches;
+    $('#ondeEstou').textContent = o ? `Perto ${de(o)}. ${toque ? 'Toque em ' + (o.acao || 'Examinar') : 'Aperte E para ' + (o.verbo || 'examinar')}.` : '';
+  }
+
+  /* ---------- a barra ---------- */
+  function pintaTempo() { $('#tempoTxt').textContent = fmtTempo(EST.tempoMin); $('#tempoQ').setAttribute('aria-label', 'Tempo: ' + fmtTempo(EST.tempoMin)) }
+  $('#icSair').innerHTML = ICONE.voltar;
+  const pintaTema = () => { const e = document.documentElement.dataset.tema === 'escuro'; $('#btTema').innerHTML = e ? ICONE.sol : ICONE.lua; $('#btTema').setAttribute('aria-label', e ? 'Mudar para o tema claro' : 'Mudar para o tema escuro') };
+  const pintaSom = () => { $('#btSom').innerHTML = SOM.ligado ? ICONE.som : ICONE.mudo; $('#btSom').setAttribute('aria-pressed', SOM.ligado ? 'true' : 'false') };
+  $('#btTema').onclick = () => { const novo = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro'; SOM.tocar('tema', .7); document.documentElement.dataset.tema = novo; try { localStorage.setItem('devo-sis-tema', novo) } catch {} pintaTema() };
+  $('#btSom').onclick = () => { SOM.ligado = !SOM.ligado; pintaSom(); SOM.tocar('toque') };
+  pintaTema(); pintaSom(); pintaTempo();
+  if (!SIS.fino.matches) $('#dicaTeclas').hidden = true; else setTimeout(() => $('#dicaTeclas').classList.add('some'), 9000);
+
+  // voltar pelo histórico (página guardada pelo navegador): destrava e põe o jogador de novo na entrada
+  addEventListener('pageshow', e => { if (e.persisted) { ANIMA.acorda(); document.querySelectorAll('.link').forEach(n => n.remove()); mundo.classList.remove('apaga'); entra(CID || 'quarto', null) } });
+
+  /* ---------- começar ---------- */
+  addEventListener('resize', () => { painelOff = null }); addEventListener('resize', medir);
+  cv.tabIndex = 0;
+  const inicial = COMODOS[qs.get('c')] ? qs.get('c') : qs.get('cena') === 'visita' ? 'sala' : 'quarto';   // a visita acontece na sala
+  Promise.all([arte(inicial), vestir()]).then(async () => {
+    medir();
+    await entra(inicial, qs.get('de') || null);
+    if (qs.get('cena') === 'visita' && CID === 'sala') { const tenta = (k = 0) => { if (NPC.galo && NPC.galo.folha) abreVisita(); else if (k < 40) setTimeout(() => tenta(k + 1), 100) }; tenta() }
+    if (qs.get('abrir') && OBJ[qs.get('abrir')]) setTimeout(() => { const id = qs.get('abrir'); P.x = OBJ[id].alvo[0]; P.y = OBJ[id].alvo[1]; P.rota = null; P.auto = false; perto = id; examina(id) }, 200);
+    // o mesmo relógio de todos os personagens. Com "reduzir movimento" (nada pulsa) ou com uma janela aberta, ele dorme
+    // quando nada se mexe e acorda com qualquer tecla, toque ou mudança de tamanho
+    const janela = () => travado && !atravessando && document.body.classList.contains('janela');
+    ANIMA.relogio(laco, () => !janela() && (J.fala || esperaJ || Object.values(NPC).some(n => n.ator.fala || n.ator.rota || (n.alfaAlvo != null && n.alfa !== n.alfaAlvo)) || (!calmo.matches && !FOTO) || P.anda || P.rota || P.auto || atravessando || segura.size || marcaChao || brilho > 0 || faisca.length || Math.abs(camAlvoX - camX) > .3 || Math.abs(camAlvoY - camY) > .3));
+    // click: o leitor de tela ativa só com click
+    for (const ev of ['keydown', 'pointerdown', 'pointermove', 'click', 'resize', 'focus']) addEventListener(ev, () => ANIMA.acorda(), { capture: true, passive: true });
+    document.body.classList.add('pronto');
+  });
+  window.QUARTO = { abreVisita, P, J, get OBJ() { return OBJ }, livre: (x, y) => livre(x, y), EU, get C() { return C }, get CID() { return CID }, NPC, entra };
+})();
