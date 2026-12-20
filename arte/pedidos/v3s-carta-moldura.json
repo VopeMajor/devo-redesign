@@ -1,0 +1,13 @@
+{
+  "id": "v3s-carta-moldura",
+  "titulo": "DEVO v3 Sistema — moldura das cartas (art nouveau, como a referência do dono)",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "referencias": ["arte/referencias/v3s-carta/molde-ref.png"],
+  "prompt": "A tall collectible tarot-style trading card frame, drawn exactly in the layout and style of the reference image: hand-inked illustration with warm watercolour shading, Alphonse Mucha art nouveau. A rounded orange speckled paper border with a mottled texture surrounds a cream aged-parchment card. A thick ornate gold frame with dark brown ink outlines and engraved highlights wraps a tall window with an arched top; whiplash art nouveau curves and curling tendrils run along its sides and shoulders. At the top centre sits a round gold medallion holding an eight-pointed gold compass star on deep navy, with stylised red and gold sun flames fanning out to the left and right along the top edge. A six-pointed faceted gold star is pinned to the middle of the left side and another to the middle of the right side. Under the window a blank curled gold ribbon banner with scrolled ends spans the card. Below it an empty information table of thin gold double lines on cream parchment: three cells in the top row, then two rows each split into a narrow left cell and a wide right cell, tiny four-pointed gold sparkle stars at the line crossings, and a small gold crescent moon at the bottom centre. The tall arched window is completely filled with flat pure black. The ribbon is plain gold with no writing. All table cells are empty cream parchment. Rich, intricate, hand-painted detail, symmetric, seen straight on, the whole card fills the image.",
+  "negative": "text, letters, words, numbers, writing on the ribbon, icons inside the table, characters, people, faces, animals, illustration inside the window, scenery inside the window, flowers inside the window, watermark, logo, signature, photo, 3d render, cgi, plastic, blurry, low detail, flat vector, simple shapes, tilted, perspective, cropped card",
+  "largura": 720,
+  "altura": 1600,
+  "variacoes": [{"seed": 20121}, {"seed": 20122}, {"seed": 20123}, {"seed": 20124}],
+  "pos": {"remover_fundo": false, "tamanho_final": 1600, "margem": 0, "derivados": []}
+}
