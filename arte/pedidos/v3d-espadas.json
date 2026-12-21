@@ -1,0 +1,27 @@
+{
+  "id": "v3d-espadas",
+  "titulo": "DEVO v3 Perfil (estilo Discord) — espadas cruzadas",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Two slim ornate steel longswords crossed in an X, silver blades with thin glowing cyan rune lines, dark navy leather grips and small gothic crossguards, seen from the front. Discord shop avatar decoration asset style: clean flat cel-shaded vector illustration with bold smooth dark navy outlines, two-tone shading, crisp specular highlights and a soft cyan neon glow along the edges, polished mobile game sticker look, simple readable silhouette that still reads at small size. A single isolated object centred on a plain flat white background, with generous empty margin around it.",
+  "negative": "text, letters, numbers, watermark, logo, signature, photo, realistic painting, 3d render, blurry, background scenery, frame, border, circle, ring, person, face, multiple copies",
+  "largura": 1024,
+  "altura": 1024,
+  "variacoes": [
+    {
+      "seed": 30201
+    },
+    {
+      "seed": 30202
+    },
+    {
+      "seed": 30203
+    }
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1024,
+    "margem": 0,
+    "derivados": []
+  }
+}

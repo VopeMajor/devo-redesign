@@ -1,0 +1,27 @@
+{
+  "id": "v3d-asas-aco",
+  "titulo": "DEVO v3 Perfil (estilo Discord) — asas de aço",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "A symmetric pair of spread angel wings made of polished steel feathers, gunmetal and silver with thin glowing cyan lines tracing each feather, seen from the front, wings spread wide and slightly raised, nothing between the two wings. Discord shop avatar decoration asset style: clean flat cel-shaded vector illustration with bold smooth dark navy outlines, two-tone shading, crisp specular highlights and a soft cyan neon glow along the edges, polished mobile game sticker look, simple readable silhouette that still reads at small size. A single isolated object centred on a plain flat white background, with generous empty margin around it.",
+  "negative": "text, letters, numbers, watermark, logo, signature, photo, realistic painting, 3d render, blurry, background scenery, frame, border, circle, ring, person, face, multiple copies",
+  "largura": 1024,
+  "altura": 1024,
+  "variacoes": [
+    {
+      "seed": 30201
+    },
+    {
+      "seed": 30202
+    },
+    {
+      "seed": 30203
+    }
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1024,
+    "margem": 0,
+    "derivados": []
+  }
+}
