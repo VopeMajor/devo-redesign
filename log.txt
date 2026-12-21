@@ -1,0 +1,9 @@
+[v3c-catedral-nevoa] v01: @cf/black-forest-labs/flux-2-klein-9b seed=30111 1536x576 passos=None (~1,364 neurônios)
+    ok em 5.0s, 1536x576
+[v3c-catedral-nevoa] v02: @cf/black-forest-labs/flux-2-klein-9b seed=30112 1536x576 passos=None (~1,364 neurônios)
+    ok em 5.5s, 1536x576
+[v3c-catedral-nevoa] v03: @cf/black-forest-labs/flux-2-klein-9b seed=30113 1536x576 passos=None (~1,364 neurônios)
+    ok em 3.1s, 1536x576
+[v3c-catedral-nevoa] v01: mantido; sem avisos
+[v3c-catedral-nevoa] v02: mantido; sem avisos
+[v3c-catedral-nevoa] v03: mantido; sem avisos

@@ -1,0 +1,51 @@
+{
+  "id": "v3c-catedral-nevoa",
+  "titulo": "DEVO v3 Perfil — borda do perfil: catedral ao luar com névoa",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Wide anime background illustration for a game profile banner: a gothic cathedral with tall spires and a glowing rose window silhouetted against a huge pale full moon, deep navy and violet night sky with scattered stars, thick silver mist rolling over a graveyard with leaning tombstones and bare twisted trees in the foreground, a few bats flying near the moon. Painted anime background art in the style of a high-end visual novel, cinematic, moody, rich detail, soft moonlight rim light.",
+  "negative": "text, letters, words, numbers, watermark, logo, signature, photo, 3d render, cgi, plastic, blurry, low detail, flat vector, simple shapes, cropped, frame cut off, person inside the circle, face inside the circle, characters, people",
+  "largura": 1536,
+  "altura": 576,
+  "variacoes": [
+    {
+      "seed": 30111,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1536,
+      "altura": 576,
+      "prompt_extra": "",
+      "n": 1
+    },
+    {
+      "seed": 30112,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1536,
+      "altura": 576,
+      "prompt_extra": "",
+      "n": 2
+    },
+    {
+      "seed": 30113,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1536,
+      "altura": 576,
+      "prompt_extra": "",
+      "n": 3
+    }
+  ],
+  "pos": {
+    "remover_fundo": false,
+    "tamanho_final": 1536,
+    "margem": 0,
+    "derivados": [],
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null,
+  "referencias": []
+}
