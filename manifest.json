@@ -1,0 +1,72 @@
+{
+  "pedido": "v3c-gato-velas",
+  "titulo": "DEVO v3 Perfil — moldura do avatar: gato preto dormindo nas velas",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 30101,
+      "passos": null,
+      "segundos": 3.0,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3c-gato-velas--v01--1024.png",
+          "bytes": 1180993
+        },
+        {
+          "arquivo": "v3c-gato-velas--v01--1024.webp",
+          "bytes": 228372
+        }
+      ],
+      "segundos_pos": 29.4,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 30102,
+      "passos": null,
+      "segundos": 2.8,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3c-gato-velas--v02--1024.png",
+          "bytes": 1271241
+        },
+        {
+          "arquivo": "v3c-gato-velas--v02--1024.webp",
+          "bytes": 235840
+        }
+      ],
+      "segundos_pos": 24.2,
+      "avisos": []
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 30103,
+      "passos": null,
+      "segundos": 2.6,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3c-gato-velas--v03--1024.png",
+          "bytes": 1283635
+        },
+        {
+          "arquivo": "v3c-gato-velas--v03--1024.webp",
+          "bytes": 227958
+        }
+      ],
+      "segundos_pos": 23.7,
+      "avisos": []
+    }
+  ]
+}
