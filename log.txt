@@ -1,0 +1,9 @@
+[v3c-relogio-engrenagens] v01: @cf/black-forest-labs/flux-2-klein-9b seed=30101 1024x1024 passos=None (~1,364 neurônios)
+    ok em 3.3s, 1024x1024
+[v3c-relogio-engrenagens] v02: @cf/black-forest-labs/flux-2-klein-9b seed=30102 1024x1024 passos=None (~1,364 neurônios)
+    ok em 4.9s, 1024x1024
+[v3c-relogio-engrenagens] v03: @cf/black-forest-labs/flux-2-klein-9b seed=30103 1024x1024 passos=None (~1,364 neurônios)
+    ok em 3.6s, 1024x1024
+[v3c-relogio-engrenagens] v01: rembg:birefnet-general; objeto encosta na borda — o gerador pode ter cortado a peça; peça mais margem
+[v3c-relogio-engrenagens] v02: rembg:birefnet-general; sem avisos
+[v3c-relogio-engrenagens] v03: rembg:birefnet-general; sem avisos

@@ -1,0 +1,74 @@
+{
+  "pedido": "v3c-relogio-engrenagens",
+  "titulo": "DEVO v3 Perfil — moldura do avatar: relógio de engrenagens douradas",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 30101,
+      "passos": null,
+      "segundos": 3.3,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3c-relogio-engrenagens--v01--1024.png",
+          "bytes": 1330631
+        },
+        {
+          "arquivo": "v3c-relogio-engrenagens--v01--1024.webp",
+          "bytes": 277360
+        }
+      ],
+      "segundos_pos": 28.5,
+      "avisos": [
+        "objeto encosta na borda — o gerador pode ter cortado a peça; peça mais margem"
+      ]
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 30102,
+      "passos": null,
+      "segundos": 4.9,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3c-relogio-engrenagens--v02--1024.png",
+          "bytes": 1079344
+        },
+        {
+          "arquivo": "v3c-relogio-engrenagens--v02--1024.webp",
+          "bytes": 238662
+        }
+      ],
+      "segundos_pos": 23.9,
+      "avisos": []
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 30103,
+      "passos": null,
+      "segundos": 3.6,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3c-relogio-engrenagens--v03--1024.png",
+          "bytes": 1179037
+        },
+        {
+          "arquivo": "v3c-relogio-engrenagens--v03--1024.webp",
+          "bytes": 250630
+        }
+      ],
+      "segundos_pos": 22.8,
+      "avisos": []
+    }
+  ]
+}
