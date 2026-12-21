@@ -1,0 +1,27 @@
+{
+  "id": "v3c-ampulheta-alada",
+  "titulo": "DEVO v3 Perfil — emblema: ampulheta alada",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "A single game badge icon, centred, seen straight on, on a plain flat white background: an ornate golden hourglass with crimson glowing sand, framed by a pair of spread white feathered angel wings behind it and a small gold crown on top, a red ribbon tied around the middle with tails, tiny sparkles. Polished anime game item icon, crisp ink outline, rich shading and specular highlights, jewel-like, premium, intricate detail. The icon fills about 80 percent of the image.",
+  "negative": "text, letters, words, numbers, watermark, logo, signature, photo, 3d render, cgi, plastic, blurry, low detail, flat vector, simple shapes, cropped, frame cut off, person inside the circle, face inside the circle",
+  "largura": 1024,
+  "altura": 1024,
+  "variacoes": [
+    {
+      "seed": 30101
+    },
+    {
+      "seed": 30102
+    },
+    {
+      "seed": 30103
+    }
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1024,
+    "margem": 0,
+    "derivados": []
+  }
+}
