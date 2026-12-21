@@ -1,0 +1,75 @@
+{
+  "pedido": "v3c-rosas-espinhos",
+  "titulo": "DEVO v3 Perfil — moldura do avatar: coroa de rosas e espinhos",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 30101,
+      "passos": null,
+      "segundos": 4.7,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "ilhas_removidas": 8,
+      "arquivos": [
+        {
+          "arquivo": "v3c-rosas-espinhos--v01--1024.png",
+          "bytes": 1118733
+        },
+        {
+          "arquivo": "v3c-rosas-espinhos--v01--1024.webp",
+          "bytes": 220724
+        }
+      ],
+      "segundos_pos": 28.7,
+      "avisos": []
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 30102,
+      "passos": null,
+      "segundos": 5.0,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "ilhas_removidas": 5,
+      "arquivos": [
+        {
+          "arquivo": "v3c-rosas-espinhos--v02--1024.png",
+          "bytes": 1089584
+        },
+        {
+          "arquivo": "v3c-rosas-espinhos--v02--1024.webp",
+          "bytes": 212306
+        }
+      ],
+      "segundos_pos": 24.5,
+      "avisos": []
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 30103,
+      "passos": null,
+      "segundos": 4.2,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "ilhas_removidas": 1,
+      "arquivos": [
+        {
+          "arquivo": "v3c-rosas-espinhos--v03--1024.png",
+          "bytes": 1156510
+        },
+        {
+          "arquivo": "v3c-rosas-espinhos--v03--1024.webp",
+          "bytes": 238916
+        }
+      ],
+      "segundos_pos": 24.3,
+      "avisos": []
+    }
+  ]
+}
