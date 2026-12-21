@@ -82,6 +82,7 @@
     arcanos: sv(`<g transform="rotate(-9 16 16)">${both('', 'M9.5 3.6h13a1.5 1.5 0 0 1 1.5 1.5v21.8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 8 26.9V5.1a1.5 1.5 0 0 1 1.5-1.5z')}<rect class="o" x="10.3" y="6" width="11.4" height="20" rx=".6"/><circle class="o" cx="16" cy="13.6" r="4.8"/><path class="o" d="M16 7.4v1.4M16 18.4v1.4M9.8 13.6h1.4M20.8 13.6h1.4M11.6 9.2l1 1M20.4 9.2l-1 1M11.6 18l1-1M20.4 18l-1-1"/><path d="M12.4 13.6q3.6-3.4 7.2 0q-3.6 3.4-7.2 0z"/><circle class="g" cx="16" cy="13.6" r="1.7"/><path class="o" d="M13.4 21.8l2 2.6M15.4 21.8l-2 2.6M17.9 21.8v2.6"/></g>`),
     poco: sv(`${both('', 'M5 9.8L16 3.4l11 6.4z')}<path d="M3.6 10.6L16 3.4l12.4 7.2"/><path d="M8 10.4V20.2M24 10.4V20.2M8 12h16"/><rect class="f" x="12.4" y="10.6" width="7.2" height="2.8" rx="1"/><rect x="12.4" y="10.6" width="7.2" height="2.8" rx="1"/><path d="M24 12h3.4v3.4"/><circle class="g" cx="27.4" cy="16.6" r="1.6"/><path class="o" d="M16 13.4v2"/>${both('', 'M13.9 15.4h4.2l-.7 3h-2.8z')}${both('', 'M4.6 20.2h22.8v6.6a1.6 1.6 0 0 1-1.6 1.6H6.2a1.6 1.6 0 0 1-1.6-1.6z')}<path class="o" d="M4.6 22.8h22.8M4.6 25.6h22.8M10.4 20.2v2.6M16 20.2v2.6M21.6 20.2v2.6M7.6 22.8v2.8M13.2 22.8v2.8M18.8 22.8v2.8M24.4 22.8v2.8M10.4 25.6v2.8M16 25.6v2.8M21.6 25.6v2.8"/>`),
     casa: sv(`${both('', 'M7 28.4V16L16 7.4l9 8.6v12.4z')}<path d="M4.4 17.6L16 6.4l11.6 11.2"/><path class="o" d="M7.6 16L16 8l8.4 8"/><path d="M16 6.4V1.8M14.2 3.2h3.6"/><path d="M21.8 10.4V5.4h2.6v7.4"/><circle class="o" cx="16" cy="15.8" r="3.1"/><path class="o" d="M16 12.7v6.2M13.3 14.2l5.4 3.1M13.3 17.4l5.4-3.1"/><circle class="g" cx="16" cy="15.8" r="1.3"/><path d="M13.3 28.4v-3.8q0-2.7 2.7-4.1q2.7 1.4 2.7 4.1v3.8"/><path class="o" d="M9.4 24.6v-2.4q0-1.5 1.3-2.4q1.3.9 1.3 2.4v2.4zM20 24.6v-2.4q0-1.5 1.3-2.4q1.3.9 1.3 2.4v2.4z"/>`),
+    mensagens: sv(`${both('', 'M5.6 6.4h15.2a1.6 1.6 0 0 1 1.6 1.6v9.6a1.6 1.6 0 0 1-1.6 1.6h-8.4l-4.6 4v-4H5.6A1.6 1.6 0 0 1 4 17.6V8a1.6 1.6 0 0 1 1.6-1.6z')}<path class="o" d="M7.4 10.6h11.6M7.4 14.2h7.6"/><path d="M24.8 11.6h1.6a1.6 1.6 0 0 1 1.6 1.6v8.4a1.6 1.6 0 0 1-1.6 1.6h-1v3.6l-4-3.6h-6.2a1.6 1.6 0 0 1-1.6-1.6v-.4"/><path class="o" d="M16 2.4v2.2M16 27.2v2.4"/><path class="g" d="M21.4 13.2l1.6 1.6-1.6 1.6-1.6-1.6z"/>`),
     sino: sv(`${both('', 'M8.2 21.4c1.4-1.6 1.6-3.4 1.6-7.2a6.2 6.2 0 0 1 12.4 0c0 3.8.2 5.6 1.6 7.2z')}<path d="M6.4 21.4h19.2"/><path d="M13.6 24.2a2.4 2.4 0 0 0 4.8 0"/><path class="o" d="M10.4 16.8h11.2M11.6 12.4h8.8"/><circle class="o" cx="16" cy="6.2" r="1.6"/><path class="o" d="M4.6 9q-1.4 2.6 0 5.2M27.4 9q1.4 2.6 0 5.2"/><circle class="g" cx="16" cy="24.8" r="1.6"/>`),
     sol: sv(`<circle class="f" cx="16" cy="16" r="6.2"/><circle cx="16" cy="16" r="6.2"/><circle class="o" cx="16" cy="16" r="3.8"/><path d="M16 3.2v4.2M16 24.6v4.2M3.2 16h4.2M24.6 16h4.2"/><path class="g" d="M7.1 7.1l2.3.7.7 2.3-2.3-.7zM24.9 7.1l-.7 2.3-2.3.7.7-2.3zM7.1 24.9l.7-2.3 2.3-.7-.7 2.3zM24.9 24.9l-2.3-.7-.7-2.3 2.3.7z"/><circle class="g" cx="16" cy="16" r="1.3"/>`),
     lua: sv(`${both('', 'M24.6 19.8A9.6 9.6 0 0 1 12.2 7.4a9.6 9.6 0 1 0 12.4 12.4z')}<path class="o" d="M21.4 22.6A7.2 7.2 0 0 1 9.4 10.6"/><path class="g" d="M23.2 4.4l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z"/><circle class="g" cx="27.6" cy="13.4" r=".9"/><circle class="o" cx="12.4" cy="21.8" r="1.2"/>`),
@@ -109,9 +110,9 @@
 
   /* ---------- rotas: cada tela se registra em SIS.telas ---------- */
   const TELAS = {};
-  const ORDEM = ['inicio', 'status', 'cartas', 'arcanos', 'poco', 'casa'];
+  const ORDEM = ['inicio', 'status', 'cartas', 'arcanos', 'poco', 'casa', 'mensagens'];
   const SOM_TELA = { cartas: 'baralho', arcanos: 'rolar', poco: 'desce' };
-  const NOMES = { inicio: ['O núcleo', 'Início'], status: ['A ficha', 'Status'], cartas: ['O leque', 'Cartas'], arcanos: ['A roda', 'Arcanos'], poco: ['O abismo', 'Poço'], casa: ['A planta', 'Casa'] };
+  const NOMES = { inicio: ['O núcleo', 'Início'], status: ['A ficha', 'Status'], cartas: ['O leque', 'Cartas'], arcanos: ['A roda', 'Arcanos'], poco: ['O abismo', 'Poço'], mensagens: ['O canal', 'Mensagens'], casa: ['A planta', 'Casa'] };
   let atual = null, telaEl = null, saida = null, irFoco = false;
   function vai(nome, primeira) {
     if (!TELAS[nome]) nome = 'inicio'; if (nome === atual) return;
@@ -162,9 +163,48 @@
     setInterval(() => { if (!document.hidden) poeira(1) }, 1400);
     addEventListener('pageshow', e => { if (e.persisted) document.querySelectorAll('.link').forEach(n => n.remove()) });
     // o rosto do jogador na barra: o sprite do Quarto (sistema/retratos.js), se carregou
-    if (window.SIS_ROSTO) window.SIS_ROSTO($('#rostoEu')); else $('#rostoEu').innerHTML = `<span class="ini">${EST.nome[0]}</span>`;
+    // a foto de perfil será a que o jogador escolher; até lá, o ícone padrão de perfil (pedido do dono, 20/12)
+    if (EST.foto) $('#rostoEu').innerHTML = `<img src="${EST.foto}" alt="">`; else $('#rostoEu').innerHTML = '<svg class="sem-foto" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="44" r="22"/><path d="M14 120c0-28 20-46 46-46s46 18 46 46z" opacity=".8"/></svg>';
     vai(location.hash.slice(1) || 'inicio', true);
   }
 
-  window.SIS = { $, calmo, fino, SOM, estoura, poeira, raios, ICONE, EST, fmtTempo, pintaTempo, ganhaTempo, toast, abrir, fechar, telas: TELAS, vai, montar, cor };
+  // celular sem rolar para baixo (pedido do dono, 21/12): as partes de uma tela viram páginas lado a lado,
+  // com abas no alto e losangos no pé. No computador nada muda (o trilho é display:contents).
+  // defs: [[elemento, 'Nome', { aviso: true, ordem: n }], ...]  — ordem = posição no celular
+  function paginas(tela, defs) {
+    const cel = matchMedia('(max-width:760px)');
+    const ordem = defs.map((d, k) => (d[2] && d[2].ordem !== undefined) ? d[2].ordem : k);
+    const vis = defs.map((d, k) => k).sort((a, b) => ordem[a] - ordem[b]);   // índices na ordem do celular
+    const ab = document.createElement('div'); ab.className = 'pg-abas';
+    ab.innerHTML = vis.map(k => { const [, nome, o = {}] = defs[k]; return `<button type="button" data-k="${k}">${nome}${o.aviso ? '<b class="pg-aviso" aria-hidden="true"></b><span class="so-leitor">, com aviso</span>' : ''}</button>` }).join('');
+    const tr = document.createElement('div'); tr.className = 'pg-trilho';
+    const pt = document.createElement('div'); pt.className = 'pg-pontos'; pt.setAttribute('aria-hidden', 'true'); pt.innerHTML = '<i></i>'.repeat(defs.length);
+    const pgs = defs.map(d => d[0]);
+    const noDom = [...tela.children];
+    pgs.slice().sort((a, b) => noDom.indexOf(a) - noDom.indexOf(b))[0].before(tr);
+    tr.before(ab); tr.after(pt);
+    pgs.slice().sort((a, b) => noDom.indexOf(a) - noDom.indexOf(b)).forEach(g => tr.append(g));   // a ordem do DOM fica (computador igual)
+    pgs.forEach((g, k) => { g.classList.add('pg'); g.style.setProperty('--pg-ordem', ordem[k]); if (!g.id) g.id = 'pg-' + tela.id + '-' + k });
+    const abas = [...ab.children], pts = [...pt.children];
+    abas.forEach(a => { const k = +a.dataset.k; a.id = 'aba-' + pgs[k].id; a.setAttribute('aria-controls', pgs[k].id) });
+    let atual = 0;   // posição visual
+    const marca = v => {
+      atual = v; const k = vis[v], perde = pgs.some((g, n) => n !== k && g.contains(document.activeElement));
+      abas.forEach((a, n) => { a.setAttribute('aria-selected', n === v); a.tabIndex = n === v ? 0 : -1 }); pts.forEach((p, n) => p.classList.toggle('on', n === v));
+      pgs.forEach((g, n) => g.inert = cel.matches && n !== k);
+      if (perde && cel.matches) abas[v].focus({ preventScroll: true });
+    };
+    const vai = (v, suave = true) => { tr.scrollTo({ left: v * tr.clientWidth, behavior: suave && !calmo.matches ? 'smooth' : 'auto' }); marca(v) };
+    abas.forEach((a, v) => { a.onclick = () => { SOM.tocar('troca', .6); vai(v) }; a.onkeydown = e => { const n = { ArrowRight: (v + 1) % abas.length, ArrowLeft: (v + abas.length - 1) % abas.length, Home: 0, End: abas.length - 1 }[e.key]; if (n === undefined) return; e.preventDefault(); vai(n); abas[n].focus() } });
+    let q = 0; const rola = () => { cancelAnimationFrame(q); q = requestAnimationFrame(() => { if (!cel.matches) return; const v = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); if (v !== atual && abas[v]) marca(v) }) };
+    tr.addEventListener('scroll', rola, { passive: true });
+    const papeis = () => { const c = cel.matches; c ? ab.setAttribute('role', 'tablist') : ab.removeAttribute('role'); abas.forEach(a => c ? a.setAttribute('role', 'tab') : a.removeAttribute('role')); pgs.forEach(g => { if (g.dataset.lb0 === undefined) g.dataset.lb0 = g.getAttribute('aria-labelledby') || ''; if (c) { g.setAttribute('role', 'tabpanel'); g.setAttribute('aria-labelledby', 'aba-' + g.id) } else { if (g.getAttribute('role') === 'tabpanel') g.removeAttribute('role'); g.dataset.lb0 ? g.setAttribute('aria-labelledby', g.dataset.lb0) : g.removeAttribute('aria-labelledby') } }); if (!c) tr.scrollLeft = 0; marca(c ? atual : 0) };
+    // celular baixo (ex.: 360×640): a página que não couber encolhe inteira, sem cortar nem rolar
+    const encaixa = () => { pgs.forEach(g => g.style.zoom = ''); if (!cel.matches) return; const h = tr.clientHeight; pgs.forEach(g => { const cs = getComputedStyle(g), tot = g.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); if (tot > h + 1) g.style.zoom = Math.max(.6, (h - 2) / tot).toFixed(3) }) };
+    const ro = new ResizeObserver(() => requestAnimationFrame(encaixa)); ro.observe(tr);
+    cel.addEventListener('change', papeis); papeis();
+    tela.classList.add('com-paginas');
+    return { vai, encaixa, solta: () => { cel.removeEventListener('change', papeis); tr.removeEventListener('scroll', rola); cancelAnimationFrame(q); ro.disconnect() } };
+  }
+  window.SIS = { paginas, $, calmo, fino, SOM, estoura, poeira, raios, ICONE, EST, fmtTempo, pintaTempo, ganhaTempo, toast, abrir, fechar, telas: TELAS, vai, montar, cor };
 })();

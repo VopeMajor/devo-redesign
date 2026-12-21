@@ -28,7 +28,7 @@
   <div class="roda-legenda" aria-hidden="true"><span><i class="e"></i>Escolhido</span><span><i></i>Seu</span></div>
   <div class="setas"><button id="arE" aria-label="Arcano anterior">${ICONE.voltar}</button><button id="arD" aria-label="Próximo Arcano">${ICONE.seta}</button></div>
 </div>
-<section class="jan painel escada cascata" id="escada" aria-labelledby="eT"></section>
+<section class="escada sis-janela cascata" id="escada" aria-labelledby="eT"></section>
 <p class="so-leitor" id="arAnuncio" aria-live="polite"></p>`;
       const roda = el.querySelector('#roda'), giro = el.querySelector('#giro');
       let confirma = false, armouEm = 0, tmConfirma = null, ja512 = false, tm512 = null, tmAnuncio = null;
@@ -52,14 +52,14 @@
         const [, nm] = AR[sel], I = el.querySelector('#arInfo');
         I.innerHTML = `<div class="k">Arcano maior</div><div class="num" aria-hidden="true">${NUM[sel]}</div><h2>${nm}</h2>
 <span class="selo ${seu() ? 'seu' : 'velado'}" id="arSelo">${seu() ? `Seu · Estágio ${NUM[est()] || '0'}` : `${ICONE.cadeado.replace('<svg', '<svg width="16" height="16"')} Velado`}</span>
-<div class="filete" aria-hidden="true"></div>
+<div class="sis-div" aria-hidden="true"></div>
 <p>${seu() ? 'Os Estágios se pagam com Fragmentos. Cada um custa o dobro do anterior.' : 'Ainda não é seu. Um Arcano chega como prêmio, com o aval de um Anfitrião.'}</p>
 <div class="contagem"><b>${Object.keys(SEUS).length}</b> de 22 · <b id="arFrag">${EST.fragmentos}</b> Fragmentos</div>`;
         I.classList.remove('cascata'); void I.offsetWidth; I.classList.add('cascata');
       }
       function montaEscada() {
         const E = el.querySelector('#escada');
-        E.innerHTML = `<span class="q1"></span><span class="q2"></span><header><span class="losango cheio"></span><span id="eT">Estágios</span><span class="num">${NUM[sel]}</span></header>
+        E.innerHTML = `<span class="sis-luz" aria-hidden="true"><span class="sis-orn"></span><i class="sis-gm tl"></i><i class="sis-gm tr"></i><i class="sis-gm bl"></i><i class="sis-gm br"></i></span><span class="sis-brasao-f" aria-hidden="true"></span><span class="sis-brasao" aria-hidden="true"></span><header class="cab"><span class="ex" aria-hidden="true">${SIS_ORN.alerta}</span><span id="eT">Estágios</span><span class="num">${NUM[sel]}</span></header>
 <div class="corpo"><ol class="degraus">${CUSTO.map((c, i) => `<li><b>${i ? NUM[i] : '0'}</b><span>${i === 0 ? 'Essência' : c + ' Fragmentos'}</span></li>`).join('')}</ol>
 <div class="custo" id="arCusto"></div><div class="botoes"><button class="bt sim" id="evolui"><span>Evoluir</span></button></div></div>`;
         E.querySelector('#evolui').onclick = evoluir; atualizaEscada();

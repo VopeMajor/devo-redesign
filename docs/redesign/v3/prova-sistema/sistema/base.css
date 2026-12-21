@@ -119,21 +119,26 @@ html[data-tema="claro"] .menu .bola{box-shadow:0 0 0 1px rgba(31,127,196,.35),0 
 .linha{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;margin:6px 0;font-size:14px;background:var(--fio-fraco);border-left:2px solid var(--fio);text-align:left}
 .linha span{color:var(--texto2)}.linha strong{font-weight:600}.linha .ouro{color:var(--ouro)}
 .botoes{display:flex;gap:12px;margin-top:16px}
-.bt{flex:1;min-height:46px;padding:0 18px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;font-size:13px;transform:skewX(-14deg);border:1px solid var(--vidro-borda);background:var(--vidro2);transition:transform .15s,filter .15s,border-color .15s}
+.bt{flex:1;min-height:46px;padding:0 18px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;font-size:13px;transform:skewX(-14deg);border:1px solid var(--vidro-borda);background:var(--vidro2);transition:transform .18s var(--ease),filter .18s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease)}
 .bt>span{display:inline-block;transform:skewX(14deg)}
 .bt:hover{border-color:var(--fio);filter:brightness(1.08)}
-.bt:active{transform:skewX(-14deg) scale(.97)}
+.bt:active{transform:skewX(-14deg) scale(.97);transition-duration:.08s}
 .bt.sim{border-color:transparent;color:#fff;background:linear-gradient(90deg,var(--carmim2),var(--carmim-bt,var(--carmim)));box-shadow:0 6px 20px rgba(255,59,92,.3)}
 .abre{animation:abre .42s var(--ease) both}
 .abre>*{animation:surge .3s .22s var(--ease) both}
 @keyframes abre{0%{clip-path:inset(49.6% 50% 49.6% 50%)}35%{clip-path:inset(49.6% 0 49.6% 0)}100%{clip-path:polygon(0 0,calc(100% - var(--chanfro)) 0,100% var(--chanfro),100% 100%,var(--chanfro) 100%,0 calc(100% - var(--chanfro)));filter:none}}
 .fecha-jan{animation:fechaj .3s ease-in both}
 @keyframes fechaj{to{clip-path:inset(49.6% 0 49.6% 0);opacity:0}}
-.treme{animation:abre .42s var(--ease) both,treme .26s .42s 2}
+.treme{animation:treme .26s 2}
+.jan.treme{animation:abre .42s var(--ease) both,treme .26s .42s 2}
 @keyframes treme{25%{translate:-3px 0}75%{translate:3px 0}}
 
 /* véu de diálogo */
-.veu{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(2,6,16,.5);backdrop-filter:blur(2px);animation:surge .25s both}
+.veu{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(2,6,16,.5);backdrop-filter:blur(2px);animation:veuEntra .25s var(--ease) both}
+@keyframes veuEntra{from{opacity:0}}
+@keyframes aparece{from{opacity:0}}
+body:has(.veu) :is(.nucleo .gira,.nucleo .gira2,.abismo .anel){animation-play-state:paused}
+body:has(.veu) :is(.no.quente button,.galo .estado,.tempo i,.fundo .chao i,.jan,.abismo .corda>g)::after,body:has(.veu) :is(.galo .estado,.abismo .corda>g)::before,body:has(.veu) :is(.fundo .chao i,.abismo .corda>g){animation-play-state:paused}
 html[data-tema="claro"] .veu{background:rgba(200,214,232,.45)}
 
 /* avisos dourados (recompensas) */
@@ -170,7 +175,7 @@ html[data-tema="claro"] .veu{background:rgba(200,214,232,.45)}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.15s!important}
-  .tela.entra,.abre,.treme{animation:surge .15s both!important}
+  .tela.entra,.abre,.jan.treme{animation:aparece .15s both!important}.treme{animation:none!important}
   .abre>*,.cascata>*{animation-delay:0s!important}
   .toast{animation:none!important}
 }
@@ -242,3 +247,36 @@ html[data-tema="claro"] .menu .bola{box-shadow:0 0 0 1px rgba(26,111,174,.3),0 0
 /* retratos vivos (sprites no motor único): a moldura hexagonal perde o retrato pintado e centra o canvas */
 .hex>div.vivo{background-image:none;display:grid;place-items:center;overflow:hidden}
 .hex>div.vivo canvas{image-rendering:pixelated;display:block}
+/* menu do celular com 7 telas: as bolas dividem a largura, rótulo menor */
+@media (max-width:760px){.menu a{flex:1;min-width:0}.menu .rot{font-size:9.5px;letter-spacing:.02em}.menu .bola{width:42px;height:42px}}
+/* ícone padrão de perfil na barra (até o jogador escolher a foto) */
+#rostoEu .sem-foto{position:absolute;left:18%;bottom:4%;width:64%;height:64%;fill:var(--fio)}
+#rostoEu img{width:100%;height:100%;object-fit:cover}
+#rostoEu{position:relative}
+/* páginas lado a lado no celular (SIS.paginas) — no computador nada muda */
+.pg-abas,.pg-pontos{display:none}
+.pg-trilho{display:contents}
+@media (max-width:760px){
+  .tela.com-paginas{display:flex;flex-direction:column;overflow:hidden;gap:0}
+  .com-paginas .pg-abas{display:flex;align-items:center;gap:8px;flex:none;margin:2px 4px 10px;position:relative;z-index:5}
+  .com-paginas .pg-abas::before{display:none}
+  .com-paginas .pg-abas button{position:relative;flex:1;min-width:0;min-height:44px;padding:0 6px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--texto2);border:1px solid var(--fio-fraco);background:rgba(2,10,24,.45);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);transition:color .2s var(--ease),background .2s var(--ease)}
+  html[data-tema="claro"] .com-paginas .pg-abas button{background:rgba(255,255,255,.7)}
+  .com-paginas .pg-abas button[aria-selected="true"]{color:#fff;border-color:var(--fio);background:linear-gradient(180deg,rgba(95,208,255,.35),rgba(95,208,255,.12))}
+  html[data-tema="claro"] .com-paginas .pg-abas button[aria-selected="true"]{color:#0a3263;background:linear-gradient(180deg,rgba(31,102,170,.18),rgba(31,102,170,.05))}
+  .com-paginas .pg-abas button[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:3px;width:7px;height:7px;margin-left:-3.5px;transform:rotate(45deg);background:var(--fio)}
+  html[data-tema="claro"] .com-paginas .pg-abas button[aria-selected="true"]::after{background:#1f66aa}
+  .com-paginas .pg-aviso{display:inline-block;flex:none;width:9px;height:12px;background:linear-gradient(135deg,#ffd0d8,var(--carmim) 55%,#7a0a22);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+  .com-paginas .pg-trilho{display:flex;flex:1 1 auto;min-height:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+  .com-paginas .pg-trilho::-webkit-scrollbar{display:none}
+  .com-paginas .pg-trilho>.pg{flex:0 0 100%;min-width:0;max-width:100%;box-sizing:border-box;order:var(--pg-ordem);scroll-snap-align:start;scroll-snap-stop:always;margin-top:0;margin-bottom:0;align-self:center;max-height:100%;overflow-y:auto;scrollbar-width:none}
+  .com-paginas .pg-pontos{display:flex;flex:none;justify-content:center;gap:10px;padding:8px 0 2px}
+  .com-paginas .pg-pontos i{width:8px;height:8px;transform:rotate(45deg);border:1.5px solid var(--fio);opacity:.6;transition:background .2s,opacity .2s}
+  .com-paginas .pg-pontos i.on{background:var(--fio);opacity:1}
+}
+@media (max-width:380px){.com-paginas .pg-abas button{letter-spacing:.1em;font-size:10.5px}}
+@media (prefers-reduced-motion:reduce){.com-paginas .pg-abas button,.com-paginas .pg-pontos i{transition:none}}
+@media (max-width:760px){
+  .com-paginas .pg-trilho>.pg{flex:0 0 calc(100% - 20px);max-width:calc(100% - 20px);margin:44px 10px 14px;overflow:visible;max-height:none;scroll-snap-align:center}
+  .com-paginas .pg-trilho{align-items:center}
+}

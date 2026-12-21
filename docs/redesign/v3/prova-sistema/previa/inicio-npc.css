@@ -1,0 +1,72 @@
+/* PRÉVIA: Início com o NPC no centro */
+.pv-npc{display:grid;grid-template-columns:1fr minmax(340px,380px);gap:28px;padding:0 34px 0 20px;overflow:hidden}
+.pv-npc .palco{position:relative;min-height:0;height:100%}
+.pv-npc .circ{position:absolute;left:50%;top:46%;width:min(74vh,640px);transform:translate(-50%,-50%);pointer-events:none}
+.pv-npc .circ .gira{transform-origin:300px 300px;animation:pvGira 90s linear infinite}
+@keyframes pvGira{to{transform:rotate(360deg)}}
+.pv-npc .npc{position:absolute;left:50%;bottom:120px;height:calc(100% + 40px);max-height:900px;transform:translateX(-50%);object-fit:contain;object-position:bottom;
+  -webkit-mask:linear-gradient(#000 70%,transparent 76%);mask:linear-gradient(#000 70%,transparent 76%);filter:drop-shadow(0 0 30px rgba(95,208,255,.25))}
+.pv-npc .tempo-med{position:absolute;left:2%;top:4%;width:200px}
+.pv-npc .rel-w{position:relative;width:200px;height:200px}
+.pv-npc .rel{width:100%;height:100%;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
+.pv-npc .rel-t{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.pv-npc .rel-t small{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--fio)}
+.pv-npc .rel-t b{font-size:40px;line-height:1.05;font-weight:700;color:var(--texto)}
+.pv-npc .rel-t .m{color:var(--carmim-txt);letter-spacing:.12em;margin-top:2px}
+.pv-npc .fala{--osc:70px;position:absolute;left:4%;right:4%;bottom:22px;padding:30px 40px 26px;min-height:150px}
+.pv-npc .fala .nome{position:absolute;top:-18px;left:44px;display:flex;align-items:baseline;gap:12px;padding:6px 22px;background:linear-gradient(90deg,var(--carmim2),var(--carmim));clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);color:#fff}
+.pv-npc .fala .nome span{font-family:var(--serifa);font-style:italic;font-weight:700;font-size:22px}
+.pv-npc .fala .nome i{font-style:normal;font-size:10px;letter-spacing:.24em;text-transform:uppercase;opacity:.85}
+.pv-npc .fala p{font-family:var(--serifa);font-size:21px;margin:10px 0 0;color:var(--texto)}
+.pv-npc .fala .acoes{position:absolute;right:40px;bottom:24px;display:flex;gap:12px}
+.pv-npc .fala .bt{min-width:150px}
+.pv-npc .lado{display:flex;flex-direction:column;gap:40px;padding:44px 0 20px}
+.pv-npc .missoes{--osc:80px;padding:40px 26px 28px}
+.pv-npc .missoes ol,.pv-npc .reg ol{list-style:none;margin:0;padding:0}
+.pv-npc .missoes li{margin-top:10px}
+.pv-npc .missoes button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:40px 1fr 14px;align-items:center;gap:12px;width:100%;padding:10px 14px 10px 10px;
+  background:linear-gradient(90deg,rgba(95,208,255,.14),rgba(95,208,255,.03));border-left:2px solid var(--fio);clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);transform:skewX(-6deg)}
+.pv-npc .missoes button>*{transform:skewX(6deg)}
+.pv-npc .missoes .ic{width:40px;height:40px;color:var(--fio);display:grid;place-items:center}
+.pv-npc .missoes .ic svg{width:34px;height:34px}
+.pv-npc .missoes .tx{font-size:14px;font-weight:600;color:var(--texto)}
+.pv-npc .missoes .tx small{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--texto3);margin-top:3px;font-weight:500}
+.pv-npc .missoes .seta{color:var(--fio);font-size:20px}
+.pv-npc .missoes li.quente button{background:linear-gradient(90deg,rgba(255,59,92,.3),rgba(255,59,92,.05));border-left-color:var(--carmim)}
+.pv-npc .missoes li.quente .tx{color:var(--carmim-txt)}
+.pv-npc .missoes li.quente .ic{color:var(--carmim)}
+.pv-npc .reg{--osc:60px;padding:26px 24px 20px}
+.pv-npc .reg .cab{font-size:11px}
+.pv-npc .reg li{font-size:13px;padding:7px 0 7px 16px;position:relative;border-top:1px solid var(--fio-fraco)}
+.pv-npc .reg li:first-child{border-top:0}
+.pv-npc .reg time{display:block;font-size:10px;letter-spacing:.2em;color:var(--fio);text-transform:uppercase}
+.pv-npc .reg li::before{content:"";position:absolute;left:0;top:13px;width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--fio)}
+.pv-npc .reg li.quente::before{background:var(--carmim);border-color:var(--carmim)}
+.pv-npc .reg .menos{color:var(--carmim-txt)}.pv-npc .reg b{color:var(--ouro)}
+@media (max-width:760px){
+  .pv-npc{display:block;padding:0 12px 130px;overflow-y:auto}
+  .pv-npc .palco{height:560px}
+  .pv-npc .circ{width:440px;top:40%}
+  .pv-npc .npc{height:600px;bottom:110px}
+  .pv-npc .tempo-med{left:-4px;top:0;width:120px}.pv-npc .rel-w{width:120px;height:120px}
+  .pv-npc .rel-t b{font-size:24px}.pv-npc .rel-t small{font-size:7px;letter-spacing:.2em}
+  .pv-npc .fala{left:0;right:0;bottom:0;padding:26px 18px 18px;min-height:0}
+  .pv-npc .fala .nome{left:20px}
+  .pv-npc .fala p{font-size:18px}
+  .pv-npc .fala .acoes{position:static;margin-top:14px}.pv-npc .fala .bt{min-width:0;flex:1}
+  .pv-npc .lado{padding-top:50px}
+}
+/* r2: o Galo inteiro na tela, com o peito entrando na placa de fala */
+.pv-npc{grid-template-rows:100%;height:100%;padding-bottom:0}
+.pv-npc .npc{bottom:70px;height:calc(100% - 110px);-webkit-mask:none;mask:none}
+.pv-npc .circ{top:42%}
+.pv-npc .fala{bottom:34px}
+@media (max-width:760px){
+  .pv-npc{height:auto}
+  .pv-npc .palco{height:540px}
+  .pv-npc .npc{height:470px;bottom:120px}
+  .pv-npc .circ{top:36%;width:400px}
+}
+/* o medalhão do Tempo é sempre escuro: texto claro nos dois temas */
+.pv-npc .rel-t b{color:#eaf8ff}.pv-npc .rel-t small{color:#8fe3ff}.pv-npc .rel-t .m{color:#ff8ea0}
+html[data-tema="claro"] .pv-npc .rel line,html[data-tema="claro"] .pv-npc .rel circle[stroke-linecap]{stroke:#8fe3ff}

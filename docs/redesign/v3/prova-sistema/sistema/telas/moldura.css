@@ -1,0 +1,102 @@
+/* Moldura do Sistema (comum a todas as telas): a filigrana gerada vira máscara pintada de metal,
+   o brilho fica no pai (.sis-luz) porque a máscara corta o filtro do próprio elemento; gemas carmim nos cantos.
+   Regra: nenhuma filigrana abaixo de ~32 px. Mesmo acabamento aprovado em Mensagens (20/12). */
+.sis-janela{position:relative;--osc:132px;background:radial-gradient(ellipse 70% 60% at 50% 0%,var(--fio-fraco),transparent 70%),var(--vidro)}
+html[data-tema="escuro"] .sis-janela{background:radial-gradient(ellipse 80% 70% at 50% 28%,rgba(36,104,170,.55),rgba(9,26,54,.92) 72%),var(--vidro)}
+.sis-janela::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,var(--linhas) 0 1px,transparent 1px 3px)}
+.sis-luz{position:absolute;inset:0;pointer-events:none;z-index:2}
+html[data-tema="escuro"] .sis-luz{filter:drop-shadow(0 0 1.5px #c8f3ff) drop-shadow(0 0 9px rgba(95,208,255,.5))}
+html[data-tema="claro"] .sis-luz{filter:drop-shadow(0 1px 0 rgba(255,255,255,.95)) drop-shadow(0 2px 3px rgba(20,60,120,.3))}
+.sis-orn{--os:var(--osc,132px);--th:calc(var(--os) * .0875);--oi:calc(var(--os) * .036);position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(160deg,#f4fdff 0%,#9be6ff 28%,#3f8cc0 60%,#b5f0ff 100%) 0 0/var(--os) var(--os);
+  -webkit-mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,url(../ornamentos/canto-bl.webp) bottom left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-br.webp) bottom right/var(--os) var(--os) no-repeat,url(../ornamentos/trilho-h.webp) left var(--os) top 0/calc(100% - 2 * var(--os)) var(--th) no-repeat,url(../ornamentos/trilho-hb.webp) left var(--os) bottom 0/calc(100% - 2 * var(--os)) var(--th) no-repeat,url(../ornamentos/trilho-v.webp) left 0 top var(--os)/var(--th) calc(100% - 2 * var(--os)) no-repeat,url(../ornamentos/trilho-vr.webp) right 0 top var(--os)/var(--th) calc(100% - 2 * var(--os)) no-repeat;
+  mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,url(../ornamentos/canto-bl.webp) bottom left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-br.webp) bottom right/var(--os) var(--os) no-repeat,url(../ornamentos/trilho-h.webp) left var(--os) top 0/calc(100% - 2 * var(--os)) var(--th) no-repeat,url(../ornamentos/trilho-hb.webp) left var(--os) bottom 0/calc(100% - 2 * var(--os)) var(--th) no-repeat,url(../ornamentos/trilho-v.webp) left 0 top var(--os)/var(--th) calc(100% - 2 * var(--os)) no-repeat,url(../ornamentos/trilho-vr.webp) right 0 top var(--os)/var(--th) calc(100% - 2 * var(--os)) no-repeat}
+html[data-tema="claro"] .sis-orn,html[data-tema="claro"] .sis-metal{background:linear-gradient(160deg,#6cb8ee 0%,#1f66aa 38%,#0a3263 70%,#3f8fd0 100%) 0 0/var(--os,100%) var(--os,100%)}
+/* placa pequena: dois cantos de cima, filete em cima e embaixo, laterais esmaecendo */
+.sis-orn.cab{
+  -webkit-mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,
+    linear-gradient(#000,#000) left var(--os) top var(--oi)/calc(100% - 2 * var(--os)) 1.5px no-repeat,linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent) left 0 bottom 0/100% 2px no-repeat,
+    linear-gradient(#000,transparent) left var(--oi) top var(--os)/1.5px calc(100% - var(--os)) no-repeat,linear-gradient(#000,transparent) right var(--oi) top var(--os)/1.5px calc(100% - var(--os)) no-repeat;
+  mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,
+    linear-gradient(#000,#000) left var(--os) top var(--oi)/calc(100% - 2 * var(--os)) 1.5px no-repeat,linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent) left 0 bottom 0/100% 2px no-repeat,
+    linear-gradient(#000,transparent) left var(--oi) top var(--os)/1.5px calc(100% - var(--os)) no-repeat,linear-gradient(#000,transparent) right var(--oi) top var(--os)/1.5px calc(100% - var(--os)) no-repeat}
+.sis-gm{position:absolute;width:14px;height:19px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);z-index:3;background:linear-gradient(135deg,#ffd0d8 0%,#ff5c7a 35%,var(--carmim) 60%,#7a0a22 100%)}
+.sis-gm::after{content:"";position:absolute;left:50%;top:0;width:50%;height:50%;background:rgba(255,255,255,.6);clip-path:polygon(0 0,100% 100%,0 100%)}
+.sis-gm.tl{left:calc(var(--osc) * .085 - 7px);top:calc(var(--osc) * .085 - 9.5px)}.sis-gm.tr{right:calc(var(--osc) * .085 - 7px);top:calc(var(--osc) * .085 - 9.5px)}
+.sis-gm.bl{left:calc(var(--osc) * .085 - 7px);bottom:calc(var(--osc) * .085 - 9.5px)}.sis-gm.br{right:calc(var(--osc) * .085 - 7px);bottom:calc(var(--osc) * .085 - 9.5px)}
+/* o brasão faz parte da janela: o vidro sobe e preenche o desenho */
+.sis-brasao,.sis-brasao-f{position:absolute;left:50%;width:300px;height:70px;margin-left:-150px;top:-56px;pointer-events:none}
+.sis-brasao{z-index:4;background:linear-gradient(180deg,#f4fdff,#9be6ff 40%,#3f8cc0 85%);-webkit-mask:url(../ornamentos/brasao.webp) center/contain no-repeat;mask:url(../ornamentos/brasao.webp) center/contain no-repeat}
+html[data-tema="claro"] .sis-brasao{background:linear-gradient(180deg,#5aaee8,#1f66aa 45%,#0a3263)}
+html[data-tema="escuro"] .sis-brasao{filter:drop-shadow(0 0 1.5px #c8f3ff) drop-shadow(0 0 10px rgba(95,208,255,.55))}
+.sis-brasao::after{content:"";position:absolute;left:50%;top:52%;width:9px;height:13px;margin:-6px 0 0 -4.5px;background:linear-gradient(135deg,#ffd0d8 0%,#ff5c7a 35%,var(--carmim) 60%,#7a0a22 100%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.sis-brasao-f{z-index:3;-webkit-mask:url(../ornamentos/brasao-fundo.webp) center/contain no-repeat;mask:url(../ornamentos/brasao-fundo.webp) center/contain no-repeat;
+  background:repeating-linear-gradient(0deg,var(--linhas) 0 1px,transparent 1px 3px),linear-gradient(180deg,#0e284b,#112f57 70%,#123462)}
+html[data-tema="claro"] .sis-brasao-f{background:repeating-linear-gradient(0deg,var(--linhas) 0 1px,transparent 1px 3px),linear-gradient(180deg,#f4f8fc,#eef4fa)}
+/* divisor: o centro ornamentado com filete duplo */
+.sis-div{position:relative;height:22px;pointer-events:none}
+.sis-div::before{content:"";position:absolute;left:4%;right:4%;top:50%;height:4px;margin-top:-2px;border-top:1px solid var(--fio-fraco);border-bottom:1px solid var(--fio-fraco)}
+.sis-div::after{content:"";position:absolute;left:50%;top:0;width:220px;height:22px;margin-left:-110px;background:linear-gradient(180deg,#f4fdff,#9be6ff 40%,#3f8cc0);-webkit-mask:url(../ornamentos/divisor-centro.webp) center/contain no-repeat;mask:url(../ornamentos/divisor-centro.webp) center/contain no-repeat}
+html[data-tema="claro"] .sis-div::after{background:linear-gradient(180deg,#5aaee8,#1f66aa 45%,#0a3263)}
+/* medalhão (bola de metal com aro), o mesmo das bolas do menu e dos canais */
+.sis-orbe{width:68px;height:68px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--bola);box-shadow:0 0 0 1px rgba(255,255,255,.7),0 6px 16px rgba(0,0,0,.35);position:relative;transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+.sis-orbe>.cx{width:60px;height:60px;border-radius:50%;overflow:hidden;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 50% 35%,var(--fundo1),var(--fundo0))}
+@media (max-width:760px){.sis-janela{--osc:62px}.sis-brasao,.sis-brasao-f{width:210px;height:49px;margin-left:-105px;top:-40px}.sis-gm{width:10px;height:14px}
+  .sis-gm.tl,.sis-gm.bl{left:calc(var(--osc) * .085 - 5px)}.sis-gm.tr,.sis-gm.br{right:calc(var(--osc) * .085 - 5px)}.sis-gm.tl,.sis-gm.tr{top:calc(var(--osc) * .085 - 7px)}.sis-gm.bl,.sis-gm.br{bottom:calc(var(--osc) * .085 - 7px)}}
+/* cabeçalho comum das janelas com moldura (o mesmo de Mensagens e Status) */
+.sis-janela>header.cab{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 10px;padding:0;border:0;background:none;font-size:12px;font-weight:700;letter-spacing:.34em;text-transform:uppercase;color:var(--fio)}
+.sis-janela>header.cab .ex{width:24px;height:24px;display:grid;flex:none}.sis-janela>header.cab .ex svg{width:100%;height:100%}
+.sis-janela>header.cab .num{margin-left:4px;color:var(--texto2);letter-spacing:.16em;font-weight:600}
+.sis-janela>header.cab .num::before{content:"· ";color:var(--texto3)}
+.sis-janela>.corpo{position:relative;z-index:1}
+/* janelas de aviso (Início, Poço): a moldura inteira e espaço para o brasão */
+.jan.sis-janela{--osc:96px;padding:46px 40px 38px;backdrop-filter:blur(14px)}
+.jan.sis-janela::before{inset:6px}.jan.sis-janela::after{display:none}
+.jan.sis-janela>.corpo{padding:0}
+@media (max-width:760px){.jan.sis-janela{--osc:62px;padding:38px 20px 30px}}
+.jan.sis-janela{overflow:visible;margin-top:40px}
+/* a janela de aviso abre do meio para fora, mas termina sem corte, para o brasão e as gemas aparecerem */
+.jan.sis-janela{clip-path:none;box-shadow:var(--sombra)}
+.jan.sis-janela.abre{animation:abreSis .42s var(--ease) backwards}
+.jan.sis-janela.treme{animation:abreSis .42s var(--ease) backwards,treme .26s .42s 2}
+@keyframes abreSis{0%{clip-path:inset(49.6% 50% 49.6% 50%)}35%{clip-path:inset(49.6% -40px 49.6% -40px)}100%{clip-path:inset(-90px -40px -40px -40px)}}
+@media (prefers-reduced-motion:reduce){.jan.sis-janela.abre,.jan.sis-janela.treme{animation:aparece .15s both!important}}
+.sis-janela>header.cab .num::before{content:"·";margin-right:.5em;letter-spacing:0}
+.sis-janela>header.cab .reg{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:10px;letter-spacing:.14em;color:var(--texto3);font-weight:600}
+/* aviso: chapa fechada, mais espaço para os cantos, medalhão de quem chama */
+.jan.aviso.sis-janela{--osc:84px;width:min(520px,92vw);padding:48px 56px 58px;background:linear-gradient(rgba(9,26,54,.98),rgba(6,18,40,.98))}
+html[data-tema="claro"] .jan.aviso.sis-janela{background:linear-gradient(#f6f9fd,#eaf1f9)}
+.jan.aviso .quem-av{display:flex;align-items:center;gap:16px;justify-content:center;margin:4px 0 2px}
+.jan.aviso .quem-av .grande{margin:0;text-align:left;text-wrap:balance}
+.jan.aviso .quem-av .sis-orbe img{width:100%;height:100%;object-fit:cover}
+.jan.aviso .sis-div{margin:12px auto 10px}
+.jan.aviso .linha{position:relative;border-left:0;padding-left:22px;background:linear-gradient(90deg,var(--fio-fraco),transparent 140%)}
+.jan.aviso .linha::before{content:"";position:absolute;left:8px;top:50%;width:6px;height:6px;margin-top:-3px;transform:rotate(45deg);background:var(--fio)}
+.jan.aviso .linha::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;background:linear-gradient(90deg,var(--fio),transparent)}
+@media (max-width:760px){.jan.aviso.sis-janela{padding:38px 30px 48px}.jan.aviso .quem-av{gap:12px}.jan.aviso .quem-av .grande{font-size:21px}}
+.jan.sis-janela.fecha-jan{animation:fechaSis .3s ease-in both}
+@keyframes fechaSis{from{clip-path:inset(-90px -40px -40px -40px)}to{clip-path:inset(49.6% -40px 49.6% -40px);opacity:0}}
+.jan.sis-janela.abre>:is(.sis-luz,.sis-brasao,.sis-brasao-f){animation:none}
+.jan.sis-janela.treme>:is(header,.corpo){animation:surge .3s .22s var(--ease) both}
+@media (prefers-reduced-motion:reduce){.jan.sis-janela.fecha-jan{animation:aparece .15s reverse both}.jan.sis-janela.treme>:is(header,.corpo){animation:none}}
+/* títulos de janela como h2, com o visual do cabeçalho */
+.sis-janela>header.cab h2{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;margin:0}
+/* contraste: dentro do vidro azul o texto terciário sobe um tom no escuro */
+html:not([data-tema="claro"]) .sis-janela{--texto3:#a3b6d1}
+.veu .resultado.sis-janela{width:min(440px,92vw)}
+@media (max-width:760px){.veu{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(2,6,16,.8)}html[data-tema="claro"] .veu{background:rgba(200,214,232,.85)}}
+/* aviso, rodada 2: medalhão em cima e manchete no centro; o #014 não briga com o título */
+.jan.aviso .quem-av{flex-direction:column;gap:8px}
+.jan.aviso .quem-av .grande{text-align:center;font-size:26px}
+.jan.aviso .quem-av .sis-orbe{width:76px;height:76px}.jan.aviso .quem-av .sis-orbe>.cx{width:68px;height:68px}
+.sis-janela>header.cab:has(.reg){padding:0 44px}
+.jan.aviso .botoes{max-width:380px;margin-inline:auto;padding:0}
+.jan.aviso .sis-div::before{left:0;right:0}
+.jan.aviso .nq{white-space:nowrap}
+@media (max-width:760px){.sis-janela>header.cab .reg{display:none}.sis-janela>header.cab:has(.reg){padding:0}
+  .veu{background:rgba(2,6,16,.9)}html[data-tema="claro"] .veu{background:rgba(214,226,240,.92)}
+  .jan.aviso .quem-av .grande{font-size:22px}}
+.jan[tabindex="-1"]:focus{outline:none}
+.jan.aviso.sis-janela{backdrop-filter:none;-webkit-backdrop-filter:none}
+.veu .resultado .item{animation:surge .3s .12s var(--ease) both}
+@media (max-width:760px){.jan.aviso .linha{flex-wrap:wrap;row-gap:2px}.jan.aviso .linha strong.ouro{flex-basis:100%;text-align:right}}

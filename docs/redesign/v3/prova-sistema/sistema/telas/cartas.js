@@ -14,25 +14,23 @@
       const visivel = i => filtro === 'todas' || C[i].r === filtro;
       el.innerHTML = `
 <div class="regua" role="group" aria-label="Filtrar por raridade">${filtros.map(f => `<button data-f="${f}" aria-pressed="${f === filtro}" style="--c:var(--r-${f === 'todas' ? 'rara' : f})">${f === 'todas' ? '' : '<i></i>'}${f === 'todas' ? 'Todas' : RN[f]}<b>${conta(f)}</b></button>`).join('')}<span class="marcador"></span></div>
-<div class="vitrine" id="vitrine"><button class="passa e" id="cE" aria-label="Carta anterior">${ICONE.voltar}</button><button class="passa d" id="cD" aria-label="Próxima carta">${ICONE.seta}</button><div class="cartao" id="cartao" role="img"><div class="face"><div class="dentro"><div class="arte"></div><div class="cab"><span class="nm"></span><span class="nu"></span></div><div class="pe"><span class="tp"></span><span class="pesos"></span></div></div></div><div class="brilho"></div><div class="reflexo"></div><span class="selo-mao" aria-hidden="true">Na mão</span></div></div>
-<section class="jan painel leitor cascata" id="leitor" aria-labelledby="lT"></section>
-<div class="leque" id="leque" role="listbox" aria-label="A sua coleção" aria-orientation="horizontal">${C.map((c, i) => `<button role="option" data-i="${i}" aria-label="${c.n}, ${RN[c.r]}" style="--rc:var(--r-${c.r})"><span class="mini"><span style="background-image:url(${MINI(c.id)})"></span></span></button>`).join('')}</div>`;
+<div class="vitrine" id="vitrine"><button class="passa e" id="cE" aria-label="Carta anterior">${ICONE.voltar}</button><button class="passa d" id="cD" aria-label="Próxima carta">${ICONE.seta}</button><div class="cartao" id="cartao" role="img"><div class="face"></div><div class="brilho"></div><div class="reflexo"></div><span class="selo-mao" aria-hidden="true">Na mão</span></div></div>
+<section class="leitor sis-janela cascata" id="leitor" aria-labelledby="lT"></section>
+<div class="leque" id="leque" role="listbox" aria-label="A sua coleção" aria-orientation="horizontal">${C.map((c, i) => `<button role="option" data-i="${i}" aria-label="${c.n}, ${RN[c.r]}" data-r="${c.r}" style="--rc:var(--r-${c.r})"><span class="mini"><span class="mp" aria-hidden="true"></span><span class="ma" style="background-image:url(${MINI(c.id)})"></span><span class="mn" aria-hidden="true">${c.num}</span></span></button>`).join('')}</div>`;
       const cartao = el.querySelector('#cartao'), vitrine = el.querySelector('#vitrine'); let tmVira = null;
       const pesos = n => `<span class="pesos" role="img" aria-label="Peso ${n} de 4">${[1, 2, 3, 4].map(k => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</span>`;
       function pintaCarta(c) {
         cartao.style.setProperty('--rc', `var(--r-${c.r})`); vitrine.style.setProperty('--rc', `var(--r-${c.r})`);
-        cartao.querySelector('.arte').style.backgroundImage = `url(${ART(c.id)})`;
-        cartao.querySelector('.nm').textContent = c.n; cartao.querySelector('.nu').textContent = c.num;
-        cartao.querySelector('.tp').textContent = c.t; cartao.querySelector('.pe .pesos').outerHTML = pesos(c.peso ?? PESO_PADRAO[c.r]);
+        cartao.querySelector('.face').innerHTML = CARTA_FACE(c, ART(c.id).replace('arte-512', 'arte-768'), RN, c.peso ?? PESO_PADRAO[c.r]); cartao.dataset.r = c.r;
         cartao.setAttribute('aria-label', `Carta ${c.n}, ${RN[c.r]}, ${c.t}`);
         cartao.classList.toggle('na-mao', naMao === escolhida);
       }
       function pintaLeitor(c) {
         const L = el.querySelector('#leitor'), i = escolhida; L.style.setProperty('--rc', `var(--r-${c.r})`);
-        L.innerHTML = `<span class="q1"></span><span class="q2"></span><header><span class="losango cheio"></span>Ficha da carta<span class="num">Nº ${c.num}</span></header>
+        L.innerHTML = `<span class="sis-luz" aria-hidden="true"><span class="sis-orn"></span><i class="sis-gm tl"></i><i class="sis-gm tr"></i><i class="sis-gm bl"></i><i class="sis-gm br"></i></span><span class="sis-brasao-f" aria-hidden="true"></span><span class="sis-brasao" aria-hidden="true"></span><header class="cab"><span class="ex" aria-hidden="true">${SIS_ORN.alerta}</span>Ficha da carta<span class="num">Nº ${c.num}</span></header>
 <div class="corpo"><div class="rar"><i></i>${RN[c.r]}</div><h2 id="lT">${c.n}</h2>
 <div class="attrs"><div><small>Tipo</small><strong>${c.t}</strong></div><div><small>Natureza</small><strong>${c.nat || '—'}</strong></div><div><small>Arquétipo</small><strong>${c.arq || '—'}</strong></div><div><small>Peso</small>${pesos(c.peso ?? PESO_PADRAO[c.r])}</div></div>
-<div class="filete" aria-hidden="true"></div>
+<div class="sis-div" aria-hidden="true"></div>
 <p class="efeito">${c.ef}</p>${c.det ? `<p class="detalhe" id="lDet">${c.det}</p><button class="ler" id="lerTudo" aria-expanded="false" aria-controls="lDet" hidden>Ler tudo</button>` : c.fl ? `<p class="detalhe"><em>${c.fl}</em></p>` : ''}
 <div class="botoes"><button class="bt sim" id="pMao" ${naMao === i ? 'aria-disabled="true"' : ''}><span>${naMao === i ? 'Está na mão' : 'Pôr na mão'}</span></button></div></div>`;
         L.classList.remove('cascata'); void L.offsetWidth; L.classList.add('cascata');

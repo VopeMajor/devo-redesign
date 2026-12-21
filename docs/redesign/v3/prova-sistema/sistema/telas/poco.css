@@ -1,89 +1,214 @@
+
 /* Poço · o abismo: anéis deitados em 3D que descem como um túnel, a manivela e o que sobe do fundo */
 .t-poco{display:grid;grid-template-columns:minmax(250px,290px) 1fr minmax(260px,300px);gap:24px;align-items:center}
-.fundo-lista ul{list-style:none;margin:0;padding:0}
-.fundo-lista li{display:flex;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid var(--fio-fraco);font-size:15px;transition:background .3s}
-.fundo-lista li img,.fundo-lista li .vazio{width:34px;height:34px;object-fit:contain;flex:none}
-.fundo-lista li .vazio{color:var(--texto2)}
-.fundo-lista li small{display:block;font-size:11px;letter-spacing:.14em;color:var(--texto3);text-transform:uppercase}
-.fundo-lista li.saiu{background:linear-gradient(90deg,color-mix(in srgb,var(--ouro) 22%,transparent),transparent);box-shadow:inset 2px 0 0 var(--ouro)}
-.fundo-lista .nota{font-size:13px;color:var(--texto2);margin:12px 0 0;line-height:1.5}
+:where(.t-poco) .fundo-lista ul{list-style:none;margin:0;padding:0}
+:where(.t-poco) .fundo-lista li{display:flex;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid var(--fio-fraco);font-size:15px;transition:background .3s}
+:where(.t-poco) .fundo-lista li img,:where(.t-poco) .fundo-lista li .vazio{width:34px;height:34px;object-fit:contain;flex:none}
+:where(.t-poco) .fundo-lista li .vazio{color:var(--texto2)}
+:where(.t-poco) .fundo-lista li small{display:block;font-size:11px;letter-spacing:.14em;color:var(--texto3);text-transform:uppercase}
+:where(.t-poco) .fundo-lista li.saiu{background:linear-gradient(90deg,color-mix(in srgb,var(--ouro) 22%,transparent),transparent);box-shadow:inset 2px 0 0 var(--ouro)}
+:where(.t-poco) .fundo-lista .nota{font-size:13px;color:var(--texto2);margin:12px 0 0;line-height:1.5}
 
-.poco-centro{display:flex;flex-direction:column;align-items:center;min-width:0}
-.abismo{position:relative;width:min(100%,calc(100vh - var(--barra) - 290px),480px);aspect-ratio:1.35;perspective:900px;margin:-10px 0 9%}
-.abismo .anel{position:absolute;left:0;right:0;top:0;margin:auto;width:100%;aspect-ratio:1;transform-style:preserve-3d;opacity:var(--op);transform:translateY(var(--dy)) scale(var(--s)) rotateX(60deg);
+:where(.t-poco) .poco-centro{display:flex;flex-direction:column;align-items:center;min-width:0}
+:where(.t-poco) .abismo{position:relative;width:min(100%,calc(100vh - var(--barra) - 290px),480px);aspect-ratio:1.35;perspective:900px;margin:-10px 0 9%}
+:where(.t-poco) .abismo .anel{position:absolute;left:0;right:0;top:0;margin:auto;width:100%;aspect-ratio:1;transform-style:preserve-3d;opacity:var(--op);transform:translateY(var(--dy)) scale(var(--s)) rotateX(60deg);
   animation:anel var(--v) linear infinite;will-change:transform}
-.abismo .anel.inv{animation-direction:reverse}
-.abismo .anel svg{width:100%;height:100%;display:block;overflow:visible}
+:where(.t-poco) .abismo .anel.inv{animation-direction:reverse}
+:where(.t-poco) .abismo .anel svg{width:100%;height:100%;display:block;overflow:visible}
 @keyframes anel{from{transform:translateY(var(--dy)) scale(var(--s)) rotateX(60deg) rotateZ(0)}to{transform:translateY(var(--dy)) scale(var(--s)) rotateX(60deg) rotateZ(360deg)}}
-.abismo .corda{position:absolute;left:0;top:0;width:100%;height:80%;z-index:20;overflow:visible;pointer-events:none}
-.abismo .luz-fundo{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:2.2;transform:translate(-50%,-2%);border-radius:50%;z-index:15;pointer-events:none;
+:where(.t-poco) .abismo .corda{position:absolute;left:0;top:0;width:100%;height:80%;z-index:20;overflow:visible;pointer-events:none}
+:where(.t-poco) .abismo .luz-fundo{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:2.2;transform:translate(-50%,-2%);border-radius:50%;z-index:15;pointer-events:none;
   background:radial-gradient(closest-side,color-mix(in srgb,var(--fio) 85%,#fff),color-mix(in srgb,var(--fio) 30%,transparent) 55%,transparent),radial-gradient(closest-side,rgba(255,59,92,.08),transparent);opacity:.85;transition:opacity .6s,transform .6s}
-html[data-tema="claro"] .abismo .luz-fundo{background:radial-gradient(closest-side,color-mix(in srgb,var(--fio) 55%,#fff),color-mix(in srgb,var(--fio) 18%,transparent) 55%,transparent)}
-.abismo.desce .luz-fundo{opacity:1;transform:translate(-50%,-2%) scale(1.35)}
-.abismo .sobe{position:absolute;left:50%;top:52%;z-index:25;width:22%;aspect-ratio:3/4;transform:translate(-50%,-50%) scale(.1);opacity:0;display:grid;place-items:center;filter:drop-shadow(0 0 22px var(--rc,var(--fio)))}
-.abismo .sobe.vem{animation:emerge 1.1s var(--ease) forwards}
+html[data-tema="claro"] :where(.t-poco) .abismo .luz-fundo{background:radial-gradient(closest-side,color-mix(in srgb,var(--fio) 55%,#fff),color-mix(in srgb,var(--fio) 18%,transparent) 55%,transparent)}
+:where(.t-poco) .abismo.desce .luz-fundo{opacity:1;transform:translate(-50%,-2%) scale(1.35)}
+:where(.t-poco) .abismo .sobe{position:absolute;left:50%;top:52%;z-index:25;width:22%;aspect-ratio:3/4;transform:translate(-50%,-50%) scale(.1);opacity:0;display:grid;place-items:center;filter:drop-shadow(0 0 22px var(--rc,var(--fio)))}
+:where(.t-poco) .abismo .sobe.vem{animation:emerge 1.1s var(--ease) forwards}
 @keyframes emerge{0%{transform:translate(-50%,-10%) scale(.1);opacity:0}60%{opacity:1}100%{transform:translate(-50%,-62%) scale(1);opacity:1}}
-.abismo .sobe img{width:100%;height:100%;object-fit:contain}
+:where(.t-poco) .abismo .sobe img{width:100%;height:100%;object-fit:contain}
 
-.manivela{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:4px;position:relative;z-index:30}
-.mostrador{position:relative;width:150px;height:150px}
-.mostrador svg{width:100%;height:100%}
-.mostrador .leit{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.mostrador .leit b{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
-.mostrador .leit small{font-size:11px;letter-spacing:.26em;color:var(--texto2);text-transform:uppercase}
-.mostrador .janela{transition:stroke .2s}
-.mostrador.acertou .janela{stroke:var(--fio);filter:drop-shadow(0 0 6px var(--fio))}
-.mostrador.errou .janela{stroke:var(--carmim)}
-.mostrador.errou{animation:treme .26s 1}
-.rodadas{display:flex;gap:10px;list-style:none;margin:0;padding:0}
-.rodadas li{width:10px;height:10px;transform:rotate(45deg);border:1.5px solid var(--vidro-borda);transition:background .2s,border-color .2s}
-.rodadas li.agora{border-color:var(--fio);box-shadow:0 0 8px var(--fio)}
-.rodadas li[data-r="sim"]{background:var(--fio);border-color:var(--fio)}
-.rodadas li[data-r="nao"]{background:transparent;border-color:var(--carmim)}
-.manivela .bt{min-width:260px;flex:none;margin-top:4px;touch-action:manipulation}
-.manivela .dica{font-size:13px;color:var(--texto2);text-align:center;max-width:320px;margin:0;line-height:1.45;min-height:2.9em}
+:where(.t-poco) .manivela{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:4px;position:relative;z-index:30}
+:where(.t-poco) .mostrador{position:relative;width:150px;height:150px}
+:where(.t-poco) .mostrador svg{width:100%;height:100%}
+:where(.t-poco) .mostrador .leit{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+:where(.t-poco) .mostrador .leit b{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+:where(.t-poco) .mostrador .leit small{font-size:11px;letter-spacing:.26em;color:var(--texto2);text-transform:uppercase}
+:where(.t-poco) .mostrador .janela{transition:stroke .2s}
+:where(.t-poco) .mostrador.acertou .janela{stroke:var(--fio);filter:drop-shadow(0 0 6px var(--fio))}
+:where(.t-poco) .mostrador.errou .janela{stroke:var(--carmim)}
+:where(.t-poco) .mostrador.errou{animation:treme .26s 1}
+:where(.t-poco) .rodadas{display:flex;gap:10px;list-style:none;margin:0;padding:0}
+:where(.t-poco) .rodadas li{width:10px;height:10px;transform:rotate(45deg);border:1.5px solid var(--vidro-borda);transition:background .2s,border-color .2s}
+:where(.t-poco) .rodadas li.agora{border-color:var(--fio);box-shadow:0 0 8px var(--fio)}
+:where(.t-poco) .rodadas li[data-r="sim"]{background:var(--fio);border-color:var(--fio)}
+:where(.t-poco) .rodadas li[data-r="nao"]{background:transparent;border-color:var(--carmim)}
+:where(.t-poco) .manivela .bt{min-width:260px;flex:none;margin-top:4px;touch-action:manipulation}
+:where(.t-poco) .manivela .dica{font-size:13px;color:var(--texto2);text-align:center;max-width:320px;margin:0;line-height:1.45;min-height:2.9em}
 
-.giros .grande{display:flex;align-items:baseline;gap:12px}
-.giros .grande b{font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
-.giros .grande span{font-size:12px;letter-spacing:.22em;color:var(--texto2);text-transform:uppercase}
-.giros .regra{font-size:13px;line-height:1.6;color:var(--texto2);margin:10px 0 0;border-left:2px solid var(--fio);padding-left:12px}
-.historico{list-style:none;margin:0;padding:0;font-size:13px}
-.historico li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--fio-fraco)}
-.historico li span:last-child{color:var(--texto3)}
-.historico li.bom span:first-child{color:var(--ouro);font-weight:600}
-.recarga{margin-top:12px;min-height:44px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--fio);border:1px dashed var(--vidro-borda);padding:0 14px;width:100%}
+:where(.t-poco) .giros .grande{display:flex;align-items:baseline;gap:12px}
+:where(.t-poco) .giros .grande b{font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+:where(.t-poco) .giros .grande span{font-size:12px;letter-spacing:.22em;color:var(--texto2);text-transform:uppercase}
+:where(.t-poco) .giros .regra{font-size:13px;line-height:1.6;color:var(--texto2);margin:10px 0 0;border-left:2px solid var(--fio);padding-left:12px}
+:where(.t-poco) .historico{list-style:none;margin:0;padding:0;font-size:13px}
+:where(.t-poco) .historico li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--fio-fraco)}
+:where(.t-poco) .historico li span:last-child{color:var(--texto3)}
+:where(.t-poco) .historico li.bom span:first-child{color:var(--ouro);font-weight:600}
+:where(.t-poco) .recarga{margin-top:12px;min-height:44px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--fio);border:1px dashed var(--vidro-borda);padding:0 14px;width:100%}
 
-.resultado{width:min(420px,92vw);text-align:center}
-.resultado .item{width:120px;height:120px;margin:6px auto 10px;display:block;object-fit:contain;filter:drop-shadow(0 0 18px var(--rc,var(--ouro)));color:var(--texto2)}
-.resultado .cat{font-size:11px;letter-spacing:.38em;color:var(--rc,var(--ouro));font-weight:700;text-transform:uppercase}
-.resultado h2{font-family:var(--serifa);font-style:italic;font-size:32px;margin:4px 0 8px;line-height:1.1;letter-spacing:0;color:var(--texto);text-transform:none}
-.resultado p{font-size:15px;color:var(--texto2);margin:0 0 6px;line-height:1.5}
+.veu .resultado{width:min(420px,92vw);text-align:center}
+.veu .resultado .item{width:120px;height:120px;margin:6px auto 10px;display:block;object-fit:contain;filter:drop-shadow(0 0 18px var(--rc,var(--ouro)));color:var(--texto2)}
+.veu .resultado .cat{font-size:11px;letter-spacing:.38em;color:var(--rc,var(--ouro));font-weight:700;text-transform:uppercase}
+.veu .resultado h2{font-family:var(--serifa);font-style:italic;font-size:32px;margin:4px 0 8px;line-height:1.1;letter-spacing:0;color:var(--texto);text-transform:none}
+.veu .resultado p{font-size:15px;color:var(--texto2);margin:0 0 6px;line-height:1.5}
 
-@media (max-width:1100px) and (min-width:761px){.t-poco{grid-template-columns:1fr 270px}.fundo-lista{display:none}}
+@media (max-width:1100px) and (min-width:761px){.t-poco{grid-template-columns:1fr 270px}:where(.t-poco) .fundo-lista{display:none}}
 @media (max-width:760px){
   .t-poco{display:flex;flex-direction:column;gap:14px;align-items:stretch}
-  .abismo{width:min(92vw,360px);margin:0 auto}
-  .poco-centro{order:1}.giros{order:2}.fundo-lista{order:3}
-  .giros .grande b{font-size:48px}
+  :where(.t-poco) .abismo{width:min(92vw,360px);margin:0 auto}
+  :where(.t-poco) .poco-centro{order:1}:where(.t-poco) .giros{order:2}:where(.t-poco) .fundo-lista{order:3}
+  :where(.t-poco) .giros .grande b{font-size:48px}
 }
+
 /* todos os itens da lista na mesma placa (a pedra também) */
-.fundo-lista li img,.fundo-lista li .vazio{width:40px;height:40px;padding:4px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--fio) 16%,transparent),transparent 70%),var(--vidro2);box-shadow:inset 0 0 0 1px var(--vidro-borda);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+:where(.t-poco) .fundo-lista li img,:where(.t-poco) .fundo-lista li .vazio{width:40px;height:40px;padding:4px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--fio) 16%,transparent),transparent 70%),var(--vidro2);box-shadow:inset 0 0 0 1px var(--vidro-borda);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
 .t-poco>.jan.painel{align-self:start;margin-top:64px}
 @media (max-width:760px){.t-poco>.jan.painel{margin-top:0}}
+
 /* a garganta do poço: escurece até quase preto no fundo, nos dois temas (é um buraco) */
-.abismo .garganta{position:absolute;left:50%;top:78%;width:64%;aspect-ratio:2;transform:translate(-50%,-50%);border-radius:50%;z-index:5;pointer-events:none;
+:where(.t-poco) .abismo .garganta{position:absolute;left:50%;top:78%;width:64%;aspect-ratio:2;transform:translate(-50%,-50%);border-radius:50%;z-index:5;pointer-events:none;
   background:radial-gradient(closest-side,rgba(2,4,10,.97),rgba(2,4,10,.82) 45%,rgba(2,4,10,.35) 75%,transparent)}
-.abismo .luz-fundo{top:84%;width:16%;transform:translate(-50%,-50%);opacity:.55}
-.abismo.desce .luz-fundo{transform:translate(-50%,-50%) scale(1.6);opacity:.9}
-html[data-tema="claro"] .abismo .luz-fundo{background:radial-gradient(closest-side,#bfe4ff,rgba(120,190,240,.35) 55%,transparent)}
-.abismo.desce{cursor:pointer}
-.abismo .sobe{top:80%}
-.fundo-lista li img,.fundo-lista li .vazio{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--fio) 30%,transparent),transparent 72%),color-mix(in srgb,var(--fio) 12%,var(--vidro2));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fio) 60%,transparent)}
-.fundo-lista li .vazio{color:var(--fio)}
-@media (max-width:760px){.abismo .anel.fundo{display:none}}
-html[data-tema="claro"] .abismo .garganta{background:radial-gradient(closest-side,#0b1d48,#1d3766 40%,rgba(58,86,128,.55) 68%,transparent)}
-.abismo .garganta::before,.abismo .garganta::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(143,227,255,.22)}
-.abismo .garganta::before{inset:16% 18%}.abismo .garganta::after{inset:32% 34%;border-color:rgba(143,227,255,.14)}
-@media (max-width:760px){.manivela{margin-top:20px}}
-@media (max-width:760px){.abismo{width:min(86vw,340px)}}
-.abismo .garganta::before{border-color:rgba(143,227,255,.45)}.abismo .garganta::after{border-color:rgba(143,227,255,.3)}
+:where(.t-poco) .abismo .luz-fundo{top:84%;width:16%;transform:translate(-50%,-50%);opacity:.55}
+:where(.t-poco) .abismo.desce .luz-fundo{transform:translate(-50%,-50%) scale(1.6);opacity:.9}
+html[data-tema="claro"] :where(.t-poco) .abismo .luz-fundo{background:radial-gradient(closest-side,#bfe4ff,rgba(120,190,240,.35) 55%,transparent)}
+:where(.t-poco) .abismo.desce{cursor:pointer}
+:where(.t-poco) .abismo .sobe{top:80%}
+:where(.t-poco) .fundo-lista li img,:where(.t-poco) .fundo-lista li .vazio{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--fio) 30%,transparent),transparent 72%),color-mix(in srgb,var(--fio) 12%,var(--vidro2));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fio) 60%,transparent)}
+:where(.t-poco) .fundo-lista li .vazio{color:var(--fio)}
+@media (max-width:760px){:where(.t-poco) .abismo .anel.fundo{display:none}}
+html[data-tema="claro"] :where(.t-poco) .abismo .garganta{background:radial-gradient(closest-side,#0b1d48,#1d3766 40%,rgba(58,86,128,.55) 68%,transparent)}
+:where(.t-poco) .abismo .garganta::before,:where(.t-poco) .abismo .garganta::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(143,227,255,.22)}
+:where(.t-poco) .abismo .garganta::before{inset:16% 18%}:where(.t-poco) .abismo .garganta::after{inset:32% 34%;border-color:rgba(143,227,255,.14)}
+@media (max-width:760px){:where(.t-poco) .manivela{margin-top:20px}}
+@media (max-width:760px){:where(.t-poco) .abismo{width:min(86vw,340px)}}
+:where(.t-poco) .abismo .garganta::before{border-color:rgba(143,227,255,.45)}:where(.t-poco) .abismo .garganta::after{border-color:rgba(143,227,255,.3)}
+
+/* ===== acabamento de Mensagens nos dois painéis do Poço ===== */
+:where(.t-poco) .fundo-lista.sis-janela,:where(.t-poco) .giros.sis-janela{--osc:96px;padding:46px 40px 36px;margin-top:56px;align-self:center}
+@media (max-width:760px){:where(.t-poco) .fundo-lista.sis-janela,:where(.t-poco) .giros.sis-janela{--osc:62px;padding:38px 20px 30px;margin:56px 4px 0}}
+@media (min-width:1101px){.t-poco{grid-template-columns:minmax(300px,340px) 1fr minmax(300px,340px)}}
+:where(.t-poco) .fundo-lista.sis-janela,:where(.t-poco) .giros.sis-janela{padding:46px 34px 36px}
+:where(.t-poco) .fundo-lista>header.cab{letter-spacing:.22em;white-space:nowrap}
+:where(.t-poco) .fundo-lista.sis-janela,:where(.t-poco) .giros.sis-janela{--osc:80px;padding:50px 40px 60px;align-self:start}
+:where(.t-poco) .fundo-lista.sis-janela{padding-top:34px;margin-top:20px}
+:where(.t-poco) .fundo-lista .nota{text-wrap:balance}
+:where(.t-poco) .sis-brasao,:where(.t-poco) .sis-brasao-f{width:230px;height:54px;margin-left:-115px;top:-44px}
+@media (max-width:760px){:where(.t-poco) .fundo-lista.sis-janela,:where(.t-poco) .giros.sis-janela{margin:40px 4px 0;padding:34px 18px 40px}:where(.t-poco) .fundo-lista.sis-janela{margin-top:14px;padding-top:26px}:where(.t-poco) .manivela{margin-top:0}}
+:where(.t-poco) .fundo-lista li{transition:background .18s var(--ease)}
+:where(.t-poco) .rodadas li{transition:background .18s var(--ease),border-color .18s var(--ease),transform .18s var(--ease)}
+:where(.t-poco) .abismo .anel{transform-style:flat}
+:where(.t-poco) .abismo .bocal{position:absolute;left:0;right:0;top:0;margin:auto;width:100%;aspect-ratio:1;transform:rotateX(60deg) scale(1.01);z-index:12;pointer-events:none;filter:drop-shadow(0 0 6px rgba(120,220,255,.45))}
+:where(.t-poco) .abismo .bocal svg{width:100%;height:100%;display:block;overflow:visible}
+:where(.t-poco) .mostrador svg{overflow:visible}
+html[data-tema="claro"] .t-poco{--m1:#6cb8ee;--m2:#1f66aa;--m3:#0a3263}
+html[data-tema="claro"] :where(.t-poco) .abismo .bocal{filter:drop-shadow(0 2px 4px rgba(10,50,99,.35))}
+:where(.t-poco) .abismo .corda .balde,:where(.t-poco) .abismo .corda .cadeia{transform-box:view-box;transform-origin:200px -40px}
+:where(.t-poco) .abismo .corda{filter:none}
+:where(.t-poco) .abismo .corda>g{animation:balanca 5.2s ease-in-out infinite}
+@keyframes balanca{0%,100%{rotate:-1.2deg}50%{rotate:1.2deg}}
+:where(.t-poco) .abismo.desce .corda>g{animation:none;transition:translate 1.2s var(--ease),scale 1.2s var(--ease),opacity 1.2s var(--ease)}
+:where(.t-poco) .abismo.desce .corda .balde{translate:0 52px;scale:.55;opacity:.35}
+:where(.t-poco) .abismo.desce .corda .cadeia{translate:0 26px}
+@media (prefers-reduced-motion:reduce){:where(.t-poco) .abismo .corda>g{animation:none}}
+:where(.t-poco) .abismo.desce .corda .balde{transform-origin:200px 290px}
+:where(.t-poco) .abismo .bocal{transform:rotateX(60deg) scale(1.03);filter:drop-shadow(0 0 8px rgba(120,220,255,.4)) drop-shadow(0 10px 10px rgba(0,0,0,.5))}
+:where(.t-poco) .mostrador{margin-top:26px}
+:where(.t-poco) .fundo-lista.sis-janela{padding-bottom:40px}
+:where(.t-poco) .fundo-lista .ponteira{position:absolute;left:50%;bottom:-9px;width:44px;height:20px;margin-left:-22px;z-index:3;clip-path:polygon(0 50%,50% 0,100% 50%,50% 100%);background:linear-gradient(135deg,var(--m1,#f4fdff),var(--m2,#9be6ff) 40%,var(--m3,#3f8cc0) 75%,var(--m1,#f4fdff));filter:drop-shadow(0 0 4px rgba(120,220,255,.5))}
+:where(.t-poco) .fundo-lista .ponteira::after{content:"";position:absolute;inset:5px 13px;clip-path:polygon(0 50%,50% 0,100% 50%,50% 100%);background:linear-gradient(135deg,#ff8aa0,var(--carmim) 50%,#7a0f24)}
+:where(.t-poco) .giros .regra{border-left:0;padding-left:20px;position:relative}
+:where(.t-poco) .giros .regra .lz{position:absolute;left:3px;top:.62em;width:7px;height:7px;transform:rotate(45deg);background:var(--fio);box-shadow:0 0 6px var(--fio)}
+:where(.t-poco) .giros .regra::after{content:"";position:absolute;left:6px;top:calc(.62em + 12px);bottom:4px;width:1px;background:linear-gradient(var(--fio),transparent)}
+
+/* botão da manivela: aro de metal e duas gemas nas pontas */
+:where(.t-poco) .manivela .bt.sim{position:relative;box-shadow:0 0 0 1.5px var(--m2,#9be6ff),0 0 0 3.5px #06101f,0 0 0 4.5px var(--m3,#3f8cc0),0 8px 22px rgba(255,59,92,.32)}
+:where(.t-poco) .manivela .bt.sim::before,:where(.t-poco) .manivela .bt.sim::after{content:"";position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;transform:rotate(45deg) skewX(0);background:linear-gradient(135deg,#ff8aa0,var(--carmim) 55%,#7a0f24);box-shadow:0 0 0 2px var(--m2,#9be6ff),0 0 0 3.5px #06101f,0 0 8px var(--carmim)}
+:where(.t-poco) .manivela .bt.sim::before{left:-9px}:where(.t-poco) .manivela .bt.sim::after{right:-9px}
+@media (max-width:760px){:where(.t-poco) .mostrador{margin-top:16px}:where(.t-poco) .abismo .corda{clip-path:inset(14% 0 0 0)}}
+
+/* o fundo do poço: paredes de alvenaria com frisos de runas e água parada sobre um selo */
+:where(.t-poco) .abismo .po-defs{position:absolute;width:0;height:0}
+:where(.t-poco) .abismo .anel .runas{filter:drop-shadow(0 0 3px var(--fio))}
+:where(.t-poco) .abismo .agua{position:absolute;left:0;right:0;top:0;margin:auto;width:100%;aspect-ratio:1;z-index:6;pointer-events:none;transform:translateY(12.2%) scale(.24) rotateX(60deg)}
+:where(.t-poco) .abismo .agua svg{width:100%;height:100%;display:block;overflow:visible}
+:where(.t-poco) .abismo .poca .selo{opacity:.55;filter:drop-shadow(0 0 4px var(--fio))}
+:where(.t-poco) .abismo .poca .ondas circle{transform-box:fill-box;transform-origin:center;stroke-width:1.2;opacity:0;animation:onda 4.8s var(--ease) infinite}
+:where(.t-poco) .abismo .poca .ondas circle:nth-child(2){animation-delay:1.6s}:where(.t-poco) .abismo .poca .ondas circle:nth-child(3){animation-delay:3.2s}
+@keyframes onda{0%{transform:scale(.4);opacity:.55}100%{transform:scale(2.9);opacity:0}}
+:where(.t-poco) .abismo.desce .poca .selo{opacity:1;transition:opacity .6s var(--ease)}
+:where(.t-poco) .abismo.desce .poca .ondas circle{animation-duration:1.4s}
+html[data-tema="claro"] .t-poco{--pd1:#4a6a98;--pd2:#8fb0d8;--pd3:#c9dbf0;--ag1:#2a5591;--ag2:#0e2550}
+@media (prefers-reduced-motion:reduce){:where(.t-poco) .abismo .poca .ondas circle{animation:none;opacity:.25;transform:scale(1.6)}}
+:where(.t-poco) .abismo .parede{position:absolute;left:0;right:0;top:0;margin:auto;width:100%;aspect-ratio:1;z-index:0;pointer-events:none;transform:rotateX(60deg)}
+:where(.t-poco) .abismo .parede svg{width:100%;height:100%;display:block}
+:where(.t-poco) .abismo .agua{transform:translateY(11.8%) scale(.25) rotateX(64deg)}
+html[data-tema="claro"] .t-poco{--ag1:#10284d;--ag2:#050f24}
+html[data-tema="claro"] :where(.t-poco) .abismo .luz-fundo{opacity:.3}
+:where(.t-poco) .abismo .sobe:not(.vem){visibility:hidden}
+html[data-tema="claro"] :where(.t-poco) .abismo:not(.desce) .luz-fundo{display:none}
+html[data-tema="claro"] :where(.t-poco) .abismo.desce .luz-fundo{opacity:.6}
+:where(.t-poco) .abismo .anel.fundo .runas{filter:none}
+/* (fundo no claro volta a aparecer) */
+
+/* fundo do poço, rodada 2: pedra parada (só os frisos de runas giram), luz vinda do fundo, água deitada atrás das paredes */
+:where(.t-poco) .abismo{isolation:isolate}
+:where(.t-poco) .abismo .anel.pedra{animation:none;transform:translateY(var(--dy)) scale(var(--s)) rotateX(60deg);will-change:auto}
+:where(.t-poco) .abismo .anel.giro .runas{filter:drop-shadow(0 0 3px var(--fio))}
+:where(.t-poco) .abismo .anel.giro.fundo .runas{filter:none;opacity:.6}
+:where(.t-poco) .abismo .parede{z-index:-1}
+:where(.t-poco) .abismo .agua{z-index:0;transform:translateY(12.6%) scale(.215) rotateX(60deg)}
+:where(.t-poco) .abismo .luzpar{position:absolute;left:0;right:0;top:0;margin:auto;width:100%;aspect-ratio:1;z-index:11;pointer-events:none;border-radius:50%;transform:rotateX(60deg);
+  background:linear-gradient(to bottom,rgba(150,210,255,.12),transparent 42%,rgba(2,6,17,.55));-webkit-mask:radial-gradient(closest-side,#000 97%,transparent);mask:radial-gradient(closest-side,#000 97%,transparent)}
+html[data-tema="claro"] .t-poco{--friso:#33507a}
+@media (max-width:760px){:where(.t-poco) .abismo .poca .selo .pont,:where(.t-poco) .abismo .poca .selo .srunas{display:none}:where(.t-poco) .abismo .poca .selo path{stroke-width:1.6}}
+:where(.t-poco) .abismo .garganta::before,:where(.t-poco) .abismo .garganta::after{display:none}
+:where(.t-poco) .abismo .poca .selo{opacity:.85}
+:where(.t-poco) .abismo .luz-fundo{opacity:.35}
+:where(.t-poco) .abismo .garganta{display:none}
+html[data-tema="claro"] :where(.t-poco) .abismo .anel.giro.fundo{display:none}
+:where(.t-poco) .abismo .luzpar{-webkit-mask:none;mask:none;width:98%}
+/* no claro, as fiadas mais fundas somem no escuro da parede (o Edge desenha um retângulo claro nelas) */
+html[data-tema="claro"] :where(.t-poco) .abismo .anel.fundo{display:none}
+
+/* a água agora mora dentro da última fiada: centrada nos anéis por construção */
+:where(.t-poco) .abismo .anel.pedra:last-of-type{z-index:1}
+:where(.t-poco) .abismo .poca .sombra-balde{transform-box:fill-box;transform-origin:center;animation:balancaS 5.2s ease-in-out infinite}
+@keyframes balancaS{0%,100%{translate:-2px 0}50%{translate:2px 0}}
+:where(.t-poco) .abismo.desce .poca .sombra-balde{animation:none;scale:.4;opacity:.3;transition:scale 1.2s var(--ease),opacity 1.2s var(--ease)}
+@media (prefers-reduced-motion:reduce){:where(.t-poco) .abismo .poca .sombra-balde{animation:none}}
+
+/* o balde: desce até a água, respinga, e sobe devagar com o prêmio aceso dentro (ou pingando, se for lixo) */
+:where(.t-poco) .abismo .corda .raio,:where(.t-poco) .abismo .corda .boca-luz,:where(.t-poco) .abismo .corda .boca-agua,:where(.t-poco) .abismo .corda .pingos{opacity:0}
+:where(.t-poco) .abismo.desce .corda>g{transition:translate 1.1s cubic-bezier(.45,0,.7,.4),scale 1.1s cubic-bezier(.45,0,.7,.4),opacity 1.1s ease-in}
+:where(.t-poco) .abismo.desce .corda .balde{opacity:.5}
+:where(.t-poco) .abismo.subindo .corda>g{animation:none;transition:translate 1.3s cubic-bezier(.2,.65,.25,1),scale 1.3s cubic-bezier(.2,.65,.25,1),opacity .6s var(--ease)}
+:where(.t-poco) .abismo.subindo .corda .balde{transform-origin:200px 290px}
+:where(.t-poco) .abismo.subindo:not(.lixo) .corda .boca-luz{opacity:1;transition:opacity .4s var(--ease) .3s}
+:where(.t-poco) .abismo.subindo:not(.lixo) .corda .raio{opacity:.9;transform-box:fill-box;transform-origin:50% 100%;animation:raioBalde 1.1s ease-in-out .3s infinite alternate;transition:opacity .5s var(--ease) .3s}
+@keyframes raioBalde{from{scale:.85 .8}to{scale:1 1.08}}
+:where(.t-poco) .abismo.subindo .corda .balde{filter:drop-shadow(0 0 0 transparent)}
+:where(.t-poco) .abismo.subindo:not(.lixo) .corda .balde{filter:drop-shadow(0 0 10px var(--rc,#ffd36b))}
+:where(.t-poco) .abismo.subindo.lixo .corda .boca-agua{opacity:.9}
+:where(.t-poco) .abismo.subindo.lixo .corda .pingos{opacity:1}
+:where(.t-poco) .abismo.subindo.lixo .corda .pingos circle{transform-box:fill-box;animation:pingo .7s ease-in infinite}
+:where(.t-poco) .abismo.subindo.lixo .corda .pingos circle:nth-child(2){animation-delay:.25s}:where(.t-poco) .abismo.subindo.lixo .corda .pingos circle:nth-child(3){animation-delay:.5s}
+@keyframes pingo{0%{translate:0 0;opacity:1}100%{translate:0 26px;opacity:0}}
+:where(.t-poco) .abismo .poca .respingo{opacity:0;transform-box:fill-box;transform-origin:center}
+:where(.t-poco) .abismo.toca .poca .respingo{animation:respingo .75s var(--ease) both}
+:where(.t-poco) .abismo.toca .poca .respingo.r2{animation-delay:.14s}
+@keyframes respingo{0%{scale:.5;opacity:.95}100%{scale:3.4;opacity:0}}
+:where(.t-poco) .abismo.toca .poca .selo{animation:seloPisca .7s var(--ease)}
+@keyframes seloPisca{0%{opacity:.85}30%{opacity:1;filter:drop-shadow(0 0 10px var(--fio)) brightness(1.6)}100%{opacity:.85}}
+@media (prefers-reduced-motion:reduce){
+  :where(.t-poco) .abismo.desce .corda>g,:where(.t-poco) .abismo.subindo .corda>g{transition:opacity .2s linear}
+  :where(.t-poco) .abismo.desce .corda .balde{translate:none;scale:none;opacity:.35}
+  :where(.t-poco) .abismo.subindo:not(.lixo) .corda .raio,:where(.t-poco) .abismo.subindo.lixo .corda .pingos circle,:where(.t-poco) .abismo.toca .poca .respingo,:where(.t-poco) .abismo.toca .poca .selo{animation:none}
+}
