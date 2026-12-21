@@ -1,0 +1,51 @@
+{
+  "id": "v3c-hera-quadro",
+  "titulo": "DEVO v3 Perfil — moldura do miniperfil: quadro de prata com hera",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Square game profile frame ornament, seen straight on, centred, on a plain flat white background. An ornate antique silver square picture frame with chamfered corners and engraved gothic filigree, dark green ivy vines with small leaves climbing over the top left and bottom right corners, a small deep purple amethyst gem set in the middle of each side, a tiny silver moon charm hanging from the bottom edge. The inside of the frame is a perfectly square empty area filled with flat plain white, taking about 72 percent of the image width. Hand-painted anime game illustration, crisp ink outlines, rich shading, intricate detail.",
+  "negative": "text, letters, words, numbers, watermark, logo, signature, photo, 3d render, cgi, plastic, blurry, low detail, flat vector, simple shapes, cropped, frame cut off, person inside the circle, face inside the circle",
+  "largura": 1024,
+  "altura": 1024,
+  "variacoes": [
+    {
+      "seed": 30101,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1024,
+      "prompt_extra": "",
+      "n": 1
+    },
+    {
+      "seed": 30102,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1024,
+      "prompt_extra": "",
+      "n": 2
+    },
+    {
+      "seed": 30103,
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "passos": null,
+      "largura": 1024,
+      "altura": 1024,
+      "prompt_extra": "",
+      "n": 3
+    }
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1024,
+    "margem": 0,
+    "derivados": [],
+    "modelo_fundo": "birefnet-general",
+    "fundo": "liso",
+    "camadas": []
+  },
+  "passos": null,
+  "guidance": null,
+  "referencias": []
+}
