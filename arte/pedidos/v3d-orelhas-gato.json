@@ -23,5 +23,6 @@
     "tamanho_final": 1024,
     "margem": 0,
     "derivados": []
-  }
+  },
+  "reenvio": 2
 }
