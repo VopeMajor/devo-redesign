@@ -38,6 +38,8 @@ export type TorresMotorOpcoes = {
   /** Paga e registra o andar no servidor. Erro: a mensagem para o aviso. */
   onSubir: (torre: string, andar: number) => Promise<SubirResposta | { erro: string }>
   onCasa: () => void
+  /** Aberta pelo mapa do v3: começa já dentro desta torre, e sair dela chama isto em vez de voltar à ilha. */
+  direto?: { torre: string; aoSair: () => void }
 }
 
 const W = 768
@@ -74,8 +76,8 @@ const GW = Math.ceil(W / PASSO)
 const GH = Math.ceil(H / PASSO)
 const TIQUE = 0.08
 
-const limpa = (t: string | null | undefined) => String(t ?? '').replace(/^\[PROVISÓRIO\]\s*/, '')
-const semProvisoria = (t: string) => t.replace(/\s*\(provisória\)/, '')
+export const limpa = (t: string | null | undefined) => String(t ?? '').replace(/^\[PROVISÓRIO\]\s*/, '')
+export const semProvisoria = (t: string) => t.replace(/\s*\(provisória\)/, '')
 const essencias = (n: number) => `${n} ${n === 1 ? 'Essência' : 'Essências'}`
 
 function dentro(x: number, y: number, p: Pt[]) {
@@ -485,6 +487,7 @@ export function criaTorres(raiz: HTMLElement, o: TorresMotorOpcoes) {
   }
   function saiTorre() {
     fechaCartao()
+    if (o.direto) return o.direto.aoSair()
     sai(() => {
       torreId = null
       $('.tv-torre').hidden = true
@@ -946,6 +949,11 @@ export function criaTorres(raiz: HTMLElement, o: TorresMotorOpcoes) {
   pintaBolsa()
   camera(0)
   requestAnimationFrame(laco)
+  if (o.direto) {
+    torreId = o.direto.torre
+    $('.tv-torre').hidden = false
+    pintaTorre(true)
+  }
 
   // o chibi segue a aparência escolhida na Casa (o pedido mais novo vence)
   let pedidoFolha = 0

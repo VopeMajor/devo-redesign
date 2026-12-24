@@ -2,6 +2,8 @@
 
 import { pedeMesa } from '@/lib/devo/virtudes-aba'
 import { pedePoco } from '@/lib/devo/poco-aba'
+import { pedeTorre, SAIU_DA_TORRE } from '@/lib/devo/torres-porta'
+import type { TorresPayload } from '@/lib/devo/torres/tipos'
 import { CATEGORIA_RESULTADO_LABEL, POCO_LIXO, type PocoPayload, type PocoResultado } from '@/lib/devo/poco'
 import dynamic from 'next/dynamic'
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -51,7 +53,7 @@ import './v3.css'
  */
 
 /** Telas que o quadro já tem. As outras abrem a versão atual. */
-const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas', 'poco'])
+const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas', 'poco', 'torres'])
 /** Nome da tela no v3 → id do sistema no jogo (os outros são iguais). */
 const PARA_JOGO: Record<string, string> = { status: 'virtudes', votos: 'record', perfil: 'record', igreja: 'casa' }
 const DO_JOGO: Record<string, string> = { virtudes: 'status', record: 'votos', pulso: 'status' }
@@ -135,6 +137,9 @@ function achadoDoPoco(r: PocoResultado) {
   }
 }
 const NO_POCO = new Set(['moeda.lancar', 'moeda.varias', 'manivela.iniciar', 'manivela.girar', 'balde.inspecionar', 'balde.escolher'])
+const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
+/** Os textos das Torres ainda sem versão do dono vêm marcados; a marca é da equipe, não aparece no jogo. */
+const semMarca = (t: string) => t.replace(/^\[PROVISÓRIO\]\s*/, '').replace(/\s*\(provisória\)/, '')
 const BUSCAS: Record<string, () => Promise<unknown>> = {
   virtudes: async () => ({ ...(await pede<object>('/api/virtudes')), textos: TEXTOS_VIRTUDES, semPrimeiro: SEM_PRIMEIRO_ARCANO, nomes: VIRTUDES, rotulos: AFINIDADE_ROTULO, custos: CUSTO_ESTAGIO }),
   /** A peça de perfil que o jogador está usando (a moldura primeiro). */
@@ -160,6 +165,37 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
       equipe: !!owner,
       moedas: p.moedas.map((m) => ({ ...m, rar: ITEM_RARITY_LABEL[m.raridade], img: arteDoItem({ key: m.key, kind: 'moeda', meta: {} }) ?? '/images/poco/itens/dracma-comum-128.webp' })),
       baldes: p.baldes.map((b) => ({ ...b, rar: ITEM_RARITY_LABEL[b.raridade], img: arteDoItem({ key: `balde:${b.id}`, kind: 'outro', meta: {} }) ?? '/images/poco/itens/balde-madeira-128.webp' })),
+    }
+  },
+  torres: async () => {
+    const p = await pede<TorresPayload>('/api/torres')
+    if (!p.liberado) return p
+    const falta = (n: number, um: string, varios: string) => (n === 1 ? `Falta 1 ${um}` : `Faltam ${n} ${varios}`)
+    return {
+      liberado: true,
+      galoVista: p.apresentacao.galoVista,
+      reflexaoPendente: p.apresentacao.reflexaoPendente,
+      torres: p.torres.map((t) => ({
+        id: t.id,
+        nome: semMarca(t.nome),
+        tipo: t.tipo,
+        tema: t.tema,
+        npc: { id: t.npc.id, nome: t.npc.nome, titulo: t.npc.id === 'desconhecido' ? '' : (t.npc.titulo ?? '') },
+        essencia: semMarca(t.essencia.nome),
+        ess: t.essencia.quantidade,
+        chave: t.chave && { nome: t.chave.nome, q: t.chave.quantidade },
+        concluidos: t.concluidos,
+        andares: t.andares.map((a) => ({
+          n: a.n,
+          t: semMarca(a.titulo),
+          st: a.estado === 'concluido' ? 'vencido' : a.estado === 'trancado' ? 'trancado' : a.podeSubir ? 'pronto' : 'preso',
+          custo: a.custo,
+          faltaEss: a.faltaEssencias,
+          falta: a.estado === 'trancado' ? `Requer o andar ${ROMANO[a.n - 1] ?? a.n - 1}` : a.faltaEssencias ? falta(a.faltaEssencias, 'essência', 'essências') : a.faltaChaves ? falta(a.faltaChaves, 'chave', 'chaves') : '',
+          chaves: a.chaves.map((k) => ({ torre: k.torre, nome: k.nome + (a.gastaChaves ? ' (gasta)' : ''), q: k.quantidade, tem: k.tem })),
+          rec: [...(a.recompensas.chaves && t.chave ? [(a.recompensas.chaves > 1 ? `${a.recompensas.chaves}× ` : '') + t.chave.nome] : []), ...a.recompensas.itens.map((i) => (i.quantidade > 1 ? `${i.quantidade}× ` : '') + i.nome)].join(', '),
+        })),
+      })),
     }
   },
   jogos: async () => ({ jogos: (await pede<{ games: number }>(arcadeKey('stats'))).games }),
@@ -443,11 +479,16 @@ function Palco() {
     if (haviaCima.current && !cima) quadro.current?.contentDocument?.dispatchEvent(new CustomEvent('ponte-volta'))
     haviaCima.current = !!cima
   }, [cima])
-  // a cena da neblina acabou: volta ao Poço do Sistema
+  // a cena da neblina acabou, ou saiu da torre: volta à tela do Sistema
   useEffect(() => {
     const f = () => cimaRef.current === 'poco' && fecha()
+    const t = () => cimaRef.current === 'torres' && fecha()
     window.addEventListener('devo-poco-cena', f)
-    return () => window.removeEventListener('devo-poco-cena', f)
+    window.addEventListener(SAIU_DA_TORRE, t)
+    return () => {
+      window.removeEventListener('devo-poco-cena', f)
+      window.removeEventListener(SAIU_DA_TORRE, t)
+    }
   }, [fecha])
   const antes = useRef(false)
   useEffect(() => {
@@ -510,6 +551,7 @@ function Palco() {
       /** A versão atual de uma tela que já está no quadro: guarda o que ainda não passou (a Mesa das Virtudes). */
       antiga: (k: string, aba?: string) => {
         if (k === 'virtudes') pedeMesa()
+        if (k === 'torres') pedeTorre(aba ?? '')
         if (k === 'poco') pedePoco(aba === 'moedas' ? 'moedas' : 'cena')
         setCima(k)
       },
@@ -538,6 +580,8 @@ function Palco() {
         void guarda('/api/eu')
         return { ok: true, d: await BUSCAS.virtudes().catch(() => null) }
       },
+      /** "Anfitrião de quê?": a resposta vai para o servidor, que só guarda a primeira. */
+      reflexao: (escolha: number) => void comPrazo('/api/torres', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'reflexao', escolha }) }).catch(() => {}),
       /** O Poço: cada passo é um pedido ao servidor, que cobra a moeda, conta os toques e sorteia. */
       poco: async (c: { action: string }) => {
         if (!NO_POCO.has(c.action)) return { ok: false, erro: 'Ação desconhecida.' }

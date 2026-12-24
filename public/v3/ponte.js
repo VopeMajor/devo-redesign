@@ -23,7 +23,7 @@
     conversa: k => P.conversa(k, JANELA), pergunta: (k, c) => P.pergunta(k, c), adianta: k => P.adianta(k),
     texto: t => limpa(P.texto(t)), corujaVista: () => P.corujaVista(),
     antiga: (k, aba) => PONTE.depois(() => P.antiga(k, aba)), busca: async k => limpa(await P.busca(k)), arcano: async c => limpa(await P.arcano(c)), avatar: () => P.avatar(),
-    troca: c => P.troca(c), poco: async c => limpa(await P.poco(c)),
+    troca: c => P.troca(c), reflexao: n => P.reflexao(n), poco: async c => limpa(await P.poco(c)),
     votos: () => { if (PONTE.d.votosEm !== votosEm) { votos = limpa(P.votos()); votosEm = PONTE.d.votosEm } return votos },
     voto: async c => { const r = limpa(await P.voto(c)); PONTE.d = limpa(P.estado()); return r },
     checkin: async alvo => { const r = limpa(await P.checkin(alvo)); PONTE.d = limpa(P.estado()); return r }, recarrega: q => P.recarrega(q),

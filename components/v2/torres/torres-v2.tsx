@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import useSWR from 'swr'
 import { APARENCIA_PADRAO, type CasaMapaPayload } from '@/lib/devo/casa-aparencia'
 import { CENA_ANFITRIAO_DE_QUE, CENA_GALO_TORRES } from '@/lib/devo/torres/galo'
@@ -8,6 +8,7 @@ import type { Efeito, NpcRef, SubirResposta, TorresPayload } from '@/lib/devo/to
 import { useOsNav } from '@/components/devo/os/os-nav'
 import { useDevo } from '@/components/devo/state/devo-store'
 import { usePlayerText } from '@/components/devo/state/player-text'
+import { portaDaTorre, SAIU_DA_TORRE } from '@/lib/devo/torres-porta'
 import { pedirCena } from '@/components/devo/torres/gatilho'
 import { voltarJanela } from '../voltar'
 import { criaTorres, type TorresMotor } from './motor'
@@ -68,6 +69,8 @@ export function TorresV2() {
   const casaPronta = !!casa.data || !!casa.error
   const aparencia = (casa.data?.liberado && casa.data.aparencia) || APARENCIA_PADRAO
 
+  // o mapa do v3 pede uma torre (ou a apresentação do Galo de novo): abre direto dentro dela e, ao sair, volta para lá
+  const [porta] = useState(portaDaTorre)
   const raiz = useRef<HTMLDivElement>(null)
   const motor = useRef<TorresMotor | null>(null)
   const liberado = data?.liberado ? data : null
@@ -84,12 +87,15 @@ export function TorresV2() {
   const temMotor = !!liberado && casaPronta
   useEffect(() => {
     if (!temMotor || !raiz.current || !liberado) return
+    const pedida = porta === 'galo' ? 'imperador' : porta
+    const torreDireta = liberado.torres.some((t) => t.id === pedida) ? pedida : null
     const m = criaTorres(raiz.current, {
       torres: liberado.torres,
       aparencia,
       texto: (s) => cb.current.say(s),
       onSubir: subir,
       onCasa: () => cb.current.nav.open('casa'),
+      ...(torreDireta && { direto: { torre: torreDireta, aoSair: () => void window.dispatchEvent(new Event(SAIU_DA_TORRE)) } }),
     })
     motor.current = m
     voltarJanela.torres = () => m.fechaTopo()
@@ -112,9 +118,16 @@ export function TorresV2() {
   /* apresentação do Galo: uma vez, na primeira vez que as Torres abrem (texto literal do dono, lib/devo/torres/galo.ts) */
   const galoTocou = useRef(false)
   useEffect(() => {
-    if (!temMotor || !liberado || liberado.apresentacao.galoVista || galoTocou.current || !motor.current) return
-    galoTocou.current = true
+    if (!temMotor || !liberado || galoTocou.current || !motor.current) return
     const m = motor.current
+    if (liberado.apresentacao.galoVista) {
+      if (porta !== 'galo') return
+      // rever: a mesma cena, sem presente (a resposta de fã já foi dada e vale para sempre)
+      galoTocou.current = true
+      m.apresentacao(CENA_GALO_TORRES, GALO, { titulo: 'O Galo apresenta as Torres de Ruptura', onPular: () => {}, aoFim: () => {} })
+      return
+    }
+    galoTocou.current = true
     const fim = async () => {
       await post({ action: 'galo.visto' })
       void cb.current.mutate()
@@ -139,7 +152,7 @@ export function TorresV2() {
       onPular: liberado.pularApresentacao ? () => void fim() : undefined,
       aoFim: () => void fim(),
     })
-  }, [temMotor, liberado])
+  }, [temMotor, liberado, porta])
 
   /* reflexão "Anfitrião de quê?": ao sair das Torres pela primeira vez depois da apresentação do Galo */
   const pendente = useRef(false)
@@ -147,9 +160,10 @@ export function TorresV2() {
   useEffect(() => {
     const t0 = Date.now()
     return () => {
-      if (pendente.current && Date.now() - t0 > 1200) pedirCena(CENA_ANFITRIAO_DE_QUE)
+      // aberta pelo mapa do v3, quem pergunta é ele, quando o jogador sai do mapa
+      if (!porta && pendente.current && Date.now() - t0 > 1200) pedirCena(CENA_ANFITRIAO_DE_QUE)
     }
-  }, [])
+  }, [porta])
 
   let aviso: React.ReactNode = null
   if (!data || (data.liberado && !casaPronta)) {

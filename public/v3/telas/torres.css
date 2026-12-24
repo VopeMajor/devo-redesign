@@ -1,0 +1,602 @@
+/* Torres de Ruptura · o céu da cidade. Moldura de aço do Sistema (moldura.css). Cada torre tem a sua cor de luz
+   (--cor/--cor2): Imperador ouro, Observatório ciano, Picadeiro carmim, Ruptura branco-violeta. */
+.t-torres{--cor:#f5c451;--cor2:#c88a12;display:grid;grid-template-columns:minmax(300px,.82fr) minmax(0,1.2fr) minmax(280px,.74fr);gap:26px;height:100%;box-sizing:border-box;max-width:1360px;margin:0 auto;padding-top:22px;padding-bottom:18px}
+:where(.t-torres) .sis-janela{padding:30px 40px 50px;display:flex;flex-direction:column;min-height:0}
+:where(.t-torres) .sis-janela>.corpo,:where(.t-torres) .leitura-in,:where(.t-torres) .rec-in{position:relative;z-index:1;display:flex;flex-direction:column;min-height:0;flex:1}
+:where(.t-torres) .leitura-in>.corpo,:where(.t-torres) .rec-in>.corpo{display:flex;flex-direction:column;flex:1;min-height:0}
+:where(.t-torres) .leitura-in>header.cab,:where(.t-torres) .rec-in>header.cab{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.34em;text-transform:uppercase;color:var(--texto2)}
+:where(.t-torres) header.cab .ex{width:22px;height:22px;display:grid;flex:none;color:var(--cor)}
+:where(.t-torres) header.cab h2{margin:0;font:inherit;letter-spacing:inherit;color:inherit}
+
+/* ---------- o mapa ---------- */
+:where(.t-torres) .mapa{padding:24px 22px 26px}
+
+:where(.t-torres) .palco-t{position:relative;height:100%;max-height:100%;aspect-ratio:2/3;max-width:100%;border-radius:4px;overflow:hidden;isolation:isolate;
+  box-shadow:0 0 0 1px var(--fio-fraco),inset 0 0 0 1px rgba(255,255,255,.04),0 18px 40px rgba(0,0,0,.35)}
+
+:where(.t-torres) .torres-m{position:absolute;inset:0;z-index:2}
+/* cada torre pousa no pedestal dela: base em (--x, --y), altura = --h da largura do mapa */
+:where(.t-torres) .torre{position:absolute;left:calc(var(--x) * 100%);top:calc(var(--y) * 100%);width:calc(var(--h) * var(--ar,.55) * 100%);transform:translate(-50%,-93%);
+  padding:0;border:0;background:none;cursor:pointer;color:var(--texto);-webkit-tap-highlight-color:transparent}
+:where(.t-torres) .torre[data-t="picadeiro"]{z-index:2}
+
+:where(.t-torres) .pips i.nova{animation:toPop .3s var(--ease) .4s both}
+@keyframes toPop{from{transform:rotate(45deg) scale(1.9)}}
+
+/* mira do Sistema na torre escolhida */
+
+/* a placa presa ao pé: nome, um losango por andar e X/N */
+
+/* o gancho que prende a placa ao pé da torre */
+
+:where(.t-torres) .pips{display:flex;gap:3px}
+:where(.t-torres) .pips i{width:6px;height:6px;transform:rotate(45deg);border:1px solid color-mix(in srgb,var(--cor) 70%,transparent);background:transparent}
+:where(.t-torres) .pips i.v{background:var(--cor);box-shadow:0 0 5px var(--cor)}
+:where(.t-torres) .pips i.p{background:transparent;border-color:#fff;position:relative}
+:where(.t-torres) .pips i.p::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;animation:toPip 1.4s ease-in-out infinite}
+@keyframes toPip{50%{opacity:1}}
+@keyframes toPisca{50%{opacity:.35}}
+
+:where(.t-torres) .torre:focus-visible{outline:none}
+
+/* trancado: tudo apagado, o aviso no meio */
+:where(.t-torres) .palco-t.trancado .torre{cursor:not-allowed}
+
+:where(.t-torres) .tranca-m{position:absolute;left:30%;right:30%;top:42%;z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 16px;text-align:center;
+  background:linear-gradient(180deg,rgba(9,20,42,.94),rgba(6,12,28,.94));border:1px solid var(--fio-fraco);border-left:3px solid var(--carmim)}
+:where(.t-torres) .tranca-m .cad{width:28px;height:28px;color:var(--carmim-txt)}
+:where(.t-torres) .tranca-m .cad svg{width:100%;height:100%}
+:where(.t-torres) .tranca-m b{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#fff}
+:where(.t-torres) .tranca-m p{margin:0;font-size:14px;line-height:1.45;color:#c8d6ea}
+:where(.t-torres) .tranca-m.treme{animation:treme .3s 2}
+:where(.t-torres) .tira{display:none}
+
+/* ---------- leitura da torre ---------- */
+:where(.t-torres) .leitura .tema{margin:0 0 10px;font-family:var(--serifa);font-style:italic;font-size:15px;color:var(--texto2)}
+:where(.t-torres) .leitura h2{margin:0 0 3px;font-family:var(--serifa);font-size:28px;font-weight:700;line-height:1.08;text-transform:uppercase;color:var(--texto);text-wrap:balance}
+html[data-tema="escuro"] :where(.t-torres) .leitura h2{text-shadow:0 0 18px color-mix(in srgb,var(--cor) 45%,transparent)}
+:where(.t-torres) .leitura-in.vira{animation:toVira .38s var(--ease) both}
+@keyframes toVira{from{opacity:0;transform:translateX(14px)}}
+:where(.t-torres) .anfitriao{display:flex;align-items:center;gap:12px;padding:7px 10px;margin-bottom:12px;border:1px solid var(--fio-fraco);background:linear-gradient(90deg,color-mix(in srgb,var(--cor) 14%,transparent),transparent 80%)}
+:where(.t-torres) .anfitriao .hex{width:54px;height:54px;flex:none;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#f4fdff,#5f7894,#e6eef8,#3c4b60,#f4fdff);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 14px color-mix(in srgb,var(--cor) 50%,transparent)}
+:where(.t-torres) .anfitriao .hex>div{width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#1c3358,#070d1c)}
+:where(.t-torres) .anfitriao .hex>div canvas{width:100%;height:100%;image-rendering:pixelated}
+:where(.t-torres) .anfitriao .hex.sem{display:grid;place-items:center;background:conic-gradient(from 200deg,#d9ccff,#4b3f7a,#efe8ff,#2c2350,#d9ccff)}
+:where(.t-torres) .anfitriao .hex.sem svg{width:48px;height:48px;border-radius:50%;background:#070a16}
+:where(.t-torres) .anfitriao small{display:block;font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--texto3)}
+:where(.t-torres) .anfitriao b{display:block;font-family:var(--serifa);font-size:19px;color:var(--texto)}
+:where(.t-torres) .anfitriao span{display:block;font-size:13px;color:var(--texto2);line-height:1.3}
+
+:where(.t-torres) .barra-a{grid-column:1/-1;margin-top:2px;position:relative;height:4px;background:var(--fio-fraco)}
+:where(.t-torres) .barra-a i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--cor2),var(--cor));box-shadow:0 0 8px var(--cor)}
+
+/* os andares, do I ao último */
+:where(.t-torres) .andares{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-height:0;overflow:auto;scrollbar-width:none}
+:where(.t-torres) .andares li{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;flex:1 1 0;min-height:27px;max-height:44px;padding:2px 6px;border-bottom:1px solid color-mix(in srgb,var(--fio-fraco) 60%,transparent)}
+:where(.t-torres) .andares .rn{position:relative;width:22px;height:22px;display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--texto2);z-index:0}
+:where(.t-torres) .andares .rn::before{content:"";position:absolute;inset:3px;z-index:-1;border:1px solid var(--fio-fraco);transform:rotate(45deg)}
+:where(.t-torres) .andares .tt{font-size:14px;color:var(--texto2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:where(.t-torres) .andares .es{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--texto3);white-space:nowrap}
+:where(.t-torres) .andares [data-st="vencido"] .rn{color:#0b1020}
+:where(.t-torres) .andares [data-st="vencido"] .rn::before{background:var(--cor);border-color:var(--cor);box-shadow:0 0 6px color-mix(in srgb,var(--cor) 60%,transparent)}
+:where(.t-torres) .andares [data-st="vencido"] .tt{color:var(--texto)}
+:where(.t-torres) .andares [data-st="vencido"] .es{color:color-mix(in srgb,var(--cor) 80%,var(--texto))}
+html[data-tema="claro"] :where(.t-torres) .andares [data-st="vencido"] .es{color:var(--cor-txt)}
+:where(.t-torres) .andares [data-st="pronto"]{background:linear-gradient(90deg,rgba(95,208,255,.16),transparent)}
+:where(.t-torres) .andares [data-st="pronto"] .rn{color:var(--texto)}
+:where(.t-torres) .andares [data-st="pronto"] .rn::before{border-color:var(--texto);animation:toPisca 1.4s ease-in-out infinite}
+:where(.t-torres) .andares [data-st="pronto"] .tt{color:var(--texto)}
+:where(.t-torres) .andares [data-st="pronto"] .es{color:var(--fio)}
+:where(.t-torres) .andares [data-st="preso"] .es{color:var(--carmim-txt)}
+:where(.t-torres) .andares [data-st="trancado"] .tt{color:var(--texto3)}
+:where(.t-torres) .andares [data-st="trancado"] .es svg{opacity:.7}
+:where(.t-torres) .andares .ft{display:inline-flex;align-items:center;gap:3px;font-size:12px;letter-spacing:.04em;color:var(--carmim-txt)}
+:where(.t-torres) .andares .ft .cristal{width:11px;height:14px}
+:where(.t-torres) .andares .es svg{width:14px;height:14px;display:block;color:var(--texto3)}
+:where(.t-torres) .pe-l{margin-top:auto;padding-top:10px;display:flex;flex-direction:column;gap:12px}
+:where(.t-torres) .prox-c{position:relative;padding:9px 12px 10px;border:1px solid var(--fio-fraco);background:linear-gradient(180deg,color-mix(in srgb,var(--cor) 10%,transparent),transparent)}
+:where(.t-torres) .prox-c::before{content:"";position:absolute;left:-1px;top:-1px;width:14px;height:14px;border-left:2px solid var(--cor);border-top:2px solid var(--cor)}
+:where(.t-torres) .prox-c>small{display:block;font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--texto3)}
+:where(.t-torres) .prox-c>b{display:block;font-family:var(--serifa);font-size:17px;color:var(--texto);margin:1px 0 6px}
+:where(.t-torres) .prox-c .req{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:4px 8px;font-size:13px;color:var(--texto2)}
+:where(.t-torres) .prox-c .req .ic{width:22px;height:24px;display:grid;place-items:center}
+:where(.t-torres) .prox-c .req .cristal{width:16px;height:21px}
+:where(.t-torres) .prox-c .req b{color:var(--texto);font-size:14px}
+:where(.t-torres) .barra-e{grid-column:2/-1;height:3px;background:var(--fio-fraco);position:relative}
+:where(.t-torres) .barra-e i{position:absolute;inset:0 auto 0 0;background:var(--cor);box-shadow:0 0 6px var(--cor)}
+:where(.t-torres) .req-ch{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+:where(.t-torres) .req-ch li{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:8px;font-size:13px;color:var(--texto2)}
+
+:where(.t-torres) .req-ch b{font-size:14px;color:var(--texto)}
+:where(.t-torres) .req-ch li.falta b{color:var(--carmim-txt)}
+:where(.t-torres) .st-p{margin:8px 0 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:baseline}
+:where(.t-torres) .st-p>b{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--carmim-txt)}
+:where(.t-torres) .prox-c[data-st="pronto"] .st-p>b{color:var(--fio)}
+:where(.t-torres) .rec-p{font-size:13px;color:var(--texto)}
+:where(.t-torres) .rec-p span{font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--texto3);margin-right:6px}
+:where(.t-torres) .prox-c.fim p{margin:4px 0 0;font-size:13px;color:var(--texto2)}
+:where(.t-torres) .entrar{flex:none;width:100%;font-size:13px;white-space:nowrap}
+
+/* ---------- recursos ---------- */
+:where(.t-torres) .recursos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+:where(.t-torres) .recursos li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:4px 10px;padding:8px 10px 8px 12px;border-left:2px solid var(--cor);background:linear-gradient(90deg,color-mix(in srgb,var(--cor) 12%,transparent),transparent 85%)}
+:where(.t-torres) .recursos .ic{width:30px;height:30px;display:grid;place-items:center}
+:where(.t-torres) .recursos .cristal{width:24px;height:31px;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--cor) 60%,transparent))}
+
+:where(.t-torres) .recursos .nm{min-width:0}
+:where(.t-torres) .recursos .nm b{display:block;font-size:13px;line-height:1.25;color:var(--texto)}
+:where(.t-torres) .recursos .nm small{display:block;font-size:11px;color:var(--texto3);line-height:1.3}
+:where(.t-torres) .recursos .qt{font-size:22px;font-weight:700;color:var(--texto);min-width:24px;text-align:right}
+
+/* trancado: a leitura e os recursos só mostram o cadeado */
+:where(.t-torres) .vazio-t{align-items:center;justify-content:center;text-align:center;gap:10px}
+:where(.t-torres) .vazio-t .cad{width:40px;height:40px;color:var(--carmim-txt)}:where(.t-torres) .vazio-t .cad svg{width:100%;height:100%}
+:where(.t-torres) .vazio-t h2{margin:0;font-family:var(--serifa);font-size:24px;text-transform:uppercase;color:var(--texto)}
+:where(.t-torres) .vazio-t p{margin:0;max-width:30ch;font-size:14px;line-height:1.45;color:var(--texto2)}
+
+/* ---------- entrar: a torre acende, a câmera mergulha ---------- */
+
+.t-torres.mergulha .palco-t{animation:toMergulha 1.4s cubic-bezier(.5,0,.75,0) forwards;transform-origin:var(--mox,50%) var(--moy,50%)}
+
+@keyframes toMergulha{to{transform:scale(3.2)}}
+
+.link.link-torre i{left:var(--ox,50%);top:var(--oy,50%);border-color:var(--cor);box-shadow:0 0 18px var(--cor)}
+.link.link-torre b{text-shadow:0 0 12px var(--cor)}
+
+/* ---------- reflexão ---------- */
+.jan.reflexao{max-width:560px;width:calc(100vw - 32px)}
+.reflexao .rf-n{margin:0 0 10px;font-style:italic;color:var(--texto2);font-size:14px}
+.reflexao .rf-j{margin:0 0 16px;font-family:var(--serifa);font-size:18px;line-height:1.45;color:var(--texto)}
+.reflexao .rf-op{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.reflexao .rf-op .bt{width:100%;justify-content:flex-start;text-align:left;letter-spacing:.08em;text-transform:none;font-size:14px}
+.reflexao .rf-op .bt>span{display:inline-flex;gap:10px;align-items:center}
+.reflexao .rf-op kbd{font:inherit;font-size:11px;color:var(--fio)}
+.reflexao .rf-op .bt.certa{border-color:var(--ouro)}
+.reflexao .rf-r{margin:14px 0 10px;font-family:var(--serifa);font-size:16px;color:var(--texto)}
+.reflexao .bt.sim{width:100%}
+
+/* ---------- celular: Torres · Andares · Recursos, sem rolar ---------- */
+@media (max-width:760px){
+  .t-torres{display:flex;padding-top:6px;padding-bottom:calc(86px + env(safe-area-inset-bottom));gap:0}
+  :where(.t-torres) .sis-janela{padding:20px 16px 22px}
+  .t-torres .mapa{padding:14px 12px 26px}
+  .com-paginas .pg-trilho>.pg.mapa{align-self:stretch}
+
+  :where(.t-torres) .palco-t{height:min(100cqh,150cqw);width:auto;max-height:none;flex:none}
+
+  :where(.t-torres) .pips i{width:5px;height:5px}
+  :where(.t-torres) .tira{display:flex;align-items:center;gap:10px;flex:none;width:100%;padding:8px 10px;border-left:2px solid var(--cor);background:linear-gradient(90deg,color-mix(in srgb,var(--cor) 14%,transparent),transparent 80%)}
+  :where(.t-torres) .tira .tx{flex:1;min-width:0}
+  :where(.t-torres) .tira b{display:block;font-family:var(--serifa);font-size:15px;color:var(--texto);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  :where(.t-torres) .tira span{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--texto2)}
+  :where(.t-torres) .tira .bt{flex:none;min-height:44px;padding:0 14px;font-size:11px}
+  :where(.t-torres) .leitura h2{font-size:23px;margin-bottom:10px}
+  :where(.t-torres) .anfitriao{padding:8px 10px;margin-bottom:10px}
+  :where(.t-torres) .anfitriao .hex{width:52px;height:52px}
+  :where(.t-torres) .andares li{min-height:30px}
+  :where(.t-torres) .andares .tt{font-size:13px}
+  :where(.t-torres) .recursos{gap:6px}
+  :where(.t-torres) .recursos li{padding:6px 8px 6px 10px}
+  
+  :where(.t-torres) .bt{min-height:44px}
+  :where(.t-torres) .andares li{max-height:36px}
+
+  :where(.t-torres) .torre{min-width:44px}
+}
+@media (max-width:760px) and (max-height:700px){
+  :where(.t-torres) .leitura .tema,:where(.t-torres) .anfitriao span{display:none}
+  :where(.t-torres) .leitura h2{font-size:20px;margin-bottom:6px}
+  :where(.t-torres) .anfitriao{padding:5px 8px;margin-bottom:6px}
+  :where(.t-torres) .anfitriao .hex{width:48px;height:48px}
+  :where(.t-torres) .andares li{min-height:24px}
+  :where(.t-torres) .pe-l{gap:8px;padding-top:6px}
+  :where(.t-torres) .prox-c{padding:6px 10px 7px}
+  :where(.t-torres) .recursos li{padding:4px 8px}
+  
+  :where(.t-torres) .prox-c .barra-e{display:none}
+  :where(.t-torres) .sis-janela{padding-bottom:14px}
+  :where(.t-torres) .andares li{min-height:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  :where(.t-torres) .pips i.p,:where(.t-torres) .andares [data-st="pronto"] .rn{animation:none}
+  :where(.t-torres) .pips i.p{background:#fff}
+  
+  .t-torres.mergulha .palco-t{animation:none}
+}
+.t-torres .entrar.bt,.t-torres .tira .bt{min-height:44px}
+.link.link-torre b{position:absolute;left:0;right:0;bottom:22%;margin:0 auto;width:max-content;max-width:calc(100% - 48px);z-index:2;font-size:12px;letter-spacing:.2em;text-align:center;text-wrap:balance;padding:12px 20px 12px calc(20px + .2em);background:rgba(3,5,13,.92);box-shadow:0 0 0 1px color-mix(in srgb,var(--cor) 60%,transparent),0 0 24px color-mix(in srgb,var(--cor) 30%,transparent);animation-duration:.25s;animation-delay:0s}
+@media (max-width:760px){.link.link-torre b{font-size:11px;bottom:18%}}
+@media (max-width:760px){.link.link-torre i{border-width:1px}.link.link-torre i:nth-child(odd){display:none}}
+.reflexao .rf-op kbd{margin-right:10px}
+@media (pointer:coarse){.reflexao .rf-op kbd{display:none}}
+.reflexao .rf-op .bt>span{font-weight:500;letter-spacing:.02em}
+.reflexao .rf-n,.reflexao .rf-j{text-wrap:balance}
+.t-torres.mergulha .tira{opacity:0;transition:opacity .2s}
+/* as janelas da torre: uma acesa por andar vencido, a da vez pulsando em branco */
+:where(.t-torres) .torre .janelas{position:absolute;inset:0;z-index:2;pointer-events:none}
+:where(.t-torres) .torre .janelas i{position:absolute;width:6%;min-width:5px;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;opacity:0}
+:where(.t-torres) .torre .janelas i.v{opacity:1;background:radial-gradient(circle,#fff 0 22%,var(--cor) 45%,transparent 72%);box-shadow:0 0 8px 3px color-mix(in srgb,var(--cor) 75%,transparent),0 0 18px 6px color-mix(in srgb,var(--cor) 30%,transparent)}
+:where(.t-torres) .torre .janelas i.p{opacity:1;background:radial-gradient(circle,#fff 0 30%,transparent 70%);animation:toJan 1.4s ease-in-out infinite}
+:where(.t-torres) .torre .janelas i.nova{animation:toJanNova .5s var(--ease) .3s 3}
+@keyframes toJan{50%{opacity:.25}}
+@keyframes toJanNova{50%{transform:translate(-50%,-50%) scale(2.4)}}
+:where(.t-torres) .palco-t.trancado .janelas{display:none}
+@media (prefers-reduced-motion:reduce){:where(.t-torres) .torre .janelas i{animation:none !important}}
+
+/* Torres em gravura de aço . Uma cena, uma janela, uma faixa. Tudo que é arte é linha branca virada em máscara
+   e pintada do mesmo aço da moldura; cor só na torre escolhida, nas janelas acesas e nos recursos. */
+.t-torres{--aco:linear-gradient(172deg,#f6fbff 0%,#c3d3e6 38%,#8297b4 72%,#5d718f 100%);--G:url(../gravura/ilha-tinta.webp);
+  display:block;position:relative;max-width:1400px;padding:0}
+html[data-tema="claro"] .t-torres{--aco:linear-gradient(172deg,#1c4470,#0f2f57 45%,#0a2445);--G:url(../gravura/ilha-escura.webp)}
+.t-torres .leitura{position:absolute;left:0;top:22px;bottom:18px;width:372px;z-index:3;padding:34px 40px 50px}
+.t-torres .mapa{position:absolute;left:380px;right:0;top:0;bottom:112px;padding:0;display:flex;align-items:flex-end;justify-content:center}
+.t-torres .rec{position:absolute;left:408px;right:8px;bottom:18px;height:104px;z-index:2}
+.ceu-torres .ceu-g{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#9db6d6,#dbe8f7 60%,#9db6d6);opacity:.42;-webkit-mask:url(../gravura/ceu-tinta.webp) 60% 0/cover;mask:url(../gravura/ceu-tinta.webp) 60% 0/cover}
+html[data-tema="claro"] .ceu-torres .ceu-g{background:#2f5f93;opacity:.3}
+.t-torres .palco-t{position:relative;width:min(100%,(100dvh - 300px) * 1.5);height:auto;max-height:none;aspect-ratio:3/2;overflow:visible;box-shadow:none;border-radius:0;isolation:auto}
+.t-torres .ilha-c,.t-torres .ilha-t,.t-torres .tinge{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--G) center/100% 100% no-repeat;mask:var(--G) center/100% 100% no-repeat}
+.t-torres .ilha-c{background:linear-gradient(#081226,#050b1a);-webkit-mask-image:url(../gravura/ilha-corpo.webp);mask-image:url(../gravura/ilha-corpo.webp)}
+html[data-tema="claro"] .t-torres .ilha-c{background:linear-gradient(#fff,#e6eef7)}
+.t-torres .ilha-t{background:var(--aco)}
+.t-torres .tinge{background:linear-gradient(170deg,#fff,var(--cor) 45%,var(--cor2));opacity:0;transition:opacity .35s var(--ease)}
+.t-torres .tinge.sel{opacity:1}
+html[data-tema="claro"] .t-torres .tinge{background:linear-gradient(170deg,var(--cor2),color-mix(in srgb,var(--cor2) 55%,#000))}
+.t-torres .torre{position:absolute;margin:0;padding:0;transform:none;background:none;border:0;aspect-ratio:auto;cursor:pointer;color:inherit;filter:none;z-index:2}
+.t-torres .torre .alvo{position:absolute;inset:0}
+.t-torres .torre:focus-visible{outline:none}.t-torres .torre:focus-visible .rotulo{outline:2px solid var(--fio);outline-offset:6px}
+.t-torres .rotulo{position:absolute;left:var(--rx);top:var(--ry);transform:translate(-50%,-100%);display:grid;justify-items:center;gap:7px;white-space:nowrap;padding:2px 6px}
+.t-torres .rotulo b{font:600 15px var(--serifa);letter-spacing:.06em;color:var(--texto2);transition:color .25s;text-shadow:0 0 8px var(--fundo0),0 0 3px var(--fundo0)}
+.t-torres .torre:hover .rotulo b{color:var(--texto)}
+.t-torres .torre.sel .rotulo b{color:var(--cor);font-size:18px}
+html[data-tema="claro"] .t-torres .torre.sel .rotulo b{color:var(--cor2);filter:brightness(.62)}
+.t-torres .rotulo .pips{display:flex;gap:6px}
+.t-torres .rotulo .pips i{width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--texto3);background:var(--fundo0);box-shadow:none}
+.t-torres .rotulo .pips i.v{background:var(--cor);border-color:var(--cor)}
+.t-torres .rotulo .pips i.p{border-color:#fff}
+.t-torres .torre .janelas i{width:9px;min-width:0;height:13px;aspect-ratio:auto;border-radius:5px 5px 1px 1px}
+.t-torres .torre .janelas i.v{background:#fff4d8;box-shadow:0 0 7px 2px var(--cor),0 0 20px 6px color-mix(in srgb,var(--cor) 45%,transparent)}
+.t-torres .torre .janelas i.p{background:#fff;box-shadow:0 0 8px 2px rgba(255,255,255,.6)}
+/* a janela da torre */
+.t-torres .leitura h2{font-size:30px;line-height:1.12;margin:4px 0 4px;text-transform:none;letter-spacing:0}
+.t-torres .leitura .anfitriao{border:0;background:none;padding:14px 0 12px;margin:0;border-bottom:1px solid var(--fio-fraco)}
+.t-torres .leitura .andares{margin-top:6px}
+.t-torres .leitura .prox-c{background:none;border:0;border-top:1px solid var(--fio-fraco);padding:14px 0 4px;box-shadow:none}
+.t-torres .leitura .prox-c::before,.t-torres .leitura .prox-c::after{display:none}
+.t-torres .rever{display:block;margin:4px auto -14px;min-height:36px;padding:0 10px;font:600 13px var(--fonte);color:var(--texto2);background:none;border:0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+/* a chave gravada: corpo escuro atrás, linha em aço por cima, um banho leve da cor da torre no anel */
+.t-torres .andares .chg,.t-torres .req-ch .chg{width:14px;height:36px}
+/* a faixa dos recursos */
+.t-torres .rec-in{display:block;height:100%}
+.t-torres .recursos{list-style:none;margin:0;padding:0;height:100%;display:grid;grid-template-columns:.62fr 1fr 1fr 1fr;border-top:1px solid color-mix(in srgb,var(--fio) 40%,transparent);background:linear-gradient(var(--vidro2),transparent)}
+.t-torres .recursos li{position:relative;display:flex;align-items:center;justify-content:center;gap:22px;padding:6px 10px;margin:0;border:0;background:none;box-shadow:none}
+.t-torres .recursos li+li::before{content:"";position:absolute;left:0;top:20px;bottom:12px;width:1px;background:var(--fio-fraco)}
+.t-torres .recursos li::after{display:none}
+.t-torres .recursos .nt{position:absolute;left:50%;top:-10px;transform:translateX(-50%);padding:0 12px;font:600 13px/20px var(--serifa);color:var(--texto2);background:var(--fundo2)}
+.t-torres .recursos .pe{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:9px;align-items:center}
+.t-torres .recursos .pe>:first-child{grid-row:1/3}
+.t-torres .recursos .ic{width:auto;height:auto}.t-torres .recursos .cristal{display:block;width:38px;height:57px}
+.t-torres .recursos .qt{font:700 25px/1 var(--fonte);color:var(--texto);align-self:end;text-align:left}
+.t-torres .recursos small{font-size:12px;color:var(--texto3);align-self:start;margin-top:3px}
+.t-torres .tira{display:none}
+@media (max-width:760px){
+  .t-torres{display:flex;flex-direction:column;padding:6px 0 calc(86px + env(safe-area-inset-bottom))}
+  .t-torres .leitura,.t-torres .mapa,.t-torres .rec{position:relative;inset:auto;width:auto;height:auto}
+  .t-torres .leitura{padding:28px 26px 30px}
+  .com-paginas .pg-trilho>.pg.mapa{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;margin:0;flex-basis:100%;max-width:100%;padding:56px 0 6px}
+  .t-torres .palco-t{width:126%;flex:none;margin:auto 0}
+  .ceu-torres .ceu-g{opacity:.34;-webkit-mask-position:74% 0;mask-position:74% 0}
+  .t-torres .rotulo b{font-size:13px}.t-torres .torre.sel .rotulo b{font-size:15px}
+  .t-torres .rotulo .pips{gap:4px}.t-torres .rotulo .pips i{width:5px;height:5px}
+  .t-torres .torre .janelas i{width:5px;height:7px}
+  .t-torres .tira{display:flex;align-items:center;gap:14px;width:auto;align-self:stretch;margin:0 20px;padding:12px 0 6px;border:0;border-top:1px solid color-mix(in srgb,var(--fio) 40%,transparent);background:none;box-shadow:none}
+  .t-torres .tira .tx b{font:700 19px var(--serifa);color:var(--texto)}.t-torres .tira .tx span{font-size:13px;color:var(--texto2);letter-spacing:0;text-transform:none}
+  .com-paginas .pg-trilho>.pg.rec{align-self:stretch;overflow:hidden}
+  .t-torres .rec-in{display:grid;height:100%}
+  .t-torres .recursos{grid-template-columns:1fr;grid-template-rows:.7fr 1fr 1fr 1fr;border:0;background:none}
+  .t-torres .recursos li{justify-content:flex-start;gap:0;padding:14px 6px 0}
+  .t-torres .recursos li+li::before{left:0;right:0;top:0;bottom:auto;width:auto;height:1px}
+  .t-torres .recursos .nt{left:6px;top:10px;transform:none;padding:0;background:none;font-size:15px;color:var(--cor)}
+  .t-torres .recursos .pe{flex:1}
+}
+/* o céu é fixo e "cover" de 1920×1120: a lua usa a mesma conta para cair no vão dela */
+.ceu-torres .ceu-g,.ceu-torres .lua-g{--u:max(100vw / 1920,100dvh / 1120);--px:.78}
+.ceu-torres .ceu-g{-webkit-mask:url(../gravura/ceu-tinta.webp) calc((100vw - 1920 * var(--u)) * var(--px)) 0/calc(1920 * var(--u)) auto no-repeat;mask:url(../gravura/ceu-tinta.webp) calc((100vw - 1920 * var(--u)) * var(--px)) 0/calc(1920 * var(--u)) auto no-repeat}
+.ceu-torres .lua-g{position:fixed;z-index:-1;pointer-events:none;width:calc(156 * var(--u));height:calc(156 * var(--u));left:calc((100vw - 1920 * var(--u)) * var(--px) + 1252 * var(--u));top:calc(184 * var(--u));background:#eef5ff;opacity:.92;-webkit-mask:url(../gravura/lua-tinta.webp) center/100% 100%;mask:url(../gravura/lua-tinta.webp) center/100% 100%}
+html[data-tema="claro"] .ceu-torres .lua-g{background:#5d86b3;opacity:.7}
+.ceu-torres .ceu-g{opacity:.5}
+/* a faixa: nome à esquerda, em cima do cristal; a chave passa da linha com a coroa livre */
+.t-torres .recursos .nt{left:18px;top:8px;transform:none;padding:0;background:none}
+.t-torres .recursos li{justify-content:space-between;padding:0 18px 4px}
+.t-torres .recursos li:first-child .pe{margin:0}
+.t-torres .recursos .pe:has(.cristal){margin-top:28px}
+.t-torres .recursos .cristal{width:32px;height:48px}
+.t-torres .recursos .chg{width:40px;height:112px;margin-top:-20px}
+.t-torres .tira .bt,.t-torres .tira .bt span{color:#fff}
+@media (max-width:760px){
+  .ceu-torres .ceu-g,.ceu-torres .lua-g{--px:.665}
+  .ceu-torres .ceu-g{opacity:.4}
+  .ceu-torres .lua-g{width:calc(110 * var(--u));height:calc(110 * var(--u));margin:calc(20 * var(--u))}
+  .t-torres .palco-t{margin:auto 0 calc(50% * .28)}
+  .t-torres .recursos li{padding:14px 6px 0;justify-content:flex-start}.t-torres .recursos .nt{left:6px;top:10px}
+  .t-torres .recursos .pe:has(.cristal){margin-top:26px}
+  .t-torres .recursos .chg{width:44px;height:120px;margin:0}
+  .com-paginas .pg-trilho>.pg.rec{margin:0 10px;background:var(--vidro2);flex-basis:calc(100% - 20px)}
+}
+.ceu-torres .ceu-g,.ceu-torres .lua-g{--u:calc(max(100vw / 1920,100dvh / 1120) * 1.08);--px:.5}
+.t-torres .recursos li:first-child .pe{margin:28px 0 0}
+html[data-tema="claro"] .t-torres .rotulo .pips i.v{background:var(--cor2);border-color:var(--cor2)}
+html[data-tema="claro"] .t-torres .rotulo .pips i.p{background:#fff;border-color:#0a3263;border-width:1.5px}
+@media (max-width:760px){.ceu-torres .ceu-g,.ceu-torres .lua-g{--u:calc(100dvh / 1120);--px:.69}.ceu-torres .lua-g{width:calc(156 * var(--u));height:calc(156 * var(--u));margin:0}.t-torres .recursos li:first-child .pe{margin:26px 0 0}}
+/* celular: a lua não atravessa as páginas de texto */
+@media (max-width:760px){.com-paginas .pg-trilho>.pg.rec{background:linear-gradient(var(--fundo2),var(--fundo0))}.t-torres .leitura.sis-janela{background-color:var(--fundo2)}}
+
+/* ---------- rodada 6 (crítico 7,8) ---------- */
+.ceu-torres .lua-g{background:var(--aco);opacity:.85}html[data-tema="claro"] .ceu-torres .lua-g{background:#456f9f;opacity:.75}
+/* escolhida: no escuro a cor fica só nas luzes, as sombras seguem em aço; no claro a cor entra no papel, por baixo da linha */
+.t-torres .palco-t{isolation:isolate;max-width:none}
+.t-torres .ilha-t{z-index:1}.t-torres .torres-m{z-index:3}
+.t-torres .tinge{z-index:2;-webkit-mask-image:url(../gravura/ilha-luz.webp);mask-image:url(../gravura/ilha-luz.webp);background:linear-gradient(172deg,#fffaf0,var(--cor) 38%,var(--cor))}
+html[data-tema="claro"] .t-torres .tinge{z-index:0;-webkit-mask-image:url(../gravura/ilha-corpo.webp);mask-image:url(../gravura/ilha-corpo.webp);background:linear-gradient(100deg,color-mix(in srgb,var(--cor) 75%,#fff),var(--cor))}
+html[data-tema="claro"] .t-torres .torre.sel .rotulo b{color:var(--cor-txt);filter:none}
+html[data-tema="claro"] .t-torres .rotulo b{text-shadow:none}
+.t-torres .rotulo .pips i{width:8px;height:8px}
+@media (min-width:761px){
+  .t-torres .palco-t{margin-bottom:22px}
+  .t-torres .leitura{padding:44px 44px 34px}
+  .t-torres .leitura .entrar{width:auto;margin:10px 14px 0}
+  .t-torres .pe-rever{display:flex;height:64px;align-items:center;justify-content:center}.t-torres .rever{margin:0}
+  .t-torres .rec>.sis-luz{display:none}
+  .t-torres .recursos li{align-items:flex-end;padding-bottom:12px}
+  .t-torres .recursos .pe:has(.cristal),.t-torres .recursos li:first-child .pe{margin:0}
+  .t-torres .recursos .pe:not(:has(.cristal)){grid-template-rows:1fr auto;align-items:end}
+  .t-torres .recursos .chg{width:52px;height:112px;margin:-24px 0 -4px}
+  .t-torres .recursos .cristal{height:46px}
+}
+@media (max-width:760px){
+  .t-torres .palco-t{width:117%;margin:auto 0 calc(50% * .22)}
+  .t-torres .rotulo .pips i{width:7px;height:7px}.t-torres .rotulo .pips{gap:4px}
+  .t-torres .torre .janelas i{width:6px;height:9px}
+  .com-paginas .pg-trilho>.pg.rec{padding:30px 26px 24px}
+  .t-torres .rec>.sis-luz{--osc:92px;--os:92px}
+  .t-torres .recursos li{display:grid;grid-template-columns:1fr 1fr;justify-content:stretch;padding:8px 6px 0;align-items:center}
+  .t-torres .recursos .nt{top:12px}
+  .t-torres .recursos .pe,.t-torres .recursos .pe:has(.cristal),.t-torres .recursos li:first-child .pe{margin:22px 0 0;justify-content:start;column-gap:14px}
+  .t-torres .recursos .pe:has(.chg){margin:0}
+  .t-torres .recursos .chg{width:58px;height:118px}
+}
+.ceu-torres .lua-g{opacity:.95}
+@media (max-width:760px){
+  .ceu-torres .ceu-g{-webkit-mask-position:calc((100vw - 1920 * var(--u)) * var(--px) + 14px) 72px;mask-position:calc((100vw - 1920 * var(--u)) * var(--px) + 14px) 72px}
+  .ceu-torres .lua-g{translate:14px 72px}
+}
+html[data-tema="claro"] .ceu-torres .lua-g{-webkit-mask-image:url(../gravura/lua-escura.webp);mask-image:url(../gravura/lua-escura.webp);background:#2c5688;opacity:.8}
+@media (min-width:761px){.t-torres .recursos .chg{width:63px;margin-right:-6px}}
+@media (max-width:760px){.t-torres .recursos .chg{width:66px}.t-torres .recursos .pe:has(.chg){margin:22px 0 0}.t-torres .recursos .pe .chg{margin:-22px 0 0}}
+
+/* ---------- estados e movimento da gravura ---------- */
+.t-torres .palco-t{animation:toFlutua 9s ease-in-out infinite}
+@keyframes toEscurece{to{opacity:.8}}
+@keyframes toFlutua{50%{translate:0 -5px}}
+.t-torres .mapa[inert] .palco-t{animation-play-state:paused}
+.t-torres .torre .rotulo{transition:transform .3s var(--ease)}
+.t-torres .torre:hover .rotulo,.t-torres .torre.sel .rotulo{transform:translate(-50%,calc(-100% - 3px))}
+.t-torres .torre.confirma .rotulo b{animation:toConfirma .5s var(--ease)}
+@keyframes toConfirma{40%{transform:scale(1.12);filter:brightness(1.5)}}
+.t-torres .torre.nova .rotulo b{animation:toConfirma .6s var(--ease) 3}
+.t-torres.mergulha .palco-t{animation:toFlutua 9s ease-in-out infinite,toMergulha 1.4s cubic-bezier(.5,0,.75,0) forwards}
+html:not([data-tema="claro"]) .t-torres.mergulha .tinge.sel{background:linear-gradient(172deg,#fff,color-mix(in srgb,var(--cor) 72%,#fff) 45%,var(--cor))}
+.t-torres.mergulha .rotulo{opacity:0;transition:opacity .2s}
+.t-torres.mergulha .mapa::after{content:"";position:fixed;inset:0;z-index:5;background:#03050d;opacity:0;animation:toEscurece 1.4s ease-in forwards;pointer-events:none}
+/* trancado: a ilha apagada, sem cor em lugar nenhum */
+.t-torres .palco-t.trancado .ilha-t{opacity:.42}.t-torres .palco-t.trancado .tinge,.t-torres .palco-t.trancado .pips{display:none}
+.t-torres .palco-t.trancado .torre .rotulo b{color:var(--texto3);font-size:15px}
+/* só o cadeado, pendurado no portão da ilha */
+.t-torres .tranca-m{left:50.1%;right:auto;top:62%;translate:-50% -50%;width:64px;height:64px;padding:0;justify-content:center;border:1px solid var(--carmim);border-radius:50%;background:radial-gradient(circle,#14264a,#050b1a);box-shadow:0 0 0 5px rgba(5,11,26,.75),0 0 26px color-mix(in srgb,var(--carmim) 45%,transparent)}
+.t-torres .tranca-m .cad{color:#ff8fa3}
+@media (prefers-reduced-motion:reduce){.t-torres .palco-t,.t-torres.mergulha .palco-t,.t-torres .torre.confirma .rotulo b,.t-torres .torre.nova .rotulo b{animation:none}.t-torres .tinge,.t-torres .torre .rotulo{transition:none}}
+
+/* ---------- o céu no fundo do Sistema ---------- */
+.ceu-torres{--aco:linear-gradient(172deg,#f6fbff 0%,#c3d3e6 38%,#8297b4 72%,#5d718f 100%);position:absolute;inset:0;animation:toCeu .5s ease-out backwards;transition:opacity .3s}
+html[data-tema="claro"] .ceu-torres{--aco:linear-gradient(172deg,#1c4470,#0f2f57 45%,#0a2445)}
+.ceu-torres .ceu-g,.ceu-torres .lua-g{z-index:0}
+.ceu-torres.sai{opacity:0}
+@keyframes toCeu{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ceu-torres{animation:none;transition:none}}
+/* ---------- ajustes de leitura ---------- */
+.t-torres .req-ch li{grid-template-columns:22px 1fr auto}.t-torres .req-ch .chg{width:20px;height:34px}
+.t-torres .leitura .andares{overflow:visible}
+@media (max-width:760px){html[data-tema="claro"] .t-torres .recursos .nt{color:var(--cor-txt)}}
+@media (min-width:761px){
+  /* sete andares: linhas mais juntas para o Topo caber */
+  .t-torres .leitura .andares:has(li:nth-child(7)) li{min-height:22px;gap:8px;padding-block:0}
+  .t-torres .leitura:has(.andares li:nth-child(7)) .prox-c{padding-top:8px}
+  .t-torres .leitura:has(.andares li:nth-child(7)) .req-ch{margin-top:2px}
+  .t-torres .leitura:has(.andares li:nth-child(7)) .pe-rever{height:40px}
+  .t-torres .rec.vazia .cab,.t-torres .rec.vazia .cad{display:none}
+  .t-torres .rec.vazia .rec-in{display:grid;place-items:center;border-top:1px solid color-mix(in srgb,var(--fio) 40%,transparent)}
+  .t-torres .rec.vazia .vazio-t p{max-width:none}
+}
+@media (min-width:761px) and (max-height:820px){
+  .t-torres .leitura{padding:34px 40px 22px}
+  .t-torres .leitura h2{font-size:25px}.t-torres .leitura .tema{margin-bottom:2px}
+  .t-torres .leitura .anfitriao{padding:6px 0}.t-torres .leitura .anfitriao .hex{width:42px;height:42px}
+  .t-torres .leitura .andares li{min-height:22px;padding-block:0}
+  .t-torres .leitura .prox-c{padding-top:7px}
+  .t-torres .leitura .pe-rever,.t-torres .leitura:has(.andares li:nth-child(7)) .pe-rever{height:36px}
+  .t-torres .leitura .pe-l{gap:6px;padding-top:4px}
+}
+@media (max-width:760px) and (max-height:700px){
+  .t-torres .leitura{padding:14px 24px 12px}.t-torres .leitura .cab{display:none}
+  .t-torres .leitura .anfitriao{padding:4px 0}.t-torres .leitura .anfitriao .hex{width:40px;height:40px}
+  .t-torres .leitura .andares{margin-top:2px}.t-torres .leitura .andares li{min-height:21px;padding-block:0}
+  .t-torres .leitura .prox-c{padding-top:5px}.t-torres .leitura .prox-c>b{margin-bottom:2px;font-size:15px}
+  .t-torres .leitura .req-ch{margin-top:0}.t-torres .leitura .req-ch .chg{height:26px}
+  .t-torres .leitura .rec-p,.t-torres .leitura .pe-rever:empty{display:none}
+  .t-torres .rever{margin:-6px auto}
+  .com-paginas .pg-trilho>.pg.rec{padding:16px 24px 12px}
+  .t-torres .recursos .chg{height:84px}
+}
+@media (min-width:761px) and (max-width:1420px){
+  .t-torres .recursos{grid-template-columns:.56fr 1fr 1fr 1fr}
+  .t-torres .recursos li{padding-inline:12px;gap:6px}
+  .t-torres .recursos .chg{width:48px;margin-right:-4px}
+  .t-torres .recursos .qt{font-size:21px}.t-torres .recursos small{font-size:11px}.t-torres .recursos .pe{column-gap:6px}
+  .t-torres .recursos .cristal{width:26px;height:40px}
+}
+@media (max-width:760px) and (max-height:700px){
+  .t-torres .leitura h2{font-size:21px;line-height:1.1;margin:2px 0}
+  .t-torres .leitura .anfitriao .hex.sem svg{width:100%;height:100%}
+  .com-paginas .pg-trilho>.pg.mapa{padding:44px 0 0}
+  .t-torres .palco-t{width:104%;margin:auto 0 0}
+  .t-torres .tira{padding:4px 0}
+}
+@media (max-width:760px) and (max-height:700px){
+  .ceu-torres .ceu-g{-webkit-mask-position:calc((100vw - 1920 * var(--u)) * var(--px) + 14px) 36px;mask-position:calc((100vw - 1920 * var(--u)) * var(--px) + 14px) 36px}
+  .ceu-torres .lua-g{translate:14px 36px}
+  .com-paginas .pg-trilho>.pg.rec{padding:20px 30px 16px 34px}
+}
+
+/* ---------- crítica 8,4 ---------- */
+.t-torres .anfitriao .hex.sem svg{width:100%;height:100%}
+/* a Ruptura no escuro: violeta de verdade nas luzes, para saltar do aço como o ouro e o ciano */
+html:not([data-tema="claro"]) .t-torres .tinge[data-t="campanha"]{background:linear-gradient(172deg,#fff,#b39cff 22%,#a084ff)}
+@media (min-width:761px){.t-torres.trancado .leitura{bottom:auto;top:50%;translate:0 -58%;height:300px}.t-torres.trancado .leitura .cad{display:none}}
+@media (min-width:761px) and (max-height:820px){.t-torres .leitura{--osc:88px;--os:88px}}
+@media (max-width:760px){.com-paginas .pg-trilho>.pg.rec{padding-top:40px}.t-torres .rec>.sis-luz{--osc:76px;--os:76px}}
+@media (max-width:760px) and (max-height:700px){
+  .t-torres .leitura .entrar{width:auto;margin-inline:32px}.t-torres .leitura{padding-bottom:20px;--osc:58px;--os:58px}
+  .com-paginas .pg-trilho>.pg.rec{padding-top:26px}.t-torres .rec>.sis-luz{--osc:56px;--os:56px}
+  .t-torres .recursos .nt{top:6px}
+}
+/* o toque segue o desenho de cada torre, não a caixa: a base da Ruptura não é do Picadeiro */
+.t-torres .torre{pointer-events:none}.t-torres .torre .alvo,.t-torres .torre .rotulo{pointer-events:auto}
+.t-torres .rever{min-height:44px}@media (min-width:761px){.t-torres .rever{margin:-4px 0}}
+.t-torres .pips i.nova{outline:1.5px solid #fff;outline-offset:2px}
+.t-torres .palco-t{opacity:0;transition:opacity .45s ease-out}.t-torres .palco-t.pronta{opacity:1}
+@media (max-width:760px){
+  .t-torres{--G:url(../gravura/ilha-tinta-p.webp)}html[data-tema="claro"] .t-torres{--G:url(../gravura/ilha-escura-p.webp)}
+  .t-torres .ilha-c,html[data-tema="claro"] .t-torres .tinge{-webkit-mask-image:url(../gravura/ilha-corpo-p.webp);mask-image:url(../gravura/ilha-corpo-p.webp)}
+  html:not([data-tema="claro"]) .t-torres .tinge{-webkit-mask-image:url(../gravura/ilha-luz-p.webp);mask-image:url(../gravura/ilha-luz-p.webp)}
+  .t-torres .leitura .entrar.bt,.t-torres .rever{min-height:calc(45px / var(--z,1))}
+}
+@media (min-width:761px) and (max-width:1200px){
+  .t-torres .recursos .chg{display:none}
+  .t-torres .recursos{grid-template-columns:.6fr 1fr 1fr 1fr}.t-torres .recursos li{padding-inline:10px}
+}
+@media (min-width:761px) and (max-width:1000px){
+  .t-torres .leitura{width:300px;padding-inline:28px}.t-torres .mapa{left:306px}.t-torres .rec{left:316px}
+  .t-torres .recursos .cristal{display:none}.t-torres .recursos .pe{display:block}.t-torres .recursos .qt{display:block}
+}
+/* notebook baixo ou zoom: some o acessório; em último caso a janela rola por dentro */
+@media (min-width:761px) and (max-height:720px){
+  .t-torres .leitura .tema,.t-torres .leitura .barra-e,.t-torres .leitura .pe-rever:empty,.t-torres .leitura .cab{display:none}
+  .t-torres .leitura{padding-block:26px 18px;--osc:66px;--os:66px;top:8px;bottom:10px}
+  .t-torres .leitura .andares{min-height:min-content}
+  .t-torres .leitura-in{overflow-y:auto;scrollbar-width:thin}
+  .t-torres .leitura .entrar{flex:none}
+}
+/* tablet: a faixa cabe na largura */
+@media (min-width:761px) and (max-width:1200px){
+  .t-torres .recursos{grid-template-columns:minmax(0,.62fr) repeat(3,minmax(0,1fr))}
+  .t-torres .recursos li{min-width:0;padding-inline:8px;gap:4px}
+  .t-torres .recursos .nt{left:8px}
+  .t-torres .recursos .pe:has(.chg){display:block}
+  .t-torres .recursos .cristal{width:24px;height:37px}.t-torres .recursos .pe{column-gap:5px}
+}
+@media (min-width:761px) and (max-width:1000px){.t-torres .recursos .cristal{display:none}.t-torres .recursos .nt{font-size:12px}}
+@media (max-width:760px){.t-torres .leitura.aperta .andares{flex:none;min-height:max-content}}
+/* a lua não cobre nome de torre em notebook baixo e tablet (céu e lua andam juntos: a lua tem o lugar dela recortado no céu) */
+@media (min-width:761px) and (max-height:720px){.ceu-torres .ceu-g,.ceu-torres .lua-g{--px:0;translate:0 -100px}}
+@media (min-width:1001px) and (max-width:1200px) and (min-height:721px){.ceu-torres .ceu-g,.ceu-torres .lua-g{--px:.17;translate:0 -24px}}
+@media (min-width:761px) and (max-width:1000px) and (min-height:900px){.ceu-torres .ceu-g,.ceu-torres .lua-g{--px:.59}}
+@media (min-width:761px) and (max-width:1200px){.t-torres .recursos .pe:has(.chg) .qt{display:block;min-width:0;margin-bottom:3px}.t-torres .recursos .pe:has(.chg) small{display:block;margin:0}}
+@media (min-width:1001px) and (max-width:1200px){.t-torres .recursos li{align-items:flex-end}}
+@media (min-width:761px) and (max-width:1000px) and (max-height:899px){.ceu-torres .ceu-g,.ceu-torres .lua-g{--px:.6}}
+/* ---------- crítica 9,1 ---------- */
+/* título e botão livres do acanto */
+@media (min-width:761px) and (max-width:1000px){.t-torres .leitura{--osc:66px;--os:66px}}
+@media (min-width:761px) and (max-height:720px){.t-torres .leitura{padding-bottom:30px}.t-torres .leitura .entrar{width:auto;margin-inline:34px}}
+@media (min-width:761px) and (max-width:1000px) and (min-height:900px){
+  .t-torres .leitura .entrar{width:auto;margin-inline:30px}
+  .t-torres .leitura{bottom:auto;top:50%;translate:0 -50%;height:auto}
+  .t-torres .mapa{align-items:center;display:flex}.ceu-torres .ceu-g,.ceu-torres .lua-g{translate:0 -50px}
+}
+@media (max-width:760px) and (max-height:700px){.t-torres .leitura{--osc:46px;--os:46px}}
+/* a lua sempre com folga dos nomes */
+@media (max-width:760px){
+  .ceu-torres .ceu-g{-webkit-mask-position:calc((100vw - 1920 * var(--u)) * var(--px) + 14px) 54px;mask-position:calc((100vw - 1920 * var(--u)) * var(--px) + 14px) 54px}.ceu-torres .lua-g{translate:14px 54px}
+  .t-torres .leitura .st-p{flex-direction:column;gap:3px}
+}
+@media (max-width:760px) and (max-height:700px){.ceu-torres .ceu-g{-webkit-mask-position:calc((100vw - 1920 * var(--u)) * var(--px) + 14px) 34px;mask-position:calc((100vw - 1920 * var(--u)) * var(--px) + 14px) 34px}.ceu-torres .lua-g{translate:14px 34px}}
+@media (min-width:1201px) and (min-height:721px) and (max-height:820px){.ceu-torres .ceu-g,.ceu-torres .lua-g{translate:0 -14px}}
+/* números da faixa na mesma linha */
+@media (min-width:761px) and (max-width:1000px){.t-torres .recursos .pe .qt{margin-bottom:3px}.t-torres .recursos .pe small{display:block;margin:0}.t-torres .recursos li,.t-torres .recursos li:first-child{align-items:flex-end}}
+.t-torres .prox-c.fim p{text-wrap:balance}
+@media (max-width:760px){.t-torres .tranca-m{scale:.72}}
+/* celular deitado e zoom de 200%: as três abas rolam em vez de cortar */
+@media (max-width:760px) and (max-height:520px){
+  .com-paginas .pg-trilho>.pg.mapa,.com-paginas .pg-trilho>.pg.rec{overflow-y:auto;justify-content:flex-start}
+  .com-paginas .pg-trilho>.pg.mapa{padding-top:36px}
+  .t-torres .palco-t{width:min(104%,420px);margin:0 auto}
+  .t-torres .rec-in,.t-torres .recursos{height:auto}.t-torres .recursos{grid-template-rows:none}
+}
+@media (min-width:761px) and (max-height:520px){
+  .t-torres .palco-t{width:min(100%,max(330px,(100dvh - 300px) * 1.5))}
+  .t-torres .rotulo b,.t-torres .torre.sel .rotulo b{font-size:12px}
+}
+/* ---------- movimento 9,1 ---------- */
+.t-torres .palco-t:not(.pronta) .nova,.t-torres .palco-t:not(.pronta) .nova *{animation-play-state:paused!important}   /* a comemoração espera a ilha aparecer */
+.t-torres.mergulha{overflow:visible;clip-path:none;animation:none}
+@media (min-width:761px) and (max-width:1000px){.t-torres .leitura .entrar.bt{margin-inline:18px;padding-inline:10px;letter-spacing:.12em}}
+@media (min-width:1201px) and (min-height:721px) and (max-height:820px){.ceu-torres .ceu-g,.ceu-torres .lua-g{--px:.31}}
+@media (min-width:761px) and (min-height:601px) and (max-height:640px){.t-torres .leitura{padding-block:18px 20px}}
+@media (min-width:761px) and (max-height:600px){.t-torres .leitura-in{padding-right:12px}}
+/* ---------- nota final ---------- */
+@media (max-width:760px) and (max-height:700px){.com-paginas .pg-trilho>.pg.mapa,.com-paginas .pg-trilho>.pg.rec{overflow-y:auto}}   /* só rola se não couber */
+@media (max-width:760px) and (min-height:521px) and (max-height:600px){
+  .t-torres .palco-t{width:92%}
+  .com-paginas .pg-trilho>.pg.mapa{padding-top:36px}
+  .com-paginas .pg-trilho>.pg.rec{padding-block:16px 6px}
+  .t-torres .recursos{grid-template-rows:.8fr 1fr 1fr 1fr}
+  .t-torres .recursos li{padding-top:2px}.t-torres .recursos .nt{top:3px;font-size:13px}
+  .t-torres .recursos .pe,.t-torres .recursos .pe:has(.cristal),.t-torres .recursos li:first-child .pe{margin-top:16px}.t-torres .recursos .pe:has(.chg){margin-top:0}
+  .t-torres .recursos .cristal{height:34px}.t-torres .recursos .pe .chg{height:62px;margin:0}.t-torres .recursos .qt{font-size:19px}
+}
+@media (max-height:520px){.ceu-torres .lua-g,.ceu-torres .ceu-g{opacity:.25}}
+@media (max-width:760px) and (max-height:520px){.ceu-torres{display:none}}
+@media (min-width:761px) and (max-height:600px){
+  .t-torres .leitura-in{scrollbar-color:var(--fio) transparent;scrollbar-width:thin}
+}
+@media (max-width:760px) and (min-height:521px) and (max-height:600px){
+  .t-torres .recursos li:first-child .pe{margin-top:24px}
+  .ceu-torres .ceu-g{-webkit-mask-position:calc((100vw - 1920 * var(--u)) * var(--px) + 44px) 6px;mask-position:calc((100vw - 1920 * var(--u)) * var(--px) + 44px) 6px}.ceu-torres .lua-g{translate:44px 6px}
+}
+/* celular: o céu gravado é do mapa; nas outras abas ele sai (sobrava uma fatia da lua atrás da janela) */
+@media (max-width:760px){.ceu-torres{transition:opacity .25s ease}body:has(.t-torres:not(.trancado) .mapa[inert]) .ceu-torres{opacity:0}}
+.t-torres .rec:focus-visible{outline:2px solid var(--fio);outline-offset:-4px}
+
+/* ---------- frascos de essência (no lugar do cristal) ---------- */
+@media (min-width:1201px){.t-torres .recursos .cristal{width:37px;height:58px}.t-torres .recursos li{padding-inline:12px 14px;gap:0}.t-torres .recursos .nt{left:12px}.t-torres .recursos .pe{column-gap:6px}}.t-torres .recursos .cristal{filter:none}
+.t-torres .prox-c .req .cristal{width:19px;height:28px}.t-torres .prox-c .req .ic{height:28px}
+.t-torres .andares .ft .cristal{width:12px;height:18px}
+@media (max-width:760px) and (min-height:741px){.t-torres .recursos .cristal{width:48px;height:72px}.t-torres .recursos li:first-child .pe{margin-top:32px}}
+@media (max-width:760px) and (min-height:601px) and (max-height:740px){.t-torres .recursos .cristal{width:36px;height:54px}}
+@media (min-width:761px) and (max-height:560px){.t-torres .recursos .cristal{width:30px;height:44px}}
+@media (max-width:760px) and (min-height:690px) and (max-height:780px){.t-torres .recursos .chg{height:104px}}
+@media (max-width:760px) and (min-height:645px) and (max-height:689px){.t-torres .recursos .chg{height:94px}}
+.t-torres .anfitriao .hex.sem>div{background:radial-gradient(circle at 50% 42%,#6a56b8,#241c4a 62%,#0d0a1f)}.t-torres .anfitriao .hex.sem img{display:block;width:100%;height:100%;image-rendering:pixelated}
+/* a passagem para dentro da torre (a mesma da Casa) */
+.link{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:all;background:rgba(2,6,16,0);animation:link-fundo 1.25s ease-in forwards}
+@keyframes link-fundo{60%{background:rgba(2,6,16,.75)}100%{background:#fff}}
+.link i{position:absolute;left:50%;top:50%;border-radius:50%;border:2px solid #fff;box-shadow:0 0 18px var(--fio);width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);animation:link-anel 1s var(--ease) forwards;animation-delay:var(--t)}
+@keyframes link-anel{from{transform:scale(1.6);opacity:0}30%{opacity:1}to{transform:scale(0);opacity:1}}
+.link b{position:relative;font-size:13px;letter-spacing:.6em;color:#fff;text-transform:uppercase;text-shadow:0 0 12px var(--fio);animation:surge .4s .2s both}
+html:not([data-tema="claro"]) .link{animation-name:link-fundo-esc}
+@keyframes link-fundo-esc{60%{background:rgba(2,6,16,.8)}100%{background:var(--fundo0)}}
+.t-torres .outras{position:absolute;left:0;right:0;bottom:-6px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;z-index:4}
+.t-torres .outras:empty{display:none}
+.t-torres .outras .torre{position:static;min-height:44px;padding:0 14px;border:1px solid var(--fio-fraco);background:var(--vidro2);font:600 13px var(--serifa);color:var(--texto2)}
+.t-torres .outras .torre.sel{border-color:var(--cor);color:var(--texto)}
+.t-torres .outras .torre:focus-visible{outline:2px solid var(--fio);outline-offset:3px}
+.t-torres .espera{display:grid;place-items:center;align-content:center;gap:16px;height:100%;min-height:300px;text-align:center}
+.t-torres .espera p{margin:0;font-size:15px;color:var(--texto2)}
