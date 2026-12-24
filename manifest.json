@@ -1,0 +1,30 @@
+{
+  "pedido": "v3d-teste-asas",
+  "titulo": "DEVO v3 Perfil (estilo Discord) — teste único: asas de aço para a foto",
+  "tipo": "ilustracao",
+  "tamanho_final": 1024,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 40711,
+      "passos": null,
+      "segundos": 2.3,
+      "neuronios_estimados": 1364,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "v3d-teste-asas--v01--1024.png",
+          "bytes": 773476
+        },
+        {
+          "arquivo": "v3d-teste-asas--v01--1024.webp",
+          "bytes": 174948
+        }
+      ],
+      "segundos_pos": 24.6,
+      "avisos": []
+    }
+  ]
+}
