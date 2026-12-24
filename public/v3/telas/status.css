@@ -1,0 +1,334 @@
+
+/* Status · a ficha: o chibi num pedestal de luz, os encaixes ligados por linhas-guia e o hexágono das Virtudes */
+.t-status{display:grid;grid-template-columns:minmax(420px,1.05fr) minmax(380px,1fr);gap:28px;align-items:stretch}
+:where(.t-status) .palco{position:relative;min-height:0;display:grid;place-items:center}
+:where(.t-status) .palco .base-caixa{position:absolute;left:50%;bottom:7%;width:min(460px,92%);aspect-ratio:460/80;transform:translateX(-50%)}
+:where(.t-status) .palco svg.base{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+:where(.t-status) .palco .base-anel{position:absolute;left:0;top:50%;width:100%;aspect-ratio:1;margin-top:-50%;transform:scaleY(.158) rotate(0);overflow:visible;will-change:transform;animation:giraBase 30s linear infinite}
+:where(.t-status) .palco .base-anel.a2{animation-duration:46s;animation-direction:reverse}
+@keyframes giraBase{to{transform:scaleY(.158) rotate(360deg)}}
+:where(.t-status) .palco .feixe{position:absolute;left:50%;bottom:12%;width:220px;height:62%;transform:translateX(-50%);background:linear-gradient(0deg,color-mix(in srgb,var(--fio) 34%,transparent),transparent 85%);clip-path:polygon(12% 100%,88% 100%,100% 0,0 0);opacity:.55;pointer-events:none}
+html[data-tema="claro"] :where(.t-status) .palco .feixe{opacity:.35}
+:where(.t-status) .palco .feixe::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 9px,color-mix(in srgb,var(--fio) 40%,transparent) 9px 10px);animation:sobeT 2.4s linear infinite;opacity:.5;bottom:-40px;will-change:transform;-webkit-mask-image:linear-gradient(0deg,#000 55%,transparent);mask-image:linear-gradient(0deg,#000 55%,transparent)}
+@keyframes sobeT{to{transform:translateY(-40px)}}
+:where(.t-status) .boneco{position:absolute;left:50%;bottom:calc(7% + 34px);transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
+:where(.t-status) .boneco.vazio{width:150px;height:240px;border:1px dashed var(--vidro-borda);display:grid;place-items:center;font-size:11px;letter-spacing:.3em;color:var(--texto3)}
+:where(.t-status) .girar{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);display:flex;gap:120px}
+:where(.t-status) .girar button{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--vidro-borda);background:var(--vidro);clip-path:polygon(30% 0,100% 0,100% 70%,70% 100%,0 100%,0 30%)}
+:where(.t-status) .girar button:hover{border-color:var(--fio)}
+:where(.t-status) .girar button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--fio)}
+:where(.t-status) .girar svg{width:20px;height:20px;color:var(--fio)}
+:where(.t-status) .palco svg.guias{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+:where(.t-status) .encaixe{position:absolute;width:200px;display:flex;gap:10px;align-items:center}
+:where(.t-status) .encaixe[data-ir]{cursor:pointer}
+:where(.t-status) .encaixe[data-ir]:hover .q,:where(.t-status) .encaixe[data-ir]:focus-visible .q{box-shadow:inset 0 0 0 2px var(--fio),var(--brilho)}
+:where(.t-status) .encaixe:focus-visible{outline:none}
+:where(.t-status) .encaixe[data-ir] span::after{content:"\00a0›";color:var(--fio)}
+:where(.t-status) .mini-pulso{width:44px;height:44px}
+:where(.t-status) .encaixe .q{width:62px;height:62px;flex:none;position:relative;background:var(--vidro2);box-shadow:inset 0 0 0 1px var(--vidro-borda);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));display:grid;place-items:center;overflow:hidden}
+:where(.t-status) .encaixe .q img{width:100%;height:100%;object-fit:cover}
+:where(.t-status) .encaixe .q b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+:where(.t-status) .encaixe .q::after{content:"";position:absolute;inset:0;border:1px solid var(--fio);clip-path:inherit;opacity:.6}
+:where(.t-status) .encaixe small{display:block;font-size:11px;letter-spacing:.26em;color:var(--fio);text-transform:uppercase}
+:where(.t-status) .encaixe span{font-size:13px;line-height:1.25}
+:where(.t-status) .encaixe.e1{left:2%;top:8%}:where(.t-status) .encaixe.e2{right:2%;top:8%;flex-direction:row-reverse;text-align:right}
+:where(.t-status) .encaixe.e3{left:2%;top:52%}:where(.t-status) .encaixe.e4{right:2%;top:52%;flex-direction:row-reverse;text-align:right}
+
+:where(.t-status) .ficha{align-self:center;--chanfro:18px}
+:where(.t-status) .ficha .corpo{display:flex;flex-direction:column;gap:14px}
+:where(.t-status) .ficha .quem{display:flex;align-items:flex-end;gap:18px;border-bottom:1px solid var(--fio-fraco);padding-bottom:12px}
+:where(.t-status) .ficha .quem h2{margin:0;font-family:var(--serifa);font-style:italic;font-weight:700;font-size:40px;line-height:1}
+:where(.t-status) .ficha .quem p{margin:0 0 5px;font-size:12px;letter-spacing:.28em;color:var(--texto2);text-transform:uppercase}
+:where(.t-status) .ficha .quem p b{color:var(--ouro);font-weight:700}
+:where(.t-status) .numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+:where(.t-status) .numeros div{padding:8px 12px;border-left:2px solid var(--fio);background:linear-gradient(90deg,var(--fio-fraco),transparent)}
+:where(.t-status) .numeros small{display:block;font-size:11px;letter-spacing:.26em;color:var(--texto2);text-transform:uppercase}
+:where(.t-status) .numeros strong{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+:where(.t-status) .virtudes{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
+:where(.t-status) .virtudes svg{width:min(340px,40vh);height:auto;overflow:visible;margin-left:26px}
+:where(.t-status) .virtudes .eixos text{font-family:var(--fonte);font-size:11px;font-weight:700;letter-spacing:.18em;fill:var(--texto);text-transform:uppercase}
+:where(.t-status) .virtudes .eixos text.af{display:none;font-weight:400;font-size:10px;letter-spacing:.08em;fill:var(--texto2)}
+:where(.t-status) .virtudes .forma{fill:color-mix(in srgb,var(--fio) 26%,transparent);stroke:var(--fio);stroke-width:2;transform-origin:150px 150px;animation:cresce .9s .2s var(--ease) both}
+@keyframes cresce{from{transform:scale(0);opacity:0}}
+:where(.t-status) .virtudes ul{list-style:none;margin:0;padding:0}
+:where(.t-status) .virtudes li{display:flex;justify-content:space-between;gap:10px;padding:7px 0 7px 18px;position:relative;border-bottom:1px solid var(--fio-fraco);font-size:13px}
+:where(.t-status) .virtudes li span:last-child{color:var(--texto2)}
+:where(.t-status) .virtudes li.alto span:last-child{color:var(--ouro);font-weight:600}
+:where(.t-status) .virtudes li.baixo span:last-child{color:var(--carmim-txt)}
+:where(.t-status) .virtudes li.antiga span:first-child::after{content:" · antiga";color:var(--texto3);font-size:11px;letter-spacing:.08em}
+:where(.t-status) .acumulo{border-top:1px solid var(--fio-fraco);padding-top:12px}
+:where(.t-status) .acumulo .topo{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.3em;color:var(--fio);text-transform:uppercase;font-weight:700}
+:where(.t-status) .acumulo .topo span{color:var(--texto);letter-spacing:.1em}
+:where(.t-status) .entalhes{display:flex;gap:6px;margin:8px 0}
+:where(.t-status) .entalhes i{flex:1;height:10px;transform:skewX(-28deg);background:var(--fio-fraco);border:1px solid var(--vidro-borda)}
+:where(.t-status) .entalhes i.on{background:linear-gradient(90deg,#1593e6,var(--fio));border-color:transparent}
+html[data-tema="claro"] :where(.t-status) .entalhes i.on{background:linear-gradient(90deg,#0f5e99,#2c96dd)}
+:where(.t-status) .acumulo q{display:block;font-family:var(--serifa);font-style:italic;font-size:14px;color:var(--texto2);quotes:"“" "”";line-height:1.45}
+
+@media (max-width:760px){
+  .t-status{display:flex;flex-direction:column;gap:14px}
+  :where(.t-status) .palco{height:360px;flex:none}
+  :where(.t-status) .encaixe{width:auto;flex-direction:column!important;gap:4px;text-align:center!important}:where(.t-status) .encaixe span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}:where(.t-status) .encaixe small{font-size:11px;letter-spacing:.14em}
+  :where(.t-status) .encaixe .q{width:54px;height:54px}
+  :where(.t-status) .encaixe.e1{left:8px;top:6%}:where(.t-status) .encaixe.e2{right:8px;top:6%}:where(.t-status) .encaixe.e3{left:8px;top:44%}:where(.t-status) .encaixe.e4{right:8px;top:44%}
+  :where(.t-status) .girar{bottom:-6px}
+  :where(.t-status) .ficha .quem{flex-direction:column;align-items:flex-start;gap:4px}
+  :where(.t-status) .girar{gap:150px}
+  :where(.t-status) .ficha .quem h2{font-size:36px}
+  :where(.t-status) .virtudes{grid-template-columns:1fr;justify-items:center;flex:none}
+  :where(.t-status) .virtudes ul{width:100%}
+  :where(.t-status) .virtudes svg{width:min(290px,80vw)}
+}
+:where(.t-status) .virtudes li::before{content:"";position:absolute;left:2px;top:50%;width:7px;height:7px;margin-top:-4px;transform:rotate(45deg);border:1.5px solid var(--fio)}
+:where(.t-status) .virtudes li.alto::before{background:var(--ouro);border-color:var(--ouro)}
+:where(.t-status) .virtudes li.baixo::before{border-color:var(--carmim-txt)}
+:where(.t-status) .palco .base-caixa.vira{animation:viraBase .5s var(--ease)}
+@keyframes viraBase{50%{transform:translateX(-50%) scaleX(.86)}}
+:where(.t-status) .encaixe.fixo .q::after{border-style:dashed;opacity:.45}
+:where(.t-status) .encaixe.fixo small::after{content:" · na Casa";color:var(--texto3)}
+:where(.t-status) .encaixe small{white-space:nowrap}
+:where(.t-status) .girar button:active{transform:scale(.92)}
+:where(.t-status) .girar button{transition:transform .12s}
+@media (prefers-reduced-motion:reduce){:where(.t-status) .palco .base-anel{animation:none}}
+:where(.t-status) .palco{touch-action:pan-y}
+:where(.t-status) .encaixe .q img{position:relative;z-index:0}:where(.t-status) .encaixe .q::after{z-index:1}
+:where(.t-status) .encaixe.e3 span{display:inline-block;max-width:96px}
+@media (max-width:760px){:where(.t-status) .palco{margin-top:12px}}
+
+
+/* ===== acabamento do Sistema (padrão aprovado em Mensagens) ===== */
+.t-status{padding-top:70px}
+:where(.t-status) .ficha{padding:34px 36px 28px;margin-top:0;--m1:#f4fdff;--m2:#9be6ff;--m3:#3f8cc0}
+html[data-tema="claro"] :where(.t-status) .ficha{--m1:#6cb8ee;--m2:#1f66aa;--m3:#0a3263}
+:where(.t-status) .ficha>.corpo{position:relative;z-index:1}
+:where(.t-status) .ficha>.cab{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.34em;text-transform:uppercase;color:var(--fio)}
+:where(.t-status) .ficha>.cab .ex{width:24px;height:24px;display:grid}:where(.t-status) .ficha>.cab .ex svg{width:100%;height:100%}
+:where(.t-status) .ficha>.cab .num{margin-left:auto;color:var(--texto2);letter-spacing:.16em;font-weight:600}
+:where(.t-status) .ficha .quem{border-bottom:0;padding-bottom:0}
+:where(.t-status) .ficha .sis-div{margin:-4px 0 2px}
+:where(.t-status) .numeros div{position:relative;border-left:0;padding:14px 14px 10px;background:linear-gradient(180deg,var(--fio-fraco),transparent 75%),var(--vidro2)}
+:where(.t-status) .numeros .sis-orn{--os:36px}
+:where(.t-status) .numeros small,:where(.t-status) .numeros strong{position:relative;z-index:3}
+:where(.t-status) .acumulo{border-top:0;padding-top:0}
+
+/* os quatro encaixes: medalhões de metal (como as bolas do menu e dos canais) */
+:where(.t-status) .encaixe .q .cx img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+:where(.t-status) .encaixe .q .cx .mini-pulso{width:44px;height:44px}
+
+/* hexágono: o anel trabalhado */
+:where(.t-status) .virtudes .anel{filter:drop-shadow(0 0 3px var(--fio-fraco))}
+
+/* pedestal: o centro ornamentado na frente do disco */
+:where(.t-status) .palco .ped-orn{position:absolute;left:50%;bottom:-16px;width:210px;height:26px;margin-left:-105px;z-index:1;background:linear-gradient(180deg,var(--m1,#f4fdff),#9be6ff 40%,#3f8cc0);-webkit-mask:url(../ornamentos/divisor-centro.webp) center/contain no-repeat;mask:url(../ornamentos/divisor-centro.webp) center/contain no-repeat}
+html[data-tema="claro"] :where(.t-status) .palco .ped-orn{background:linear-gradient(180deg,#5aaee8,#1f66aa 45%,#0a3263)}
+html[data-tema="escuro"] :where(.t-status) .palco .ped-orn{filter:drop-shadow(0 0 6px rgba(95,208,255,.6))}
+@media (max-width:760px){
+  .t-status{padding-top:0}
+  :where(.t-status) .ficha{padding:22px 18px 20px;margin-top:52px}
+  :where(.t-status) .encaixe .q .cx{width:50px;height:50px}
+  :where(.t-status) .numeros .sis-orn{--os:32px}
+}
+
+/* r2: o conteúdo fica dentro dos cantos */
+:where(.t-status) .ficha{padding:52px 58px 46px}
+:where(.t-status) .encaixe .q .cx::after{content:none}
+@media (max-width:760px){:where(.t-status) .ficha{padding:40px 26px 34px;margin:52px 4px 0}}
+
+/* r3: a ficha cabe na tela; "antiga" vira uma linha de nota */
+:where(.t-status) .ficha{padding:46px 54px 40px;align-self:center;max-height:100%}
+:where(.t-status) .ficha .corpo{gap:10px}
+:where(.t-status) .virtudes svg{width:min(300px,34vh)}
+:where(.t-status) .virtudes li{padding:6px 0 6px 18px}
+:where(.t-status) .virtudes li.antiga span:first-child::after{content:"antiga";display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--texto3);margin-top:1px}
+:where(.t-status) .virtudes li{align-items:flex-start}
+@media (max-width:760px){:where(.t-status) .ficha{align-self:stretch;width:auto;box-sizing:border-box;min-width:0;margin:52px 6px 0}:where(.t-status) .numeros{min-width:0}:where(.t-status) .numeros div{min-width:0;padding:14px 10px 10px}:where(.t-status) .numeros strong{font-size:19px}}
+@media (max-width:760px){:where(.t-status) .ficha{padding:40px 20px 30px}:where(.t-status) .numeros{gap:6px}:where(.t-status) .numeros small{font-size:10px;letter-spacing:.12em}:where(.t-status) .numeros div{padding:14px 8px 10px}:where(.t-status) .numeros strong{font-size:18px}}
+
+/* r4: o dono preferiu os quadros chanfrados de antes, menores, com o conteúdo justo dentro */
+:where(.t-status) .encaixe .q{width:52px;height:52px}
+:where(.t-status) .encaixe .q .cx{position:absolute;inset:3px;display:grid;place-items:center;overflow:hidden;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+:where(.t-status) .encaixe .q .cx img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+:where(.t-status) .encaixe .q .cx .mini-pulso{width:36px;height:36px}
+@media (max-width:760px){:where(.t-status) .encaixe .q{width:46px;height:46px}:where(.t-status) .encaixe .q .cx .mini-pulso{width:32px;height:32px}}
+@media (max-width:760px){:where(.t-status) .encaixe .q .cx{position:absolute;inset:3px;width:auto;height:auto;clip:auto;overflow:hidden;white-space:normal}}
+
+/* rótulos dos números fora do arabesco do canto */
+:where(.t-status) .numeros div{padding:20px 16px 10px}
+@media (max-width:760px){:where(.t-status) .numeros div{padding:20px 10px 10px}}
+
+
+/* ===== rodada 2 dos críticos (arte 8,2 · movimento 7,5 · acessibilidade 8,6) ===== */
+.t-status{--m1:#f4fdff;--m2:#9be6ff;--m3:#3f8cc0}
+html[data-tema="claro"] .t-status{--m1:#6cb8ee;--m2:#1f66aa;--m3:#0a3263}
+
+/* a ficha: cantos um pouco menores e o conteúdo fora do quadrado de cada canto */
+:where(.t-status) .ficha{--osc:112px;padding:58px 66px 62px}
+:where(.t-status) .ficha .corpo{gap:8px}
+:where(.t-status) .virtudes{align-items:center}
+:where(.t-status) .virtudes svg{width:min(280px,31vh)}
+:where(.t-status) .virtudes li{min-height:36px;align-items:center;padding:4px 0 4px 18px}
+:where(.t-status) .virtudes li.antiga span:first-child::after{content:none}
+:where(.t-status) .virtudes li .nota{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--texto3);line-height:1.1}
+
+/* números: o rótulo começa depois do arabesco */
+:where(.t-status) .numeros div{text-align:center;padding:24px 12px 10px}
+
+/* os quatro quadros: mesmo formato chanfrado, aro de metal de 2 px */
+:where(.t-status) .encaixe{z-index:2}
+:where(.t-status) .encaixe .q{transition:transform .18s var(--ease)}
+:where(.t-status) .encaixe .q::after{border:0;opacity:.85;background:linear-gradient(160deg,var(--m1),var(--m2) 35%,var(--m3) 70%,var(--m1));transition:opacity .18s var(--ease);
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px),0 0,2px 2px,2px calc(100% - 11px),11px calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 11px,calc(100% - 11px) 2px,2px 2px)}
+html[data-tema="escuro"] :where(.t-status) .encaixe .q{filter:none}
+html[data-tema="escuro"] :where(.t-status) .encaixe{filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+:where(.t-status) .encaixe[data-ir]:hover .q,:where(.t-status) .encaixe[data-ir]:focus-visible .q{transform:translateY(-2px);box-shadow:inset 0 0 0 1px var(--fio)}
+:where(.t-status) .encaixe[data-ir]:hover .q::after,:where(.t-status) .encaixe[data-ir]:focus-visible .q::after{opacity:1}
+:where(.t-status) .encaixe[data-ir]:hover small,:where(.t-status) .encaixe[data-ir]:focus-visible small{color:var(--texto)}
+:where(.t-status) .encaixe[data-ir]:active .q{transform:scale(.94);transition-duration:.08s}
+:where(.t-status) .encaixe:focus-visible{outline:2px solid var(--fio);outline-offset:4px}
+:where(.t-status) .encaixe small{transition:color .18s var(--ease)}
+:where(.t-status) .encaixe[data-ir]>div:last-child>span::after{display:inline-block;transition:transform .18s var(--ease)}
+:where(.t-status) .encaixe[data-ir]:hover>div:last-child>span::after,:where(.t-status) .encaixe[data-ir]:focus-visible>div:last-child>span::after{transform:translateX(3px)}
+:where(.t-status) .encaixe .q .cx::after,:where(.t-status) .encaixe i.so-leitor::after{content:none}
+:where(.t-status) .encaixe.e3 span{max-width:none;white-space:nowrap}
+
+/* setas de girar: o desenho no ::before (o botão inteiro de 44 px é clicável) e o mesmo aro de metal */
+:where(.t-status) .girar button{clip-path:none;border:0;background:none;position:relative;transition:transform .18s var(--ease)}
+:where(.t-status) .girar button::before,:where(.t-status) .girar button::after{content:"";position:absolute;inset:0;pointer-events:none}
+:where(.t-status) .girar button::before{background:var(--vidro);clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px)}
+:where(.t-status) .girar button::after{opacity:.85;background:linear-gradient(160deg,var(--m1),var(--m2) 35%,var(--m3) 70%,var(--m1));transition:opacity .18s var(--ease);
+  clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px,13px 0,14px 2px,2px 14px,2px calc(100% - 2px),calc(100% - 14px) calc(100% - 2px),calc(100% - 2px) calc(100% - 14px),calc(100% - 2px) 2px,14px 2px)}
+:where(.t-status) .girar button svg{position:relative;z-index:1}
+:where(.t-status) .girar button:hover::after,:where(.t-status) .girar button:focus-visible::after{opacity:1}
+:where(.t-status) .girar button:hover{border:0}
+:where(.t-status) .girar button:active{transform:scale(.92);transition-duration:.08s}
+:where(.t-status) .girar button:focus-visible{box-shadow:none;outline:2px solid var(--fio);outline-offset:3px}
+
+/* pedestal: o broche na borda da frente do disco */
+:where(.t-status) .palco .ped-orn{bottom:2px}
+:where(.t-status) .palco{cursor:grab}:where(.t-status) .palco.arrasta{cursor:grabbing}
+:where(.t-status) .palco .base-caixa{transition:transform .18s var(--ease)}
+:where(.t-status) .palco.arrasta .base-caixa{transition:none}
+:where(.t-status) .boneco{pointer-events:none;opacity:0;transition:opacity .18s var(--ease)}
+:where(.t-status) .boneco.pronto{opacity:1}
+
+/* feixe: o esmaecido no pai, só as linhas sobem */
+:where(.t-status) .palco .feixe{-webkit-mask-image:linear-gradient(0deg,#000 55%,transparent);mask-image:linear-gradient(0deg,#000 55%,transparent)}
+:where(.t-status) .palco .feixe::after{-webkit-mask-image:none;mask-image:none}
+
+/* linhas-guia: correm do quadro ao corpo na primeira vez; a do quadro em foco acende */
+:where(.t-status) .palco svg.guias polyline{transition:stroke-opacity .18s var(--ease)}
+:where(.t-status) .palco svg.guias polyline.viva{stroke-opacity:1}
+:where(.t-status) .palco svg.guias polyline.corre{stroke-dasharray:1;stroke-dashoffset:1;animation:corre .4s var(--ease) forwards}
+@keyframes corre{to{stroke-dashoffset:0}}
+
+/* hexágono: a forma e os losangos crescem juntos; os losangos acendem em ordem */
+:where(.t-status) .virtudes .forma{animation:none}
+:where(.t-status) .virtudes .forma-g{transform-origin:150px 150px;animation:cresce .9s .2s var(--ease) both}
+:where(.t-status) .virtudes .forma-g rect{animation:aparece .3s calc(1.1s + var(--i) * 40ms) var(--ease) both}
+@keyframes aparece{from{opacity:0}}
+
+/* acúmulo: os entalhes acesos enchem um a um; o próximo fica marcado */
+:where(.t-status) .entalhes i{border-color:color-mix(in srgb,var(--fio) 50%,transparent)}
+:where(.t-status) .entalhes i.on{transform-origin:left;animation:enche .32s var(--ease) both}
+:where(.t-status) .entalhes i.on:nth-child(1){animation-delay:1.1s}:where(.t-status) .entalhes i.on:nth-child(2){animation-delay:1.18s}:where(.t-status) .entalhes i.on:nth-child(3){animation-delay:1.26s}:where(.t-status) .entalhes i.on:nth-child(4){animation-delay:1.34s}
+@keyframes enche{from{transform:skewX(-28deg) scaleX(0)}to{transform:skewX(-28deg)}}
+:where(.t-status) .entalhes i.on+i:not(.on){border-style:dashed;border-color:var(--fio)}
+@media (max-width:760px){
+  :where(.t-status) .ficha{--osc:62px;padding:40px 22px 34px}
+  :where(.t-status) .numeros div{padding:24px 8px 10px}
+  :where(.t-status) .palco .ped-orn{display:none}
+  :where(.t-status) .encaixe[data-ir] small::after{content:"\00a0›";color:var(--fio)}
+  .t-status{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
+}
+@media (prefers-reduced-motion:reduce){:where(.t-status) .virtudes .forma-g,:where(.t-status) .virtudes .forma-g rect,:where(.t-status) .entalhes i.on,:where(.t-status) .palco svg.guias polyline.corre{animation:none;stroke-dashoffset:0}:where(.t-status) .boneco{transition:none}}
+@media (max-width:760px){:where(.t-status) .numeros strong{white-space:nowrap;font-size:17px}}
+:where(.t-status) .palco .ped-orn{bottom:14px}
+@media (max-width:760px){.t-status{-webkit-mask-image:linear-gradient(#000 calc(100% - 120px),transparent calc(100% - 76px));mask-image:linear-gradient(#000 calc(100% - 120px),transparent calc(100% - 76px));padding-bottom:110px}}
+:where(.t-status) .girar button.pronta::after{opacity:1}
+:where(.t-status) .girar button.pronta{transform:scale(1.06)}
+@media (max-width:760px){:where(.t-status) .encaixe[data-ir] small::after{content:"\00a0›";content:"\00a0›" / ""}}
+
+/* supervisor: cabeçalho centralizado como em Mensagens */
+:where(.t-status) .ficha>.cab{justify-content:center}
+:where(.t-status) .ficha .quem{flex-direction:column;align-items:center;gap:6px;text-align:center}
+:where(.t-status) .ficha .quem p{margin:0}
+@media (max-width:760px){:where(.t-status) .ficha{padding-top:34px}:where(.t-status) .ficha .quem h2{font-size:32px}:where(.t-status) .ficha .corpo{gap:4px}:where(.t-status) .ficha .sis-div{margin:-2px 0 0}:where(.t-status) .numeros strong{font-size:16px}}
+/* celular sem rolar (21/12): Boneco · Ficha · Virtudes em páginas */
+.t-status .ficha-b{display:none}
+@media (max-width:760px){
+  .t-status{padding-top:0;-webkit-mask-image:none;mask-image:none}
+  .t-status .ficha-b{display:block}
+  .t-status .ficha-b .cab-t{font:inherit;margin:0;letter-spacing:inherit;text-transform:inherit}
+  .t-status .ficha-b ul{list-style:none;margin:0;padding:0}
+  .t-status .ficha .virtudes{display:flex;justify-content:center}
+  .t-status .ficha .virtudes svg{width:min(270px,34dvh,74vw);height:auto}
+  .t-status .pg-trilho>.palco{margin-top:0}
+}
+@media (max-width:760px){
+  .t-status .ficha .virtudes.v-lista{display:block}
+  .t-status .ficha-b .virtudes li{min-height:44px;font-size:14px}
+  .t-status .ficha-b .acumulo .topo{letter-spacing:.16em;gap:8px}
+  .t-status .ficha-b .acumulo .topo span{white-space:nowrap}
+}
+
+/* ===== no jogo ===== */
+:where(.t-status) .virtudes li{padding:0 0 0 18px;min-height:36px}
+:where(.t-status) .virtudes li button{flex:1;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:36px;padding:2px 4px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+:where(.t-status) .virtudes li button:focus-visible,:where(.t-status) .st-mais button:focus-visible{outline:2px solid var(--fio);outline-offset:1px}
+@media (hover:hover){:where(.t-status) .virtudes li button:hover{background:linear-gradient(90deg,var(--fio-fraco),transparent)}}
+:where(.t-status) .virtudes li button>span:last-child{color:var(--texto2)}:where(.t-status) .virtudes li.alto button>span:last-child{color:var(--ouro);font-weight:600}:where(.t-status) .virtudes li.baixo button>span:last-child{color:var(--carmim-txt)}
+:where(.t-status) .st-mais{display:flex;gap:8px;margin-top:8px}
+:where(.t-status) .st-mais button{flex:1;min-height:40px;font-size:13px;font-weight:600;color:var(--texto);background:linear-gradient(180deg,var(--fio-fraco),transparent);border:1px solid var(--vidro-borda);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+@media (hover:hover){:where(.t-status) .st-mais button:hover{border-color:var(--fio)}}
+:where(.t-status) .st-sem{margin:0;font-size:14px;line-height:1.4;color:var(--texto2)}
+:where(.t-status) .st-ic{display:grid;place-items:center;width:70%;height:70%;color:var(--fio)}:where(.t-status) .st-ic svg{width:100%;height:100%}
+:where(.t-status) .encaixe .q .cx img.inteira{object-fit:contain;object-position:50% 50%}
+:where(.t-status) .st-tp{font-weight:inherit;font-variant-numeric:tabular-nums}
+:where(.t-status) .st-porta{grid-column:1/-1;display:grid;justify-items:center;gap:8px;padding:34px 20px;text-align:center;color:var(--texto2);font-size:14px;line-height:1.45}
+:where(.t-status) .st-porta p{margin:0;max-width:34ch}:where(.t-status) .st-porta b{font-family:var(--serifa);font-size:20px;color:var(--texto)}:where(.t-status) .st-porta img{width:58px}
+:where(.t-status) .virtudes.vaz{display:block}
+:where(.t-status) .st-criar{position:absolute;left:50%;bottom:calc(7% + 40px);transform:translateX(-50%);display:grid;justify-items:center;gap:10px;color:var(--texto);font-size:14px;font-weight:600;text-align:center;min-width:180px;padding:6px;z-index:2}
+:where(.t-status) .st-criar .silh{width:96px;height:170px;background:linear-gradient(180deg,color-mix(in srgb,var(--fio) 70%,transparent),transparent);opacity:.55;clip-path:path("M48 4a24 24 0 1 1 0 48a24 24 0 1 1 0-48zM22 60h52l12 54-14 4-4-20 2 72H54l-6-50-6 50H26l2-72-4 20-14-4z")}
+:where(.t-status) .st-criar>span:last-child{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--fio)}
+@media (max-width:760px){.t-status .ficha-b .virtudes li{min-height:44px}:where(.t-status) .virtudes li button{min-height:44px;font-size:14px}:where(.t-status) .st-mais button{min-height:44px}:where(.t-status) .ficha-b .acumulo q{display:none}}
+/* as janelas: Pulso, cada Virtude, como funciona, Evoluções */
+.st-veu .cd-sobre{width:min(520px,calc(100vw - 24px))}
+.st-jan.sis-janela{--osc:92px;position:relative;padding:44px 48px 38px;text-align:center}
+.st-jan>.cab,.st-jan>.corpo,.st-jan>.botoes{position:relative;z-index:1}.st-jan>.cab{justify-content:center;margin-bottom:12px}
+.st-jan .corpo p{margin:0 0 10px;line-height:1.5}.st-jan .botoes{display:flex;justify-content:center;margin-top:18px}.st-jan .botoes .bt{min-width:160px}
+.st-jan .st-k,.st-est{font-size:13px;font-weight:600;color:var(--texto2)}
+.st-grande{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1!important}.crit .st-grande,.crit .st-est{color:var(--carmim-txt)}
+.st-ecg{display:block;width:100%;height:56px;margin:4px 0 14px;overflow:hidden}.st-ecg path{fill:none;stroke:var(--fio);stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:900;animation:stEcg 3.200s linear infinite}.crit .st-ecg path{stroke:var(--carmim);animation-duration:1.500s}
+@keyframes stEcg{from{stroke-dashoffset:900}to{stroke-dashoffset:-900}}
+.st-tres{display:flex;justify-content:center;gap:10px;margin:0}.st-tres div{flex:1;padding:10px 6px;background:linear-gradient(180deg,var(--fio-fraco),transparent)}.st-tres dt{font-size:12px;color:var(--texto2)}.st-tres dd{margin:0;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.st-alerta{margin-top:14px!important;color:var(--carmim-txt);font-weight:600}
+.st-af{display:flex;justify-content:center;align-items:center;gap:12px;font-size:18px;font-weight:700}.st-af.alto{color:var(--ouro)}.st-af.baixo{color:var(--carmim-txt)}.st-lz{display:flex;gap:7px}.st-lz i{width:10px;height:10px;transform:rotate(45deg);border:1.500px solid currentColor}.st-lz i.on{background:currentColor}
+.st-tx{font-family:var(--serifa);font-size:19px}.st-it{font-family:var(--serifa);font-style:italic;color:var(--texto2)}.st-no{font-size:14px;color:var(--texto2)}.st-tag{display:inline-block;padding:6px 14px;background:var(--fio-fraco);font-size:13px;font-weight:600}
+.st-le{height:min(380px,54dvh);text-align:left}.st-le .lt-c p,.st-le .lt-c h4{margin:0 0 12px}.st-le .lt-c h4{font-size:15px;color:var(--fio)}.st-le .lt-c{font-family:var(--serifa);font-size:16px;line-height:1.6}
+.st-evo{list-style:none;margin:0;padding:0;text-align:left;display:grid;gap:10px}.st-evo li{display:flex;gap:16px;align-items:center;padding:12px 14px;background:linear-gradient(90deg,var(--fio-fraco),transparent)}.st-evo .ro{flex:none;width:44px;text-align:center;font-family:var(--serifa);font-size:24px;color:var(--ouro)}.st-evo small{display:block;color:var(--texto2);font-size:13px}.st-evo p{margin:4px 0 0!important;font-size:14px}.st-evo .nada{display:block;text-align:center;font-family:var(--serifa);font-style:italic;color:var(--texto2);background:none}
+@media (max-width:760px){.st-jan.sis-janela{--osc:62px;padding:34px 26px 30px}.st-grande{font-size:38px}}
+@media (prefers-reduced-motion:reduce){.st-ecg path{animation:none;stroke-dasharray:none}}
+:where(.t-status) .girar[hidden]{display:none}
+
+/* ===== no jogo: a ficha inteira cabe na altura do computador (a linha "Como funciona / Evoluções / Mesa" é nova) ===== */
+@media (min-width:761px) and (max-height:960px){
+  :where(.t-status) .ficha{--osc:92px;padding:34px 60px 32px}
+  :where(.t-status) .ficha .quem h2{font-size:36px}
+  :where(.t-status) .ficha .corpo{gap:5px}
+  :where(.t-status) .numeros div{padding:18px 12px 8px}
+  :where(.t-status) .virtudes svg{width:min(256px,28vh)}
+  :where(.t-status) .virtudes li{min-height:33px}
+}
+@media (min-width:761px) and (max-height:800px){
+  :where(.t-status) .ficha{--osc:72px;padding:22px 48px 22px}
+  :where(.t-status) .ficha>.cab{margin-bottom:0}
+  :where(.t-status) .ficha .quem h2{font-size:29px}
+  :where(.t-status) .numeros div{padding:12px 12px 5px}
+  :where(.t-status) .numeros strong{font-size:18px}
+  :where(.t-status) .virtudes svg{width:min(210px,27vh)}
+  :where(.t-status) .virtudes li{min-height:27px;padding-top:2px;padding-bottom:2px}
+  :where(.t-status) .virtudes li .nota{display:inline;margin-left:6px}
+  :where(.t-status) .acumulo q{font-size:13px;line-height:1.35}
+}
+
+@media (min-width:761px) and (max-height:800px){.t-status{padding-bottom:4px}}

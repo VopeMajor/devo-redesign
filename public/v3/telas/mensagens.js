@@ -1,0 +1,163 @@
+/* Mensagens · o canal. Refs: Solo Leveling (moldura, brasão, "! Mensagem"), Omniscient Reader (notificações), SAO (orbes, placas-flecha).
+   Regras iguais às do jogo (lib/devo/npcs.ts + mensagens-app.tsx). Você não escreve: escolhe o que perguntar. */
+(function () {
+  const { SOM } = SIS;
+  /* A conversa mora no jogo (save do jogador): aqui só se desenha PONTE.d.fios e se avisa o que o jogador escolheu.
+     Os textos já chegam limpos pela ponte; quem escreve com textContent usa PONTE.cru(). */
+  let ultimo = null;   // a última conversa aberta: voltar à tela volta a ela
+  const FIOS = () => PONTE.d.fios;
+  const hora = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') };
+  const figura = m => m.fig ? `<img class="fig" src="/v3/figurinhas/${m.fig}.webp" alt="Figurinha" width="120" height="120">` : `<p>${m.t}</p>`;
+  const ROSTOS = ['rato', 'galo', 'coruja', 'herdeiro'], SPRITES = ['rato', 'galo', 'coruja'];
+
+  SIS.telas.mensagens = {
+    montar(el) {
+      let ativo = null, retratosLista = [], palcoAtivo = null, tira = null, visto = new Map(FIOS().map(f => [f.id, f.msgs.length])), fotoLista = '';
+      const celular = () => matchMedia('(max-width:760px)').matches;
+      el.innerHTML = `<div class="msg">
+<aside class="canais cascata" aria-labelledby="canaisT"><span class="luz" aria-hidden="true"><span class="orn moldura"></span></span><span class="brasao-f mini" aria-hidden="true"></span><span class="brasao mini" aria-hidden="true"></span>
+  <h2 class="filete-t" id="canaisT"><span class="losango cheio" aria-hidden="true"></span>Canais <small><span class="so-leitor">: </span><span id="nCan">${FIOS().length}</span></small></h2>
+  <ul id="lista"></ul>
+  <div class="trancado"><span class="cad" aria-hidden="true">${SIS_ORN.cadeado}</span>
+    <div><b>Jogadores</b><p>Conversas livres entre jogadores ainda não foram liberadas. O Anfitrião decide quando este canal abre.</p></div></div>
+</aside>
+<section class="conv" id="conv" aria-label="Conversa"></section><p class="so-leitor" id="avisoLeitor" aria-live="polite"></p></div>`;
+      if (!document.getElementById('ornDefs')) document.body.insertAdjacentHTML('beforeend', SIS_ORN.defs.replace('<svg ', '<svg id="ornDefs" '));   // gradientes dos ícones: uma vez só
+      document.body.classList.add('tela-calma');   // o chão para atrás dos vidros
+      const lista = el.querySelector('#lista'), conv = el.querySelector('#conv'), raiz = el.querySelector('.msg');
+      const fioDe = id => FIOS().find(x => x.id === id);
+
+      const retrata = () => JSON.stringify([ativo, FIOS().map(f => [f.id, f.nome, f.novas, f.digita, f.msgs.length])]);
+      /* o rosto ILUSTRADO do jogo, com a mesma janela do medalhão (lib/devo/npc-rostos.json), já recortado */
+      function ilustrado(caixa, id) {
+        if (!ROSTOS.includes(id)) return false;
+        caixa.innerHTML = `<img class="ilus" alt="" draggable="false" decoding="async" src="/v3/rostos/${id}-120.webp" srcset="/v3/rostos/${id}-120.webp 1x, /v3/rostos/${id}-180.webp 1.5x" width="60" height="60">`;   // recorte já exportado (ferramentas: rostos/ = janela de npc-rostos.json)
+        return true;
+      }
+      /* bolas e medalhão do celular: o rosto ilustrado; palco do computador: o sprite em pixel de corpo inteiro (3x) */
+      function rosto(caixa, n, grande) {
+        if ((!grande || celular()) && ilustrado(caixa, n.id)) return null;
+        if (grande && SPRITES.includes(n.id) && window.SIS_RETRATO) { const r = SIS_RETRATO(caixa, n.id, 3); if (r) return r }
+        caixa.innerHTML = n.sinal ? '<span class="sinal">?</span>' : '<span class="silhueta"></span>'; return null;
+      }
+      const solta = r => { if (r && r.palco && r.palco.solta) r.palco.solta() };
+      function pintaLista(foca) {
+        const atual = lista.contains(document.activeElement) ? document.activeElement.dataset.f : null;
+        retratosLista.forEach(solta); retratosLista = [];
+        fotoLista = retrata(); el.querySelector('#nCan').textContent = FIOS().length;
+        lista.innerHTML = FIOS().map(f => { const n = f, u = f.msgs.at(-1); return `<li><button data-f="${f.id}" ${ativo === f.id ? 'aria-current="true"' : ''}>
+  <span class="orbe" aria-hidden="true"><span class="cx"></span></span>
+  <span class="txt">${ativo === f.id ? '<span class="luz" aria-hidden="true"><span class="orn dir"></span><i class="gm pt"></i></span>' : ''}<span class="l1"><b>${n.nome}</b>${u ? `<time datetime="${new Date(u.em).toISOString()}">${hora(u.em)}</time>` : ''}</span><small>${n.titulo}</small>
+  <span class="ult">${f.digita ? '<i>digitando…</i>' : u ? (u.de === 'eu' ? 'Você: ' : '') + (u.fig ? 'Figurinha' : u.t) : '<i>Nenhuma mensagem ainda.</i>'}</span></span>${f.novas ? `<span class="novas">${f.novas}<span class="so-leitor"> não lidas</span></span>` : ''}</button></li>` }).join('');
+        lista.querySelectorAll('button').forEach(b => {
+          const r = rosto(b.querySelector('.orbe>.cx'), fioDe(b.dataset.f)); if (r) retratosLista.push(r);
+          b.onclick = () => { if (b.dataset.f === ativo) return; SOM.tocar('abre', .6); abre(b.dataset.f, true) };
+        });
+        const alvo = foca || atual; if (alvo) lista.querySelector(`[data-f="${alvo}"]`)?.focus({ preventScroll: true });
+      }
+      function bolha(m, n, nova) {
+        const cl = nova ? ' nova' : '';
+        if (m.de === 'aviso') return `<li class="aviso-c${cl}">${m.t}</li>`;
+        if (m.de === 'eu') return `<li class="eu${cl}"><div class="placa"><span class="quem">${m.fig ? 'Você enviou' : 'Você perguntou'} · <time>${hora(m.em)}</time></span>${figura(m)}</div></li>`;
+        return `<li class="ele${cl}"><article class="placa"><span class="luz" aria-hidden="true"><span class="orn cab"></span></span><div class="cabec"><span class="ex" aria-hidden="true">${SIS_ORN.alerta}</span>Mensagem<span class="de"><span class="so-leitor"> de </span>${n.nome}</span><time>${hora(m.em)}</time><span class="ctl" aria-hidden="true">— ×</span></div>${figura(m)}</article></li>`;
+      }
+      function ficha(f, n) {   // a placa de status do contato (dados do próprio fio)
+        const u = f.msgs.at(-1);
+        return `<section class="ficha"><span class="luz" aria-hidden="true"><span class="orn cab"></span></span><h3><span class="ex" aria-hidden="true">${SIS_ORN.alerta}</span>Contato</h3><dl>
+  <div><dt>Último contato</dt><dd>${u ? hora(u.em) : '—'}</dd></div>
+  <div><dt>Perguntas</dt><dd>${f.feitas} de ${f.total}</dd></div>
+  <div><dt>Mensagens</dt><dd>${f.msgs.length}</dd></div></dl></section>`;
+      }
+      const pertoDoFim = fio => fio.scrollHeight - fio.scrollTop - fio.clientHeight < 80;
+      function abre(id, doToque) {
+        const f = fioDe(id), n = f, cel = celular();
+        if (cel && !tira) tira = SIS.camada(() => volta(true));
+        solta(palcoAtivo); palcoAtivo = null;
+        ativo = ultimo = id; PONTE.conversa(id); raiz.classList.add('aberta');
+        conv.innerHTML = `<span class="luz" aria-hidden="true"><span class="orn"></span><i class="gm tl"></i><i class="gm tr"></i><i class="gm bl"></i><i class="gm br"></i></span><span class="brasao-f" aria-hidden="true"></span><span class="brasao" aria-hidden="true"></span><div class="topo">
+  <button class="volta" aria-label="Voltar para os canais">${SIS_ORN.voltar}</button>
+  <div class="id"><div class="k"><span class="ex" aria-hidden="true">${SIS_ORN.alerta}</span>Canal seguro</div><h2 class="n" id="convNome">${n.nome}</h2><div class="s" id="estado">${n.titulo}</div></div>
+</div>
+<span class="palco" aria-hidden="true"><span class="cx"></span></span>${cel ? '' : ficha(f, n)}
+<ol class="linha-msg" id="fio" tabindex="0" aria-label="Histórico da conversa com ${n.nome}" aria-live="polite" aria-relevant="additions">${f.msgs.length ? f.msgs.map(m => bolha(m, n)).join('') : '<li class="vazio"><p>Nenhuma mensagem ainda. A primeira palavra é sua.</p></li>'}</ol>
+<footer class="pe"><div class="k" id="pk" role="status"></div><ol class="opcoes" id="op" aria-labelledby="pk"></ol></footer>`;
+        conv.querySelector('.volta').onclick = volta;
+        conv.classList.remove('entra-c'); void conv.offsetWidth; conv.classList.add('entra-c');
+        palcoAtivo = rosto(conv.querySelector('.palco>.cx'), n, true);
+        estadoEspera(f);
+        pintaOp(); pintaLista();
+        const fio = conv.querySelector('#fio'), ult = [...fio.querySelectorAll('li.eu')].at(-1);
+        // abre mostrando a sua última pergunta e a resposta inteira, nunca uma caixa cortada pela metade
+        fio.scrollTop = ult ? ult.getBoundingClientRect().top - fio.getBoundingClientRect().top + fio.scrollTop - parseFloat(getComputedStyle(fio).paddingTop) + 4 : fio.scrollHeight;
+        const rolou = () => fio.classList.toggle('rolou', fio.scrollTop > 4); fio.addEventListener('scroll', rolou, { passive: true }); rolou();
+        fio.onclick = () => adianta();
+        if (doToque) (cel ? conv.querySelector('.volta') : lista.querySelector(`[data-f="${id}"]`))?.focus();
+      }
+      function volta(semHistoria) {
+        if (ativo === null) return;
+        const era = ativo; SOM.tocar('fecha', .6);
+        solta(palcoAtivo); palcoAtivo = null; ativo = null; raiz.classList.remove('aberta'); conv.innerHTML = ''; const cn = raiz.querySelector('.canais'); cn.classList.remove('entra-c'); void cn.offsetWidth; cn.classList.add('entra-c');
+        pintaLista(era);
+        PONTE.conversa(null); ultimo = null; const t = tira; tira = null; if (semHistoria !== true && t) t();
+      }
+      function estadoEspera(f) {
+        const n = f; if (ativo !== f.id) return;
+        conv.classList.toggle('espera', !!f.espera); conv.classList.toggle('digita', !!f.digita);
+        const e = conv.querySelector('#estado'); if (e) e.textContent = f.digita ? 'digitando…' : PONTE.cru(n.titulo);
+      }
+      let fotoOp = '';
+      function pintaOp() {
+        const f = fioDe(ativo), n = f, ops = f.ops, ol = conv.querySelector('#op'); fotoOp = JSON.stringify([f.espera, f.ops, f.fim]);
+        conv.querySelector('#pk').innerHTML = f.espera ? `${n.nome} está respondendo…<span class="dica" aria-hidden="true"> toque ou Enter para adiantar</span>` : ops.length ? 'Escolha o que perguntar' : 'Nada mais a perguntar';
+        ol.innerHTML = ops.length ? ops.map((c, i) => `<li><button data-c="${c.id}" ${c.acao ? 'class="acao"' : ''} ${f.espera ? 'data-espera aria-describedby="pk"' : ''}><span class="n" aria-hidden="true"><b>${i + 1}</b></span><span class="tx">${c.p}</span><span class="arr luz" aria-hidden="true"><span></span></span></button></li>`).join('') : `<li class="fim">${n.fim || n.nome + ' já disse tudo o que tinha a dizer. Por enquanto.'}</li>`;
+        ol.querySelectorAll('button').forEach(b => b.onclick = () => { if (fioDe(ativo).espera) { SOM.tocar('toque', .4); PONTE.adianta(ativo) } else { SOM.tocar('confirma', .5); PONTE.pergunta(ativo, b.dataset.c) } });
+      }
+      const adianta = () => { const f = ativo && fioDe(ativo); if (f && f.espera) PONTE.adianta(ativo) };   // tocar nas mensagens (ou Enter/Espaço) entrega o resto de uma vez
+      const foco = () => { const a = document.activeElement; return a && conv.contains(a) ? a : null };
+      /* o jogo mudou: entram só as falas novas, sem refazer a tela */
+      function chega() {
+        if (ativo && !fioDe(ativo)) return volta();
+        for (const f of FIOS()) {
+          const tinha = visto.get(f.id) ?? 0, novas = f.msgs.slice(tinha); visto.set(f.id, f.msgs.length); if (!novas.length) continue;
+          const dele = novas.filter(m => m.de !== 'eu');
+          if (ativo === f.id) {
+            const fio = conv.querySelector('#fio'), perto = pertoDoFim(fio) || novas.some(m => m.de === 'eu');
+            fio.querySelector('.vazio')?.remove(); fio.insertAdjacentHTML('beforeend', novas.map(m => bolha(m, f, true)).join('')); if (perto) fio.scrollTop = fio.scrollHeight;
+            if (dele.length) { SOM.tocar('aviso', .45); const m = dele.at(-1); if (!m.fig && palcoAtivo && palcoAtivo.ator && palcoAtivo.ator.diz) palcoAtivo.ator.diz(PONTE.cru(m.t)) }   // a boca fala junto com a bolha
+          } else if (dele.length) { SOM.tocar('aviso', .25); const av = el.querySelector('#avisoLeitor'); av.textContent = ''; requestAnimationFrame(() => av.textContent = `${dele.length > 1 ? dele.length + ' mensagens novas' : 'Nova mensagem'} de ${PONTE.cru(f.nome)}`) }
+        }
+        if (ativo) {
+          const f = fioDe(ativo); if (f.novas) PONTE.conversa(ativo);
+          estadoEspera(f); const foto = JSON.stringify([f.espera, f.ops, f.fim]);
+          if (foto !== fotoOp) { const a = foco(), eraOp = a && a.closest('#op'); pintaOp(); if (eraOp) (conv.querySelector('#op button') || conv.querySelector('#fio')).focus({ preventScroll: true }) }
+          const d = conv.querySelector('.ficha dl'); if (d) d.outerHTML = ficha(f, f).match(/<dl>[^]*<\/dl>/)[0];
+        }
+        if (retrata() !== fotoLista) { pintaLista(); cabeLista() }
+      }
+      const teclas = e => {
+        if (ativo === null || e.altKey || e.ctrlKey || e.metaKey) return;
+        const f = fioDe(ativo), alvo = e.target instanceof Element ? e.target : document.body;
+        if (alvo.closest('input,textarea,select,[contenteditable]')) return;
+        if (e.key === 'Escape' && celular()) { e.preventDefault(); volta(); return }
+        if (f.espera && (e.key === 'Enter' || e.key === ' ') && !alvo.closest('button')) { e.preventDefault(); adianta(); return }
+        if (/^[1-9]$/.test(e.key) && conv.contains(alvo)) { const b = conv.querySelectorAll('#op button')[+e.key - 1]; if (b) { e.preventDefault(); b.focus(); b.click() } }
+      };
+      document.addEventListener('keydown', teclas);
+      const mq = matchMedia('(max-width:760px)'), troca = () => { if (ativo === null) return; const dentro = conv.contains(document.activeElement); if (!mq.matches && tira) { const t = tira; tira = null; t() } abre(ativo); if (dentro) conv.querySelector('#fio')?.focus() };
+      mq.addEventListener('change', troca);
+      pintaLista();
+      if (!celular()) { const l = FIOS(), f = (ultimo && fioDe(ultimo)) || l.find(x => x.novas) || l.find(x => x.msgs.length) || l[0]; if (f) abre(f.id) }
+      document.addEventListener('ponte', chega);
+      // celular sem rolar (21/12): a lista de canais encolhe para caber inteira
+      const ulC = el.querySelector('.canais ul');
+      const cabeLista = () => { const lis = [...ulC.children]; ulC.style.removeProperty('--zc'); if (!mq.matches || !ulC.clientHeight) return; const cs = getComputedStyle(ulC), gaps = (parseFloat(cs.rowGap) || 0) * (lis.length - 1) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), need = ulC.scrollHeight - gaps, have = ulC.clientHeight - gaps; if (need > have + 1) { const f = Math.max(.55, (have - 2) / need).toFixed(3); ulC.style.setProperty('--zc', f) } };
+      const roC = new ResizeObserver(() => requestAnimationFrame(cabeLista)); roC.observe(ulC);
+      return () => {
+        roC.disconnect();
+        document.removeEventListener('ponte', chega); PONTE.conversa(null); if (tira) { const t = tira; tira = null; t() }
+        solta(palcoAtivo); retratosLista.forEach(solta);
+        document.body.classList.remove('tela-calma'); document.removeEventListener('keydown', teclas); mq.removeEventListener('change', troca);
+      };
+    }
+  };
+})();

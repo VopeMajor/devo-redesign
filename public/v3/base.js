@@ -169,7 +169,7 @@
   function refaz(forca) {
     if (!telaEl) return; const a = assinatura(); if (!forca && a === assin) return; if (SIS.segura || document.querySelector('.veu,.intro,.dk-m,.painel-sis')) { clearTimeout(refaz.t); refaz.t = setTimeout(refaz, 500); return }
     assin = a; const f = document.activeElement, dentro = telaEl.contains(f), id = dentro && f.id, hr = dentro && f.getAttribute('href');
-    saida && saida(); telaEl.innerHTML = ''; saida = TELAS[atual].montar(telaEl) || null; telaEl.insertAdjacentHTML('afterbegin', `<h1 class="so-leitor" tabindex="-1">${NOMES[atual][1]} · ${NOMES[atual][0]}</h1>`);
+    saida && saida(); telaEl.classList.remove('cd-estado'); telaEl.innerHTML = ''; saida = TELAS[atual].montar(telaEl) || null; telaEl.insertAdjacentHTML('afterbegin', `<h1 class="so-leitor" tabindex="-1">${NOMES[atual][1]} · ${NOMES[atual][0]}</h1>`);
     telaEl.getAnimations({ subtree: true }).forEach(a => { try { if (a.effect.getComputedTiming().endTime !== Infinity) a.finish() } catch {} });   // refeita: nada entra de novo
     if (dentro) ((id && document.getElementById(id)) || (hr && telaEl.querySelector(`[href="${hr}"]`)) || telaEl.querySelector('h1')).focus({ preventScroll: true });
   }

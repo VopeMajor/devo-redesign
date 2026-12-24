@@ -328,7 +328,8 @@ html[data-tema="escuro"] .cl-veu h2{text-shadow:0 0 18px rgba(95,208,255,.3)}
 /* carta ganha: a raridade em cima, o nome, a função; a que tem ilustração própria mostra a dela */
 .cl-veu .rar{margin:14px 0 -8px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ouro)}
 .cl-veu .nota>span{display:block;margin:0 auto 6px;max-width:34ch;color:var(--texto)}
-.cl-veu .pres.carta{width:88px;height:124px;object-fit:cover;border-radius:5px;outline:2px solid var(--ouro);outline-offset:2px}
+/* a carta ganha aparece inteira, com a moldura pintada */
+.cl-veu .pres.inteira{display:block;width:104px;height:auto;margin-top:-14px}
 /* celular baixo com espaço de sobra: voltam a regra de falta e a descrição do dia, numa linha */
 @media (max-width:760px) and (min-height:621px) and (max-height:720px){
   :where(.t-calendario) .regra:not(:has(b)){display:block;font-size:12px;line-height:1.3}

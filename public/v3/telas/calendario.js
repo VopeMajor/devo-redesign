@@ -174,12 +174,12 @@
       // a revelação do prêmio: o presente sobe, as faíscas saem dele, o carimbo bate com o som;
       // ao fechar, o ticket confirma e o Tempo enche à vista do jogador
       const revela = (kicker, r, volta, depoisDeFechar) => {
-        const tipo = SIS.TIPO_CK[r.recompensa.icone], c = r.carta, rot = c ? c.nome : r.recompensa.rotulo;
+        const tipo = SIS.TIPO_CK[r.recompensa.icone], c = r.carta, ck = c && PONTE.cat.cartas.find(x => x.id === c.id), rot = c ? c.nome : r.recompensa.rotulo;
         const nota = tipo === 'pp' && r.aplicado.pp === 0 ? 'Seu Estágio já está no limite: desta vez nada coube.' : NOTA[tipo] || 'Guardado no seu inventário.';
         const v = document.createElement('div'); v.className = 'veu cl-veu';
         v.innerHTML = `<section class="jan cl-rev sis-janela${volta?.classList?.contains('ev') ? ' ev' : ''}" role="dialog" aria-modal="true" aria-labelledby="clRevT" aria-describedby="clRevN" tabindex="-1">${LUZ}
   <header class="cab"><span class="ex" aria-hidden="true">${PRESENTE}</span><span>${kicker}</span></header>
-  <div class="palco" aria-hidden="true"><span class="raios"></span><span class="roseta"></span><span class="medalha"><img class="pres${c && c.arte ? ' carta' : ''}" src="${c && c.arte || ARTE_PREMIO(tipo)}" alt="" width="256" height="256" decoding="async"></span><span class="faixa"><b>Presente</b></span></div>
+  <div class="palco" aria-hidden="true"><span class="raios"></span><span class="roseta"></span><span class="medalha">${ck ? `<span class="pres inteira">${CARTA_FACE(ck, `/images/cartas/${ck.id}/arte-512.webp`, PONTE.cat.raridades, ck.peso)}</span>` : `<img class="pres" src="${ARTE_PREMIO(tipo)}" alt="" width="256" height="256" decoding="async">`}</span><span class="faixa"><b>Presente</b></span></div>
   ${c ? `<p class="rar">${r.recompensa.rotulo}</p>` : ''}<h2 id="clRevT">${rot}</h2><div class="sis-div" aria-hidden="true"></div><p class="nota" id="clRevN">${c ? `<span>${c.efeito}</span> ` : ''}${nota}</p>
   <div class="botoes"><button class="bt" type="button" id="clRevOk"><span>Continuar</span></button></div>
 </section>`;

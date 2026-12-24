@@ -4,11 +4,21 @@ import dynamic from 'next/dynamic'
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ambienteEntra, ambientePreferencia, calaSfx, setAmbientePreferencia, setMuted, stopAmbient, stopMusic, type AmbientePreferencia } from '@/lib/devo/audio'
 import { promptInstall, requestNotifications, sendTestPush, usePwa } from '@/lib/devo/pwa'
-import { getCard } from '@/lib/devo/cards'
+import { ALL_RARITIES, CARDS, getCard, getCardArquetipo, getCardMeta, getCardPeso, getCardRadius, getCollections, PESO_TEXTO, RARITY_META } from '@/lib/devo/cards'
+import { stackInventory } from '@/components/devo/shared/deck-panel'
 import { arteDaCarta } from '@/lib/devo/cartas-arte'
 import { PULSE_CRITICAL_MS } from '@/lib/devo/pulse'
 import type { SaveData } from '@/lib/devo/save'
 import type { NotificationItem } from '@/lib/devo/types'
+import { availableChoices, getNpc, isAcao, semAsteriscos, STICKER_PREFIX } from '@/lib/devo/npcs'
+import { withName } from '@/lib/devo/player-name'
+import { mutate as guarda } from 'swr'
+import { arcadeKey } from '@/lib/devo/arcade/client'
+import type { CasaMapaPayload } from '@/lib/devo/casa-aparencia'
+import { lerImagem, type MeusCosmeticos, urlImagem } from '@/lib/devo/cosmeticos'
+import { arteEssencia } from '@/lib/devo/essencias-arte'
+import type { InventoryItem, ItemKind } from '@/lib/devo/progresso'
+import { AFINIDADE_ROTULO, CUSTO_ESTAGIO, TEXTOS_VIRTUDES, VIRTUDES } from '@/lib/devo/virtudes'
 import { ArcadeUnlock } from '@/components/devo/arcade/arcade-unlock'
 import { useCalendario } from '@/components/devo/calendario/dados'
 import { useCenas } from '@/components/devo/dialogo'
@@ -18,7 +28,7 @@ import { useDevoEngine } from '@/components/devo/os/use-devo-engine'
 import { AVISO_GALO_TITULO, NarrativaHost, useNarrativa } from '@/components/devo/progressao/narrativa-host'
 import { SISTEMAS } from '@/components/devo/progressao/sistemas'
 import { useAcesso } from '@/components/devo/progressao/use-acesso'
-import { callName, DevoProvider, useDevo } from '@/components/devo/state/devo-store'
+import { callName, DevoProvider, nextId, useDevo } from '@/components/devo/state/devo-store'
 import { ResgateCartas } from '@/components/devo/state/resgate-cartas'
 import { CenasGatilho } from '@/components/devo/torres/gatilho'
 import { BackExitHint, useBackHandler, voltaSilenciosa } from '@/components/devo/use-back-handler'
@@ -34,10 +44,10 @@ import './v3.css'
  */
 
 /** Telas que o quadro já tem. As outras abrem a versão atual. */
-const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos'])
+const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos'])
 /** Nome da tela no v3 → id do sistema no jogo (os outros são iguais). */
 const PARA_JOGO: Record<string, string> = { status: 'virtudes', votos: 'record', igreja: 'casa' }
-const DO_JOGO: Record<string, string> = { virtudes: 'status', record: 'votos' }
+const DO_JOGO: Record<string, string> = { virtudes: 'status', record: 'votos', pulso: 'status' }
 const SOM = 'devo-sis-som'
 const AVISO_MS = 5600
 /** Sem o quadro de pé depois disto, a espera oferece uma saída. */
@@ -54,6 +64,47 @@ const V2TelaUnica = dynamic(() => trazTelas().then((m) => m.V2TelaUnica), {
     </p>
   ),
 })
+
+/** O que as telas do quadro pedem na hora em que abrem. A resposta também atualiza o cache das telas atuais (mesma chave). */
+async function pede<T>(url: string): Promise<T> {
+  const r = await fetch(url, { cache: 'no-store' })
+  const j = await r.json().catch(() => null)
+  if (!r.ok || !j) throw new Error((j as { error?: string } | null)?.error ?? 'Não foi possível abrir agora.')
+  void guarda(url, j, { revalidate: false })
+  return j as T
+}
+const ORDEM_ITENS: ItemKind[] = ['pacote', 'essencia', 'chave', 'fragmento', 'moeda', 'capsula', 'cosmetico', 'outro']
+/** A arte ilustrada de cada item (as chaves são desenhadas no quadro; sem arte = null). */
+function arteDoItem(i: InventoryItem): string | null {
+  if (i.kind === 'pacote') return `/images/pacotes/${i.key.replace(/^pacote:/, '')}/arte-384.webp`
+  if (i.kind === 'essencia') return arteEssencia(i.key, 64)?.src ?? null
+  if (i.kind === 'cosmetico') {
+    const img = lerImagem(i.meta.imagem)
+    return img ? urlImagem(img, 256) : null
+  }
+  const poco = /^dracma_(comum|incomum|rara)$/.exec(i.key) ?? /^balde:(madeira|cobre|ferro|prata)$/.exec(i.key)
+  if (poco) return `/images/poco/itens/${i.kind === 'moeda' ? 'dracma' : 'balde'}-${poco[1]}-128.webp`
+  if (i.kind === 'fragmento') return '/images/poco/itens/fragmento-128.webp'
+  return i.kind === 'capsula' ? '/images/poco/itens/capsula-128.webp' : null
+}
+const BUSCAS: Record<string, () => Promise<unknown>> = {
+  virtudes: async () => ({ ...(await pede<object>('/api/virtudes')), textos: TEXTOS_VIRTUDES, nomes: VIRTUDES, rotulos: AFINIDADE_ROTULO, custos: CUSTO_ESTAGIO }),
+  /** A peça de perfil que o jogador está usando (a moldura primeiro). */
+  cosmetico: async () => {
+    const c = await pede<MeusCosmeticos>('/api/cosmeticos')
+    const usa = Object.values(c.equipados)
+    const peca = c.catalogo.filter((x) => usa.includes(x.key)).sort((a, b) => Number(b.categoria === 'moldura_avatar') - Number(a.categoria === 'moldura_avatar'))[0]
+    return peca ? { nome: peca.name, arte: peca.imagem ? urlImagem(peca.imagem, 96) : null } : null
+  },
+  inventario: async () => {
+    const { inventario } = await pede<{ inventario: InventoryItem[] }>('/api/eu?parte=inventario')
+    return inventario
+      .filter((i) => i.kind !== 'convite')
+      .sort((a, b) => ORDEM_ITENS.indexOf(a.kind) - ORDEM_ITENS.indexOf(b.kind))
+      .map((i) => ({ id: i.key, tipo: ORDEM_ITENS.includes(i.kind) ? i.kind : 'outro', nome: i.name, r: i.rarity, qtd: i.quantity, desc: i.description, img: arteDoItem(i), em: i.firstAt }))
+  },
+  jogos: async () => ({ jogos: (await pede<{ games: number }>(arcadeKey('stats'))).games }),
+}
 
 type Alvo = { tipo: 'diario' } | { tipo: 'evento'; eventoId: string }
 type Aviso = { id: string; app: string; titulo: string; corpo: string; tom?: string; em: number; visita: boolean }
@@ -103,6 +154,66 @@ function Palco() {
     return () => calaSfx('notify', false)
   }, [cima])
 
+  /* ---- as conversas: moram no save; as respostas continuam chegando se o jogador trocar de tela ---- */
+  const [ocupados, setOcupados] = useState<string[]>([])
+  const filas = useRef(new Map<string, { falta: (() => void)[]; timers: number[] }>())
+  const lendo = useRef<string | null>(null)
+  const saveRef = useRef(state)
+  saveRef.current = state
+  const conversas = useMemo(() => {
+    const fio = (k: string) => saveRef.current.threads.find((t) => t.npcId === k)
+    const solta = (k: string) => {
+      filas.current.delete(k)
+      setOcupados((o) => o.filter((x) => x !== k))
+    }
+    return {
+      /** O jogador está com esta conversa aberta (null = nenhuma): ela fica lida. */
+      conversa: (k: string | null) => {
+        lendo.current = k
+        const t = k ? fio(k) : null
+        if (t?.unread) dispatch({ type: 'THREAD_READ', threadId: t.id })
+      },
+      pergunta: (k: string, id: string) => {
+        const t = fio(k)
+        const npc = getNpc(k)
+        const c = t && availableChoices(npc, t.answered).find((x) => x.id === id)
+        if (!t || !c || filas.current.has(k)) return
+        const nome = callName(saveRef.current)
+        const genero = saveRef.current.profile.gender
+        dispatch({ type: 'THREAD_ANSWER', threadId: t.id, choiceId: c.id })
+        if (!c.silent) {
+          const text = c.sticker ? `${STICKER_PREFIX}${c.sticker}` : withName(semAsteriscos(c.prompt), nome, genero)
+          dispatch({ type: 'THREAD_MESSAGE', threadId: t.id, countUnread: false, message: { id: nextId('m'), from: 'me', text, at: Date.now() } })
+        }
+        if (!c.reply.length) return
+        const falta = c.reply.map((linha) => () => dispatch({ type: 'THREAD_MESSAGE', threadId: t.id, countUnread: lendo.current !== k, message: { id: nextId('m'), from: npc.id, text: withName(linha, nome, genero), at: Date.now() } }))
+        const timers: number[] = []
+        filas.current.set(k, { falta, timers })
+        setOcupados((o) => [...o, k])
+        let espera = 700
+        for (const linha of c.reply) {
+          timers.push(window.setTimeout(() => dispatch({ type: 'THREAD_TYPING', threadId: t.id, typing: true }), espera))
+          espera += 1100 + linha.length * 18
+          timers.push(
+            window.setTimeout(() => {
+              falta.shift()?.()
+              if (!falta.length) solta(k)
+            }, espera),
+          )
+          espera += 300
+        }
+      },
+      /** Entrega de uma vez o que ainda falta desta resposta. */
+      adianta: (k: string) => {
+        const f = filas.current.get(k)
+        if (!f) return
+        f.timers.forEach((x) => window.clearTimeout(x))
+        f.falta.splice(0).forEach((fala) => fala())
+        solta(k)
+      },
+    }
+  }, [dispatch])
+
   /* ---- o que o quadro enxerga ---- */
   const d = cal.data
   const estado = {
@@ -114,10 +225,32 @@ function Palco() {
     fragmentos: eu?.inventario.find((i) => i.key === 'fragmento_arcano')?.quantity ?? 0,
     arcano: eu?.arcano ?? null,
     cartas: state.inventory.length,
+    cartaAlta: cartaAlta(state.inventory.map((c) => c.cardId)),
+    colecao: stackInventory(state.inventory.filter((c) => CARDS.some((x) => x.id === c.cardId))).map((p) => ({ id: p.cardId, n: p.count, origem: state.inventory.find((c) => c.cardId === p.cardId)?.origin ?? null })),
+    coruja: state.owlMet,
     trocas: state.tradesCompleted,
     naoLidas: state.unread.mensagens ?? 0,
+    fios: state.threads
+      .filter((t) => !(getNpc(t.npcId).hidden && !t.messages.length && !t.typing))
+      .map((t) => {
+        const n = getNpc(t.npcId)
+        return {
+          id: t.npcId,
+          nome: n.name,
+          titulo: n.title,
+          sinal: n.portraitStyle === 'blend',
+          fim: n.doneText ?? null,
+          novas: t.unread,
+          digita: t.typing,
+          espera: ocupados.includes(t.npcId),
+          feitas: t.answered.length,
+          total: n.choices.length,
+          msgs: t.messages.map((m) => ({ de: m.from === 'me' ? 'eu' : m.from === 'system' ? 'aviso' : 'npc', em: m.at, ...(m.text.startsWith(STICKER_PREFIX) ? { fig: m.text.slice(STICKER_PREFIX.length), t: 'Figurinha' } : { t: m.text }) })),
+          ops: availableChoices(n, t.answered).map((c) => ({ id: c.id, p: withName(semAsteriscos(c.prompt), callName(state), state.profile.gender), acao: isAcao(c.prompt) })),
+        }
+      }),
     galo: narrativa.galoDisponivel,
-    travas: Object.fromEntries(SISTEMAS.map((s) => [DO_JOGO[s.id] ?? s.id, travaDe(s.id)] as const).filter(([, t]) => t)),
+    travas: Object.fromEntries(SISTEMAS.map((s) => [DO_JOGO[s.id] ?? s.id, travaDe(s.id)] as const).filter(([k, t]) => t && k !== 'status')),
     ocultas: [...(!eu || eu.cargo === 'player' ? ['mesa'] : []), ...(state.arcadeUnlocked || acesso.salaJogos ? [] : ['jogos'])],
     avisos: state.notifications.map(avisoDe),
     anuncios: anuncios.data?.anuncios ?? [],
@@ -216,6 +349,16 @@ function Palco() {
   const ponte = useMemo(
     () => ({
       estado: () => JSON.parse(fotoRef.current),
+      /** O que não muda durante o jogo: as cartas que existem, as raridades e as coleções. */
+      catalogo: () => ({
+        cartas: CARDS.map((c) => ({ id: c.id, n: c.name, num: c.numeral, r: c.rarity, t: c.type, nat: c.natureza ?? null, arq: getCardArquetipo(c), peso: getCardPeso(c.id), ef: c.effect, fl: c.flavor ?? '', det: c.detalhe ?? null, raio: getCardRadius(c.id), col: getCardMeta(c.id).collection })),
+        raridades: Object.fromEntries(ALL_RARITIES.map((r) => [r, RARITY_META[r].label])),
+        colecoes: getCollections().map((c) => [c.name, c.cards]),
+        peso: PESO_TEXTO,
+      }),
+      /** Fala com o nome e o tratamento do jogador. */
+      texto: (t: string) => withName(t, callName(saveRef.current), saveRef.current.profile.gender),
+      corujaVista: () => dispatch({ type: 'OWL_MET' }),
       assina: (f: () => void) => {
         ouvintes.current.add(f)
         return () => void ouvintes.current.delete(f)
@@ -230,6 +373,35 @@ function Palco() {
         }
       },
       abre: (k: string) => agora.current.abre(k),
+      /** A versão atual de uma tela que já está no quadro: guarda o que ainda não passou (a Mesa das Virtudes). */
+      antiga: (k: string) => setCima(k),
+      busca: async (k: string) => {
+        try {
+          return { ok: true, d: await BUSCAS[k]() }
+        } catch (e) {
+          return { ok: false, erro: e instanceof Error && e.name !== 'TypeError' ? e.message : 'Sem resposta do servidor. Confira a conexão.' }
+        }
+      },
+      /** Evoluir, despertar ou escolher um Arcano. Quem confere e cobra é o servidor; volta o estado novo da tela. */
+      arcano: async (c: { action: string; arcano: string; de?: number; escolha?: string }) => {
+        if (!['arcano.evoluir', 'arcano.despertar', 'arcano.escolher'].includes(c.action)) return { ok: false, erro: 'Ação desconhecida.' }
+        try {
+          const r = await fetch('/api/virtudes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(c) })
+          const j = await r.json().catch(() => null)
+          if (!r.ok || !j?.ok) return { ok: false, erro: j?.error ?? 'Não foi possível concluir. Tente de novo.' }
+        } catch {
+          return { ok: false, erro: 'Sem resposta do servidor. Confira a conexão.' }
+        }
+        void guarda('/api/eu')
+        return { ok: true, d: await BUSCAS.virtudes().catch(() => null) }
+      },
+      /** O boneco que o jogador salvou na Casa, pronto para desenhar (null = ainda não criou). */
+      avatar: async () => {
+        const m = await pede<CasaMapaPayload>('/api/casa/mapa')
+        if (!m.liberado || !m.aparencia) return null
+        return (await import('@/components/v2/casa/avatar-cor')).folhaAndarFofo(m.aparencia)
+      },
+      ...conversas,
       viu: (k: string) => {
         const id = PARA_JOGO[k] ?? k
         agora.current.marcaVisto(id, agora.current.travaDe(id))
@@ -244,7 +416,7 @@ function Palco() {
           const id = r.ok ? r.aplicado.cartaId : null
           if (!id) return r
           const c = getCard(id)
-          return { ...r, carta: { nome: c.name, efeito: c.effect, arte: arteDaCarta(id)?.src ?? null } }
+          return { ...r, carta: { id, nome: c.name, efeito: c.effect, arte: arteDaCarta(id)?.src ?? null } }
         } catch (e) {
           return { ok: false, erro: e instanceof Error && e.name !== 'TypeError' ? e.message : 'O Calendário não respondeu. Tente de novo.' }
         }
@@ -278,7 +450,7 @@ function Palco() {
       notificacoes: () => requestNotifications(),
       testa: () => sendTestPush(),
     }),
-    [dispatch],
+    [dispatch, conversas],
   )
   useEffect(() => {
     const w = window as Window & { DEVO_PONTE?: typeof ponte }
@@ -428,6 +600,12 @@ class NaoAbriu extends Component<{ onFechar: () => void; children: ReactNode }, 
       </div>
     )
   }
+}
+
+/** A carta mais rara que o jogador tem (a primeira que ganhou, no empate). */
+function cartaAlta(ids: string[]) {
+  const id = ids.reduce<string | null>((m, x) => (!m || RARITY_META[getCard(x).rarity].order > RARITY_META[getCard(m).rarity].order ? x : m), null)
+  return id ? { id, nome: getCard(id).name, arte: arteDaCarta(id)?.src ?? null } : null
 }
 
 function avisoDe(n: NotificationItem): Aviso {

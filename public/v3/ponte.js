@@ -12,12 +12,15 @@
   const LEVE = { '/images/cards-spread.png': '/images/cards-spread-1024.webp' };   // PNG antigo e pesado: aqui usa a cópia leve
   const arte = (v, lado) => { let u = cru(v); u = LEVE[u] || u; if (!/^(\/images\/|https:\/\/)[^\s"'()<>\\]+$/.test(u)) return null; return limpa(lado && u[0] === '/' ? u.replace(/-(256|512|768|1024)\.webp$/, `-${lado}.webp`) : u) };
   const PONTE = window.PONTE = {
-    d: limpa(P.estado()), limpa, cru, arte,
+    d: limpa(P.estado()), cat: limpa(P.catalogo()), limpa, cru, arte,
     // o que abre por cima espera o histórico assentar (base.js: camada); com o Galo na porta, a Casa pergunta antes
     depois: f => f(), convite: null,
     abre: (k, direto) => PONTE.depois(() => { if (k === 'casa' && !direto && PONTE.d.galo && PONTE.convite && PONTE.convite()) return; P.abre(k) }),
     viu: k => P.viu(k), galo: () => PONTE.depois(() => P.galo()), sair: () => P.sair(), titulo: t => P.titulo(t),
     ambienteEntra: () => P.ambienteEntra(),
+    conversa: k => P.conversa(k), pergunta: (k, c) => P.pergunta(k, c), adianta: k => P.adianta(k),
+    texto: t => limpa(P.texto(t)), corujaVista: () => P.corujaVista(),
+    antiga: k => PONTE.depois(() => P.antiga(k)), busca: async k => limpa(await P.busca(k)), arcano: async c => limpa(await P.arcano(c)), avatar: () => P.avatar(),
     checkin: async alvo => { const r = limpa(await P.checkin(alvo)); PONTE.d = limpa(P.estado()); return r }, recarrega: q => P.recarrega(q),
     limpaAvisos: () => P.limpaAvisos(), som: on => P.som(on), ambiente: v => P.ambiente(v),
     instala: () => P.instala(), notificacoes: () => P.notificacoes(), testa: () => P.testa(),
