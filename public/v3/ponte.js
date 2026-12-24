@@ -11,6 +11,7 @@
   // arte de evento: caminho do próprio jogo ou endereço https, sem nada que saia de um url() ou de um atributo
   const LEVE = { '/images/cards-spread.png': '/images/cards-spread-1024.webp' };   // PNG antigo e pesado: aqui usa a cópia leve
   const arte = (v, lado) => { let u = cru(v); u = LEVE[u] || u; if (!/^(\/images\/|https:\/\/)[^\s"'()<>\\]+$/.test(u)) return null; return limpa(lado && u[0] === '/' ? u.replace(/-(256|512|768|1024)\.webp$/, `-${lado}.webp`) : u) };
+  let votosEm = -1, votos = [];
   const JANELA = Math.random().toString(36).slice(2);   // cada janela lê a sua conversa
   const PONTE = window.PONTE = {
     d: limpa(P.estado()), cat: limpa(P.catalogo()), limpa, cru, arte,
@@ -22,6 +23,8 @@
     conversa: k => P.conversa(k, JANELA), pergunta: (k, c) => P.pergunta(k, c), adianta: k => P.adianta(k),
     texto: t => limpa(P.texto(t)), corujaVista: () => P.corujaVista(),
     antiga: k => PONTE.depois(() => P.antiga(k)), busca: async k => limpa(await P.busca(k)), arcano: async c => limpa(await P.arcano(c)), avatar: () => P.avatar(),
+    votos: () => { if (PONTE.d.votosEm !== votosEm) { votos = limpa(P.votos()); votosEm = PONTE.d.votosEm } return votos },
+    voto: async c => { const r = limpa(await P.voto(c)); PONTE.d = limpa(P.estado()); return r },
     checkin: async alvo => { const r = limpa(await P.checkin(alvo)); PONTE.d = limpa(P.estado()); return r }, recarrega: q => P.recarrega(q),
     limpaAvisos: () => P.limpaAvisos(), som: on => P.som(on), ambiente: v => P.ambiente(v),
     instala: () => P.instala(), notificacoes: () => P.notificacoes(), testa: () => P.testa(),

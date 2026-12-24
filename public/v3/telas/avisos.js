@@ -131,7 +131,7 @@
   <div class="filete" aria-hidden="true"></div>
   <ul role="menu" aria-label="Menu do jogador">
     <li role="none"><a role="menuitem" href="#pulso"><span class="orbe" aria-hidden="true">${ICONE.inicio}</span><span><strong>Pulso</strong><small>Seu tempo de vida</small></span></a></li>
-    <li role="none"><a role="menuitem" href="#perfil"><span class="orbe" aria-hidden="true">${ICONE.status}</span><span><strong>Perfil</strong><small>Foto, moldura e coleção</small></span></a></li>
+    <li role="none"><a role="menuitem" href="#perfil"><span class="orbe" aria-hidden="true">${ICONE.status}</span><span><strong>Perfil</strong><small>Foto, convites, diário e coleção</small></span></a></li>
     <li role="none"><a role="menuitem" href="#inventario"><span class="orbe" aria-hidden="true">${ICONE.mochila}</span><span><strong>Inventário</strong><small>Cartas e itens</small></span></a></li>
     <li role="none"><a role="menuitem" href="#ajustes"><span class="orbe" aria-hidden="true">${ICONE.engrenagem}</span><span><strong>Ajustes</strong><small>Som, tema, app e sessão</small></span></a></li>
   </ul>`, 'menu-eu', true);

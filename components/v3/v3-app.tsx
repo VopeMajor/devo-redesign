@@ -13,6 +13,8 @@ import type { SaveData } from '@/lib/devo/save'
 import type { NotificationItem } from '@/lib/devo/types'
 import { availableChoices, getNpc, isAcao, semAsteriscos, STICKER_PREFIX } from '@/lib/devo/npcs'
 import { withName } from '@/lib/devo/player-name'
+import { arcLabel, sortVotes } from '@/lib/devo/deadly-votes'
+import { recordAction, useDeadlyVotes } from '@/components/devo/system/use-deadly-votes'
 import { mutate as guarda } from 'swr'
 import { arcadeKey } from '@/lib/devo/arcade/client'
 import type { CasaMapaPayload } from '@/lib/devo/casa-aparencia'
@@ -45,7 +47,7 @@ import './v3.css'
  */
 
 /** Telas que o quadro já tem. As outras abrem a versão atual. */
-const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos'])
+const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos'])
 /** Nome da tela no v3 → id do sistema no jogo (os outros são iguais). */
 const PARA_JOGO: Record<string, string> = { status: 'virtudes', votos: 'record', perfil: 'record', igreja: 'casa' }
 const DO_JOGO: Record<string, string> = { virtudes: 'status', record: 'votos', pulso: 'status' }
@@ -146,6 +148,7 @@ function Palco() {
   const cenas = useCenas()
   const cal = useCalendario()
   const anuncios = useAnuncios()
+  const votes = useDeadlyVotes()
   const pwa = usePwa()
   const mudo = useMuted()
   const [ambiente, setAmbiente] = useState<AmbientePreferencia>('auto')
@@ -230,6 +233,39 @@ function Palco() {
     }
   }, [dispatch])
 
+  /* ---- Deadly Votes: a lista é grande e muda pouco, então o estado só leva o número da versão dela ---- */
+  const versaoVotos = useRef(0)
+  const votos = useMemo(() => {
+    if (!votes.record) return { em: 0, lista: [] }
+    versaoVotos.current++
+    return {
+      em: versaoVotos.current,
+      lista: sortVotes(votes.record.votes).map((v) => ({
+        id: v.id,
+        n: v.number,
+        tit: v.title,
+        arco: arcLabel(v.arc),
+        brief: v.briefing,
+        st: v.status,
+        ini: v.startsAt,
+        vagas: v.maxParticipants,
+        insc: v.participants,
+        peso: v.pesoMaximo,
+        cartas: v.minhasCartas.map((c) => c.cardId),
+        eu: v.joined || v.entryStatus ? (v.entryStatus ?? 'aceita') : null,
+        res: v.outcome,
+        sobre: v.survivors,
+        elim: v.eliminated,
+        dealer: v.host,
+        local: v.location,
+        adm: v.admission,
+        grupo: v.groupUrl && /^https:\/\/chat\.whatsapp\.com\//.test(v.groupUrl) ? v.groupUrl : null,
+      })),
+    }
+  }, [votes.record])
+  const votosRef = useRef(votos)
+  votosRef.current = votos
+
   /* ---- o que o quadro enxerga ---- */
   const d = cal.data
   const estado = {
@@ -272,6 +308,8 @@ function Palco() {
     anuncios: anuncios.data?.anuncios ?? [],
     calendario: d ?? null,
     calErro: !d && !!cal.error,
+    votosEm: votos.em,
+    votosErro: votos.em || !votes.error ? null : votes.error.name === 'TypeError' ? 'Sem resposta do servidor. Confira a conexão.' : votes.error.message,
     som: !mudo,
     ambiente,
     app: { instalado: pwa.installed, podeInstalar: !!pwa.installEvent, ios: pwa.isIos, permissao: pwa.permission },
@@ -366,8 +404,8 @@ function Palco() {
   const avisaQuadro = useRef<((a: Aviso) => void) | null>(null)
   const [ouve, setOuve] = useState(false)
   const [pronto, setPronto] = useState(false)
-  const agora = useRef({ abre, sair, checkin: cal.checkin, recarregaCal, marcaVisto, travaDe, narrativa })
-  agora.current = { abre, sair, checkin: cal.checkin, recarregaCal, marcaVisto, travaDe, narrativa }
+  const agora = useRef({ abre, sair, checkin: cal.checkin, recarregaCal, recarregaVotos: votes.refresh, marcaVisto, travaDe, narrativa })
+  agora.current = { abre, sair, checkin: cal.checkin, recarregaCal, recarregaVotos: votes.refresh, marcaVisto, travaDe, narrativa }
   const ponte = useMemo(
     () => ({
       estado: () => JSON.parse(fotoRef.current),
@@ -419,6 +457,22 @@ function Palco() {
         void guarda('/api/eu')
         return { ok: true, d: await BUSCAS.virtudes().catch(() => null) }
       },
+      votos: () => votosRef.current.lista,
+      /** Inscrever-se, sair ou trocar as cartas de um Deadly Vote. `leva` = cópias por carta; o servidor confere vagas e peso. */
+      voto: async (c: { acao: string; id: string; leva?: Record<string, number> | null }) => {
+        if (!['join', 'leave', 'cartas'].includes(c.acao)) return { ok: false, erro: 'Ação desconhecida.' }
+        const cartas = c.leva ? Object.entries(c.leva).flatMap(([id, n]) => saveRef.current.inventory.filter((x) => x.cardId === id).slice(0, n).map((x) => x.uid)) : c.acao === 'cartas' ? [] : undefined
+        let erro: string | null = null
+        try {
+          await Promise.race([recordAction({ action: c.acao, voteId: c.id, ...(cartas ? { cartas } : {}) }), new Promise<never>((_, nao) => window.setTimeout(() => nao(new TypeError('demorou')), PEDIDO_MS))])
+        } catch (e) {
+          erro = e instanceof Error && e.name !== 'TypeError' ? e.message : 'Sem resposta do servidor. Confira a conexão.'
+        }
+        // a lista volta do servidor também quando deu errado: as vagas podem ter acabado, ou o pedido pode ter chegado
+        await Promise.race([Promise.resolve(agora.current.recarregaVotos()).catch(() => {}), new Promise((ok) => window.setTimeout(ok, PEDIDO_MS))])
+        await new Promise((ok) => window.setTimeout(ok, 60))
+        return erro ? { ok: false, erro } : { ok: true }
+      },
       /** O boneco que o jogador salvou na Casa, pronto para desenhar (null = ainda não criou). */
       avatar: async () => {
         const m = await pede<CasaMapaPayload>('/api/casa/mapa')
@@ -447,9 +501,9 @@ function Palco() {
       },
       /** true = o servidor respondeu. */
       recarrega: async (q: string) => {
-        if (q !== 'calendario') return true
         try {
-          return !!(await agora.current.recarregaCal())
+          if (q === 'votos') return !!(await agora.current.recarregaVotos())
+          return q === 'calendario' ? !!(await agora.current.recarregaCal()) : true
         } catch {
           return false
         }

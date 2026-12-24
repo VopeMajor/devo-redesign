@@ -1,7 +1,7 @@
 /** Os arquivos do quadro do Sistema v3 (public/v3), na ordem do protótipo. A versão vem do conteúdo deles (next.config.mjs). */
 const V = process.env.V3_VERSAO ?? '1'
-const css = ['base', 'telas/inicio', 'telas/moldura', 'telas/ornamentos', 'telas/calendario', 'telas/ajustes', 'telas/avisos', 'telas/anuncios', 'telas/carta-face', 'telas/cartas', 'telas/status', 'telas/mensagens', 'telas/chave-g', 'telas/inventario', 'telas/arcanos', 'telas/desktop']
-const js = ['ponte', 'base', 'telas/inicio', 'orn', 'anima', 'retratos', 'telas/carta-face', 'telas/compendio', 'telas/aula-coruja', 'telas/status', 'telas/mensagens', 'telas/cartas', 'telas/arcanos', 'telas/inventario', 'telas/calendario', 'telas/ajustes', 'telas/avisos', 'telas/anuncios', 'telas/desktop']
+const css = ['base', 'telas/inicio', 'telas/moldura', 'telas/ornamentos', 'telas/calendario', 'telas/ajustes', 'telas/avisos', 'telas/anuncios', 'telas/carta-face', 'telas/cartas', 'telas/status', 'telas/mensagens', 'telas/votos', 'telas/chave-g', 'telas/inventario', 'telas/arcanos', 'telas/desktop']
+const js = ['ponte', 'base', 'telas/inicio', 'orn', 'anima', 'retratos', 'telas/carta-face', 'telas/compendio', 'telas/aula-coruja', 'telas/votos', 'telas/status', 'telas/mensagens', 'telas/cartas', 'telas/arcanos', 'telas/inventario', 'telas/calendario', 'telas/ajustes', 'telas/avisos', 'telas/anuncios', 'telas/desktop']
 
 export const V3_CSS = css.map((f) => `/v3/${f}.css?v=${V}`)
 export const V3_JS = js.map((f) => `/v3/${f}.js?v=${V}`)

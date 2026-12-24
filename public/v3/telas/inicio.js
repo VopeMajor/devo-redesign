@@ -5,7 +5,6 @@
   const ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v) } catch {} };
   let avisoVisto = (() => { try { return sessionStorage.getItem('devo-sis-aviso') === '1' } catch { return false } })();
   const Q = new URLSearchParams(location.search);
-  // a convocação de um Devo aberto entra neste lugar quando os Deadly Votes passarem para o v3 (PLANO-PASSAGEM.md, etapa 3)
   // check-in diário: o ciclo vem do servidor; cada prêmio vira [dia, texto, glifo]
   const TIPO = { pp: 'pp', fragmento: 'frag', tempo: 'hora', dracma_comum: 'dra', dracma_incomum: 'dra2', carta: 'carta', item: 'presente' };
   const ciclo = () => { const c = PONTE.d.calendario; if (!c || !c.liberado) return null; const d = c.diario; return { CK: d.slots.map(s => ['Dia ' + String(s.posicao).padStart(2, '0'), s.recompensa.rotulo, TIPO[s.recompensa.icone] || 'presente']), HOJE: Math.max(0, d.posicao - 1), marcado: d.feitoHoje, d } };
@@ -50,9 +49,10 @@
     ], linha(200, 146, 0, 96, 4, 8, 11, .45), gemas);
   }
   const ROM = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+  let votou = -1, votouSig = null;   // a inscrição feita aqui mesmo: a festa termina antes de o check-in voltar
   let pintei = -1;   // o dia marcado aqui mesmo: a tela já se repintou e não precisa se refazer
   SIS.telas.inicio = {
-    assina() { const d = PONTE.d, c = ciclo(); return JSON.stringify([d.nome, d.cartas, d.arcano, d.fragmentos, d.naoLidas, d.galo, d.travas, d.anuncios, c && [c.CK, c.HOJE, c.marcado && pintei !== c.HOJE], !c && d.calErro]) },
+    assina() { const d = PONTE.d, c = ciclo(); return JSON.stringify([d.nome, d.cartas, d.arcano, d.fragmentos, d.naoLidas, d.galo, d.travas, d.anuncios, c && [c.CK, c.HOJE, c.marcado && pintei !== c.HOJE], !c && d.calErro, votou === d.votosEm ? votouSig : (v => v && [v.id, v.insc, v.ini])(SIS.VOTO.aberto())]) },
     montar(el) {
       const D = PONTE.d, C = ciclo(), CK = C ? C.CK : [], HOJE = C ? C.HOJE : 0, N = CK.length, msgs = D.naoLidas, pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
       const marcado = !!C && C.marcado;
@@ -78,13 +78,30 @@
     <p class="ck-fora" role="status">${D.calendario ? D.calendario.motivo : D.calErro ? 'O Calendário não respondeu.' : 'Abrindo o Calendário…'}</p>
     ${!D.calendario && D.calErro ? '<button class="bt" id="ckDeNovo"><span>Tentar de novo</span></button>' : ''}
   </div>`;
+      // um Deadly Vote aberto, em que o jogador ainda não entrou, ocupa o lugar do check-in; a presença de hoje fica a um toque
+      const VT = SIS.VOTO, DV = VT.aberto(), nSl = DV && DV.vagas !== null ? Math.min(DV.vagas, 24) : 0, onSl = DV && nSl ? (DV.vagas <= 24 ? DV.insc : Math.round(DV.insc / DV.vagas * 24)) : 0;
+      const dv = DV && `
+  <div class="lado-e devo" id="pgLado">
+    <h2 class="sel"><span>Convocação</span><i>Deadly Vote</i></h2>
+    <div class="cartaz">
+      <div class="cod">${VT.num(DV.n)}</div>
+      <div class="tit">${DV.tit}</div>
+      <div class="sub">Inscrições abertas</div>
+      <div class="cont" role="timer"><span class="so-leitor" id="cF"></span><b id="cH" aria-hidden="true"></b><i aria-hidden="true">:</i><b id="cM" aria-hidden="true"></b><i aria-hidden="true">:</i><b id="cS" aria-hidden="true"></b></div>
+      <div class="cont-k" id="cK" aria-hidden="true"></div>
+    </div>
+    <dl class="fic"><div><dt>Inscritos</dt><dd id="dvN">${DV.insc}${DV.vagas !== null ? `/${DV.vagas}` : ''}</dd></div><div><dt>Peso</dt><dd>${DV.peso ?? 'Livre'}</dd></div><div><dt>Início</dt><dd>${VT.quando(DV.ini, false).split(' ')[1]}</dd></div></dl>
+    ${nSl ? `<div class="vagas" aria-hidden="true"><span>Vagas</span><i>${Array.from({ length: nSl }, (_, k) => `<b class="${k < onSl ? 'ok' : ''}"></b>`).join('')}</i><span class="n">${DV.insc}/${DV.vagas}</span></div>` : ''}
+    <button class="bt sim" id="dvInsc"><span>${VT.acaoDe(DV)}</span></button>
+    <a class="ver-caso" href="#votos">Abrir o caso<span aria-hidden="true"> ›</span></a>${C && !marcado ? '<a class="ver-caso pres" href="#calendario">Presença de hoje pendente<span aria-hidden="true"> ›</span></a>' : ''}
+  </div>`;
       let limpaCel = null;
       el.innerHTML = `
-<div class="fundo-hud" aria-hidden="true"><div class="chao"></div>${hud()}<ul class="leit l1">${D.galo ? '<li>CASA ▸ VISITA NA PORTA</li>' : ''}${msgs ? `<li>MENSAGENS ▸ ${msgs} ${msgs === 1 ? 'NOVA' : 'NOVAS'}</li>` : ''}${C ? `<li>CHECK-IN ▸ DIA ${HOJE + 1} DE ${N}</li>` : ''}</ul><ul class="leit l2">${D.cartas ? `<li>CARTAS ▸ ${D.cartas}</li>` : ''}${D.arcano ? `<li>ARCANO ▸ ${EST.arcanoNome.toUpperCase()} ${ROM[D.arcano.estagio] || D.arcano.estagio}</li>` : ''}${EST.fragmentos ? `<li>FRAGMENTOS ▸ ${EST.fragmentos}</li>` : ''}</ul><i class="scan"></i></div>
+<div class="fundo-hud" aria-hidden="true"><div class="chao"></div>${hud()}<ul class="leit l1">${D.galo ? '<li>CASA ▸ VISITA NA PORTA</li>' : ''}${msgs ? `<li>MENSAGENS ▸ ${msgs} ${msgs === 1 ? 'NOVA' : 'NOVAS'}</li>` : ''}${DV ? `<li>DEADLY VOTE ▸ ${VT.num(DV.n)} ABERTO</li>` : ''}${C ? `<li>CHECK-IN ▸ DIA ${HOJE + 1} DE ${N}</li>` : ''}</ul><ul class="leit l2">${D.cartas ? `<li>CARTAS ▸ ${D.cartas}</li>` : ''}${D.arcano ? `<li>ARCANO ▸ ${EST.arcanoNome.toUpperCase()} ${ROM[D.arcano.estagio] || D.arcano.estagio}</li>` : ''}${EST.fragmentos ? `<li>FRAGMENTOS ▸ ${EST.fragmentos}</li>` : ''}</ul><i class="scan"></i></div>
 <section class="holo sis-janela" aria-label="Painel do Sistema">${F}
-  <div class="abas" role="tablist" aria-label="Páginas do painel"><button role="tab" id="abaNav" aria-controls="pgNav" aria-selected="true">Navegação</button><button role="tab" id="abaLado" aria-controls="pgLado" aria-selected="false" tabindex="-1">Check-in${C && !marcado ? '<b class="ponto-a" aria-hidden="true"></b><span class="so-leitor">, presença pendente</span>' : ''}</button></div>
+  <div class="abas" role="tablist" aria-label="Páginas do painel"><button role="tab" id="abaNav" aria-controls="pgNav" aria-selected="true">Navegação</button><button role="tab" id="abaLado" aria-controls="pgLado" aria-selected="false" tabindex="-1">${DV ? 'Convocação<b class="ponto-a" aria-hidden="true"></b><span class="so-leitor">, inscrições abertas</span>' : 'Check-in'}${!DV && C && !marcado ? '<b class="ponto-a" aria-hidden="true"></b><span class="so-leitor">, presença pendente</span>' : ''}</button></div>
   <div class="trilho">
-  ${C ? ck : semCk}
+  ${DV ? dv : C ? ck : semCk}
   <nav class="nav" id="pgNav" aria-labelledby="navT" data-aba="abaNav">
     <h2 id="navT" class="sel nav-t"><span>Navegação</span><i>${TELAS.length} telas${(n => n ? ` · ${pl(n, 'aviso', 'avisos')}` : '')(TELAS.filter(x => x[3]).length)}</i></h2>
     <ul>${TELAS.map(x => `<li class="${x[3] === 'q' ? 'quente' : ''}"><a href="#${x[0]}" data-som-passa aria-label="${x[1]}: ${x[2]}"><span class="medw">${an}<span class="med">${ICONE[x[0]] || ''}</span>${x[3] ? '<b class="ponto" aria-hidden="true"></b>' : ''}</span><span class="rot" aria-hidden="true">${x[1]}</span><small aria-hidden="true">${x[2]}</small></a></li>`).join('')}</ul>
@@ -122,6 +139,24 @@
         SIS.toast(SIS.ganhou(r, `Check-in do ${CK[HOJE][0]}`));
       };
       const limpa = [() => limpaCel && limpaCel(), () => soltaAnu && soltaAnu()];
+      // convocação: a contagem até o início e a inscrição (com peso máximo, a escolha das cartas abre na tela do caso)
+      const bi = el.querySelector('#dvInsc');
+      if (bi) {
+        const $ = s => el.querySelector(s); let falado = '', formaK = '';
+        const passo = () => { const falta = Math.round((DV.ini - Date.now()) / 1000), s = Math.max(0, falta), P = VT.partes(s), t = falta <= 0 ? 'O Dealer já vai abrir' : `Começa em ${VT.fala(s)}`, k = P.map(x => `<span>${x[1]}</span>`).join(''); ['#cH', '#cM', '#cS'].forEach((q, n) => { $(q).textContent = String(P[n][0]).padStart(2, '0') }); if (k !== formaK) { formaK = k; $('#cK').innerHTML = k } if (t !== falado) { falado = t; $('#cF').textContent = t } const sb = falta <= 0 ? 'O Dealer já vai abrir' : 'Inscrições abertas · começa em'; if ($('.cartaz .sub').textContent !== sb) $('.cartaz .sub').textContent = sb };
+        const tic = setInterval(() => { if (!document.hidden) passo() }, 1000); passo(); limpa.push(() => clearInterval(tic));
+        bi.onclick = async () => {
+          if (indo || bi.getAttribute('aria-disabled') === 'true') return;
+          if (DV.peso !== null) { SOM.tocar('toque'); SIS.pedeVoto = DV.id; SIS.irFoco(); return SIS.ir('votos') }
+          votouSig = [DV.id, DV.insc, DV.ini]; indo = SIS.segura = true; bi.setAttribute('aria-busy', 'true'); bi.querySelector('span').textContent = 'Enviando…';
+          const r = await PONTE.voto({ acao: 'join', id: DV.id, leva: null }); indo = false; setTimeout(() => { SIS.segura = false; votou = -1; SIS.refaz() }, r.ok ? 2600 : 0); bi.removeAttribute('aria-busy');
+          if (!r.ok) { bi.querySelector('span').textContent = VT.acaoDe(DV); SOM.tocar('erro', .6); return SIS.toast(r.erro) }
+          votou = PONTE.d.votosEm; SOM.tocar('confirma'); SIS.toast(`${DV.adm === 'aprovacao' ? 'Pedido enviado' : 'Inscrição feita'}: <strong>${VT.num(DV.n)} · ${DV.tit}</strong>`); if (!bi.isConnected) return;
+          const q = bi.getBoundingClientRect(); if (q.width) SIS.estoura(q.left + q.width / 2, q.top + q.height / 2, 30);
+          bi.setAttribute('aria-disabled', 'true'); bi.querySelector('span').textContent = DV.adm === 'aprovacao' ? 'Pedido enviado' : 'Inscrição feita'; el.querySelector('.ponto-a')?.remove(); el.querySelector('#abaLado .so-leitor')?.remove();
+          const sl = el.querySelectorAll('.vagas b')[onSl]; if (sl) sl.className = 'ok eu'; const n = DV.insc + 1; $('#dvN').textContent = DV.vagas !== null ? `${n}/${DV.vagas}` : n; const vn = $('.vagas .n'); if (vn) vn.textContent = `${n}/${DV.vagas}`;
+        };
+      }
       // a entrada: só na primeira vez da sessão (depois do login)
       let tm = null, tm2 = null, tm3 = null;
       const semAviso = Q.has('semaviso');
