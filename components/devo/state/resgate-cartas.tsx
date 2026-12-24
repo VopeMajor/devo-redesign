@@ -5,6 +5,9 @@ import type { CardDelivery } from '@/lib/devo/progresso'
 import { useEu } from './use-acesso'
 import { useDevo } from './devo-store'
 
+/** Evento de janela: alguém sabe que chegaram cartas (a oficina da Casa no v3) e pede para buscá-las já. */
+export const RESGATAR = 'devo-resgatar'
+
 /**
  * Busca as cartas que o servidor deixou para o jogador (card_deliveries: recompensas da Mesa, Poço, pacotes,
  * Salão, Calendário…) e põe no save. Antes só a Casa, o Salão, o Calendário e as Corporações buscavam, então
@@ -45,10 +48,13 @@ export function ResgateCartas() {
     const aoVoltar = () => document.visibilityState === 'visible' && void resgatar()
     document.addEventListener('visibilitychange', aoVoltar)
     window.addEventListener('focus', aoVoltar)
+    const pedido = () => void resgatar()
+    window.addEventListener(RESGATAR, pedido)
     const t = window.setInterval(() => document.visibilityState === 'visible' && void resgatar(), 90_000)
     return () => {
       document.removeEventListener('visibilitychange', aoVoltar)
       window.removeEventListener('focus', aoVoltar)
+      window.removeEventListener(RESGATAR, pedido)
       window.clearInterval(t)
     }
   }, [resgatar])

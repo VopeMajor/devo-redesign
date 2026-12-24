@@ -26,7 +26,9 @@ import { arcadeKey } from '@/lib/devo/arcade/client'
 import type { CasaMapaPayload } from '@/lib/devo/casa-aparencia'
 import { lerImagem, type MeusCosmeticos, urlImagem } from '@/lib/devo/cosmeticos'
 import { arteEssencia } from '@/lib/devo/essencias-arte'
-import { ITEM_RARITY_LABEL, type InventoryItem, type ItemKind } from '@/lib/devo/progresso'
+import { CHANCE_POR_NIVEL, chaveMateriais, COMBINACAO_MAX, RECEITA_RARIDADE, type CasaPayload, type Tentativa } from '@/lib/devo/confeccao'
+import { PACOTES, type PacotePremio } from '@/lib/devo/pacotes'
+import { ITEM_RARITY_LABEL, type CardDelivery, type InventoryItem, type ItemKind } from '@/lib/devo/progresso'
 import { AFINIDADE_ROTULO, CUSTO_ESTAGIO, SEM_PRIMEIRO_ARCANO, TEXTOS_VIRTUDES, VIRTUDES } from '@/lib/devo/virtudes'
 import { ArcadeUnlock } from '@/components/devo/arcade/arcade-unlock'
 import { useCalendario } from '@/components/devo/calendario/dados'
@@ -38,7 +40,7 @@ import { AVISO_GALO_TITULO, NarrativaHost, useNarrativa } from '@/components/dev
 import { SISTEMAS } from '@/components/devo/progressao/sistemas'
 import { useAcesso } from '@/components/devo/progressao/use-acesso'
 import { callName, DevoProvider, nextId, useDevo } from '@/components/devo/state/devo-store'
-import { ResgateCartas } from '@/components/devo/state/resgate-cartas'
+import { RESGATAR, ResgateCartas } from '@/components/devo/state/resgate-cartas'
 import { CenasGatilho } from '@/components/devo/torres/gatilho'
 import { BackExitHint, useBackHandler, voltaSilenciosa } from '@/components/devo/use-back-handler'
 import { useMarcaVisto, useTravaDe } from '@/components/v2/acesso'
@@ -53,9 +55,9 @@ import './v3.css'
  */
 
 /** Telas que o quadro já tem. As outras abrem a versão atual. */
-const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas', 'poco', 'torres'])
+const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas', 'poco', 'torres', 'casa', 'oficina'])
 /** Nome da tela no v3 → id do sistema no jogo (os outros são iguais). */
-const PARA_JOGO: Record<string, string> = { status: 'virtudes', votos: 'record', perfil: 'record', igreja: 'casa' }
+const PARA_JOGO: Record<string, string> = { status: 'virtudes', votos: 'record', perfil: 'record', igreja: 'casa', oficina: 'casa' }
 const DO_JOGO: Record<string, string> = { virtudes: 'status', record: 'votos', pulso: 'status' }
 const SOM = 'devo-sis-som'
 const AVISO_MS = 5600
@@ -143,7 +145,26 @@ function achadoDoPoco(r: PocoResultado) {
     selo: { hash: r.seedHash, seed: r.seed, id: r.id },
   }
 }
+/** Cada pacote com a tabela dele: uma linha por sorteio, com a chance de ela trazer alguma coisa. */
+const PACOTES_INFO = PACOTES.map((p) => ({
+  id: p.id,
+  nome: p.nome,
+  selo: p.colecao ? `Coleção ${p.colecao}` : p.selo,
+  raro: p.raro,
+  desc: p.descricao,
+  linhas: p.cartas ? p.cartas.map((l) => [l.rotulo, l.opcoes.reduce((s, o) => s + o.chance, 0)]) : p.premios.map((x) => [x.rotulo, x.chance]),
+}))
 const NO_POCO = new Set(['moeda.lancar', 'moeda.varias', 'manivela.iniciar', 'manivela.girar', 'balde.inspecionar', 'balde.escolher'])
+const NA_CASA = new Set(['confeccao.iniciar', 'mesa.aprimorar', 'pacote.abrir'])
+/** O que saiu do pacote: as cartas (ids) ou o item, com o nome e a arte dele. */
+function premioDoPacote(p: PacotePremio): { cartas: string[]; item: { nome: string; img: string | null; chave: string | null } | null } {
+  if (p.tipo === 'carta') return { cartas: [p.cardId], item: null }
+  if (p.tipo === 'cartas') return { cartas: p.cartas.map((x) => x.cardId), item: null }
+  if (p.tipo !== 'item') return { cartas: [], item: null }
+  const tipo = p.item.startsWith('essencia:') ? 'essencia' : p.item.startsWith('dracma_') ? 'moeda' : p.item.includes('fragmento') ? 'fragmento' : 'outro'
+  const img = arteDoItem({ key: p.item, kind: tipo as ItemKind, meta: {} })
+  return { cartas: [], item: { nome: p.rotulo.replace(/ \([^)]*\)$/, ''), img: tipo === 'essencia' ? (arteEssencia(p.item, 256)?.src ?? img) : (img?.replace(/-(128)\.webp$/, '-256.webp') ?? null), chave: /^chave:(.+)$/.exec(p.item)?.[1] ?? null } }
+}
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
 /** Os textos das Torres ainda sem versão do dono vêm marcados; a marca é da equipe, não aparece no jogo. */
 const semMarca = (t: string) => t.replace(/^\[PROVISÓRIO\]\s*/, '').replace(/\s*\(provisória\)/, '')
@@ -175,6 +196,13 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
       chances: Object.fromEntries(Object.entries(p.chances).map(([m, l]) => [m, l.map(({ arte, ...x }) => ({ ...x, img: arte ? arteDoPremio(arte) : null })).sort((a, b) => Number(a.premio) - Number(b.premio) || b.pct - a.pct)])),
       baldes: p.baldes.map((b) => ({ ...b, rar: ITEM_RARITY_LABEL[b.raridade], img: arteDoItem({ key: `balde:${b.id}`, kind: 'outro', meta: {} }) ?? '/images/poco/itens/balde-madeira-128.webp' })),
     }
+  },
+  casa: async () => {
+    const p = await pede<CasaPayload>('/api/casa')
+    if (!p.liberado) return p
+    // as receitas cadastradas são da equipe: o quadro só recebe as que o jogador conhece
+    const { receitas: _, ...resto } = p
+    return { ...resto, receita: RECEITA_RARIDADE, chances: CHANCE_POR_NIVEL, maxCombina: COMBINACAO_MAX, pacotesInfo: PACOTES_INFO }
   },
   torres: async () => {
     const p = await pede<TorresPayload>('/api/torres')
@@ -572,6 +600,11 @@ function Palco() {
             for (const c of saveRef.current.inventory) if (presasRef.current.has(c.uid)) presas[c.cardId] = (presas[c.cardId] ?? 0) + 1
             return { ok: true, d: { presas } }
           }
+          if (k === 'casa') {
+            const c = (await BUSCAS.casa()) as CasaPayload
+            if (c.liberado && c.timeDeltaMs) dispatch({ type: 'ADD_TIME', ms: c.timeDeltaMs })
+            return { ok: true, d: c }
+          }
           return { ok: true, d: await BUSCAS[k]() }
         } catch (e) {
           return { ok: false, erro: e instanceof Error && e.name !== 'TypeError' ? e.message : 'Sem resposta do servidor. Confira a conexão.' }
@@ -601,6 +634,61 @@ function Palco() {
           return { ...j, ...(j.resultado ? { resultado: achadoDoPoco(j.resultado) } : {}), ...(j.resultados ? { resultados: (j.resultados as PocoResultado[]).map(achadoDoPoco) } : {}) }
         } catch {
           return { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' }
+        }
+      },
+      /** As cartas que o servidor deixou para o jogador vão para o save. `quieto`: a tela já mostrou o que chegou. */
+      resgata: async (quieto = false) => {
+        if (!quieto) return void window.dispatchEvent(new Event(RESGATAR))
+        for (let vez = 0; vez < 4; vez++) {
+          const lote = await comPrazo('/api/eu', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'cartas.resgatar' }) }).catch(() => null)
+          const cartas = (lote?.r.ok && lote.j?.ok ? (lote.j.cartas ?? []) : []) as CardDelivery[]
+          if (cartas.length) dispatch({ type: 'CARDS_ADD', cards: cartas.map((x) => ({ uid: `dlv-${x.id}`, cardId: x.cardId, origin: x.origin, acquiredAt: x.createdAt })) })
+          if (cartas.length < 50) break
+        }
+        void guarda('/api/eu')
+      },
+      /**
+       * A oficina da Casa: fabricar, aprimorar a mesa e abrir pacote. O servidor confere, cobra o Tempo e sorteia; aqui o
+       * save acompanha (cartas que saíram, Tempo pago). Sem resposta, pergunta à Casa se o pedido chegou antes de dar erro.
+       */
+      casa: async (c: { action: string; modo?: string; alvo?: string; cartas?: Record<string, number>; sabidas?: string[]; para?: number; minutos?: number; pacote?: string }) => {
+        if (!NA_CASA.has(c.action)) return { ok: false, erro: 'Ação desconhecida.' }
+        const quais = Object.entries(c.cartas ?? {}).flatMap(([id, n]) => saveRef.current.inventory.filter((x) => x.cardId === id).slice(0, n))
+        const uids = quais.map((x) => x.uid)
+        const aplica = (ms: number, sairam: string[]) => {
+          if (ms) dispatch({ type: 'ADD_TIME', ms })
+          if (sairam.length) dispatch({ type: 'CARDS_REMOVE', uids: sairam })
+        }
+        const idem = crypto.randomUUID()
+        try {
+          const { r, j } = await comPrazo('/api/casa', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: c.action, modo: c.modo, alvo: c.alvo, uids, para: c.para, pacote: c.pacote, idem }) })
+          if (r.status >= 500 && r.status !== 503) throw new TypeError('sem resposta')
+          if (!r.ok || !j?.ok) return { ok: false, mudou: r.status === 409 || r.status === 404, erro: j?.error ?? 'A casa não respondeu. Tente de novo.' }
+          aplica(j.timeDeltaMs ?? 0, j.uids ?? [])
+          if (c.action !== 'pacote.abrir') return { ok: true, tentativa: j.tentativa ?? null }
+          const saiu = premioDoPacote(j.premio as PacotePremio)
+          return { ok: true, ...saiu }
+        } catch {
+          // o pedido pode ter chegado e só a resposta se perdido
+          const p = (await BUSCAS.casa().catch(() => null)) as CasaPayload | null
+          const falhou = { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' }
+          if (!p?.liberado) return falhou
+          if (p.timeDeltaMs) aplica(p.timeDeltaMs, [])
+          if (c.action === 'confeccao.iniciar') {
+            const k = chaveMateriais(quais.map((x) => x.cardId))
+            const t: Tentativa | undefined = [...p.andamento, ...p.historico].find((x) => !c.sabidas?.includes(x.id) && chaveMateriais(x.materiais) === k)
+            if (!t) return falhou
+            aplica(-t.minutos * 60_000, uids)
+            return { ok: true, tentativa: t }
+          }
+          if (c.action === 'mesa.aprimorar') {
+            if (p.mesa.nivel !== c.para) return falhou
+            aplica(-(c.minutos ?? 0) * 60_000, [])
+            return { ok: true, tentativa: null }
+          }
+          // a mesma chave: se o pacote já abriu, volta o mesmo prêmio; se não, abre agora
+          const { r, j } = await comPrazo('/api/casa', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: c.action, pacote: c.pacote, idem }) }).catch(() => ({ r: null, j: null }))
+          return r?.ok && j?.ok ? { ok: true, ...premioDoPacote(j.premio as PacotePremio) } : falhou
         }
       },
       /** A mesa da Sala de Trocas: as mesmas ações da tela atual (o motor é o use-devo-engine). */

@@ -16,6 +16,7 @@
   // a chave gravada das Torres (chave-g.css); torre nova, sem gravura, usa a do Imperador
   const CORES = { imperador: '#f5c451', observatorio: '#7fdcff', picadeiro: '#ff5c7a' };
   const CHAVE = id => { const k = CORES[id] ? id : 'imperador'; return `<span class="chg grande" data-k="${k}" style="--cor:${CORES[k]}" aria-hidden="true"><i class="co"></i><i class="ti"></i></span>` };
+  window.CHAVE_G = CHAVE;
   const JOIA = `<span class="iv-joia" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linejoin="round"><path d="M32 5l19 14v26L32 59 13 45V19z" fill="currentColor" fill-opacity=".14" stroke-width="2.4"/><path d="M32 14l11.5 8.5v19L32 50l-11.5-8.500v-19z" fill="currentColor" fill-opacity=".2" stroke-width="1.6"/><path d="M32 5v9M51 19l-7.500 3.500M51 45l-7.500-3.500M32 59v-9M13 45l7.500-3.500M13 19l7.500 3.500M20.500 22.500L32 28l11.500-5.500M32 28v22" stroke-width="1.3" opacity=".75"/><path d="M25 26.500l4 2v9" stroke="#fff" stroke-width="1.8" opacity=".7"/></svg></span>`;
 
   const CARTA = Object.fromEntries(K.cartas.map(c => [c.id, c]));
@@ -32,7 +33,7 @@
     ['capsula', 'Cápsulas', POCO('capsula', 64)], ['cosmetico', 'Cosméticos', '/images/cosmeticos/rosa-sangue/emblema-96.webp'], ['outro', 'Outros', POCO('balde-madeira', 64)],
   ], ROT = Object.fromEntries(TIPO.map(t => [t[0], t[1]]));
   const SING = { carta: 'Carta', pacote: 'Pacote', essencia: 'Essência', chave: 'Chave', fragmento: 'Fragmento', moeda: 'Moeda', capsula: 'Cápsula', cosmetico: 'Cosmético', outro: 'Item' };
-  const LEVA = { carta: ['cartas', 'Ver em Cartas'], pacote: ['casa', 'Abrir na Casa'], fragmento: ['arcanos', 'Evoluir em Arcanos'], moeda: ['poco', 'Usar no Poço'], capsula: ['perfil', 'Abrir o Perfil'], cosmetico: ['perfil', 'Abrir o Perfil'] };
+  const LEVA = { carta: ['cartas', 'Ver em Cartas'], pacote: ['oficina', 'Abrir na Casa'], fragmento: ['arcanos', 'Evoluir em Arcanos'], moeda: ['poco', 'Usar no Poço'], capsula: ['perfil', 'Abrir o Perfil'], cosmetico: ['perfil', 'Abrir o Perfil'] };
   const ONDE = { essencia: 'Usada nas Torres.', chave: 'Usada nas Torres.', capsula: 'O conteúdo fica no Diário, no Perfil.', cosmetico: 'Equipa-se no Perfil.' };
   const GRADE_TUDO = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5h9v9H5zM18 5h9v9h-9zM5 18h9v9H5zM18 18h9v9h-9z"/><path d="M22.5 7.5l2.5 2.5-2.5 2.5-2.5-2.5z" fill="var(--carmim)" stroke="none"/></svg>';
   const MOCHILA = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 12.5c0-4 3.6-7 8-7s8 3 8 7V27H8z" fill="currentColor" fill-opacity=".18"/><path d="M12 5.8V4.4a4 4 0 0 1 8 0v1.4"/><path d="M8 16h16M12.5 16v4h7v-4"/><path d="M4.6 15.5v9h3.4M27.4 15.5v9H24" stroke-width="1.4"/><path d="M16 17.4l1.4 1.4-1.4 1.4-1.4-1.4z" fill="var(--carmim)" stroke="none"/></svg>';
@@ -118,7 +119,7 @@
   <p class="desc">${esp(i.desc)}</p>
   ${ONDE[i.tipo] ? `<p class="onde">${ONDE[i.tipo]}</p>` : ''}
   ${leva ? `<div class="acao"><a class="bt sim" href="#${leva[0]}"><span>${leva[1]}</span></a></div>` : ''}`;
-        box.querySelector('.acao a')?.addEventListener('click', () => { if (i.carta) SIS.cartaPedida = i.carta.id });
+        box.querySelector('.acao a')?.addEventListener('click', () => { if (i.carta) SIS.cartaPedida = i.carta.id; if (i.tipo === 'pacote') { OFICINA.pede({ aba: 'pacotes', pacote: i.id.slice(7) }); document.dispatchEvent(new CustomEvent('pedido')) } });
         if (anima && !SIS.calmo.matches) { box.classList.remove('troca'); void box.offsetWidth; box.classList.add('troca') }
       };
       const escolhe = (id, foco) => {

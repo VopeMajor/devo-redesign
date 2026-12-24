@@ -185,8 +185,8 @@
     if (await PONTE.recarrega('calendario') || !b.isConnected) return; b.removeAttribute('aria-disabled'); SOM.tocar('erro', .5); SIS.toast('O Calendário não respondeu. Tente de novo.');
   };
 
-  // naCasa: o jogador tocou na Casa com o Galo ainda na porta; o convite volta e deixa entrar sem atender
-  PONTE.convite = () => mostraAviso(true);
+  // naCasa: o jogador vai entrar na Casa com o Galo ainda na porta; o convite volta e deixa entrar sem atender (naCasa = o que abre)
+  PONTE.convite = entra => mostraAviso(entra);
   function mostraAviso(naCasa) {
     if (!PONTE.d.galo || document.querySelector('.veu') || !naCasa && !document.querySelector('.t-inicio')) return false; avisoVisto = true; ss('devo-sis-aviso', '1');
     const v = document.createElement('div'); v.className = 'veu';
@@ -198,7 +198,7 @@
     <div class="quem-av"><span class="sis-orbe" aria-hidden="true"><span class="cx"><img src="rostos/galo-120.webp" srcset="rostos/galo-180.webp 1.5x" alt="" width="60" height="60"></span></span><p class="grande" id="avD">O <b>Galo</b> bateu à porta&nbsp;da&nbsp;Casa.</p></div>
     <div class="sis-div" aria-hidden="true"></div>
     <div class="linha"><span>Missão</span><strong>Receber a visita</strong></div>
-    <div class="botoes"><button class="bt" id="avDepois"><span>${naCasa === true ? 'Entrar na Casa' : 'Depois'}</span></button><button class="bt sim" id="avAtender"><span>Atender</span></button></div>
+    <div class="botoes"><button class="bt" id="avDepois"><span>${naCasa ? 'Entrar na Casa' : 'Depois'}</span></button><button class="bt sim" id="avAtender"><span>Atender</span></button></div>
   </div></section>`;
     document.body.append(v);
     const anterior = document.activeElement !== document.body ? document.activeElement : (document.querySelector('.t-inicio li.quente a') || document.querySelector('.t-inicio .nav a')); const j = v.querySelector('.jan'); j.tabIndex = -1; SIS.abrir(j, 'aviso', true);
@@ -207,7 +207,7 @@
     let fechando = false;
     const fecha = depois => { if (fechando) return; fechando = true; solta(); SIS.fechar(j, () => { v.remove(); anterior && anterior.focus && anterior.focus({ preventScroll: true }); depois && depois() }) };
     const adia = () => fecha(() => SIS.toast('A visita ficou para <strong>depois</strong>.')), solta = SIS.camada(adia);
-    v.querySelector('#avDepois').onclick = () => !cedo() && (naCasa === true ? fecha(() => PONTE.abre('casa', true)) : adia());
+    v.querySelector('#avDepois').onclick = () => !cedo() && (naCasa ? fecha(naCasa) : adia());
     v.querySelector('#avAtender').onclick = e => { if (fechando || cedo()) return; const r = e.currentTarget.getBoundingClientRect(); SOM.tocar('confirma'); SIS.estoura(r.left + r.width / 2, r.top + r.height / 2, 40); SIS.toast('Missão aceita: <strong>Receber a visita</strong>'); fecha(() => PONTE.galo()) };
     v.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && (e.repeat || cedo())) { e.preventDefault(); return } if (e.key === 'Escape' && !cedo()) { e.preventDefault(); adia() } if (e.key === 'Tab') { const b = [...v.querySelectorAll('button')]; const i = b.indexOf(document.activeElement); e.preventDefault(); b[(i + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus() } });
     v.addEventListener('click', e => { if (e.target === v && !cedo()) adia() });   // tocar fora sempre adia, também no convite da Casa

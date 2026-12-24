@@ -15,15 +15,16 @@
   const JANELA = Math.random().toString(36).slice(2);   // cada janela lê a sua conversa
   const PONTE = window.PONTE = {
     d: limpa(P.estado()), cat: limpa(P.catalogo()), limpa, cru, arte,
-    // o que abre por cima espera o histórico assentar (base.js: camada); com o Galo na porta, a Casa pergunta antes
+    // o que abre por cima espera o histórico assentar (base.js: camada); com o Galo na porta, entrar na Casa pergunta antes (casa.js)
     depois: f => f(), convite: null,
-    abre: (k, direto) => PONTE.depois(() => { if (k === 'casa' && !direto && PONTE.d.galo && PONTE.convite && PONTE.convite()) return; P.abre(k) }),
+    abre: k => PONTE.depois(() => P.abre(k)),
     viu: k => P.viu(k), galo: () => PONTE.depois(() => P.galo()), sair: () => P.sair(), titulo: t => P.titulo(t),
     ambienteEntra: () => P.ambienteEntra(),
     conversa: k => P.conversa(k, JANELA), pergunta: (k, c) => P.pergunta(k, c), adianta: k => P.adianta(k),
     texto: t => limpa(P.texto(t)), corujaVista: () => P.corujaVista(),
     antiga: (k, aba) => PONTE.depois(() => P.antiga(k, aba)), busca: async k => limpa(await P.busca(k)), arcano: async c => limpa(await P.arcano(c)), avatar: () => P.avatar(),
     troca: c => P.troca(c), reflexao: n => P.reflexao(n), poco: async c => limpa(await P.poco(c)),
+    casa: async c => { const r = limpa(await P.casa(c)); PONTE.d = limpa(P.estado()); return r }, resgata: quieto => P.resgata(quieto),
     votos: () => { if (PONTE.d.votosEm !== votosEm) { votos = limpa(P.votos()); votosEm = PONTE.d.votosEm } return votos },
     voto: async c => { const r = limpa(await P.voto(c)); PONTE.d = limpa(P.estado()); return r },
     checkin: async alvo => { const r = limpa(await P.checkin(alvo)); PONTE.d = limpa(P.estado()); return r }, recarrega: q => P.recarrega(q),
