@@ -359,3 +359,18 @@ html[data-tema="claro"] :is(.t-poco,.po-veu){--r-comum:#53647b;--r-incomum:#0b6b
 /* carta com raridade de duas palavras no espaço estreito */
 .po-veu .po-lista .trava{width:44px;display:grid;place-items:center}
 .po-veu .po-lista .trava svg{width:20px;height:20px}
+
+/* ---- críticos da etapa 3 ---- */
+.t-poco .giros .filete-t{letter-spacing:.2em}
+.t-poco .giros .filete-t::after{background-position:right center}
+:where(.t-poco) .grande{align-items:center}
+/* com janela por cima ou em outra página, o poço inteiro descansa */
+body:has(.veu) .t-poco .abismo *,.t-poco .poco-centro[inert] .abismo *{animation-play-state:paused!important}
+:where(.t-poco) .po-qual button,:where(.t-poco,.po-veu) .dv-pg button{width:max(44px,calc(45px / var(--z,1)))}
+.po-veu .po-lista .bt{min-height:max(44px,calc(45px / var(--z,1)))}
+@media (max-width:760px){
+  :where(.t-poco) .fundo-lista.sis-janela,:where(.t-poco) .giros.sis-janela{--osc:62px}
+  .t-poco .historico li:nth-child(n+3){display:none}
+  .t-poco .po-mais small{white-space:nowrap}
+}
+@media (max-width:760px) and (max-height:700px){.t-poco .historico li:nth-child(n+2){display:none}}

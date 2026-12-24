@@ -119,6 +119,7 @@
   <dl class="fic"><div><dt>Início</dt><dd>${quando(c.ini)}</dd></div>${c.local ? `<div><dt>Local</dt><dd title="${c.local}">${c.local}</dd></div>` : ''}<div><dt>Peso máximo</dt><dd>${c.peso ?? 'Livre'}</dd></div><div><dt>Admissão</dt><dd>${c.adm === 'aprovacao' ? 'Com aprovação' : 'Direta'}</dd></div></dl>
   <div class="duo">${levadasHtml(c, 'caso')}${recado(c)}</div>
   <p class="erro-ec" id="dvErro" role="alert"></p>
+  <div class="marca-caso" aria-hidden="true">${BALANCA}</div>
   <div class="botoes">${vivoC && c.eu === 'aceita' && c.grupo ? `<a class="bt sim" href="${c.grupo}" target="_blank" rel="noopener noreferrer" id="dvGrupo"><span>Entrar no grupo</span></a>` : ''}${podeEntrar(c) ? `<button class="bt sim" id="dvEntra"><span>${acaoDe(c)}</span></button>` : ''}${c.st === 'convocado' && dentro(c) ? `<button class="bt" id="dvSai"><span>${c.eu === 'pendente' ? 'Retirar pedido' : 'Sair'}</span></button>` : ''}<button class="bt" id="dvDossie"><span>Dossiê</span></button></div>`;
         const t0 = performance.now(), cedo = () => anima !== undefined && performance.now() - t0 < 300, liga = (s, f) => { const b = M.querySelector(s); if (b) b.onclick = e => { if (!cedo() && !indo) f(e.currentTarget) } };
         M.classList.remove('troca'); if (anima) { void M.offsetWidth; M.classList.add('troca') }
@@ -167,21 +168,21 @@
       const marcaVez = (f, i) => { const v = el.querySelectorAll('.slots b')[i]; if (v && !SIS.calmo.matches) f(v) };
       async function inscreve(c, leva, b, naJanela) {
         const r = await manda({ acao: 'join', id: c.id, leva }, b, 'Enviando…'); if (!r) return null;
-        if (!r.ok) { SOM.tocar('erro', .6); if (vivo) atualiza(); if (!naJanela) { if (vivo && $('#dvErro')) $('#dvErro').textContent = r.erro; else SIS.toast(`${num(c.n)}: ${r.erro}`) } return r }
-        delete rascunho[c.id]; SOM.tocar('confirma'); SIS.toast(`${c.adm === 'aprovacao' ? 'Pedido enviado' : 'Inscrição feita'}: <strong>${num(c.n)} · ${c.tit}</strong>`);
+        if (!r.ok) { SOM.tocar('erro', .6); if (vivo) atualiza(); if (!naJanela) { if (vivo && $('#dvErro')) $('#dvErro').textContent = r.erro; else SIS.toast(`${num(c.n)}: ${r.erro}`, 'voto' + c.id) } return r }
+        delete rascunho[c.id]; SOM.tocar('confirma'); SIS.toast(`${c.adm === 'aprovacao' ? 'Pedido enviado' : 'Inscrição feita'}: <strong>${num(c.n)} · ${c.tit}</strong>`, 'voto' + c.id);
         if (vivo) { selId = c.id; atualiza(); const eu = el.querySelector('.slots b.eu'); if (eu) { eu.classList.add('chega'); const q = eu.getBoundingClientRect(); if (q.width) SIS.estoura(q.left + q.width / 2, q.top + q.height / 2, 30) } $('#dvSai')?.focus({ preventScroll: true }) }
         return r;
       }
       async function sai(c, b) {
         SOM.tocar('toque', .7); const era = c.eu, leva = levaDe(c), r = await manda({ acao: 'leave', id: c.id }, b, 'Retirando…'); if (!r) return;
-        if (!r.ok) { SOM.tocar('erro', .6); if (vivo) { atualiza(); if ($('#dvErro')) $('#dvErro').textContent = r.erro } else SIS.toast(`${num(c.n)}: ${r.erro}`); return }
-        rascunho[c.id] = leva; avisoDesfaz(c, era, leva); if (!vivo) return;
+        if (!r.ok) { SOM.tocar('erro', .6); if (vivo) { atualiza(); if ($('#dvErro')) $('#dvErro').textContent = r.erro } else SIS.toast(`${num(c.n)}: ${r.erro}`, 'voto' + c.id); return }
+        rascunho[c.id] = leva; if (!vivo) return SIS.toast(`${era === 'pendente' ? 'Pedido retirado' : 'Inscrição cancelada'}: <strong>${num(c.n)}</strong>`, 'voto' + c.id); avisoDesfaz(c, era, leva);
         atualiza(); const cc = caso(); if (cc && cc.vagas !== null && cc.vagas <= 24) marcaVez(v => { v.classList.add('sai'); v.addEventListener('animationend', () => v.classList.remove('sai'), { once: true }) }, cc.insc); ($('#dvEntra') || $('#dvDossie'))?.focus({ preventScroll: true });
       }
       function avisoDesfaz(c, era, leva) {
-        document.querySelectorAll('#toasts .toast.com-desfaz').forEach(n => n._some ? n._some() : n.remove());
+        document.querySelectorAll('#toasts .toast').forEach(n => { if (n.dataset.k === 'voto' + c.id || n.classList.contains('com-desfaz')) n._some ? n._some() : n.remove() });
         const cx = document.querySelector('#toasts'); if (!cx) return;
-        const t = document.createElement('div'); t.className = 'toast com-desfaz';
+        const t = document.createElement('div'); t.className = 'toast com-desfaz'; t.dataset.k = 'voto' + c.id;
         t.innerHTML = `<span class="ic"></span><span>${era === 'pendente' ? 'Pedido retirado' : 'Inscrição cancelada'}: <strong>${num(c.n)}</strong></span><button type="button" class="desfaz">Desfazer</button>`;
         let sobre = false, foco = false, oculto = false;
         const para = () => { t.style.animationPlayState = sobre || foco || oculto ? 'paused' : '' };
@@ -194,7 +195,7 @@
         t.querySelector('.desfaz').addEventListener('click', async () => {
           if (indo) return; t._some(); if (!vivo) return; const agora = CASOS.find(x => x.id === c.id); if (!agora || agora.eu) return volta();
           if (selId !== c.id) { selId = c.id; pintaAbertos(); pintaCaso(true) }
-          await inscreve(agora, agora.peso === null ? null : leva);
+          SOM.tocar('toque', .7); await inscreve(agora, agora.peso === null ? null : leva, $('#dvEntra'));
         });
         cx.append(t);
       }
@@ -249,7 +250,7 @@
   <h2 id="ecT" class="so-leitor" tabindex="-1" data-foco>Cartas que você vai levar no ${num(c.n)}</h2>
   <div class="balanca"><div class="bl-num"><small>Peso</small><strong id="ecP">0</strong><span>/ ${c.peso}</span></div><i class="bl-barra" aria-hidden="true">${'<b></b>'.repeat(nB)}</i><p class="bl-dica" id="ecDica" aria-live="polite"></p></div>
   <details class="como"><summary>Como funciona o peso</summary><p>${K.peso}</p></details>
-  <ul class="pilhas">${cs.map((x, k) => `<li style="--rc:var(--r-${x.r})" data-id="${x.id}" data-p="${Math.floor(k / POR_P)}"><img src="${MINI(x.id)}" alt="" width="44" height="60" decoding="async"><span class="pn">${x.n}<small>${K.raridades[x.r]} · peso ${x.peso}</small></span><span class="qt"><button type="button" class="menos" aria-label="Tirar 1 cópia de ${x.n}">−</button><output aria-live="off"></output><button type="button" class="mais" aria-label="Levar mais 1 cópia de ${x.n}">+</button></span></li>`).join('')}</ul>
+  <ul class="pilhas">${cs.map((x, k) => `<li style="--rc:var(--r-${x.r})" data-id="${x.id}" data-p="${Math.floor(k / POR_P)}"><img src="${MINI(x.id)}" alt="" width="44" height="60" loading="lazy" decoding="async"><span class="pn">${x.n}<small>${K.raridades[x.r]} · peso ${x.peso}</small></span><span class="qt"><button type="button" class="menos" aria-label="Tirar 1 cópia de ${x.n}">−</button><output aria-live="off"></output><button type="button" class="mais" aria-label="Levar mais 1 cópia de ${x.n}">+</button></span></li>`).join('')}</ul>
   ${cs.length ? '' : '<p class="estado">Você não tem cartas. Dá para participar levando nenhuma.</p>'}
   ${totP > 1 ? `<div class="dv-pg" id="ecPg"><button type="button" data-d="-1" aria-label="Cartas anteriores">${ICONE.voltar}</button><span aria-live="polite"></span><button type="button" data-d="1" aria-label="Próximas cartas">${ICONE.seta}</button></div>` : ''}
   <p class="erro-ec" id="ecErro" role="alert"></p>
@@ -276,8 +277,8 @@
             if (b.getAttribute('aria-disabled') === 'true') { SOM.tocar('erro', .7); q('#ecErro').textContent = 'A soma dos pesos passou do máximo. Tire alguma carta.'; const B = q('.balanca'); B.classList.remove('treme'); void B.offsetWidth; B.classList.add('treme'); cabe(); return }
             const leva = Object.fromEntries(Object.entries(qtd).filter(([, n]) => n > 0)), troca = dentro(c);
             const r = troca ? await manda({ acao: 'cartas', id: c.id, leva }, b, 'Trocando…') : await inscreve(c, leva, b, true); if (!r) return;
-            if (!r.ok) { if (troca) { SOM.tocar('erro', .6); if (vivo) atualiza() } if (j.isConnected) { q('#ecErro').textContent = r.erro; cabe() } else SIS.toast(`${num(c.n)}: ${r.erro}`); return }
-            j.dataset.ok = '1'; if (troca) { SOM.tocar('confirma'); SIS.toast(`Cartas trocadas no <strong>${num(c.n)}</strong>`); if (vivo) atualiza() } if (j.isConnected) fecha();
+            if (!r.ok) { if (troca) { SOM.tocar('erro', .6); if (vivo) atualiza() } if (j.isConnected) { q('#ecErro').textContent = r.erro; cabe() } else SIS.toast(`${num(c.n)}: ${r.erro}`, 'voto' + c.id); return }
+            j.dataset.ok = '1'; if (troca) { SOM.tocar('confirma'); SIS.toast(`Cartas trocadas no <strong>${num(c.n)}</strong>`, 'voto' + c.id); if (vivo) atualiza() } if (j.isConnected) fecha();
           };
           q('.como').addEventListener('toggle', () => requestAnimationFrame(cabe));
           vira(); pinta();

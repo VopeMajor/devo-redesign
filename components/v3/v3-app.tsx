@@ -111,6 +111,13 @@ function arteDoItem(i: Pick<InventoryItem, 'key' | 'kind' | 'meta'>): string | n
   if (i.kind === 'fragmento') return '/images/poco/itens/fragmento-128.webp'
   return i.kind === 'capsula' ? '/images/poco/itens/capsula-128.webp' : null
 }
+function arteDoPremio(a: { itemKey: string | null; cardId: string | null; imagem: string | null }): string | null {
+  if (a.imagem && /^\/(api|images)\//.test(a.imagem)) return a.imagem
+  if (a.cardId) return arteDaCarta(a.cardId)?.src ?? null
+  const k = a.itemKey ?? ''
+  const kind = k.startsWith('pacote:') ? 'pacote' : k.startsWith('essencia:') ? 'essencia' : k.startsWith('dracma_') ? 'moeda' : k.includes('fragmento') ? 'fragmento' : 'outro'
+  return k ? arteDoItem({ key: k, kind: kind as ItemKind, meta: {} }) : null
+}
 /** O que o balde trouxe, pronto para a tela: nome, arte ilustrada, para onde foi e o selo do sorteio. */
 function achadoDoPoco(r: PocoResultado) {
   const lixo = r.categoria === 'lixo' || !r.item
@@ -164,6 +171,8 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
       ...resto,
       equipe: !!owner,
       moedas: p.moedas.map((m) => ({ ...m, rar: ITEM_RARITY_LABEL[m.raridade], img: arteDoItem({ key: m.key, kind: 'moeda', meta: {} }) ?? '/images/poco/itens/dracma-comum-128.webp' })),
+      // os prêmios da equipe aparecem na lista com a arte deles
+      chances: Object.fromEntries(Object.entries(p.chances).map(([m, l]) => [m, l.map(({ arte, ...x }) => ({ ...x, img: arte ? arteDoPremio(arte) : null })).sort((a, b) => Number(a.premio) - Number(b.premio) || b.pct - a.pct)])),
       baldes: p.baldes.map((b) => ({ ...b, rar: ITEM_RARITY_LABEL[b.raridade], img: arteDoItem({ key: `balde:${b.id}`, kind: 'outro', meta: {} }) ?? '/images/poco/itens/balde-madeira-128.webp' })),
     }
   },
@@ -587,11 +596,11 @@ function Palco() {
         if (!NO_POCO.has(c.action)) return { ok: false, erro: 'Ação desconhecida.' }
         try {
           const { r, j } = await comPrazo('/api/poco', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(c) })
-          if (!r.ok || !j?.ok) return { ok: false, erro: j?.error ?? 'O poço não respondeu.' }
+          if (!r.ok || !j?.ok) return { ok: false, rede: r.status >= 500, erro: j?.error ?? 'O poço não respondeu.' }
           if (j.resultado || j.resultados) void guarda('/api/eu')
           return { ...j, ...(j.resultado ? { resultado: achadoDoPoco(j.resultado) } : {}), ...(j.resultados ? { resultados: (j.resultados as PocoResultado[]).map(achadoDoPoco) } : {}) }
         } catch {
-          return { ok: false, erro: 'Sem resposta do servidor. Confira a conexão.' }
+          return { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' }
         }
       },
       /** A mesa da Sala de Trocas: as mesmas ações da tela atual (o motor é o use-devo-engine). */

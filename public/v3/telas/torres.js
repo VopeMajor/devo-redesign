@@ -68,7 +68,7 @@
         const linhas = t.andares.map((a, k) => {
           const st = a.st;
           const dir = st === 'vencido' ? 'Vencido' : st === 'pronto' ? 'Pronto' : a.falta;
-          return `<li data-st="${st}"><span class="rn" aria-hidden="true">${ROM[k + 1]}</span><span class="tt">${esc(a.t)}</span><span class="es" aria-hidden="true">${st === 'trancado' ? ICONE.cadeado : st === 'preso' ? (a.faltaEss ? `<span class="ft">${CRISTAL(t, 1)}−${a.faltaEss}</span>` : `<span class="ft">${CHAVE(t)}</span>`) : dir}</span><span class="so-leitor">Andar ${ROM[k + 1]}, ${esc(a.t)}: ${dir}.</span></li>`;
+          return `<li data-st="${st}"><span class="rn" aria-hidden="true">${ROM[k + 1]}</span><span class="tt" aria-hidden="true">${esc(a.t)}</span><span class="es" aria-hidden="true">${st === 'trancado' ? ICONE.cadeado : st === 'preso' ? (a.faltaEss ? `<span class="ft">${CRISTAL(t, 1)}−${a.faltaEss}</span>` : `<span class="ft">${CHAVE(t)}</span>`) : dir}</span><span class="so-leitor">Andar ${ROM[k + 1]}, ${esc(a.t)}: ${dir}.</span></li>`;
         }).join('');
         const npc = window.ANIMA && ANIMA.ELENCO[t.npc.id] ? `<div class="hex" aria-hidden="true"><div></div></div>` : `<div class="hex sem" aria-hidden="true">${SEM_ROSTO}</div>`;
         return `<header class="cab"><span class="ex" aria-hidden="true">${ORN}</span><span>Torre ${t.tipo === 'principal' ? 'principal' : 'secundária'}</span></header>
@@ -185,8 +185,10 @@
       // o céu e a lua ficam no fundo do Sistema: a entrada da tela mexe nela e tiraria a lua do vão dela
       const CEU = document.createElement('div'); CEU.className = 'ceu-torres'; CEU.innerHTML = '<div class="ceu-g"></div><i class="lua-g"></i>'; document.querySelector('.fundo').append(CEU);
       let roR = null;
+      // o título da tela volta depois de cada montagem, e o foco com ele
+      const titulo = foca => { if (!el.isConnected) return; if (!el.querySelector('h1')) el.insertAdjacentHTML('afterbegin', '<h1 class="so-leitor" tabindex="-1">Torres de Ruptura · O céu da cidade</h1>'); if (foca) el.querySelector('h1').focus({ preventScroll: true }) };
       function comeca() {
-        entrou = true; monta();
+        const tinha = el.contains(document.activeElement); entrou = true; monta(); titulo(tinha);
         // Recursos não tem botão: quando precisa rolar, entra na ordem do teclado
         const REC = el.querySelector('#toRec'); roR = new ResizeObserver(() => { REC.scrollHeight > REC.clientHeight + 2 && getComputedStyle(REC).overflowY === 'auto' ? REC.tabIndex = 0 : REC.removeAttribute('tabindex') }); roR.observe(REC);
         const ilha = Promise.race([GRAV(), new Promise(r => setTimeout(r, 2500))]).then(() => { const P = el.querySelector('.palco-t'); if (P) P.classList.add('pronta') });   // a ilha aparece de uma vez, não aos pedaços
@@ -214,7 +216,7 @@
       }
       if (D) comeca(); else espera();
       carrega();
-      const voltou = () => { desfaz(); carrega() }; document.addEventListener('ponte-volta', voltou);
+      const voltou = () => { escolhidoEm = 0; desfaz(); carrega() }; document.addEventListener('ponte-volta', voltou);
       return () => {
         vivo = false; T_.forEach(clearTimeout); roR?.disconnect(); CEU.classList.add('sai'); setTimeout(() => CEU.remove(), calmo() ? 0 : 340); document.removeEventListener('ponte-volta', voltou); desfaz(); PG && PG.solta(); if (retrato) retrato.palco.solta();
         // a reflexão "Anfitrião de quê?": ao sair das Torres pela primeira vez depois da apresentação do Galo
@@ -234,10 +236,13 @@
 <p class="rf-r" aria-live="polite"></p></div></section>`;
     document.body.append(v);
     const J = v.firstElementChild, volta = document.activeElement; SIS.abrir(J, 'abre');
+    // a janela abre sozinha: o toque que já vinha a caminho não responde por engano
+    const nasceu = performance.now(), cedo = () => performance.now() - nasceu < 600; v.addEventListener('click', e => { if (e.isTrusted && cedo()) { e.preventDefault(); e.stopPropagation() } }, true);
     let fechando = false;
     const fecha = () => { if (fechando) return; fechando = true; solta(); document.removeEventListener('keydown', tecla, true); SIS.fechar(J, () => { v.remove(); const h = volta?.isConnected && volta !== document.body ? volta : document.querySelector('main h1, h1'); h?.focus?.({ preventScroll: true }) }) };
     const tecla = e => {
       if (!v.isConnected) { document.removeEventListener('keydown', tecla, true); return }
+      if (cedo() && e.key !== 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); return }
       if (/^[1-5]$/.test(e.key)) { const b = J.querySelector(`[data-i="${+e.key - 1}"]`); b && !b.disabled && b.click() }
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); fecha() }
       if (e.key === 'Tab') { const F = [...J.querySelectorAll('button:not([disabled])')], i = F.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === F.length - 1) { e.preventDefault(); F[e.shiftKey ? F.length - 1 : 0].focus() } }
@@ -253,6 +258,6 @@
       const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'bt sim'; ok.innerHTML = '<span>Continuar</span>'; ok.onclick = fecha;
       J.querySelector('.corpo').append(ok); ok.focus();
     });
-    setTimeout(() => J.querySelector('.rf-op button').focus(), 60);
+    J.tabIndex = -1; J.focus({ preventScroll: true }); setTimeout(() => { if (J.isConnected && !J.querySelector('.rf-op button').disabled && !J.querySelector('.corpo').contains(document.activeElement)) J.querySelector('.rf-op button').focus() }, 620);
   }
 })();

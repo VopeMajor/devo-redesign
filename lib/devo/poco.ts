@@ -219,7 +219,7 @@ export function sortearComPremios(
   return { tipo: 'categoria', categoria: 'lixo' }
 }
 
-export type LinhaChance = { chave: string; nome: string; pct: number; premio: boolean }
+export type LinhaChance = { chave: string; nome: string; pct: number; premio: boolean; arte?: { itemKey: string | null; cardId: string | null; imagem: string | null } }
 
 /**
  * Tabela de chances (sem manivela) de uma moeda: categorias + prêmios, em % com 1 casa, somando EXATAMENTE

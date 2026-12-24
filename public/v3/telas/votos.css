@@ -414,3 +414,31 @@ html[data-tema="claro"] .dv-veu .bl-barra b.on{background:linear-gradient(180deg
 @media (max-width:760px) and (max-height:700px){.t-votos .arquivo.pagina :is(.sis-div,.nota-arq){display:none}.t-votos .arquivo.pagina .dv-pg{margin-top:2px}}
 .t-votos .ler-brief>span{margin-left:.5em}
 @media (max-width:760px){.t-votos .levadas .nc{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.t-votos .levadas .ler{position:relative}}
+
+/* ---- críticos da etapa 3 ---- */
+/* a sua vaga é carmim nos dois temas */
+html[data-tema="claro"] :where(.t-votos) .slots b.eu{background:linear-gradient(180deg,#f08a9c,var(--carmim))}
+/* caso curto: os botões assentam embaixo e a balança gravada ocupa o vão */
+.marca-caso{display:none}
+@media (min-width:761px){
+  .t-votos .caso{display:flex;flex-direction:column}
+  .t-votos .corpo:has(>.miolo-caso){display:flex;flex-direction:column;flex:1;min-height:0}
+  .t-votos .miolo-caso{flex:1;display:flex;flex-direction:column}
+  .t-votos .miolo-caso .botoes{margin-top:auto}
+  .t-votos .miolo-caso .duo+.erro-ec+.marca-caso+.botoes{padding-top:18px}
+  .t-votos .miolo-caso:not(:has(.levadas)) .marca-caso{display:grid;flex:1 1 0;min-height:0;place-items:center;overflow:hidden;color:var(--fio);opacity:.13;container-type:size}
+  .t-votos .marca-caso svg{height:min(100cqh - 24px,150px);width:auto;display:none}
+  @container (min-height:100px){.t-votos .marca-caso svg{display:block}}
+  /* o local inteiro cabe: ele fica com a folga da linha */
+  :where(.t-votos) .fic:has(>div:nth-child(4)){grid-template-columns:auto minmax(0,1fr) auto auto}
+  :where(.t-votos) .fic dd{white-space:normal;overflow:visible;text-wrap:balance}
+}
+@media (max-width:760px){
+  .t-votos .botoes .bt,.t-votos .abertos button{min-height:max(44px,calc(45px / var(--z,1)))}
+  .t-votos .grupo small{font-size:calc(12px / var(--z,1));line-height:1.35}
+  .t-votos .abertos button small{font-size:calc(11px / var(--z,1))}
+}
+:where(.t-votos,.dv-veu) .dv-pg button{width:max(44px,calc(45px / var(--z,1)))}
+/* celular: levar as cartas ocupa só a altura do botão */
+@media (max-width:760px){.t-votos .miolo-caso .levadas{padding-block:2px}.t-votos .miolo-caso .levadas:not(:has(li)){padding-block:0}}
+@media (max-width:760px) and (max-height:700px){.t-votos .miolo-caso .botoes{margin-top:8px}}

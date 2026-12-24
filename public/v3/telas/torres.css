@@ -600,3 +600,14 @@ html:not([data-tema="claro"]) .link{animation-name:link-fundo-esc}
 .t-torres .outras .torre:focus-visible{outline:2px solid var(--fio);outline-offset:3px}
 .t-torres .espera{display:grid;place-items:center;align-content:center;gap:16px;height:100%;min-height:300px;text-align:center}
 .t-torres .espera p{margin:0;font-size:15px;color:var(--texto2)}
+
+/* ---- críticos da etapa 3 ---- */
+html[data-tema="claro"] .jan.sis-janela.reflexao{background:linear-gradient(#f6f9fd,#eaf1f9)}
+html[data-tema="escuro"] .jan.sis-janela.reflexao{background:linear-gradient(#0d1c3a,#081226)}
+.reflexao .corpo{padding-bottom:24px}
+.reflexao .rf-op .bt.certa{opacity:1;filter:none;background:color-mix(in srgb,var(--ouro) 14%,var(--vidro2))}
+.reflexao .rf-op .bt.certa>span{font-weight:700}
+.reflexao .rf-op .bt.certa{position:relative}.reflexao .rf-op .bt.certa::after{content:"✓";position:absolute;right:22px;top:50%;transform:translateY(-50%);color:var(--ouro);font-weight:700}
+html[data-tema="claro"] .t-torres header.cab .ex{color:var(--cor-txt)}
+@media (max-width:760px){.t-torres .pg-abas.pg-abas{margin-inline:16px}}
+@media (max-width:760px) and (max-height:700px){.t-torres .recursos .pe .chg{height:74px}.t-torres .rec-in{padding-bottom:28px}}

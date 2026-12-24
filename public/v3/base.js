@@ -114,7 +114,7 @@
   function ganhaTempo() { pintaTempo(); document.dispatchEvent(new CustomEvent('tempo')) }   // quem credita é o servidor: aqui só repinta
 
   /* ---------- avisos dourados ---------- */
-  function toast(html) { while ($('#toasts').children.length >= 3) $('#toasts').firstChild.remove(); const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<span class="ic"></span><span>${html}</span>`; $('#toasts').append(t); setTimeout(() => t.remove(), 4700) }
+  function toast(html, chave) { if (chave) document.querySelectorAll('#toasts .toast').forEach(n => { if (n.dataset.k === chave) n._some ? n._some() : n.remove() }); while ($('#toasts').children.length >= 3) $('#toasts').firstChild.remove(); const t = document.createElement('div'); t.className = 'toast'; if (chave) t.dataset.k = chave; t.innerHTML = `<span class="ic"></span><span>${html}</span>`; $('#toasts').append(t); setTimeout(() => t.remove(), 4700) }
 
   /* ---------- abrir uma janela do Sistema (linha de luz) ---------- */
   function inerte(on) { ['.barra', '.menu', '.miolo', '.dk-js', '.dk-d'].forEach(q => { const n = $(q); if (n) n.inert = on }) }
@@ -156,11 +156,11 @@
     atual = nome; document.body.dataset.tela = nome;
     const el = document.createElement('section'); el.className = 'tela t-' + nome + (primeira ? '' : ' entra'); el.setAttribute('aria-label', NOMES[nome][1]); el.tabIndex = -1;
     el.addEventListener('animationend', e => { if (e.target === el) el.classList.remove('entra') });   // o recorte da entrada não fica preso no fundo inteiro da tela
+    $('#tituloK').textContent = NOMES[nome][1].toUpperCase(); $('#tituloN').textContent = NOMES[nome][0];   // antes de montar: a tela pode pôr o título dela
     miolo.append(el); telaEl = el; saida = TELAS[nome].montar(el) || null; assin = assinatura(); PONTE.viu(nome); if (!SIS.naJanela) try { sessionStorage.setItem('devo-v3-tela', nome) } catch {}
     el.insertAdjacentHTML('afterbegin', `<h1 class="so-leitor" tabindex="-1">${NOMES[nome][1]} · ${NOMES[nome][0]}</h1>`);
     if (!primeira && (tinhaFoco || irFoco || document.activeElement === document.body)) el.querySelector('h1').focus({ preventScroll: true }); irFoco = false;
     document.querySelectorAll('.menu a').forEach(a => { if (a.dataset.t === (nome === 'oficina' ? 'casa' : nome)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') });
-    $('#tituloK').textContent = NOMES[nome][1].toUpperCase(); $('#tituloN').textContent = NOMES[nome][0];
     document.title = 'DEVO · ' + NOMES[nome][1]; if (!SIS.naJanela) PONTE.titulo(document.title);
     if (!primeira) SOM.tocar(SOM_TELA[nome] || 'troca', SOM_TELA[nome] ? .55 : .8);
     desdobra(el);

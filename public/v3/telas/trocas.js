@@ -175,7 +175,7 @@ ${st === 'ocupada' ? `<g><rect x="22" y="98" width="56" height="16" rx="1.5" fil
         const se = el.querySelector('#trEleSt'), su = el.querySelector('#trEuSt');
         se.textContent = sala.fugiu ? 'Fugiu' : !ha ? '' : sala.virou ? 'Revelada' : sala.ele ? 'Aceitou' : 'Indeciso';
         se.dataset.ok = sala.ele && !sala.fugiu ? '1' : '';
-        su.textContent = sala.fase === 'feita' ? 'Entregue' : sala.eu ? 'Aceitou' : sala.minha ? 'Verso oculto' : '';
+        su.textContent = sala.fase === 'feita' ? 'Entregue' : sala.eu ? 'Aceitou' : sala.minha ? sala.minha.n.replace(' do Xadrez', '').replace(' de Papelão', '') : '';
         su.dataset.ok = sala.eu ? '1' : '';
       }
 
@@ -189,17 +189,17 @@ ${st === 'ocupada' ? `<g><rect x="22" y="98" width="56" height="16" rx="1.5" fil
         const dele = sala.dele;
         const novo = {
           escolhe: 'Escolha uma carta para o seu espaço. Cartas no Salão das Máscaras não vão à mesa.',
-          espera: 'Sua carta está na mesa, virada para baixo. Passos no corredor…',
-          negocia: sala.eu && sala.ele ? 'Os dois aceitaram. As cartas vão virar.' : sala.eu ? 'Você aceitou. Não há volta.' : 'Se os dois aceitarem, as cartas viram. Troca confirmada não se desfaz.',
+          espera: `Sua carta está na mesa, virada para baixo${sala.minha ? `: ${sala.minha.n}` : ''}. Passos no corredor…`,
+          negocia: sala.eu && sala.ele ? 'Os dois aceitaram. As cartas vão virar.' : sala.eu ? 'Você aceitou. Falta o outro. Até lá, ainda dá para abandonar.' : 'Se os dois aceitarem, as cartas viram. Troca confirmada não se desfaz.',
           revela: 'As duas cartas viram ao mesmo tempo.',
           feita: dele ? `Troca feita. Você recebeu ${dele.n}, ${RN[dele.r]}.` : '',
           vazia: sala.fugiu ? 'O outro jogador fugiu antes de aceitar. Sua carta voltou para você.' : 'Troca cancelada. Sua carta voltou para você.',
         }[f];
         if (est.textContent !== novo) est.textContent = novo;
         if (f === 'escolhe') {
-          // as que podem ir à mesa primeiro; das mais raras às mais comuns; de seis em seis
-          const ORDEM = Object.keys(RN), cs = tem().map(x => ({ ...POR[x.id], q: x.n, livres: livresDe(x) })).sort((a, b) => !a.livres - !b.livres || ORDEM.indexOf(b.r) - ORDEM.indexOf(a.r)), tot = Math.max(1, Math.ceil(cs.length / 6)); pagC = Math.min(pagC, tot - 1);
-          ac.innerHTML = `<div class="topo-cs"><p class="rot-cs" id="trCsR">Suas cartas</p>${tot > 1 ? `<div class="dv-pg" id="trCsP"><button type="button" data-d="-1" aria-label="Cartas anteriores" aria-disabled="${pagC === 0}">${ICONE.voltar}</button><span aria-live="polite"><span class="so-leitor">Página </span>${pagC + 1} / ${tot}</span><button type="button" data-d="1" aria-label="Próximas cartas" aria-disabled="${pagC === tot - 1}">${ICONE.seta}</button></div>` : ''}</div>${cs.length ? `<ul class="minhas" aria-labelledby="trCsR">${cs.slice(pagC * 6, pagC * 6 + 6).map(c => { const presa = !c.livres, cp = c.q > 1 ? `, ${c.q} cópias` : ''; return `<li><button type="button" data-id="${c.id}" style="--rc:var(--r-${c.r})"${presa ? ' aria-disabled="true"' : ''} aria-label="${presa ? `${c.n}: no Salão das Máscaras, não vai à mesa` : `Colocar ${c.n} na mesa, ${RN[c.r]}${cp}`}"><span class="im"><img src="${MINI(c.id)}" alt="" width="160" height="311" decoding="async"></span><span class="cn">${c.n.replace(' do Xadrez', '').replace(' de Papelão', '')}</span><span class="cr">${presa ? 'No Salão' : RN[c.r]}</span>${c.q > 1 ? `<b class="cx" aria-hidden="true">×${c.q}</b>` : ''}${presa ? `<span class="cad" aria-hidden="true">${ICONE.cadeado}</span>` : ''}</button></li>` }).join('')}</ul>` : '<p class="sem-cs">Você não tem cartas para trocar.</p>'}
+          // as que podem ir à mesa primeiro; das mais raras às mais comuns; seis por vez (quatro no celular baixo)
+          const ORDEM = Object.keys(RN), cs = tem().map(x => ({ ...POR[x.id], q: x.n, livres: livresDe(x) })).sort((a, b) => !a.livres - !b.livres || ORDEM.indexOf(b.r) - ORDEM.indexOf(a.r)), POR_C = cel.matches && innerHeight < 780 ? 4 : 6, tot = Math.max(1, Math.ceil(cs.length / POR_C)); pagC = Math.min(pagC, tot - 1);
+          ac.innerHTML = `<div class="topo-cs"><p class="rot-cs" id="trCsR">Suas cartas</p>${tot > 1 ? `<div class="dv-pg" id="trCsP"><button type="button" data-d="-1" aria-label="Cartas anteriores" aria-disabled="${pagC === 0}">${ICONE.voltar}</button><span aria-live="polite"><span class="so-leitor">Página </span>${pagC + 1} / ${tot}</span><button type="button" data-d="1" aria-label="Próximas cartas" aria-disabled="${pagC === tot - 1}">${ICONE.seta}</button></div>` : ''}</div>${cs.length ? `<ul class="minhas" aria-labelledby="trCsR">${cs.slice(pagC * POR_C, pagC * POR_C + POR_C).map(c => { const presa = !c.livres, cp = c.q > 1 ? `, ${c.q} cópias` : ''; return `<li><button type="button" data-id="${c.id}" style="--rc:var(--r-${c.r})"${presa ? ' aria-disabled="true"' : ''} aria-label="${presa ? `${c.n}: no Salão das Máscaras, não vai à mesa` : `Colocar ${c.n} na mesa, ${RN[c.r]}${cp}`}"><span class="im"><img src="${MINI(c.id)}" alt="" width="160" height="311" decoding="async"></span><span class="cn">${c.n.replace(' do Xadrez', '').replace(' de Papelão', '')}</span><span class="cr">${presa ? 'No Salão' : RN[c.r]}</span>${c.q > 1 ? `<b class="cx" aria-hidden="true">×${c.q}</b>` : ''}${presa ? `<span class="cad" aria-hidden="true">${ICONE.cadeado}</span>` : ''}</button></li>` }).join('')}</ul>` : '<p class="sem-cs">Você não tem cartas para trocar.</p>'}
 <div class="botoes"><button type="button" class="bt" id="trSair"><span>Sair da sala</span></button></div>`;
           ac.querySelectorAll('#trCsP button').forEach(b => b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') === 'true') return SOM.tocar('erro', .35); const d = b.dataset.d; pagC += +d; SOM.tocar('passa', .5); pinta({ slots: false }); el.querySelector(`#trCsP [data-d="${d}"]`)?.focus({ preventScroll: true }) }));
           ac.querySelectorAll('.minhas button').forEach(b => b.addEventListener('click', () => {

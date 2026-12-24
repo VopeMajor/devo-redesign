@@ -191,7 +191,10 @@ function chancesPorMoeda(probs: Record<string, unknown>, moedas: string[], premi
     out[m] = tabelaChances(
       pesos,
       premios.filter((p) => premioElegivel(p, m)).map((p) => ({ id: p.id, nome: p.nome, peso: p.peso })),
-    )
+    ).map((l) => {
+      const p = l.premio ? premios.find((x) => `premio:${x.id}` === l.chave) : null
+      return p ? { ...l, arte: { itemKey: p.itemKey, cardId: p.cardId, imagem: p.imagem } } : l
+    })
   }
   return out
 }
