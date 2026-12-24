@@ -1,0 +1,34 @@
+/* DEVO v3 · a ponte entre o Sistema (este quadro) e o jogo (components/v3/v3-app.tsx, na página de fora).
+   As telas montam HTML com texto, então TODO texto que vem do jogo passa por limpa() antes de chegar nelas: nome, aviso
+   ou anúncio escrito por alguém nunca vira código. Quem escreve com textContent, aria-label ou value usa PONTE.cru(). */
+(function () {
+  let P = null;
+  try { for (let w = window.parent; ; w = w.parent) { if (w.DEVO_PONTE) { P = w.DEVO_PONTE; break } if (w.parent === w) break } } catch {}
+  if (!P) { location.replace('/v3'); throw new Error('O Sistema precisa do jogo em volta.') }
+  const T = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }, V = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
+  const limpa = v => typeof v === 'string' ? v.replace(/[&<>"']/g, c => T[c]) : Array.isArray(v) ? v.map(limpa) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, limpa(x)])) : v;
+  const cru = s => String(s ?? '').replace(/&(?:amp|lt|gt|quot|#39);/g, c => V[c]);
+  // arte de evento: caminho do próprio jogo ou endereço https, sem nada que saia de um url() ou de um atributo
+  const LEVE = { '/images/cards-spread.png': '/images/cards-spread-1024.webp' };   // PNG antigo e pesado: aqui usa a cópia leve
+  const arte = (v, lado) => { let u = cru(v); u = LEVE[u] || u; if (!/^(\/images\/|https:\/\/)[^\s"'()<>\\]+$/.test(u)) return null; return limpa(lado && u[0] === '/' ? u.replace(/-(256|512|768|1024)\.webp$/, `-${lado}.webp`) : u) };
+  const PONTE = window.PONTE = {
+    d: limpa(P.estado()), limpa, cru, arte,
+    // o que abre por cima espera o histórico assentar (base.js: camada); com o Galo na porta, a Casa pergunta antes
+    depois: f => f(), convite: null,
+    abre: (k, direto) => PONTE.depois(() => { if (k === 'casa' && !direto && PONTE.d.galo && PONTE.convite && PONTE.convite()) return; P.abre(k) }),
+    viu: k => P.viu(k), galo: () => PONTE.depois(() => P.galo()), sair: () => P.sair(), titulo: t => P.titulo(t),
+    ambienteEntra: () => P.ambienteEntra(),
+    checkin: async alvo => { const r = limpa(await P.checkin(alvo)); PONTE.d = limpa(P.estado()); return r }, recarrega: q => P.recarrega(q),
+    limpaAvisos: () => P.limpaAvisos(), som: on => P.som(on), ambiente: v => P.ambiente(v),
+    instala: () => P.instala(), notificacoes: () => P.notificacoes(), testa: () => P.testa(),
+  };
+  const solta = [P.assina(() => { PONTE.d = limpa(P.estado()); document.dispatchEvent(new CustomEvent('ponte')) })];
+  // só quando a tela está de pé: antes disso não há onde mostrar um aviso
+  PONTE.pronto = () => {
+    if (new URLSearchParams(location.search).has('janela')) return;
+    // marcando presença ou com a janela do prêmio aberta, o aviso espera: não cobre o que se ganhou
+    const entrega = a => SIS.segura || document.querySelector('.cl-veu') ? setTimeout(entrega, 400, a) : SIS.notifica(limpa(a));
+    solta.push(P.avisos(entrega)); P.pronto();
+  };
+  addEventListener('pagehide', () => solta.forEach(f => f()));
+})();

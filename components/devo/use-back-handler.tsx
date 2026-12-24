@@ -31,8 +31,27 @@ function arm() {
   window.history.pushState({ ...(window.history.state ?? {}), devoGuard: true }, '')
 }
 
+let aoVoltar: (() => void) | null = null
+/** Tira do histórico uma entrada que a própria tela criou, sem fechar mais nada nem mostrar o aviso de saída. */
+export function voltaSilenciosa(depois: () => void = () => {}) {
+  aoVoltar = depois
+  window.history.back()
+  // se a entrada de cima era de um quadro (o popstate não chega aqui), segue sem prender o próximo voltar
+  window.setTimeout(() => {
+    if (aoVoltar !== depois) return
+    aoVoltar = null
+    depois()
+  }, 500)
+}
+
 function onPopState() {
   if (leaving) return
+  if (aoVoltar) {
+    const f = aoVoltar
+    aoVoltar = null
+    f()
+    return
+  }
   const top = stack[stack.length - 1]
   if (top) {
     top.run()
@@ -42,6 +61,11 @@ function onPopState() {
   if (Date.now() < exitArmedUntil) {
     leaving = true
     window.history.back()
+    // não havia página antes desta (app instalado): o voltar continua valendo
+    window.setTimeout(() => {
+      leaving = false
+      arm()
+    }, 1500)
     return
   }
   exitArmedUntil = Date.now() + 2000

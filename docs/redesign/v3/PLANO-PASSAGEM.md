@@ -1,0 +1,40 @@
+# Passagem do v3 para o jogo
+
+Dono, 24/12/2026: "1. e se der certo já publique" (salvar o protótipo e começar a passagem; publicar se funcionar).
+Protótipo aprovado: branch `ccr-a1dc3a06-5krin1`, `docs/redesign/v3/prova-sistema/`. Dúvidas abertas: `PERGUNTAS-DONO.md` (lá).
+
+## Como funciona
+- O Sistema v3 é o próprio protótipo, em `public/v3/`, dentro de um quadro da mesma origem. O CSS dele não encosta no do jogo.
+- `components/v3/v3-app.tsx` monta o jogo (save, relógio, narrativa) e oferece a **ponte** (`window.DEVO_PONTE`): estado do
+  jogador, travas, avisos, leitura e escrita nas APIs. Regras, prêmios e permissões continuam no servidor.
+- `public/v3/ponte.js` é o lado de dentro. **Todo texto que vem do servidor passa por `limpa()`** antes de chegar às telas,
+  porque elas montam HTML com texto: nome ou mensagem de jogador nunca pode virar código. Para editar um texto, `cru()`.
+- Tela ainda não ligada abre a versão atual (v2) por cima. Nenhuma função se perde no caminho.
+- `/v3` é só de Owner e Anfitrião até tudo estar ligado, como foi o `/v2`. Depois vira o sistema de todos.
+
+## Etapas
+1. Base: moldura, Início, avisos, anúncios, Ajustes, Calendário, Todas as telas e janelas ao lado.
+2. Status (com Pulso e Virtudes), Mensagens, Cartas, Arcanos, Inventário.
+3. Deadly Votes, Sala de Trocas, Poço, Torres.
+4. Casa (planta, oficina, quarto e sala) e Igreja.
+5. Corporações e Salão das Máscaras.
+6. Sala de Jogos e os quatro jogos (a Fuga da Tinta entra no lugar do Memory Rush: migração).
+7. Cerimônias e Mesa da equipe.
+8. O que ainda não existe no servidor: Conflito, Ranking, moderação. Dependem das respostas do dono.
+9. Perfil (espera a arte) e a troca para todos os jogadores.
+
+Cada etapa: ligar, testar no jogo local com banco de teste, conferir tipos e build, publicar.
+
+## Antes de abrir para todos os jogadores
+- Mostrar o cadeado e o motivo nas telas trancadas (Início, menu e Todas as telas): o motivo já chega em `PONTE.d.travas`.
+- A cerimônia de desbloqueio (`narrativa-host.tsx`, `cerimonia`) precisa contar em `coberto` e na entrada de histórico do
+  `v3-app.tsx`, como a cena já conta. Owner e Anfitrião não a veem; jogador comum veria.
+- A trilha do COMEÇAR só toca na capa do jogo atual: decidir como ela entra no v3 (Ajustes diz só "Sons" até lá).
+- Prêmio do check-in: a carta ganha aparece com nome, função e arte; a carta desenhada inteira vem com a etapa das Cartas.
+- Testar o botão voltar no app instalado (o voltar se rearma 1,5 s depois da saída).
+- Tirar do layout do site as fontes que o v3 não usa (445 KB na abertura).
+- Conferir com leitor de tela (NVDA, TalkBack, VoiceOver) e com o botão voltar num Android de verdade.
+- Refazer as conversas com NPCs no visual do Sistema, com imagem antes para o dono aprovar.
+- Calendário: a apresentação da Melissa (`melissa-calendario`, com o exemplo do Natal projetado) está desligada no v3. O dono
+  apontou (24/12) que a arte atual dela está sem pescoço (`public/images/npc/melissa/*`: a cabeça foi colada sobre a gola).
+  Refazer as expressões com a Melissa aprovada, mostrar antes, e só então religar a cena. A mesma arte aparece em Corporações.

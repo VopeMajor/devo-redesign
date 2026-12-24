@@ -251,8 +251,15 @@ export function pocoSom(kind: PocoSom, tier = 1) {
   }
 }
 
+/** Sons que outra camada toca no lugar (no v3 o aviso tem o som do Sistema): ficam calados aqui. */
+const calados = new Set<Sfx>()
+export function calaSfx(kind: Sfx, calar: boolean) {
+  if (calar) calados.add(kind)
+  else calados.delete(kind)
+}
+
 export function playSfx(kind: Sfx) {
-  if (muted) return
+  if (muted || calados.has(kind)) return
   switch (kind) {
     case 'explosion':
       // estalo + corpo grave + cauda de detritos
@@ -769,35 +776,36 @@ export function ambientePreferencia(): AmbientePreferencia {
   }
 }
 
-export function setAmbientePreferencia(v: AmbientePreferencia) {
+export function setAmbientePreferencia(v: AmbientePreferencia, tocar = true) {
   try {
     localStorage.setItem(AMBIENTE_KEY, v)
   } catch {
     /* sem armazenamento: vale só nesta sessão */
   }
+  if (!tocar) return
   if (v === 'desligado') stopAmbient()
   else if (v === 'ligado') startAmbient()
 }
 
-/** Liga o ambiente se a preferência deixa: sempre ('ligado') ou só na primeira sessão ('auto'). */
-export function startAmbientSePermitido() {
+/** O ambiente toca agora? Sempre ('ligado'), nunca ('desligado') ou só na primeira sessão ('auto'). */
+export function ambienteEntra(): boolean {
   const pref = ambientePreferencia()
-  if (pref === 'desligado') return
-  if (pref === 'auto') {
-    // a "primeira sessão" vale até fechar a aba (recarregar a página não corta o som)
-    let tocar = true
-    try {
-      if (sessionStorage.getItem(AMBIENTE_VISTO) !== '1') {
-        tocar = localStorage.getItem(AMBIENTE_VISTO) !== '1'
-        localStorage.setItem(AMBIENTE_VISTO, '1')
-        if (tocar) sessionStorage.setItem(AMBIENTE_VISTO, '1')
-      }
-    } catch {
-      tocar = true
-    }
-    if (!tocar) return
+  if (pref !== 'auto') return pref === 'ligado'
+  // a "primeira sessão" vale até fechar a aba (recarregar a página não corta o som)
+  try {
+    if (sessionStorage.getItem(AMBIENTE_VISTO) === '1') return true
+    const tocar = localStorage.getItem(AMBIENTE_VISTO) !== '1'
+    localStorage.setItem(AMBIENTE_VISTO, '1')
+    if (tocar) sessionStorage.setItem(AMBIENTE_VISTO, '1')
+    return tocar
+  } catch {
+    return true
   }
-  startAmbient()
+}
+
+/** Liga o ambiente se a preferência deixa. */
+export function startAmbientSePermitido() {
+  if (ambienteEntra()) startAmbient()
 }
 
 export function stopAmbient() {

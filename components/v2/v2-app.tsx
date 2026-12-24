@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react'
 import useSWR from 'swr'
-import { callName, DevoProvider, STARTER_APPS, useDevo } from '@/components/devo/state/devo-store'
+import { callName, DevoProvider, useDevo } from '@/components/devo/state/devo-store'
 import { useEu } from '@/components/devo/state/use-acesso'
 import { useAnuncios } from '@/components/devo/os/anuncios-card'
 import { useNow } from '@/components/devo/hooks'
@@ -28,10 +28,10 @@ import { APPS } from '@/components/devo/os/apps'
 import { OsNavContext, type OsNav } from '@/components/devo/os/os-nav'
 import { useDevoEngine } from '@/components/devo/os/use-devo-engine'
 import { CenasGatilho } from '@/components/devo/torres/gatilho'
-import { isSistema, SISTEMAS as SISTEMAS_JOGO } from '@/components/devo/progressao/sistemas'
 import { AVISO_GALO_TITULO, useNarrativa } from '@/components/devo/progressao/narrativa-host'
 import { useAcesso as useAcessoSistemas } from '@/components/devo/progressao/use-acesso'
 import { useBackHandler } from '@/components/devo/use-back-handler'
+import { useMarcaVisto, useTravaDe } from './acesso'
 import { CasaV2 } from './casa/casa-v2'
 import { TorresV2 } from './torres/torres-v2'
 import { voltarJanela } from './voltar'
@@ -148,6 +148,17 @@ export function V2App(props: { initialPlayerName: string | null; initialCharacte
 export function V2Sistema({ onExit }: { onExit: () => void }) {
   return (
     <>
+      <Base />
+      <Motor />
+      <Casca onExit={onExit} />
+    </>
+  )
+}
+
+/** As letras e o sigilo que todas as telas usam. */
+function Base() {
+  return (
+    <>
       <link rel="stylesheet" href={FONTES} precedence="default" />
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
         <symbol id="sigilo-devo" viewBox="0 0 64 64">
@@ -157,8 +168,6 @@ export function V2Sistema({ onExit }: { onExit: () => void }) {
           <circle cx="32" cy="32" r="1.6" fill="currentColor" />
         </symbol>
       </svg>
-      <Motor />
-      <Casca onExit={onExit} />
     </>
   )
 }
@@ -179,18 +188,91 @@ async function getJson<T>(url: string): Promise<T> {
   return r.json()
 }
 
+/** O esquema azul e a paleta "noite" (escolha do dono, 02/11) ficam no <html>, como no protótipo, enquanto o v2 está na tela. */
+function usePaletaV2() {
+  useEffect(() => {
+    const h = document.documentElement
+    const antes = { tema: h.dataset.tema, paleta: h.dataset.paleta }
+    h.dataset.tema = 'aco'
+    h.dataset.paleta = 'noite'
+    return () => {
+      if (antes.tema) h.dataset.tema = antes.tema
+      else delete h.dataset.tema
+      if (antes.paleta) h.dataset.paleta = antes.paleta
+      else delete h.dataset.paleta
+    }
+  }, [])
+}
+
+/**
+ * Uma tela do v2 sozinha, por cima de outra interface: é como o v3 (components/v3/v3-app.tsx) abre os sistemas que
+ * ainda não têm tela nova, sem perder nenhuma função. `id` é o do sistema no v2; quem decide o que abrir em seguida
+ * é `onAbre` (uma tela pode chamar outra) e `onFechar` devolve à interface de baixo.
+ */
+export function V2TelaUnica({ id, onFechar, onAbre, onExit }: { id: string; onFechar: () => void; onAbre: (id: string) => void; onExit: () => void }) {
+  const { state } = useDevo()
+  const trava = useTravaDe()(id)
+  const osRef = useRef<HTMLElement>(null)
+  const [max, setMax] = useState(false)
+  const [caixa, setCaixa] = useState<Janela['caixa']>(null)
+  const app = ABRE_COMO[id] ?? id
+  const naCasa = app === 'casa' && !trava
+  const nasceu = useRef(0)
+  useEffect(() => {
+    nasceu.current = performance.now()
+  }, [])
+  usePaletaV2()
+  useEffect(() => {
+    const mede = () => {
+      if (!pc()) return setCaixa(null)
+      const tela = TELAS[app]
+      const leg = LEGADO.get(app)
+      const [lw, lh] = tela ? [tela.caixa[1], tela.caixa[2]] : leg ? [leg.window.w, leg.window.h + 62] : [760, 680]
+      const w = Math.min(lw, window.innerWidth - 32)
+      const h = Math.min(lh, window.innerHeight - 32)
+      setCaixa({ l: Math.round((window.innerWidth - w) / 2), t: Math.round((window.innerHeight - h) / 2), w, h })
+    }
+    mede()
+    setMax(false)
+    window.addEventListener('resize', mede)
+    return () => window.removeEventListener('resize', mede)
+  }, [app])
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || naCasa || e.defaultPrevented) return
+      if (!voltarJanela[app]?.()) onFechar()
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [app, naCasa, onFechar])
+  const nav = useMemo<OsNav>(() => ({ layout: pc() ? 'desktop' : 'phone', open: (x: AppId) => onAbre(x), exitToLanding: onExit, restart: () => onAbre('ajustes') }), [onAbre, onExit])
+  const j: Janela = { id: app, z: 5, oculta: false, max, caixa }
+  return (
+    <OsNavContext.Provider value={nav}>
+      <Base />
+      <main id="os" ref={osRef} className={`${FONTES_V2} aberta unica`}>
+        {!naCasa && (
+          <>
+            {/* o segundo clique de um clique duplo cai aqui: não fecha o que acabou de abrir */}
+            <div className="unica-fora" aria-hidden="true" onClick={() => performance.now() - nasceu.current > 350 && !voltarJanela[app]?.() && onFechar()} />
+            <div id="janelas">
+              <JanelaSistema key={app} j={j} emFoco os={osRef} onFoco={() => {}} onMini={onFechar} onMax={() => setMax((x) => !x)} onFecha={onFechar} onMove={setCaixa} avisos={state.notifications} />
+            </div>
+          </>
+        )}
+        <AvisoQueChega onAbre={onAbre} />
+        {naCasa && <CasaV2 onFechar={onFechar} onAbre={onAbre} />}
+      </main>
+    </OsNavContext.Provider>
+  )
+}
+
 function Casca({ onExit }: { onExit: () => void }) {
-  const { state, dispatch } = useDevo()
+  const { state } = useDevo()
   // o que o jogador pode abrir (o servidor decide; Owner e Anfitrião veem tudo)
   const acesso = useAcessoSistemas()
-  const travaDe = useCallback(
-    (id: string): string | null => {
-      const s = SISTEMAS_JOGO.find((x) => x.id === id)
-      if (!s || !acesso.eu) return null
-      return s.flag && acesso.liberado(s.flag) ? null : s.trava
-    },
-    [acesso],
-  )
+  const travaDe = useTravaDe()
+  const marcaVisto = useMarcaVisto()
   const travaRef = useRef(travaDe)
   travaRef.current = travaDe
   const now = useNow(1000)
@@ -206,19 +288,7 @@ function Casca({ onExit }: { onExit: () => void }) {
   const cal = useSWR<CalendarioPayload>('/api/calendario', getJson, { revalidateOnFocus: false }).data
   const anuncios = useAnuncios().data?.anuncios ?? []
 
-  // o esquema azul e a paleta "noite" (escolha do dono, 02/11) ficam no <html>, como no protótipo
-  useEffect(() => {
-    const h = document.documentElement
-    const antes = { tema: h.dataset.tema, paleta: h.dataset.paleta }
-    h.dataset.tema = 'aco'
-    h.dataset.paleta = 'noite'
-    return () => {
-      if (antes.tema) h.dataset.tema = antes.tema
-      else delete h.dataset.tema
-      if (antes.paleta) h.dataset.paleta = antes.paleta
-      else delete h.dataset.paleta
-    }
-  }, [])
+  usePaletaV2()
 
   /* ---- janelas ---- */
   const [janelas, setJanelas] = useState<Janela[]>([])
@@ -233,12 +303,8 @@ function Casca({ onExit }: { onExit: () => void }) {
   const abre = useCallback((id0: string) => {
     const trava = travaRef.current(id0)
     // sistema liberado e aberto pela primeira vez: conta como explorado (visita do Galo), como no sistema antigo
-    if (isSistema(id0) && !trava) dispatch({ type: 'SEE_SYSTEM', id: id0 })
-    // os 5 apps iniciais abertos liberam a Sala de Jogos (ArcadeUnlock), como no sistema antigo
-    if ((STARTER_APPS as string[]).includes(id0)) {
-      dispatch({ type: 'SEE_APP', appId: id0 as AppId })
-      dispatch({ type: 'READ_APP', appId: id0 as AppId })
-    }
+    // (e os 5 apps iniciais abertos liberam a Sala de Jogos, ArcadeUnlock)
+    marcaVisto(id0, trava)
     // trancada, a Casa abre na janela com o motivo (a tela antiga mostra a trava)
     if (id0 === 'casa' && !trava) return setCasa(true)
     const id = ABRE_COMO[id0] ?? id0
@@ -267,7 +333,7 @@ function Casca({ onExit }: { onExit: () => void }) {
       }
       return [...js, { id, z: ++zRef.current, oculta: false, max: false, caixa }]
     })
-  }, [])
+  }, [marcaVisto])
   const fecha = (id: string) => setJanelas((js) => js.filter((j) => j.id !== id))
   const muda = (id: string, f: (j: Janela) => Janela) => setJanelas((js) => js.map((j) => (j.id === id ? f(j) : j)))
   useEffect(() => {
