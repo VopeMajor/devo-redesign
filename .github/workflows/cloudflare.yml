@@ -110,6 +110,33 @@ jobs:
         continue-on-error: true
         run: timeout 300 pnpm exec wrangler check startup 2>&1 | tee report/startup.log
 
+      - name: Jogo no motor da Cloudflare (local, banco de teste)
+        id: motor
+        if: steps.build.outcome == 'success'
+        env:
+          DATABASE_URL: postgres://postgres:devo@127.0.0.1:5432/postgres
+          DEVO_URL: http://localhost:8787
+        run: |
+          set -o pipefail
+          docker run -d --name pgteste -p 5432:5432 -e POSTGRES_PASSWORD=devo postgres:16
+          for i in $(seq 30); do docker exec pgteste pg_isready -h 127.0.0.1 -q && break; sleep 1; done
+          # mesma lista de arquivos do capturas.yml
+          for f in $(grep -oE 'for f in scripts/[^;]+' .github/workflows/capturas.yml | head -1 | sed 's/^for f in //'); do
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+          (pnpm exec wrangler dev --port 8787 --var "DATABASE_URL:$DATABASE_URL" --var "DEVO_PUBLIC_URL:$DEVO_URL" \
+            --var "BETTER_AUTH_URL:$DEVO_URL" --var "BETTER_AUTH_SECRET:devo-ci-secret-only-for-local-tests-0000000000" > report/motor.log 2>&1 &)
+          for i in $(seq 60); do curl -s -o /dev/null "$DEVO_URL/" && break; sleep 1; done
+          for p in / /v2 /v3 /v3/quadro /v3/base.js /api/anuncios; do
+            echo "$p $(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$DEVO_URL$p")"
+          done | tee report/motor.txt
+          falhou=0
+          for t in fundacao calendario poco staff torres salao cosmeticos virtudes corporacoes narrativa casa arcade; do
+            timeout 240 node "scripts/dev/$t-test.mjs" > "report/motor-$t.txt" 2>&1 || falhou=1
+            echo "$t: $(tail -1 "report/motor-$t.txt")" | tee -a report/motor.txt
+          done
+          exit $falhou
+
       - name: Endereço público
         id: url
         if: steps.modo.outputs.mode == 'deploy' && steps.build.outcome == 'success'
@@ -199,5 +226,6 @@ jobs:
         if: always()
         run: |
           if [ "${{ steps.build.outcome }}" != "success" ]; then echo "::error::build do OpenNext falhou (veja infra-logs/cloudflare)"; exit 1; fi
+          if [ "${{ steps.motor.outcome }}" != "success" ]; then echo "::error::o jogo falhou no motor da Cloudflare (veja infra-logs/cloudflare)"; exit 1; fi
           if [ "${{ steps.modo.outputs.mode }}" = "deploy" ] && [ "${{ steps.deploy.outcome }}" != "success" ]; then echo "::error::deploy falhou"; exit 1; fi
           echo "ok (modo ${{ steps.modo.outputs.mode }})"
