@@ -1,0 +1,13 @@
+total 13484
+drwxr-xr-x 4 runner runner     4096 Dec 24 19:41 .
+drwxr-xr-x 3 runner runner     4096 Dec 24 19:41 ..
+drwxr-xr-x 4 runner runner     4096 Dec 24 19:41 .next
+-rw-r--r-- 1 runner runner    23836 Dec 24 19:41 cache.cjs
+-rw-r--r-- 1 runner runner    11602 Dec 24 19:41 composable-cache.cjs
+-rw-r--r-- 1 runner runner 12841825 Dec 24 19:41 handler.mjs
+-rw-r--r-- 1 runner runner   779173 Dec 24 19:41 handler.mjs.meta.json
+-rw-r--r-- 1 runner runner   107695 Dec 24 19:41 index.mjs
+drwxr-xr-x 3 runner runner     4096 Dec 24 19:41 node_modules
+-rw-r--r-- 1 runner runner    12169 Dec 24 19:41 open-next.config.mjs
+-rw-r--r-- 1 runner runner      671 Dec 24 19:41 patchedAsyncStorage.cjs
+127M	.open-next/assets

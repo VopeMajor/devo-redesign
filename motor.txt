@@ -1,0 +1,18 @@
+/ 200 
+/v2 307 http://localhost:8787/
+/v3 307 http://localhost:8787/
+/v3/quadro 404 
+/v3/base.js 200 
+/api/anuncios 401 
+fundacao: Fundação: 20 ok, 1 falha(s): cargos: Anfitrião promove Jogador a Dealer sob si, não promove a Anfitrião
+calendario:  - o ciclo anda só com o resgate e cada dia entrega a recompensa certa no inventário
+poco: 17 ok, 0 falha(s)
+staff: Staff: 11 ok, 0 falha(s)
+torres: 13 ok, 0 falha(s)
+salao: 17 ok, 0 falha(s)
+cosmeticos: Cosméticos: 13 ok, 1 falha(s): semanais: Anfitrião propõe; só aprova com autorização; editar volta a pendente; distribui uma vez
+virtudes: 23 ok, 0 falha(s)
+corporacoes: 16 ok, 0 falha(s)
+narrativa: Narrativa: 8 ok, 0 falha(s)
+casa: 17 ok, 0 falhas
+arcade: 9 ok, 0 falha(s)

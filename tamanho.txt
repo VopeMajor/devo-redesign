@@ -1,0 +1,9 @@
+linha=Total Upload: 17418.80 KiB / gzip: 3901.86 KiB
+43577671	.wrangler-dist
+total 42576
+drwxr-xr-x  2 runner runner     4096 Dec 24 19:41 .
+drwxr-xr-x 19 runner runner     4096 Dec 24 19:41 ..
+-rw-r--r--  1 runner runner      105 Dec 24 19:41 README.md
+-rw-r--r--  1 runner runner    58545 Dec 24 19:41 bundle-meta.json
+-rw-r--r--  1 runner runner 17836847 Dec 24 19:41 worker.js
+-rw-r--r--  1 runner runner 25682174 Dec 24 19:41 worker.js.map

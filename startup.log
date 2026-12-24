@@ -1,0 +1,23 @@
+
+ ⛅️ wrangler 4.151.0 (update available 4.177.0)
+───────────────────────────────────────────────
+├ Building your Worker
+│ Worker Built! 🎉
+│
+├ Analysing
+│ Startup phase analysed
+│
+│ Bundle: 17418.80 KiB / gzip: 3901.86 KiB
+│
+│ Local startup profile:
+│   Profile window: 244.0 ms
+│   Sampled time: 240.1 ms
+│   Active: 27.9 ms (including 1.1 ms garbage collection)
+│   Idle: 212.2 ms
+│   Samples: 24
+│
+│ CPU Profile has been written to worker-startup.cpuprofile. Load it into the Chrome DevTools profiler (or directly in VSCode) to view a flamegraph.
+│
+│ Note that the CPU Profile was measured on your Worker running locally on your machine, which has a different CPU than when your Worker runs on Cloudflare.
+│
+│ As such, CPU Profile can be used to understand where time is spent at startup, but the overall startup time in the profile should not be expected to exactly match what your Worker's startup time will be when deploying to Cloudflare.
