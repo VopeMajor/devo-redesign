@@ -1,6 +1,8 @@
 'use client'
 
 import { pedeMesa } from '@/lib/devo/virtudes-aba'
+import { pedePoco } from '@/lib/devo/poco-aba'
+import { CATEGORIA_RESULTADO_LABEL, POCO_LIXO, type PocoPayload, type PocoResultado } from '@/lib/devo/poco'
 import dynamic from 'next/dynamic'
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ambienteEntra, ambientePreferencia, calaSfx, setAmbientePreferencia, setMuted, stopAmbient, stopMusic, type AmbientePreferencia } from '@/lib/devo/audio'
@@ -22,7 +24,7 @@ import { arcadeKey } from '@/lib/devo/arcade/client'
 import type { CasaMapaPayload } from '@/lib/devo/casa-aparencia'
 import { lerImagem, type MeusCosmeticos, urlImagem } from '@/lib/devo/cosmeticos'
 import { arteEssencia } from '@/lib/devo/essencias-arte'
-import type { InventoryItem, ItemKind } from '@/lib/devo/progresso'
+import { ITEM_RARITY_LABEL, type InventoryItem, type ItemKind } from '@/lib/devo/progresso'
 import { AFINIDADE_ROTULO, CUSTO_ESTAGIO, SEM_PRIMEIRO_ARCANO, TEXTOS_VIRTUDES, VIRTUDES } from '@/lib/devo/virtudes'
 import { ArcadeUnlock } from '@/components/devo/arcade/arcade-unlock'
 import { useCalendario } from '@/components/devo/calendario/dados'
@@ -49,7 +51,7 @@ import './v3.css'
  */
 
 /** Telas que o quadro já tem. As outras abrem a versão atual. */
-const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas'])
+const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas', 'poco'])
 /** Nome da tela no v3 → id do sistema no jogo (os outros são iguais). */
 const PARA_JOGO: Record<string, string> = { status: 'virtudes', votos: 'record', perfil: 'record', igreja: 'casa' }
 const DO_JOGO: Record<string, string> = { virtudes: 'status', record: 'votos', pulso: 'status' }
@@ -95,7 +97,7 @@ async function pede<T>(url: string): Promise<T> {
 }
 const ORDEM_ITENS: ItemKind[] = ['pacote', 'essencia', 'chave', 'fragmento', 'moeda', 'capsula', 'cosmetico', 'outro']
 /** A arte ilustrada de cada item (as chaves são desenhadas no quadro; sem arte = null). */
-function arteDoItem(i: InventoryItem): string | null {
+function arteDoItem(i: Pick<InventoryItem, 'key' | 'kind' | 'meta'>): string | null {
   if (i.kind === 'pacote') return `/images/pacotes/${i.key.replace(/^pacote:/, '')}/arte-384.webp`
   if (i.kind === 'essencia') return arteEssencia(i.key, 64)?.src ?? null
   if (i.kind === 'cosmetico') {
@@ -107,6 +109,32 @@ function arteDoItem(i: InventoryItem): string | null {
   if (i.kind === 'fragmento') return '/images/poco/itens/fragmento-128.webp'
   return i.kind === 'capsula' ? '/images/poco/itens/capsula-128.webp' : null
 }
+/** O que o balde trouxe, pronto para a tela: nome, arte ilustrada, para onde foi e o selo do sorteio. */
+function achadoDoPoco(r: PocoResultado) {
+  const lixo = r.categoria === 'lixo' || !r.item
+  const meta = r.item?.meta ?? {}
+  const capsula = r.categoria === 'capsula'
+  const idLixo = POCO_LIXO.some((l) => l.id === r.lixo?.id) ? r.lixo!.id : 'nada'
+  const propria = typeof meta.imagem === 'string' && /^\/(api|images)\//.test(meta.imagem) ? meta.imagem : null
+  return {
+    lixo,
+    nome: lixo ? (r.lixo?.nome ?? 'Nada') : r.item!.nome,
+    qtd: r.quantidade,
+    raridade: r.item?.raridade ?? 'comum',
+    rar: lixo ? CATEGORIA_RESULTADO_LABEL.lixo : ITEM_RARITY_LABEL[r.item!.raridade],
+    texto: (lixo ? r.lixo?.texto : capsula ? String(meta.texto ?? r.item?.descricao ?? '') : r.item?.descricao) ?? '',
+    capsula,
+    prov: meta.provisorio === true,
+    tempo: meta.premio === 'tempo',
+    img: lixo ? (r.lixo?.imagem ?? `/images/poco/itens/lixo-${idLixo.replace(/_/g, '-')}-128.webp`) : meta.premio === 'carta' && typeof meta.cardId === 'string' ? (arteDaCarta(meta.cardId)?.src ?? null) : meta.premio === 'tempo' ? null : (propria ?? arteDoItem(r.item!)),
+    destino: lixo ? 'Não vai para o inventário.' : capsula ? 'Guardada no seu Diário.' : r.categoria === 'cosmetico' || r.item!.kind === 'cosmetico' ? 'Guardado nos seus cosméticos.' : meta.premio === 'tempo' ? 'Somado ao seu Tempo.' : meta.premio === 'carta' ? 'Entregue nas suas Cartas.' : 'Guardado no seu inventário.',
+    moeda: r.moeda,
+    gratis: r.gratis,
+    acertos: r.acertos,
+    selo: { hash: r.seedHash, seed: r.seed, id: r.id },
+  }
+}
+const NO_POCO = new Set(['moeda.lancar', 'moeda.varias', 'manivela.iniciar', 'manivela.girar', 'balde.inspecionar', 'balde.escolher'])
 const BUSCAS: Record<string, () => Promise<unknown>> = {
   virtudes: async () => ({ ...(await pede<object>('/api/virtudes')), textos: TEXTOS_VIRTUDES, semPrimeiro: SEM_PRIMEIRO_ARCANO, nomes: VIRTUDES, rotulos: AFINIDADE_ROTULO, custos: CUSTO_ESTAGIO }),
   /** A peça de perfil que o jogador está usando (a moldura primeiro). */
@@ -122,6 +150,17 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
       .filter((i) => i.kind !== 'convite')
       .sort((a, b) => ORDEM_ITENS.indexOf(a.kind) - ORDEM_ITENS.indexOf(b.kind))
       .map((i) => ({ id: i.key, tipo: ORDEM_ITENS.includes(i.kind) ? i.kind : 'outro', nome: i.name, r: i.rarity, qtd: i.quantity, desc: i.description, img: arteDoItem(i), em: i.firstAt }))
+  },
+  poco: async () => {
+    const p = await pede<PocoPayload>('/api/poco')
+    if (!p.liberado) return p
+    const { owner, ...resto } = p
+    return {
+      ...resto,
+      equipe: !!owner,
+      moedas: p.moedas.map((m) => ({ ...m, rar: ITEM_RARITY_LABEL[m.raridade], img: arteDoItem({ key: m.key, kind: 'moeda', meta: {} }) ?? '/images/poco/itens/dracma-comum-128.webp' })),
+      baldes: p.baldes.map((b) => ({ ...b, rar: ITEM_RARITY_LABEL[b.raridade], img: arteDoItem({ key: `balde:${b.id}`, kind: 'outro', meta: {} }) ?? '/images/poco/itens/balde-madeira-128.webp' })),
+    }
   },
   jogos: async () => ({ jogos: (await pede<{ games: number }>(arcadeKey('stats'))).games }),
 }
@@ -404,6 +443,12 @@ function Palco() {
     if (haviaCima.current && !cima) quadro.current?.contentDocument?.dispatchEvent(new CustomEvent('ponte-volta'))
     haviaCima.current = !!cima
   }, [cima])
+  // a cena da neblina acabou: volta ao Poço do Sistema
+  useEffect(() => {
+    const f = () => cimaRef.current === 'poco' && fecha()
+    window.addEventListener('devo-poco-cena', f)
+    return () => window.removeEventListener('devo-poco-cena', f)
+  }, [fecha])
   const antes = useRef(false)
   useEffect(() => {
     if (antes.current && !coberto) quadro.current?.contentWindow?.focus()
@@ -463,8 +508,9 @@ function Palco() {
       },
       abre: (k: string) => agora.current.abre(k),
       /** A versão atual de uma tela que já está no quadro: guarda o que ainda não passou (a Mesa das Virtudes). */
-      antiga: (k: string) => {
+      antiga: (k: string, aba?: string) => {
         if (k === 'virtudes') pedeMesa()
+        if (k === 'poco') pedePoco(aba === 'moedas' ? 'moedas' : 'cena')
         setCima(k)
       },
       busca: async (k: string) => {
@@ -491,6 +537,18 @@ function Palco() {
         }
         void guarda('/api/eu')
         return { ok: true, d: await BUSCAS.virtudes().catch(() => null) }
+      },
+      /** O Poço: cada passo é um pedido ao servidor, que cobra a moeda, conta os toques e sorteia. */
+      poco: async (c: { action: string }) => {
+        if (!NO_POCO.has(c.action)) return { ok: false, erro: 'Ação desconhecida.' }
+        try {
+          const { r, j } = await comPrazo('/api/poco', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(c) })
+          if (!r.ok || !j?.ok) return { ok: false, erro: j?.error ?? 'O poço não respondeu.' }
+          if (j.resultado || j.resultados) void guarda('/api/eu')
+          return { ...j, ...(j.resultado ? { resultado: achadoDoPoco(j.resultado) } : {}), ...(j.resultados ? { resultados: (j.resultados as PocoResultado[]).map(achadoDoPoco) } : {}) }
+        } catch {
+          return { ok: false, erro: 'Sem resposta do servidor. Confira a conexão.' }
+        }
       },
       /** A mesa da Sala de Trocas: as mesmas ações da tela atual (o motor é o use-devo-engine). */
       troca: (c: { acao: 'entra'; n: number } | { acao: 'poe'; id: string } | { acao: 'diz'; t: string } | { acao: 'aceita' | 'sai' }) => {

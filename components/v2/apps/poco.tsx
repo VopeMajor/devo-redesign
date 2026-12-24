@@ -25,6 +25,7 @@ import { arteItem } from '@/components/devo/poco/poco-itens'
 import { PremioArte } from '@/components/devo/poco/poco-resultado'
 import { callName, useDevo } from '@/components/devo/state/devo-store'
 import { erroTexto, px } from '../comum'
+import { abaDoPoco, pocoAberto } from '@/lib/devo/poco-aba'
 import { NeblinaV2 } from './poco-neblina'
 import { OwnerProbabilidades } from './poco-owner'
 
@@ -204,7 +205,7 @@ export function PocoV2() {
       cena={aberta}
       onCenaFim={() => {
         setCena('fechada')
-        void mutate()
+        void mutate().finally(() => window.dispatchEvent(new Event('devo-poco-cena')))
       }}
     />
   )
@@ -231,7 +232,8 @@ function Tela({
 }) {
   const reduzido = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [raiz, jan] = useJan()
-  const [pagina, setPagina] = useState<Pagina>('tela')
+  const [pagina, setPagina] = useState<Pagina>(() => (abaDoPoco() === 'moedas' ? 'moedas' : 'tela'))
+  useEffect(pocoAberto, [])
   const [ocupado, setOcupado] = useState<string | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [queda, setQueda] = useState<{ k: number; src: string } | null>(null)
