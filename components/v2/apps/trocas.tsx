@@ -5,10 +5,11 @@ import useSWR from 'swr'
 import { playSfx } from '@/lib/devo/audio'
 import { getCard, RARITY_META } from '@/lib/devo/cards'
 import { partnerReply } from '@/lib/devo/trade-bots'
+import { withName } from '@/lib/devo/player-name'
 import { QUICK_PHRASES, TRADE_PROTOCOL } from '@/lib/devo/trade-rooms'
 import type { TradeSession } from '@/lib/devo/types'
 import { CardBack, CardFace } from '@/components/devo/shared/devo-card'
-import { nextId, useDevo } from '@/components/devo/state/devo-store'
+import { callName, nextId, useDevo } from '@/components/devo/state/devo-store'
 import { useBackHandler } from '@/components/devo/use-back-handler'
 import { px } from '../comum'
 import { Estrelas } from './cartas'
@@ -291,7 +292,7 @@ function Sala({ trade }: { trade: TradeSession }) {
 }
 
 function Canal({ trade }: { trade: TradeSession }) {
-  const { dispatch } = useDevo()
+  const { state, dispatch } = useDevo()
   const [texto, setTexto] = useState('')
   const lista = useRef<HTMLDivElement>(null)
   const aberto = trade.stage === 'negotiating'
@@ -306,7 +307,7 @@ function Canal({ trade }: { trade: TradeSession }) {
     dispatch({ type: 'TRADE_CHAT', message: { id: nextId('tc'), from: 'me', text: t, at: Date.now() } })
     window.setTimeout(() => dispatch({ type: 'TRADE_PARTNER_TYPING', typing: true }), 600)
     window.setTimeout(
-      () => dispatch({ type: 'TRADE_CHAT', message: { id: nextId('tc'), from: partner.handle, text: partnerReply(partner, partnerCardId, t), at: Date.now() } }),
+      () => dispatch({ type: 'TRADE_CHAT', message: { id: nextId('tc'), from: partner.handle, text: withName(partnerReply(partner, partnerCardId, t), callName(state), state.profile.gender), at: Date.now() } }),
       1800 + Math.random() * 1600,
     )
   }

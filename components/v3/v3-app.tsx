@@ -10,9 +10,11 @@ import { stackInventory } from '@/components/devo/shared/deck-panel'
 import { arteDaCarta } from '@/lib/devo/cartas-arte'
 import { PULSE_CRITICAL_MS } from '@/lib/devo/pulse'
 import type { SaveData } from '@/lib/devo/save'
-import type { NotificationItem } from '@/lib/devo/types'
+import type { NotificationItem, TradeSession } from '@/lib/devo/types'
 import { availableChoices, getNpc, isAcao, semAsteriscos, STICKER_PREFIX } from '@/lib/devo/npcs'
 import { withName } from '@/lib/devo/player-name'
+import { partnerReply } from '@/lib/devo/trade-bots'
+import { QUICK_PHRASES, TRADE_PROTOCOL } from '@/lib/devo/trade-rooms'
 import { arcLabel, sortVotes } from '@/lib/devo/deadly-votes'
 import { recordAction, useDeadlyVotes } from '@/components/devo/system/use-deadly-votes'
 import { mutate as guarda } from 'swr'
@@ -47,7 +49,7 @@ import './v3.css'
  */
 
 /** Telas que o quadro já tem. As outras abrem a versão atual. */
-const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos'])
+const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas'])
 /** Nome da tela no v3 → id do sistema no jogo (os outros são iguais). */
 const PARA_JOGO: Record<string, string> = { status: 'virtudes', votos: 'record', perfil: 'record', igreja: 'casa' }
 const DO_JOGO: Record<string, string> = { virtudes: 'status', record: 'votos', pulso: 'status' }
@@ -58,6 +60,8 @@ const ESPERA_MS = 12000
 const CHECKIN_MS = 15000
 /** Pedido sem resposta depois disto: a tela oferece tentar de novo em vez de esperar para sempre. */
 const PEDIDO_MS = 15000
+/** As fases da mesa de trocas, no nome que o quadro usa. */
+const FASE_TROCA: Record<TradeSession['stage'], string> = { placing: 'escolhe', waiting: 'espera', negotiating: 'negocia', revealing: 'revela', done: 'feita', abandoned: 'vazia' }
 async function comPrazo(url: string, init?: RequestInit) {
   const c = new AbortController()
   const t = window.setTimeout(() => c.abort(), PEDIDO_MS)
@@ -170,6 +174,14 @@ function Palco() {
     calaSfx('notify', !cima)
     return () => calaSfx('notify', false)
   }, [cima])
+  // a Sala de Trocas do v3 tem os próprios sons: os do motor do jogo tocariam em dobro
+  const naMesa = !!state.trade && !cima
+  useEffect(() => {
+    for (const k of ['confirm', 'reveal', 'error'] as const) calaSfx(k, naMesa)
+    return () => {
+      for (const k of ['confirm', 'reveal', 'error'] as const) calaSfx(k, false)
+    }
+  }, [naMesa])
 
   /* ---- as conversas: moram no save; as respostas continuam chegando se o jogador trocar de tela ---- */
   const [ocupados, setOcupados] = useState<string[]>([])
@@ -263,6 +275,8 @@ function Palco() {
       })),
     }
   }, [votes.record])
+  /** Cartas entregues ao Salão das Máscaras (uids): não vão à mesa de trocas. */
+  const presasRef = useRef(new Set<string>())
   const votosRef = useRef(votos)
   votosRef.current = votos
 
@@ -281,6 +295,20 @@ function Palco() {
     colecao: stackInventory(state.inventory.filter((c) => CARDS.some((x) => x.id === c.cardId))).map((p) => ({ id: p.cardId, n: p.count, origem: state.inventory.find((c) => c.cardId === p.cardId)?.origin ?? null })),
     coruja: state.owlMet,
     trocas: state.tradesCompleted,
+    salas: state.rooms.map((r) => ({ n: r.number, s: r.status })),
+    // a carta do outro só atravessa quando as duas viram
+    mesaT: state.trade && {
+      n: state.rooms.find((r) => r.id === state.trade?.roomId)?.number ?? 1,
+      fase: FASE_TROCA[state.trade.stage],
+      minha: state.trade.myCard?.cardId ?? null,
+      dele: state.trade.stage === 'revealing' || state.trade.stage === 'done' ? state.trade.partnerCardId : null,
+      parceiro: state.trade.partner?.handle ?? null,
+      chat: state.trade.chat.map((m) => ({ de: m.from === 'me' ? 'eu' : 'ele', t: m.text })),
+      dig: state.trade.partnerTyping,
+      eu: state.trade.myAccept,
+      ele: state.trade.partnerAccept,
+      motivo: state.trade.endReason ?? null,
+    },
     naoLidas: state.threads.reduce((n, t) => n + (t.unread || 0), 0),
     fios: state.threads
       .filter((t) => !(getNpc(t.npcId).hidden && !t.messages.length && !t.typing))
@@ -415,6 +443,7 @@ function Palco() {
         raridades: Object.fromEntries(ALL_RARITIES.map((r) => [r, RARITY_META[r].label])),
         colecoes: getCollections().map((c) => [c.name, c.cards]),
         peso: PESO_TEXTO,
+        trocas: { protocolo: TRADE_PROTOCOL, frases: QUICK_PHRASES },
       }),
       /** Fala com o nome e o tratamento do jogador. */
       texto: (t: string) => withName(t, callName(saveRef.current), saveRef.current.profile.gender),
@@ -440,6 +469,12 @@ function Palco() {
       },
       busca: async (k: string) => {
         try {
+          if (k === 'trocas') {
+            presasRef.current = new Set((await pede<{ presas: string[] }>('/api/trocas')).presas)
+            const presas: Record<string, number> = {}
+            for (const c of saveRef.current.inventory) if (presasRef.current.has(c.uid)) presas[c.cardId] = (presas[c.cardId] ?? 0) + 1
+            return { ok: true, d: { presas } }
+          }
           return { ok: true, d: await BUSCAS[k]() }
         } catch (e) {
           return { ok: false, erro: e instanceof Error && e.name !== 'TypeError' ? e.message : 'Sem resposta do servidor. Confira a conexão.' }
@@ -456,6 +491,32 @@ function Palco() {
         }
         void guarda('/api/eu')
         return { ok: true, d: await BUSCAS.virtudes().catch(() => null) }
+      },
+      /** A mesa da Sala de Trocas: as mesmas ações da tela atual (o motor é o use-devo-engine). */
+      troca: (c: { acao: 'entra'; n: number } | { acao: 'poe'; id: string } | { acao: 'diz'; t: string } | { acao: 'aceita' | 'sai' }) => {
+        const mesa = saveRef.current.trade
+        if (c.acao === 'entra') {
+          const sala = saveRef.current.rooms.find((r) => r.number === c.n)
+          if (sala) dispatch({ type: 'TRADE_ENTER', roomId: sala.id })
+        } else if (c.acao === 'poe') {
+          const carta = saveRef.current.inventory.find((x) => x.cardId === c.id && !presasRef.current.has(x.uid))
+          if (carta) dispatch({ type: 'TRADE_PLACE', uid: carta.uid })
+        } else if (c.acao === 'aceita') dispatch({ type: 'TRADE_ACCEPT' })
+        else if (c.acao === 'sai') {
+          if (mesa?.myCard) dispatch({ type: 'TRADE_CANCEL' })
+          dispatch({ type: 'TRADE_EXIT' })
+        } else if (c.acao === 'diz' && mesa?.stage === 'negotiating' && mesa.partner && mesa.partnerCardId) {
+          const { partner, partnerCardId } = mesa
+          const texto = c.t.trim().slice(0, 120)
+          if (!texto) return
+          const mesmaMesa = () => saveRef.current.trade?.partner === partner
+          dispatch({ type: 'TRADE_CHAT', message: { id: nextId('tc'), from: 'me', text: texto, at: Date.now() } })
+          window.setTimeout(() => mesmaMesa() && dispatch({ type: 'TRADE_PARTNER_TYPING', typing: true }), 600)
+          window.setTimeout(
+            () => mesmaMesa() && dispatch({ type: 'TRADE_CHAT', message: { id: nextId('tc'), from: partner.handle, text: withName(partnerReply(partner, partnerCardId, texto), callName(saveRef.current), saveRef.current.profile.gender), at: Date.now() } }),
+            1800 + Math.random() * 1600,
+          )
+        }
       },
       votos: () => votosRef.current.lista,
       /** Inscrever-se, sair ou trocar as cartas de um Deadly Vote. `leva` = cópias por carta; o servidor confere vagas e peso. */

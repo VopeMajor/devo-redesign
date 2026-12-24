@@ -1,0 +1,471 @@
+/* Sala de Trocas · a ala das portas. Moldura de aço do Sistema (moldura.css); ciano = livre, carmim = sua, ouro = selo final. */
+.t-trocas{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(330px,.88fr);gap:30px;align-items:stretch;align-content:start;max-width:1240px;margin:0 auto;padding-top:62px}
+:where(.t-trocas) .sis-janela{padding:30px 42px 48px}
+:where(.t-trocas) .corpo{position:relative;z-index:1}
+
+/* ---------- corredor ---------- */
+:where(.t-trocas) .topo-c{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+:where(.t-trocas) .topo-c h2{margin:0;font-family:var(--serifa);font-size:40px;font-weight:700;line-height:1.05;text-transform:uppercase;color:var(--texto)}
+html[data-tema="escuro"] :where(.t-trocas) .topo-c h2{text-shadow:0 0 18px rgba(95,208,255,.35)}
+:where(.t-trocas) .conta{margin:0;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--texto2)}
+:where(.t-trocas) .conta b{font-size:20px;color:var(--fio);letter-spacing:0;margin-right:4px}
+:where(.t-trocas) .conta .oc{color:var(--texto3)}
+/* régua: um traço por sala */
+:where(.t-trocas) .regua{list-style:none;display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:14px 0 4px;padding:0}
+:where(.t-trocas) .regua li{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--texto3)}
+:where(.t-trocas) .regua i{display:block;width:100%;height:3px;background:var(--fio-fraco)}
+:where(.t-trocas) .regua [data-s="livre"] i{background:var(--fio);box-shadow:0 0 8px var(--fio)}
+:where(.t-trocas) .regua [data-s="livre"]{color:var(--texto2)}
+:where(.t-trocas) .regua [data-s="sua"] i{background:var(--carmim);box-shadow:0 0 8px var(--carmim)}
+:where(.t-trocas) .aviso-tr{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:10px 14px;border-left:2px solid var(--carmim);background:linear-gradient(90deg,rgba(255,59,92,.12),transparent);font-size:14px;line-height:1.4;color:var(--texto2)}
+:where(.t-trocas) .aviso-tr svg{width:18px;height:18px;flex:none;color:var(--carmim-txt);margin-top:1px}
+:where(.t-trocas) .aviso-tr b{color:var(--texto);display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:2px}
+
+/* as portas */
+:where(.t-trocas) .portas{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 14px;margin:18px 0 0;padding:0}
+:where(.t-trocas) .porta{--luz:var(--fio);width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0;background:none;border:0;color:var(--texto);cursor:pointer}
+:where(.t-trocas) .porta[data-s="sua"]{--luz:var(--carmim)}
+:where(.t-trocas) .porta[data-s="ocupada"],:where(.t-trocas) .porta[data-s="trancada"]{--luz:transparent;cursor:not-allowed}
+:where(.t-trocas) .folha{position:relative;width:100%;max-width:106px;aspect-ratio:3/4.1;border-radius:50% 50% 3px 3px/24% 24% 3px 3px;overflow:hidden;
+  background:radial-gradient(ellipse 60% 50% at 50% 60%,color-mix(in srgb,var(--luz) 85%,#fff),transparent 75%),#06101f;
+  box-shadow:0 0 0 1px #8b97a8,0 0 0 4px #1b2436,0 0 0 5px #5d6a7e,0 14px 26px rgba(0,0,0,.45);transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+html[data-tema="claro"] :where(.t-trocas) .folha{background:radial-gradient(ellipse 60% 50% at 50% 60%,color-mix(in srgb,var(--luz) 60%,#fff),transparent 75%),#c9d3e0;box-shadow:0 0 0 1px #7d8ca2,0 0 0 4px #e9eef5,0 0 0 5px #7d8ca2,0 10px 20px rgba(40,70,110,.2)}
+/* as duas metades em aço escovado, com almofadas e maçaneta */
+:where(.t-trocas) .folha .m{position:absolute;top:0;bottom:0;width:50%;transition:transform .5s cubic-bezier(.6,0,.3,1);
+  background:linear-gradient(90deg,rgba(255,255,255,.06),transparent 30%,rgba(0,0,0,.18)),repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),linear-gradient(180deg,#5c6a80,#2b3548 55%,#1a2233)}
+html[data-tema="claro"] :where(.t-trocas) .folha .m{background:linear-gradient(90deg,rgba(255,255,255,.5),transparent 30%,rgba(0,0,0,.06)),repeating-linear-gradient(0deg,rgba(255,255,255,.2) 0 1px,transparent 1px 3px),linear-gradient(180deg,#eef2f7,#c4cedc 60%,#aab6c7)}
+:where(.t-trocas) .folha .m.e{left:0;transform-origin:0 50%;box-shadow:inset -1px 0 0 rgba(0,0,0,.6)}
+:where(.t-trocas) .folha .m.d{right:0;transform-origin:100% 50%;box-shadow:inset 1px 0 0 rgba(255,255,255,.14)}
+:where(.t-trocas) .folha .m::before{content:"";position:absolute;left:16%;right:16%;top:34%;bottom:14%;border:1px solid rgba(201,212,228,.32);box-shadow:inset 0 0 0 3px rgba(0,0,0,.18),inset 0 0 0 4px rgba(201,212,228,.12);clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+html[data-tema="claro"] :where(.t-trocas) .folha .m::before{border-color:rgba(60,80,110,.35);box-shadow:inset 0 0 0 3px rgba(255,255,255,.4)}
+:where(.t-trocas) .folha .m::after{content:"";position:absolute;top:58%;width:5px;height:16px;border-radius:3px;background:linear-gradient(90deg,#f1f5fb,#8c98ab);box-shadow:0 1px 2px rgba(0,0,0,.5)}
+:where(.t-trocas) .folha .m.e::after{right:7px}:where(.t-trocas) .folha .m.d::after{left:7px}
+:where(.t-trocas) .folha .placa{position:absolute;z-index:2;left:50%;top:15%;transform:translateX(-50%);min-width:42px;padding:3px 8px 2px;font-family:var(--serifa);font-size:17px;font-weight:700;text-align:center;color:#eaf2ff;background:linear-gradient(180deg,#25324a,#0e1626);border:1px solid #9aa7ba;box-shadow:0 2px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,6px 100%,0 50%);transition:opacity .2s}
+html[data-tema="claro"] :where(.t-trocas) .folha .placa{color:#101c33;background:linear-gradient(180deg,#fff,#dbe3ee);border-color:#7d8ca2}
+/* a fresta de luz embaixo da porta */
+:where(.t-trocas) .folha .fresta{position:absolute;z-index:2;left:10%;right:10%;bottom:0;height:3px;background:var(--luz);box-shadow:0 0 10px 2px var(--luz),0 -6px 16px color-mix(in srgb,var(--luz) 40%,transparent);animation:respira 3.2s ease-in-out infinite}
+:where(.t-trocas) .porta[data-s="ocupada"] .fresta,:where(.t-trocas) .porta[data-s="trancada"] .fresta{background:#3b465a;box-shadow:none;animation:none}
+:where(.t-trocas) .porta[data-s="ocupada"] .folha,:where(.t-trocas) .porta[data-s="trancada"] .folha{filter:saturate(.6) brightness(.78)}
+html[data-tema="claro"] :where(.t-trocas) .porta[data-s="ocupada"] .folha,html[data-tema="claro"] :where(.t-trocas) .porta[data-s="trancada"] .folha{filter:saturate(.5) brightness(.92);opacity:.75}
+@keyframes respira{50%{opacity:.55}}
+:where(.t-trocas) .leg{display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
+:where(.t-trocas) .leg b{font-size:11px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--fio)}
+:where(.t-trocas) .porta[data-s="sua"] .leg b{color:var(--carmim-txt)}
+:where(.t-trocas) .porta[data-s="ocupada"] .leg b,:where(.t-trocas) .porta[data-s="trancada"] .leg b{color:var(--texto3)}
+:where(.t-trocas) .leg small{font-family:var(--serifa);font-style:italic;font-size:13px;color:var(--texto2)}
+:where(.t-trocas) .porta[data-s="livre"]:hover .folha{transform:translateY(-3px);box-shadow:0 0 0 1px #c9d4e4,0 0 0 4px #1b2436,0 0 0 5px var(--fio),0 0 22px rgba(95,208,255,.35),0 18px 30px rgba(0,0,0,.5)}
+:where(.t-trocas) .porta:focus-visible{outline:none}
+:where(.t-trocas) .porta:focus-visible .folha{box-shadow:0 0 0 1px #c9d4e4,0 0 0 3px var(--fundo0,#000),0 0 0 5px var(--fio)}
+:where(.t-trocas) .porta.treme .folha{animation:trTreme .32s}
+@keyframes trTreme{20%,60%{transform:translateX(-3px)}40%,80%{transform:translateX(3px)}}
+/* abrir: as metades giram para fora e a luz da sala vaza */
+:where(.t-trocas) .porta.abre .m.e{transform:perspective(400px) rotateY(78deg)}
+:where(.t-trocas) .porta.abre .m.d{transform:perspective(400px) rotateY(-78deg)}
+:where(.t-trocas) .porta.abre .placa{opacity:0}
+:where(.t-trocas) .porta.abre .folha{box-shadow:0 0 0 1px #c9d4e4,0 0 0 4px #1b2436,0 0 0 5px var(--fio),0 0 40px rgba(95,208,255,.55)}
+.t-trocas.abrindo .porta:not(.abre){opacity:.45;transition:opacity .3s}
+:where(.t-trocas) .dica-c{margin:16px 0 0;min-height:1.4em;text-align:center;font-family:var(--serifa);font-style:italic;font-size:14px;color:var(--texto2)}
+
+/* ---------- protocolo ---------- */
+:where(.t-trocas) .regras{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+:where(.t-trocas) .regras li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;font-size:14.5px;line-height:1.5;color:var(--texto2)}
+:where(.t-trocas) .regras .rn{padding-top:1px;text-align:right;font-family:var(--serifa);font-size:14px;font-weight:700;color:var(--fio)}
+:where(.t-trocas) .herdeiro{margin:0}
+:where(.t-trocas) .herdeiro blockquote{margin:0;font-family:var(--serifa);font-style:italic;font-size:17px;line-height:1.4;color:var(--texto)}
+:where(.t-trocas) .herdeiro figcaption{margin-top:6px;font-size:10.5px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:var(--texto3)}
+
+/* ---------- a sala: mesa ---------- */
+:where(.t-trocas) .mesa-j .cab .num{position:absolute;right:0;font-size:10px;letter-spacing:.24em;color:var(--texto3)}
+:where(.t-trocas) .regra-casa{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:4px 12px;padding:9px 14px;border:1px solid var(--vidro-borda);background:linear-gradient(90deg,transparent,var(--fio-fraco),transparent);text-align:center}
+:where(.t-trocas) .regra-casa .rk{font-size:10px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:var(--texto3)}
+:where(.t-trocas) .regra-casa b{font-size:14px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--texto)}
+:where(.t-trocas) .regra-casa i{font-family:var(--serifa);font-size:14px;color:var(--texto2)}
+:where(.t-trocas) .mesa{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:14px;padding:16px 10px;isolation:isolate;
+  background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(95,208,255,.1),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.18));border:1px solid var(--fio-fraco);clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px)}
+html[data-tema="claro"] :where(.t-trocas) .mesa{background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(31,127,196,.1),transparent 70%),linear-gradient(180deg,#fff,#eef3f9)}
+:where(.t-trocas) .lugar{display:grid;grid-template-columns:150px auto;align-items:center;gap:22px;width:100%;justify-content:center}
+:where(.t-trocas) .lugar.eu .quem{order:-1}
+:where(.t-trocas) .quem{margin:0;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
+:where(.t-trocas) .quem small{font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--texto3)}
+:where(.t-trocas) .quem b{font-family:var(--serifa);font-size:18px;color:var(--texto)}
+:where(.t-trocas) .quem .st{min-height:1.2em;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--texto2)}
+:where(.t-trocas) .quem .st[data-ok="1"]{color:var(--fio)}
+:where(.t-trocas) .lugar.ele .quem b{transition:color .3s}
+:where(.t-trocas) .lugar.ele.chega .slot{animation:trChega .5s var(--ease)}
+@keyframes trChega{from{opacity:0;transform:translateY(-14px)}}
+:where(.t-trocas) .slot{--cw:96px;width:var(--cw);aspect-ratio:90/136;display:grid;place-items:center}
+:where(.t-trocas) .vazio{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;text-align:center;font-size:10.5px;font-weight:600;letter-spacing:.12em;line-height:1.35;text-transform:uppercase;color:var(--texto3);border:1px dashed var(--vidro-borda);border-radius:6px}
+:where(.t-trocas) .meio{display:flex;align-items:center;gap:10px;width:70%;font-size:10px;font-weight:700;letter-spacing:.5em;color:var(--texto3)}
+:where(.t-trocas) .meio i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--vidro-borda),transparent)}
+/* a carta: verso e frente; as duas giram juntas na revelação */
+:where(.t-trocas) .carta{display:block;width:100%;height:100%;perspective:700px}
+:where(.t-trocas) .carta .gira{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .62s cubic-bezier(.5,0,.2,1)}
+:where(.t-trocas) .carta.virada .gira{transform:rotateY(180deg)}
+:where(.t-trocas) .carta .verso,:where(.t-trocas) .carta .frente{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:drop-shadow(0 10px 16px rgba(0,0,0,.45))}
+:where(.t-trocas) .carta .frente{transform:rotateY(180deg);display:block;overflow:hidden;border-radius:6px;border:2px solid var(--rc);background:#0b1a36;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 18px color-mix(in srgb,var(--rc) 50%,transparent)}
+:where(.t-trocas) .carta .frente img{width:100%;height:100%;object-fit:cover;display:block}
+:where(.t-trocas) .carta .fn{position:absolute;left:0;right:0;bottom:0;padding:16px 4px 14px;font-family:var(--serifa);font-size:11px;font-weight:700;line-height:1.1;text-align:center;color:#fff;background:linear-gradient(transparent,rgba(4,10,24,.92) 45%)}
+:where(.t-trocas) .carta .fr{position:absolute;left:0;right:0;bottom:3px;font-size:8px;font-weight:700;letter-spacing:.18em;text-align:center;text-transform:uppercase;color:var(--rc)}
+:where(.t-trocas) .carta.desliza{animation:trDesliza .5s var(--ease)}
+@keyframes trDesliza{from{opacity:0;transform:translateY(60px) rotate(-6deg) scale(.9)}}
+/* revelação: a mesa escurece, uma linha ciano corta, as cartas viram */
+:where(.t-trocas) .revela{position:absolute;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none;opacity:0}
+:where(.t-trocas) .revela span{font-size:22px;font-weight:700;letter-spacing:.5em;text-transform:uppercase;color:var(--fio);text-shadow:0 0 18px var(--fio)}
+:where(.t-trocas) .mesa.revelando::before{content:"";position:absolute;inset:0;z-index:2;background:rgba(2,6,16,.5);animation:trEscurece 1.4s ease both;pointer-events:none}
+:where(.t-trocas) .mesa.revelando::after{content:"";position:absolute;left:0;right:0;top:50%;z-index:4;height:2px;background:linear-gradient(90deg,transparent,var(--fio),#fff,var(--fio),transparent);box-shadow:0 0 16px var(--fio);animation:trCorta .7s var(--ease) both;pointer-events:none}
+:where(.t-trocas) .mesa.revelando .revela{animation:trTexto 1.4s ease both}
+@keyframes trEscurece{0%{opacity:0}25%,70%{opacity:1}100%{opacity:0}}
+@keyframes trCorta{from{transform:scaleX(0)}60%{transform:scaleX(1);opacity:1}to{transform:scaleX(1);opacity:0}}
+@keyframes trTexto{0%,20%{opacity:0;letter-spacing:.9em}40%,70%{opacity:1;letter-spacing:.5em}100%{opacity:0}}
+:where(.t-trocas) .estado-s{margin:14px 0 0;min-height:1.4em;font-size:14.5px;line-height:1.45;color:var(--texto2);display:flex;gap:8px}
+:where(.t-trocas) .estado-s:not(:empty)::before{content:"";flex:none;width:6px;height:6px;margin-top:8px;transform:rotate(45deg);background:var(--fio)}
+:where(.t-trocas) .acoes .botoes{display:flex;gap:12px;margin-top:14px}
+:where(.t-trocas) .selo-ok{flex:1;margin:0;min-height:46px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--texto);border:1px solid var(--fio);background:var(--fio-fraco)}
+:where(.t-trocas) .selo-ok i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--fio);color:var(--fio)}
+/* suas cartas */
+:where(.t-trocas) .rot-cs{margin:16px 0 8px;font-size:11px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:var(--fio)}
+:where(.t-trocas) .minhas{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0;padding:0}
+:where(.t-trocas) .minhas button{position:relative;width:100%;display:flex;flex-direction:column;gap:4px;padding:0;background:none;border:0;color:var(--texto);text-align:center;cursor:pointer}
+:where(.t-trocas) .minhas img{width:100%;aspect-ratio:90/120;object-fit:cover;object-position:50% 30%;display:block;border-radius:4px;border:2px solid var(--rc);transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+:where(.t-trocas) .minhas button:hover img{transform:translateY(-3px);box-shadow:0 0 14px color-mix(in srgb,var(--rc) 55%,transparent)}
+:where(.t-trocas) .minhas button:focus-visible{outline:none}:where(.t-trocas) .minhas button:focus-visible img{box-shadow:0 0 0 2px var(--fundo0,#000),0 0 0 4px var(--fio)}
+:where(.t-trocas) .minhas .cn{font-family:var(--serifa);font-size:12px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:where(.t-trocas) .minhas .cr{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--rc)}
+:where(.t-trocas) .minhas .cx{position:absolute;right:4px;top:4px;padding:1px 5px;font-size:10px;color:#fff;background:rgba(4,10,24,.8);border:1px solid var(--vidro-borda)}
+:where(.t-trocas) .minhas [aria-disabled="true"]{cursor:not-allowed}
+:where(.t-trocas) .minhas [aria-disabled="true"] img{filter:grayscale(1) brightness(.5);border-color:var(--texto3)}
+:where(.t-trocas) .minhas [aria-disabled="true"] .cr{color:var(--texto3)}
+:where(.t-trocas) .minhas .cad{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);width:26px;height:26px;color:#fff}
+:where(.t-trocas) .minhas .cad svg{width:100%;height:100%}
+/* recebeu + selo */
+:where(.t-trocas) .recebeu{display:flex;align-items:center;gap:14px;margin-top:12px;padding-top:14px;border-top:1px solid var(--fio-fraco);animation:surge .4s var(--ease) both}
+:where(.t-trocas) .recebeu>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+:where(.t-trocas) .recebeu small{font-size:10px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:var(--texto3)}
+:where(.t-trocas) .recebeu strong{font-family:var(--serifa);font-size:24px;line-height:1.1;color:var(--ouro)}
+:where(.t-trocas) .recebeu .rr{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--texto2)}
+:where(.t-trocas) .recebeu .rr i{width:8px;height:8px;transform:rotate(45deg);background:var(--rc)}
+:where(.t-trocas) .carimbo-t{flex:none;width:86px;height:86px;color:var(--ouro);transform:rotate(10deg);animation:trCarimba .42s cubic-bezier(.3,1.6,.5,1) .15s both;-webkit-mask:repeating-linear-gradient(115deg,#000 0 3px,rgba(0,0,0,.72) 3px 4px,#000 4px 9px);mask:repeating-linear-gradient(115deg,#000 0 3px,rgba(0,0,0,.72) 3px 4px,#000 4px 9px)}
+:where(.t-trocas) .carimbo-t svg{width:100%;height:100%;font-family:var(--fonte)}
+@keyframes trCarimba{from{opacity:0;transform:rotate(10deg) scale(1.8)}}
+
+/* ---------- canal ---------- */
+:where(.t-trocas) .canal .cab .cst{position:absolute;right:0;font-size:9.5px;letter-spacing:.2em;color:var(--texto3)}
+:where(.t-trocas) .canal .cab .cst[data-on="1"]{color:var(--fio)}
+:where(.t-trocas) .canal .corpo{display:flex;flex-direction:column;height:calc(100% - 34px)}
+:where(.t-trocas) .msgs{list-style:none;flex:1;min-height:220px;max-height:420px;overflow-y:auto;margin:0;padding:6px 2px 10px;display:flex;flex-direction:column;gap:10px}
+:where(.t-trocas) .msgs li{display:flex;flex-direction:column;gap:3px;max-width:86%}
+:where(.t-trocas) .msgs li small{font-size:9.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--texto3)}
+:where(.t-trocas) .msgs li p{margin:0;padding:8px 12px;font-size:14.5px;line-height:1.35;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+:where(.t-trocas) .msgs li.ele{align-self:flex-start}
+:where(.t-trocas) .msgs li.ele p{background:var(--vidro2);border-left:2px solid var(--texto3);color:var(--texto)}
+:where(.t-trocas) .msgs li.eu{align-self:flex-end;align-items:flex-end}
+:where(.t-trocas) .msgs li.eu p{background:linear-gradient(180deg,rgba(143,227,255,.22),rgba(143,227,255,.1));border-right:2px solid var(--fio);color:var(--texto)}
+:where(.t-trocas) .msgs li.novo{animation:surge .3s var(--ease) both}
+:where(.t-trocas) .msgs li.sis-msg{align-self:center;max-width:100%;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:var(--texto3)}
+:where(.t-trocas) .pontos{display:inline-flex;gap:4px;font-style:normal}
+:where(.t-trocas) .pontos b{width:5px;height:5px;border-radius:50%;background:currentColor;animation:trPonto 1.1s ease-in-out infinite}
+:where(.t-trocas) .pontos b:nth-child(2){animation-delay:.18s}:where(.t-trocas) .pontos b:nth-child(3){animation-delay:.36s}
+@keyframes trPonto{0%,80%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-3px)}}
+:where(.t-trocas) .frases{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:12px;border-top:1px solid var(--fio-fraco)}
+:where(.t-trocas) .fr-b{min-height:44px;padding:4px 10px;font-size:13px;line-height:1.2;color:var(--texto);background:var(--vidro2);border:1px solid var(--vidro-borda);clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);transition:border-color .18s var(--ease),transform .1s}
+:where(.t-trocas) .fr-b:not(:disabled):hover{border-color:var(--fio)}
+:where(.t-trocas) .fr-b:not(:disabled):active{transform:scale(.97)}
+:where(.t-trocas) .fr-b:disabled,:where(.t-trocas) .digita :disabled{opacity:.45;cursor:not-allowed}
+:where(.t-trocas) .fr-b:focus-visible,:where(.t-trocas) .env:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--fio)}
+:where(.t-trocas) .digita{display:flex;gap:8px;margin-top:10px}
+:where(.t-trocas) .digita input{flex:1;min-width:0;min-height:46px;padding:0 14px;font:inherit;font-size:15px;color:var(--texto);background:var(--vidro2);border:1px solid var(--vidro-borda)}
+:where(.t-trocas) .digita input:focus-visible{outline:none;border-color:var(--fio);box-shadow:0 0 0 1px var(--fio)}
+:where(.t-trocas) .digita input::placeholder{color:var(--texto3)}
+:where(.t-trocas) .env{flex:none;width:46px;height:46px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--carmim2),var(--carmim));border:0}
+:where(.t-trocas) .env svg{width:20px;height:20px}
+
+/* ---------- celular: cabe inteiro, páginas para o lado ---------- */
+@media (max-width:760px){
+  .t-trocas{padding-top:0;gap:0;max-width:none}
+  :where(.t-trocas) .pg{min-width:0;margin-top:16px}
+  :where(.t-trocas) .pg-trilho{min-width:0;width:100%}
+  :where(.t-trocas) .sis-janela{padding:22px 16px 34px}
+  :where(.t-trocas) .topo-c h2{font-size:26px}
+  :where(.t-trocas) .conta{font-size:10px}:where(.t-trocas) .conta b{font-size:16px}
+  :where(.t-trocas) .regua{margin-top:10px}
+  :where(.t-trocas) .portas{grid-template-columns:repeat(4,1fr);gap:14px 10px;margin-top:14px}
+  :where(.t-trocas) .folha .placa{font-size:12px;min-width:30px;padding:2px 5px 1px;top:13%}
+  :where(.t-trocas) .folha .m::after{width:3px;height:11px}
+  :where(.t-trocas) .porta{gap:6px}
+  :where(.t-trocas) .leg b{font-size:9px;letter-spacing:.14em}
+  :where(.t-trocas) .leg small{font-size:11px;line-height:1.15}
+  :where(.t-trocas) .dica-c{margin-top:12px;font-size:13px}
+  :where(.t-trocas) .regras{gap:9px}
+  :where(.t-trocas) .regras li{grid-template-columns:24px minmax(0,1fr);font-size:13.5px;line-height:1.42}
+  :where(.t-trocas) .herdeiro blockquote{font-size:15px}
+  :where(.t-trocas) .regra-casa{padding:6px 10px;gap:2px 8px}
+  :where(.t-trocas) .regra-casa b,:where(.t-trocas) .regra-casa i{font-size:12.5px}
+  :where(.t-trocas) .mesa{margin-top:10px;padding:10px 8px;gap:4px}
+  :where(.t-trocas) .lugar{grid-template-columns:minmax(0,1fr) auto;gap:14px}
+  :where(.t-trocas) .slot{--cw:74px}
+  :where(.t-trocas) .quem b{font-size:16px}
+  :where(.t-trocas) .quem small,:where(.t-trocas) .quem .st{font-size:9.5px}
+  :where(.t-trocas) .estado-s{margin-top:10px;font-size:13.5px}
+  :where(.t-trocas) .rot-cs{margin:10px 0 6px}
+  :where(.t-trocas) .minhas{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  :where(.t-trocas) .minhas img{aspect-ratio:90/128}
+  :where(.t-trocas) .minhas .cn{display:none}
+  :where(.t-trocas) .minhas .cr{font-size:7.5px;letter-spacing:.06em}
+  :where(.t-trocas) .minhas .cx{font-size:9px;padding:0 3px;right:2px;top:2px}
+  :where(.t-trocas) .minhas .cad{width:20px;height:20px}
+  :where(.t-trocas) .acoes .botoes{margin-top:12px}
+  :where(.t-trocas) .bt{padding:0 10px;letter-spacing:.16em;font-size:12px}
+  :where(.t-trocas) .recebeu strong{font-size:20px}
+  :where(.t-trocas) .carimbo-t{width:72px;height:72px}
+  :where(.t-trocas) .canal .corpo{height:auto}
+  :where(.t-trocas) .msgs{min-height:0;height:min(46vh,380px);max-height:none}
+  :where(.t-trocas) .canal .cab .cst{position:static}
+  :where(.t-trocas) .canal .cab{flex-wrap:wrap;row-gap:2px}
+}
+@media (max-width:760px) and (max-height:700px){
+  :where(.t-trocas) .sis-janela{padding:18px 14px 30px}
+  :where(.t-trocas) .regua{display:none}
+  :where(.t-trocas) .portas{gap:10px 8px;margin-top:10px}
+  :where(.t-trocas) .slot{--cw:62px}
+  :where(.t-trocas) .msgs{height:36vh}
+  :where(.t-trocas) .regras li{font-size:13px;line-height:1.36}
+}
+@media (prefers-reduced-motion:reduce){
+  :where(.t-trocas) .fresta,:where(.t-trocas) .pontos b{animation:none}
+  :where(.t-trocas) .carta .gira,:where(.t-trocas) .folha .m{transition:none}
+  :where(.t-trocas) .carta.desliza,:where(.t-trocas) .lugar.ele.chega .slot,:where(.t-trocas) .carimbo-t,:where(.t-trocas) .recebeu,:where(.t-trocas) .msgs li.novo{animation:none}
+  :where(.t-trocas) .mesa.revelando::before,:where(.t-trocas) .mesa.revelando::after{animation:none;display:none}
+  :where(.t-trocas) .mesa.revelando .revela{animation:none}
+}
+
+/* ajustes 1: estado do canal na primeira linha; mesa frente a frente no computador */
+:where(.t-trocas) .canal .cst{position:static;display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px;font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--texto3)}
+:where(.t-trocas) .canal .cst i{width:7px;height:7px;border-radius:50%;background:var(--texto3)}
+:where(.t-trocas) .canal .cst[data-on="1"]{color:var(--fio)}
+:where(.t-trocas) .canal .cst[data-on="1"] i{background:var(--fio);box-shadow:0 0 8px var(--fio);animation:respira 2s ease-in-out infinite}
+@media all{
+  :where(.t-trocas) .mesa{flex-direction:row;justify-content:center;align-items:stretch;gap:18px;padding:18px 16px}
+  :where(.t-trocas) .lugar{display:flex;flex-direction:column;align-items:center;gap:10px;width:auto;flex:1}
+  :where(.t-trocas) .lugar.eu .quem{order:-1}
+  :where(.t-trocas) .quem{align-items:center;text-align:center}
+  :where(.t-trocas) .slot{--cw:104px}
+  :where(.t-trocas) .meio{flex-direction:column;width:auto;writing-mode:vertical-rl;letter-spacing:.5em}
+  :where(.t-trocas) .meio i{width:1px;height:auto;background:linear-gradient(180deg,transparent,var(--vidro-borda),transparent)}
+  :where(.t-trocas) .mesa.revelando::after{top:0;bottom:0;left:50%;right:auto;width:2px;height:auto;background:linear-gradient(180deg,transparent,var(--fio),#fff,var(--fio),transparent);animation-name:trCortaV}
+}
+@keyframes trCortaV{from{transform:scaleY(0)}60%{transform:scaleY(1);opacity:1}to{transform:scaleY(1);opacity:0}}
+:where(.t-trocas) .acoes,:where(.t-trocas) .acoes .botoes{width:100%}
+.t-trocas .acoes{display:block}
+html[data-tema="escuro"] .t-trocas .carimbo-t{color:#ffc05a}html[data-tema="claro"] .t-trocas .carimbo-t{color:#8a5a04}
+@media (max-width:760px){
+  :where(.t-trocas) .mesa{gap:10px;padding:12px 8px}
+  :where(.t-trocas) .lugar{gap:6px}
+  :where(.t-trocas) .slot{--cw:92px}
+  :where(.t-trocas) .minhas .cr{display:block;font-size:8px;letter-spacing:.04em;white-space:nowrap;overflow:hidden}
+}
+@media (max-width:760px) and (max-height:700px){:where(.t-trocas) .slot{--cw:76px}}
+:where(.t-trocas) .lugar{justify-content:flex-end}
+@media (max-width:760px) and (max-height:700px){
+  :where(.t-trocas) .dica-c{display:none}
+  :where(.t-trocas) .mesa-j[data-fase="feita"] .slot{--cw:60px}
+  :where(.t-trocas) .mesa-j[data-fase="feita"] .quem .st{display:none}
+  :where(.t-trocas) .mesa-j[data-fase="feita"] .recebeu{margin-top:8px;padding-top:8px}
+  :where(.t-trocas) .mesa-j[data-fase="feita"] .recebeu strong{font-size:17px}
+  :where(.t-trocas) .mesa-j[data-fase="feita"] .carimbo-t{width:56px;height:56px}
+  :where(.t-trocas) .mesa-j[data-fase="feita"] .estado-s{display:none}
+}
+
+/* ===== r3: críticos (arte, movimento, acesso) ===== */
+/* a frente da carta é sempre escura: cores de raridade do tema escuro nos dois temas */
+.t-trocas{--rd-comum:#b9c9dc;--rd-incomum:#7fd6c0;--rd-rara:#8fe3ff;--rd-ultra_rara:#ffc05a;--rd-lendaria:#ff6b84}
+:where(.t-trocas) .carta .fr{font-size:10px;bottom:4px}
+:where(.t-trocas) .carta .fn{padding-bottom:17px}
+/* o verso agora é desenho gravado (SVG); a sombra fica fora */
+:where(.t-trocas) .carta .verso{border-radius:6px}
+
+/* janelas: o conteúdo nunca encosta nos ornamentos de baixo */
+:where(.t-trocas) .sis-janela{padding-bottom:72px}
+:where(.t-trocas) .acoes .botoes{width:auto;margin-inline:clamp(28px,8%,80px)}
+:where(.t-trocas) .minhas{margin-inline:clamp(10px,4%,40px)}
+:where(.t-trocas) .rot-cs{margin-inline:clamp(10px,4%,40px)}
+:where(.t-trocas) .dica-c{margin-inline:60px}
+
+/* portas: arco de ferro rebitado (SVG) por cima das metades; argolas no desenho */
+:where(.t-trocas) .folha{overflow:visible;border-radius:50% 50% 2px 2px/30% 30% 2px 2px;box-shadow:0 14px 24px rgba(0,0,0,.45);background:none}
+:where(.t-trocas) .folha .luz-dentro{position:absolute;inset:6% 9% 1%;border-radius:50% 50% 0 0/28% 28% 0 0;background:radial-gradient(ellipse 60% 55% at 50% 62%,color-mix(in srgb,var(--luz) 85%,#fff),transparent 78%),#040b17}
+:where(.t-trocas) .folha .m{top:6%;bottom:1%;width:41%;overflow:hidden}
+:where(.t-trocas) .folha .m.e{left:9%;border-radius:100% 0 0 0/26% 0 0 0}
+:where(.t-trocas) .folha .m.d{right:9%;border-radius:0 100% 0 0/0 26% 0 0}
+:where(.t-trocas) .folha .m::after{display:none}
+:where(.t-trocas) .folha .m::before{top:40%;bottom:10%;left:18%;right:18%}
+html[data-tema="claro"] :where(.t-trocas) .folha .m{background:linear-gradient(90deg,rgba(255,255,255,.45),transparent 30%,rgba(0,0,0,.08)),linear-gradient(180deg,#e9eef5,#bfcad9 60%,#a6b3c5)}
+html[data-tema="claro"] :where(.t-trocas) .folha{box-shadow:0 10px 18px rgba(40,70,110,.22)}
+:where(.t-trocas) .folha .arco{position:absolute;inset:0;width:100%;height:100%;z-index:3;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
+:where(.t-trocas) .folha .arco .gema{fill:var(--luz,#8fe3ff)}
+:where(.t-trocas) .porta[data-s="ocupada"] .arco .gema,:where(.t-trocas) .porta[data-s="trancada"] .arco .gema{fill:#5a6478}
+:where(.t-trocas) .porta[data-s="sua"] .arco .gema{fill:#ff5c7a}
+:where(.t-trocas) .folha .placa{z-index:4;top:17%}
+:where(.t-trocas) .folha .fresta{z-index:4;left:12%;right:12%}
+/* ocupada: brilho carmim por trás das metades (alguém lá dentro) */
+:where(.t-trocas) .porta[data-s="ocupada"] .luz-dentro{background:radial-gradient(ellipse 50% 40% at 50% 70%,rgba(179,18,47,.55),transparent 80%),#040b17}
+:where(.t-trocas) .porta[data-s="ocupada"] .fresta{background:#8a1a30;box-shadow:0 0 8px rgba(179,18,47,.7)}
+:where(.t-trocas) .porta[data-s="ocupada"] .folha,:where(.t-trocas) .porta[data-s="trancada"] .folha{filter:saturate(.75) brightness(.86)}
+:where(.t-trocas) .porta[data-s="livre"]:hover .folha{box-shadow:0 0 26px rgba(95,208,255,.38),0 18px 28px rgba(0,0,0,.5)}
+:where(.t-trocas) .porta:focus-visible .folha{box-shadow:0 0 0 3px var(--fundo0,#000),0 0 0 5px var(--fio)}
+:where(.t-trocas) .porta.abre .folha{box-shadow:0 0 44px rgba(95,208,255,.6)}
+:where(.t-trocas) .leg small{white-space:nowrap}
+/* entrar: o corredor se aproxima da porta aberta e some; a sala desdobra */
+.t-trocas.entrando{transform-origin:var(--ox,50%) var(--oy,50%);transform:scale(1.07);opacity:0;transition:transform .18s ease-in,opacity .18s ease-in}
+
+/* mesa: filete de aço com gema entre os lugares */
+:where(.t-trocas) .meio{writing-mode:horizontal-tb;gap:8px;letter-spacing:0}
+:where(.t-trocas) .meio i{flex:1;width:1px;min-height:30px;background:linear-gradient(180deg,transparent,#9aa6b8,transparent)}
+:where(.t-trocas) .meio .gm{width:10px;height:14px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(135deg,#ffd0d8,#ff5c7a 35%,var(--carmim) 60%,#7a0a22)}
+@keyframes trTexto{0%,20%{opacity:0;transform:scale(1.12)}40%,70%{opacity:1;transform:none}100%{opacity:0}}
+:where(.t-trocas) .mesa.revelando::before,:where(.t-trocas) .mesa.revelando .revela{animation-timing-function:var(--ease)}
+:where(.t-trocas) .minhas img{object-position:50% 72%}
+:where(.t-trocas) .minhas .im{display:block;position:relative}
+:where(.t-trocas) .minhas .im.treme{animation:trTreme .32s}
+:where(.t-trocas) .selo-ok:focus-visible{outline:2px solid var(--fio);outline-offset:2px}
+:where(.t-trocas) .estado-s:focus{outline:none}
+:where(.t-trocas) .mesa-j h2:focus{outline:none}
+:where(.t-trocas) .recebeu{margin-top:8px;margin-inline:clamp(10px,4%,40px)}
+
+/* protocolo: citação no pé da janela */
+:where(.t-trocas) .protocolo .corpo{display:flex;flex-direction:column;min-height:100%}
+:where(.t-trocas) .pe-pro{margin-top:auto;padding-top:18px}
+:where(.t-trocas) .pe-pro .sis-div{margin-bottom:14px}
+
+/* canal: lista + vazio + "digitando" fora do registro */
+:where(.t-trocas) .msgs-c{position:relative;flex:1;display:flex;flex-direction:column;min-height:0}
+:where(.t-trocas) .msgs{padding:16px 22px 10px 2px}
+:where(.t-trocas) .vazio-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--texto3);text-align:center;pointer-events:none}
+:where(.t-trocas) .vazio-c[hidden]{display:none}
+:where(.t-trocas) .vazio-c svg{width:64px;height:64px;opacity:.75}
+:where(.t-trocas) .vazio-c p{margin:0;max-width:22ch;font-family:var(--serifa);font-style:italic;font-size:15px;color:var(--texto2)}
+:where(.t-trocas) .dig{display:none;margin:0 0 8px;align-items:center;gap:8px;color:var(--texto3)}
+:where(.t-trocas) .dig.on{display:flex}
+:where(.t-trocas) .dig small{font-size:9.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+:where(.t-trocas) .dig span{padding:8px 12px;background:var(--vidro2);border-left:2px solid var(--texto3)}
+:where(.t-trocas) .pg-abas .pg-aviso{display:inline-block;width:7px;height:7px;margin-left:6px;transform:rotate(45deg);background:var(--carmim);box-shadow:0 0 6px var(--carmim)}
+
+@media (max-width:760px){
+  :where(.t-trocas) .sis-janela{padding-bottom:46px}
+  :where(.t-trocas) .acoes .botoes{margin-inline:14px}
+  :where(.t-trocas) .minhas,:where(.t-trocas) .rot-cs,:where(.t-trocas) .recebeu{margin-inline:6px}
+  :where(.t-trocas) .dica-c{margin-inline:24px}
+  :where(.t-trocas) .leg small{font-size:10.5px}
+  :where(.t-trocas) .meio i{min-height:20px}
+  :where(.t-trocas) .msgs{padding-right:10px}
+  :where(.t-trocas) .vazio-c svg{width:48px;height:48px}
+  /* alvos de toque: 44 px mesmo com a página encolhida */
+  :where(.t-trocas) .fr-b,:where(.t-trocas) .digita input,:where(.t-trocas) .bt{min-height:max(44px,calc(45px / var(--z,1)))}
+  :where(.t-trocas) .env{width:max(46px,calc(46px / var(--z,1)));height:max(46px,calc(46px / var(--z,1)))}
+  :where(.t-trocas) .quem small,:where(.t-trocas) .quem .st{font-size:max(9.5px,calc(9.5px / var(--z,1)))}
+  :where(.t-trocas) .minhas .cr{font-size:max(8px,calc(8.5px / var(--z,1)))}
+}
+@media (max-width:760px) and (max-height:700px){
+  :where(.t-trocas) .sis-janela{padding:16px 12px 40px}
+  :where(.t-trocas) .dica-c{display:block;margin-top:8px;font-size:12px}
+  :where(.t-trocas) .portas{gap:8px 8px}
+  :where(.t-trocas) .folha{max-width:64px}
+  :where(.t-trocas) .leg small{font-size:10px}
+  :where(.t-trocas) .topo-c h2{font-size:22px}
+  :where(.t-trocas) .regra-casa i,:where(.t-trocas) .rot-cs{display:none}
+  :where(.t-trocas) .mesa{margin-top:8px;padding:8px 6px}
+  :where(.t-trocas) .slot{--cw:62px}
+  :where(.t-trocas) .minhas img{aspect-ratio:90/100}
+  :where(.t-trocas) .minhas{margin-top:8px}
+  :where(.t-trocas) .estado-s{font-size:12.5px;margin-top:6px}
+  :where(.t-trocas) .acoes .botoes{margin-top:8px}
+  :where(.t-trocas) .msgs{height:28vh}
+  :where(.t-trocas) .frases{gap:6px;padding-top:8px}
+  :where(.t-trocas) .mesa-j[data-fase="feita"] .estado-s{display:flex;position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  :where(.t-trocas) .vazio-c svg{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  :where(.t-trocas) .porta.treme .folha,:where(.t-trocas) .minhas .im.treme{animation:none;outline:2px solid var(--carmim);outline-offset:3px}
+  :where(.t-trocas) .canal .cst[data-on="1"] i{animation:none}
+  .t-trocas.entrando{transform:none;transition:none}
+}
+/* r3b: miniaturas com altura própria; portas iguais; citação longe do ornamento */
+:where(.t-trocas) .minhas img{height:auto;object-position:50% 45%}
+:where(.t-trocas) .minhas button{height:auto;min-height:0}
+:where(.t-trocas) .portas{grid-template-columns:repeat(4,minmax(0,1fr))}
+:where(.t-trocas) .porta .folha{width:100%}
+:where(.t-trocas) .leg{max-width:100%}
+:where(.t-trocas) .pe-pro{margin-inline:clamp(24px,10%,60px);text-align:center}
+:where(.t-trocas) .pe-pro figcaption{text-align:center}
+@media (max-width:760px){:where(.t-trocas) .leg small{font-size:10px;letter-spacing:-.01em}:where(.t-trocas) .pe-pro{margin-inline:10px}}
+/* voltar ao corredor: um passo para trás, saindo da porta */
+.t-trocas.saindo{animation:trSaindo .24s var(--ease) both;transform-origin:var(--ox,50%) var(--oy,50%)}
+@keyframes trSaindo{from{transform:scale(1.07);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.t-trocas.saindo{animation:none}}
+/* r4: críticos rodada 2 */
+:where(.t-trocas) .canal .digita,:where(.t-trocas) .canal .frases{margin-inline:clamp(14px,6%,34px)}
+:where(.t-trocas) .canal .corpo{padding-bottom:12px}
+:where(.t-trocas) .acoes .bt{white-space:nowrap}
+:where(.t-trocas) .minhas button{padding-bottom:6px}
+:where(.t-trocas) .minhas button:focus-visible{outline:none}
+:where(.t-trocas) .herdeiro blockquote{text-wrap:balance}
+:where(.t-trocas) .regras{gap:16px}
+:where(.t-trocas) .mesa-j[data-fase="feita"] .estado-s{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:where(.t-trocas) .mesa-j[data-fase="revela"] .acoes{min-height:0}
+/* selo da cadeira vazia: anel duplo gravado */
+:where(.t-trocas) .vazio-c svg{width:92px;height:92px;opacity:.9;color:var(--fio);filter:drop-shadow(0 0 10px rgba(95,208,255,.25))}
+/* sem cartas: o aviso não empurra as janelas para fora da tela */
+:where(.t-trocas) .corredor:has(.aviso-tr) .portas{gap:10px 14px;margin-top:12px}
+:where(.t-trocas) .corredor:has(.aviso-tr) .folha{max-width:92px}
+:where(.t-trocas) .corredor:has(.aviso-tr) .regua{display:none}
+@media (max-width:760px){
+  :where(.t-trocas) .acoes .bt{letter-spacing:.08em;font-size:11.5px}
+  :where(.t-trocas) .acoes .botoes .bt{flex:1}
+  :where(.t-trocas) .acoes .botoes .bt.sim{flex:1.4}
+  :where(.t-trocas) .canal .digita,:where(.t-trocas) .canal .frases{margin-inline:4px}
+  :where(.t-trocas) .vazio-c svg{width:64px;height:64px}
+  :where(.t-trocas) .regras{gap:9px}
+}
+@media (max-width:760px) and (max-height:700px){
+  :where(.t-trocas) .sis-janela{padding-bottom:34px}
+  :where(.t-trocas) .msgs{height:17vh;padding-top:6px}
+  :where(.t-trocas) .canal .cst{display:none}
+  :where(.t-trocas) .msgs li.sis-msg:first-child{display:none}
+  :where(.t-trocas) .frases{gap:4px;padding-top:6px}
+  :where(.t-trocas) .digita{margin-top:6px}
+  :where(.t-trocas) .mesa-j[data-fase="escolhe"] .estado-s{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  :where(.t-trocas) .mesa-j[data-fase="escolhe"] .slot{--cw:54px}
+  :where(.t-trocas) .minhas button{padding-bottom:2px}
+}
+.t-trocas .minhas button::before,.t-trocas .minhas button::after{display:none}
+.t-trocas .minhas button:focus-visible img{box-shadow:0 0 0 2px var(--fundo0,#000),0 0 0 4px var(--fio)}
+@media (max-width:760px) and (max-height:700px){:where(.t-trocas) .canal .cst{display:flex;margin-bottom:4px;font-size:9.5px}}
+/* r5: um alinhamento só por janela; selo em ouro */
+.t-trocas .carimbo-t svg{color:inherit}
+:where(.t-trocas) .canal .digita,:where(.t-trocas) .canal .frases{margin-inline:0}
+:where(.t-trocas) .canal .corpo{padding-inline:clamp(10px,4%,24px)}
+:where(.t-trocas) .fr-b{white-space:nowrap;font-size:12.5px}
+:where(.t-trocas) .minhas,:where(.t-trocas) .rot-cs,:where(.t-trocas) .recebeu{margin-inline:0}
+:where(.t-trocas) .acoes .botoes{margin-inline:0}
+:where(.t-trocas) .mesa-j .corpo{padding-inline:clamp(0px,3%,24px)}
+:where(.t-trocas) .mesa-j[data-fase="feita"] ~ .canal .msgs,:where(.t-trocas) .canal .msgs{min-height:0}
+:where(.t-trocas) .mesa-j[data-fase="escolhe"] #trSlotEu .vazio{animation:trChama 2.4s ease-in-out infinite}
+@keyframes trChama{50%{border-color:var(--fio);color:var(--fio)}}
+@media (prefers-reduced-motion:reduce){:where(.t-trocas) .mesa-j[data-fase="escolhe"] #trSlotEu .vazio{animation:none;border-color:var(--fio)}}
+@media (max-width:760px){:where(.t-trocas) .canal .corpo,:where(.t-trocas) .mesa-j .corpo{padding-inline:0}:where(.t-trocas) .fr-b{white-space:normal}}
+:where(.t-trocas) .msgs li.sis-msg{text-wrap:balance}
+:where(.t-trocas) .mesa-j[data-fase="feita"] ~ .canal .msgs-c{flex:0 1 auto}
+@media (max-width:760px){:where(.t-trocas) .fr-b{white-space:nowrap;font-size:11.5px;padding-inline:6px}}
+
+/* ---- no jogo: portas que mudam sozinhas e a coleção de verdade, em páginas ---- */
+:where(.t-trocas) .aviso-tr[hidden]{display:none}
+:where(.t-trocas) .porta.mudou .folha{animation:trMudou .6s var(--ease)}
+@keyframes trMudou{0%{filter:brightness(1.7)}100%{filter:none}}
+.t-trocas .topo-cs{display:flex;align-items:center;justify-content:space-between;gap:12px}
+:where(.t-trocas) .dv-pg{display:flex;align-items:center;gap:4px}
+:where(.t-trocas) .dv-pg button{width:44px;height:max(44px,calc(45px / var(--z,1)));display:grid;place-items:center;color:var(--fio)}
+:where(.t-trocas) .dv-pg button .ic{width:16px;height:16px}
+:where(.t-trocas) .dv-pg button[aria-disabled="true"]{opacity:.35;cursor:default}
+:where(.t-trocas) .dv-pg button:focus-visible{outline:2px solid var(--fio);outline-offset:-4px}
+:where(.t-trocas) .dv-pg>span{min-width:46px;text-align:center;font-size:12.5px;font-weight:700;letter-spacing:.1em;color:var(--texto2);font-variant-numeric:tabular-nums}
+:where(.t-trocas) .sem-cs{margin:14px 0;font-size:14px;color:var(--texto2)}
+@media (prefers-reduced-motion:reduce){:where(.t-trocas) .porta.mudou .folha{animation:none}}
