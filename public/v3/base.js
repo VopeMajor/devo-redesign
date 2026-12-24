@@ -144,9 +144,12 @@
   const NOMES = { pulso: ['O pulso', 'Pulso'], mesa: ['A mesa', 'Equipe'], inicio: ['O núcleo', 'Início'], status: ['A ficha', 'Status'], cartas: ['O compêndio', 'Cartas'], arcanos: ['A roda', 'Arcanos'], poco: ['O abismo', 'Poço'], mensagens: ['O canal', 'Mensagens'], casa: ['A planta', 'Casa'], oficina: ['A bancada', 'Oficina', 'Casa'], votos: ['O tribunal', 'Deadly Votes', 'Votos'], calendario: ['O almanaque', 'Calendário'], inventario: ['A mochila', 'Inventário'], ajustes: ['A engrenagem', 'Ajustes'], trocas: ['A ala das portas', 'Sala de Trocas', 'Trocas'], torres: ['O céu da cidade', 'Torres de Ruptura', 'Torres'], corporacoes: ['O registro', 'Corporações'], salao: ['O teatro', 'Salão das Máscaras', 'Salão'], jogos: ['A mesa', 'Sala de Jogos', 'Jogos'], conflito: ['Temporada', 'Evento de Conflito'], ranking: ['Temporada I', 'Ranking da Temporada', 'Ranking'] };
   let atual = null, telaEl = null, saida = null, irFoco = false;
   function vai(nome, primeira) {
+    // o Pulso é uma janela do Status: abre lá, e o endereço fica no Status
+    if (nome === 'pulso') { history.replaceState(null, '', '#status'); SIS.pedePulso = true; if (atual === 'status') { document.dispatchEvent(new CustomEvent('pulso')); return } nome = 'status' }
     if (!TELAS[nome] && nome !== 'inicio' && NOMES[nome]) { if (atual) history.replaceState(null, '', '#' + atual); PONTE.abre(nome); if (atual) return }   // ainda não chegou ao v3: abre a versão atual por cima
     if (!TELAS[nome]) nome = 'inicio'; if (nome === atual) return;
     const miolo = $('#miolo');
+    clearTimeout(refaz.t); forcado = false;
     const tinhaFoco = telaEl && telaEl.contains(document.activeElement);
     inerte(false); document.querySelectorAll(".veu").forEach(n => n.remove()); PILHA.length = 0;
     if (telaEl) { const v = telaEl; v.classList.remove('entra'); v.classList.add('sai'); saida && saida(); setTimeout(() => v.remove(), calmo.matches ? 0 : 340) }
@@ -166,12 +169,14 @@
      e só quando não há janela por cima. Cada tela diz o que mostra em assina(). */
   let assin = '';
   const assinatura = () => { const t = TELAS[atual]; return t && t.assina ? t.assina() : '' };
+  let forcado = false;   // um pedido de refazer que chegou com uma janela aberta continua valendo quando ela fecha
   function refaz(forca) {
-    if (!telaEl) return; const a = assinatura(); if (!forca && a === assin) return; if (SIS.segura || document.querySelector('.veu,.intro,.dk-m,.painel-sis')) { clearTimeout(refaz.t); refaz.t = setTimeout(refaz, 500); return }
-    assin = a; const f = document.activeElement, dentro = telaEl.contains(f), id = dentro && f.id, hr = dentro && f.getAttribute('href');
+    if (forca) forcado = true;
+    if (!telaEl) return; const a = assinatura(); if (!forcado && a === assin) return; if (SIS.segura || document.querySelector('.veu,.intro,.dk-m,.painel-sis')) { clearTimeout(refaz.t); refaz.t = setTimeout(refaz, forcado ? 200 : 500); return }
+    clearTimeout(refaz.t); forcado = false; assin = a; const f = document.activeElement, dentro = telaEl.contains(f), id = dentro && f.id, hr = dentro && f.getAttribute('href'), kf = dentro && window.CD ? CD.chave(f) : '';
     saida && saida(); telaEl.classList.remove('cd-estado'); telaEl.innerHTML = ''; saida = TELAS[atual].montar(telaEl) || null; telaEl.insertAdjacentHTML('afterbegin', `<h1 class="so-leitor" tabindex="-1">${NOMES[atual][1]} · ${NOMES[atual][0]}</h1>`);
-    telaEl.getAnimations({ subtree: true }).forEach(a => { try { if (a.effect.getComputedTiming().endTime !== Infinity) a.finish() } catch {} });   // refeita: nada entra de novo
-    if (dentro) ((id && document.getElementById(id)) || (hr && telaEl.querySelector(`[href="${hr}"]`)) || telaEl.querySelector('h1')).focus({ preventScroll: true });
+    telaEl.getAnimations({ subtree: true }).forEach(a => { try { if (a.effect.target.closest('[data-estreia]')) return; if (a.effect.getComputedTiming().endTime !== Infinity) a.finish() } catch {} });   // refeita: nada entra de novo
+    if (dentro) ((id && document.getElementById(id)) || (hr && telaEl.querySelector(`[href="${hr}"]`)) || (kf && telaEl.querySelector(kf)) || telaEl.querySelector('h1')).focus({ preventScroll: true });
   }
   document.addEventListener('ponte', () => { SOM.poe(PONTE.d.som); document.dispatchEvent(new CustomEvent('som')); pintaEu(); pintaTempo(); document.dispatchEvent(new CustomEvent('tempo')); refaz() });
   const pintaEu = () => { const n = $('.barra .nome'); if (n) n.innerHTML = `${EST.nome}${EST.estagioTx ? ` <small>${EST.estagioTx}</small>` : ''}` };
@@ -189,8 +194,8 @@
   }
   addEventListener('hashchange', () => vai(location.hash.slice(1)));
   // ir a uma tela por código ou por link: a que ainda não chegou ao v3 abre por cima, sem deixar um passo morto no voltar
-  const ir = k => { if (!TELAS[k] && k !== 'inicio' && NOMES[k]) PONTE.abre(k); else PONTE.depois(() => { location.hash = '#' + k }) };
-  document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return; const k = a.getAttribute('href').slice(1); if (!TELAS[k] && k !== 'inicio' && NOMES[k]) { e.preventDefault(); PONTE.abre(k) } });
+  const ir = k => { if (k === 'pulso') { SIS.pedePulso = true; if (atual === 'status') document.dispatchEvent(new CustomEvent('pulso')); else PONTE.depois(() => { location.hash = '#status' }); return } if (!TELAS[k] && k !== 'inicio' && NOMES[k]) PONTE.abre(k); else PONTE.depois(() => { location.hash = '#' + k }) };
+  document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return; const k = a.getAttribute('href').slice(1); if (!TELAS[k] && k !== 'inicio' && NOMES[k]) { e.preventDefault(); k === 'pulso' ? ir(k) : PONTE.abre(k) } });
   // o que muda numa janela ao lado (tema, som, Tempo) muda nas outras na mesma hora
   addEventListener('storage', e => {
     if (e.key === TEMA_K) { const t = temaSalvo(); if (t !== document.documentElement.dataset.tema) { document.documentElement.dataset.tema = t; document.dispatchEvent(new CustomEvent('tema', { detail: t })) } }

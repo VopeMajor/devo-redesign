@@ -332,3 +332,14 @@ html[data-tema="escuro"] :where(.t-status) .encaixe{filter:drop-shadow(0 4px 10p
 }
 
 @media (min-width:761px) and (max-height:800px){.t-status{padding-bottom:4px}}
+.t-status .ficha .quem p i{font-style:normal}.t-status .ficha .quem p span{white-space:nowrap}
+@media (max-width:760px){.t-status .ficha .quem p{letter-spacing:.12em}.t-status .ficha-b .acumulo .topo{font-size:10.5px;letter-spacing:.1em}.t-status .ficha-b .acumulo .topo span{letter-spacing:.04em}}
+/* com uma janela por cima ou outra página aberta, o palco descansa */
+body:has(.veu) .t-status .palco *,body:has(.veu) .t-status .palco *::before,body:has(.veu) .t-status .palco *::after,.t-status .pg[inert] *,.t-status .pg[inert] *::before,.t-status .pg[inert] *::after{animation-play-state:paused}
+:where(.t-status) button.st-criar{cursor:pointer}
+@media (max-width:760px){.t-status .virtudes li button,.t-status .st-mais button{min-height:max(44px,calc(45px / var(--z,1)))}}
+@media (max-width:760px) and (max-height:700px){.t-status .ficha-b{--osc:40px;padding-top:18px;padding-bottom:24px}.t-status .ficha-b header.cab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0}.t-status .ficha-b .sis-div{display:none}}
+@media (max-width:760px){.t-status .st-mais{gap:6px}.t-status .st-mais button{flex:1 1 auto;padding:0 8px;font-size:12.5px}}
+@media (max-width:760px) and (max-height:700px){.t-status .ficha-b .virtudes ul{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.t-status .ficha-b .virtudes li button{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;line-height:1.2}}
+@media (max-width:380px){.t-status .ficha-b .acumulo .topo{flex-direction:column;gap:2px}}
+@media (max-width:760px) and (max-height:700px){.t-status .ficha-b .acumulo{margin-top:12px}}

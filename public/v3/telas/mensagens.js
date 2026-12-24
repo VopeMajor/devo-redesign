@@ -19,7 +19,7 @@
   <h2 class="filete-t" id="canaisT"><span class="losango cheio" aria-hidden="true"></span>Canais <small><span class="so-leitor">: </span><span id="nCan">${FIOS().length}</span></small></h2>
   <ul id="lista"></ul>
   <div class="trancado"><span class="cad" aria-hidden="true">${SIS_ORN.cadeado}</span>
-    <div><b>Jogadores</b><p>Conversas livres entre jogadores ainda não foram liberadas. O Anfitrião decide quando este canal abre.</p></div></div>
+    <div><b>Jogadores</b><p>Conversas livres entre jogadores ainda não foram liberadas.<span> O Anfitrião decide quando este canal abre.</span></p></div></div>
 </aside>
 <section class="conv" id="conv" aria-label="Conversa"></section><p class="so-leitor" id="avisoLeitor" aria-live="polite"></p></div>`;
       if (!document.getElementById('ornDefs')) document.body.insertAdjacentHTML('beforeend', SIS_ORN.defs.replace('<svg ', '<svg id="ornDefs" '));   // gradientes dos ícones: uma vez só
@@ -108,9 +108,9 @@
       let fotoOp = '';
       function pintaOp() {
         const f = fioDe(ativo), n = f, ops = f.ops, ol = conv.querySelector('#op'); fotoOp = JSON.stringify([f.espera, f.ops, f.fim]);
-        conv.querySelector('#pk').innerHTML = f.espera ? `${n.nome} está respondendo…<span class="dica" aria-hidden="true"> toque ou Enter para adiantar</span>` : ops.length ? 'Escolha o que perguntar' : 'Nada mais a perguntar';
+        conv.querySelector('#pk').innerHTML = f.espera ? `${n.nome} está respondendo…<span class="dica" aria-hidden="true"> ${matchMedia('(hover:none)').matches ? 'toque para adiantar' : 'toque ou Enter para adiantar'}</span>` : ops.length ? 'Escolha o que perguntar' : 'Nada mais a perguntar';
         ol.innerHTML = ops.length ? ops.map((c, i) => `<li><button data-c="${c.id}" ${c.acao ? 'class="acao"' : ''} ${f.espera ? 'data-espera aria-describedby="pk"' : ''}><span class="n" aria-hidden="true"><b>${i + 1}</b></span><span class="tx">${c.p}</span><span class="arr luz" aria-hidden="true"><span></span></span></button></li>`).join('') : `<li class="fim">${n.fim || n.nome + ' já disse tudo o que tinha a dizer. Por enquanto.'}</li>`;
-        ol.querySelectorAll('button').forEach(b => b.onclick = () => { if (fioDe(ativo).espera) { SOM.tocar('toque', .4); PONTE.adianta(ativo) } else { SOM.tocar('confirma', .5); PONTE.pergunta(ativo, b.dataset.c) } });
+        const nasceu = performance.now(); ol.querySelectorAll('button').forEach(b => b.onclick = () => { if (performance.now() - nasceu < 350) return; if (fioDe(ativo).espera) { SOM.tocar('toque', .4); PONTE.adianta(ativo) } else { SOM.tocar('confirma', .5); PONTE.pergunta(ativo, b.dataset.c) } });
       }
       const adianta = () => { const f = ativo && fioDe(ativo); if (f && f.espera) PONTE.adianta(ativo) };   // tocar nas mensagens (ou Enter/Espaço) entrega o resto de uma vez
       const foco = () => { const a = document.activeElement; return a && conv.contains(a) ? a : null };
@@ -150,7 +150,7 @@
       document.addEventListener('ponte', chega);
       // celular sem rolar (21/12): a lista de canais encolhe para caber inteira
       const ulC = el.querySelector('.canais ul');
-      const cabeLista = () => { const lis = [...ulC.children]; ulC.style.removeProperty('--zc'); if (!mq.matches || !ulC.clientHeight) return; const cs = getComputedStyle(ulC), gaps = (parseFloat(cs.rowGap) || 0) * (lis.length - 1) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), need = ulC.scrollHeight - gaps, have = ulC.clientHeight - gaps; if (need > have + 1) { const f = Math.max(.55, (have - 2) / need).toFixed(3); ulC.style.setProperty('--zc', f) } };
+      const cabeLista = () => { const lis = [...ulC.children]; ulC.style.removeProperty('--zc'); if (!mq.matches || !ulC.clientHeight) return; const cs = getComputedStyle(ulC), gaps = (parseFloat(cs.rowGap) || 0) * (lis.length - 1) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), need = ulC.scrollHeight - gaps, have = ulC.clientHeight - gaps; if (need > have + 1) { const f = Math.max(.85, (have - 2) / need).toFixed(3); ulC.style.setProperty('--zc', f) } };
       const roC = new ResizeObserver(() => requestAnimationFrame(cabeLista)); roC.observe(ulC);
       return () => {
         roC.disconnect();

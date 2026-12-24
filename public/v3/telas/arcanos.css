@@ -133,3 +133,6 @@ body:has(.veu) .ar-aro,[inert] .ar-aro{animation-play-state:paused}
 
 /* ===== no jogo ===== */
 .al-jan .al-rasc{margin:8px 0 0;font-size:12.5px;color:var(--texto2)}
+.ar-seus>div:has(>button:only-child){grid-template-columns:1fr}
+.t-arcanos .segura :is(.giro,.ar-aro),.t-arcanos .segura.ar-zona :is(.giro,.ar-aro){will-change:transform}
+@media (max-width:760px){.al-tr{grid-template-columns:repeat(4,1fr)}}

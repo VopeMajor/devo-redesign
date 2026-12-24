@@ -7,7 +7,7 @@
   const LUZ = '<span class="sis-luz" aria-hidden="true"><span class="sis-orn"></span><i class="sis-gm tl"></i><i class="sis-gm tr"></i><i class="sis-gm bl"></i><i class="sis-gm br"></i></span>';
   const NUM = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'], num = n => NUM[n] || String(n);
   const pl = (n, s, p) => `${n} ${n === 1 ? s : p}`;
-  let V = null, erro = '', cos = null, folha = null, jogos = null;   // o que já chegou fica guardado: voltar à tela não pisca
+  let V = null, erro = '', cos = null, folha = null, folhaEm = 0, jogos = null;   // o que já chegou fica guardado: voltar à tela não pisca
 
   function hexagono(VIRT) {
     const C = 150, R = 96, pt = (i, r) => { const a = i / 6 * Math.PI * 2 - Math.PI / 2; return [C + Math.cos(a) * r, C + Math.sin(a) * r] };
@@ -45,7 +45,7 @@
       const est = d ? d.estagio : D.arcano ? D.arcano.estagio : 0, nomeArc = (arc || D.arcano || {}).titulo, chaveArc = (arc || D.arcano || {}).key;
       const VIRT = d ? d.virtudes.map(v => [d.nomes[v.key].nome, v.afinidade ? d.rotulos[v.afinidade] : 'Desconhecida', d.nomes[v.key].antiga, v.key]) : [];
       const a = d && d.acumulo, acesos = !a ? 0 : a.cheio ? 5 : a.nivel === 0 ? 0 : a.nivel + 1;
-      const encaixe = (n, p, ir, img, rot, txt, leit) => `<div class="encaixe ${n}" data-p="${p}" role="${ir === 'pulso' ? 'button' : 'link'}" tabindex="0" data-ir="${ir}" data-som-passa${ir === 'pulso' ? ' aria-haspopup="dialog"' : ''}><div class="q"><span class="cx">${img}</span></div><div><small>${rot}</small><span>${txt}${leit ? `<i class="so-leitor"> · ${leit}</i>` : ''}</span></div></div>`;
+      const encaixe = (n, p, ir, img, rot, txt, leit) => `<div class="encaixe ${n}" id="stE-${p}" data-p="${p}" role="${ir === 'pulso' ? 'button' : 'link'}" tabindex="0" data-ir="${ir}" data-som-passa${ir === 'pulso' ? ' aria-haspopup="dialog"' : ''}><div class="q"><span class="cx">${img}</span></div><div><small>${rot}</small><span>${txt}${leit ? `<i class="so-leitor"> · ${leit}</i>` : ''}</span></div></div>`;
       const foto = (src, cls = '') => src ? `<img class="${cls}" src="${src}" alt="">` : '';
       const mp = () => { const f = Math.min(1, EST.tempoMin / EST.tempoEscala), c = cr() ? 'var(--carmim)' : 'var(--fio)'; return `<svg class="mini-pulso" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="${c}" stroke-opacity=".3" stroke-width="3"/><circle cx="20" cy="20" r="16" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="${(f * 100.5).toFixed(1)} 100.5" transform="rotate(-90 20 20)"/><path d="M8 20h6l2-5 4 11 3-8 1.500 2H32" fill="none" stroke="var(--carmim)" stroke-width="1.800" stroke-linejoin="round"/></svg>` };
       const numero = (r, v, id = '') => `<div><span class="sis-luz" aria-hidden="true"><span class="sis-orn cab"></span></span><small>${r}</small><strong${id ? ` id="${id}"` : ''}>${v}</strong></div>`;
@@ -60,13 +60,13 @@
   <div class="feixe" aria-hidden="true"></div>${base()}
   <svg class="guias" id="guias" aria-hidden="true"></svg>
   ${encaixe('e1', 'cabeca', 'arcanos', chaveArc ? foto(`/images/arcanos/${chaveArc}/retrato-256.webp`) : `<em class="st-ic">${ICONE.arcanos}</em>`, 'Arcano', nomeArc ? `${nomeArc.replace(/^Arcano /, '').replace(/^d([aoe]s?) /, (m, x) => ({ a: 'A ', o: 'O ', as: 'As ', os: 'Os ' }[x] || ''))} · ${num(est)}` : 'Não revelado')}
-  ${encaixe('e2', 'mao', 'cartas', D.cartaAlta && D.cartaAlta.arte ? foto(PONTE.arte(D.cartaAlta.arte, 512)) : `<em class="st-ic">${ICONE.cartas}</em>`, 'Cartas', D.cartaAlta ? D.cartaAlta.nome : 'Nenhuma ainda')}
+  ${encaixe('e2', 'mao', 'cartas', D.cartaAlta && D.cartaAlta.arte ? foto(PONTE.arte(D.cartaAlta.arte, 256)) : `<em class="st-ic">${ICONE.cartas}</em>`, 'Cartas', D.cartaAlta ? D.cartaAlta.nome : 'Nenhuma ainda')}
   ${encaixe('e3', 'peito', 'perfil', cos && cos.arte ? foto(cos.arte, 'inteira') : `<em class="st-ic">${ICONE.status}</em>`, 'Cosmético', cos ? cos.nome : 'Nenhum', 'abrir o Perfil')}
   ${encaixe('e4', 'pulso', 'pulso', mp(), 'Pulso', `<b class="st-tp">${SIS.fmtTempo(EST.tempoMin)}</b>`, 'ver o Pulso')}
   <div class="girar"><button id="giraE" aria-label="Girar o boneco para a esquerda">${ICONE.voltar}</button><button id="giraD" aria-label="Girar o boneco para a direita">${ICONE.seta}</button></div><span class="so-leitor" id="giraLe" aria-live="polite"></span>
 </div>
 <section class="ficha sis-janela cascata" aria-labelledby="stNome">${LUZ}<span class="sis-brasao-f" aria-hidden="true"></span><span class="sis-brasao" aria-hidden="true"></span><header class="cab"><span class="ex" aria-hidden="true">${SIS_ORN.alerta}</span>Status</header><div class="corpo">
-  <div class="quem"><h2 id="stNome">${EST.nome}</h2><p>${nomeArc ? `Estágio <b>${num(est)}</b> · ${nomeArc}` : 'Arcano não revelado'}</p></div><div class="sis-div" aria-hidden="true"></div>
+  <div class="quem"><h2 id="stNome">${EST.nome}</h2><p>${nomeArc ? `<span>Estágio <b>${num(est)}</b></span><i> · </i><span>${nomeArc}</span>` : 'Arcano não revelado'}</p></div><div class="sis-div" aria-hidden="true"></div>
   <div class="numeros">${numero('Tempo', SIS.fmtTempo(EST.tempoMin), 'stTempo')}${numero('Fragmentos', EST.fragmentos)}${numero('Cartas', D.cartas)}</div>
   ${virt}
 </div></section>`;
@@ -78,8 +78,11 @@
       const mede = c => { const t = document.createElement('canvas'); t.width = 80; t.height = 96; const g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 80, 96, 0, 0, 80, 96); const q = g.getImageData(0, 0, 80, 96).data; let x0 = 80, y0 = 96, x1 = 0, y1 = 0; for (let y = 0; y < 96; y++) for (let x = 0; x < 80; x++) if (q[(y * 80 + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) } if (x1 > x0) corpo = [x0, y0, x1, y1] };
       const LINHA = [0, 2, 3, 1], pinta = () => { if (!folha) return; const g = cv.getContext('2d'); g.clearRect(0, 0, 80, 96); g.drawImage(folha, passo * 80, LINHA[dir] * 96, 80, 96, 0, 0, 80, 96) };
       const escala = () => { const k = innerWidth < 760 ? 3 : Math.max(3, Math.min(5, Math.floor((palco.clientHeight * .62) / 96))); cv.style.width = 80 * k + 'px'; cv.style.height = 96 * k + 'px' };
-      const poe = () => { if (!vivo) return; if (folha) { try { mede(folha) } catch {} pinta(); cv.classList.add('pronto') } else { cv.removeAttribute('role'); cv.setAttribute('aria-hidden', 'true'); if (folha === false && !palco.querySelector('.st-criar')) palco.insertAdjacentHTML('beforeend', `<a class="st-criar" href="#casa"><span class="silh" aria-hidden="true"></span><span>Crie o seu boneco na Casa</span></a>`); el.querySelector('.girar').hidden = true } escala(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => vivo && guias(true)) };
-      if (folha === null) PONTE.avatar().then(c => { folha = c || false; poe() }, () => { folha = false; poe() }); else poe();
+      const poe = () => { if (!vivo) return; if (folha) { try { mede(folha) } catch {} pinta(); cv.classList.add('pronto'); cv.setAttribute('role', 'img'); cv.removeAttribute('aria-hidden'); el.querySelector('.girar').hidden = false; palco.querySelector('.st-criar')?.remove() } else { cv.removeAttribute('role'); cv.setAttribute('aria-hidden', 'true'); if (folha === false && !palco.querySelector('.st-criar')) palco.insertAdjacentHTML('beforeend', `<a class="st-criar" href="#casa"><span class="silh" aria-hidden="true"></span><span>Crie o seu boneco na Casa</span></a>`); el.querySelector('.girar').hidden = true } escala(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => vivo && guias(true)) };
+      // sem resposta não é o mesmo que "sem boneco": oferece tentar de novo
+      const semResposta = () => { cv.removeAttribute('role'); cv.setAttribute('aria-hidden', 'true'); el.querySelector('.girar').hidden = true; if (!palco.querySelector('.st-criar')) { palco.insertAdjacentHTML('beforeend', '<button type="button" class="st-criar" id="stBon"><span class="silh" aria-hidden="true"></span><span>O boneco não chegou. Tentar de novo</span></button>'); palco.querySelector('#stBon').onclick = e => { SOM.tocar('toque'); e.currentTarget.remove(); traz() } } escala(); guias(true) };
+      const traz = () => PONTE.avatar().then(c => { const tinha = folha; folha = c || false; folhaEm = performance.now(); if (!vivo) return; if (!tinha || folha) poe(); else SIS.refaz(true) }, () => { if (vivo && folha === null) semResposta() });
+      if (folha !== null) poe(); if (folha === null || performance.now() - folhaEm > 8000) traz();
       let desenhou = false;
       function guias(primeira) {
         if (!desenhou && primeira !== true) return;   // nada de linhas com a caixa chutada antes do boneco
@@ -93,13 +96,13 @@
           // os quatro pontos formam um retângulo em volta do boneco: os de cima ao lado da cabeça (têmporas), os de baixo ao lado do peito
           const topo = e.dataset.p === 'cabeca' || e.dataset.p === 'mao', ax = cx + (Math.cos(a) < 0 ? -1 : 1) * (rx + (topo || innerWidth < 760 ? 0 : 30)), ay = topo ? b.top - pr.top + (c1 + 16) * k : null, dirE = e.classList.contains('e2') || e.classList.contains('e4');
           // a linha sai depois do rótulo inteiro (12 px de folga), para não riscar o texto
-          const tx = e.lastElementChild, r = (() => { const g = document.createRange(); g.selectNodeContents(tx); return g.getBoundingClientRect() })(), lado = innerWidth < 760 ? q : r, sx = (dirE ? lado.left - (lado === r ? 12 : 0) : lado.right + (lado === r ? 12 : 0)) - pr.left, sy = q.top + q.height / 2 - pr.top, ayF = ay === null ? (innerWidth < 760 ? sy : sy + 40) : ay;
+          const tx = e.lastElementChild, r = (() => { const g = document.createRange(); g.selectNodeContents(tx); return g.getBoundingClientRect() })(), lado = innerWidth < 760 ? q : r, sx0 = (dirE ? lado.left - (lado === r ? 12 : 0) : lado.right + (lado === r ? 12 : 0)) - pr.left, sx = dirE ? Math.max(sx0, ax + 16) : Math.min(sx0, ax - 16), sy = q.top + q.height / 2 - pr.top, ayF = ay === null ? (innerWidth < 760 ? sy : sy + 40) : ay;
           s += `<polyline data-p="${e.dataset.p}" ${primeira === true && !desenhou && !SIS.calmo.matches ? 'class="corre"' : ''} pathLength="1" points="${sx},${sy} ${ax},${sy} ${ax},${ayF}" fill="none" stroke="var(--fio)" stroke-opacity=".55" stroke-width="1"/><rect x="${ax - 3.5}" y="${ayF - 3.5}" width="7" height="7" transform="rotate(45 ${ax} ${ayF})" fill="var(--fio)"/><circle cx="${ax}" cy="${ayF}" r="8" fill="none" stroke="var(--fio)" stroke-opacity=".4"/><rect x="${sx - 3}" y="${sy - 3}" width="6" height="6" transform="rotate(45 ${sx} ${sy})" fill="var(--fundo0)" stroke="var(--fio)" stroke-width="1.2"/><line x1="${sx + (dirE ? 6 : -6)}" y1="${sy}" x2="${sx + (dirE ? 14 : -14)}" y2="${sy}" stroke="var(--fio)" stroke-opacity=".7"/>` });
         sv.innerHTML = s; if (primeira === true) desenhou = true;
         el.querySelectorAll('.encaixe:hover,.encaixe:focus-visible').forEach(e => sv.querySelector(`polyline[data-p="${e.dataset.p}"]`)?.classList.add('viva'));
       }
       const gira = n => { dir = (dir + n + 4) % 4; SOM.tocar('rolar', .7); { const v = ['de frente', 'virado para a direita', 'de costas', 'virado para a esquerda'][dir]; cv.setAttribute('aria-label', 'O seu boneco, ' + v); el.querySelector('#giraLe').textContent = 'Boneco ' + v } passo = SIS.calmo.matches ? 0 : 2; pinta(); clearTimeout(tmMeio); tmMeio = setTimeout(() => { passo = 0; pinta() }, 130); const b = el.querySelector('.base-caixa'); if (b && !SIS.calmo.matches) { b.classList.remove('vira'); void b.getBoundingClientRect(); b.classList.add('vira') } };
-      el.querySelectorAll('.encaixe[data-ir]').forEach(e => { const ir = () => { if (el._indo) return; el._indo = 1; SOM.tocar('toque'); setTimeout(() => { el._indo = 0 }, 700); e.dataset.ir === 'pulso' ? pulso(e) : SIS.ir(e.dataset.ir) }; e.onclick = ir; const acende = v => { const l = el.querySelector(`#guias polyline[data-p="${e.dataset.p}"]`); if (l) l.classList.toggle('viva', v) }; e.onpointerenter = () => acende(true); e.onpointerleave = () => acende(false); e.onfocus = () => acende(true); e.onblur = () => acende(false); e.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); ir() } } });
+      el.querySelectorAll('.encaixe[data-ir]').forEach(e => { const ir = () => { if (el._indo) return; el._indo = 1; SOM.tocar('toque'); setTimeout(() => { el._indo = 0 }, 700); e.dataset.ir === 'pulso' ? pulso(e) : SIS.ir(e.dataset.ir) }; e.onclick = ir; const acende = v => { const l = el.querySelector(`#guias polyline[data-p="${e.dataset.p}"]`); if (l) l.classList.toggle('viva', v) }; e.onpointerenter = () => acende(true); e.onpointerleave = () => acende(false); e.onfocus = () => acende(true); e.onblur = () => acende(false); e.onkeydown = ev => { if (ev.key === 'Enter' || (ev.key === ' ' && e.dataset.ir === 'pulso')) { ev.preventDefault(); ir() } } });
       // arrastar o boneco de lado também gira
       let gx = null; const bc = () => el.querySelector('.base-caixa');
       palco.addEventListener('pointerdown', e => { if (e.button !== 0 || e.target.closest('.encaixe,button')) return; gx = e.clientX; palco.setPointerCapture(e.pointerId); palco.classList.add('arrasta') });
@@ -116,6 +119,7 @@
 
       /* ---- o Pulso ---- */
       function pulso() {
+        SIS.pedePulso = false; PONTE.viu('pulso');
         const c = cr(), J = abreJ(lamina('pul' + (c ? ' crit' : ''), 'Pulso', `<p class="st-est">${c ? 'Crítico' : 'Estável'}</p><p class="st-grande">${SIS.fmtTempo(EST.tempoMin)}</p><svg class="st-ecg" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="${[0, 150, 300, 450, 600].map(x => `${x ? 'L' : 'M'}${x} 30L${x + 60} 30L${x + 68} 22L${x + 76} 30L${x + 84} 34L${x + 92} 6L${x + 100} 54L${x + 108} 26L${x + 118} 30`).join('')}"/></svg>
 <dl class="st-tres"><div><dt>Cartas</dt><dd>${PONTE.d.cartas}</dd></div><div><dt>Trocas</dt><dd>${PONTE.d.trocas}</dd></div>${PONTE.d.ocultas.includes('jogos') ? '' : `<div><dt>Jogos</dt><dd id="stJg">${jogos ?? '…'}</dd></div>`}</dl>${c ? '<p class="st-alerta" role="alert">Menos de 6 horas. Jogue e vença para recuperar horas antes que o pulso pare.</p>' : ''}`));
         const t = setInterval(() => { if (!J.viva()) return clearInterval(t); J.J.querySelector('.st-grande').textContent = SIS.fmtTempo(EST.tempoMin) }, 15000);
@@ -144,9 +148,11 @@
       reparte(); celSt.addEventListener('change', reparte);
       const PG = SIS.paginas(el, [[el.querySelector('.palco'), 'Boneco'], [fichaA, 'Ficha'], [fb, 'Virtudes']]);
       /* ---- buscas: a primeira vez pinta sem elas; quando chegam, a ficha se refaz sem animar de novo ---- */
-      if (!erro) { const antes = JSON.stringify(V) + erro + JSON.stringify(cos); Promise.all([PONTE.busca('virtudes'), PONTE.busca('cosmetico')]).then(([v, c]) => { if (v.ok) { V = v.d } else if (!V) erro = v.erro; if (c.ok) cos = c.d; if (vivo && JSON.stringify(V) + erro + JSON.stringify(cos) !== antes) SIS.refaz(true) }) }
-      return () => { vivo = false; clearTimeout(tmMeio); clearInterval(tR); el.removeEventListener('click', aoTocar); PG.solta(); celSt.removeEventListener('change', reparte); document.removeEventListener('tema', tema); document.removeEventListener('tempo', relogio); removeEventListener('resize', mudaT) };
+      const confere = () => { const antes = JSON.stringify(V) + erro + JSON.stringify(cos); Promise.all([PONTE.busca('virtudes'), PONTE.busca('cosmetico')]).then(([v, c]) => { if (v.ok) { V = v.d } else if (!V) erro = v.erro; if (c.ok) cos = c.d; if (vivo && JSON.stringify(V) + erro + JSON.stringify(cos) !== antes) SIS.refaz(true) }) };
+      if (!erro) confere();
+      const voltou = () => { confere(); if (folha !== null) traz() }; document.addEventListener('ponte-volta', voltou); document.addEventListener('pulso', pulso);
+      if (SIS.pedePulso) requestAnimationFrame(() => vivo && SIS.pedePulso && pulso());
+      return () => { vivo = false; document.removeEventListener('ponte-volta', voltou); document.removeEventListener('pulso', pulso); clearTimeout(tmMeio); clearInterval(tR); el.removeEventListener('click', aoTocar); PG.solta(); celSt.removeEventListener('change', reparte); document.removeEventListener('tema', tema); document.removeEventListener('tempo', relogio); removeEventListener('resize', mudaT) };
     }
   };
-  document.addEventListener('ponte-limpa', () => { V = cos = folha = null });
 })();

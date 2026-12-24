@@ -53,6 +53,20 @@ const AVISO_MS = 5600
 /** Sem o quadro de pé depois disto, a espera oferece uma saída. */
 const ESPERA_MS = 12000
 const CHECKIN_MS = 15000
+/** Pedido sem resposta depois disto: a tela oferece tentar de novo em vez de esperar para sempre. */
+const PEDIDO_MS = 15000
+async function comPrazo(url: string, init?: RequestInit) {
+  const c = new AbortController()
+  const t = window.setTimeout(() => c.abort(), PEDIDO_MS)
+  try {
+    const r = await fetch(url, { ...init, signal: c.signal })
+    return { r, j: await r.json().catch((e) => { if (c.signal.aborted) throw e; return null }) }
+  } catch {
+    throw new TypeError('sem resposta')
+  } finally {
+    window.clearTimeout(t)
+  }
+}
 
 // as telas da versão atual só vêm quando uma delas abre (ou com a página parada, logo depois de entrar)
 const trazTelas = () => import('@/components/v2/v2-app')
@@ -67,8 +81,7 @@ const V2TelaUnica = dynamic(() => trazTelas().then((m) => m.V2TelaUnica), {
 
 /** O que as telas do quadro pedem na hora em que abrem. A resposta também atualiza o cache das telas atuais (mesma chave). */
 async function pede<T>(url: string): Promise<T> {
-  const r = await fetch(url, { cache: 'no-store' })
-  const j = await r.json().catch(() => null)
+  const { r, j } = await comPrazo(url, { cache: 'no-store' })
   if (!r.ok || !j) throw new Error((j as { error?: string } | null)?.error ?? 'Não foi possível abrir agora.')
   void guarda(url, j, { revalidate: false })
   return j as T
@@ -157,7 +170,8 @@ function Palco() {
   /* ---- as conversas: moram no save; as respostas continuam chegando se o jogador trocar de tela ---- */
   const [ocupados, setOcupados] = useState<string[]>([])
   const filas = useRef(new Map<string, { falta: (() => void)[]; timers: number[] }>())
-  const lendo = useRef<string | null>(null)
+  /** A conversa aberta em cada janela do Sistema. */
+  const lendo = useRef(new Map<string, string>())
   const saveRef = useRef(state)
   saveRef.current = state
   const conversas = useMemo(() => {
@@ -168,8 +182,9 @@ function Palco() {
     }
     return {
       /** O jogador está com esta conversa aberta (null = nenhuma): ela fica lida. */
-      conversa: (k: string | null) => {
-        lendo.current = k
+      conversa: (k: string | null, janela = '') => {
+        if (k) lendo.current.set(janela, k)
+        else lendo.current.delete(janela)
         const t = k ? fio(k) : null
         if (t?.unread) dispatch({ type: 'THREAD_READ', threadId: t.id })
       },
@@ -186,7 +201,7 @@ function Palco() {
           dispatch({ type: 'THREAD_MESSAGE', threadId: t.id, countUnread: false, message: { id: nextId('m'), from: 'me', text, at: Date.now() } })
         }
         if (!c.reply.length) return
-        const falta = c.reply.map((linha) => () => dispatch({ type: 'THREAD_MESSAGE', threadId: t.id, countUnread: lendo.current !== k, message: { id: nextId('m'), from: npc.id, text: withName(linha, nome, genero), at: Date.now() } }))
+        const falta = c.reply.map((linha) => () => dispatch({ type: 'THREAD_MESSAGE', threadId: t.id, countUnread: ![...lendo.current.values()].includes(k), message: { id: nextId('m'), from: npc.id, text: withName(linha, nome, genero), at: Date.now() } }))
         const timers: number[] = []
         filas.current.set(k, { falta, timers })
         setOcupados((o) => [...o, k])
@@ -229,7 +244,7 @@ function Palco() {
     colecao: stackInventory(state.inventory.filter((c) => CARDS.some((x) => x.id === c.cardId))).map((p) => ({ id: p.cardId, n: p.count, origem: state.inventory.find((c) => c.cardId === p.cardId)?.origin ?? null })),
     coruja: state.owlMet,
     trocas: state.tradesCompleted,
-    naoLidas: state.unread.mensagens ?? 0,
+    naoLidas: state.threads.reduce((n, t) => n + (t.unread || 0), 0),
     fios: state.threads
       .filter((t) => !(getNpc(t.npcId).hidden && !t.messages.length && !t.typing))
       .map((t) => {
@@ -285,7 +300,7 @@ function Palco() {
       if (NO_V3.has(v3)) {
         fecha(() => {
           const w = quadro.current?.contentWindow
-          if (w && v3 !== 'avisos') w.location.hash = `#${v3}`
+          if (w && v3 !== 'avisos') w.location.hash = nome === 'pulso' ? '#pulso' : `#${v3}`
         })
         return
       }
@@ -316,6 +331,12 @@ function Palco() {
     if (cima && voltarJanela[cima === 'mesa' ? 'record' : cima]?.()) return
     setCima(null)
   })
+  // fechou uma tela da versão atual: a do quadro confere de novo o que ela pode ter mudado (boneco, moldura, itens)
+  const haviaCima = useRef(false)
+  useEffect(() => {
+    if (haviaCima.current && !cima) quadro.current?.contentDocument?.dispatchEvent(new CustomEvent('ponte-volta'))
+    haviaCima.current = !!cima
+  }, [cima])
   const antes = useRef(false)
   useEffect(() => {
     if (antes.current && !coberto) quadro.current?.contentWindow?.focus()
@@ -386,8 +407,7 @@ function Palco() {
       arcano: async (c: { action: string; arcano: string; de?: number; escolha?: string }) => {
         if (!['arcano.evoluir', 'arcano.despertar', 'arcano.escolher'].includes(c.action)) return { ok: false, erro: 'Ação desconhecida.' }
         try {
-          const r = await fetch('/api/virtudes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(c) })
-          const j = await r.json().catch(() => null)
+          const { r, j } = await comPrazo('/api/virtudes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(c) })
           if (!r.ok || !j?.ok) return { ok: false, erro: j?.error ?? 'Não foi possível concluir. Tente de novo.' }
         } catch {
           return { ok: false, erro: 'Sem resposta do servidor. Confira a conexão.' }

@@ -108,7 +108,7 @@
       const PG = SIS.paginas(el, [[$('#crP'), 'Carta', { ordem: 0 }], [$('#crF'), 'Ficha', { ordem: 1 }], [$('#crL'), 'Coleção', { ordem: 2 }]]);
       const ro = new ResizeObserver(() => requestAnimationFrame(arruma)); ro.observe(leque); requestAnimationFrame(() => el.classList.add('pronta'));
       if (!PONTE.d.coruja && !aulaAberta) depois(() => { aulaAberta = true; CD.aula(() => { aulaAberta = false; PONTE.corujaVista() }) }, 500);   // a primeira visita: a Coruja se apresenta
-      return () => { PG.solta(); ro.disconnect(); solta && solta(); T.forEach(clearTimeout); document.removeEventListener('keydown', tecla) };
+      return () => { aulaAberta = false; PG.solta(); ro.disconnect(); solta && solta(); T.forEach(clearTimeout); document.removeEventListener('keydown', tecla) };
     }
   };
 })();

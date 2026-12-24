@@ -19,23 +19,31 @@
   const mil = n => n.toLocaleString('pt-BR'), pl = (n, s, p) => `${mil(n)} ${n === 1 ? s : p}`, nomeE = (k, i) => TX[k].estagios[i]?.nome || '';
   const lamina = (k, i, { fig = 'retrato-512', nome = true } = {}) => `<img class="fg ${fig.startsWith('figura') ? 'inteira' : ''}" src="${PUB}${k}/${fig}.webp" alt="" draggable="false"><img class="ml" src="${IMG}arcano.webp" alt="" draggable="false"><b class="nu${NUM[i].length > 3 ? ' l' : ''}">${NUM[i]}</b>${nome ? `<svg class="nm" viewBox="0 0 985 1514" aria-hidden="true"><path id="arP${k}" d="M190 1352Q493 1294 796 1352" fill="none"/><text text-anchor="middle" font-size="${AR[i][1].length > 13 ? 60 : 72}"><textPath href="#arP${k}" startOffset="50%">${AR[i][1]}</textPath></text></svg>` : ''}`;
 
+  let estreou = '';
+  const naTela = () => SIS.atual() === 'arcanos';
   function escolhaInicial(el) {
-    const tres = V.escolha.opcoes.map(o => AR.findIndex(a => a[0] === o.key)), nt = tres.length; let esc = null, ocupado = false;
-    el.classList.add('cd-estado'); el.innerHTML = `<section class="ar-cer" aria-labelledby="arCt"><p class="ar-cer-k">${V.escolha.origem || 'Prêmio'}</p><h2 id="arCt">Escolha o seu Arcano</h2><p class="ar-cer-t">O narrador separou ${nt === 1 ? 'um Arcano' : ['', '', 'dois', 'três'][nt] + ' Arcanos'} para você. O que escolher vira o seu Arcano original, no Estágio 0, e não poderá ser trocado.</p>
-<div class="ar-tres" role="radiogroup" aria-labelledby="arCt">${tres.map((i, n) => `<button type="button" role="radio" aria-checked="false" data-n="${n}" tabindex="${n ? -1 : 0}" aria-label="${NUM[i]}, ${AR[i][1]}" style="--n:${n}"><span class="tombo"><span class="ld costas"><img src="${IMG}arcano-costas.webp" alt=""></span><span class="ld ar-lam">${lamina(AR[i][0], i)}</span></span></button>`).join('')}</div>
+    const E = V.escolha, foto = JSON.stringify(E); let vivo = true;
+    const tres = E.opcoes.map(o => AR.findIndex(a => a[0] === o.key)), nt = tres.length; let esc = null, ocupado = false;
+    el.classList.add('cd-estado'); el.innerHTML = `<section class="ar-cer" aria-labelledby="arCt"><p class="ar-cer-k">${E.origem || 'Prêmio'}</p><h2 id="arCt">Escolha o seu Arcano</h2><p class="ar-cer-t">O narrador separou ${nt === 1 ? 'um Arcano' : ['', '', 'dois', 'três'][nt] + ' Arcanos'} para você. O que escolher vira o seu Arcano original, no Estágio 0, e não poderá ser trocado.</p>
+<div class="ar-tres" ${estreou === foto ? '' : 'data-estreia'} role="radiogroup" aria-labelledby="arCt">${tres.map((i, n) => `<button type="button" role="radio" aria-checked="false" data-n="${n}" tabindex="${n ? -1 : 0}" aria-label="${NUM[i]}, ${AR[i][1]}" style="--n:${n}"><span class="tombo"><span class="ld costas"><img src="${IMG}arcano-costas.webp" alt=""></span><span class="ld ar-lam">${lamina(AR[i][0], i)}</span></span></button>`).join('')}</div>
 <p class="ar-cer-b" id="arCb" aria-live="polite">Toque em um Arcano para conhecê-lo.</p><div class="botoes" id="arCx"></div></section>`;
+    estreou = foto;
     const bs = [...el.querySelectorAll('[role=radio]')], X = el.querySelector('#arCx'), B = el.querySelector('#arCb'); let tt = 0, ts = 0;
-    let tPoe = 0; const poe = n => { if (ocupado) return; tPoe = performance.now(); esc = n; bs.forEach((b, k) => { b.setAttribute('aria-checked', k === n); b.tabIndex = k === n ? 0 : -1; b.style.setProperty('--dx', k === n ? 1 - n : k === 1 ? n - 1 : 0) }); el.querySelector('.ar-tres').classList.add('tem'); B.innerHTML = V.escolha.opcoes[n].breve; pede(); SOM.tocar('seleciona', .7) };
+    let tPoe = 0; const poe = n => { if (ocupado) return; tPoe = performance.now(); esc = n; bs.forEach((b, k) => { b.setAttribute('aria-checked', k === n); b.tabIndex = k === n ? 0 : -1; b.style.setProperty('--dx', k === n ? 1 - n : k === 1 ? n - 1 : 0) }); el.querySelector('.ar-tres').classList.add('tem'); B.innerHTML = E.opcoes[n].breve; pede(); SOM.tocar('seleciona', .7) };
     bs.forEach((b, n) => { b.onclick = () => { if (n === esc || performance.now() - tPoe > 350) poe(n) }; b.onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const j = (n + d + nt) % nt; poe(j); bs[j].focus() } });
     /* a escolha não volta atrás: primeiro toque pergunta (foco no Cancelar), e o Confirmar ignora o toque duplo */
     const pede = foco => { X.innerHTML = `<button type="button" class="bt sim" id="arCs" ${esc === null ? 'aria-disabled="true"' : ''}><span>Escolher</span></button>`; const S = X.firstChild; S.onclick = () => { if (esc === null) { SOM.tocar('erro', .4); return } pergunta() }; if (foco) S.focus({ preventScroll: true }) };
     const pergunta = () => { const nm = AR[tres[esc]][1], t0 = performance.now(); SOM.tocar('toque'); X.innerHTML = `<button type="button" class="bt"><span>Cancelar</span></button><button type="button" class="bt sim" id="arCs"><span>Confirmar<i class="nmc">: ${nm}</i></span></button>`; const [c, s] = X.children; s.setAttribute('aria-label', `Confirmar: ${nm}`); c.setAttribute('aria-label', `Cancelar. Confirmar ${nm} não poderá ser desfeito`); c.onclick = () => { SOM.tocar('fecha', .5); pede(true) }; s.onclick = () => { if (performance.now() - t0 > 350) confirmado() }; c.focus({ preventScroll: true }) };
-    const confirmado = async () => { if (ocupado) return; ocupado = true; const [k, nm] = AR[tres[esc]]; X.innerHTML = '<p class="ar-cf" role="status">Aguarde…</p>'; const R = await PONTE.arcano({ action: 'arcano.escolher', escolha: V.escolha.id, arcano: k });
-      if (!R.ok) { ocupado = false; if (!el.isConnected) return; SOM.tocar('erro', .5); pede(true); X.insertAdjacentHTML('afterbegin', `<p class="ar-cf" role="alert">${R.erro}</p>`); return }
-      sel = tres[esc]; giroAcum = -sel * 360 / 22; poeV(R.d); if (!el.isConnected) return;
+    const confirmado = async () => { if (ocupado) return; ocupado = true; const [k, nm] = AR[tres[esc]]; X.innerHTML = '<p class="ar-cf" role="status" tabindex="-1">Aguarde…</p>'; X.firstChild.focus({ preventScroll: true }); const R = await PONTE.arcano({ action: 'arcano.escolher', escolha: E.id, arcano: k });
+      if (!R.ok) {
+        ocupado = false; SOM.tocar('erro', .5); if (vivo) { pede(true); X.insertAdjacentHTML('afterbegin', `<p class="ar-cf" role="alert">${R.erro}</p>`) } else SIS.toast(`${nm}: ${R.erro}`);
+        await busca(); if (JSON.stringify(V && V.escolha) !== foto && naTela()) { if (vivo) SIS.toast(R.erro); SIS.refaz(true) } return;   // a escolha mudou no servidor: a tela acompanha
+      }
+      sel = tres[esc]; giroAcum = -sel * 360 / 22; if (R.d) poeV(R.d); else await busca(); if (!vivo) { SIS.toast(`${nm} agora é seu.`); if (naTela()) SIS.refaz(true); return }
       X.innerHTML = ''; SOM.tocar('sobe'); el.querySelector('.ar-tres').classList.add('feito'); B.innerHTML = `<b>${nm} agora é seu.</b>`; const r = bs[esc].getBoundingClientRect(); SIS.raios(r.left + r.width / 2, r.top + r.height / 2, SIS.cor('--ouro')); ts = setTimeout(() => SOM.tocar('premio'), 200);
       tt = setTimeout(() => { if (!el.isConnected) return; focar = true; SIS.refaz(true) }, calmo.matches ? 1200 : 2200) };
-    pede(); return () => { clearTimeout(tt); clearTimeout(ts) };
+    pede(); const confere = () => busca().then(() => { if (vivo && !ocupado && JSON.stringify(V && V.escolha) !== foto) SIS.refaz(true) }); confere(); document.addEventListener('ponte-volta', confere);
+    return () => { vivo = false; clearTimeout(tt); clearTimeout(ts); document.removeEventListener('ponte-volta', confere) };
   }
 
   SIS.telas.arcanos = {
@@ -69,9 +77,15 @@
       }
       /* confirmação no lugar do botão, com Cancelar: nada some sozinho */
       function confirma(box, rotulo, texto, travado, corpo, feito) {
-        const manda = async b => { const k = chave(), r = b.getBoundingClientRect(); box.innerHTML = '<p class="ar-cf" role="status">Aguarde…</p>'; const R = await PONTE.arcano({ ...corpo, arcano: k }); if (!vivo) { if (R.ok) poeV(R.d); return }
-          if (!R.ok) { SOM.tocar('erro', .5); if (chave() === k && box.isConnected) { ini(true); box.insertAdjacentHTML('afterbegin', `<p class="ar-cf" role="alert">${R.erro}</p>`) } else SIS.toast(R.erro); return }
-          const de = V.fragmentos; poeV(R.d); if (!R.d) return SIS.refaz(true); if (chave() !== k) return pinta(); feito(r, de) };
+        const manda = async b => { const k = chave(), nm = AR[sel][1], r = b.getBoundingClientRect(); box.innerHTML = '<p class="ar-cf" role="status" tabindex="-1">Aguarde…</p>'; box.firstChild.focus({ preventScroll: true }); const R = await PONTE.arcano({ ...corpo, arcano: k });
+          // saiu da tela ou girou a roda enquanto esperava: o resultado é dito do mesmo jeito
+          if (!vivo || chave() !== k) {
+            if (R.ok && R.d) poeV(R.d); else await busca();
+            if (!R.ok) SOM.tocar('erro', .5); SIS.toast(R.ok ? (corpo.action === 'arcano.evoluir' ? `${nm}: <strong>Estágio ${NUM[SEUS[k] ? SEUS[k].e : corpo.de + 1]}</strong> alcançado.` : `${nm} despertou. Estágio 0, A Essência.`) : `${nm}: ${R.erro}`);
+            if (vivo) pinta(); else if (naTela()) SIS.refaz(true); return;
+          }
+          if (!R.ok) { SOM.tocar('erro', .5); if (chave() === k && box.isConnected) { ini(true); box.insertAdjacentHTML('afterbegin', `<p class="ar-cf" role="alert">${R.erro}</p>`) } else SIS.toast(R.erro); busca().then(mudou => { if (vivo && mudou) { SIS.toast(R.erro); SIS.refaz(true) } }); return }
+          const de = V.fragmentos; if (!R.d) { await busca(); return SIS.refaz(true) } poeV(R.d); feito(r, de) };
         const ini = foco => { box.innerHTML = `<button type="button" class="bt sim" ${travado ? 'aria-disabled="true"' : ''}><span>${rotulo}</span></button>`; const b = box.firstChild; b.onclick = () => { if (travado) { SOM.tocar('erro', .5); b.classList.remove('nega'); void b.offsetWidth; b.classList.add('nega'); diz(travado); return } SOM.tocar('seleciona', .7); box.innerHTML = `<p class="ar-cf" id="arCf">${texto}</p><button type="button" class="bt" aria-describedby="arCf"><span>Cancelar</span></button><button type="button" class="bt sim" aria-describedby="arCf"><span>Confirmar</span></button>`; const [x, s] = box.querySelectorAll('button'), t0 = performance.now(); x.onclick = () => { SOM.tocar('fecha', .5); ini(true) }; s.onclick = ev => { if (performance.now() - t0 < 350) return; manda(ev.currentTarget) }; x.focus({ preventScroll: true }) }; if (foco) b.focus({ preventScroll: true }) }; ini();
       }
       function desperta() {
@@ -135,8 +149,8 @@ ${!m ? `${equipe ? '' : '<p class="ar-prox">Os números são o preço de cada Es
       mede(); giro.style.transition = aro.style.transition = 'none'; gira(); requestAnimationFrame(() => requestAnimationFrame(() => { giro.style.transition = aro.style.transition = '' })); pinta(false);
       const PG = SIS.paginas(el, [[$('#arR'), 'Roda', { ordem: 0 }], [$('#arI'), 'Arcano', { ordem: 1 }], [$('#arS'), 'Estágios', { ordem: 2 }]]), ro = new ResizeObserver(mede); ro.observe(roda);
       if (focar) { focar = false; giro.children[sel].focus({ preventScroll: true }) }
-      busca().then(mudou => { if (vivo && mudou) SIS.refaz(true) });
-      return () => { vivo = false; PG.solta(); ro.disconnect(); T.forEach(clearTimeout); altar && altar.v.remove() };
+      const confere = () => busca().then(mudou => { if (vivo && mudou) SIS.refaz(true) }); confere(); document.addEventListener('ponte-volta', confere);
+      return () => { vivo = false; document.removeEventListener('ponte-volta', confere); PG.solta(); ro.disconnect(); T.forEach(clearTimeout); altar && altar.v.remove() };
     }
   };
 })();

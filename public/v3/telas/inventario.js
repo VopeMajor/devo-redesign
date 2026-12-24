@@ -167,8 +167,10 @@
       [cel, baixo, alta, meio].forEach(m => m.addEventListener('change', re));
       pintaFiltros(); pintaGrade(); pintaDetalhe();
       if (erro) { const b = el.querySelector('#ivRefaz'); b.onclick = () => { SOM.tocar('toque'); erro = ''; SIS.refaz(true) } }
-      else { const antes = JSON.stringify(ITENS); PONTE.busca('inventario').then(r => { if (r.ok) ITENS = r.d; else if (!ITENS) erro = r.erro; if (vivo && JSON.stringify(ITENS) + erro !== antes) SIS.refaz(true) }) }
-      return () => { vivo = false; try { localStorage.setItem('devo-v3-inventario', Date.now()) } catch {} clearTimeout(tVolta); PG.solta(); [cel, baixo, alta, meio].forEach(m => m.removeEventListener('change', re)) };
+      else confere();
+      function confere() { const antes = JSON.stringify(ITENS); PONTE.busca('inventario').then(r => { if (r.ok) ITENS = r.d; else if (!ITENS) erro = r.erro; if (vivo && JSON.stringify(ITENS) + erro !== antes) SIS.refaz(true) }) }
+      document.addEventListener('ponte-volta', confere);
+      return () => { vivo = false; document.removeEventListener('ponte-volta', confere); try { localStorage.setItem('devo-v3-inventario', Date.now()) } catch {} clearTimeout(tVolta); PG.solta(); [cel, baixo, alta, meio].forEach(m => m.removeEventListener('change', re)) };
     }
   };
 })();

@@ -196,7 +196,7 @@
         };
         const tecla = e => { if (e.key === 'Escape') { e.preventDefault(); fecha() } if (e.key === 'Tab') { e.preventDefault(); j.querySelector('#clRevOk').focus() } };
         document.addEventListener('keydown', tecla, true);
-        v.addEventListener('click', e => { if (e.target === v || e.target.closest('#clRevOk')) fecha() });
+        const nasceu = performance.now(); v.addEventListener('click', e => { if ((e.target === v && performance.now() - nasceu > 450) || e.target.closest('#clRevOk')) fecha() });
         j.querySelector('#clRevOk').focus({ preventScroll: true });
         const tira = SIS.camada(() => fecha()), solta = () => { fechando = true; document.removeEventListener('keydown', tecla, true); v.remove() }; limpa.push(solta);
       };
