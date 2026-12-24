@@ -301,5 +301,8 @@ export type VirtudesMesa = {
 
 /** Evolução de Estágio. `total`/`ganhos` só vêm para a equipe (o jogador não vê números de P.P.). */
 export type EvolucaoResultado = { ok: true; arcano: ArcanoKey; de: number; para: number; original: boolean; total?: number; ganhos?: Record<VirtudeKey, number> }
+/** Regra do dono (24/12/2026): quem ainda não tem Arcano não desperta um com o Grande Fragmento. */
+export const SEM_PRIMEIRO_ARCANO = 'O Grande Fragmento Arcano só desperta outro Arcano depois que você tiver o primeiro.'
+
 /** Resposta do jogador ao evoluir ou despertar (sem P.P.). */
 export type ArcanoAcaoResultado = { ok: true; arcano: ArcanoKey; estagio: number; fragmentos: number; grandesFragmentos: number; jaFeito?: boolean }

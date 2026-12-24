@@ -19,7 +19,7 @@ import type { CasaMapaPayload } from '@/lib/devo/casa-aparencia'
 import { lerImagem, type MeusCosmeticos, urlImagem } from '@/lib/devo/cosmeticos'
 import { arteEssencia } from '@/lib/devo/essencias-arte'
 import type { InventoryItem, ItemKind } from '@/lib/devo/progresso'
-import { AFINIDADE_ROTULO, CUSTO_ESTAGIO, TEXTOS_VIRTUDES, VIRTUDES } from '@/lib/devo/virtudes'
+import { AFINIDADE_ROTULO, CUSTO_ESTAGIO, SEM_PRIMEIRO_ARCANO, TEXTOS_VIRTUDES, VIRTUDES } from '@/lib/devo/virtudes'
 import { ArcadeUnlock } from '@/components/devo/arcade/arcade-unlock'
 import { useCalendario } from '@/components/devo/calendario/dados'
 import { useCenas } from '@/components/devo/dialogo'
@@ -102,7 +102,7 @@ function arteDoItem(i: InventoryItem): string | null {
   return i.kind === 'capsula' ? '/images/poco/itens/capsula-128.webp' : null
 }
 const BUSCAS: Record<string, () => Promise<unknown>> = {
-  virtudes: async () => ({ ...(await pede<object>('/api/virtudes')), textos: TEXTOS_VIRTUDES, nomes: VIRTUDES, rotulos: AFINIDADE_ROTULO, custos: CUSTO_ESTAGIO }),
+  virtudes: async () => ({ ...(await pede<object>('/api/virtudes')), textos: TEXTOS_VIRTUDES, semPrimeiro: SEM_PRIMEIRO_ARCANO, nomes: VIRTUDES, rotulos: AFINIDADE_ROTULO, custos: CUSTO_ESTAGIO }),
   /** A peça de perfil que o jogador está usando (a moldura primeiro). */
   cosmetico: async () => {
     const c = await pede<MeusCosmeticos>('/api/cosmeticos')

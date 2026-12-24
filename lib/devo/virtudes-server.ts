@@ -39,6 +39,7 @@ import {
   ordemValida,
   VIRTUDE_KEYS,
   type VirtudeKey,
+  SEM_PRIMEIRO_ARCANO,
   VIRTUDES,
   type VirtudesMesa,
   type VirtudesPayload,
@@ -691,6 +692,7 @@ export async function evoluirArcano(playerId: string, arcanoRaw: unknown, deRaw?
 /**
  * O JOGADOR desperta outro Arcano com um Grande Fragmento Arcano: entra no Estágio 0 ("A Essência"), com Estágio
  * próprio. O original continua o mesmo (e continua definindo as Virtudes). Já tem esse Arcano → nada muda.
+ * Só quem já tem o primeiro Arcano (dono, 24/12/2026); a equipe não tem restrição.
  */
 export async function despertarArcano(playerId: string, arcanoRaw: unknown): Promise<ArcanoAcaoResultado> {
   if (!isArcano(arcanoRaw)) throw new RecordError('Arcano desconhecido.')
@@ -701,6 +703,10 @@ export async function despertarArcano(playerId: string, arcanoRaw: unknown): Pro
     await garantirOriginal(c, playerId)
     const [ja] = await run<{ estagio: number }>(c, 'SELECT estagio FROM player_arcanos WHERE player_id = $1 AND arcano = $2', [playerId, arcano])
     if (ja) return { ok: true, arcano, estagio: ja.estagio, ...(await saldoDe(c, playerId)), jaFeito: true }
+    if (!equipe) {
+      const [original] = await run(c, 'SELECT 1 FROM player_arcanos WHERE player_id = $1 AND original', [playerId])
+      if (!original) throw new RecordError(SEM_PRIMEIRO_ARCANO, 409)
+    }
     if (!equipe)
       await consumeItem({ playerId, item: ITEM_GRANDE_FRAGMENTO, quantidade: 1, motivo: 'arcano.despertar', ref: arcano, atorId: playerId, idem: `arcano:despertar:${playerId}:${arcano}` }, c).catch((err) => {
         throw err instanceof RecordError && err.status === 409 ? new RecordError('Você precisa de um Grande Fragmento Arcano para despertar outro Arcano.', 409) : err

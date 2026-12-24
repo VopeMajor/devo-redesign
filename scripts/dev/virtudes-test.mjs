@@ -408,6 +408,25 @@ await test('jogador paga 100 Fragmentos pelo Estágio III do original: P.P. espa
   assert(errado.status === 409, `Estágio de outra tela: ${errado.status}`)
 })
 
+await test('sem o primeiro Arcano, o Grande Fragmento não desperta nada e não é gasto', async () => {
+  const antes = await q('SELECT arcano, estagio, original, origem FROM player_arcanos WHERE player_id = $1', [jog.id])
+  const [pl] = await q('SELECT arcano, arcano_estagio FROM players WHERE id = $1', [jog.id])
+  await dar(jog.id, 'grande_fragmento_arcano', 1, `vt:${jog.id}:grande:sem`)
+  await q('UPDATE players SET arcano = NULL WHERE id = $1', [jog.id])
+  await q('DELETE FROM player_arcanos WHERE player_id = $1', [jog.id])
+  const r = await jog.virt({ action: 'arcano.despertar', arcano: 'lua' })
+  const resta = await saldo(jog.id, 'grande_fragmento_arcano')
+  const tem = await q('SELECT arcano FROM player_arcanos WHERE player_id = $1', [jog.id])
+  // devolve o estado de antes para os testes seguintes
+  await q('UPDATE players SET arcano = $2, arcano_estagio = $3 WHERE id = $1', [jog.id, pl.arcano, pl.arcano_estagio])
+  await q('DELETE FROM player_arcanos WHERE player_id = $1', [jog.id])
+  for (const a of antes) await q('INSERT INTO player_arcanos (player_id, arcano, estagio, original, origem) VALUES ($1, $2, $3, $4, $5)', [jog.id, a.arcano, a.estagio, a.original, a.origem])
+  await q("UPDATE player_items SET quantity = 0 WHERE player_id = $1 AND item_key = 'grande_fragmento_arcano'", [jog.id])
+  assert(r.status === 409 && /primeiro/.test(r.json?.error ?? ''), `esperado 409: ${r.status} ${r.text}`)
+  assert(resta === 1, `o Grande Fragmento continua com o jogador: ${resta}`)
+  assert(tem.length === 0, 'nenhum Arcano entrou')
+})
+
 await test('Grande Fragmento Arcano desperta outro Arcano no Estágio 0; o original continua definindo as Virtudes', async () => {
   const sem = await jog.virt({ action: 'arcano.despertar', arcano: 'lua' })
   assert(sem.status === 409 && /Grande Fragmento/.test(sem.json?.error ?? ''), `sem Grande Fragmento: ${sem.status} ${sem.text}`)

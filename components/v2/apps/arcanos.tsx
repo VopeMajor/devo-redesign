@@ -3,7 +3,7 @@
 import { Fragment, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import { playSfx } from '@/lib/devo/audio'
 import { arteDe, comum, type ArteTipo } from '@/lib/devo/arcanos-arte'
-import { type ArcanoKey, type ArcanoVista, custoDoProximo, ESTAGIO_MAX, type EstagioVista, numeralEstagio, VIRTUDES, type VirtudesPayload } from '@/lib/devo/virtudes'
+import { type ArcanoKey, type ArcanoVista, custoDoProximo, ESTAGIO_MAX, type EstagioVista, numeralEstagio, SEM_PRIMEIRO_ARCANO, VIRTUDES, type VirtudesPayload } from '@/lib/devo/virtudes'
 import { sentir } from '@/components/devo/arcanos/fx'
 import { useVirtudes } from '@/components/devo/virtudes/virtudes-app'
 import { erroTexto, Seta } from '../comum'
@@ -549,6 +549,11 @@ function Detalhe({
 
           {p ? (
             <Evolucao a={a} d={d} botao={botao} aviso={aviso} onEvoluir={onEvoluir} />
+          ) : !equipe && !d.arcano ? (
+            <section className="a-acao">
+              <h5>Despertar</h5>
+              <p>{SEM_PRIMEIRO_ARCANO}</p>
+            </section>
           ) : (
             <section className="a-acao">
               <h5>Despertar</h5>

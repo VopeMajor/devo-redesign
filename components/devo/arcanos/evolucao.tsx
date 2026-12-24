@@ -2,7 +2,7 @@
 
 import { Fragment, type ReactNode, useState } from 'react'
 import { playSfx } from '@/lib/devo/audio'
-import { type ArcanoVista, custoDoProximo, ESTAGIO_MAX, numeralEstagio, type VirtudesPayload } from '@/lib/devo/virtudes'
+import { type ArcanoVista, custoDoProximo, ESTAGIO_MAX, numeralEstagio, SEM_PRIMEIRO_ARCANO, type VirtudesPayload } from '@/lib/devo/virtudes'
 import { cn } from '@/lib/utils'
 import { Button } from '../kit/button'
 import { useVirtudes } from '../virtudes/virtudes-app'
@@ -204,6 +204,7 @@ export function DespertarArcano({ a, d, compacto }: { a: ArcanoVista; d: Liberad
   const equipe = d.verTodos
   const tem = d.grandesFragmentos
   const nome = a.titulo.replace(/^Arcano d[aoe]s? /, '')
+  if (!equipe && !d.arcano) return <p className={cn('font-body text-[15px] leading-relaxed text-dv-text-2', compacto && 'text-center')}>{SEM_PRIMEIRO_ARCANO}</p>
   return (
     <div className={cn('flex flex-col gap-2.5', compacto && 'items-center text-center')}>
       {!compacto && (
