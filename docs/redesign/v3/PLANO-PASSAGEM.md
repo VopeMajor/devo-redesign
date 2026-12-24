@@ -25,6 +25,12 @@ Protótipo aprovado: branch `ccr-a1dc3a06-5krin1`, `docs/redesign/v3/prova-siste
 
 Cada etapa: ligar, testar no jogo local com banco de teste, conferir tipos e build, publicar.
 
+## Etapa 2: Status, Mensagens, Cartas, Arcanos e Inventário (publicada em 24/12/2026, só para a equipe)
+
+Críticos 9,5 / 9,5 / 9,5 e supervisor 9,6. O Perfil ainda é o Record atual (`#perfil` abre por cima). Ficou para depois:
+descrição de cada figurinha, mandar ao quadro só o que mudou (`estado` vai inteiro), arte pintada do Grande Fragmento,
+frases da Aula da Coruja montadas do catálogo quando entrar coleção nova.
+
 ## Antes de abrir para todos os jogadores
 - Mostrar o cadeado e o motivo nas telas trancadas (Início, menu e Todas as telas): o motivo já chega em `PONTE.d.travas`.
 - A cerimônia de desbloqueio (`narrativa-host.tsx`, `cerimonia`) precisa contar em `coberto` e na entrada de histórico do
