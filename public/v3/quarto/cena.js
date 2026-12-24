@@ -18,7 +18,9 @@
     Object.assign(EU, r.d);
   }
   let acabouDeSair = false;   // a visita do Galo terminou agora: a próxima só bate quando você voltar à sala
-  const naPorta = () => PONTE.d.galo ? 'galo' : acabouDeSair ? null : EU.visita;
+  let QV = 'galo';   // quem está de visita na sala (o Galo ou o Simon)
+  let concluindo = false;   // a cena acabou e o servidor ainda está anotando: ninguém bate de novo
+  const naPorta = () => PONTE.d.galo && !concluindo ? 'galo' : acabouDeSair ? null : EU.visita;
 
   /* ---------- o cômodo atual ---------- */
   let C = null, CID = '', OBJ = {};
@@ -72,11 +74,11 @@
   let ES = 2, VW = SW, VH = SH, camX = 0, camY = 0, camAlvoX = 0, camAlvoY = 0;
   function medir() {
     const r = palco.getBoundingClientRect();
-    const celular = innerWidth <= 760;
+    const celular = innerWidth <= 760, deitado = innerHeight <= 560 && innerWidth > innerHeight;
     ES = Math.max(2, Math.floor(Math.min(r.width / SW, r.height / SH)));
     if (celular) ES = Math.max(2, Math.floor(Math.min(r.width / 190, r.height / SH)));
     // no celular os controles ficam numa faixa própria embaixo (DOCK), fora da arte
-    const DOCK = celular ? 150 : 0;
+    const DOCK = celular && !deitado ? 150 : 0;
     if (C && C.escala) ES = C.escala(r.width, r.height - DOCK, celular);
     VW = Math.min(SW, Math.floor(r.width / ES)); VH = Math.min(SH, Math.floor((r.height - DOCK) / ES));
     document.documentElement.style.setProperty('--mw', VW * ES + 'px'); document.documentElement.style.setProperty('--mh', VH * ES + 'px');
@@ -93,7 +95,7 @@
   function arte(id) {
     if (ARTE[id]) return ARTE[id];
     const im = new Image(); im.src = COMODOS[id].img;
-    return ARTE[id] = new Promise((ok, erro) => { im.onload = () => ok(im); im.onerror = e => { delete ARTE[id]; erro(e) } });   // falhou: a próxima tentativa baixa de novo
+    return ARTE[id] = new Promise((ok, erro) => { const nao = e => { delete ARTE[id]; erro(e) }, t = setTimeout(nao, 15000); im.onload = () => { clearTimeout(t); ok(im) }; im.onerror = e => { clearTimeout(t); nao(e) } });   // falhou: a próxima tentativa baixa de novo
   }
   let fundo = null, FD = null;   // os pixels do fundo (para saber se o pé está no tapete)
 
@@ -120,7 +122,7 @@
   }
   const tmp = document.createElement('canvas'); tmp.width = 80; tmp.height = 96; const tg = tmp.getContext('2d');
 
-  /* ---------- quem está de visita (o Galo na sala), com a folha do elenco ---------- */
+  /* ---------- quem está de visita (o Galo ou o Simon na sala), com a folha do elenco ---------- */
   const NPC = {};   // id → { ator, folha, pes, ficha }
   function visitas(quem = C.npc) {
     for (const k in NPC) delete NPC[k];
@@ -255,14 +257,14 @@
     });
   }
   function galoVai(pontos, vira) {
-    const n = NPC.galo; if (!n) return Promise.resolve();
+    const n = NPC[QV]; if (!n) return Promise.resolve();
     if (calmo.matches || pressa) { n.ator.para(); const [x, y] = pontos[pontos.length - 1]; n.ator.x = x; n.ator.y = y; if (vira != null) n.ator.olha(vira); quadroAnt = ''; ANIMA.acorda(); return Promise.resolve() }
     const pr = n.ator.anda(pontos, { vira }); ANIMA.acorda(); return pr;
   }
   // o Galo aparece e some com um esmaecer curto (220 ms), não de uma vez
-  const galoEm = (x, y, dir) => { const n = NPC.galo; if (!n) return; n.ator.para(); n.ator.x = x; n.ator.y = y; n.ator.olha(dir); quadroAnt = ''; ANIMA.acorda() };
+  const galoEm = (x, y, dir) => { const n = NPC[QV]; if (!n) return; n.ator.para(); n.ator.x = x; n.ator.y = y; n.ator.olha(dir); quadroAnt = ''; ANIMA.acorda() };
   function galoMostra(sim) {
-    const n = NPC.galo; if (!n) return Promise.resolve(); n.alfaAlvo = sim ? 1 : 0; if (sim) n.oculto = false;
+    const n = NPC[QV]; if (!n) return Promise.resolve(); n.alfaAlvo = sim ? 1 : 0; if (sim) n.oculto = false;
     if (calmo.matches || pressa) { n.alfa = n.alfaAlvo; n.oculto = !sim; quadroAnt = ''; ANIMA.acorda(); return Promise.resolve() }
     ANIMA.acorda(); return espera(240);
   }
@@ -272,20 +274,20 @@
   function adianta() {   // a próxima ação vai começar (ou a cena fecha): todo mundo chega onde ia
     pressa = true; for (const f of [...esperas]) f(); esperas.clear();
     if (P.rota) { const [x, y] = P.rota[P.rota.length - 1]; P.x = x; P.y = y; P.rota = null; P.auto = false }
-    const n = NPC.galo; if (n) { if (n.ator.rota) n.ator.conclui(); if (n.alfaAlvo != null) { n.alfa = n.alfaAlvo; n.oculto = !n.alfa } }
+    const n = NPC[QV]; if (n) { if (n.ator.rota) n.ator.conclui(); if (n.alfaAlvo != null) { n.alfa = n.alfaAlvo; n.oculto = !n.alfa } }
     quadroAnt = ''; ANIMA.acorda();
   }
   function revela() {   // a materialização do Sistema: uma coluna de luz ciano com faíscas quadradas, nos pés do Anfitrião
-    const n = NPC.galo; if (!n) return;
+    const n = NPC[QV]; if (!n) return;
     clarao.style.left = Math.round((n.ator.x - camX) * ES) + 'px'; clarao.style.top = Math.round((n.ator.y - camY) * ES) + 'px';
     clarao.style.setProperty('--es', ES);
     clarao.classList.remove('vai'); void clarao.offsetWidth; clarao.classList.add('vai'); SOM.tocar('aviso', .6);
     extraLuz = [[n.ator.x, n.ator.y - 24, 46]]; luzes(true);   // o ciano toca o tapete e o Anfitrião
     clearTimeout(clarao.t); clarao.t = setTimeout(() => { clarao.classList.remove('vai'); extraLuz = []; luzes(true) }, calmo.matches ? 1200 : 1400);
   }
-  const olhaGalo = () => NPC.galo.ator.x;
+  const olhaGalo = () => NPC[QV].ator.x;
   const PALCO = {
-    breu: () => { apaga(1, 0); escuro(0, 0); galoEm(52, 178, 0); NPC.galo.alfa = NPC.galo.alfaAlvo = 0; NPC.galo.oculto = true; P.x = 52; P.y = 176; P.rota = null; P.auto = false; vira(0); camera(true) },
+    breu: () => { apaga(1, 0); escuro(0, 0); galoEm(52, 178, 0); NPC[QV].alfa = NPC[QV].alfaAlvo = 0; NPC[QV].oculto = true; P.x = 52; P.y = 176; P.rota = null; P.auto = false; vira(0); camera(true) },
     chega: async () => { somCena.porta(); apaga(0, 1600); await espera(500); await jogadorVai([[52, 204], [150, 226]], 2) },
     portaAtras: () => somCena.fecha(),
     tempo: () => {   // o relógio de cima mostra o tempo recebido na hora em que ele é anunciado
@@ -311,28 +313,36 @@
       foco = olhaGalo; galoEm(482, 178, 0); await galoMostra(true);
       await galoVai([[482, 204], [430, 214], [330, 220], [308, 234]], 2); vira(1); foco = null;
     },
-    galoPorta: async () => { foco = () => Math.min(NPC.galo.ator.x + VW * .32, (NPC.galo.ator.x + P.x) / 2);   // ele e a direção em que olha
+    galoPorta: async () => { foco = () => Math.min(NPC[QV].ator.x + VW * .32, (NPC[QV].ator.x + P.x) / 2);   // ele e a direção em que olha
       const ida = galoVai([[200, 238], [64, 214], [52, 200]], 2); await espera(400); vira(1); await ida },   // chega à porta olhando para você
-    portaFecha: async () => { const n = NPC.galo; n.ator.olha(3); await espera(250); await galoMostra(false); somCena.fecha(); foco = null },
+    portaFecha: async () => { const n = NPC[QV]; n.ator.olha(3); await espera(250); await galoMostra(false); somCena.fecha(); foco = null },
   };
+  /* Simon, o carteiro: a campainha, o olho mágico, a porta; ele pode entrar pela casa (a passagem) e volta à entrada */
+  const olhoM = camada('olho-m'); olhoM.innerHTML = '<img src="/v3/quarto/img/olho-magico.webp" alt="">'; $('#mundo').append(olhoM);
+  const olhoFecha = () => { olhoM.classList.remove('on'); document.body.classList.remove('no-olho') };
+  Object.assign(PALCO, {
+    toca: () => { olhoFecha(); if (C.entradas) vira(3); somCena.campainha() },
+    olho: () => { vira(3); olhoM.classList.add('on'); document.body.classList.add('no-olho') },
+    simonPorta: async () => { olhoFecha(); somCena.porta(); await jogadorVai([[96, 212], [128, 218]], 1); vira(1); foco = null; galoEm(52, 178, 0); await galoMostra(true); await galoVai([[56, 208]], 2) },
+    simonEntra: async () => { foco = olhaGalo; await galoVai([[84, 200], [300, 202], [330, 197], [460, 198], [482, 198], [482, 178]], 3); await galoMostra(false); foco = null; vira(2) },
+    simonVolta: async () => { foco = olhaGalo; galoEm(482, 178, 0); await galoMostra(true); await galoVai([[482, 200], [330, 199], [300, 203], [84, 202], [56, 208]], 2); vira(1); foco = null },
+    simonSai: async () => { await galoVai([[52, 186]], 3); await galoMostra(false); somCena.fecha() },
+  });
   const SEM_MONTAR = new Set(['portaAtras', 'tempo', 'revela', 'luzPisca']);   // ao retomar, som e clarão não se repetem (a campainha acende a sala: monta, muda)
   const SO_EFEITO = new Set(['portaAtras', 'escurece', 'sonho', 'luzPisca', 'tempo']);
   noite.addEventListener('animationend', () => noite.classList.remove('pisca'));
   noite.addEventListener('transitionend', () => { if (noite.style.opacity === '0') noiteViva = false });   // os furos de luz acompanham a câmera até a noite sumir de vez
-  // quem bate: o Galo vem para a visita da noite; o Simon ainda é recebido na Casa da versão atual, que abre por cima
-  function atende() {
-    if (naPorta() === 'galo') { abreVisita(); return }
-    SOM.tocar('confirma', .6); travado = true; PONTE.antiga('casa', 'sala');
-  }
+  // quem bate: o Galo vem para a visita da noite; o Simon é o primeiro a visitar a Casa
+  function atende() { abreVisita(naPorta()) }
   const espera1 = f => new Promise(ok => { const v = (k = 0) => f() || k > 80 ? ok(!!f()) : setTimeout(v, 100, k + 1); v() });
-  async function abreVisita() {
-    const V = window.VISITA_NOITE; if (emCena || !V) return;
+  async function abreVisita(quem = 'galo') {
+    const simon = quem === 'simon', V = simon ? window.VISITA_SIMON : window.VISITA_NOITE; if (emCena || !V) return; QV = simon ? 'simon' : 'galo';
     travado = true; segura.clear(); P.rota = null; P.anda = false;
-    const E = await PONTE.dialogo({ op: 'ler', cena: V.cena });
+    const E = simon ? { ok: true, fim: true } : await PONTE.dialogo({ op: 'ler', cena: V.cena });   // o Simon se conta de uma vez; o servidor só guarda como terminou
     if (!E.ok) { travado = false; aviso(E.erro); anuncia(PONTE.cru(E.erro)); return }
     if (CID !== 'sala') await entra('sala', null); travado = true;
-    visitas(C.visitante); if (!await espera1(() => !NPC.galo || (NPC.galo.folha && FOLHA)) || !NPC.galo) { travado = false; aviso('A visita não chegou. Tente de novo.'); return }
-    const n = NPC.galo; n.alfa = n.alfaAlvo = 0; n.oculto = true;
+    visitas({ [QV]: C.visitante[QV] }); if (!await espera1(() => !NPC[QV] || (NPC[QV].folha && FOLHA)) || !NPC[QV]) { travado = false; aviso('A visita não chegou. Tente de novo.'); return }
+    const n = NPC[QV]; n.alfa = n.alfaAlvo = 0; n.oculto = true;
     somPasso.liga(); conversando = true; emCena = true; seguraTempo = false; P.rota = null; P.auto = false;
     document.body.classList.add('em-cena'); campainhaOff();
     // continua de onde parou: o palco se monta de uma vez, sem som, até ali (o 1º passo daqui não existe no servidor)
@@ -343,15 +353,16 @@
         if (r && !SEM_MONTAR.has(r)) await PALCO[r](); if ('destino' in p) destino = p.destino }
       pressa = calado = false; camera(true);
     }
+    const disse = [], opcoes = {}; const acha = l => l.forEach(p => { if (p.esc) { opcoes[p.id] = p.esc; p.esc.forEach(o => acha(o.resp || [])) } }); if (simon) acha(V.passos);
     const falta = new Set(), pede = async (id, op) => { falta.add(id); const r = await PONTE.dialogo({ op, cena: V.cena, id }); if (r.ok) falta.delete(id); return r.ok };
     let tPasso = 0;
     CONVERSA.abre(ctxCena = {
-      quem: 'galo', nome: 'Galo', rotulo: V.titulo, roteiro: V.passos, tempo: PONTE.cru(E.tempo), fim: 'Encerrar a cena', desde, destino,
+      quem: QV, nome: V.nome || 'Galo', rotulo: V.titulo, roteiro: V.passos.filter(p => !p.so || p.so === PONTE.d.genero), tempo: PONTE.cru(E.tempo), fim: 'Encerrar a cena', desde, destino,
       genero: PONTE.d.genero, ganhou: false,
-      falante: { galo: n.ator, eu: J }, folhas: { galo: n.folha, eu: FOLHA },
-      elenco: { galo: ANIMA.ELENCO.galo, eu: ANIMA.ELENCO.jogador },
-      passoEm: k => { clearTimeout(tPasso); if (k) tPasso = setTimeout(() => PONTE.dialogo({ op: 'passo', cena: V.cena, passo: k - 1 }), 350) },
-      escolheu: async (id, i) => { seguraTempo = true; const r = await PONTE.dialogo({ op: 'escolher', cena: V.cena, id, opcao: i }); if (r.ganhou) ctxCena.ganhou = true; else seguraTempo = false; return r },
+      falante: { [QV]: n.ator, eu: J }, folhas: { [QV]: n.folha, eu: FOLHA },
+      elenco: { [QV]: ANIMA.ELENCO[QV], eu: ANIMA.ELENCO.jogador },
+      passoEm: k => { clearTimeout(tPasso); if (k && !simon) tPasso = setTimeout(() => PONTE.dialogo({ op: 'passo', cena: V.cena, passo: k - 1 }), 350) },
+      escolheu: async (id, i) => { if (simon) { disse.push(opcoes[id][i].op); return { ok: true } } seguraTempo = true; const r = await PONTE.dialogo({ op: 'escolher', cena: V.cena, id, opcao: i }); if (r.ganhou) ctxCena.ganhou = true; else seguraTempo = false; return r },
       efeito: id => { pede(id, 'efeito') },
       // uma ação por vez: a anterior termina (de uma vez, se ainda estava andando) antes de a próxima começar
       palco: async id => {
@@ -363,16 +374,26 @@
       pronto: () => Promise.resolve(atual), adianta, painelMudou: () => { painelOff = null },
       topoPainel: () => { const r = $('#mundo').getBoundingClientRect(); return r.top + (108 - camY) * ES },   // logo abaixo das chamas das velas (y 108 da arte): a borda não corta chama
       fecha: async () => {
-        const completa = ctxCena.completa; clearTimeout(tPasso);
+        const completa = ctxCena.completa || ctxCena.saida === 'ignorou'; clearTimeout(tPasso); olhoFecha();
         adianta(); await atual; atual = null; foco = null; pressa = false; seguraTempo = false;
         noite.classList.remove('pisca'); clearTimeout(noite.t); clarao.classList.remove('vai'); extraLuz = [];
-        if (completa) { for (const id of [...falta]) await pede(id, 'efeito'); const ok = await PONTE.dialogo({ op: 'concluir', cena: V.cena }); if (!ok.ok) aviso(ok.erro + ' A visita volta a aparecer quando a conexão voltar.') }
-        else { apaga(1, 150); await new Promise(ok => setTimeout(ok, calmo.matches ? 0 : 170)) }   // saiu no meio: um piscar de escuro e a sala volta a ser como era
+        if (completa) {   // a sala volta logo; o servidor anota por trás
+          if (simon) fimSimon(ctxCena.saida === 'ignorou' ? 'ignorou' : 'atendeu', disse);
+          else { concluindo = true; const cena = V.cena;
+          (async () => { for (const id of [...falta]) await pede(id, 'efeito'); const ok = await PONTE.dialogo({ op: 'concluir', cena }); if (!ok.ok) aviso(ok.erro + ' A visita volta a aparecer quando a conexão voltar.') })().catch(() => {}).finally(() => { concluindo = false; if (CID === 'sala' && !emCena) { porta(); marcasPos(); acaoPinta() } }) }
+        } else { apaga(1, 150); await new Promise(ok => setTimeout(ok, calmo.matches ? 0 : 170)) }   // saiu no meio: um piscar de escuro e a sala volta a ser como era
         if (completa) acabouDeSair = true;
         visitas({}); escuro(0, 900); apaga(0, 900); pintaTempo(); emCena = false; conversando = false; travado = false; document.body.classList.remove('em-cena'); porta(); marcasPos(); acaoPinta(); ANIMA.acorda(); cv.focus({ preventScroll: true });
-        if (completa) anuncia('Fim da cena.'); else { aviso('A visita continua de onde parou.'); anuncia('Fim da cena. A visita continua de onde parou.') }
+        if (completa) anuncia('Fim da cena.'); else { const t = simon ? 'A visita volta a bater na porta.' : 'A visita continua de onde parou.'; aviso(t); anuncia('Fim da cena. ' + t) }
       },
     });
+  }
+
+  async function fimSimon(fim, disse) {
+    if (fim === 'atendeu') EU.visita = null;
+    const r = await PONTE.visita({ fim, escolhas: disse, guardaChuva: disse.find(x => x === 'ficou' || x === 'deu') });
+    if (r.ok) { if (r.guardaChuva) { SOM.tocar('premio', .6); aviso('Guarda-chuva guardado no inventário'); anuncia('Guarda-chuva guardado no inventário') } return }
+    if (fim === 'atendeu') { EU.visita = 'simon'; if (CID === 'sala' && !emCena) { porta(); marcasPos(); acaoPinta() } aviso(r.erro + ' A visita volta a bater quando a conexão voltar.'); anuncia(PONTE.cru(r.erro)) }
   }
 
   /* ---------- quem bate à porta: a campainha toca e a porta da rua vira "Atender" ---------- */
@@ -388,7 +409,7 @@
   }
   // uma tela da versão atual abriu por cima: a cena para; ao voltar, confere quem ainda está na porta
   const coberta = () => document.documentElement.classList.contains('coberto');
-  document.addEventListener('ponte-volta', () => { quadroAnt = ''; ANIMA.acorda(); traz().catch(() => {}).then(() => { if (!emCena && !document.querySelector('.veu,.of-sobre')) travado = false; porta(); marcasPos(); acaoPinta(); ANIMA.acorda() }) });
+  document.addEventListener('ponte-volta', () => { quadroAnt = ''; ANIMA.acorda(); setTimeout(() => { if (!emCena && !document.querySelector('.veu,.of-sobre')) travado = false }, 700); traz().catch(() => {}).then(() => { if (!emCena && !document.querySelector('.veu,.of-sobre')) travado = false; porta(); marcasPos(); acaoPinta(); ANIMA.acorda() }) });
   document.addEventListener('ponte', () => { if (CID === 'sala' && !emCena && !!OBJ.porta.atende !== !!naPorta()) { porta(); marcasPos(); acaoPinta() } });
 
   function abreJanela(o) {
@@ -406,12 +427,12 @@
   }
 
   /* ---------- passagens: escada, porta, vão. Andar até sumir e trocar de cômodo (ou sair para o Sistema) ---------- */
-  let atravessando = false, tranca = -1e4; const TRANCADO = 'O andar dos quartos abre depois da sua primeira fabricação na mesa.';
+  let atravessando = false, vinha = null, tranca = -1e4; const TRANCADO = 'O andar dos quartos abre depois da sua primeira fabricação na mesa.';
   function atravessa(id) {
     if (atravessando) return; const o = OBJ[id];
     if (o.vai === 'quarto' && EU.etapa < 3) { segura.clear(); P.rota = null; if (performance.now() - tranca < 2500) return; tranca = performance.now(); SOM.tocar('erro', .5); aviso(TRANCADO); anuncia(TRANCADO); return }
     if (o.sai && C.sair) { C.sair(); return }   // o lugar tem a sua despedida
-    atravessando = true; travado = true; segura.clear();
+    atravessando = true; travado = true; segura.clear(); vinha = [P.x, P.y];
     P.rota = o.saida ? o.saida(P) : [[o.alvo[0], o.alvo[1]]]; P.depois = null; P.auto = true;
     SOM.tocar('passa', .5);
     if (o.sai) { if (o.aviso) anuncia(o.aviso); setTimeout(() => linkSai(), calmo.matches ? 0 : 500); return }
@@ -421,7 +442,12 @@
   async function muda(id, deOnde) {
     mundo.classList.add('troca', 'apaga');
     await new Promise(ok => setTimeout(ok, calmo.matches ? 0 : 240));
-    try { await entra(id, deOnde) } catch { atravessando = false; travado = false }
+    const demora = setTimeout(() => aviso('Abrindo…'), 800);
+    try { await entra(id, deOnde) } catch {   // o cômodo não veio: você volta para onde estava
+      atravessando = false; travado = false; P.rota = null; P.auto = false; P.depois = null; if (vinha) [P.x, P.y] = vinha; ANIMA.acorda();
+      SOM.tocar('erro', .5); aviso('O cômodo não carregou. Confira a conexão.'); anuncia('O cômodo não carregou. Confira a conexão.');
+    }
+    clearTimeout(demora);
     mundo.classList.remove('apaga'); setTimeout(() => mundo.classList.remove('troca'), 260);   // a entrada da página (0,5 s / 0,7 s) continua a de antes
   }
   let saindo = false, linkPronto = null;
@@ -544,9 +570,9 @@
         adiante = advX;
       }
     }
-    let ox = P.x; if (emCena && NPC.galo) { const gx = NPC.galo.ator.x; if (foco) ox = foco(); else if (!NPC.galo.oculto && Math.abs(gx - P.x) < VW - 60) ox = (gx + P.x) / 2 }
+    let ox = P.x; if (emCena && NPC[QV]) { const gx = NPC[QV].ator.x; if (foco) ox = foco(); else if (!NPC[QV].oculto && Math.abs(gx - P.x) < VW - 60) ox = (gx + P.x) / 2 }
     if (emCena && conversando && document.body.classList.contains('conversa-pe')) ox -= 30;   // celular: o retrato fica à esquerda; a cena anda um pouco para o lado, e o boneco não fica embaixo dele
-    camAlvoX = Math.max(0, Math.min(SW - VW, ox - VW / 2 + adiante)); camAlvoY = Math.max(0, Math.min(SH - VH, P.y - (C.camY || 40) + (conversando && document.body.classList.contains('conversa-pe') ? subida() : 0) - VH / 2));   // celular conversando: a cena sobe e o painel de escolhas não raspa os pés
+    camAlvoX = Math.max(0, Math.min(SW - VW, ox - VW / 2 + adiante)); camAlvoY = Math.max(0, Math.min(SH - VH, P.y - (C.camY || 40) - (VH < 200 ? C.camBaixa || 0 : 0) + (conversando && document.body.classList.contains('conversa-pe') ? subida() : 0) - VH / 2));   // celular conversando: a cena sobe e o painel de escolhas não raspa os pés
     if (emCena && innerHeight <= 500 && document.querySelector('.cv-painel:not([hidden])')) camAlvoY = 0;   // celular deitado com a janela aberta: na faixa de cima só a parede (nenhuma cabeça solta)
     if (emCena && document.body.classList.contains('conversa-pe') && innerHeight > 500) {   // celular em pé com a janela do Sistema: ela corta os dois na cintura
       const pn = document.querySelector('.cv-painel:not([hidden])');
@@ -610,11 +636,11 @@
     if (FOLHA) { anda(dt); camera(false); ANIMA.atualiza(J, dt, now, !FOTO) }
     for (const n of Object.values(NPC)) if (n.folha) ANIMA.atualiza(n.ator, dt, now, !FOTO);
     if (esperaJ && !P.rota) { const f = esperaJ; esperaJ = null; f() }
-    if (emCena && NPC.galo) { const a = NPC.galo.ator, q = a.rota && !NPC.galo.oculto ? Math.floor(a.dist / TEMPO.passo) % 4 : -1;   // os passos dele também soam (mais graves)
+    if (emCena && NPC[QV]) { const a = NPC[QV].ator, q = a.rota && !NPC[QV].oculto ? Math.floor(a.dist / TEMPO.passo) % 4 : -1;   // os passos dele também soam (mais graves)
       if (q !== passoGalo && (q === 1 || q === 3)) somPasso.passo(.07, 380); passoGalo = q }
     for (const n of Object.values(NPC)) if (n.alfaAlvo != null && n.alfa !== n.alfaAlvo) { n.alfa = Math.max(0, Math.min(1, n.alfa + Math.sign(n.alfaAlvo - n.alfa) * dt / .22)); if (n.alfa === 0) n.oculto = true; quadroAnt = '' }
     if (emCena || noiteViva) luzes();
-    if (emCena) { if (clarao.classList.contains('vai') && NPC.galo) { clarao.style.setProperty('--es', ES); clarao.style.left = Math.round((NPC.galo.ator.x - camX) * ES) + 'px'; clarao.style.top = Math.round((NPC.galo.ator.y - camY) * ES) + 'px' } }
+    if (emCena) { if (clarao.classList.contains('vai') && NPC[QV]) { clarao.style.setProperty('--es', ES); clarao.style.left = Math.round((NPC[QV].ator.x - camX) * ES) + 'px'; clarao.style.top = Math.round((NPC[QV].ator.y - camY) * ES) + 'px' } }
     if (marcaChao) { marcaChao.t += dt; if (marcaChao.t >= .6) marcaChao = null }   // a marca do clique some no tempo, desenhando ou não
     if (P.anda) marcasSob();
     const p = quemPerto(); if (p !== perto) { perto = p; acaoPinta(); marcasPos(); if (p) SOM.tocar('passa', .35) }
@@ -626,16 +652,21 @@
   }
 
   /* ---------- a etiqueta do Sistema sobre o que dá para examinar ---------- */
+  // nas Torres, no celular, o placar fica sobre a cena: a etiqueta que cairia embaixo dele desce
+  let hudR = null;
+  const sobHud = (a, b) => hudR && a < hudR.right && b > hudR.left ? hudR.bottom : 0;
   function marcasPos() {
+    { const h = naTorre && innerWidth <= 760 ? $('.hud-t') : null, q = h && h.getBoundingClientRect(), m = h && mundo.getBoundingClientRect(); hudR = q && q.bottom > m.top + 4 ? { left: q.left - m.left, right: q.right - m.left, bottom: q.bottom - m.top } : null }
     if (!marcas.children.length) return;
     for (const el of marcas.children) {
       const o = OBJ[el.dataset.o]; if (!o) continue;
       const W = VW * ES, meia = (el.offsetWidth || 120) / 2 + 6;
       const [ca, cb, cc] = o.caixa, saida = !!(o.vai || o.sai || o.fixa), lo = Math.max(ca, camX + 12), hi = Math.min(cc, camX + VW - 12), ax = saida ? o.ancora[0] : lo > hi ? Math.max(ca, Math.min(cc, camX + VW / 2)) : Math.max(lo, Math.min(hi, o.ancora[0])), t = saida ? 0 : Math.min(1, Math.abs(o.ancora[0] - ax) / 24), ay = o.ancora[1] + (Math.max(o.ancora[1], cb + 26) - o.ancora[1]) * t;   // âncora fora da câmera: vai para o meio da parte visível do objeto
       const x0 = Math.round((ax + (o.desvio || 0) - camX) * ES) + (o.lado && (o.ancora[1] - camY) * ES < (el.offsetHeight || 28) + 8 ? o.lado : 0), x = Math.max(meia, Math.min(W - meia, x0));   // a etiqueta não sai da tela
-      const alto = (el.offsetHeight || 28) + 8, y = Math.min(saida ? VH * ES - 4 : 1e6, Math.max(alto, Math.round((ay - camY) * ES)));   // nem por cima
+      const topo = sobHud(x - meia, x + meia), alto = (el.offsetHeight || 28) + 8 + topo, y = Math.min(saida ? VH * ES - 4 : 1e6, Math.max(alto, Math.round((ay - camY) * ES)));   // nem por cima
       const [a, , c] = o.caixa, vis = Math.max(0, Math.min(c, camX + VW) - Math.max(a, camX)) / (c - a); if (saida) el.classList.remove('fora'); else if (vis < .25) el.classList.add('fora'); else if (vis > .35) el.classList.remove('fora');   // some abaixo de 25% à vista e volta acima de 35% (com folga, para não piscar)   // as saídas ficam sempre à vista, presas na borda
       el.style.transform = `translate(${x}px,${y}px)`; el._r = [x - meia + 6, y - alto + 8, x + meia - 6, y];
+      { const m = (a + c) / 2, al = !saida ? '' : m > camX + VW - 6 ? 'd' : m < camX + 6 ? 'e' : ''; if (el.dataset.alem !== al) el.dataset.alem = al }   // o lugar está fora do quadro: a seta diz para que lado
       el.classList.toggle('on', perto === el.dataset.o);
     }
     marcasSob();
@@ -643,6 +674,7 @@
   // a etiqueta que cai em cima do jogador fica transparente (ele está na cena; a etiqueta não pode parecer colada nele)
   function marcasSob() {
     const a = (P.x - 15 - camX) * ES, b = (P.y - 84 - camY) * ES, c = (P.x + 15 - camX) * ES, d = (P.y - camY) * ES;
+    document.body.classList.toggle('sob-cruz', innerHeight <= 560 && a < 180 && d > VH * ES - 180);
     for (const el of marcas.children) { const q = el._r; el.classList.toggle('sob', !!q && q[0] < c && q[2] > a && q[1] < d && q[3] > b) }
   }
   marcas.addEventListener('pointerdown', e => { const m = e.target.closest('.marca'); if (!m || travado) return; e.preventDefault(); vaiAte(m.dataset.o) });
@@ -675,6 +707,7 @@
   cv.tabIndex = 0;
   let inicial = COMODOS[qs.get('c')] ? qs.get('c') : 'sala'; if (qs.has('visita')) inicial = 'sala'; const naIgreja = inicial === 'igreja', naTorre = qs.get('c') === 'torre';
   // na torre, quem ainda não tem a Casa anda com o boneco de fábrica
+  if (!naTorre && !naIgreja) arte(inicial).catch(() => {});   // a arte vem junto com os dados
   Promise.all([naTorre ? traz().catch(() => {}) : traz(), naIgreja && IGREJA.traz(), naTorre && TORRE.traz(qs.get('t'), qs.has('galo'))]).then(() => { if (naTorre) inicial = 'torre'; if (inicial === 'quarto' && EU.etapa < 3) inicial = 'sala'; if (naIgreja) inicial = IGREJA.comeco(); return Promise.all([arte(inicial), vestir()]) }).then(async () => {
     medir();
     await entra(inicial, null);

@@ -32,6 +32,7 @@ window.ANIMA = (() => {
     erick: { nome: 'Erick Zorak', folha: '/v3/npc/erick.webp', cintura: 62, rosto: [40, 1], perso: { andar: .8, piscar: 1.6, respira: 1.4, fala: 1.05 } },
     rato: { nome: 'Rato', folha: '/v3/npc/rato.webp', cintura: 64, rosto: [42, 3], perso: { piscar: .8, fala: .85 } },
     javali: { nome: 'Javali', folha: '/v3/npc/javali.webp', cintura: 62, rosto: [38, 4], perso: { andar: .92, piscar: 1.2, respira: 1.25, fala: .95 } },
+    simon: { nome: 'Simon', folha: '/v3/npc/simon.webp', cintura: 68, rosto: [41, 15], perso: { andar: 1.12, piscar: .9, respira: .95, fala: .82 } },
     coruja: { nome: 'Coruja', folha: '/v3/npc/coruja.webp', cintura: 66, rosto: [40, 10], perso: { piscar: 1.5, respira: 1.15 } },
   };
   const aleat = (a, b) => a + Math.random() * (b - a);

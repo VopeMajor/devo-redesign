@@ -156,7 +156,7 @@ export async function fimVisitaSimon(playerId: string, input: { fim?: unknown; g
       "SELECT resultado, detalhe FROM casa_visitas WHERE player_id = $1 AND npc = 'simon' FOR UPDATE",
       [playerId],
     )
-    if (ja?.resultado === 'atendeu') return { resultado: ja.resultado, detalhe: ja.detalhe, guardaChuva: false }
+    if (ja?.resultado === 'atendeu') return { resultado: ja.resultado, detalhe: ja.detalhe, guardaChuva: ja.detalhe?.guardaChuva === 'ficou' && guardaChuva === 'ficou' }   // pedido repetido: a mesma resposta
     const detalhe: Record<string, unknown> = { ...(guardaChuva ? { guardaChuva } : {}), ...(escolhas.length ? { escolhas } : {}) }
     await run(
       c,

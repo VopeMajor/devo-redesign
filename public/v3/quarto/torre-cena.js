@@ -223,6 +223,7 @@ window.TORRE = (() => {
     zona: [NX - 30, NY - 6, NX + 30, NY + 16], olha: 1, alvo: [NX + 22, NY + 4], caixa: [NX - 18, NY - 90, NX + 18, NY], ancora: [NX, NY - 96] };
 
   COMODOS.torre = {
+    camBaixa: 26,   // celular deitado: a câmera sobe e ninguém fica com a cabeça sob a barra
     k: cru(T.nome), n: 'O patamar', titulo: cru(T.nome), fora: true,
     rotulo: `O patamar da ${cru(T.nome)}. Ande com as setas ou WASD; E examina o que estiver perto.`,
     nada: 'Nada para examinar aqui. Chegue perto da escada, da saída' + (NPCID ? ` ou de ${obj.npc.n}.` : '.'),
@@ -249,7 +250,8 @@ window.TORRE = (() => {
       const k = $('.onde .k'), curto = cru(T.curto), nome = cru(T.nome); if (k && nome.endsWith(curto)) { k.textContent = curto; const p = document.createElement('span'); p.className = 'pre'; p.textContent = nome.slice(0, -curto.length); k.prepend(p) }
       hud();
       // a primeira vez nas Torres: o Galo apresenta tudo sozinho (ou de novo, quando pedem no mapa)
-      if (T.npc.id === 'galo' && (chamaGalo || !D.galoVista)) { const tenta = (k = 0) => { const n = QUARTO.NPC.galo; if (n && n.folha && QUARTO.FOLHA) apresentacao(); else if (k < 50) setTimeout(() => tenta(k + 1), 100) }; setTimeout(tenta, calmo.matches ? 0 : 900) }
+      if (T.npc.id === 'galo' && (chamaGalo || !D.galoVista)) { const tenta = (k = 0) => { if (subindo || document.body.classList.contains('janela') || CONVERSA.aberta) { setTimeout(() => tenta(k), 300); return }   // a ficha aberta vem primeiro
+        const n = QUARTO.NPC.galo; if (n && n.folha && QUARTO.FOLHA) apresentacao(); else if (k < 50) setTimeout(() => tenta(k + 1), 100) }; setTimeout(tenta, calmo.matches ? 0 : 900) }
     },
   };
 
@@ -293,7 +295,8 @@ window.TORRE = (() => {
   <div class="fa-ficha" id="faF"></div><p class="so-leitor" role="status" id="faLe"></p>
 </div></section>`);
     const J = v.firstElementChild, L = $('.fa-lista', J), F = $('#faF', J);
-    let fechou = false, pagando = false;
+    let fechou = false, pagando = false, tAbriu = 0, tCedo = 0;
+    const cedo = () => { tAbriu = performance.now(); J.classList.add('cedo'); clearTimeout(tCedo); tCedo = setTimeout(() => J.classList.remove('cedo'), 600) }; cedo();   // o botão que gasta só vale depois de um instante parado
     const fecha = depois => { if (fechou || pagando) return; fechou = true; solta(); document.removeEventListener('keydown', tecla); fechaVeu(v, () => { if (depois) depois(); else { ctx.fecha(); voltaFoco && voltaFoco.focus && voltaFoco.focus({ preventScroll: true }) } }) };
     // o voltar do aparelho fecha a ficha; com o andar sendo pago, ela espera a resposta
     const aoVoltar = () => { if (pagando) { solta = SIS.camada(aoVoltar); return } fecha() }; let solta = SIS.camada(aoVoltar);
@@ -315,14 +318,15 @@ window.TORRE = (() => {
 ${s.st === 'vencido' ? `<p class="fa-feito">O andar já foi vencido.</p>` : `
 <div class="fa-req"><span class="ic">${CRISTAL()}</span><span>Essência</span><b class="${ess >= s.custo ? 'ok' : 'falta'}">${Math.min(ess, s.custo)} / ${s.custo}</b></div>
 ${sel > 1 ? `<p class="fa-nota">Andar ${romano(sel)}: o dobro do anterior.</p>` : ''}
-${chs ? `<ul class="fa-ch">${chs}</ul><p class="fa-nota">${s.gasta ? 'As chaves são gastas ao subir.' : 'Basta ter as chaves; elas não são gastas.'}</p>` : ''}`}
+${chs ? `<ul class="fa-ch">${chs}</ul><p class="fa-nota chaves">${s.gasta ? 'As chaves são gastas ao subir.' : 'Basta ter as chaves; elas não são gastas.'}</p>` : ''}`}
 ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini" aria-hidden="true">${CHAVE(T)}</i>` : ''}${esc(s.rec)}</p>` : ''}
 <div class="fa-pe">${bt}</div>`;
       const sobe = $('#faSobe', F); if (sobe) sobe.onclick = async () => {
-        if (pagando) return; pagando = true; const n = sel; sobe.setAttribute('aria-disabled', 'true'); sobe.setAttribute('aria-busy', 'true'); sobe.firstElementChild.textContent = 'Subindo…';
+        if (pagando) return; if (performance.now() - tAbriu < 600) { cedo(); return } pagando = true; const n = sel; sobe.setAttribute('aria-disabled', 'true'); sobe.setAttribute('aria-busy', 'true'); sobe.firstElementChild.textContent = 'Subindo…';
         const r = await PONTE.torre({ op: 'sobe', torre: tid, andar: n }); pagando = false;
         if (!r.ok) {   // nada foi cobrado, ou a resposta não veio: a ficha mostra o motivo e o estado de agora
-          SOM.tocar('erro', .5); SIS.toast(r.erro); const b = await PONTE.busca('torres'); if (b.ok && b.d.liberado) recebe(b.d.torres.find(t => t.id === tid)); if (fechou) return; pintaLista(); pintaFicha(); $('#faLe', J).textContent = cru(r.erro); ($('#faSobe', F) || L.querySelector('[tabindex="0"]')).focus({ preventScroll: true }); return
+          const b = await PONTE.busca('torres'); if (b.ok && b.d.liberado) recebe(b.d.torres.find(t => t.id === tid)); if (fechou) return;
+          if (andar(n).st === 'vencido') { fecha(() => subir(n, ctx, { chaves: 0 })); return }   // as respostas se perderam, mas o andar é seu SOM.tocar('erro', .5); SIS.toast(r.erro); pintaLista(); pintaFicha(); ($('#faSobe', F) || L.querySelector('[tabindex="0"]')).focus({ preventScroll: true }); return
         }
         const antes = T.chave ? T.chave.q : 0; recebe(r.torre); fecha(() => subir(n, ctx, { chaves: Math.max(0, (T.chave ? T.chave.q : 0) - antes) }));
       };
@@ -331,6 +335,7 @@ ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini"
     }
     function tecla(e) {
       if (document.documentElement.classList.contains('coberto')) return;
+      if (e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return }   // Enter segurado não gasta nada
       if (e.key === 'Escape') { e.preventDefault(); fecha(); return }
       const dl = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
       if (e.target.closest && e.target.closest('.fa-lista') && (dl || e.key === 'Home' || e.key === 'End')) { e.preventDefault(); escolhe(e.key === 'Home' ? 1 : e.key === 'End' ? N : Math.max(1, Math.min(N, sel + dl))) }
@@ -338,9 +343,9 @@ ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini"
     }
     document.addEventListener('keydown', tecla);
     $('#faX', J).onclick = () => fecha();
-    v.addEventListener('pointerdown', e => { if (e.target === v) fecha() });
+    v.addEventListener('pointerdown', e => { if (e.target === v && performance.now() - tAbriu > 500) fecha() });
     pintaLista(); pintaFicha();
-    setTimeout(() => { const b = $('#faSobe', F) || L.querySelector('[tabindex="0"]'); b && b.focus({ preventScroll: true }) }, 80);
+    setTimeout(() => { const b = L.querySelector('[tabindex="0"]'); b && b.focus({ preventScroll: true }) }, 80);   // nunca no botão que gasta
   }
   function recebe(t) { if (t) Object.assign(T, t) }   // o estado novo desta torre, vindo do servidor
 
@@ -411,7 +416,7 @@ ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini"
     subindo = false; document.body.classList.remove('janela'); if (PREP) DECOR = decor(...PREP);
     inerte(false);
     portaAlvo = andar(atual()).st === 'pronto' ? 1 : vencidos() >= N ? .5 : .25;
-    hud(); QUARTO.trava(false); ctx.fecha && ctx.fecha();
+    hud(); QUARTO.trava(false); ctx.fecha && ctx.fecha(); const cv = $('#palco canvas'); if (cv) cv.focus({ preventScroll: true });
   }
 
   /* ---------- a revelação: ativação → suspense → revelação (com Pular) ---------- */

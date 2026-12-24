@@ -69,36 +69,29 @@ window.JAN = (() => {
   const cantos = '<span class="q1"></span><span class="q2"></span>';
   const xis = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
-  /* deslizar para cima e para baixo escolhe (celular): a opção que para no meio fica escolhida */
-  const TOPO = 6;   // no celular, a opção escolhida fica na faixa logo no alto da lista
-  function deslize(lista, escolhe, aoTravar) {
-    let t = null, dedo = false;
-    const toque = () => { dedo = true }; lista.addEventListener('touchstart', toque, { passive: true }); lista.addEventListener('wheel', toque, { passive: true }); lista.addEventListener('pointerdown', toque);
-    lista.addEventListener('scroll', () => {
-      if (!celular() || !dedo) return; clearTimeout(t);
-      t = setTimeout(() => {
-        const r = lista.getBoundingClientRect(), alvo = r.top + TOPO; let melhor = null, md = 1e9;
-        lista.querySelectorAll('[role=option]').forEach(o => { const q = o.getBoundingClientRect(), d = Math.abs(q.top - alvo); if (d < md) { md = d; melhor = o } });
-        dedo = false;
-        if (melhor && melhor.dataset.trava) { centra(lista, melhor, true); if (aoTravar) aoTravar(melhor); return }   // trancada: a faixa para nela (o requisito fica à vista), sem escolher nada
-        if (melhor && melhor.getAttribute('aria-selected') !== 'true') escolhe(melhor.dataset.v, false);
-        if (melhor) centra(lista, melhor, true);
-      }, 120);
-    }, { passive: true });
+  /* celular (em pé ou deitado): as opções andam para o lado, em uma ou duas fileiras que cabem inteiras na altura.
+     No computador, a grade termina numa fileira inteira e só rola quando há mais. */
+  const faixa = matchMedia('(max-width:760px),(max-height:560px)');
+  function arruma(lista) {
+    const n = lista.children.length, dica = lista.closest('.jan').querySelector('.dica-desl');
+    if (faixa.matches) {
+      const lin = n > 4 && lista.clientHeight >= 176 ? 2 : 1; lista.style.setProperty('--lin', lin); lista.dataset.lin = lin; lista.style.maxHeight = '';
+      lista.classList.toggle('cabe', Math.ceil(n / lin) <= 3); if (dica) dica.hidden = lista.scrollWidth <= lista.clientWidth + 4; return;
+    }
+    lista.classList.remove('cabe'); if (dica) dica.hidden = true;
+    const o = lista.firstElementChild; if (!o || !o.offsetHeight) return;
+    const h = o.offsetHeight + 10; lista.style.maxHeight = Math.max(1, Math.floor((388 + 2) / h)) * h - 10 + 8 + 'px';   // 8 = a folga de dentro
   }
   function centra(lista, el, liso) {
-    if (!el) return;
-    if (celular()) {
-      lista.style.paddingTop = TOPO + 'px'; lista.style.paddingBottom = Math.max(0, lista.clientHeight - el.offsetHeight - TOPO) + 'px';
-      const pai = lista.parentElement.getAttribute('role') === 'tabpanel' ? lista.parentElement.parentElement : lista.parentElement; pai.style.setProperty('--fy', lista.offsetTop + TOPO + 'px'); pai.style.setProperty('--fh', el.offsetHeight + 'px');
-      lista.scrollTo({ top: el.offsetTop - TOPO, behavior: liso && !calmo.matches ? 'smooth' : 'auto' });
-    } else { const r = lista.getBoundingClientRect(), q = el.getBoundingClientRect(); if (q.top < r.top || q.bottom > r.bottom) lista.scrollTop += q.top - r.top - (r.height - q.height) / 2 }
+    if (!el) return; const modo = liso && !calmo.matches ? 'smooth' : 'auto';
+    if (faixa.matches) lista.scrollTo({ left: el.offsetLeft - (lista.clientWidth - el.offsetWidth) / 2, behavior: modo });
+    else { const r = lista.getBoundingClientRect(), q = el.getBoundingClientRect(); if (q.top < r.top || q.bottom > r.bottom) lista.scrollTop += q.top - r.top - (r.height - q.height) / 2 }
   }
   function setas(lista, escolhe, horizontal) {
     lista.addEventListener('keydown', e => {
       const ops = [...lista.querySelectorAll('[role=option]')], i = ops.indexOf(document.activeElement); if (i < 0) return;
-      const cols = celular() ? 1 : Math.max(1, getComputedStyle(lista).gridTemplateColumns.split(' ').length);
-      const passo = { ArrowDown: cols, ArrowRight: 1, ArrowUp: -cols, ArrowLeft: -1, Home: -1e3, End: 1e3 }[e.key];
+      const lado = faixa.matches && lista.dataset.lin, cols = lado ? 1 : Math.max(1, getComputedStyle(lista).gridTemplateColumns.split(' ').length), ao = lado ? +lado : 1;
+      const passo = { ArrowDown: cols, ArrowRight: ao, ArrowUp: -cols, ArrowLeft: -ao, Home: -1e3, End: 1e3 }[e.key];
       if (passo) { e.preventDefault(); const n = ops[Math.max(0, Math.min(ops.length - 1, i + passo))]; n.focus(); centra(lista, n, true) }
       else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); escolhe(document.activeElement.dataset.v, true) }
     });
@@ -128,7 +121,7 @@ window.JAN = (() => {
     <h2 id="espT"><small>Camada</small><span id="espCam">Pele</span></h2>
     <div class="camadas" role="tablist" aria-label="Camadas">${CAMADAS.map(c => `<button role="tab" id="tab-${c.id}" data-a="${c.id}" aria-controls="espPainel"><span class="n">${c.num}</span><span class="t">${c.nome}</span></button>`).join('')}</div>
     <div role="tabpanel" id="espPainel" aria-labelledby="tab-pele"><div class="opcoes" id="espOp" role="listbox" aria-labelledby="espCam"></div></div>
-    <p class="dica-desl" aria-hidden="true">Deslize para cima ou para baixo</p>
+    <p class="dica-desl" aria-hidden="true">Deslize para o lado</p>
   </div>
 </div>
 <footer><div class="custo" id="espCusto"></div><div class="botoes"><button class="bt" id="espVolta"><span>Desfazer</span></button><button class="bt sim" id="espOk"><span>Gravar</span></button></div></footer>
@@ -170,7 +163,7 @@ window.JAN = (() => {
       lista.dataset.aba = aba; lista.style.setProperty('--cols', { 2: 2, 3: 3, 4: 4, 5: 5, 6: 3 }[vals.length] || 4);
       lista.innerHTML = vals.map(x => `<div role="option" tabindex="-1" data-v="${x}" aria-selected="${sel(x)}"><span class="mini"></span><span class="nome">${NOMES[aba][x]}</span>${aba === 'cor' || aba === 'olhos' || aba === 'pele' ? `<i class="amostra" style="--c:rgb(${(aba === 'pele' ? M.peles[x] : aba === 'cor' ? M.cores[x][3] : M.olhos[x][1]).join(',')})"></i>` : ''}</div>`).join('');
       const atual = lista.querySelector('[aria-selected=true]') || lista.firstElementChild; atual.tabIndex = 0;
-      requestAnimationFrame(() => centra(lista, atual, false));
+      requestAnimationFrame(() => { arruma(lista); centra(lista, atual, false) });
       // miniaturas: cada opção aplicada sobre o que você já escolheu
       const minhaAba = aba;
       await Promise.all([...lista.children].map(async el => {
@@ -180,7 +173,7 @@ window.JAN = (() => {
         el.querySelector('.mini').append(corte(im, 0, 0, c.corte, c.z));
       }));
       if (aba !== minhaAba) return;
-      centra(lista, lista.querySelector('[aria-selected=true]') || lista.firstElementChild, false);
+      arruma(lista); centra(lista, lista.querySelector('[aria-selected=true]') || lista.firstElementChild, false);
     }
     function escolhe(x, comSom = true) {
       const c = CAMADAS.find(y => y.id === aba); girando = false;
@@ -190,8 +183,8 @@ window.JAN = (() => {
       // trocar o rosto, o cabelo ou a barba muda as miniaturas das outras camadas: refaz só quando trocar de aba
     }
     function onda() { const o = $('.oval', J); o.classList.remove('onda'); void o.offsetWidth; o.classList.add('onda') }
-    lista.addEventListener('click', e => { const o = e.target.closest('[role=option]'); if (!o) return; o.focus({ preventScroll: true }); escolhe(o.dataset.v); if (celular() && !o.dataset.trava) centra(lista, o, true) });
-    setas(lista, escolhe); deslize(lista, (x) => { if (aba !== 'detalhes') escolhe(x, false) });
+    lista.addEventListener('click', e => { const o = e.target.closest('[role=option]'); if (!o) return; o.focus({ preventScroll: true }); escolhe(o.dataset.v); if (!o.dataset.trava) centra(lista, o, true) });
+    setas(lista, escolhe); const RL = new ResizeObserver(() => arruma(lista)); RL.observe(lista.parentElement);
     const abas = [...J.querySelectorAll('[role=tab]')];
     abas.forEach((b, i) => {
       b.onclick = () => { if (aba === b.dataset.a) return; aba = b.dataset.a; if (girando || vista) { girando = false; if (vista) { vista = 0; $('#espVista', J).textContent = NV[0]; desenhaBon() } } SOM.tocar('troca', .5); b.focus({ preventScroll: true }); pintaAba(); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: calmo.matches ? 'auto' : 'smooth' }) };
@@ -212,9 +205,9 @@ window.JAN = (() => {
       if (!mudou() || gravando) return;
       if (custa && ctx.tempo() - custa <= ctx.reserva) { SOM.tocar('erro'); avisa(J, 'Falta Tempo: o espelho custa <strong>1h</strong>.'); return }
       gravando = true; $('#espOk', J).disabled = true; $('#espVolta', J).disabled = true; $('#espOk span', J).textContent = 'Gravando…'; J.setAttribute('aria-busy', 'true'); $('.corpo', J).inert = true;
-      SOM.tocar('confirma'); setTimeout(() => SOM.tocar('premio', .6), 160);
-      let r; try { r = await ctx.aplica(ap) } catch (e) { gravando = false; $('.corpo', J).inert = false; $('#espOk span', J).textContent = 'Gravar'; J.removeAttribute('aria-busy'); $('#espOk', J).disabled = false; $('#espVolta', J).disabled = false; SOM.tocar('erro'); avisa(J, e.message || 'Não deu para gravar agora. Tente de novo.'); pintaRodape(); return }
-      J.removeAttribute('aria-busy'); ctx.aviso = r.minutos ? 'Aparência gravada, menos 1h de Tempo.' : 'Aparência gravada. Primeira vez, grátis.';
+      SOM.tocar('confirma');
+      let r; try { r = await ctx.aplica(ap) } catch (e) { gravando = false; $('.corpo', J).inert = false; $('#espOk span', J).textContent = 'Gravar'; J.removeAttribute('aria-busy'); $('#espOk', J).disabled = false; $('#espVolta', J).disabled = false; SOM.tocar('erro'); avisa(J, e.message || 'Não deu para gravar agora. Tente de novo.'); pintaRodape(); $('#espOk', J).focus({ preventScroll: true }); return }
+      J.removeAttribute('aria-busy'); SOM.tocar('premio', .6); ctx.aviso = r.minutos ? 'Aparência gravada, menos 1h de Tempo.' : 'Aparência gravada. Primeira vez, grátis.';
       avisa(J, r.minutos ? 'Aparência gravada · <strong>−1h de Tempo</strong>' : 'Aparência gravada · <strong>primeira vez, grátis</strong>');
       gravando = false; sair();
     };
@@ -238,7 +231,6 @@ window.JAN = (() => {
     <div class="ganchos" id="grOp" role="listbox" aria-label="Roupas">
       ${ROUPAS.map(r => `<div role="option" tabindex="-1" data-v="${r}"><i class="gancho" aria-hidden="true"></i><span class="cab"><canvas width="80" height="96"></canvas></span><span class="nome">${NOMES.roupa[r]}</span><span class="estado"></span><small class="desc">${LINHA_ROUPA[r]}</small></div>`).join('')}
     </div>
-    <p class="dica-desl" aria-hidden="true">Deslize para ver as roupas</p>
   </div>
 </div>
 <footer><div class="custo"><span class="k">Trocar de roupa</span><b class="ouro">Sempre grátis</b><small>As suas três roupas</small></div><div class="botoes"><button class="bt sim" id="grOk"><span>Vestir</span></button></div></footer>
@@ -273,8 +265,8 @@ window.JAN = (() => {
       if (sel === x) return; sel = x; SOM.tocar('seleciona', comSom ? .7 : .35);
       const p = $('.pedestal', J); p.classList.remove('troca'); void p.offsetWidth; p.classList.add('troca'); pinta();
     }
-    lista.addEventListener('click', e => { const o = e.target.closest('[role=option]'); if (!o) return; o.focus({ preventScroll: true }); escolhe(o.dataset.v); if (celular() && !o.dataset.trava) centra(lista, o, true) });
-    setas(lista, escolhe, true); deslize(lista, x => escolhe(x, false), () => { if (sel !== ap.roupa) { sel = ap.roupa; pinta() } });   // parou numa trancada: nada fica "em prova"
+    lista.addEventListener('click', e => { const o = e.target.closest('[role=option]'); if (!o) return; o.focus({ preventScroll: true }); escolhe(o.dataset.v); if (!o.dataset.trava) centra(lista, o, true) });
+    setas(lista, escolhe, true);
     let vestindo = false;
     const sair = () => { if (vestindo || !vivo) return; vivo = false; removeEventListener('keydown', esc); soltaV(); fechaVeu(v, ctx); setTimeout(() => limpa(ctx.atual ? ctx.atual() : ctx.ap), 400) };
     $('#grX', J).onclick = sair;
@@ -287,7 +279,7 @@ window.JAN = (() => {
     v.addEventListener('pointerdown', e => { if (e.target !== v || performance.now() - aberto < 300) return; if (sel !== ap.roupa) { segura(); return } sair() });
     $('#grOk', J).onclick = async () => {
       if (sel === ap.roupa || vestindo) return; vestindo = true; $('#grOk', J).disabled = true; $('#grOk span', J).textContent = 'Trocando…'; J.setAttribute('aria-busy', 'true'); const corpoG = $('.corpo', J); if (corpoG) corpoG.inert = true; const nomeVestido = NOMES.roupa[sel]; SOM.tocar('confirma'); const antes = ap.roupa; ap.roupa = sel;
-      try { await ctx.aplica(ap) } catch (e) { ap.roupa = antes; if (corpoG) corpoG.inert = false; vestindo = false; $('#grOk span', J).textContent = 'Vestir'; J.removeAttribute('aria-busy'); $('#grOk', J).disabled = false; SOM.tocar('erro'); avisa(J, e.message || 'Não deu para vestir agora. Tente de novo.'); return }
+      try { await ctx.aplica(ap) } catch (e) { ap.roupa = antes; if (corpoG) corpoG.inert = false; vestindo = false; $('#grOk span', J).textContent = 'Vestir'; J.removeAttribute('aria-busy'); $('#grOk', J).disabled = false; SOM.tocar('erro'); avisa(J, e.message || 'Não deu para vestir agora. Tente de novo.'); $('#grOk', J).focus({ preventScroll: true }); return }
       J.removeAttribute('aria-busy'); ctx.aviso = `Vestiu: ${nomeVestido}.`;
       avisa(J, `Vestiu: <strong>${nomeVestido}</strong>`); vestindo = false; sair();
     };

@@ -35,6 +35,7 @@
     const tecla = e => {
       if (!v.isConnected) { document.removeEventListener('keydown', tecla, true); return }
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (e.repeat) return; (J._esc || fecha)(); return }
+      if (e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); return }   // Enter segurado não gasta nada
       if (e.key !== 'Tab') { e.stopPropagation(); return }   // a cena em pixel não anda por baixo
       const f = [...J.querySelectorAll('button:not(:disabled),a[href]')].filter(x => x.offsetWidth); if (!f.length) { e.preventDefault(); return }
       const i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1 || i < 0) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus() }
@@ -44,6 +45,9 @@
     setTimeout(() => { if (!fechou && !J.contains(document.activeElement)) (J.querySelector('[data-foco]') || J).focus({ preventScroll: true }) }, 60);
     return { v, J, fecha };
   }
+
+  // com o pedido a caminho, a janela espera a resposta (nada de "Agora não" que não cancela)
+  const presa = (J, on) => { J.querySelectorAll('[data-fecha]').forEach(b => b.disabled = on); J._esc = on ? () => {} : null; J.setAttribute('aria-busy', on) };
 
   /* ---------- "Como funciona" (texto literal do dono, CASA-CONFECCAO-dono.md) ---------- */
   const tab = (a, b, L) => `<table><thead><tr><th scope="col">${a}</th><th scope="col">${b}</th></tr></thead><tbody>${L.map(l => `<tr><td>${l[0]}</td><td>${l[1]}</td></tr>`).join('')}</tbody></table>`;
@@ -253,15 +257,15 @@
 <ol class="of-niveis" aria-label="Chance por nível">${CASA.CHANCE.map((c, i) => `<li class="${i + 1 < m.nivel ? 'foi' : i + 1 === m.nivel ? 'aqui' : p && i + 1 === p.nivel ? 'prox' : ''}"${i + 1 === m.nivel ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><small>${['I', 'II', 'III', 'IV', 'V', 'VI'][i]}</small><b>${c}%</b></li>`).join('')}</ol>
 ${p ? `<p class="of-tx">Custa <b>${CASA.fmt(p.minutos)}</b> do seu Tempo. A chance das próximas fabricações sobe para ${p.chance}%${p.espacos > m.espacos ? ` e a mesa ganha mais um espaço` : ''}; as que já estão na mesa continuam com a chance de quando começaram.</p>` : '<p class="of-tx">A mesa está no nível máximo.</p>'}${p ? saldo(p.minutos) : ''}
 <p class="of-er" role="alert">${p && !ok ? CASA.RESERVA : ''}</p>
-<div class="botoes"><button type="button" class="bt" data-fecha ${ok ? '' : 'data-foco'}><span>${p ? 'Agora não' : 'Fechar'}</span></button>${p ? `<button type="button" class="bt sim" id="apS" ${ok ? 'data-foco' : 'disabled'}><span>Aprimorar</span></button>` : ''}</div>`, { rot: 'Mesa de confecção' });
-      const b = J.querySelector('#apS'); if (b) b.onclick = async () => { if (ocupada) return; ocupada = true; b.disabled = true; try { await CASA.aprimorar(); ocupada = false; if (!vivo) return; SOM.tocar('confirma', .8); fecha(); mesa(); tudo(); const N = $('#ofNv'); if (!calmo()) { N.classList.add('subiu'); setTimeout(() => N.classList.remove('subiu'), 900) } diz(`Mesa no nível ${CASA.E.nivel}.`) } catch (e) { ocupada = false; b.disabled = false; J.querySelector('.of-er').textContent = e.message; b.focus({ preventScroll: true }); SOM.tocar('erro', .5) } };
+<div class="botoes"><button type="button" class="bt" data-fecha data-foco><span>${p ? 'Agora não' : 'Fechar'}</span></button>${p ? `<button type="button" class="bt sim" id="apS" ${ok ? '' : 'disabled'}><span>Aprimorar</span></button>` : ''}</div>`, { rot: 'Mesa de confecção' });
+      const b = J.querySelector('#apS'); if (b) b.onclick = async () => { if (ocupada) return; ocupada = true; b.disabled = true; presa(J, true); try { await CASA.aprimorar(); ocupada = false; presa(J, false); if (!vivo) return; SOM.tocar('confirma', .8); fecha(); mesa(); tudo(); const N = $('#ofNv'); if (!calmo()) { N.classList.add('subiu'); setTimeout(() => N.classList.remove('subiu'), 900) } diz(`Mesa no nível ${CASA.E.nivel}.`) } catch (e) { ocupada = false; presa(J, false); b.disabled = false; J.querySelector('.of-er').textContent = e.message; b.focus({ preventScroll: true }); SOM.tocar('erro', .5) } };
     };
     $('#ofLeva').onclick = () => {
       const b = $('#ofLeva'); if (ocupada) return; if (b.getAttribute('aria-disabled') === 'true') { SOM.tocar('erro', .4); avisos = b.dataset.pq; pe(); return }
       const [m, e] = custo(), cega = modo === 'combinacao' && !conhecida();
       const { J, fecha } = janela(`<header class="of-jt"><small>${modo === 'combinacao' ? 'Combinação' : 'Uma carta ' + RN[modo]}</small><h2>Sacrificar estas cartas?</h2></header>${pilha(sel)}${cega ? `<p class="of-tx">Esta combinação não está no seu livro. Você paga <b>${CASA.fmt(m)}</b> de Tempo e espera <b>${CASA.fmt(e)}</b>. Se não for receita nenhuma, só o Tempo é gasto e <b>as cartas voltam</b>.</p><p class="of-tx">Se for uma receita, valem o custo e a espera dela, com <b>${CASA.nivel().chance}%</b> de chance. Se falhar, as cartas também se perdem.</p>` : `<p class="of-tx">Você paga <b>${CASA.fmt(m)}</b> de Tempo agora e espera <b>${CASA.fmt(e)}</b>. A chance de sucesso é de <b>${CASA.nivel().chance}%</b>. Se falhar, as cartas e o Tempo se perdem.</p>${saldo(m)}`}<p class="of-er" role="alert"></p>
 <div class="botoes"><button type="button" class="bt" data-fecha data-foco><span>Voltar</span></button><button type="button" class="bt sim" id="sacS"><span>Sacrificar</span></button></div>`, { rot: 'Sacrificar estas cartas?' });
-      J.querySelector('#sacS').onclick = async ev => { const s = ev.currentTarget; if (ocupada) return; s.disabled = true; let t; ocupada = true; J.querySelector('.of-er').textContent = ''; try { t = await CASA.iniciar(modo === 'combinacao' ? modo : 'raridade', modo, [...sel]) } catch (x) { ocupada = false; s.disabled = false; J.querySelector('.of-er').textContent = x.message; s.focus({ preventScroll: true }); SOM.tocar('erro', .5); return } fecha(); if (vivo) prensa(t) };
+      J.querySelector('#sacS').onclick = async ev => { const s = ev.currentTarget; if (ocupada) return; s.disabled = true; presa(J, true); let t; ocupada = true; J.querySelector('.of-er').textContent = ''; try { t = await CASA.iniciar(modo === 'combinacao' ? modo : 'raridade', modo, [...sel]) } catch (x) { ocupada = false; presa(J, false); s.disabled = false; J.querySelector('.of-er').textContent = x.message; s.focus({ preventScroll: true }); SOM.tocar('erro', .5); return } presa(J, false); fecha(); if (vivo) prensa(t) };
     };
     /* levar à mesa: as cartas entram na prensa, o fuso desce, a luz da raridade escapa e a contagem começa */
     async function prensa(t) {
@@ -276,7 +280,7 @@ ${p ? `<p class="of-tx">Custa <b>${CASA.fmt(p.minutos)}</b> do seu Tempo. A chan
       const b = P.querySelector(`.ocup[data-t="${t.id}"]`); if (b && !foto) { b.classList.add('nova'); setTimeout(() => b.classList.remove('nova'), 1300); const m = b.querySelector('.mv'), r = m.getBoundingClientRect(); if (!calmo()) m.animate([{ transform: `translate(${c.left + c.width / 2 - r.left - r.width / 2}px,${c.top + c.height / 2 - r.top - r.height / 2}px) scale(${(c.height / r.height).toFixed(2)})` }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.3,.1,.2,1)' }) }
     }
     $('#ofB').addEventListener('click', () => pulo && pulo());   // um toque na bancada adianta a prensa
-    async function resultado(t) { let r = null; ocupada = true; try { r = await CASA.resolver(t.id) } catch (e) { SOM.tocar('erro', .5); avisos = e.message } ocupada = false; if (!vivo) return; if (!r) { if (!avisos) avisos = 'A prensa ainda não terminou. Espere um instante.'; pe(); return } avisos = ''; revela(r, () => { if (P.isConnected && P.classList.contains('p-confeccao')) { mesa(); tudo(); conta() } }, vai) }
+    async function resultado(t) { let r = null; ocupada = true; avisos = 'Abrindo…'; pe(); avisos = ''; try { r = await CASA.resolver(t.id) } catch (e) { SOM.tocar('erro', .5); avisos = e.message } ocupada = false; if (!vivo) return; if (!r) { if (!avisos) avisos = 'A prensa ainda não terminou. Espere um instante.'; pe(); return } avisos = ''; revela(r, () => { if (P.isConnected && P.classList.contains('p-confeccao')) { mesa(); tudo(); conta() } }, vai) }
     let gw = 0, gh = 0; const ro = new ResizeObserver(() => { arruma(); const g = $('#ofG'); if (cel.matches ? g.clientWidth !== gw : g.clientWidth !== gw || g.clientHeight !== gh) { gw = g.clientWidth; gh = g.clientHeight; atual() } }); ro.observe($('#ofB')); ro.observe($('#ofG').parentElement);
     mesa(); tudo(); const tic = setInterval(() => { if (!document.hidden) relogio() }, 1000);
     const aoTempo = () => { if (!ocupada) pe() }; document.addEventListener('tempo', aoTempo);
@@ -293,15 +297,16 @@ ${p ? `<p class="of-tx">Custa <b>${CASA.fmt(p.minutos)}</b> do seu Tempo. A chan
   <div class="rv-palco" aria-hidden="true"><i class="rv-luz"></i><div class="of-prensa desce" id="rvP">${PRENSA}<span class="of-boca">${ok ? verso(r) : ''}</span><i class="frestas"></i></div>
   <div class="rv-carta" id="rvC">${ok ? `<div class="gira"><div class="f">${face(t.resultado)}</div><div class="v">${verso(r)}</div></div>` : ''}</div><div class="rv-soltas">${ok ? '' : t.materiais.slice(0, falha ? 5 : 7).map((id, k) => `<span style="--k:${k - (Math.min(falha ? 5 : 7, t.materiais.length) - 1) / 2};--d:${k * 60}ms">${mini(id)}</span>`).join('')}</div></div>
   <div class="rv-tx" id="rvT" aria-live="assertive"></div></div>`, { cls: 'rv-veu', rot: 'A prensa se abre', livre: true, aoFechar: depois });
-    J._esc = () => { if (v.dataset.fim) fecha(); else pula() };
+    let tFim = 0; const guarda = () => { if (performance.now() - tFim > 400) fecha() };   // o segundo toque em Pular não fecha o resultado
+    J._esc = () => { if (v.dataset.fim) guarda(); else pula() };
     let pulou = false, soou = false; const somR = () => { if (soou) return; soou = true; SOM.tocar(ok ? 'premio' : falha ? 'erro' : 'baralho', ok ? .8 : .6) }; const pula = () => { pulou = true; fim() };
     const T = J.querySelector('#rvT'); T.innerHTML = '<div class="botoes"><button type="button" class="bt" id="rvPula"><span>Pular</span></button></div>'; T.querySelector('#rvPula').onclick = pula;
     function fim() {
-      if (v.dataset.fim) return; v.dataset.fim = 1; v.classList.add('aberta', 'mostra'); somR();
+      if (v.dataset.fim) return; v.dataset.fim = 1; tFim = performance.now(); v.classList.add('aberta', 'mostra'); somR();
       const c = ok && CASA.carta(t.resultado);
       T.innerHTML = ok ? `<p class="k">Sucesso</p><h2>${esp(nome(t.resultado))}</h2><p class="s">${RN[c.r]}${t.descobriu ? ' · receita nova no livro' : ''}</p><p>A carta foi para o seu inventário.</p>${c.ef ? `<p class="so-leitor">Efeito: ${c.ef}</p>` : ''}` : falha ? `<p class="k">${t.modo === 'raridade' ? 'Uma carta ' + RN[t.alvo] : 'Combinação'}</p><h2>Falhou</h2><p>As cartas e o Tempo se perderam.</p>` : `<p class="k">Combinação</p><h2>Nada aconteceu</h2><p>Não era uma receita. As cartas voltaram para o seu inventário.</p>`;
       T.innerHTML += `<div class="botoes">${t.descobriu ? '<button type="button" class="bt" id="rvL"><span>Ver no livro</span></button>' : ''}<button type="button" class="bt sim" id="rvG"><span>${ok ? 'Guardar' : 'Continuar'}</span></button></div>`;
-      T.querySelector('#rvG').onclick = fecha; T.querySelector('#rvL')?.addEventListener('click', () => { fecha(); setTimeout(() => vai('livro', { receita: CASA.E.livro.find(r => CASA.chave(r.materiais) === CASA.chave(t.materiais))?.id, escreve: true }), calmo() ? 20 : 320) }); T.querySelector('#rvG').focus({ preventScroll: true });
+      T.querySelector('#rvG').onclick = guarda; T.querySelector('#rvL')?.addEventListener('click', () => { fecha(); setTimeout(() => vai('livro', { receita: CASA.E.livro.find(r => CASA.chave(r.materiais) === CASA.chave(t.materiais))?.id, escreve: true }), calmo() ? 20 : 320) }); T.querySelector('#rvG').focus({ preventScroll: true });
     }
     await W(520); if (pulou || !v.isConnected) return; v.classList.add('aberta'); SOM.tocar('desce', .5, 1.25);
     await W(760); if (pulou || !v.isConnected) return;
@@ -363,10 +368,10 @@ ${p ? `<p class="of-tx">Custa <b>${CASA.fmt(p.minutos)}</b> do seu Tempo. A chan
     const poeItem = () => { const it = out.item; Pz.innerHTML = `<div class="ab-item"><i></i><i></i>${it.chave && window.CHAVE_G ? `<span class="ab-chave">${CHAVE_G(it.chave)}</span>` : it.img ? `<img src="${it.img}" alt="">` : `<span class="sem-img" aria-hidden="true">${ICONE.cartas}</span>`}</div>` };
     async function item() { poeItem(); soou = true; SOM.tocar('premio', .8); await W(500); if (v.isConnected && !v.dataset.fim) fim() }
     function fim() {
-      if (v.dataset.fim || !out) return; v.dataset.fim = 1; J._esc = null; if (!soou) { soou = true; SOM.tocar('premio', .8) } if (out.item && !Pz.querySelector('.ab-item')) poeItem(); if (out.cartas.length > 1 && !Pz.querySelector('.ab-cartas')) fileira(true); Pz.querySelectorAll('.ab-cartas button').forEach(b => b.classList.add('viu')); if (out.cartas.length === 1) { if (!Pz.querySelector('.uma')) Pz.innerHTML = `<div class="rv-carta uma viu r-${COR[rar(out.cartas[0])]}"><div class="gira"><div class="f">${face(out.cartas[0])}</div></div></div>`; Pz.firstElementChild.classList.add('viu') }
+      if (v.dataset.fim || !out) return; v.dataset.fim = 1; const tFim = performance.now(); J._esc = () => { if (performance.now() - tFim > 400) fecha() }; if (!soou) { soou = true; SOM.tocar('premio', .8) } if (out.item && !Pz.querySelector('.ab-item')) poeItem(); if (out.cartas.length > 1 && !Pz.querySelector('.ab-cartas')) fileira(true); Pz.querySelectorAll('.ab-cartas button').forEach(b => b.classList.add('viu')); if (out.cartas.length === 1) { if (!Pz.querySelector('.uma')) Pz.innerHTML = `<div class="rv-carta uma viu r-${COR[rar(out.cartas[0])]}"><div class="gira"><div class="f">${face(out.cartas[0])}</div></div></div>`; Pz.firstElementChild.classList.add('viu') }
       const n1 = CASA.E.pacotes[id], t = out.item ? [out.item.nome, 'O item foi para o seu inventário.'] : out.cartas.length === 1 ? [nome(out.cartas[0]), 'A carta foi para o seu inventário.'] : [pl(out.cartas.length, 'carta', 'cartas'), `As cartas foram para o seu inventário.<span class="so-leitor"> ${esp(agrupa(out.cartas).map(([c, n]) => `${n}× ${nome(c)}, ${RN[rar(c)]}`).join('; '))}</span>`];
       T.innerHTML = `<h2>${esp(t[0])}</h2><p>${t[1]}</p><div class="botoes">${n1 ? `<button type="button" class="bt" id="abM"><span>Abrir outro (${n1})</span></button>` : ''}<button type="button" class="bt sim" id="abG"><span>Guardar</span></button></div>`;
-      T.querySelector('#abG').onclick = fecha; T.querySelector('#abG').focus({ preventScroll: true }); T.querySelector('#abM')?.addEventListener('click', e => { if (e.currentTarget.disabled) return; e.currentTarget.disabled = true; fecha(); setTimeout(() => abrePacote(id, depois), calmo() ? 20 : 320) });
+      T.querySelector('#abG').onclick = () => { if (performance.now() - tFim > 400) fecha() }; T.querySelector('#abG').focus({ preventScroll: true }); T.querySelector('#abM')?.addEventListener('click', e => { if (e.currentTarget.disabled) return; e.currentTarget.disabled = true; fecha(); setTimeout(() => abrePacote(id, depois), calmo() ? 20 : 320) });
     }
   }
 

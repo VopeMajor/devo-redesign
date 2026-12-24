@@ -154,7 +154,7 @@ html[data-tema=claro] .al-or [aria-disabled=true][aria-checked=true] :is(strong,
 body[data-c=fachada] :is(.ctl,.dica-teclas){visibility:hidden}
 .ig-res.so{place-content:center;padding:0 20px}.ig-res.so.on{background:#060405}.ig-res.so h2{color:var(--texto)}.ig-res.so p{color:var(--texto2)}.ig-res.so .jan{display:grid;justify-items:center;width:min(420px,100%);padding:48px 44px 44px;text-align:center}
 @media (min-width:600px) and (max-width:760px) and (max-height:560px){.veu-t .jan.sis-janela.ig-al{margin:0}.veu-t.ig-veu:not(.ig-rua).veu{justify-content:flex-end}}
-@media (min-width:761px) and (max-height:560px){.veu-t.ig-veu:not(.ig-rua).veu{justify-content:flex-end}.veu-t .jan.sis-janela.ig-al{width:64%;padding:12px 24px 14px}.ig-al .al-c{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);column-gap:14px}.al-or strong{font-size:14.5px;letter-spacing:-.01em}.al-or small{font-size:12.5px}.al-or button{padding:4px 8px;gap:8px}.al-or em{font-size:17px}.al-of{gap:6px}.al-of button{padding:2px;min-width:0}.al-fi p{font-size:13.5px}.al-pr :is(div,button){font-size:13.5px}.ig-al .al-vai{letter-spacing:.12em;padding:0 8px;margin-inline:6px}
+@media (min-width:761px) and (max-height:560px){.veu-t.ig-veu:not(.ig-rua).veu{flex-direction:row;justify-content:flex-end}.veu-t .jan.sis-janela.ig-al{flex:0 0 64%;width:64%;padding:12px 24px 14px}.ig-al .al-c{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);column-gap:14px}.al-or strong{font-size:14.5px;letter-spacing:-.01em}.al-or small{font-size:12.5px}.al-or button{padding:4px 8px;gap:8px}.al-or em{font-size:17px}.al-of{gap:6px}.al-of button{padding:2px;min-width:0}.al-fi p{font-size:13.5px}.al-pr :is(div,button){font-size:13.5px}.ig-al .al-vai{letter-spacing:.12em;padding:0 8px;margin-inline:6px}
   .veu-t .jan.sis-janela.ig-al{align-self:stretch}.al-ab{margin-right:44px}
   body.no-altar #cena{translate:-37% 0}.palco:has(.ig-res) #cena{translate:-25% 0}}
 
@@ -173,3 +173,6 @@ body.em-igreja:not(.por-tab) #cena:focus-visible{box-shadow:none}
 body.em-igreja[data-c=fachada] #cena{box-shadow:none}
 @media (max-width:760px) and (orientation:portrait){body.em-igreja[data-c=fachada] #cena{-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}}
 @media (max-width:760px) and (min-height:561px) and (max-height:700px){.al-pr button{min-height:38px}.al-de{display:none}}
+@media (min-width:600px) and (max-height:560px){.al-pr button{min-height:44px;margin-block:0;align-content:center}.al-pr:has(button){gap:2px}.ig-al .al-c{align-content:start}.al-c .al-vai{min-height:46px;max-height:56px}}
+/* altar no celular deitado: a oferenda, o nome e o texto inteiro cabem sem barra de rolagem */
+@media (min-width:600px) and (max-height:560px){.ig-al .al-c{scrollbar-width:none}.al-c:has(.al-of){grid-template-rows:auto auto minmax(0,1fr)}.al-of button{min-height:52px;height:66px}.al-of img{width:40px;height:40px}.al-c .al-fi h3{margin:4px 0 0;font-size:17px;line-height:1.2}.al-c .al-fi p{font-size:13px;line-height:1.4;min-height:0;align-self:start;margin:2px 0 0}}

@@ -22,3 +22,9 @@
   Cache-Control: public,max-age=86400
 /v3/quarto/igreja/*
   Cache-Control: public,max-age=86400
+/v3/img-casa/*
+  Cache-Control: public,max-age=86400
+/v3/img-carta/*
+  Cache-Control: public,max-age=86400
+/v3/img-poco/*
+  Cache-Control: public,max-age=86400

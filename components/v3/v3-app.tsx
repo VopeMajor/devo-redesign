@@ -881,6 +881,16 @@ function Palco() {
           return { ok: false, erro: 'Sem resposta do servidor. Confira a conexão.' }
         }
       },
+      /** O fim da visita do Simon na Casa: o servidor guarda o resultado e entrega o guarda-chuva a quem ficou com ele. */
+      visita: async (c: { fim: string; escolhas: string[]; guardaChuva?: string }) => {
+        const manda = () => comPrazo('/api/casa/mapa', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'visita.simon', fim: c.fim, guardaChuva: c.guardaChuva, escolhas: c.escolhas }) })
+        try {
+          const { r, j } = await manda().catch(manda)
+          return r.ok && j?.ok ? { ok: true, guardaChuva: !!j.guardaChuva } : { ok: false, erro: j?.error ?? 'A casa não respondeu. Tente de novo.' }
+        } catch {
+          return { ok: false, erro: 'Sem resposta do servidor. Confira a conexão.' }
+        }
+      },
       boneco: async (ap: Boneco) => {
         const idem = crypto.randomUUID()
         const manda = () => comPrazo('/api/casa/mapa', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'boneco.salvar', boneco: ap, idem, genero: saveRef.current.profile.gender }) })
@@ -1088,6 +1098,13 @@ function Palco() {
           {lugar.estado !== 'pronto' && (
             <div className={claro ? 'v3-espera claro' : 'v3-espera'}>
               <p role="status">{lugar.estado === 'abre' ? `Abrindo ${lugar.nome.toLowerCase().replace(/ c/, ' C')}…` : lugar.estado}</p>
+              {lugar.estado === 'abre' && (
+                <div className="v3-tarde">
+                  <button type="button" onClick={() => saiLugar()}>
+                    Voltar
+                  </button>
+                </div>
+              )}
               {lugar.estado !== 'abre' && (
                 <div>
                   <button type="button" onClick={() => setLugar((l) => l && { ...l, n: l.n + 1, estado: 'abre' })}>

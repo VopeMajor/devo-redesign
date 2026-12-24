@@ -203,15 +203,8 @@ html[data-tema="claro"] .guarda{--silhueta:#9fb4cf}
   .camadas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px 6px;padding:0 12px}
   .camadas::-webkit-scrollbar{display:none}
   .camadas [role=tab]{flex:none;min-height:44px}
-  /* deslizar para cima e para baixo: a opção do meio é a escolhida */
-  .opcoes,.opcoes.largo{display:flex;flex-direction:column;gap:8px;scroll-snap-type:y mandatory;overflow-y:auto;max-height:none;padding:0;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
-  .opcoes [role=option]{flex-direction:row;justify-content:flex-start;gap:14px;scroll-snap-align:center;min-height:72px;padding:6px 14px}
-  .opcoes .mini{min-height:60px;min-width:84px}
-  .opcoes .mini canvas{height:60px!important;width:auto!important;max-width:96px}
-  .opcoes .nome{font-size:14px}
   .dica-desl{display:block;margin:4px 0 0;text-align:center;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--texto3)}
   .painel{position:relative}
-  .painel::after{content:"";position:absolute;left:0;right:0;top:calc(50% + 6px);height:80px;translate:0 -50%;border-top:1px solid var(--fio);border-bottom:1px solid var(--fio);pointer-events:none;opacity:.5}
   .guarda .corpo{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:6px;padding:8px 12px 0;min-height:0}
   .provador{flex-direction:row;gap:12px;justify-content:center}
   .pedestal{width:140px;height:180px}
@@ -219,19 +212,8 @@ html[data-tema="claro"] .guarda{--silhueta:#9fb4cf}
   .pedestal::before{width:120px;height:28px}.pedestal .aro{width:110px;height:20px;bottom:14px}.pedestal .aro.a2{width:80px;height:14px;bottom:17px}
   .pedestal.troca::after{height:150px}
   .ficha{text-align:left}.ficha h2{font-size:22px}.ficha .lin{font-size:13px}
-  .trilho{display:none}
   .cabide{min-height:0}
-  .ganchos{display:flex;flex-direction:column;gap:8px;margin:0;scroll-snap-type:y mandatory;max-height:none;flex:1;min-height:0;padding:0;-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
-  .ganchos [role=option]{flex-direction:row;scroll-snap-align:center;padding:6px 10px;gap:12px;align-items:center;flex-wrap:wrap}
-  .ganchos .gancho{display:none}
-  .ganchos .cab{width:76px;flex:none;padding:4px 0}
-  .ganchos canvas{width:60px;height:72px}
-  .ganchos .nome{margin:0}
-  .ganchos .req{text-align:left;flex-basis:100%;padding-left:88px;margin-top:-18px}
-  .barra-req{display:none}
-  .ganchos .cad svg{width:22px;height:22px}
   .cabide{position:relative}
-  .cabide::after{content:"";position:absolute;left:0;right:0;top:50%;height:92px;translate:0 -50%;border-top:1px solid var(--fio);border-bottom:1px solid var(--fio);pointer-events:none;opacity:.45}
 }
 @media (prefers-reduced-motion:reduce){
   .mundo{transition:opacity .15s}
@@ -304,25 +286,6 @@ h1.onde{margin:0;font-weight:inherit;display:flex;flex-direction:column}
   .oval{height:292px}
   .giro{left:-24px;right:-24px;bottom:0;gap:8px}
   .bt-giro{flex:none}.giro span{min-width:0;flex:1}
-  /* a faixa da escolha fica no alto da lista (sem buraco) */
-  .opcoes,.opcoes.largo,.ganchos{-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent);scroll-snap-type:y mandatory;scroll-padding-top:6px}
-  .opcoes [role=option],.ganchos [role=option]{scroll-snap-align:start}
-  .painel::after{top:var(--fy,0);height:var(--fh,72px);translate:0 0}
-  /* guarda-roupa: um varão de pé, as roupas penduradas nele (não é a lista do espelho) */
-  .ganchos{padding-left:30px;background:linear-gradient(90deg,transparent 10px,color-mix(in srgb,var(--fio) 70%,#fff) 10px 13px,var(--fio2,var(--fio)) 13px 15px,transparent 15px) no-repeat}
-  .ganchos [role=option]{display:grid;grid-template-columns:84px 1fr;column-gap:14px;row-gap:2px;align-content:center;align-items:center;min-height:112px;padding:6px 8px;flex-wrap:nowrap}
-  .ganchos .gancho{display:block;left:-18px;top:50%;width:20px;height:12px;translate:0 -50%;border:2px solid var(--texto2);border-right:0;border-radius:8px 0 0 8px}
-  .ganchos .gancho::after{display:none}
-  .ganchos [aria-selected=true] .gancho{border-color:var(--fio)}
-  .ganchos .cab{grid-row:1/4;width:84px;padding:4px 0;border:0;background:none}
-  .ganchos [aria-selected=true] .cab{background:none}
-  .ganchos canvas{width:80px;height:96px}
-  .ganchos .nome{font-size:19px;align-self:end}
-  .ganchos .estado{align-self:start}
-  .ganchos .req{padding:0;margin:0;text-align:left;align-self:start}
-  .barra-req{display:block;width:70%;margin-top:2px}
-  .ganchos .trilho.t2{display:none}
-  .cabide::after{top:var(--fy,0);height:var(--fh,112px);translate:0 0;border:0;border-left:3px solid var(--fio);background:linear-gradient(90deg,color-mix(in srgb,var(--fio) 14%,transparent),transparent 80%);opacity:1}
 }
 @media (prefers-reduced-motion:reduce){.tempo-q.cai strong{animation:none}}
 /* celulares baixos (SE e afins): o espelho encolhe para a lista ter espaço */
@@ -361,13 +324,6 @@ h1.onde{margin:0;font-weight:inherit;display:flex;flex-direction:column}
   .camadas{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
   /* a regra do custo aparece também no celular */
   .veu-q .custo small{display:block;font-size:12px;margin-top:0}
-  /* guarda-roupa: o gancho na altura do ombro e um fio até o cabide; todas as roupas com moldura */
-  .ganchos [role=option]{min-height:96px}
-  .ganchos .gancho{top:30px;translate:0 0}
-  .ganchos .gancho::after{display:block;left:100%;bottom:auto;top:3px;width:30px;height:0;translate:0 0;border:0;border-top:2px solid var(--texto2);border-radius:0}
-  .ganchos [aria-selected=true] .gancho::after{border-color:var(--fio)}
-  .ganchos .cab{border:1px solid var(--vidro-borda);background:var(--vidro)}
-  .ganchos [aria-selected=true] .cab{border-color:var(--fio);background:linear-gradient(180deg,color-mix(in srgb,var(--fio) 14%,var(--vidro)),var(--vidro))}
   /* tema claro: o centro da cruz é uma peça, não uma bolha de vidro */
   html[data-tema="claro"] .cruz button{backdrop-filter:none;-webkit-backdrop-filter:none}
   .cruz::after{content:"";grid-column:2;grid-row:2;place-self:center;width:10px;height:10px;transform:rotate(45deg);background:var(--fio);opacity:.7}
@@ -394,7 +350,6 @@ body[data-c="quarto"] .marca[data-o="escada"]:not(.on){opacity:0;pointer-events:
 .marca,.marca.on{scale:1}
 @media (min-width:761px){.camadas [data-a="detalhes"]{grid-column:span 2}}   /* a 2ª fileira de abas fecha sem buraco */
 @media (max-width:760px){
-  .ganchos{gap:12px}
   .acao:disabled{background:transparent;border-style:dashed;opacity:.6;backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 .jan:focus{outline:none}
@@ -404,8 +359,6 @@ body[data-c="quarto"] .marca[data-o="escada"]:not(.on){opacity:0;pointer-events:
 /* rodada 4 */
 .ganchos .desc{display:none}
 @media (max-width:760px){
-  .ganchos .desc{display:block;grid-column:2;font-size:12px;line-height:1.35;color:var(--texto2)}
-  .ganchos .nome{align-self:end}
   html[data-tema="claro"] .acao:disabled{border-color:color-mix(in srgb,var(--texto2) 70%,transparent);opacity:.75}
 }
 html[data-tema="claro"] .veu-q .bt.sim:disabled{color:color-mix(in srgb,var(--texto3) 45%,transparent);border-style:dashed}
@@ -415,17 +368,8 @@ html:not([data-tema="claro"]) .veu-q .bt.sim:disabled{border-style:dashed}
 html[data-tema="claro"] .veu-q .bt:disabled{opacity:.6}
 /* rodada 5: nome, estado e descrição num bloco só ao lado do cabide; a roupa vestida não repete a frase do topo */
 @media (max-width:760px){
-  .ganchos [role=option]{align-content:center;grid-template-rows:auto auto auto;row-gap:4px}
-  .ganchos .nome,.ganchos .estado{align-self:auto}
-  .ganchos .vestida .desc{display:none}
 }
 @media (max-width:760px){
-  .ganchos [role=option]{grid-template-rows:1fr auto auto auto 1fr;row-gap:2px}
-  .ganchos .cab{grid-row:1/-1}
-  .ganchos .nome{grid-column:2;grid-row:2}
-  .ganchos .estado{grid-column:2;grid-row:3}
-  .ganchos .desc,.ganchos .req{grid-column:2;grid-row:4}
-  .ganchos .barra-req{grid-column:2;grid-row:5;align-self:start}
 }
 html[data-tema="claro"] .veu-q .bt.sim:disabled{opacity:.8;color:color-mix(in srgb,var(--texto2) 70%,transparent);border-color:color-mix(in srgb,var(--texto2) 45%,transparent)}
 
@@ -752,3 +696,67 @@ html[data-tema="claro"] .cv-placa{background:repeating-linear-gradient(0deg,tran
   .espelho .bt-giro{zoom:1.62;flex:none}
   .guarda .pedestal{zoom:.62}
 }
+/* celular: as opções do espelho andam só para o lado, em uma ou duas fileiras inteiras; as três roupas cabem de uma vez */
+.opcoes{scrollbar-width:thin;scrollbar-color:var(--fio) transparent}
+@media (max-width:760px),(max-height:560px){
+  .opcoes,.opcoes.largo{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-template-rows:repeat(var(--lin,1),minmax(0,1fr));grid-auto-columns:calc((100% - 24px)/3.3);gap:8px;padding:0;margin:0;max-height:none;min-height:0;align-content:stretch;overflow:auto hidden;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
+  .opcoes::-webkit-scrollbar{display:none}
+  .opcoes.cabe{grid-auto-columns:minmax(0,1fr)}
+  .opcoes [role=option]{scroll-snap-align:start;min-height:0;min-width:0;gap:2px;padding:6px 4px 5px}
+  .opcoes [role=option]:hover{transform:none}
+  .opcoes .mini{position:relative;flex:1;width:100%;min-height:0}
+  .opcoes .mini canvas{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain}
+  .opcoes .nome{font-size:12px;letter-spacing:.06em;white-space:nowrap}
+  .dica-desl{flex:none}.dica-desl[hidden]{display:block;visibility:hidden}
+  .ganchos{gap:8px;padding:0;margin-top:-12px;overflow:hidden;align-items:stretch}
+  .ganchos [role=option]{padding:20px 0 0;min-width:0;min-height:0}
+  .ganchos .cab{flex:1;min-height:0;padding:4px 0;overflow:hidden}
+  .ganchos canvas{width:120px;height:144px;max-width:none}
+  .ganchos .nome{font-size:15px;margin-top:5px;white-space:nowrap}
+  .ganchos .estado{letter-spacing:.14em}
+  .cabide .dica-desl{display:none}
+}
+@media (max-width:760px) and (min-height:761px){.ganchos{max-height:280px}.ganchos canvas{width:160px;height:192px}}
+@media (max-width:760px) and (min-height:561px){.guarda .corpo{align-content:start}}
+@media (max-width:760px) and (min-height:561px) and (max-height:760px){.ganchos{max-height:214px}}
+/* celular deitado: uma tela só, sem rolar */
+@media (min-width:600px) and (max-height:560px){
+  .veu-q .corpo{overflow:hidden!important}
+  .espelho .corpo{grid-template-columns:236px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:18px;padding:6px 18px 8px}
+  .espelho .oval{zoom:1;width:130px;height:168px;align-self:center}
+  .espelho .oval .moldura-oval{width:130px;height:165px}
+  .espelho .oval #espBon{top:83px;width:80px;height:96px}
+  .espelho .oval .brilho-vidro{left:13px;top:10px;width:104px;height:143px}
+  .espelho .oval .giro{top:62px;bottom:auto;left:-52px;right:-52px;justify-content:space-between}
+  .espelho .oval .giro span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .espelho .bt-giro{zoom:1}
+  .espelho .painel{min-height:0;display:flex;flex-direction:column}.espelho .painel h2{display:none}
+  .camadas{display:flex;flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 6px;gap:6px;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
+  .camadas::-webkit-scrollbar{display:none}.camadas [role=tab],.camadas [data-a="detalhes"]{flex:none;padding:0 12px}
+  .opcoes,.opcoes.largo{grid-auto-columns:calc((100% - 32px)/4.3)}
+  .guarda .corpo{grid-template-columns:250px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:18px;padding:6px 18px 8px}
+  .guarda .provador{flex-direction:row;gap:10px;align-items:center;justify-content:center;min-height:0}
+  .guarda .pedestal{zoom:1;flex:none;width:110px;height:150px}.guarda #grBon{width:100px;height:120px;margin-bottom:16px}
+  .guarda .pedestal::before{width:110px;height:26px}.guarda .pedestal .aro{width:100px;height:18px;bottom:14px}.guarda .pedestal .aro.a2{width:74px;height:13px;bottom:16px}
+  .guarda .ficha{text-align:left}.guarda .ficha h2{font-size:20px}.guarda .ficha .lin{font-size:12.5px}
+  .guarda .cabide{min-height:0}
+}
+@media (min-width:600px) and (max-width:760px) and (max-height:560px){.espelho .corpo{grid-template-columns:214px minmax(0,1fr)}.guarda .corpo{grid-template-columns:200px minmax(0,1fr)}.veu-q footer{flex-direction:row;align-items:center;padding:6px 18px 10px}.veu-q .custo small{display:none}.veu-q .botoes .bt{flex:none}}
+/* a etiqueta de um lugar fora do quadro aponta para o lado dele */
+.marca[data-alem="d"] b::after{content:" ›"}.marca[data-alem="e"] b::before{content:"‹ "}
+/* celular deitado estreito: os controles flutuam sobre a cena, que ocupa a altura toda */
+@media (max-width:760px) and (max-height:560px) and (orientation:landscape){.ctl{height:auto;align-items:flex-end;padding:0 14px calc(12px + env(safe-area-inset-bottom));background:none;border:0}.ctl::before{content:none}html[data-tema=claro] body.em-igreja .ctl{background:none}}
+/* o olho mágico: a porta fechada, e a vista borrada de quem está lá fora */
+.olho-m{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:#020104;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s var(--ease),visibility 0s .45s}
+.olho-m.on{opacity:1;visibility:visible;transition:opacity .45s var(--ease)}
+.olho-m img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;scale:.82;transition:scale .9s var(--ease)}
+.olho-m.on img{scale:1}
+body.no-olho .marcas{visibility:hidden}
+@media (min-width:761px) and (min-height:561px){.olho-m img{object-position:100% 50%}}
+@media (prefers-reduced-motion:reduce){.olho-m,.olho-m img{transition:none}}
+.conversa[data-quem="simon"] .cv-nome{color:var(--ouro)}
+@media (max-width:760px),(max-height:560px){.ganchos .cab{display:flex;justify-content:center;align-items:center}.ganchos canvas{flex:none}}
+@media (min-width:600px) and (max-height:560px){.espelho .opcoes{flex:1 1 0}.espelho .dica-desl[hidden]{display:none}
+  /* celular deitado: quem passa por baixo do direcional continua visível */
+  .cruz button{transition:background .2s,opacity .2s}body.sob-cruz .cruz button{background:rgba(9,18,40,.18);opacity:.8}}
+@media (min-width:600px) and (max-height:560px){.camadas{padding:0}}

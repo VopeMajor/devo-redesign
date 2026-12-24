@@ -153,7 +153,7 @@
       // camada da frente (como no RPG Maker): quem passa atrás da poltrona fica escondido por ela
       frenteDe: [{ base: 264, rects: [[386, 195, 434, 232], [384, 228, 437, 268], [458, 200, 469, 216], [439, 214, 480, 236], [451, 234, 470, 266], [444, 250, 482, 267]] }],
       camY: 82,   // no celular a câmera mostra mais parede (o retrato) e menos tábua vazia
-      visitante: { galo: { x: 344, y: 214, dir: 0 } },   // só durante a visita da noite (cena.js); ninguém mora na sala
+      visitante: { galo: { x: 344, y: 214, dir: 0 }, simon: { x: 52, y: 178, dir: 0 } },   // só durante a visita (cena.js); ninguém mora na sala
       velas: [[205, 80], [273, 80], [157, 101], [168, 95], [179, 101], [300, 128], [310, 122], [318, 128], [481, 104], [464, 210]],
       prepara(FD, SW) { ESTRELAS = COMODOS_FX.estrelasDe(FD, SW, [124, 30, 170, 128], [144, 50, 168, 76]) },
       // o fogo: um clarão quente que respira na boca da lareira e no chão à frente

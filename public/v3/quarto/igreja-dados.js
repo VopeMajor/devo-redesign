@@ -115,14 +115,18 @@ window.IGREJA = (() => {
   const nova = () => Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(36)).join('');
   let deve = false;   // o Tempo já é seu, mas o relógio de cima só sobe quando a cena mostra o resultado
   function recebe() { const m = deve; deve = false; QUARTO.segura(false); return m }
-  async function reza(id) {
+  // um pedido por vez: fechar o altar no meio não gasta outra oferenda; ao reabrir, ele espera o mesmo resultado
+  let indo = null; const andando = () => indo, um = (qual, f) => { if (!indo) { const p = f().finally(() => { indo = null }); indo = { qual, p } } return indo.p };
+  const reza = id => um('orar', () => reza1(id)), queima = id => um('ofer', () => queima1(id));
+  async function reza1(id) {
     QUARTO.segura(true); const r = await PONTE.catedral({ op: 'orar', prece: id });
     if (r.ok) { hoje({ hoje: r, viraMs: r.viraMs }); deve = r.atendida && id === 'saude'; if (!deve) QUARTO.segura(false); return E.ultima }
     QUARTO.segura(false); await traz().catch(() => {});   // a resposta pode ter se perdido depois do sorteio
     return orou() ? E.ultima : { erro: r.erro || SEM };
   }
-  async function queima(id) {
-    const chave = E.chave = nova(); guarda();   // se a página fechar no meio, o altar conta o resultado na volta
+  let deQual = '';
+  async function queima1(id) {
+    const chave = E.chave = E.chave && deQual === id ? E.chave : nova(); deQual = id; guarda();   // se a página fechar no meio, o altar conta o resultado na volta
     const r = await PONTE.catedral({ op: 'ritual', oferenda: id, chave });
     if (r.ok) { E.of[id] = r.restam; E.ritual = { oferenda: id, resultado: r.resultado, chave }; return conta(id, r.resultado) }
     await traz().catch(() => {}); return pendente() || { erro: r.erro || SEM };
@@ -142,5 +146,5 @@ window.IGREJA = (() => {
     return E.descoberta;
   }
   const deixa = () => { if (!E.descoberta) PONTE.catedral({ op: 'fim', fim: 'casa' }) };
-  return { traz, pendente, viu, PRIMEIRA, SAUDA, ADEUS, OFERENDAS, PRECES, CHANCE, EFEITO, E, guarda, recebe, descobre, deixa, caos, orou, falta, reza, queima };
+  return { traz, pendente, viu, PRIMEIRA, SAUDA, ADEUS, OFERENDAS, PRECES, CHANCE, EFEITO, E, guarda, recebe, descobre, deixa, caos, orou, falta, reza, queima, andando };
 })();

@@ -414,21 +414,22 @@
       for (let i = 0; n && n.ator.rota && i < 100; i++) await new Promise(ok => setTimeout(ok, 60));
       clearTimeout(t); document.removeEventListener('pointerdown', ja); document.removeEventListener('keydown', ja) }
       // a janela só abre com o Erick já virado para o altar
-    P.r = 3; QUARTO.cola(); QUARTO.trava(true); const p = I.pendente(); if (p) mostra('ofer', p, true); else janelaAltar();
+    P.r = 3; QUARTO.cola(); QUARTO.trava(true); const p = !I.andando() && I.pendente(); if (p) mostra('ofer', p, true); else janelaAltar();
   }
   // a bênção e a maldição são botões: um toque conta o que cada uma faz antes de queimar a oferenda
   const barra = (c, n, p, ver) => { const m = `<span>${esc(n)}${ver == null ? '' : '<u aria-hidden="true">?</u>'}</span><b>${p}%</b><i style="--p:${p}%"></i>`; return ver == null ? `<div class="${c}">${m}</div>` : `<button type="button" class="${c}" data-ef="${esc(n)}" aria-pressed="${ver === n}" aria-label="${esc(n)}, ${p}%. O que faz">${m}</button>` };
   function janelaAltar() {
+    const voltando = I.andando(); if (voltando) aba = voltando.qual;   // fechou com o pedido a caminho: espera o mesmo resultado
     const v = document.createElement('div'); v.className = 'veu veu-q veu-t ig-veu';
     v.innerHTML = `<section class="jan sis-janela ig-al" role="dialog" aria-modal="true" aria-labelledby="igT" hidden>${LUZ}<header class="cab"><h2 id="igT">Altar</h2><button class="x" type="button" aria-label="Fechar o altar">${XIS}</button></header>
 <div class="al-ab" role="tablist" aria-label="Altar"><button type="button" role="tab" id="igA-orar" aria-controls="igC">Orar</button><button type="button" role="tab" id="igA-ofer" aria-controls="igC">Oferendas</button></div>
 <div class="al-c" id="igC" role="tabpanel"></div><p class="so-leitor" role="status" id="igLe"></p></section>`;
-    inerte(true); document.body.append(v); const J = v.firstElementChild, C = $('#igC', J), agora = () => performance.now(); let tAbriu = agora(), fechou = false, tRel = 0, ver = '', indo = false;
+    inerte(true); document.body.append(v); const J = v.firstElementChild, C = $('#igC', J), agora = () => performance.now(); let tAbriu = agora(), fechou = false, tRel = 0, ver = '', indo = !!voltando;
     const mede = () => { if (fechou || J.hidden) return; MED.alto = J.offsetHeight; MED.larg = J.offsetWidth; MED.c = $('#cena').getBoundingClientRect(); QUARTO.acorda() }, RO = new ResizeObserver(mede);
     let tCedo = 0; const cedo = () => { tAbriu = agora(); J.classList.add('cedo'); clearTimeout(tCedo); tCedo = setTimeout(() => J.classList.remove('cedo'), 600) }; cedo();   // o botão que gasta acende só quando já vale
     SIS.abrir(J, 'abre'); RO.observe(J);
     const le = t => { const e = $('#igLe', J); e.textContent = ''; setTimeout(() => { e.textContent = t }, 60) };
-    const fecha = depois => { if (fechou) return; fechou = true; solta(); clearInterval(tRel); RO.disconnect(); removeEventListener('resize', iguala); removeEventListener('resize', refoca); document.removeEventListener('keydown', tecla); SIS.fechar(J, () => { v.remove(); depois() }) };
+    const fecha = depois => { if (fechou) return; fechou = true; solta(); clearInterval(tRel); RO.disconnect(); removeEventListener('resize', depoisIguala); clearTimeout(tIg); removeEventListener('resize', refoca); document.removeEventListener('keydown', tecla); SIS.fechar(J, () => { v.remove(); depois() }) };
     const sai = () => fecha(() => { OFER = null; foco = null; ocupado = false; document.body.classList.remove('janela', 'no-altar'); inerte(false); QUARTO.trava(false); QUARTO.anuncia('Altar fechado.') });
     const solta = SIS.camada(sai);   // o voltar do aparelho fecha o altar
     function pinta(onde) {
@@ -452,6 +453,7 @@ ${pu ? `<p class="al-hoje ${u.sim ? 'ok' : 'nao'}"><small>Sua prece de hoje</sma
     const conta = id => { const o = I.OFERENDAS.find(x => x.id === id); le(`${o.n}. ${o.d} ${o.r.map(([n, p]) => `${n}, ${p}%`).join('; ')}.`) };
     // as duas abas e as quatro oferendas com a mesma altura: nada muda de lugar ao trocar
     function iguala() { const a = aba, o = sel.ofer, w = ver; ver = ''; C.style.minHeight = ''; let m = 0; aba = 'orar'; pinta(); m = C.offsetHeight; aba = 'ofer'; for (const x of I.OFERENDAS) { sel.ofer = x.id; pinta(); m = Math.max(m, C.offsetHeight); for (const [n] of x.r) if (n !== 'Nada') { ver = n; pinta(); m = Math.max(m, C.offsetHeight) } ver = '' } aba = a; sel.ofer = o; ver = w; C.style.minHeight = m + 'px'; pinta() }
+    let tIg = 0; const depoisIguala = () => { clearTimeout(tIg); tIg = setTimeout(() => { if (!fechou) { iguala(); refoca() } }, 150) };
     const refoca = () => { requestAnimationFrame(mede); if (!fechou && document.activeElement === document.body) { const b = $('[role=radio][aria-checked=true]', C); b && b.focus({ preventScroll: true }) } };   // ao girar a tela o foco não se perde
     function escolhe(id) {
       if (indo || aba === 'orar' && !I.E.preces) return;
@@ -465,11 +467,15 @@ ${pu ? `<p class="al-hoje ${u.sim ? 'ok' : 'nao'}"><small>Sua prece de hoje</sma
       if (fechou || indo) return; if (agora() - tAbriu < 600) { cedo(); return }   // quem vinha tocando sem parar precisa parar antes de gastar
       const qual = aba, f = document.activeElement; if (qual === 'orar' ? !I.E.preces || I.orou() : !(I.E.of[sel.ofer] > 0)) return;
       indo = true; const b = $('.al-vai', C); b.disabled = true; b.firstElementChild.textContent = qual === 'orar' ? 'Orando...' : 'Queimando...'; SOM.tocar('confirma', .6);
-      const n = await (qual === 'orar' ? I.reza(sel.orar) : I.queima(sel.ofer)); indo = false;   // o sorteio é do servidor e sai antes da cena
-      if (fechou) { I.recebe(); return }   // fechou o altar esperando: o resultado aparece quando ele abrir de novo
+      espera(qual, qual === 'orar' ? I.reza(sel.orar) : I.queima(sel.ofer), f);
+    }
+    async function espera(qual, pedido, f) {
+      const n = await pedido; indo = false;   // o sorteio é do servidor e sai antes da cena
+      if (fechou) { if (!document.querySelector('.ig-al')) I.recebe(); return }   // fechou o altar esperando: o resultado aparece quando ele abrir de novo
       if (n.erro) { SOM.tocar('erro', .5); pinta(); (f && f.isConnected ? f : $('.al-vai:not([disabled]),[role=radio][aria-checked=true]', C)).focus({ preventScroll: true }); SIS.toast(n.erro); return }
       fecha(() => mostra(qual, n));
     }
+    if (voltando) espera(voltando.qual, voltando.p, null);
     function tecla(e) {
       if (e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return }   // Enter segurado não gasta nada
       if (e.key === 'Escape') { e.preventDefault(); if (!e.repeat) sai(); return }
@@ -481,7 +487,7 @@ ${pu ? `<p class="al-hoje ${u.sim ? 'ok' : 'nao'}"><small>Sua prece de hoje</sma
     document.addEventListener('keydown', tecla); $('.x', J).onclick = sai; v.addEventListener('pointerdown', e => { if (e.target === v && performance.now() - tAbriu > 500) sai() });
     let ant = I.orou(); tRel = setInterval(() => { const a = I.orou(); if (aba !== 'orar') { ant = a; return } if (a !== ant) { ant = a; pinta(); refoca() } else if (a) { const b = $('.al-hj b', C); if (b) b.textContent = I.falta() } }, 15000);
     iguala(); document.fonts.ready.then(() => { if (!fechou) { const f = document.activeElement?.dataset?.id; iguala(); if (f) $(`[data-id="${f}"]`, C)?.focus({ preventScroll: true }); refoca() } });   // mede de novo com as letras já carregadas
-    addEventListener('resize', iguala); addEventListener('resize', refoca); if (aba === 'ofer') conta(sel.ofer);
+    addEventListener('resize', depoisIguala); addEventListener('resize', refoca); if (aba === 'ofer') conta(sel.ofer);
     setTimeout(() => { if (fechou) return; const b = (aba === 'orar' && I.orou()) ? $('#igA-orar', J) : $('[role=radio][aria-checked=true]', C); b.focus({ preventScroll: true }) }, 80);   // o foco nunca cai no botão que gasta
   }
 
@@ -520,14 +526,14 @@ ${pu ? `<p class="al-hoje ${u.sim ? 'ok' : 'nao'}"><small>Sua prece de hoje</sma
   if (porta) {
     delete porta.sai; Object.assign(porta, { abre: 'rua', fixa: true, acao: 'Sair de casa', verbo: 'sair de casa', ir: 'Sair de casa (escolher o destino)' });
     S.janela = async (o, ctx) => {
-      if (!I.E.pronta) try { await I.traz() } catch (e) { SIS.toast(e.name === 'Error' && e.message || 'Sem resposta do servidor. Confira a conexão.'); ctx.fecha(); return }
-      const c = I.E.descoberta, v = document.createElement('div'); v.className = 'veu veu-q veu-t ig-rua';
+      const tE = setTimeout(() => SIS.toast('Abrindo a porta…'), 600); if (!I.E.pronta) try { await I.traz() } catch (e) { clearTimeout(tE); SIS.toast(e.name === 'Error' && e.message || 'Sem resposta do servidor. Confira a conexão.'); ctx.fecha(); return }
+      clearTimeout(tE); const tA = performance.now(), c = I.E.descoberta, v = document.createElement('div'); v.className = 'veu veu-q veu-t ig-rua';
       const D = [['torres', 'Torres de Ruptura', 'A ilha das torres, logo ali fora', 'torres'], ['catedral', c ? 'Catedral de Damasco' : '???', c ? 'Igreja Ortodoxa de Damasco' : 'Ouvi dizer que existe uma igreja nas redondezas...', 'igreja'], ['sistema', 'Voltar ao Sistema', 'O sistema do DEVO', 'casa']];
       v.innerHTML = `<section class="jan sis-janela" role="dialog" aria-modal="true" aria-labelledby="igV" hidden>${LUZ}<header class="cab"><h2 id="igV">Sair de casa</h2><button class="x" type="button" aria-label="Ficar em casa">${XIS}</button></header><ul class="ig-dest">${D.map(([k, n, d]) => `<li><button type="button" data-k="${k}"${k === 'catedral' && !c ? ' class="oculta"' : ''}><i class="vista ${k}" aria-hidden="true"></i><span><b>${n}</b><small>${d}</small></span></button></li>`).join('')}</ul></section>`;
       document.body.append(v); document.body.classList.add('janela'); const J = v.firstElementChild; ['#palco', '.barra-q', '#ctl'].forEach(q => { $(q).inert = true }); SIS.abrir(J, 'abre'); let f = false;
       const fecha = depois => { if (f) return; f = true; solta(); document.removeEventListener('keydown', tk); SIS.fechar(J, () => { v.remove(); document.body.classList.remove('janela'); ['#palco', '.barra-q', '#ctl'].forEach(q => { $(q).inert = false }); depois() }) };
-      const tk = e => { if (e.key === 'Escape') { e.preventDefault(); fecha(ctx.fecha) } if (e.key === 'Tab') { const bs = [...J.querySelectorAll('button')], k = bs.indexOf(document.activeElement); e.preventDefault(); bs[(k + (e.shiftKey ? -1 : 1) + bs.length) % bs.length].focus() } };
-      const solta = SIS.camada(() => fecha(ctx.fecha)); document.addEventListener('keydown', tk); $('.x', J).onclick = () => fecha(ctx.fecha); v.addEventListener('pointerdown', e => { if (e.target === v) fecha(ctx.fecha) });
+      const tk = e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return } if (e.key === 'Escape') { e.preventDefault(); fecha(ctx.fecha) } if (e.key === 'Tab') { const bs = [...J.querySelectorAll('button')], k = bs.indexOf(document.activeElement); e.preventDefault(); bs[(k + (e.shiftKey ? -1 : 1) + bs.length) % bs.length].focus() } };
+      const solta = SIS.camada(() => fecha(ctx.fecha)); document.addEventListener('keydown', tk); $('.x', J).onclick = () => fecha(ctx.fecha); v.addEventListener('pointerdown', e => { if (e.target === v && performance.now() - tA > 500) fecha(ctx.fecha) });
       J.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const d = D.find(x => x[0] === b.dataset.k); fecha(() => { som.porta(); QUARTO.linkSai(d[3], d[1]) }) });
       setTimeout(() => $('[data-k]', J).focus({ preventScroll: true }), 80);
     };

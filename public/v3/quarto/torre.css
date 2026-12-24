@@ -161,7 +161,7 @@ html[data-tema="claro"] .fa-andar{color:var(--cor-txt)}
 }
 
 @media (max-width:760px) and (max-height:700px){
-  .fa-nota{display:none}
+  .fa-nota:not(.chaves){display:none}
   .fa-ficha h2{font-size:20px}
   .fa-req,.fa-ch li{padding:6px}
   .veu-t .jan.sis-janela{padding:18px 14px 16px}
@@ -175,7 +175,7 @@ html[data-tema="claro"] .hud-t .pips i,html[data-tema="claro"] .hud-t i{border-c
   .veu-t .jan.sis-janela{margin-bottom:8px}
   .cena-andar .ca-npc{bottom:calc(4vh + 80px)}.cena-andar .ca-chao{bottom:calc(4vh + 60px)}
   /* a luz da porta vazando pela borda direita: o objetivo fica fora do quadro */
-  body.em-torre:not(.janela)::after{content:"";position:fixed;right:0;top:calc(var(--barra) + 40px);bottom:30%;width:140px;z-index:5;pointer-events:none;opacity:.35;
+  body.em-torre:not(.janela):not(:has(.conversa))::after{content:"";position:fixed;right:0;top:calc(var(--barra) + 40px);bottom:30%;width:140px;z-index:5;pointer-events:none;opacity:.35;
     background:radial-gradient(ellipse 100% 22% at 100% 88%,color-mix(in srgb,var(--cor) 70%,transparent),transparent 70%),radial-gradient(ellipse 80% 45% at 100% 62%,color-mix(in srgb,var(--cor) 38%,transparent),transparent 72%)}
   body.em-torre.porta-pronta:not(.janela)::after{opacity:1;animation:toBorda 1.4s ease-in-out infinite}
   body.em-torre.porta-fim::after{display:none}
@@ -183,7 +183,7 @@ html[data-tema="claro"] .hud-t .pips i,html[data-tema="claro"] .hud-t i{border-c
 @keyframes toBorda{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){body.em-torre::after{animation:none}}
 @media (max-width:760px){
-  #faSobe{width:auto;margin-inline:30px}
+  .fa-pe .bt{width:auto;margin-inline:30px}.fa-corpo{overflow-x:hidden}.fa-lista{padding:4px}
   .veu-t .jan.sis-janela{padding-bottom:max(40px,calc(env(safe-area-inset-bottom) + 34px))}
   html[data-tema="claro"] .barra-q .acoes .hud-t::before{background:rgba(9,18,40,.9);border-color:rgba(143,227,255,.35)}
   html[data-tema="claro"] .barra-q .acoes .hud-t{color:#eef6ff}
@@ -228,7 +228,7 @@ html .revela-t .bt#rvPula{color:#e9f2ff;background:#0b1730;border-color:#6f9cc4}
   .fa-ficha h2{font-size:22px;margin:2px 0 4px}.fa-npc{margin-bottom:8px}
   .fa-req,.fa-ch li{padding:4px 10px}.fa-ch{margin-top:4px;gap:4px}
   .fa-req .cristal{width:18px;height:27px}.fa-ch .chg{width:16px;height:28px}
-  .fa-rec{margin-top:8px}.fa-nota{display:none}.fa-pe{padding-top:8px}
+  .fa-rec{margin-top:8px}.fa-nota:not(.chaves){display:none}.fa-pe{padding-top:8px}
 }
 /* celular deitado estreito: texto à esquerda, quem aparece à direita */
 @media (min-width:600px) and (max-width:760px) and (max-height:560px){
@@ -237,3 +237,5 @@ html .revela-t .bt#rvPula{color:#e9f2ff;background:#0b1730;border-color:#6f9cc4}
   .cena-andar .ca-npc.sem{right:100px;height:min(258px,70dvh)}
   .cena-andar .ca-chao{left:auto;right:55px;bottom:10px;margin:0;width:270px}
 }
+#faSobe{transition:opacity .2s}.ficha-and.cedo #faSobe{opacity:.55}
+@media (max-width:380px){body.em-torre .onde .k{font-size:10px;letter-spacing:.04em}body.em-torre .barra-q{column-gap:6px}}

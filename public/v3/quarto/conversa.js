@@ -77,12 +77,12 @@ window.CONVERSA = (() => {
     /* uma fala: o personagem da cena e o retrato dizem juntos, com o mesmo roteiro; o texto acompanha.
        Com reduzir movimento o texto aparece inteiro e não se espera a boca: "Continuar" segue de primeira. */
     let pulando = false, esperando = null, inicioFala = 0;
-    async function diz(quem, t, quemNome) {
+    async function diz(quem, t, quemNome, longe) {
       t = tx(t);
       const ps = partes(t).map(s => [s, rubrica(s) ? s : '']);
       const nm = quemNome || (quem === 'eu' ? 'Você' : ctx.nome);
       nome.textContent = nm;
-      caixa.dataset.quem = quem; retratoDe(quem); inicioFala = performance.now();
+      caixa.dataset.quem = quem; retratoDe(longe ? null : quem); inicioFala = performance.now();
       lerAlto(`${nm}: ${t}`);
       if (pensa(t)) { caixa.dataset.quem = 'pensa'; texto.innerHTML = `<i class="pen">${esc(t)}</i>`; return }
       const cena = ctx.falante[quem];
@@ -123,11 +123,11 @@ window.CONVERSA = (() => {
       tempo: `<svg class="cv-ico" viewBox="0 0 40 40" aria-hidden="true"><circle class="c1" cx="20" cy="20" r="18"/><circle class="c2" cx="20" cy="20" r="14.5"/><circle class="c3" cx="20" cy="21" r="9"/><path class="c4" d="M20 15v6l4 3"/><path class="c6" d="M17 8h6l-1 3h-4z"/></svg>`,
     };
     // a janela de um sistema novo: um parágrafo por vez (1/3, 2/3, 3/3), para caber inteira em qualquer tela
-    function painelSis(titulo, pars, i) {
+    function painelSis(titulo, pars, i, rot = 'Novo sistema') {
       const novo = painel.dataset.tipo !== 'sis' || painel.hidden || painel.classList.contains('fecha-jan');
       painel.dataset.tipo = 'sis';
-      if (novo) painel.innerHTML = `<span class="q1"></span><span class="q2"></span><div class="cv-p-topo">${ICO.karma}<div><small>Novo sistema</small><h2 id="cvPainelT">${esc(titulo)}</h2></div><b class="cv-p-n"></b></div><div class="cv-sis-texto"><p></p></div>`;
-      $('.cv-p-n', painel).textContent = `${i + 1}/${pars.length}`;
+      if (novo) painel.innerHTML = `<span class="q1"></span><span class="q2"></span><div class="cv-p-topo">${ICO.karma}<div><small>${esc(rot)}</small><h2 id="cvPainelT">${esc(titulo)}</h2></div><b class="cv-p-n"></b></div><div class="cv-sis-texto"><p></p></div>`;
+      $('.cv-p-n', painel).textContent = pars.length > 1 ? `${i + 1}/${pars.length}` : '';
       const pe = $('.cv-sis-texto p', painel); pe.textContent = tx(pars[i]).replace(/ (\S+)$/, '\u00A0$1');   // a última palavra nunca fica sozinha
       if (!novo && !calmo.matches) { pe.classList.remove('vem'); void pe.offsetWidth; pe.classList.add('vem') }
       if (novo) SIS.abrir(painel, 'aviso');
@@ -221,13 +221,13 @@ window.CONVERSA = (() => {
       if (p.palco && ctx.palco) Promise.resolve(ctx.palco(p.palco)).catch(e => console.error(e));
       if ('destino' in p) linha(p.destino);
       if (p.sis) {   // a janela do sistema novo: cada "Continuar" mostra o próximo parágrafo
-        for (let i = 0; i < p.sis.pars.length; i++) { if (fechada) return; falando = false; painelSis(p.sis.titulo, p.sis.pars, i); await esperaSeguir(ultimo && i === p.sis.pars.length - 1); falando = true }
+        for (let i = 0; i < p.sis.pars.length; i++) { if (fechada) return; falando = false; painelSis(p.sis.titulo, p.sis.pars, i, p.sis.rot); await esperaSeguir(ultimo && i === p.sis.pars.length - 1); falando = true }
         falando = false; return;
       }
       if (p.sis === undefined && painel.dataset.tipo === 'sis' && !painel.hidden) SIS.fechar(painel);
       const fala = p.g || p.j || p.n || p.e || p.p;
       if (p.espera && ctx.pronto) { aguardaPalco = true; await ctx.pronto(); aguardaPalco = false; if (fechada) return }   // a fala espera ele chegar
-      if (p.g) await diz(p.quem && ctx.elenco[p.quem] ? p.quem : ctx.quem, p.g, p.nome);
+      if (p.g) await diz(p.quem && ctx.elenco[p.quem] ? p.quem : ctx.quem, p.g, p.nome, p.longe);
       else if (p.j) await diz('eu', p.j);
       else if (p.p) pensaT(p.p);
       else if (p.n) narra(p.n);
@@ -247,7 +247,8 @@ window.CONVERSA = (() => {
           const ops = p.esc.map(o => typeof o === 'string' ? { t: o } : o);
           let i = await escolha(ops.map(o => o.t));
           while (!fechada && p.id && ctx.escolheu) {   // sem resposta do servidor a escolha volta à tela
-            const r = await ctx.escolheu(p.id, i); if (fechada) return;
+            const tA = setTimeout(() => { $('span', segue).textContent = 'Aguarde…'; segue.setAttribute('aria-disabled', 'true') }, 400);
+            const r = await ctx.escolheu(p.id, i); clearTimeout(tA); segue.removeAttribute('aria-disabled'); $('span', segue).textContent = 'Continuar'; if (fechada) return;
             if (r.ok) { i = r.opcao ?? i; break }
             SIS.toast(r.erro, 'cena'); i = await escolha(ops.map(o => o.t), r.erro);
           }

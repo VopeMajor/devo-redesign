@@ -25,3 +25,6 @@
 #os.unica::before, #os.unica::after { display: none !important; }
 #os.unica .unica-fora { position: absolute; inset: 0; z-index: 0; }
 #os.unica .jan .tit .mini { display: none; }
+/* demorou para abrir: aparece uma saída */
+.v3-tarde { visibility: hidden; animation: v3tarde 0s 4s forwards; }
+@keyframes v3tarde { to { visibility: visible; } }
