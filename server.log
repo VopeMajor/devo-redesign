@@ -1,0 +1,9 @@
+$ next start
+▲ Next.js 16.4.1
+- Local:         http://localhost:3000
+- Network:       http://10.1.0.94:3000
+✓ Ready in 160ms
+✓ Running next.config.mjs took 19ms
+Error: Could not find a production build in the '.next' directory. Try building your app with 'next build' before starting the production server. https://nextjs.org/docs/messages/production-start-no-build-id
+    at ignore-listed frames
+[ELIFECYCLE] Command failed with exit code 1.
