@@ -12,3 +12,13 @@
   Cache-Control: public,max-age=86400
 /v3/img-mesa/*
   Cache-Control: public,max-age=86400
+/v3/boneco/*
+  Cache-Control: public,max-age=86400
+/v3/npc/*
+  Cache-Control: public,max-age=86400
+/v3/gravura/*
+  Cache-Control: public,max-age=86400
+/v3/quarto/img/*
+  Cache-Control: public,max-age=86400
+/v3/quarto/igreja/*
+  Cache-Control: public,max-age=86400

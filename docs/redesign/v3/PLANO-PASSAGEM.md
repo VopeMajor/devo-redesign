@@ -38,6 +38,18 @@ servidor confirmar, e o pedido leva o número do giro (o servidor recusa se for 
 a cena da neblina no Poço ainda abrem na versão atual por cima; botão "Ponteiro lento" no Poço (muda o jogo, decisão do dono);
 dizer nas Torres que o custo dobra e como conseguir essências; buscar o Tempo ganho no Poço logo após o prêmio.
 
+## Etapa 4: Casa, Catedral e interior das Torres
+
+- **Casa:** planta com a rosa dos ventos e oficina no Sistema; sala, quarto e oficina para andar, espelho (boneco novo), guarda-roupa
+  e a Visita da noite. As roupas de exemplo trancadas do protótipo saíram (não existem no jogo). A visita do Simon e a edição das
+  receitas ainda abrem na versão atual (a segunda vem com a Mesa da equipe, etapa 7).
+- **Catedral:** primeira visita com o texto do Rup, prece diária (40% de chance; +1h, 2 Dracmas ou 1 Essência; uma por dia) e as
+  oferendas. **Banco:** `scripts/catedral-prece-migration.sql` (tabela `catedral_preces`); sem ela as preces aparecem como "Em breve".
+- **Torres por dentro:** patamar, ficha dos andares, subida, recompensa e a apresentação do Galo (texto literal de
+  `lib/devo/torres/galo.ts`). O "Selo do andar" do protótipo não vira recompensa, porque não existe no jogo.
+- **Falta decidir ou ligar:** bênçãos e maldições só ficam anotadas, ainda sem efeito no jogo; "NPCs mais próximos" na prece = quem
+  mais deu Essências (empate: Galo, Coruja, Javali, Corvo); a cena da neblina do Poço segue na versão atual.
+
 ## Antes de abrir para todos os jogadores
 - Mostrar o cadeado e o motivo nas telas trancadas (Início, menu e Todas as telas): o motivo já chega em `PONTE.d.travas`.
 - A cerimônia de desbloqueio (`narrativa-host.tsx`, `cerimonia`) precisa contar em `coberto` e na entrada de histórico do
