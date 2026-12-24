@@ -31,6 +31,13 @@ Críticos 9,5 / 9,5 / 9,5 e supervisor 9,6. O Perfil ainda é o Record atual (`#
 descrição de cada figurinha, mandar ao quadro só o que mudou (`estado` vai inteiro), arte pintada do Grande Fragmento,
 frases da Aula da Coruja montadas do catálogo quando entrar coleção nova.
 
+## Etapa 3: Deadly Votes, Sala de Trocas, Poço e Torres (publicada em 24/12/2026, só para a equipe)
+
+Três críticos 9,5 e supervisor 9,5 / 9,6 / 9,5 / 9,6. Sem mudança no banco. No Poço, os toques da manivela ficam guardados até o
+servidor confirmar, e o pedido leva o número do giro (o servidor recusa se for outro). Ficou para depois: o interior das Torres e
+a cena da neblina no Poço ainda abrem na versão atual por cima; botão "Ponteiro lento" no Poço (muda o jogo, decisão do dono);
+dizer nas Torres que o custo dobra e como conseguir essências; buscar o Tempo ganho no Poço logo após o prêmio.
+
 ## Antes de abrir para todos os jogadores
 - Mostrar o cadeado e o motivo nas telas trancadas (Início, menu e Todas as telas): o motivo já chega em `PONTE.d.travas`.
 - A cerimônia de desbloqueio (`narrativa-host.tsx`, `cerimonia`) precisa contar em `coberto` e na entrada de histórico do
