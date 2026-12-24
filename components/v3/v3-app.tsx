@@ -24,6 +24,10 @@ import { recordAction, useDeadlyVotes } from '@/components/devo/system/use-deadl
 import { mutate as guarda } from 'swr'
 import { arcadeKey } from '@/lib/devo/arcade/client'
 import type { CasaMapaPayload } from '@/lib/devo/casa-aparencia'
+import { type Boneco, bonecoInicial, ESPELHO_MINUTOS } from '@/lib/devo/casa-boneco'
+import { formatTempo, type EfeitoAplicado } from '@/lib/devo/dialogo/formato'
+import { lerCena, salvarPasso } from '@/components/devo/dialogo/cliente'
+import { genderForm } from '@/lib/devo/player-name'
 import { lerImagem, type MeusCosmeticos, urlImagem } from '@/lib/devo/cosmeticos'
 import { arteEssencia } from '@/lib/devo/essencias-arte'
 import { CHANCE_POR_NIVEL, chaveMateriais, COMBINACAO_MAX, RECEITA_RARIDADE, type CasaPayload, type Tentativa } from '@/lib/devo/confeccao'
@@ -66,6 +70,9 @@ const ESPERA_MS = 12000
 const CHECKIN_MS = 15000
 /** Pedido sem resposta depois disto: a tela oferece tentar de novo em vez de esperar para sempre. */
 const PEDIDO_MS = 15000
+/** Os cômodos da Casa na cena em pixel. */
+const COMODOS = ['sala', 'oficina', 'quarto']
+const NO_DIALOGO: Record<string, string> = { escolher: 'escolha', efeito: 'efeito', concluir: 'concluir' }
 /** As fases da mesa de trocas, no nome que o quadro usa. */
 const FASE_TROCA: Record<TradeSession['stage'], string> = { placing: 'escolhe', waiting: 'espera', negotiating: 'negocia', revealing: 'revela', done: 'feita', abandoned: 'vazia' }
 async function comPrazo(url: string, init?: RequestInit) {
@@ -235,6 +242,11 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
       })),
     }
   },
+  mapa: async () => {
+    const m = await pede<CasaMapaPayload>('/api/casa/mapa')
+    if (!m.liberado) return m
+    return { liberado: true, ap: m.boneco ?? bonecoInicial(m.aparencia, null), novo: !m.boneco && !m.aparencia, espelhoUsado: m.espelhoUsado, custo: ESPELHO_MINUTOS, reserva: m.reserva, etapa: m.equipe ? 3 : m.etapa, visita: m.visita, timeDeltaMs: m.timeDeltaMs }
+  },
   jogos: async () => ({ jogos: (await pede<{ games: number }>(arcadeKey('stats'))).games }),
 }
 
@@ -271,8 +283,12 @@ function Palco() {
   const [cima, setCima] = useState<string | null>(null)
   // o que cobre o quadro: a tela da versão atual, uma cena com NPC ou a revelação da Sala de Jogos
   const cena = !!cenas.aberta
-  const coberto = !!cima || cena || state.arcadeReveal
+  // a cena em pixel da Casa, entre o Sistema e o que abre por cima
+  const [lugar, setLugar] = useState<{ n: number; src: string; estado: 'abre' | 'pronto' | string } | null>(null)
+  const sobreLugar = !!cima || cena || state.arcadeReveal
+  const coberto = sobreLugar || !!lugar
   const quadro = useRef<HTMLIFrameElement>(null)
+  const quadroLugar = useRef<HTMLIFrameElement>(null)
   const eu = acesso.eu
 
   /* ---- som: a escolha vale neste aparelho; o aviso tem o som do Sistema, então o antigo cala enquanto o quadro está na frente ---- */
@@ -442,6 +458,7 @@ function Palco() {
         }
       }),
     galo: narrativa.galoDisponivel,
+    genero: genderForm(state.profile.gender) === 'f' ? 'a' : 'o',
     travas: Object.fromEntries(SISTEMAS.map((s) => [DO_JOGO[s.id] ?? s.id, travaDe(s.id)] as const).filter(([k, t]) => t && k !== 'status')),
     ocultas: [...(!eu || eu.cargo === 'player' ? ['mesa'] : []), ...(state.arcadeUnlocked || acesso.salaJogos ? [] : ['jogos'])],
     avisos: state.notifications.map(avisoDe),
@@ -471,24 +488,60 @@ function Palco() {
     if (tinha) voltaSilenciosa(depois)
     else depois?.()
   }, [])
+  /* ---- a cena em pixel: entrar num cômodo da Casa e sair dela (pelo botão, pela porta ou pelo voltar do aparelho) ---- */
+  const lugarRef = useRef(lugar)
+  lugarRef.current = lugar
+  const entra = useCallback((c: string, visita = false) => {
+    setLugar((l) => ({ n: (l?.n ?? 0) + 1, src: `/v3/cena?c=${COMODOS.includes(c) ? c : 'sala'}${visita ? '&visita' : ''}${new URLSearchParams(window.location.search).has('foto') ? '&foto' : ''}`, estado: 'abre' }))
+  }, [])
+  const saiLugar = useCallback((depois?: () => void) => {
+    const tinha = lugarRef.current && (window.history.state as { v3Lugar?: boolean } | null)?.v3Lugar
+    lugarRef.current = null
+    setLugar(null)
+    if (tinha) voltaSilenciosa(depois)
+    else depois?.()
+  }, [])
   /* ---- abrir uma tela: a do v3 no quadro; as outras, a versão atual por cima ---- */
   const abre = useCallback(
     (nome: string) => {
       const jogo = PARA_JOGO[nome] ?? nome
       const v3 = DO_JOGO[nome] ?? nome
       if (NO_V3.has(v3)) {
-        fecha(() => {
+        const vai = () => {
           const w = quadro.current?.contentWindow
           if (w && v3 !== 'avisos') w.location.hash = nome === 'pulso' ? '#pulso' : `#${v3}`
-        })
+        }
+        fecha(() => (lugarRef.current ? saiLugar(vai) : vai()))
         return
       }
       marcaVisto(jogo, travaDe(jogo))
       setCima(jogo)
     },
-    [fecha, marcaVisto, travaDe],
+    [fecha, saiLugar, marcaVisto, travaDe],
   )
 
+  // a cena da Casa também ganha a entrada dela, por baixo da de quem abrir por cima
+  const comLugar = !!lugar
+  useEffect(() => {
+    if (!comLugar) return
+    const marca = () => {
+      if (lugarRef.current && !(window.history.state as { v3Lugar?: boolean } | null)?.v3Lugar) window.history.pushState({ ...(window.history.state ?? {}), v3Lugar: true }, '')
+    }
+    marca()
+    const pop = () => window.setTimeout(marca)
+    window.addEventListener('popstate', pop)
+    return () => window.removeEventListener('popstate', pop)
+  }, [comLugar])
+  useBackHandler(comLugar, () => {
+    lugarRef.current = null
+    setLugar(null)
+  })
+  // a cena não ficou de pé: oferece tentar de novo ou sair
+  useEffect(() => {
+    if (lugar?.estado !== 'abre') return
+    const t = window.setTimeout(() => setLugar((l) => (l?.estado === 'abre' ? { ...l, estado: 'A Casa não respondeu.' } : l)), ESPERA_MS + 4000)
+    return () => window.clearTimeout(t)
+  }, [lugar?.n, lugar?.estado])
   // o voltar do aparelho fecha a tela de cima: ela ganha uma entrada própria no histórico (o quadro tem as dele)
   useEffect(() => {
     if (!cima && !cena) return
@@ -513,9 +566,14 @@ function Palco() {
   // fechou uma tela da versão atual: a do quadro confere de novo o que ela pode ter mudado (boneco, moldura, itens)
   const haviaCima = useRef(false)
   useEffect(() => {
-    if (haviaCima.current && !cima) quadro.current?.contentDocument?.dispatchEvent(new CustomEvent('ponte-volta'))
+    if (haviaCima.current && !cima) for (const q of [quadro, quadroLugar]) q.current?.contentDocument?.dispatchEvent(new CustomEvent('ponte-volta'))
     haviaCima.current = !!cima
   }, [cima])
+  const haviaLugar = useRef(false)
+  useEffect(() => {
+    if (haviaLugar.current && !comLugar) quadro.current?.contentDocument?.dispatchEvent(new CustomEvent('ponte-volta'))
+    haviaLugar.current = comLugar
+  }, [comLugar])
   // a cena da neblina acabou, ou saiu da torre: volta à tela do Sistema
   useEffect(() => {
     const f = () => cimaRef.current === 'poco' && fecha()
@@ -532,6 +590,13 @@ function Palco() {
     if (antes.current && !coberto) quadro.current?.contentWindow?.focus()
     antes.current = coberto
   }, [coberto])
+  // a cena da Casa: em pausa com algo por cima; o teclado volta para ela
+  const lugarPronto = lugar?.estado === 'pronto'
+  useEffect(() => {
+    if (!lugarPronto) return
+    quadroLugar.current?.contentDocument?.documentElement.classList.toggle('coberto', sobreLugar)
+    if (!sobreLugar) quadroLugar.current?.contentWindow?.focus()
+  }, [lugarPronto, sobreLugar])
 
   const sair = useCallback(() => {
     stopMusic()
@@ -555,8 +620,8 @@ function Palco() {
   const avisaQuadro = useRef<((a: Aviso) => void) | null>(null)
   const [ouve, setOuve] = useState(false)
   const [pronto, setPronto] = useState(false)
-  const agora = useRef({ abre, sair, checkin: cal.checkin, recarregaCal, recarregaVotos: votes.refresh, marcaVisto, travaDe, narrativa })
-  agora.current = { abre, sair, checkin: cal.checkin, recarregaCal, recarregaVotos: votes.refresh, marcaVisto, travaDe, narrativa }
+  const agora = useRef({ abre, sair, checkin: cal.checkin, recarregaCal, recarregaVotos: votes.refresh, recarregaCenas: cenas.recarregar, saiLugar, marcaVisto, travaDe, narrativa })
+  agora.current = { abre, sair, checkin: cal.checkin, recarregaCal, recarregaVotos: votes.refresh, recarregaCenas: cenas.recarregar, saiLugar, marcaVisto, travaDe, narrativa }
   const ponte = useMemo(
     () => ({
       estado: () => JSON.parse(fotoRef.current),
@@ -604,6 +669,11 @@ function Palco() {
             const c = (await BUSCAS.casa()) as CasaPayload
             if (c.liberado && c.timeDeltaMs) dispatch({ type: 'ADD_TIME', ms: c.timeDeltaMs })
             return { ok: true, d: c }
+          }
+          if (k === 'mapa') {
+            const m = (await BUSCAS.mapa()) as { liberado: boolean; novo?: boolean; ap?: Boneco; timeDeltaMs?: number }
+            if (m.timeDeltaMs) dispatch({ type: 'ADD_TIME', ms: m.timeDeltaMs })
+            return { ok: true, d: m.novo ? { ...m, ap: bonecoInicial(null, saveRef.current.profile.gender) } : m }
           }
           return { ok: true, d: await BUSCAS[k]() }
         } catch (e) {
@@ -733,18 +803,58 @@ function Palco() {
         await new Promise((ok) => window.setTimeout(ok, 60))
         return erro ? { ok: false, erro } : { ok: true }
       },
-      /** O boneco que o jogador salvou na Casa, pronto para desenhar (null = ainda não criou). */
+      /** O boneco do jogador, para o Status desenhar (null = ainda não passou pelo espelho da Casa). */
       avatar: async () => {
         const m = await pede<CasaMapaPayload>('/api/casa/mapa')
-        if (!m.liberado || !m.aparencia) return null
-        return (await import('@/components/v2/casa/avatar-cor')).folhaAndarFofo(m.aparencia)
+        if (!m.liberado || !(m.boneco || m.aparencia)) return null
+        return m.boneco ?? bonecoInicial(m.aparencia, saveRef.current.profile.gender)
+      },
+      entra: (c: string, visita?: boolean) => entra(c, !!visita),
+      fechaCena: (k?: string) => agora.current.saiLugar(k && k !== 'casa' ? () => agora.current.abre(k) : undefined),
+      cenaPronta: (erro?: string) => setLugar((l) => l && { ...l, estado: erro || 'pronto' }),
+      /** O espelho e o guarda-roupa. A mesma chave no segundo pedido: se o primeiro chegou, não cobra de novo. */
+      boneco: async (ap: Boneco) => {
+        const idem = crypto.randomUUID()
+        const manda = () => comPrazo('/api/casa/mapa', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'boneco.salvar', boneco: ap, idem, genero: saveRef.current.profile.gender }) })
+        try {
+          const { r, j } = await manda().catch(manda)
+          if (!r.ok || !j?.ok) return { ok: false, erro: j?.error ?? 'Não deu para gravar agora. Tente de novo.' }
+          if (j.timeDeltaMs) dispatch({ type: 'ADD_TIME', ms: j.timeDeltaMs })
+          return { ok: true, boneco: j.boneco as Boneco, espelhoUsado: !!j.espelhoUsado, minutos: Number(j.minutos) || 0 }
+        } catch {
+          return { ok: false, erro: 'Sem resposta do servidor. Confira a conexão.' }
+        }
+      },
+      /** Uma cena da história encenada na Casa: o servidor guarda o passo e as escolhas e entrega o que elas valem. */
+      dialogo: async (c: { op: string; cena: string; id?: string; opcao?: number; passo?: number }) => {
+        if (c.cena !== 'galo-casa') return { ok: false, erro: 'Cena desconhecida.' }
+        if (c.op === 'passo') return (await salvarPasso(c.cena, Number(c.passo) || 0)) ? { ok: true } : { ok: false, erro: '' }
+        try {
+          if (c.op === 'ler') {
+            const e = await Promise.race([lerCena(c.cena), new Promise<never>((_, nao) => window.setTimeout(() => nao(new TypeError('demorou')), PEDIDO_MS))])
+            return { ok: true, passo: e.progresso.passo, fim: e.progresso.fim, tempo: formatTempo(e.tempos['lembra:2'] ?? 60) }
+          }
+          const campo = NO_DIALOGO[c.op]
+          if (!campo) return { ok: false, erro: 'Ação desconhecida.' }
+          const { r, j } = await comPrazo('/api/dialogo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: c.op, cena: c.cena, [campo]: c.id, opcao: c.opcao }) })
+          if (!r.ok || !j?.ok) return { ok: false, erro: j?.error ?? 'A cena não respondeu. Tente de novo.' }
+          const e = j as EfeitoAplicado
+          if (e.timeDeltaMs) dispatch({ type: 'ADD_TIME', ms: e.timeDeltaMs })
+          for (const npcId of e.contatos) dispatch({ type: 'ADD_CONTACT', npcId })
+          if (e.aplicados.some((x) => x.tipo === 'flag')) window.dispatchEvent(new Event('devo:acesso'))
+          if (c.op === 'concluir') await agora.current.recarregaCenas()
+          await new Promise((ok) => window.setTimeout(ok, 60))
+          return { ok: true, opcao: e.opcao, ganhou: e.aplicados.some((x) => x.tipo === 'tempo' && x.minutos > 0) }
+        } catch (e) {
+          return { ok: false, erro: e instanceof Error && e.name !== 'TypeError' ? e.message : 'Sem resposta do servidor. Confira a conexão.' }
+        }
       },
       ...conversas,
       viu: (k: string) => {
         const id = PARA_JOGO[k] ?? k
         agora.current.marcaVisto(id, agora.current.travaDe(id))
       },
-      galo: () => agora.current.narrativa.galoDisponivel && agora.current.narrativa.abrirGalo(),
+      galo: () => agora.current.narrativa.galoDisponivel && entra('sala', true),
       sair: () => agora.current.sair(),
       checkin: async (alvo: Alvo) => {
         try {
@@ -788,7 +898,7 @@ function Palco() {
       notificacoes: () => requestNotifications(),
       testa: () => sendTestPush(),
     }),
-    [dispatch, conversas],
+    [dispatch, conversas, entra],
   )
   useEffect(() => {
     const w = window as Window & { DEVO_PONTE?: typeof ponte }
@@ -904,6 +1014,26 @@ function Palco() {
           </div>
         )}
       </div>
+      {lugar && (
+        <div className="v3-lugar" inert={sobreLugar}>
+          <iframe key={lugar.n} ref={quadroLugar} src={lugar.src} title="A Casa" />
+          {lugar.estado !== 'pronto' && (
+            <div className={claro ? 'v3-espera claro' : 'v3-espera'}>
+              <p role="status">{lugar.estado === 'abre' ? 'Abrindo a Casa…' : lugar.estado}</p>
+              {lugar.estado !== 'abre' && (
+                <div>
+                  <button type="button" onClick={() => setLugar((l) => l && { ...l, n: l.n + 1, estado: 'abre' })}>
+                    Tentar de novo
+                  </button>
+                  <button type="button" onClick={() => saiLugar()}>
+                    Voltar
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
       {cima && (
         <div className="v3-cima">
           <NaoAbriu key={cima} onFechar={() => fecha()}>

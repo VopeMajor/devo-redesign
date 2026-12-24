@@ -13,9 +13,12 @@
 .v3-espera.claro { --a: #12325c; --f: #1f6cae; --b: #f7fbff; background: radial-gradient(90% 60% at 50% 45%, #fff, #d5e3f2 80%); }
 .v3-espera.claro button:is(:hover, :focus-visible) { filter: brightness(0.94); outline-color: #12325c; }
 .v3-cima > .v3-espera { background: rgba(3, 9, 22, 0.82); }
+/* a cena em pixel da Casa: entre o Sistema e o que abre por cima */
+.v3-lugar { position: fixed; inset: 0; z-index: 30; background: #050d20; animation: v3-cima 0.2s ease-out; }
+.v3-lugar > iframe { display: block; width: 100%; height: 100%; border: 0; }
 .v3-cima { position: fixed; inset: 0; z-index: 40; animation: v3-cima 0.2s ease-out; }
 @keyframes v3-cima { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .v3-cima { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .v3-cima, .v3-lugar { animation: none; } }
 
 /* a tela do v2 aberta sozinha: o Sistema continua por trás, escurecido, e a janela usa a altura toda no celular */
 #os.unica { --topo: 6px; --tarefa: 6px; background: rgba(3, 9, 22, 0.82) !important; }

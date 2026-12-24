@@ -22,9 +22,12 @@
     ambienteEntra: () => P.ambienteEntra(),
     conversa: k => P.conversa(k, JANELA), pergunta: (k, c) => P.pergunta(k, c), adianta: k => P.adianta(k),
     texto: t => limpa(P.texto(t)), corujaVista: () => P.corujaVista(),
-    antiga: (k, aba) => PONTE.depois(() => P.antiga(k, aba)), busca: async k => limpa(await P.busca(k)), arcano: async c => limpa(await P.arcano(c)), avatar: () => P.avatar(),
+    antiga: (k, aba) => PONTE.depois(() => P.antiga(k, aba)), busca: async k => limpa(await P.busca(k)), arcano: async c => limpa(await P.arcano(c)), avatar: async () => { const b = await P.avatar(); return b && BONECO.folhaStatus(b) },
     troca: c => P.troca(c), reflexao: n => P.reflexao(n), poco: async c => limpa(await P.poco(c)),
     casa: async c => { const r = limpa(await P.casa(c)); PONTE.d = limpa(P.estado()); return r }, resgata: quieto => P.resgata(quieto),
+    // a cena em pixel: entrar num cômodo, sair dela, dizer que está de pé; o boneco e a visita da noite
+    entra: (c, visita) => PONTE.depois(() => P.entra(c, visita)), fechaCena: k => PONTE.depois(() => P.fechaCena(k)), cenaPronta: erro => P.cenaPronta(erro),
+    boneco: async ap => { const r = limpa(await P.boneco(ap)); PONTE.d = limpa(P.estado()); return r }, dialogo: async c => { const r = limpa(await P.dialogo(c)); PONTE.d = limpa(P.estado()); return r },
     votos: () => { if (PONTE.d.votosEm !== votosEm) { votos = limpa(P.votos()); votosEm = PONTE.d.votosEm } return votos },
     voto: async c => { const r = limpa(await P.voto(c)); PONTE.d = limpa(P.estado()); return r },
     checkin: async alvo => { const r = limpa(await P.checkin(alvo)); PONTE.d = limpa(P.estado()); return r }, recarrega: q => P.recarrega(q),

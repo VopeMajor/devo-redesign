@@ -427,10 +427,10 @@ ${p ? `<p class="of-tx">Custa <b>${CASA.fmt(p.minutos)}</b> do seu Tempo. A chan
     /* por cima da cena em pixel: a oficina fica escurecida atrás, com as velas acesas */
     abre({ aba, fecha }) {
       pede = { aba }; const c = document.createElement('main'); c.className = 'of-sobre'; c.innerHTML = '<section class="tela t-oficina em-pixel" tabindex="-1" role="dialog" aria-modal="true" aria-label="Oficina"></section>'; document.body.append(c); document.body.classList.add('com-oficina');
-      const T = c.firstElementChild; let saindo = false; const outros = [...document.querySelectorAll('.barra-q,.palco,.ctl')]; outros.forEach(n => { n.inert = true });
-      const sai = () => { if (saindo) return; saindo = true; SOM.tocar('fecha', .7); document.removeEventListener('keydown', tecla, true); c.classList.add('sai'); document.body.classList.remove('com-oficina'); setTimeout(() => { solta && solta(); c.remove(); outros.forEach(n => { n.inert = false }); fecha && fecha() }, calmo() ? 10 : 260) };
+      const T = c.firstElementChild; let saindo = false, soltaV; const outros = [...document.querySelectorAll('.barra-q,.palco,.ctl')]; outros.forEach(n => { n.inert = true });
+      const sai = () => { if (saindo) return; saindo = true; soltaV(); SOM.tocar('fecha', .7); document.removeEventListener('keydown', tecla, true); c.classList.add('sai'); document.body.classList.remove('com-oficina'); setTimeout(() => { solta && solta(); c.remove(); outros.forEach(n => { n.inert = false }); fecha && fecha() }, calmo() ? 10 : 260) };
       const tecla = e => { if (document.querySelector('.of-veu')) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) sai() } else if (e.key !== 'Tab' && !e.target.closest?.('.of-sobre')) e.stopPropagation() };
-      T.addEventListener('keydown', e => e.stopPropagation()); document.addEventListener('keydown', tecla, true);
+      T.addEventListener('keydown', e => e.stopPropagation()); document.addEventListener('keydown', tecla, true); soltaV = SIS.camada(sai);   // o voltar do aparelho fecha a oficina, não a cena
       const solta = montar(T, { pixel: true, fecha: sai }); SOM.tocar('abre', .8); SIS.desdobra(T); T.querySelector('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
     },
   };

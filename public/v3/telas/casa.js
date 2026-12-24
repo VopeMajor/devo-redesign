@@ -1,4 +1,4 @@
-/* Casa · a planta. Os cômodos para andar ainda são os da versão atual (PONTE.antiga); a oficina já abre aqui (oficina.js). */
+/* Casa · a planta. Entrar abre a cena em pixel por cima (quarto/cena.js); a oficina também abre direto daqui (oficina.js). */
 (function () {
   const { SOM } = SIS;
   const COM = {
@@ -6,8 +6,8 @@
     oficina: { k: 'Térreo', n: 'A oficina', r: [330, 250, 270, 150], leva: [['confeccao', 'Confecção', 'A mesa'], ['pacotes', 'Pacotes', 'O baú'], ['livro', 'Receitas', 'O livro no atril'], ['historico', 'Histórico', 'O gaveteiro']] },
     quarto: { k: 'Andar de cima', n: 'O seu quarto', r: [150, 120, 340, 130], obj: ['O espelho da penteadeira', 'O guarda-roupa', 'A cama', 'O criado-mudo', 'A janela redonda da lua'] },
   };
-  // onde o jogador estava por último na Casa (gravado pelo RPG); é ali que fica o "VOCÊ"
-  let ONDE = 'sala'; try { const v = localStorage.getItem('v3t-comodo'); if (v in COM) ONDE = v } catch {}
+  // onde o jogador estava por último na Casa (gravado pela cena); é ali que fica o "VOCÊ"
+  let ONDE = 'sala'; const acha = () => { try { const v = localStorage.getItem('v3t-comodo'); if (v in COM) ONDE = v } catch {} };
   const MARCA = { quarto: [332, 246], sala: [236, 400], oficina: [470, 400] };
   let sel = 'sala'; const visita = id => id === 'sala' && PONTE.d.galo;
 
@@ -72,7 +72,8 @@
     montar(el) {
       // trancada: quem diz o motivo é o servidor. Aberta, a planta aparece na hora e a oficina já vai sendo buscada
       if (PONTE.d.travas.casa) { let vivo = true; const monta = () => { if (!vivo) return; OFICINA.porta(el, { refaz: monta }); if (CASA.estado === 'carregando') CASA.carrega().then(ok => { if (ok && !CASA.trancada) SIS.refaz(true); else monta() }) }; monta(); return () => { vivo = false } }
-      if (CASA.velha) CASA.carrega();
+      if (CASA.velha) CASA.carrega(); acha();
+      const voltou = () => { CASA.carrega(); SIS.refaz(true) }; document.addEventListener('ponte-volta', voltou);   // saiu da cena: o "VOCÊ" muda de cômodo
       el.innerHTML = `<div class="planta-caixa"><div class="folha-rola"><div class="folha">${planta()}<i class="onda" aria-hidden="true"></i></div></div><div class="legenda"><span aria-hidden="true"><i class="e"></i>Você</span>${PONTE.d.galo ? '<span aria-hidden="true"><i class="v"></i>Visita</span>' : ''}<span id="legDica"><i></i>Toque num cômodo</span><button class="deslize" id="deslize" type="button" aria-label="Deslize a planta para o lado">Deslize ›</button></div></div><section class="jan painel ficha-comodo cascata" id="fc" aria-labelledby="fcT"></section>`;
       let retrato = null;
       function pinta() {
@@ -83,7 +84,7 @@
         F.innerHTML = `<span class="q1"></span><span class="q2"></span><header><span class="losango cheio"></span>Planta · Casa<span class="num">Folha ${folha}/03</span></header>
 <div class="corpo"><div class="carimbo"><div><small>Pavimento</small><b>${c.k}</b></div><div><small>Escala</small><b>1:50</b></div><div><small>Cômodo</small><b>${{ sala: 'Sala', oficina: 'Oficina', quarto: 'Quarto' }[sel]}</b></div><div><small>Ocupante</small><b>${visita(sel) ? 'O Galo' : sel === ONDE ? 'Você' : '—'}</b></div></div>
 <h2 id="fcT">${c.n}</h2>
-${visita(sel) ? '<div class="quem"><div class="hex" aria-hidden="true"><div></div></div><div><b>O Galo</b> está na sala, esperando.</div></div>' : ''}${sel === ONDE ? '<div class="quem eu">Você está aqui.</div>' : ''}
+${visita(sel) ? '<div class="quem"><div class="hex" aria-hidden="true"><div></div></div><div><b>O Galo</b> está na porta, esperando.</div></div>' : ''}${sel === ONDE ? '<div class="quem eu">Você está aqui.</div>' : ''}
 ${c.leva ? `<h3 class="filete-t">Abrir direto</h3><div class="direto">${c.leva.map(([k, n, o]) => `<a href="#oficina" data-aba="${k}"><b>${n}</b><small>${o}</small></a>`).join('')}</div>` : `<h3 class="filete-t">Aqui dentro</h3><ul>${c.obj.map(o => `<li>${o}</li>`).join('')}</ul>`}
 <div class="botoes"><button class="bt sim" id="entrar"><span>Entrar ${c.n.replace(/^(A|O) (seu )?/, m => m.startsWith('A') ? 'na ' : 'no ')}</span></button></div></div>`;
         F.classList.remove('cascata'); void F.offsetWidth; F.classList.add('cascata');
@@ -106,14 +107,14 @@ ${c.leva ? `<h3 class="filete-t">Abrir direto</h3><div class="direto">${c.leva.m
       function mostra(liso = true) { if (!caixa || caixa.scrollWidth <= caixa.clientWidth) return; const [x, , w] = COM[sel].r, k = caixa.scrollWidth / 640; caixa.scrollTo({ left: (x + w / 2) * k - caixa.clientWidth / 2, behavior: liso && !SIS.calmo.matches ? 'smooth' : 'auto' }) }
       function entrar() {
         if (document.querySelector('.link')) return;
-        const abre = () => PONTE.antiga('casa', sel); if (PONTE.d.galo && PONTE.convite && PONTE.convite(abre)) return;   // com o Galo na porta, pergunta antes
+        const abre = () => PONTE.entra(sel); if (PONTE.d.galo && PONTE.convite && PONTE.convite(abre)) return;   // com o Galo na porta, pergunta antes
         SOM.tocar('link'); if (SIS.naJanela || SIS.calmo.matches) { abre(); return }
         const L = document.createElement('div'); L.className = 'link'; L.setAttribute('role', 'status');
         L.innerHTML = [520, 400, 300, 210, 140, 80].map((d, i) => `<i style="--d:${d}vmin;--t:${i * .06}s"></i>`).join('') + `<b>Entrando · ${COM[sel].n}</b>`;
         document.body.append(L); setTimeout(abre, 1250); setTimeout(() => L.remove(), 2200);
       }
       pinta(); dica(); requestAnimationFrame(() => { mostra(false); borda() });
-      return () => { if (retrato) retrato.palco.solta() };
+      return () => { document.removeEventListener('ponte-volta', voltou); if (retrato) retrato.palco.solta() };
     }
   };
 })();

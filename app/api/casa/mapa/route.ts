@@ -1,5 +1,5 @@
 import { getCurrentPlayer } from '@/app/actions/player'
-import { fimVisitaSimon, getCasaMapa, salvarAparencia } from '@/lib/devo/casa-mapa-server'
+import { fimVisitaSimon, getCasaMapa, salvarAparencia, salvarBoneco } from '@/lib/devo/casa-mapa-server'
 import { RecordError } from '@/lib/devo/errors'
 
 export const dynamic = 'force-dynamic'
@@ -9,6 +9,7 @@ export const dynamic = 'force-dynamic'
  * GET  /api/casa/mapa → CasaMapaPayload ({ liberado: false, motivo } quando trancada)
  * POST /api/casa/mapa { action }:
  *   'aparencia.salvar' { aparencia, idem } → { aparencia, mudou, primeira, timeDeltaMs } (1ª grátis; troca = 1 hora)
+ *   'boneco.salvar' { boneco, idem, genero } → { boneco, espelhoUsado, mudou, minutos, timeDeltaMs } (v3: espelho 1ª grátis, depois 1 hora; roupa grátis)
  *   'visita.simon' { fim: 'atendeu'|'ignorou', guardaChuva?: 'ficou'|'deu', escolhas? } → { resultado, guardaChuva }
  */
 
@@ -40,6 +41,8 @@ export async function POST(req: Request) {
     switch (body.action) {
       case 'aparencia.salvar':
         return Response.json({ ok: true, ...(await salvarAparencia(player.id, body)) })
+      case 'boneco.salvar':
+        return Response.json({ ok: true, ...(await salvarBoneco(player.id, body)) })
       case 'visita.simon':
         return Response.json({ ok: true, ...(await fimVisitaSimon(player.id, body)) })
       default:
