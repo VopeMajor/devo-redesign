@@ -140,7 +140,7 @@
     SIS.fechar(m, () => m.remove()); v.remove(); if (volta) (de && de.isConnected && de.offsetWidth ? de : bt).focus({ preventScroll: true });
   }
   function vaiTela(k) {
-    if (!SIS.telas[k]) { fechaPainel(); PONTE.abre(k); return }
+    if (!SIS.telas[k]) { fechaPainel(); k === 'pulso' ? SIS.ir(k) : PONTE.abre(k); return }
     if (SIS.atual() === k) { fechaPainel(); return } fechaPainel(false); SIS.irFoco(); location.hash = '#' + k;
   }
   // a mesma travessia da planta da Casa
