@@ -32,7 +32,7 @@
     ['capsula', 'Cápsulas', POCO('capsula', 64)], ['cosmetico', 'Cosméticos', '/images/cosmeticos/rosa-sangue/emblema-96.webp'], ['outro', 'Outros', POCO('balde-madeira', 64)],
   ], ROT = Object.fromEntries(TIPO.map(t => [t[0], t[1]]));
   const SING = { carta: 'Carta', pacote: 'Pacote', essencia: 'Essência', chave: 'Chave', fragmento: 'Fragmento', moeda: 'Moeda', capsula: 'Cápsula', cosmetico: 'Cosmético', outro: 'Item' };
-  const LEVA = { carta: ['cartas', 'Ver em Cartas'], pacote: ['casa', 'Abrir na Casa'], fragmento: ['arcanos', 'Evoluir em Arcanos'], moeda: ['poco', 'Usar no Poço'] };
+  const LEVA = { carta: ['cartas', 'Ver em Cartas'], pacote: ['casa', 'Abrir na Casa'], fragmento: ['arcanos', 'Evoluir em Arcanos'], moeda: ['poco', 'Usar no Poço'], capsula: ['perfil', 'Abrir o Perfil'], cosmetico: ['perfil', 'Abrir o Perfil'] };
   const ONDE = { essencia: 'Usada nas Torres.', chave: 'Usada nas Torres.', capsula: 'O conteúdo fica no Diário, no Perfil.', cosmetico: 'Equipa-se no Perfil.' };
   const GRADE_TUDO = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5h9v9H5zM18 5h9v9h-9zM5 18h9v9H5zM18 18h9v9h-9z"/><path d="M22.5 7.5l2.5 2.5-2.5 2.5-2.5-2.5z" fill="var(--carmim)" stroke="none"/></svg>';
   const MOCHILA = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 12.5c0-4 3.6-7 8-7s8 3 8 7V27H8z" fill="currentColor" fill-opacity=".18"/><path d="M12 5.8V4.4a4 4 0 0 1 8 0v1.4"/><path d="M8 16h16M12.5 16v4h7v-4"/><path d="M4.6 15.5v9h3.4M27.4 15.5v9H24" stroke-width="1.4"/><path d="M16 17.4l1.4 1.4-1.4 1.4-1.4-1.4z" fill="var(--carmim)" stroke="none"/></svg>';

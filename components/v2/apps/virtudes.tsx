@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { mesaAberta, querMesa } from '@/lib/devo/virtudes-aba'
+import { useEffect, useState } from 'react'
 import { playSfx } from '@/lib/devo/audio'
 import { AFINIDADE_ROTULO, type Afinidade, numeralEstagio, TEXTOS_VIRTUDES, VIRTUDE_KEYS, VIRTUDES, type VirtudeKey, type VirtudesPayload } from '@/lib/devo/virtudes'
 import { useOsNav } from '@/components/devo/os/os-nav'
@@ -70,7 +71,8 @@ export function VirtudesV2() {
 }
 
 function Tela({ d }: { d: Liberado }) {
-  const [aba, setAba] = useState<'virtudes' | 'mesa'>('virtudes')
+  const [aba, setAba] = useState<'virtudes' | 'mesa'>(() => (querMesa() ? 'mesa' : 'virtudes'))
+  useEffect(() => mesaAberta(), [])
   if (!d.verTodos) return <Virtudes d={d} />
   return (
     <>

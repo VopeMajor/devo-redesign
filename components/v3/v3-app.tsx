@@ -1,5 +1,6 @@
 'use client'
 
+import { pedeMesa } from '@/lib/devo/virtudes-aba'
 import dynamic from 'next/dynamic'
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ambienteEntra, ambientePreferencia, calaSfx, setAmbientePreferencia, setMuted, stopAmbient, stopMusic, type AmbientePreferencia } from '@/lib/devo/audio'
@@ -46,7 +47,7 @@ import './v3.css'
 /** Telas que o quadro já tem. As outras abrem a versão atual. */
 const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos'])
 /** Nome da tela no v3 → id do sistema no jogo (os outros são iguais). */
-const PARA_JOGO: Record<string, string> = { status: 'virtudes', votos: 'record', igreja: 'casa' }
+const PARA_JOGO: Record<string, string> = { status: 'virtudes', votos: 'record', perfil: 'record', igreja: 'casa' }
 const DO_JOGO: Record<string, string> = { virtudes: 'status', record: 'votos', pulso: 'status' }
 const SOM = 'devo-sis-som'
 const AVISO_MS = 5600
@@ -395,7 +396,10 @@ function Palco() {
       },
       abre: (k: string) => agora.current.abre(k),
       /** A versão atual de uma tela que já está no quadro: guarda o que ainda não passou (a Mesa das Virtudes). */
-      antiga: (k: string) => setCima(k),
+      antiga: (k: string) => {
+        if (k === 'virtudes') pedeMesa()
+        setCima(k)
+      },
       busca: async (k: string) => {
         try {
           return { ok: true, d: await BUSCAS[k]() }
