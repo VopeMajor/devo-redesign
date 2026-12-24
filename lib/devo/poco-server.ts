@@ -568,12 +568,14 @@ async function escolherItem(c: PoolClient, playerId: string, categoria: PocoCate
  * Gira a manivela: confere os toques (instantes) contra os parâmetros derivados do seed, sorteia com os pesos
  * da configuração e entrega o prêmio. Sem minigame (estado 'lancado'), conta 0 acertos.
  */
-export async function girarManivela(playerId: string, input: { toques?: unknown }) {
+export async function girarManivela(playerId: string, input: { toques?: unknown; giro?: unknown }) {
   await requireUnlock(playerId, 'poco')
   return txAs(playerId, async (c) => {
     const g = await giroAberto(playerId, c, true)
     if (!g) throw new RecordError('Lance uma moeda antes de girar a manivela.', 409)
     if (g.estado === 'girado') throw new RecordError('O balde já subiu. Inspecione o balde.', 409)
+    // toques guardados de um giro que já passou não podem gastar a moeda de outro
+    if (typeof input.giro === 'string' && input.giro !== g.id) throw new RecordError('Este giro já terminou.', 409)
     const cfg = await cfgManivela(c)
     let acertos = 0
     let toques: number[] = []

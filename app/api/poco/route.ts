@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic'
  *   'balde.escolher' { balde }       → { ok, balde }
  *   'moeda.lancar' { moeda | gratis } → { ok, aberto }          (consome a moeda / o giro grátis do dia)
  *   'manivela.iniciar' { lento? }    → { ok, params }           (parâmetros do ponteiro, derivados do segredo)
- *   'manivela.girar' { toques }      → { ok, acertos, maxAcertos } (servidor conta os acertos e sorteia)
+ *   'manivela.girar' { toques, giro? }      → { ok, acertos, maxAcertos } (servidor conta os acertos e sorteia)
  *   'balde.inspecionar'              → { ok, resultado }         (revela o prêmio e o segredo do sorteio)
  * Mesa do Owner (prêmios do pool; só quem pode 'config.editar'; tudo vai para admin_log):
  *   GET  /api/poco?view=premios          → PocoMesaPremios
@@ -57,7 +57,7 @@ export async function POST(req: Request) {
       case 'manivela.iniciar':
         return Response.json({ ok: true, params: await iniciarManivela(player.id, { lento: body.lento }) })
       case 'manivela.girar':
-        return Response.json({ ok: true, ...(await girarManivela(player.id, { toques: body.toques })) })
+        return Response.json({ ok: true, ...(await girarManivela(player.id, { toques: body.toques, giro: body.giro })) })
       case 'balde.inspecionar':
         return Response.json({ ok: true, resultado: await inspecionarBalde(player.id) })
       case 'premio.salvar':

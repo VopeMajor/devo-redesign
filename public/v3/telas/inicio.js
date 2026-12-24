@@ -91,7 +91,7 @@
       <div class="cont-k" id="cK" aria-hidden="true"></div>
     </div>
     <dl class="fic"><div><dt>Inscritos</dt><dd id="dvN">${DV.insc}${DV.vagas !== null ? `/${DV.vagas}` : ''}</dd></div><div><dt>Peso</dt><dd>${DV.peso ?? 'Livre'}</dd></div><div><dt>Início</dt><dd>${VT.quando(DV.ini, false).split(' ')[1]}</dd></div></dl>
-    ${nSl ? `<div class="vagas" aria-hidden="true"><span>Vagas</span><i>${Array.from({ length: nSl }, (_, k) => `<b class="${k < onSl ? 'ok' : ''}"></b>`).join('')}</i><span class="n">${DV.insc}/${DV.vagas}</span></div>` : ''}
+    ${nSl ? `<div class="vagas" aria-hidden="true"><span>Ocupadas</span><i>${Array.from({ length: nSl }, (_, k) => `<b class="${k < onSl ? 'ok' : ''}"></b>`).join('')}</i><span class="n">${DV.insc}/${DV.vagas}</span></div>` : ''}
     <button class="bt sim" id="dvInsc"><span>${VT.acaoDe(DV)}</span></button>
     <a class="ver-caso" href="#votos">Abrir o caso<span aria-hidden="true"> ›</span></a>${C && !marcado ? '<a class="ver-caso pres" href="#calendario">Presença de hoje pendente<span aria-hidden="true"> ›</span></a>' : ''}
   </div>`;

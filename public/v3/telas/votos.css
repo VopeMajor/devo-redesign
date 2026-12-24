@@ -442,3 +442,13 @@ html[data-tema="claro"] :where(.t-votos) .slots b.eu{background:linear-gradient(
 /* celular: levar as cartas ocupa só a altura do botão */
 @media (max-width:760px){.t-votos .miolo-caso .levadas{padding-block:2px}.t-votos .miolo-caso .levadas:not(:has(li)){padding-block:0}}
 @media (max-width:760px) and (max-height:700px){.t-votos .miolo-caso .botoes{margin-top:8px}}
+@media (max-width:380px){
+  .t-votos .botoes{padding:0 8px}
+  .t-votos .botoes .bt{padding-inline:12px}
+  .t-votos .botoes .bt.sim{min-width:max-content}
+  .t-votos .botoes .bt span{letter-spacing:.08em}
+}
+/* no dossiê o nome do caso aparece inteiro */
+.dv-veu .dossie h2{display:block;-webkit-line-clamp:none;overflow:visible}
+/* computador: ficha com três itens usa a largura toda */
+@media (min-width:761px){.t-votos .fic:not(:has(>div:nth-child(4))){grid-template-columns:1.35fr .9fr 1.4fr}}

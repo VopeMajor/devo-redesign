@@ -187,8 +187,8 @@
       let roR = null;
       // o título da tela volta depois de cada montagem, e o foco com ele
       const titulo = foca => { if (!el.isConnected) return; if (!el.querySelector('h1')) el.insertAdjacentHTML('afterbegin', '<h1 class="so-leitor" tabindex="-1">Torres de Ruptura · O céu da cidade</h1>'); if (foca) el.querySelector('h1').focus({ preventScroll: true }) };
-      function comeca() {
-        const tinha = el.contains(document.activeElement); entrou = true; monta(); titulo(tinha);
+      function comeca(tinha = el.contains(document.activeElement)) {
+        entrou = true; monta(); titulo(tinha);
         // Recursos não tem botão: quando precisa rolar, entra na ordem do teclado
         const REC = el.querySelector('#toRec'); roR = new ResizeObserver(() => { REC.scrollHeight > REC.clientHeight + 2 && getComputedStyle(REC).overflowY === 'auto' ? REC.tabIndex = 0 : REC.removeAttribute('tabindex') }); roR.observe(REC);
         const ilha = Promise.race([GRAV(), new Promise(r => setTimeout(r, 2500))]).then(() => { const P = el.querySelector('.palco-t'); if (P) P.classList.add('pronta') });   // a ilha aparece de uma vez, não aos pedaços
@@ -201,7 +201,7 @@
         if (tranca) return; const antes = VISTOS; VISTOS = Object.fromEntries(T.map(t => [t.id, vencidos(t)])); if (!antes) return;
         T.forEach(t => { const v = vencidos(t); if (antes[t.id] == null || v <= antes[t.id]) return; const b = el.querySelector(`.torre[data-t="${t.id}"]`); if (!b) return; b.classList.add('nova'); depois(() => { el.querySelector('#toAnuncia').textContent += `Novo andar vencido na ${cru(t.nome)}. ` }, 700); [b.querySelectorAll('.pips i')[v - 1], b.querySelectorAll('.janelas i')[v - 1]].forEach(i => i && i.classList.add('nova')) });
       }
-      function erro(txt) { el.innerHTML = `<section class="espera" role="alert"><p>${txt}</p><button type="button" class="bt sim" id="toDeNovo"><span>Tentar de novo</span></button></section>`; el.querySelector('#toDeNovo').onclick = () => { espera(); carrega() } }
+      function erro(txt) { const tinha = el.contains(document.activeElement); el.innerHTML = `<section class="espera" role="alert"><p>${txt}</p><button type="button" class="bt sim" id="toDeNovo"><span>Tentar de novo</span></button></section>`; titulo(false); if (tinha) el.querySelector('#toDeNovo').focus({ preventScroll: true }); el.querySelector('#toDeNovo').onclick = () => { espera(); titulo(true); carrega() } }
       const espera = () => { el.innerHTML = '<section class="espera" role="status"><p>Abrindo as Torres…</p></section>' };
       let pedido = 0;
       async function carrega() {
@@ -209,7 +209,7 @@
         if (!r.ok) { if (!entrou) erro(r.erro); else SIS.toast(r.erro); return }
         const mudouTranca = entrou && tranca !== !r.d.liberado, novas = entrou && (r.d.torres || []).map(t => t.id).join() !== T.map(t => t.id).join();
         recebe(r.d);
-        if (!entrou || mudouTranca || novas) { if (PG) PG.solta(); PG = null; roR?.disconnect(); el.innerHTML = ''; comeca(); return }
+        if (!entrou || mudouTranca || novas) { if (PG) PG.solta(); PG = null; roR?.disconnect(); const tinha = el.contains(document.activeElement); el.innerHTML = ''; comeca(tinha); return }
         const foco = document.activeElement, id = foco && el.contains(foco) && (foco.id ? '#' + foco.id : foco.dataset.t ? `.torre[data-t="${foco.dataset.t}"]` : '');
         el.querySelector('.torres-m').innerHTML = T.filter(t => GR[t.id]).map(torreBt).join(''); el.querySelector('.outras').innerHTML = T.filter(t => !GR[t.id]).map(torreBt).join('');
         pinta(false); acende(); if (id) el.querySelector(id)?.focus({ preventScroll: true });

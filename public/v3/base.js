@@ -158,7 +158,7 @@
     el.addEventListener('animationend', e => { if (e.target === el) el.classList.remove('entra') });   // o recorte da entrada não fica preso no fundo inteiro da tela
     $('#tituloK').textContent = NOMES[nome][1].toUpperCase(); $('#tituloN').textContent = NOMES[nome][0];   // antes de montar: a tela pode pôr o título dela
     miolo.append(el); telaEl = el; saida = TELAS[nome].montar(el) || null; assin = assinatura(); PONTE.viu(nome); if (!SIS.naJanela) try { sessionStorage.setItem('devo-v3-tela', nome) } catch {}
-    el.insertAdjacentHTML('afterbegin', `<h1 class="so-leitor" tabindex="-1">${NOMES[nome][1]} · ${NOMES[nome][0]}</h1>`);
+    if (!el.querySelector('h1')) el.insertAdjacentHTML('afterbegin', `<h1 class="so-leitor" tabindex="-1">${NOMES[nome][1]} · ${NOMES[nome][0]}</h1>`);
     if (!primeira && (tinhaFoco || irFoco || document.activeElement === document.body)) el.querySelector('h1').focus({ preventScroll: true }); irFoco = false;
     document.querySelectorAll('.menu a').forEach(a => { if (a.dataset.t === (nome === 'oficina' ? 'casa' : nome)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') });
     document.title = 'DEVO · ' + NOMES[nome][1]; if (!SIS.naJanela) PONTE.titulo(document.title);
@@ -174,7 +174,7 @@
     if (forca) forcado = true;
     if (!telaEl) return; const a = assinatura(); if (!forcado && a === assin) return; if (SIS.segura || document.querySelector('.veu,.intro,.dk-m,.painel-sis')) { clearTimeout(refaz.t); refaz.t = setTimeout(refaz, forcado ? 200 : 500); return }
     clearTimeout(refaz.t); forcado = false; assin = a; const f = document.activeElement, dentro = telaEl.contains(f), id = dentro && f.id, hr = dentro && f.getAttribute('href'), kf = dentro && window.CD ? CD.chave(f) : '';
-    saida && saida(); telaEl.classList.remove('cd-estado'); telaEl.innerHTML = ''; saida = TELAS[atual].montar(telaEl) || null; telaEl.insertAdjacentHTML('afterbegin', `<h1 class="so-leitor" tabindex="-1">${NOMES[atual][1]} · ${NOMES[atual][0]}</h1>`);
+    saida && saida(); telaEl.classList.remove('cd-estado'); telaEl.innerHTML = ''; saida = TELAS[atual].montar(telaEl) || null; if (!telaEl.querySelector('h1')) telaEl.insertAdjacentHTML('afterbegin', `<h1 class="so-leitor" tabindex="-1">${NOMES[atual][1]} · ${NOMES[atual][0]}</h1>`);
     telaEl.getAnimations({ subtree: true }).forEach(a => { try { if (a.effect.target.closest('[data-estreia]')) return; if (a.effect.getComputedTiming().endTime !== Infinity) a.finish() } catch {} });   // refeita: nada entra de novo
     if (dentro) ((id && document.getElementById(id)) || (hr && telaEl.querySelector(`[href="${hr}"]`)) || (kf && telaEl.querySelector(kf)) || telaEl.querySelector('h1')).focus({ preventScroll: true });
   }

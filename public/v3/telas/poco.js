@@ -147,7 +147,8 @@ ${cont > 0 ? `<circle cx="200" cy="200" r="196" fill="none" stroke="var(--fio)" 
         if (!r.ok && D) { if (fase === 'erro') semRede(); return diz(r.erro) }
         if (!r.ok) return porta({ k: 'O poço não respondeu', texto: r.erro, tipo: 'erro', refaz: () => SIS.refaz(true) });
         if (!r.d.liberado) return porta({ k: 'Ainda trancado', texto: r.d.motivo, tipo: 'trancado' });
-        D = r.d; if (!qual || !moeda(qual)) qual = D.aberto?.moeda || D.giroGratis.categoria;
+        D = r.d; if (guardado && !guardado.foi && (guardado.giro !== D.aberto?.id || D.aberto.estado === 'girado')) guardado = null;
+        if (!qual || !moeda(qual)) qual = D.aberto?.moeda || D.giroGratis.categoria;
         if (['carregando', 'erro', 'vazio', 'moeda', 'cheio'].includes(fase) && !ocupado) assenta();
         pintaTudo();
         // a primeira vez no Poço: a neblina, com as falas de sempre
@@ -163,7 +164,7 @@ ${cont > 0 ? `<circle cx="200" cy="200" r="196" fill="none" stroke="var(--fio)" 
         const g = D.giroGratis.disponivel, n = totalMoedas(), sem = fase === 'vazio' && !g && !n;
         rot.textContent = fase === 'vazio' ? (!D.apresentado ? 'Entrar na neblina' : g ? 'Girar de graça' : n ? 'Lançar uma moeda' : 'Sem moedas') : fase === 'moeda' ? (D.aberto.estado === 'girando' ? 'Terminar o giro' : 'Girar a manivela') : 'Puxar o balde';
         sem && D.apresentado ? btn.setAttribute('aria-disabled', 'true') : btn.removeAttribute('aria-disabled');
-        diz(fase === 'vazio' ? (g ? 'Toque quando o ponteiro passar pelo dourado.' : n ? 'O giro grátis de hoje já foi. Suas moedas ainda valem.' : 'O giro grátis volta à meia-noite.') : fase === 'moeda' ? (D.aberto.estado === 'girando' ? 'A manivela ficou no meio. Termine o giro.' : 'A moeda afundou. Gire a manivela.') : 'O balde está cheio, esperando no fundo.');
+        diz(fase === 'vazio' ? (g ? 'Toque quando o ponteiro passar pelo dourado.' : n ? 'O giro grátis de hoje já foi. Suas moedas ainda valem.' : 'O giro grátis volta à meia-noite.') : fase === 'moeda' ? (D.aberto.estado === 'girando' ? guardado?.giro === D.aberto.id ? 'A manivela ficou no meio. Termine o giro.' : 'A manivela ficou no meio. Este giro termina com 0 acertos.' : 'A moeda afundou. Gire a manivela.') : 'O balde está cheio, esperando no fundo.');
         for (const b of [$('#poMoedas'), $('#poBalde')]) b.removeAttribute('aria-disabled');
       }
       function pintaTudo() {
@@ -200,7 +201,7 @@ ${cont > 0 ? `<circle cx="200" cy="200" r="196" fill="none" stroke="var(--fio)" 
 
       /* ---------- lançar: a moeda cai e afunda ---------- */
       const faz = async c => { const r = await PONTE.poco(c); return r };
-      function falha(erro) { ocupado = false; SIS.segura = false; abismo.classList.remove('desce', 'subindo', 'lixo'); lote = null; fase = 'erro'; semRede(); SOM.tocar('erro', .6); diz(erro); carrega().then(() => { if (vivo && fase === 'erro') diz(erro) }) }
+      function falha(erro) { SIS.toast(erro); ocupado = false; SIS.segura = false; abismo.classList.remove('desce', 'subindo', 'lixo'); lote = null; fase = 'erro'; semRede(); SOM.tocar('erro', .6); diz(erro); carrega().then(() => { if (vivo && fase === 'erro') diz(erro) }) }
       async function lanca(c) {
         ocupado = true; pedido++; btn.setAttribute('aria-disabled', 'true'); rot.textContent = 'Lançando…';
         const img = moeda(c.gratis ? D.giroGratis.categoria : c.moeda)?.img, r = await faz({ action: 'moeda.lancar', ...c });
@@ -221,7 +222,7 @@ ${cont > 0 ? `<circle cx="200" cy="200" r="196" fill="none" stroke="var(--fio)" 
         if (D.aberto.estado === 'girando') return desce(guardado?.giro === D.aberto.id ? guardado.toques : []);
         ocupado = true; pedido++; btn.setAttribute('aria-disabled', 'true'); rot.textContent = 'Um instante…';
         const r = await faz({ action: 'manivela.iniciar', lento: calmo() }); if (!vivo) return; ocupado = false; if (!r.ok) return falha(r.erro);
-        parado(); D.aberto.estado = 'girando'; man = r.params; toques = []; fase = 'girando'; pintaBotao(); rot.textContent = 'Agora!'; btn.removeAttribute('aria-disabled'); diz(`Toque no dourado${man.lento ? ', o ponteiro está mais lento' : ''}. Se preferir, solte: o balde desce igual.`);
+        parado(); D.aberto.estado = 'girando'; man = r.params; toques = []; fase = 'girando'; pintaBotao(); rot.textContent = 'Agora!'; btn.removeAttribute('aria-disabled'); diz(`Toque no dourado${man.lento ? ', o ponteiro está mais lento' : ''}. Se preferir, solte: o balde desce com os acertos que você tiver.`);
         conta(); most.innerHTML = mostradorSvg(man.rodadas[0]); inicio = 0; pintaRodadas(); btn.focus({ preventScroll: true }); t0 = performance.now(); raf = requestAnimationFrame(laco);
       }
       function laco() {
@@ -262,7 +263,7 @@ ${cont > 0 ? `<circle cx="200" cy="200" r="196" fill="none" stroke="var(--fio)" 
         const toca = () => { if (tocou || !vivo) return; tocou = true; abismo.classList.add('toca'); SOM.tocar('toque', .5, .7); depois(() => abismo.classList.remove('toca'), 800) };
         pular = () => { if (performance.now() - comecou > 600) { clearTimeout(idMin); abre() } }; depois(() => { if (fase === 'descendo' && pular) { rot.textContent = 'Puxar o balde'; btn.removeAttribute('aria-disabled') } }, 600);
         // girar entrega os instantes; inspecionar mostra o que o servidor já sorteou e guardou
-        const L = await (async () => { if (t) { const meu = guardado; if (meu) meu.foi = true; const g = await faz({ action: 'manivela.girar', toques: t }); if (g.ok || !g.rede) guardado = null; else if (meu) meu.foi = false; if (!g.ok) return g; if (vivo && man) { acertos = g.acertos; conta() } } return recolhe() })();
+        const L = await (async () => { if (t) { const meu = guardado; if (meu) meu.foi = true; const g = await faz({ action: 'manivela.girar', toques: t, giro: D.aberto.id }); if (g.ok || !g.rede) guardado = null; else if (meu) meu.foi = false; if (!g.ok) return g; if (vivo && man) { acertos = g.acertos; conta() } } return recolhe() })();
         if (!vivo) { SIS.segura = false; if (L.ok) avisa(L); return }
         if (!L.ok) { pular = null; clearTimeout(idToca); anis.forEach(a => a.updatePlaybackRate(1)); parado(); return falha(L.erro) }
         achado = L; await portao; if (!vivo) return;
@@ -326,7 +327,7 @@ ${L.erro ? `<p class="erro-ec" role="alert">${L.erro}</p>` : ''}<p class="po-peq
             const m = moeda(sel), pode = livre && m.categoriaAtiva && m.quantidade >= n && m.quantidade > 0;
             j.querySelectorAll('#mL button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === sel)); j.querySelectorAll('.po-vezes button').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.n === n); b.setAttribute('aria-disabled', m.quantidade < +b.dataset.n) });
             q('#mD').textContent = PONTE.cru(m.descricao ?? ''); q('#mD').hidden = !m.descricao;
-            q('#mN').textContent = !livre ? 'Já há uma moeda no poço. Termine esse giro primeiro.' : !m.categoriaAtiva ? 'Categoria ainda não definida.' : !m.quantidade ? 'Você não tem esta moeda.' : n > 1 ? 'Só a primeira moeda passa pela manivela; as outras saem com zero acertos.' : 'Depois de lançar, gire a manivela.';
+            q('#mN').textContent = fase === 'erro' ? 'O poço não respondeu. Feche e toque em Tentar de novo.' : !livre ? 'Já há uma moeda no poço. Termine esse giro primeiro.' : !m.categoriaAtiva ? 'Categoria ainda não definida.' : !m.quantidade ? 'Você não tem esta moeda.' : n > 1 ? 'Só a primeira moeda passa pela manivela; as outras saem com zero acertos.' : 'Depois de lançar, gire a manivela.';
             q('#mOk span').textContent = n > 1 ? `Lançar ${n}` : 'Lançar'; q('#mOk').setAttribute('aria-disabled', !pode);
           };
           j.querySelectorAll('#mL button').forEach(b => { b.onclick = () => { sel = b.dataset.k; if (moeda(sel).quantidade < n) n = 1; SOM.tocar('seleciona', .6); pinta() } }); (q(`#mL [data-k="${sel}"]`)).dataset.foco = '';
@@ -373,7 +374,7 @@ ${L.erro ? `<p class="erro-ec" role="alert">${L.erro}</p>` : ''}<p class="po-peq
         if (veu) { soltaVeu?.(); veu.remove(); SIS.inerte(false) } if (achado) avisa(achado);
         // saiu no meio da manivela: o balde desce com os acertos que já tinha, e o prêmio espera no fundo
         if (fase === 'girando' && toques.length) guardado = { giro: D.aberto.id, toques: toques.slice() };
-        if (guardado && !guardado.foi) { const g = guardado; g.foi = true; PONTE.poco({ action: 'manivela.girar', toques: g.toques }).then(r => { if (r.ok || !r.rede) { if (guardado === g) guardado = null } else g.foi = false }) }
+        if (guardado && !guardado.foi && guardado.giro === D?.aberto?.id) { const g = guardado; g.foi = true; PONTE.poco({ action: 'manivela.girar', toques: g.toques, giro: g.giro }).then(r => { if (r.ok || !r.rede) { if (guardado === g) guardado = null } else g.foi = false }) }
       };
     }
   };

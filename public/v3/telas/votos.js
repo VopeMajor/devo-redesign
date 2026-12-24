@@ -95,7 +95,7 @@
       const vagasHtml = c => {
         if (c.vagas === null) return `<div class="vg"><small>Inscritos</small><strong>${c.insc}</strong><span class="vg-livre">Sem limite de vagas</span></div>`;
         const n = Math.min(c.vagas, 24), on = c.vagas <= 24 ? c.insc : Math.round(c.insc / c.vagas * 24);
-        return `<div class="vg"><small>${c.st === 'em-progresso' ? 'Inscritos' : 'Vagas'}</small><strong>${c.insc}<span> / ${c.vagas}</span></strong><i class="slots" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<b class="${k < on ? 'ok' : ''}${dentro(c) && k === on - 1 ? ' eu' : ''}"></b>`).join('')}</i></div>`;
+        return `<div class="vg"><small>Inscritos</small><strong>${c.insc}<span> / ${c.vagas}</span></strong><i class="slots" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<b class="${k < on ? 'ok' : ''}${dentro(c) && k === on - 1 ? ' eu' : ''}"></b>`).join('')}</i></div>`;
       };
 
       function pintaCaso(anima) {
