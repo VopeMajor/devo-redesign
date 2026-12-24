@@ -1,0 +1,18 @@
+/* A carta pintada: usada em Cartas, na Oficina e nos Pacotes. O recipiente define a largura; tudo aqui mede em cqw. */
+.cp{position:absolute;inset:0;container-type:inline-size;pointer-events:none;user-select:none;-webkit-user-select:none}
+.cp-mold,.cp-nome,.cp-costas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cp-arte{position:absolute;left:12.35%;top:12.6%;width:75.3%;height:51.8%;object-fit:cover;object-position:50% 40%;background:#140f26}
+.cp-nome text{font-family:var(--serifa);font-weight:700;fill:#3a1f0c;paint-order:stroke;stroke:rgba(255,240,190,.45);stroke-width:3px}
+.cp-z{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#3c2410;font-family:var(--serifa);line-height:1.1}
+.cp-z small{font-size:2.3cqw;letter-spacing:.06em;text-transform:uppercase;color:#74430f;font-weight:700}
+.cp-z b{font-size:2.6cqw;font-weight:700;letter-spacing:-.01em}
+.cp-z svg{width:5.1cqw;height:5.1cqw;margin:.25cqw 0;fill:none;stroke:#4a2a10;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.cp-z p{margin:0;width:100%;text-align:left;line-height:1.22;text-wrap:pretty}
+.cp-z.nota p{text-align:center;font-style:italic;font-size:2.9cqw}
+.cp-z .pp{display:flex;gap:1cqw;margin-top:1.3cqw}.cp-z .pp i{width:2cqw;height:2cqw;transform:rotate(45deg);border:.35cqw solid #6b4512}.cp-z .pp i.on{background:linear-gradient(135deg,#ffe08a,#b9771a)}
+/* a lâmina pequena: da rosa dos ventos até a fita */
+.cp-mini{position:relative;display:block;width:100%;aspect-ratio:850/1300;overflow:hidden}
+.cp-mini .m{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cp-mini .a{position:absolute;left:12.35%;top:18%;width:75.3%;height:73.5%;object-fit:cover;object-position:50% 40%}
+.cp-mini.costas .m{height:auto}
+.of-face{aspect-ratio:850/1850!important}

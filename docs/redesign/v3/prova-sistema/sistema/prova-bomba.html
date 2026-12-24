@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prova: Bomba Quente</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ribeye&family=Alegreya+Sans:wght@700;800&display=swap">
+<style>*{box-sizing:border-box}body{margin:0;height:100vh;overflow:hidden;background:#0f3b40;color:#12100f;font:700 15px/1.1 "Alegreya Sans",sans-serif;position:relative}
+#f{position:absolute;inset:0;background:center 58%/cover}
+.pl{position:absolute;top:10px;display:grid;grid-template-columns:auto auto;gap:3px 9px;align-items:center;padding:3px 6px;border:solid transparent;border-width:0 14px;border-image:url(img-jogos/xz-t-papel.webp) 0 52 fill/0 22px/0 stretch;height:50px;align-content:center;min-width:140px}
+.pl.a{right:calc(50% + 34px)}.pl.b{left:calc(50% + 34px)}.pl small{font-size:14px}.pl p{margin:0;font-size:16px}.pl div{grid-column:1/3;display:flex;gap:6px}
+.pl i{width:15px;height:15px;border-radius:50%;border:2.5px solid #12100f}.pl i.on{background:#e2592a}.pl.b{text-align:right;justify-items:end}
+.nv{position:absolute;left:50%;top:9px;width:52px;height:52px;margin-left:-26px;border-radius:50%;background:#f7ead0;border:3px solid #12100f}.nv:before,.nv:after{content:"";position:absolute;background:#12100f55}.nv:before{left:21px;top:5px;width:3px;height:36px}.nv:after{top:21px;left:5px;height:3px;width:36px}.nv b{position:absolute;z-index:1;left:25px;top:12px;width:15px;height:15px;border-radius:50%;background:#e2592a;border:2.5px solid #12100f}
+.x{position:absolute}.sair{left:14px;top:10px;width:48px;height:48px;border:0;background:url(img-jogos/xz-t-papel.webp) center/100% 100%;font:400 24px "Ribeye"}
+.an{left:max(34px,env(safe-area-inset-left));bottom:22px;width:136px;height:136px}.an img{position:absolute}.an .s{inset:0;width:100%;height:100%;opacity:.94}.an .k{width:66px;left:57px;top:21px;filter:drop-shadow(0 4px 0 #12100f88)}
+.pu{right:max(38px,env(safe-area-inset-right));bottom:30px;width:112px}
+.pc .an,.pc .pu{display:none}.pc #f{background-position:center 60%}</style>
+<div id="f"></div><button class="x sair" aria-label="Sair">×</button>
+<div class="pl a"><p>Você</p><small>Coelho</small><div><i class="on"></i><i></i><i></i></div></div><div class="nv"><b></b></div><div class="pl b"><small>Urso</small><p>Nyx</p><div><i></i><i></i><i></i></div></div>
+<div class="x an"><img class="s" src="img-jogos/bq-base.webp" alt=""><img class="k" src="img-jogos/bq-bola.webp" alt=""></div><img class="x pu" src="img-jogos/bq-pulo.webp" alt="Pular">
+<script>const q=new URLSearchParams(location.search);f.style.backgroundImage=`url(../capturas/bq0/${q.get('f')}.png)`;if(q.get('f')==='h3'&&!q.get('pc'))f.style.backgroundPosition='center 18%';if(q.get('pc'))document.body.className='pc';const n=+q.get('n')||0;document.querySelectorAll('.pl.a i').forEach((e,i)=>e.className=i<Math.ceil(n/2)?'on':'');document.querySelectorAll('.pl.b i').forEach((e,i)=>e.className=i<Math.floor(n/2)?'on':'')</script>

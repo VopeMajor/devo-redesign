@@ -8,10 +8,10 @@ html[data-tema="escuro"] .sis-janela{background:radial-gradient(ellipse 80% 70% 
 html[data-tema="escuro"] .sis-luz{filter:drop-shadow(0 0 1.5px #c8f3ff) drop-shadow(0 0 9px rgba(95,208,255,.5))}
 html[data-tema="claro"] .sis-luz{filter:drop-shadow(0 1px 0 rgba(255,255,255,.95)) drop-shadow(0 2px 3px rgba(20,60,120,.3))}
 .sis-orn{--os:var(--osc,132px);--th:calc(var(--os) * .0875);--oi:calc(var(--os) * .036);position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(160deg,#f4fdff 0%,#9be6ff 28%,#3f8cc0 60%,#b5f0ff 100%) 0 0/var(--os) var(--os);
+  background:linear-gradient(160deg,#f4fdff 0%,#9be6ff 28%,#3f8cc0 60%,#b5f0ff 100%) 0 0/100% 100%;
   -webkit-mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,url(../ornamentos/canto-bl.webp) bottom left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-br.webp) bottom right/var(--os) var(--os) no-repeat,url(../ornamentos/trilho-h.webp) left var(--os) top 0/calc(100% - 2 * var(--os)) var(--th) no-repeat,url(../ornamentos/trilho-hb.webp) left var(--os) bottom 0/calc(100% - 2 * var(--os)) var(--th) no-repeat,url(../ornamentos/trilho-v.webp) left 0 top var(--os)/var(--th) calc(100% - 2 * var(--os)) no-repeat,url(../ornamentos/trilho-vr.webp) right 0 top var(--os)/var(--th) calc(100% - 2 * var(--os)) no-repeat;
   mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,url(../ornamentos/canto-bl.webp) bottom left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-br.webp) bottom right/var(--os) var(--os) no-repeat,url(../ornamentos/trilho-h.webp) left var(--os) top 0/calc(100% - 2 * var(--os)) var(--th) no-repeat,url(../ornamentos/trilho-hb.webp) left var(--os) bottom 0/calc(100% - 2 * var(--os)) var(--th) no-repeat,url(../ornamentos/trilho-v.webp) left 0 top var(--os)/var(--th) calc(100% - 2 * var(--os)) no-repeat,url(../ornamentos/trilho-vr.webp) right 0 top var(--os)/var(--th) calc(100% - 2 * var(--os)) no-repeat}
-html[data-tema="claro"] .sis-orn,html[data-tema="claro"] .sis-metal{background:linear-gradient(160deg,#6cb8ee 0%,#1f66aa 38%,#0a3263 70%,#3f8fd0 100%) 0 0/var(--os,100%) var(--os,100%)}
+html[data-tema="claro"] .sis-orn,html[data-tema="claro"] .sis-metal{background:linear-gradient(160deg,#6cb8ee 0%,#1f66aa 38%,#0a3263 70%,#3f8fd0 100%) 0 0/100% 100%}
 /* placa pequena: dois cantos de cima, filete em cima e embaixo, laterais esmaecendo */
 .sis-orn.cab{
   -webkit-mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,
@@ -100,3 +100,18 @@ html:not([data-tema="claro"]) .sis-janela{--texto3:#a3b6d1}
 .jan.aviso.sis-janela{backdrop-filter:none;-webkit-backdrop-filter:none}
 .veu .resultado .item{animation:surge .3s .12s var(--ease) both}
 @media (max-width:760px){.jan.aviso .linha{flex-wrap:wrap;row-gap:2px}.jan.aviso .linha strong.ouro{flex-basis:100%;text-align:right}}
+
+/* 21/12: o dono escolheu a moldura em aço no escuro e tirou o brasão de cima (só a moldura) */
+.sis-brasao,.sis-brasao-f{display:none!important}
+html[data-tema="escuro"] .sis-orn,html[data-tema="escuro"] .sis-metal{background:linear-gradient(160deg,#e9eef4 0%,#9aa8b9 30%,#4a5668 62%,#c6d0dc 100%) 0 0/100% 100%!important}
+html[data-tema="escuro"] .sis-div::after{background:linear-gradient(180deg,#e9eef4,#9aa8b9 45%,#4a5668)!important}
+html[data-tema="escuro"] .sis-luz{filter:drop-shadow(0 1px 0 rgba(0,0,0,.6)) drop-shadow(0 0 6px rgba(180,195,215,.18))!important}
+
+/* 21/12: ao entrar numa tela, cada janela se desdobra (linha no meio → largura → altura), curta e em cascata */
+.desdobra{animation:desdobra .4s var(--dd,120ms) var(--ease) backwards}
+.desdobra>:not(.sis-luz,.luz,.orn,.sis-orn,.metal,.sis-metal,.gm,.sis-gm,.brasao,.brasao-f,.sis-brasao,.sis-brasao-f){animation:surge .26s calc(var(--dd,120ms) + .2s) var(--ease) backwards}
+@keyframes desdobra{0%{clip-path:inset(49.6% 50% 49.6% 50%);opacity:.4}35%{clip-path:inset(49.6% -40px 49.6% -40px);opacity:1}100%{clip-path:inset(-90px -40px -40px -40px)}}
+@media (prefers-reduced-motion:reduce){.desdobra,.desdobra>*{animation:none!important}}
+
+/* 22/12: no celular o trilho fino sumia entre dois pontos da tela; ali o filete é uma linha firme */
+@media (max-width:760px){.sis-orn:not(.cab){-webkit-mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,url(../ornamentos/canto-bl.webp) bottom left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-br.webp) bottom right/var(--os) var(--os) no-repeat,linear-gradient(#000,#000) left var(--os) top var(--oi)/calc(100% - 2 * var(--os)) 1.6px no-repeat,linear-gradient(#000,#000) left var(--os) bottom var(--oi)/calc(100% - 2 * var(--os)) 1.6px no-repeat,linear-gradient(#000,#000) left var(--oi) top var(--os)/1.6px calc(100% - 2 * var(--os)) no-repeat,linear-gradient(#000,#000) right var(--oi) top var(--os)/1.6px calc(100% - 2 * var(--os)) no-repeat;mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,url(../ornamentos/canto-bl.webp) bottom left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-br.webp) bottom right/var(--os) var(--os) no-repeat,linear-gradient(#000,#000) left var(--os) top var(--oi)/calc(100% - 2 * var(--os)) 1.6px no-repeat,linear-gradient(#000,#000) left var(--os) bottom var(--oi)/calc(100% - 2 * var(--os)) 1.6px no-repeat,linear-gradient(#000,#000) left var(--oi) top var(--os)/1.6px calc(100% - 2 * var(--os)) no-repeat,linear-gradient(#000,#000) right var(--oi) top var(--os)/1.6px calc(100% - 2 * var(--os)) no-repeat}}

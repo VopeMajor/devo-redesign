@@ -1,0 +1,161 @@
+/* Ajustes · a engrenagem. Três janelas: Som e tema · App e Sistema · Sessão. Moldura comum (moldura.css). */
+.t-ajustes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch;align-content:start;max-width:1260px;margin:0 auto;padding-top:40px}
+.t-ajustes>*{min-width:0;max-width:100%}
+:where(.t-ajustes) .sis-janela{padding:30px 36px 44px;--osc:104px;display:flex;flex-direction:column}
+:where(.t-ajustes) .sis-janela>header.cab{margin-bottom:18px}
+:where(.t-ajustes) .sis-janela>header.cab .ex svg{color:var(--fio)}
+:where(.t-ajustes) header.cab.sub{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 14px;font-size:12px;font-weight:700;letter-spacing:.34em;text-transform:uppercase;color:var(--fio)}
+:where(.t-ajustes) header.cab.sub .ex{width:22px;height:22px;display:grid}:where(.t-ajustes) header.cab.sub .ex svg{width:100%;height:100%}
+:where(.t-ajustes) header.cab.sub h2{font:inherit;letter-spacing:inherit;margin:0}
+:where(.t-ajustes) .sis-div{margin:18px 0 12px}
+
+/* linha: texto à esquerda, controle à direita */
+:where(.t-ajustes) .aj-linha{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:8px 0;border-bottom:1px solid var(--fio-fraco)}
+:where(.t-ajustes) .aj-linha:last-of-type{border-bottom:0}
+:where(.t-ajustes) .aj-linha .txt{min-width:0}
+:where(.t-ajustes) .aj-linha strong{display:block;font-size:15px;font-weight:600;color:var(--texto)}
+:where(.t-ajustes) .aj-linha small{display:block;margin-top:2px;font-size:12.5px;color:var(--texto2)}
+:where(.t-ajustes) .aj-bloco{margin-top:12px}
+:where(.t-ajustes) .rot{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--texto2)}
+
+/* o interruptor: trilho de aço com um losango que corre */
+:where(.t-ajustes) .aj-switch{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 2px;flex:none}
+:where(.t-ajustes) .aj-switch .trilho{position:relative;width:58px;height:26px;border:1px solid var(--vidro-borda);background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,255,255,.04)),var(--vidro2);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);transition:background .2s var(--ease)}
+html[data-tema="claro"] :where(.t-ajustes) .aj-switch .trilho{background:linear-gradient(180deg,#dde6f1,#fff)}
+:where(.t-ajustes) .aj-switch .trilho i{position:absolute;left:5px;top:50%;width:16px;height:16px;margin-top:-8px;transform:rotate(45deg);background:linear-gradient(135deg,#f4f8fc,#9aa8b9 60%,#5a6678);box-shadow:0 0 0 1px rgba(0,0,0,.3);transition:left .22s var(--ease),background .22s var(--ease)}
+:where(.t-ajustes) .aj-switch[aria-checked="true"] .trilho{border-color:var(--fio);background:linear-gradient(90deg,var(--fio-fraco),color-mix(in srgb,var(--fio) 40%,transparent)),var(--vidro2)}
+:where(.t-ajustes) .aj-switch[aria-checked="true"] .trilho i{left:35px;background:linear-gradient(135deg,#ffd0d8,var(--carmim) 55%,#7a0a22);box-shadow:0 0 8px var(--carmim)}
+:where(.t-ajustes) .aj-switch .st{min-width:74px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--texto2);text-align:left}
+:where(.t-ajustes) .aj-switch[aria-checked="true"] .st{color:var(--fio)}
+:where(.t-ajustes) .aj-switch:focus-visible{outline:none}
+:where(.t-ajustes) .aj-switch:focus-visible .trilho{box-shadow:0 0 0 2px var(--fio)}
+
+/* opções (rádio): placas chanfradas; a escolhida acende */
+:where(.t-ajustes) .aj-opcoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+:where(.t-ajustes) .aj-opcoes button{position:relative;display:grid;justify-items:center;align-content:center;gap:8px;min-height:46px;padding:8px 6px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;line-height:1.2;text-align:center;color:var(--texto2);border:1px solid var(--vidro-borda);background:var(--vidro2);clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);transition:color .18s var(--ease),background .18s var(--ease),border-color .18s var(--ease)}
+:where(.t-ajustes) .aj-opcoes button[aria-checked="true"]{color:var(--texto);border-color:var(--fio);background:linear-gradient(180deg,var(--fio-fraco),transparent 130%),var(--vidro2);box-shadow:inset 0 -3px 0 var(--fio)}
+:where(.t-ajustes) .aj-opcoes button[aria-checked="true"]::after{content:"";position:absolute;right:6px;top:6px;width:7px;height:7px;transform:rotate(45deg);background:var(--carmim);box-shadow:0 0 6px var(--carmim)}
+:where(.t-ajustes) .aj-opcoes button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--fio)}
+@media (hover:hover){:where(.t-ajustes) .aj-opcoes button:hover{color:var(--texto);border-color:color-mix(in srgb,var(--fio) 60%,transparent)}}
+
+/* amostras do tema: uma janelinha pintada em cada um */
+:where(.t-ajustes) .amostra{position:relative;width:100%;max-width:96px;aspect-ratio:16/10;display:block;overflow:hidden;border:1px solid rgba(255,255,255,.25);box-shadow:0 4px 10px rgba(0,0,0,.35)}
+:where(.t-ajustes) .amostra i{position:absolute;display:block}
+:where(.t-ajustes) .amostra.escuro{background:radial-gradient(ellipse at 50% 30%,#0b1d48,#040814)}
+:where(.t-ajustes) .amostra.claro{background:radial-gradient(ellipse at 50% 30%,#fff,#dfe7f1)}
+:where(.t-ajustes) .amostra.aparelho{background:linear-gradient(115deg,#040814 0 50%,#eef3f9 50% 100%)}
+:where(.t-ajustes) .amostra .b{left:0;right:0;top:0;height:14%;background:rgba(143,227,255,.25)}
+:where(.t-ajustes) .amostra.claro .b{background:rgba(31,127,196,.18)}
+:where(.t-ajustes) .amostra .j{left:10%;top:26%;width:46%;height:58%;border:1px solid #9aa8b9;background:rgba(36,104,170,.55)}
+:where(.t-ajustes) .amostra .j2{left:62%;top:26%;width:28%;height:58%;border:1px solid #9aa8b9;background:rgba(36,104,170,.35)}
+:where(.t-ajustes) .amostra.claro .j,:where(.t-ajustes) .amostra.claro .j2{border-color:#1f66aa;background:rgba(255,255,255,.9)}
+:where(.t-ajustes) .amostra.aparelho .j2{border-color:#1f66aa;background:#fff}
+:where(.t-ajustes) .amostra .m{left:22%;top:44%;width:8px;height:8px;transform:rotate(45deg);background:#ff3b5c}
+
+/* app: selo de estado + uma ação */
+:where(.t-ajustes) .selo{display:flex!important;align-items:center;gap:7px;font-size:11px!important;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+:where(.t-ajustes) .selo i{width:7px;height:7px;transform:rotate(45deg);border:1.5px solid var(--texto3)}
+:where(.t-ajustes) .selo.ok{color:var(--fio)!important}:where(.t-ajustes) .selo.ok i{background:var(--fio);border-color:var(--fio);box-shadow:0 0 6px var(--fio)}
+:where(.t-ajustes) .bt.mini{flex:none;min-height:44px;padding:0 18px;font-size:11.5px;letter-spacing:.18em}
+:where(.t-ajustes) .aj-ajuda{min-height:20px;margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--texto2)}
+:where(.t-ajustes) .aj-ajuda b{font-weight:700;color:var(--texto)}
+:where(.t-ajustes) .aj-ficha{margin:0}
+:where(.t-ajustes) .aj-ficha>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-bottom:1px solid var(--fio-fraco)}
+:where(.t-ajustes) .aj-ficha>div:last-child{border-bottom:0}
+:where(.t-ajustes) .aj-ficha dt{font-size:14px;color:var(--texto2)}
+:where(.t-ajustes) .aj-ficha dd{margin:0;font-size:14px;text-align:right;color:var(--texto)}
+:where(.t-ajustes) .aj-link{min-height:44px;padding:0 2px;font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--fio)}
+:where(.t-ajustes) .aj-link::after{content:" ›"}
+@media (hover:hover){:where(.t-ajustes) .aj-link:hover{color:var(--texto)}}
+
+/* sessão: o perfil no hexágono, os números e a saída */
+:where(.t-ajustes) .heroi{display:grid;justify-items:center;gap:4px;margin-top:4px}
+:where(.t-ajustes) .hex{width:112px;height:112px;display:grid;place-items:center;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:linear-gradient(135deg,#e9eef4,#9aa8b9 45%,#4a5668)}
+html[data-tema="claro"] :where(.t-ajustes) .hex{background:linear-gradient(135deg,#6cb8ee,#1f66aa 45%,#0a3263)}
+:where(.t-ajustes) .hex-in{width:104px;height:104px;clip-path:inherit;display:grid;place-items:end center;overflow:hidden;background:radial-gradient(circle at 50% 35%,var(--fundo1),var(--fundo0))}
+:where(.t-ajustes) .hex-in svg{width:70%;height:70%;fill:var(--fio)}
+:where(.t-ajustes) .quem{margin:10px 0 0;font-family:var(--serifa);font-size:28px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--texto)}
+:where(.t-ajustes) .estagio{margin:0;font-size:11.5px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:var(--fio)}
+:where(.t-ajustes) .aj-numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 0}
+:where(.t-ajustes) .aj-numeros>div{padding:8px 6px;text-align:center;border:1px solid var(--vidro-borda);background:var(--vidro2);clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+:where(.t-ajustes) .aj-numeros dt{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--texto2)}
+:where(.t-ajustes) .aj-numeros dd{margin:2px 0 0;font-family:var(--serifa);font-size:21px;font-variant-numeric:tabular-nums;color:var(--texto)}
+:where(.t-ajustes) .aj-nota{margin:0;font-size:13.5px;line-height:1.5;text-align:center;color:var(--texto2)}
+:where(.t-ajustes) .aj-sessao .acao{margin-top:auto;padding-top:18px;display:flex}
+
+@media (min-width:761px) and (max-width:1180px){.t-ajustes{grid-template-columns:repeat(2,minmax(0,1fr))}:where(.t-ajustes) .aj-sessao{grid-column:1/-1}}
+
+/* celular: Som e tema · App · Sessão, lado a lado */
+@media (max-width:760px){
+  .t-ajustes{display:block;padding-top:0}
+  :where(.t-ajustes) .sis-janela{padding:24px 18px 28px;--osc:62px}
+  :where(.t-ajustes) .sis-janela>header.cab{margin-bottom:10px}
+  :where(.t-ajustes) .sis-div{margin:12px 0 8px}
+  :where(.t-ajustes) .aj-linha small{font-size:12px}
+  :where(.t-ajustes) .aj-switch .st{min-width:0}
+  :where(.t-ajustes) .hex{width:92px;height:92px}:where(.t-ajustes) .hex-in{width:85px;height:85px}
+  :where(.t-ajustes) .quem{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){:where(.t-ajustes) .aj-switch .trilho i{transition:none}}
+
+/* ---------- r2 ---------- */
+/* os cantos de aço ficam livres: o pé da janela reserva o espaço do ornamento */
+:where(.t-ajustes) .sis-janela{padding:30px 40px calc(var(--osc) * .66)}
+:where(.t-ajustes) .aj-linha:has(.aj-switch){align-items:flex-start}
+:where(.t-ajustes) .aj-linha:has(.aj-switch) .txt{padding-top:6px}
+/* o interruptor: trilho largo com o losango dentro e o estado embaixo, centrado */
+:where(.t-ajustes) .aj-switch{flex-direction:column;gap:3px;padding:2px}
+:where(.t-ajustes) .aj-switch .trilho{width:64px;height:28px}
+:where(.t-ajustes) .aj-switch .trilho i{left:7px}
+:where(.t-ajustes) .aj-switch[aria-checked="true"] .trilho i{left:37px}
+:where(.t-ajustes) .aj-switch .st{min-width:0;font-size:10px;text-align:center}
+:where(.t-ajustes) .aj-switch:focus-visible .trilho{box-shadow:inset 0 0 0 2px var(--fio)}
+:where(.t-ajustes) .aj-switch:focus-visible .st{color:var(--texto);text-decoration:underline;text-underline-offset:3px}
+:where(.t-ajustes) .aj-link::after{content:" ›"/""}
+
+@media (max-width:760px){
+  :where(.t-ajustes) .sis-janela{padding:24px 22px calc(var(--osc) * .78)}
+  .t-ajustes .pg-trilho>.pg{align-self:start;margin-top:6px}
+}
+@media (max-width:760px) and (max-height:720px){
+  :where(.t-ajustes) .amostra{max-width:68px}
+  :where(.t-ajustes) .heroi .hex{width:76px;height:76px}:where(.t-ajustes) .heroi .hex-in{width:70px;height:70px}
+}
+@media (max-width:760px){:where(.t-ajustes) .sis-janela{padding:26px 26px 64px}}
+@media (max-width:760px){:where(.t-ajustes) .aj-opcoes button{min-height:max(44px,calc(45px / var(--z,1)))}:where(.t-ajustes) :is(.bt.mini,.aj-link){min-height:max(44px,calc(45px / var(--z,1)))}}
+/* r5: as três legendas do tema na mesma linha */
+:where(.t-ajustes) [data-grupo="tema"] button span{white-space:nowrap;letter-spacing:.1em}
+/* interruptor no tema claro: trilho azul-aço com contorno, o losango dentro */
+html[data-tema="claro"] :where(.t-ajustes) .aj-switch .trilho{border-color:var(--fio);background:linear-gradient(180deg,#c9d9ea,#e9f0f8)}
+html[data-tema="claro"] :where(.t-ajustes) .aj-switch[aria-checked="true"] .trilho{background:linear-gradient(90deg,#9fc3e6,#5f97cc)}
+:where(.t-ajustes) .aj-switch .trilho i{width:14px;height:14px;margin-top:-7px}
+/* celular: as três páginas com a mesma altura (a moldura não pula ao arrastar) */
+@media (max-width:760px){:where(.t-ajustes) .sis-janela{min-height:min(600px,calc(100dvh - var(--barra) - 190px))}}
+:where(.t-ajustes) .aj-switch[aria-checked="true"] .trilho i{box-shadow:0 0 0 1px rgba(122,10,34,.5)}
+/* r6: no celular a altura volta a seguir o conteúdo (sem buracos); o topo de todas fica alinhado */
+@media (max-width:760px){:where(.t-ajustes) .sis-janela{min-height:0}}
+/* r7 celular: a ficha do Sistema vira três quadros numa linha (como os números da Sessão) — a página App cabe sem encolher o texto */
+@media (max-width:760px){
+  :where(.t-ajustes) .aj-ficha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  :where(.t-ajustes) .aj-ficha>div:not(.com-bt){flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:0;padding:9px 4px;border:1px solid var(--fio-fraco);background:var(--vidro2);text-align:center}
+  :where(.t-ajustes) .aj-ficha>div:not(.com-bt) dt{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase}
+  :where(.t-ajustes) .aj-ficha>div:not(.com-bt) dd{font-size:13px;text-align:center;line-height:1.25}
+  :where(.t-ajustes) .aj-ficha>.com-bt{grid-column:1/-1;border-bottom:0}
+  :where(.t-ajustes) [data-grupo="tema"] button{padding-inline:6px}
+  :where(.t-ajustes) [data-grupo="tema"] button span{letter-spacing:.08em}
+}
+/* celular baixo (360×640): menos ar nas bordas e a ajuda vazia não ocupa lugar */
+:where(.t-ajustes) .aj-ajuda:empty{display:none}
+@media (max-width:760px) and (max-height:720px){
+  :where(.t-ajustes) .sis-janela{padding:20px 22px 46px}
+  :where(.t-ajustes) .sis-div{margin-block:6px}
+  :where(.t-ajustes) .aj-linha{padding-block:6px}
+}
+/* "experimental" vira etiqueta embaixo no celular; no computador segue na mesma linha */
+:where(.t-ajustes) .aj-ficha .etq{font-size:inherit}
+@media (max-width:760px){
+  :where(.t-ajustes) .aj-ficha .sep{display:none}
+  :where(.t-ajustes) .aj-ficha .etq{display:block;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--texto2);margin-top:2px}
+  :where(.t-ajustes) .aj-ficha>div:not(.com-bt){justify-content:flex-start}
+  :where(.t-ajustes) [data-grupo="tema"] button span{letter-spacing:.06em}
+}

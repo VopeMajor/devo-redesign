@@ -454,7 +454,7 @@ html[data-tema="claro"] .cv-placa{background:rgba(250,252,255,.94);box-shadow:in
 .cv-retrato::before{left:0;top:40px;border-right:0;border-bottom:0}
 .cv-retrato::after{right:0;top:40px;border-left:0;border-bottom:0}
 .cv-retrato canvas{position:absolute;left:0;bottom:0;filter:drop-shadow(0 3px 0 rgba(0,0,0,.45))}
-.cv-retrato:not([data-quem="galo"]):not([data-quem="eu"]){opacity:0;transform:translateY(8px)}
+.cv-retrato:not([data-quem]),.cv-retrato[data-quem=""]{opacity:0;transform:translateY(8px)}
 .conversa.sai .cv-retrato{opacity:0}
 .cv-corpo{min-width:0;display:flex;flex-direction:column;gap:8px;min-height:112px}
 .conversa[data-quem="narra"] .cv-corpo,.conversa[data-quem="sistema"] .cv-corpo{padding-left:0}
@@ -731,3 +731,8 @@ html[data-tema="claro"] .cv-placa{background:repeating-linear-gradient(0deg,tran
 .cv-d-rot .ordem::before,.cv-d-rot .caos::before{content:"\25C7\00A0"}
 .cv-painel[data-estado="ordem"] .cv-d-rot .ordem::before,.cv-painel[data-estado="caos"] .cv-d-rot .caos::before{content:"\25C6\00A0"}
 @media (max-height:500px){.cv-destino{padding:0 8px 6px 0}}
+.cv-pula{min-height:44px;padding:0 10px;white-space:nowrap;font:600 12px var(--fonte);letter-spacing:.18em;text-transform:uppercase;color:var(--fio);background:none;border:0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.cv-pula:focus-visible{outline:2px solid var(--fio);outline-offset:2px}
+.cv-pe:has(.cv-pula) .cv-sai{margin-left:0;margin-right:0}
+.cv-pe .cv-pula{margin-left:-10px;margin-right:auto}
+@media (max-width:760px){.cv-pe:has(.cv-pula){flex-wrap:wrap;row-gap:0}.cv-pe:has(.cv-pula) .cv-sai,.cv-pe .cv-pula{letter-spacing:.1em;padding:0 8px}.cv-pe .cv-pula{margin-left:-8px}}

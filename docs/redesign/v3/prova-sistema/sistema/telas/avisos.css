@@ -1,0 +1,187 @@
+/* Avisos e menu do jogador: painéis que descem da barra (placa de aço com os dois cantos de cima)
+   e a "Notificação do Sistema" que aparece sozinha, com a linha de tempo correndo embaixo. */
+
+/* a foto do jogador agora é um botão */
+.eu button.rosto{cursor:pointer;transition:transform .18s var(--ease),filter .18s var(--ease)}
+.eu button.rosto:focus-visible{outline:none;filter:drop-shadow(0 0 0 var(--fio)) drop-shadow(0 0 4px var(--fio))}
+.eu button.rosto[aria-expanded="true"]{filter:drop-shadow(0 0 6px var(--fio))}
+@media (hover:hover){.eu button.rosto:hover{transform:scale(1.06)}}
+.eu button.rosto::after{content:"";position:absolute;right:-1px;bottom:3px;width:11px;height:11px;transform:rotate(45deg);background:var(--fundo0);border:1.5px solid var(--fio);box-shadow:inset 0 0 0 2px var(--fundo0),inset 0 0 0 5px var(--fio);clip-path:none}
+.eu .rosto{overflow:visible}
+
+/* número de avisos novos no sino (no lugar do ponto) */
+.acoes .conta{position:absolute;right:3px;top:3px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;font-size:10.5px;font-weight:700;line-height:1;color:#fff;background:linear-gradient(135deg,#ff7d95,var(--carmim) 55%,var(--carmim2));clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);font-variant-numeric:tabular-nums}
+
+/* ---------- painel comum ---------- */
+.painel-sis{position:fixed;z-index:32;top:calc(var(--barra) + 6px);--osc:72px;padding:24px 22px 20px;box-shadow:var(--sombra);transform-origin:top center}
+html[data-tema="escuro"] .painel-sis{background:linear-gradient(rgba(9,26,54,.97),rgba(6,18,40,.98))}
+html[data-tema="claro"] .painel-sis{background:linear-gradient(#f8fbfe,#eef4fa)}
+.painel-sis>*:not(.sis-luz){position:relative;z-index:1}
+.painel-sis.abre-p{animation:painelDesce .26s var(--ease) both}
+.painel-sis.fecha-p{animation:painelSobe .2s ease-in both}
+@keyframes painelDesce{from{clip-path:inset(0 0 100% 0);opacity:.3;transform:translateY(-6px)}to{clip-path:inset(0 0 0 0);opacity:1;transform:none}}
+@keyframes painelSobe{to{clip-path:inset(0 0 100% 0);opacity:0}}
+.painel-sis .filete{margin:10px 0 8px}
+@media (prefers-reduced-motion:reduce){.painel-sis.abre-p{animation:aparece .15s both}.painel-sis.fecha-p{animation:aparece .15s reverse both}}
+
+/* ---------- menu do jogador ---------- */
+.painel-sis.menu-eu{left:calc(var(--menu) + 10px);width:300px}
+.menu-eu .quem{margin:0;display:flex;align-items:baseline;gap:10px;font-size:15px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.menu-eu .quem span{font-size:11px;letter-spacing:.14em;color:var(--fio)}
+.menu-eu ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.menu-eu a{display:flex;align-items:center;gap:14px;min-height:60px;padding:6px 12px 6px 8px;text-decoration:none;color:var(--texto);border:1px solid transparent;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);transition:background .16s var(--ease),border-color .16s var(--ease)}
+.menu-eu a strong{display:block;font-size:14px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.menu-eu a small{display:block;margin-top:2px;font-size:12px;color:var(--texto2)}
+.menu-eu a:focus-visible,.menu-eu a:hover{outline:none;border-color:var(--fio);background:linear-gradient(90deg,var(--fio-fraco),transparent 120%)}
+.painel-sis .orbe{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--bola-ic);--ic-gema:var(--carmim);background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.95),transparent 46%),var(--bola);box-shadow:0 0 0 1px rgba(255,255,255,.4),0 0 0 3px #7f9bbd,0 0 0 4px rgba(255,255,255,.55),0 4px 10px rgba(0,0,0,.35)}
+html[data-tema="claro"] .painel-sis .orbe{box-shadow:0 0 0 1px rgba(26,111,174,.3),0 0 0 3px #b9cde3,0 0 0 4px #fff,0 4px 10px rgba(40,70,110,.2)}
+.painel-sis .orbe svg{width:26px;height:26px}
+
+/* ---------- a central de avisos ---------- */
+.painel-sis.central{right:14px;width:420px}
+.central .cab-c{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.central .cab-c .k{margin:0;font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--ouro)}
+.central .cab-c h2{margin:4px 0 0;font-family:var(--serifa);font-size:21px;font-weight:700;letter-spacing:.02em;color:var(--texto)}
+.central .bt.mini{flex:none;min-height:44px;padding:0 16px;font-size:11px;letter-spacing:.18em}
+.central .bt.mini[aria-disabled="true"]{opacity:.45;cursor:default}
+.central .lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.central .lista li{animation:surge .3s calc(var(--k) * 45ms + 120ms) var(--ease) both}
+.central .av{position:relative;width:100%;display:flex;align-items:flex-start;gap:12px;padding:10px 26px 10px 12px;text-align:left;border:1px solid var(--vidro-borda);background:linear-gradient(100deg,rgba(255,255,255,.04),transparent 70%),var(--vidro2);clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);box-shadow:inset 2px 0 0 color-mix(in srgb,var(--fio) 70%,transparent);transition:background .16s var(--ease),border-color .16s var(--ease),transform .12s var(--ease)}
+.central .av.perigo{box-shadow:inset 2px 0 0 var(--carmim);background:linear-gradient(100deg,color-mix(in srgb,var(--carmim) 22%,transparent),transparent 60%),var(--vidro2)}
+.central .av:focus-visible{outline:none;border-color:var(--fio);box-shadow:inset 0 0 0 1px var(--fio),inset 3px 0 0 var(--fio)}
+@media (hover:hover){.central .av:hover{border-color:color-mix(in srgb,var(--fio) 70%,transparent);background:linear-gradient(100deg,var(--fio-fraco),transparent 80%),var(--vidro2)}}
+.central .av:active{transform:scale(.985)}
+.central .av .orbe{width:38px;height:38px;margin-top:2px}.central .av .orbe svg{width:22px;height:22px}
+.central .av .txt{min-width:0;flex:1}
+.central .av .meta{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.central .av .app{color:var(--fio)}.central .av.perigo .app{color:var(--carmim-txt)}
+.central .av .hora{color:var(--texto3);font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.central .av strong{display:block;margin-top:3px;font-size:15px;font-weight:600;color:var(--texto)}
+.central .av .corpo{display:block;margin-top:2px;font-size:13.5px;line-height:1.4;color:var(--texto2)}
+.central .av .gm-novo{position:absolute;right:10px;top:50%;width:9px;height:13px;margin-top:-6px;background:linear-gradient(135deg,#ffd0d8,var(--carmim) 55%,#7a0a22);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.central .vazio{display:grid;justify-items:center;gap:6px;padding:18px 10px 10px;text-align:center}
+.central .vazio .relogio{position:relative;width:76px;height:76px;display:grid;place-items:center;color:var(--ouro)}
+.central .vazio .relogio i{position:absolute;inset:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--ouro) 55%,transparent)}
+.central .vazio .relogio i::after{content:"";position:absolute;inset:7px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--ouro) 40%,transparent);animation:ivGira 18s linear infinite}
+.central .vazio .relogio svg{width:36px;height:36px}
+.central .vazio .t{margin:8px 0 0;font-family:var(--serifa);font-size:19px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--texto)}
+.central .vazio .s{margin:0;max-width:17rem;font-size:14.5px;font-style:italic;line-height:1.45;color:var(--texto2)}
+@keyframes ivGira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.central .lista li{animation:none}.central .vazio .relogio i::after{animation:none}}
+
+/* ---------- Notificação do Sistema (aparece sozinha) ---------- */
+.notif{position:relative;width:380px;max-width:100%;display:flex;align-items:stretch;pointer-events:auto;animation:notifEntra .36s var(--ease) both;filter:drop-shadow(0 12px 22px rgba(0,0,0,.5))}
+.notif .borda{position:absolute;inset:0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);background:linear-gradient(110deg,#e9eef4,#7f8da0 30%,#c6d0dc 60%,#4a5668 85%,#e9eef4)}
+html[data-tema="claro"] .notif .borda{background:linear-gradient(110deg,#6cb8ee,#1f66aa 40%,#0a3263 75%,#3f8fd0)}
+.notif .borda::after{content:"";position:absolute;inset:1.5px;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);background:repeating-linear-gradient(0deg,var(--linhas) 0 1px,transparent 1px 3px),linear-gradient(100deg,#0f2a52,#081a38 70%)}
+html[data-tema="claro"] .notif .borda::after{background:linear-gradient(100deg,#fff,#eef4fa 70%)}
+.notif.perigo .borda{background:linear-gradient(110deg,#ffd0d8,var(--carmim) 40%,#7a0a22 80%)}
+.notif .abre-n{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 4px 14px 14px;text-align:left}
+.notif .orbe{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--bola-ic);--ic-gema:var(--carmim);background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.95),transparent 46%),var(--bola);box-shadow:0 0 0 1px rgba(255,255,255,.4),0 0 0 3px #7f9bbd,0 0 0 4px rgba(255,255,255,.55)}
+.notif .orbe svg{width:24px;height:24px}
+.notif .txt{min-width:0}
+.notif .meta{display:flex;gap:8px;align-items:baseline;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.notif .meta .k{color:var(--ouro)}.notif .meta .app{color:var(--texto3);letter-spacing:.14em}
+.notif.perigo .meta .k{color:var(--carmim-txt)}
+.notif strong{display:block;margin-top:2px;font-size:15px;font-weight:700;color:var(--texto);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notif .corpo{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:1px;font-size:13px;line-height:1.35;color:var(--texto2)}
+.notif .x{position:relative;width:44px;flex:none;display:grid;place-items:center;color:var(--texto3)}
+.notif .x svg{width:16px;height:16px}
+@media (hover:hover){.notif .x:hover{color:var(--texto)}}
+.notif :is(.abre-n,.x):focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--fio)}
+.notif .tempo-n{position:absolute;left:14px;right:16px;bottom:5px;height:2px;background:linear-gradient(90deg,var(--ouro),#fff3d6);transform-origin:left;animation:notifTempo 5.2s linear both}
+.notif.perigo .tempo-n{background:var(--carmim)}
+.notif.pausa .tempo-n{animation-play-state:paused}
+.notif.sai{animation:notifSai .26s ease-in both}
+@keyframes notifEntra{0%{opacity:0;transform:translateX(40px);clip-path:inset(0 0 0 100%)}60%{clip-path:inset(0 0 0 0)}100%{opacity:1;transform:none}}
+@keyframes notifSai{to{opacity:0;transform:translateX(24px)}}
+@keyframes notifTempo{to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.notif{animation:aparece .15s both}.notif.sai{animation:aparece .15s reverse both}.notif .tempo-n{animation:notifTempo 5.2s linear both!important}}
+
+/* ---------- celular ---------- */
+@media (max-width:760px){
+  .painel-sis{--osc:56px;padding:20px 16px 16px}
+  .painel-sis.central{left:8px;right:8px;width:auto}
+  .painel-sis.menu-eu{left:8px;width:min(300px,calc(100vw - 16px))}
+  .central .av{padding:9px 24px 9px 10px}
+  .central .av .corpo{font-size:13px}
+  .notif{width:auto}
+}
+/* cabeçalho no centro (os cantos da moldura ficam livres) e "Limpar" no pé */
+.painel-sis{padding-top:30px}
+.central .cab-c{display:block;text-align:center}
+.central .cab-c h2{margin-top:2px}
+.central .pe{display:flex;justify-content:flex-end;margin-top:14px}
+.menu-eu .quem{justify-content:center}
+
+/* ---------- r2: moldura completa, fundo opaco, véu, X, altura que cabe na tela ---------- */
+.painel-veu{position:fixed;inset:0;z-index:31;background:rgba(2,8,20,.42);animation:aparece .2s both}
+html[data-tema="claro"] .painel-veu{background:rgba(20,40,70,.18)}
+.painel-veu.sai{animation:aparece .2s reverse both}
+html[data-tema="escuro"] .painel-sis{background:linear-gradient(#0b2048,#061430)}
+.painel-sis{--osc:76px;padding:30px 30px 34px;display:flex;flex-direction:column;max-height:calc(100dvh - var(--barra) - 24px)}
+.painel-sis>.lista,.painel-sis>.vazio{min-height:0}
+.central .lista{overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 2px 0;scrollbar-width:thin;scrollbar-color:var(--fio) transparent}
+.central .cab-c{position:relative;padding:0 40px}
+.central .x-c{position:absolute;right:-8px;top:-8px;width:44px;height:44px;display:grid;place-items:center;color:var(--texto2);transition:color .16s var(--ease)}
+.central .x-c svg{width:18px;height:18px}
+@media (hover:hover){.central .x-c:hover{color:var(--texto)}}
+.central .x-c:focus-visible{outline:2px solid var(--fio);outline-offset:-4px}
+.central .pe{flex:none;padding-right:calc(var(--osc) * .45)}
+/* no computador a central encosta no sino, sem meia moldura da janela de baixo aparecendo */
+@media (min-width:761px){.painel-sis.central{right:22px;width:440px}}
+/* o menu do jogador: sessão e tempo no alto (o nome já está na barra) */
+.menu-eu .quem{display:grid;justify-items:center;gap:3px;text-align:center}
+.menu-eu .quem .k{font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--ouro)}
+.menu-eu .quem .t{font-size:13px;font-weight:500;letter-spacing:.04em;text-transform:none;color:var(--texto2)}
+.menu-eu .quem .t b{color:var(--texto);font-weight:700;font-variant-numeric:tabular-nums}
+.menu-eu ul{padding:0 6px}
+.menu-eu a{padding:6px 14px 6px 10px}
+
+/* a notificação ganha os cantos de aço das janelas (dois losangos e o fio duplo) e pousa abaixo dos títulos */
+.notif .borda::before{content:"";position:absolute;inset:4px;z-index:1;border:1px solid color-mix(in srgb,var(--fio) 35%,transparent);clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+.notif::before,.notif::after{content:"";position:absolute;z-index:2;width:9px;height:12px;background:linear-gradient(135deg,#ffd0d8,var(--carmim) 55%,#7a0a22);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);pointer-events:none}
+.notif::before{left:-3px;top:-4px}.notif::after{right:-3px;bottom:-4px}
+@media (min-width:761px){.toasts{top:8px;right:172px}}   /* na faixa da barra, ao lado do sino: não tampa títulos de janela */
+@media (max-width:760px){
+  .painel-sis{--osc:58px;padding:24px 18px 24px;max-height:calc(100dvh - var(--barra) - 96px)}
+  .toasts{top:calc(var(--barra) + 48px)}
+  @keyframes notifEntra{from{opacity:0;transform:translateY(-10px);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
+}
+/* r2b: a lista fica dentro dos cantos de aço */
+.painel-sis{padding:32px 40px 40px}
+.central .lista{margin-top:2px}
+@media (max-width:760px){.painel-sis{padding:26px 26px 30px}}
+/* r5: a central não rola — vira páginas para o lado; setas e número no pé, ao lado de "Limpar" */
+.central .lista{overflow:visible}
+@media (min-width:761px) and (max-height:760px){.painel-sis.central{max-height:calc(100dvh - var(--barra) - 10px);padding-block:26px 28px}}
+.central .lista.vemD{animation:ivVemD .26s var(--ease)}.central .lista.vemE{animation:ivVemE .26s var(--ease)}
+@keyframes ivVemD{from{opacity:0;transform:translateX(14px)}}@keyframes ivVemE{from{opacity:0;transform:translateX(-14px)}}
+.central .pe{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.central .pe .bt.mini{margin-left:auto}
+.central .pag-c{display:flex;align-items:center;gap:4px}
+.central .pag-c p{margin:0;min-width:46px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.16em;color:var(--texto2)}
+.central .pag-c p b{color:var(--texto);font-weight:700}
+.central .pag-c .seta{width:44px;height:44px;display:grid;place-items:center;color:var(--fio)}
+.central .pag-c .seta svg{width:20px;height:20px}
+.central .pag-c .seta[aria-disabled="true"]{opacity:.3;cursor:default}
+.central .pag-c .seta:focus-visible{outline:2px solid var(--fio);outline-offset:-4px}
+@media (prefers-reduced-motion:reduce){.central .lista.vemD,.central .lista.vemE{animation:none}}
+/* menu da foto um pouco mais largo (as descrições cabem numa linha) */
+.painel-sis.menu-eu{width:340px}
+/* aviso no computador: corpo numa linha e ar até as janelas; a segunda gema sobe para perto do sino */
+@media (min-width:761px){
+  .notif .corpo{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .notif .abre-n{padding:9px 4px 11px 14px}
+  .notif::after{bottom:auto;top:-4px}
+}
+.central .lista.sem-cascata li{animation:none}
+/* setas da central com placa, como as da grade do Inventário */
+.central .pag-c .seta{border:1px solid var(--vidro-borda);background:var(--vidro2);clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+/* r6 celular: a central desce até a barra de baixo e cobre a tela; véu mais firme (nada de dois paginadores à vista) */
+@media (max-width:760px){
+  .painel-sis.central{bottom:calc(76px + env(safe-area-inset-bottom));max-height:none}
+  .painel-sis.central .lista{flex:1 1 auto;align-content:start}
+  .painel-veu{background:rgba(4,10,24,.78);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  html[data-tema="claro"] .painel-veu{background:rgba(220,230,242,.8)}
+}

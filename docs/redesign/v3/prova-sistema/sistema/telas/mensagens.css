@@ -27,7 +27,7 @@ html[data-tema="escuro"] :where(.t-mensagens) .brasao{filter:drop-shadow(0 0 6px
 /* ---------- os canais: orbes (SAO) com a placa ao lado ---------- */
 :where(.t-mensagens) .canais{display:flex;flex-direction:column;min-height:0}
 :where(.t-mensagens) .canais h2 small{color:var(--texto3);letter-spacing:.14em;margin-left:-2px}
-:where(.t-mensagens) .canais ul{list-style:none;margin:0;padding:2px 18px 4px 0;display:flex;flex-direction:column;gap:12px;overflow-y:auto;scrollbar-width:thin}
+:where(.t-mensagens) .canais ul{list-style:none;margin:0;padding:2px 18px 4px 0;display:flex;flex-direction:column;gap:12px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--vidro-borda) transparent}
 :where(.t-mensagens) .canais li button{width:100%;display:flex;align-items:center;gap:0;text-align:left;position:relative}
 :where(.t-mensagens) .orbe{width:64px;height:64px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--bola);box-shadow:0 0 0 1px rgba(255,255,255,.7),0 6px 16px rgba(0,0,0,.35);position:relative;z-index:2;transition:transform .22s var(--ease),box-shadow .22s}
 html[data-tema="claro"] :where(.t-mensagens) .orbe{box-shadow:0 0 0 1px rgba(31,127,196,.35),0 6px 14px rgba(40,70,110,.2)}
@@ -79,7 +79,7 @@ html[data-tema="claro"] :where(.t-mensagens) .orbe{box-shadow:0 0 0 1px rgba(31,
 
 
 /* as mensagens: notificações empilhadas (manhwa); as do NPC apontam para ele (SAO) */
-:where(.t-mensagens) .linha-msg{grid-column:2;list-style:none;margin:0;padding:18px 6px 14px 4px;overflow-y:auto;display:flex;flex-direction:column;gap:16px;scrollbar-width:thin}
+:where(.t-mensagens) .linha-msg{grid-column:2;list-style:none;margin:0;padding:18px 6px 14px 4px;overflow-y:auto;display:flex;flex-direction:column;gap:16px;scrollbar-width:thin;scrollbar-color:var(--vidro-borda) transparent}
 :where(.t-mensagens) .linha-msg li{display:flex;animation:pendura .5s var(--ease) both}
 @keyframes pendura{from{opacity:0;transform:scaleY(.2);filter:brightness(2)}to{opacity:1;transform:none;filter:none}}
 :where(.t-mensagens) .linha-msg .placa{position:relative;max-width:min(560px,86%)}
@@ -508,3 +508,10 @@ html[data-tema="escuro"] :where(.t-mensagens) .linha-msg .eu .quem,html[data-tem
 @media (max-width:760px){:where(.t-mensagens) .canais ul{-webkit-mask:linear-gradient(#000 calc(100% - 30px),transparent);mask:linear-gradient(#000 calc(100% - 30px),transparent);padding-bottom:24px}}
 @media (max-width:760px){:where(.t-mensagens) .canais ul{-webkit-mask:none;mask:none;padding-bottom:6px;overflow-y:hidden;justify-content:space-evenly}}
 @media (max-width:760px){:where(.t-mensagens) .canais ul>li{zoom:var(--zc,1)}}
+
+/* 21/12: moldura em aço no escuro e sem brasão de cima, igual às outras janelas */
+:where(.t-mensagens) .brasao,:where(.t-mensagens) .brasao-f{display:none!important}
+html[data-tema="escuro"] :where(.t-mensagens) .orn{background:linear-gradient(160deg,#e9eef4 0%,#9aa8b9 30%,#4a5668 62%,#c6d0dc 100%) 0 0/var(--os) var(--os)}
+html[data-tema="escuro"] :where(.t-mensagens) .luz{filter:drop-shadow(0 1px 0 rgba(0,0,0,.6)) drop-shadow(0 0 6px rgba(180,195,215,.18))}
+html[data-tema="escuro"] :where(.t-mensagens) .opcoes .arr span,html[data-tema="escuro"] :where(.t-mensagens) .trancado::before{background:linear-gradient(180deg,#e9eef4,#9aa8b9 45%,#4a5668)}
+@media (max-width:760px){:where(.t-mensagens).t-mensagens{padding-top:14px}}

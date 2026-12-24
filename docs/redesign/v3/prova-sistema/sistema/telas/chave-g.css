@@ -1,0 +1,23 @@
+/* A chave gravada (torre-arte/prepara.py): corpo escuro atrás, linha em aço por cima, a cor da torre no anel.
+   Pequena usa a versão curta (cabeça e dente maiores); .grande usa a inteira. Quem usa dá a largura e a altura. */
+.chg{position:relative;display:block;width:22px;height:39px;flex:none}
+.chg i{position:absolute;inset:0;-webkit-mask:var(--k) center bottom/contain no-repeat;mask:var(--k) center bottom/contain no-repeat}
+.chg .co{background:#050a16}.chg .ti{background:linear-gradient(178deg,#fff,var(--cor) 26%,#d5e0ee 52%,#8ea2bd)}
+.chg[data-k="imperador"] .co{--k:url(../../torre-arte/gravura/curta-imperador-corpo.webp?6)}.chg[data-k="imperador"] .ti{--k:url(../../torre-arte/gravura/curta-imperador-tinta.webp?6)}
+.chg.grande[data-k="imperador"] .co{--k:url(../../torre-arte/gravura/chave-imperador-corpo.webp?6)}.chg.grande[data-k="imperador"] .ti{--k:url(../../torre-arte/gravura/chave-imperador-tinta.webp?6)}
+.chg[data-k="observatorio"] .co{--k:url(../../torre-arte/gravura/curta-observatorio-corpo.webp?6)}.chg[data-k="observatorio"] .ti{--k:url(../../torre-arte/gravura/curta-observatorio-tinta.webp?6)}
+.chg.grande[data-k="observatorio"] .co{--k:url(../../torre-arte/gravura/chave-observatorio-corpo.webp?6)}.chg.grande[data-k="observatorio"] .ti{--k:url(../../torre-arte/gravura/chave-observatorio-tinta.webp?6)}
+.chg[data-k="picadeiro"] .co{--k:url(../../torre-arte/gravura/curta-picadeiro-corpo.webp?6)}.chg[data-k="picadeiro"] .ti{--k:url(../../torre-arte/gravura/curta-picadeiro-tinta.webp?6)}
+.chg.grande[data-k="picadeiro"] .co{--k:url(../../torre-arte/gravura/chave-picadeiro-corpo.webp?6)}.chg.grande[data-k="picadeiro"] .ti{--k:url(../../torre-arte/gravura/chave-picadeiro-tinta.webp?6)}
+/* tema claro: a haste e o dente no mesmo azul-marinho (a revelação é sempre escura) */
+html[data-tema="claro"] .chg:not(.grande) .ti{background:linear-gradient(178deg,#fff,var(--cor) 26%,#d5e0ee 48%,#7f95b3 64%,#1f3f68 76%)}
+/* O frasco de essência: corpo escuro, metal em aço, vidro na cor da torre. .mini: só massa, para menos de 30 px. */
+.cristal{--cr:var(--c1);position:relative;display:block;width:36px;height:56px;flex:none}
+html[data-tema="claro"] :is(.fa-req,.leitura,.andares) .cristal{--cr:var(--c2)}
+.cristal i{position:absolute;inset:0;-webkit-mask:var(--k) center bottom/contain no-repeat;mask:var(--k) center bottom/contain no-repeat}
+.cristal .co{background:#050a16}.cristal .ti{background:linear-gradient(178deg,#fff,#d5e0ee 45%,#8ea2bd)}.cristal .vi{background:linear-gradient(178deg,color-mix(in srgb,var(--cr) 70%,#fff),var(--cr))}
+.cristal.mini .co{display:none}.cristal.mini .ti{background:#c3d0e2}html[data-tema="claro"] .cristal.mini .ti{background:#3d5777}
+.cristal[data-k="campanha"] .co{--k:url(../../torre-arte/gravura/frasco-campanha-corpo.webp?1)}.cristal[data-k="campanha"] .ti{--k:url(../../torre-arte/gravura/frasco-campanha-tinta.webp?1)}.cristal[data-k="campanha"] .vi{--k:url(../../torre-arte/gravura/frasco-campanha-vidro.webp?1)}.cristal.mini[data-k="campanha"] .ti{--k:url(../../torre-arte/gravura/mini-frasco-campanha-tinta.webp?1)}.cristal.mini[data-k="campanha"] .vi{--k:url(../../torre-arte/gravura/mini-frasco-campanha-vidro.webp?1)}
+.cristal[data-k="imperador"] .co{--k:url(../../torre-arte/gravura/frasco-imperador-corpo.webp?1)}.cristal[data-k="imperador"] .ti{--k:url(../../torre-arte/gravura/frasco-imperador-tinta.webp?1)}.cristal[data-k="imperador"] .vi{--k:url(../../torre-arte/gravura/frasco-imperador-vidro.webp?1)}.cristal.mini[data-k="imperador"] .ti{--k:url(../../torre-arte/gravura/mini-frasco-imperador-tinta.webp?1)}.cristal.mini[data-k="imperador"] .vi{--k:url(../../torre-arte/gravura/mini-frasco-imperador-vidro.webp?1)}
+.cristal[data-k="observatorio"] .co{--k:url(../../torre-arte/gravura/frasco-observatorio-corpo.webp?1)}.cristal[data-k="observatorio"] .ti{--k:url(../../torre-arte/gravura/frasco-observatorio-tinta.webp?1)}.cristal[data-k="observatorio"] .vi{--k:url(../../torre-arte/gravura/frasco-observatorio-vidro.webp?1)}.cristal.mini[data-k="observatorio"] .ti{--k:url(../../torre-arte/gravura/mini-frasco-observatorio-tinta.webp?1)}.cristal.mini[data-k="observatorio"] .vi{--k:url(../../torre-arte/gravura/mini-frasco-observatorio-vidro.webp?1)}
+.cristal[data-k="picadeiro"] .co{--k:url(../../torre-arte/gravura/frasco-picadeiro-corpo.webp?1)}.cristal[data-k="picadeiro"] .ti{--k:url(../../torre-arte/gravura/frasco-picadeiro-tinta.webp?1)}.cristal[data-k="picadeiro"] .vi{--k:url(../../torre-arte/gravura/frasco-picadeiro-vidro.webp?1)}.cristal.mini[data-k="picadeiro"] .ti{--k:url(../../torre-arte/gravura/mini-frasco-picadeiro-tinta.webp?1)}.cristal.mini[data-k="picadeiro"] .vi{--k:url(../../torre-arte/gravura/mini-frasco-picadeiro-vidro.webp?1)}

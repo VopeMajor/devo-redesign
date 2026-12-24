@@ -1,103 +1,30 @@
-/* A face da carta: moldura art nouveau dourada sobre papel creme, borda de papel na cor da raridade.
-   Tudo desenhado num quadro de 360×800; os textos ficam em HTML por cima, nas mesmas medidas. */
+/* A carta (moldura pintada aprovada em 22/12): arte na janela, nome na fita, quadro com os dados.
+   CARTA_FACE(c, arte, RN, peso) → a frente; CARTA_COSTAS(r) → o verso; CARTA_MINI(c, arte, r) → a lâmina pequena (sem quadro). Tudo mede pela largura (cqw). */
 (function () {
-  const W = 360, H = 800;
-  const pos = (x, y, w, h) => `left:${x / W * 100}%;top:${y / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%`;
-  const PAPEL = { comum: ['#9aa5b5', '#6c7889'], incomum: ['#4fae93', '#2c7a65'], rara: ['#4b8fd6', '#2b5f9e'], ultra_rara: ['#f2a23a', '#d9761c'], lendaria: ['#d64563', '#9c1f3b'] };
-  const esp = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-
-  // espelha um caminho no eixo do meio (x → 360 − x)
-  const par = (d, attrs) => `<path d="${d}" ${attrs}/><path d="${d}" transform="matrix(-1 0 0 1 ${W} 0)" ${attrs}/>`;
-  // estrela de n pontas
-  const estrela = (cx, cy, n, R, r, rot = -90) => {
-    let p = []; for (let i = 0; i < n * 2; i++) { const a = (rot + i * 180 / n) * Math.PI / 180, q = i % 2 ? r : R; p.push((cx + Math.cos(a) * q).toFixed(1) + ' ' + (cy + Math.sin(a) * q).toFixed(1)) }
-    return 'M' + p.join('L') + 'Z';
+  const B = new URL('../img-carta/', document.currentScript.src).href, esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+  const IC = {
+    livro: '<path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v13c-4-1-7 0-9 2-2-2-5-3-9-2z" fill="#fff6dc"/><path d="M12 7v13M6 8.500c1.500 0 2.500.4 3.500 1M6 12c1.500 0 2.500.4 3.500 1M18 8.500c-1.500 0-2.500.4-3.500 1M18 12c-1.500 0-2.500.4-3.500 1M3 5v13"/>',
+    relogio: '<circle cx="12" cy="14" r="7.800" fill="#fff6dc"/><path d="M12 9.500V14l3 2M12 6V4M9.800 3.200h4.400M12 7.600v.8M12 19.600v.8M5.600 14h.8M17.600 14h.8M18 6.500l1.500 1.500"/>',
+    rosa: '<path d="M6 6l3.500 3M18 6l-3.500 3M6 18l3.500-3M18 18l-3.500-3"/><path d="M12 1.500l2 8.500 8.500 2-8.500 2-2 8.500-2-8.500L1.500 12l8.500-2z" fill="#f0c558"/><path d="M12 1.500V12h10.500M12 22.500V12H1.500" opacity=".55"/>',
+    Tempo: '<path d="M7.500 2.500c0 6 3.600 6.500 3.600 9.500s-3.600 3.500-3.600 9.500h9c0-6-3.600-6.500-3.600-9.500s3.600-3.500 3.600-9.500z" fill="#fff6dc"/><path d="M6 2.500h12M6 21.500h12"/><path d="M9.400 6.500h5.200L12 10zM9 20.500c.6-2 1.800-3 3-3.600 1.200.6 2.400 1.600 3 3.600z" fill="#c98a22" stroke="none"/>',
+    Defesa: '<path d="M12 2l8 3v6c0 5-3.500 8.500-8 11-4.500-2.500-8-6-8-11V5z" fill="#fff6dc"/><path d="M12 2v20c4.500-2.500 8-6 8-11V5z" fill="#d9ae55" stroke="none" opacity=".7"/><path d="M12 5.500v13M7 10h10"/>',
+    Ataque: '<path d="M8 16L18.500 5.500 21 3l-1 4L9.500 17.500z" fill="#fff6dc"/><path d="M6.500 12.500l5 5M8.500 15.500L4 20M3 19l2 2M18.500 5.500L9 15"/>',
+    'Trapaça': '<path d="M2 8c5-4 15-4 20 0-1 8-5 11-10 8C7 19 3 16 2 8z" fill="#fff6dc"/><path d="M5.500 10.500c1.500-1.600 3.500-1.600 4.500.2-1.500 1.200-3.200 1.200-4.500-.2zM18.500 10.500c-1.500-1.600-3.500-1.600-4.500.2 1.500 1.200 3.200 1.200 4.500-.2z" fill="#7a3b12"/>',
+    'Informação': '<path d="M2 12c5-7 15-7 20 0-5 7-15 7-20 0z" fill="#fff6dc"/><circle cx="12" cy="12" r="3.700" fill="#d9a23c"/><circle cx="12" cy="12" r="1.300" fill="#3c2410" stroke="none"/><path d="M12 3.200V1.500M5.500 5L4.300 3.600M18.500 5l1.200-1.400"/>'
   };
-
-  const ICONES = {
-    livro: '<path d="M-15 -8C-9 -11 -4 -10 0 -6C4 -10 9 -11 15 -8V9C9 6 4 7 0 10C-4 7 -9 6 -15 9Z"/><path d="M0 -6V10M-12 -4C-8 -6 -5 -5 -3 -3M-12 0C-8 -2 -5 -1 -3 1M12 -4C8 -6 5 -5 3 -3M12 0C8 -2 5 -1 3 1"/>',
-    relogio: '<circle r="10.5"/><circle r="8" stroke-width=".8"/><circle cy="-13.5" r="2.4"/><path d="M0 -6V0L4.5 3"/><path d="M-1.2 -16.5h2.4" stroke-width="1.4"/><g stroke-width=".9"><path d="M0 -8v1.6M8 0h-1.6M0 8v-1.6M-8 0h1.6"/></g>',
-    rosa: `<path d="${estrela(0, 0, 4, 14, 3.4)}"/><path d="${estrela(0, 0, 4, 8.5, 2.6, -45)}" stroke-width=".9"/><circle r="2"/><path d="M0 -14V14M-14 0H14" stroke-width=".6"/>`,
-    Tempo: '<path d="M-8 -13H8M-8 13H8"/><path d="M-6 -13C-6 -4 5 -2 5.5 0C5 2 -6 4 -6 13M6 -13C6 -4 -5 -2 -5.5 0C-5 2 6 4 6 13"/><path d="M-3 9.5H3L0 6Z" fill="currentColor"/>',
-    Defesa: '<path d="M0 -14L12 -9V0C12 7 6 11 0 14C-6 11 -12 7 -12 0V-9Z"/><path d="M0 -9V9M-7 -1H7" stroke-width="1"/>',
-    Ataque: '<path d="M-11 11L7 -7"/><path d="M7 -7L12 -12L5 -9.5" /><path d="M-5 1L1 7M-11 11L-13.5 13.5"/>',
-    Trapaça: '<path d="M-14 -5C-8 -10 8 -10 14 -5C13 4 7 9 0 6C-7 9 -13 4 -14 -5Z"/><path d="M-9 -2C-7 -4 -4 -4 -3 -2M3 -2C4 -4 7 -4 9 -2"/>',
-    'Informação': '<path d="M-14 0C-8 -9 8 -9 14 0C8 9 -8 9 -14 0Z"/><circle r="4.5"/><circle r="1.6" fill="currentColor"/>'
-  };
-  const icone = (nome, x, y) => `<g transform="translate(${x} ${y})" class="ic">${ICONES[nome] || ICONES.rosa}</g>`;
-
-  // a moldura (o mesmo desenho em toda carta; o papel de fora muda com a raridade)
-  function moldura(r) {
-    const [p1, p2] = PAPEL[r] || PAPEL.rara;
-    const janela = 'M46 498V132C46 94 92 82 132 76C152 73 165 63 180 46C195 63 208 73 228 76C268 82 314 94 314 132V498Z';
-    const fora = 'M37 507V130C37 86 88 70 130 64C150 61 162 50 180 30C198 50 210 61 230 64C272 70 323 86 323 130V507';
-    return `<svg class="mold" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
-<defs>
- <linearGradient id="cfOuro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".28" stop-color="#e7b54c"/><stop offset=".55" stop-color="#9d6812"/><stop offset=".8" stop-color="#f3d27a"/><stop offset="1" stop-color="#8a5a0c"/></linearGradient>
- <linearGradient id="cfOuroV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7a0"/><stop offset=".45" stop-color="#d9a23c"/><stop offset="1" stop-color="#8f5d10"/></linearGradient>
- <radialGradient id="cfCreme" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#fbf3e0"/><stop offset=".7" stop-color="#f1e3c3"/><stop offset="1" stop-color="#e2cc9f"/></radialGradient>
- <radialGradient id="cfPapel" cx=".5" cy=".45" r=".8"><stop offset="0" stop-color="${p1}"/><stop offset="1" stop-color="${p2}"/></radialGradient>
- <linearGradient id="cfFogo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c0263f" stop-opacity="0"/><stop offset=".55" stop-color="#d8423a"/><stop offset="1" stop-color="#f3b13e"/></linearGradient>
- <filter id="cfGrao" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 -.18"/><feComposite in2="SourceGraphic" operator="in"/></filter>
- <filter id="cfSombra" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="1.2" stdDeviation=".8" flood-color="#3b230a" flood-opacity=".55"/></filter>
- <clipPath id="cfJanela"><path d="${janela}"/></clipPath>
-</defs>
-<rect width="${W}" height="${H}" rx="24" fill="url(#cfPapel)"/>
-<rect width="${W}" height="${H}" rx="24" fill="#000" filter="url(#cfGrao)"/>
-<rect x="15" y="15" width="330" height="770" rx="16" fill="url(#cfCreme)"/>
-<rect x="15" y="15" width="330" height="770" rx="16" fill="#000" filter="url(#cfGrao)" opacity=".35"/>
-<rect x="21" y="21" width="318" height="758" rx="12" fill="none" stroke="#b98a3a" stroke-opacity=".55" stroke-width=".8"/>
-<g class="arte-g" clip-path="url(#cfJanela)"><rect x="40" y="40" width="280" height="470" fill="#1a1433"/><image class="arte" x="40" y="40" width="280" height="470" preserveAspectRatio="xMidYMid slice"/>
- <rect x="40" y="40" width="280" height="470" fill="none" stroke="#1a0f05" stroke-opacity=".5" stroke-width="10"/></g>
-<g filter="url(#cfSombra)">
- ${par('M150 58C126 50 98 52 66 36C70 46 84 54 98 58C82 60 70 58 54 52C70 66 104 70 146 68Z', 'fill="url(#cfFogo)" opacity=".9"')}
- ${par('M152 54C122 44 96 46 70 28C86 50 116 58 150 62Z', 'fill="url(#cfOuro)"')}
- <path d="${fora}" fill="none" stroke="url(#cfOuro)" stroke-width="2.2"/>
- <path d="${janela}" fill="none" stroke="url(#cfOuro)" stroke-width="5.5"/>
- <path d="${janela}" fill="none" stroke="#5a3a0c" stroke-width=".9" transform="translate(180 272) scale(.985 .994) translate(-180 -272)"/>
- ${par('M62 96C46 84 34 80 31 64C29 50 42 44 49 52C55 59 48 66 42 62', 'fill="none" stroke="url(#cfOuro)" stroke-width="2.4" stroke-linecap="round"')}
- ${par('M46 150C30 160 26 178 32 196', 'fill="none" stroke="url(#cfOuro)" stroke-width="1.4" stroke-linecap="round"')}
- ${par('M46 470C34 478 30 492 38 502C44 510 54 506 52 498', 'fill="none" stroke="url(#cfOuro)" stroke-width="2" stroke-linecap="round"')}
- <circle cx="180" cy="46" r="31" fill="#1f1844" stroke="url(#cfOuro)" stroke-width="3.5"/>
- <circle cx="180" cy="46" r="25" fill="none" stroke="url(#cfOuro)" stroke-width="1"/>
- <circle cx="180" cy="46" r="27.8" fill="none" stroke="#f3d27a" stroke-width=".6" stroke-dasharray="1.2 2.4"/>
- <path d="${estrela(180, 46, 4, 23, 5)}" fill="url(#cfOuro)" stroke="#5a3a0c" stroke-width=".6"/>
- <path d="${estrela(180, 46, 4, 14, 3.6, -45)}" fill="url(#cfOuroV)" stroke="#5a3a0c" stroke-width=".5"/>
- <path d="M180 39L184 46L180 53L176 46Z" fill="#e0304f" stroke="#5a0f1f" stroke-width=".6"/><path d="M180 39L184 46L180 45Z" fill="#fff" opacity=".6"/>
- ${[30, 330].map(x => `<path d="${estrela(x, 300, 6, 19, 8)}" fill="url(#cfOuro)" stroke="#5a3a0c" stroke-width=".7"/><path d="${estrela(x, 300, 6, 10, 4.4)}" fill="none" stroke="#5a3a0c" stroke-width=".6"/><circle cx="${x}" cy="300" r="2.2" fill="#e0304f"/>`).join('')}
-</g>
-<g filter="url(#cfSombra)">
- ${par('M58 512L30 504C22 516 22 536 30 552L58 556', 'fill="url(#cfOuroV)" stroke="#5a3a0c" stroke-width=".8"')}
- ${par('M30 504C16 496 10 512 18 522C24 530 34 524 30 516', 'fill="url(#cfOuro)" stroke="#5a3a0c" stroke-width=".8"')}
- ${par('M58 512L44 522L58 524Z', 'fill="#7a4e0c"')}
- <path d="M58 512Q180 498 302 512V556Q180 542 58 556Z" fill="url(#cfOuroV)" stroke="#5a3a0c" stroke-width="1"/>
- <path d="M64 517Q180 504 296 517M64 551Q180 537 296 551" fill="none" stroke="#fff6cf" stroke-opacity=".7" stroke-width=".8"/>
-</g>
-<g class="tab" fill="none" stroke="url(#cfOuro)">
- <rect x="44" y="572" width="272" height="194" stroke-width="2"/>
- <rect x="48" y="576" width="264" height="186" stroke-width=".7"/>
- <path d="M44 650H316M44 722H316M134.7 576V650M225.3 576V650M122 650V762" stroke-width="1.1"/>
-</g>
-${[[44, 572], [316, 572], [44, 650], [316, 650], [44, 722], [316, 722], [44, 766], [316, 766], [134.7, 650], [225.3, 650], [122, 722]].map(([x, y]) => `<path d="${estrela(x, y, 4, 7, 1.8)}" fill="url(#cfOuro)" stroke="#5a3a0c" stroke-width=".4"/>`).join('')}
-<g filter="url(#cfSombra)"><circle cx="180" cy="770" r="13" fill="url(#cfCreme)"/><path d="M187 760A12 12 0 1 0 187 780A9 9 0 1 1 187 760Z" fill="url(#cfOuro)" stroke="#5a3a0c" stroke-width=".6"/></g>
-<g class="ics" fill="none" stroke="#4a3220" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#4a3220">
- ICONES_AQUI
-</g>
-</svg>`;
-  }
-
+  const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n] || IC.rosa}</svg>`;
+  const z = (x0, y0, x1, y1, cls, h) => `<div class="cp-z ${cls}" style="left:${(x0 / 8.5).toFixed(2)}%;top:${(y0 / 18.5).toFixed(2)}%;width:${((x1 - x0) / 8.5).toFixed(2)}%;height:${((y1 - y0) / 18.5).toFixed(2)}%">${h}</div>`;
+  const cel = (x0, y0, x1, y1, rot, i, v) => z(x0, y0, x1, y1, 'cel', `<small>${rot}</small>${ic(i)}<b>${esc(v)}</b>`);
+  let n = 0;
+  window.CARTA_ARQ = c => c.arq || ({ Ataque: 'Ruína', 'Informação': 'Oráculo', 'Trapaça': 'Ilusão', Defesa: 'Bastião', Tempo: 'Cronos' }[c.t]);
+  window.CARTA_COSTAS = (r = 'nada') => `<img class="cp-costas" src="${B}verso-${r}.webp" alt="" draggable="false">`;
+  window.CARTA_MINI = (c, arte, r) => arte ? `<span class="cp-mini"><img class="a" src="${arte}" alt="" loading="lazy" decoding="async" draggable="false"><img class="m" src="${B}mini-${r || c.r}.webp" alt="" draggable="false"></span>` : `<span class="cp-mini costas"><img class="m" src="${B}verso-nada.webp" alt="" draggable="false"></span>`;
   window.CARTA_FACE = function (c, arte, RN, peso) {
-    const svg = moldura(c.r).replace('ICONES_AQUI', icone('livro', 89.3, 612) + icone('relogio', 180, 614) + icone('rosa', 270.7, 612) + icone(c.t, 83, 690));
-    const pips = [1, 2, 3, 4].map(k => `<i class="${k <= peso ? 'on' : ''}"></i>`).join('');
-    const nota = c.fl ? `“${esp(c.fl)}”` : c.id.startsWith('xadrez_') ? 'Coleção Xadrez' : '';
-    return `${svg.replace('class="arte"', `class="arte" href="${arte}"`)}
-<div class="cf-t nome" style="${pos(62, 512, 236, 42)}"><span>${esp(c.n)}</span></div>
-<div class="cf-t cel" style="${pos(48, 578, 86, 70)}"><small>Arquétipo</small><b>${esp(c.arq || '—')}</b></div>
-<div class="cf-t cel" style="${pos(137, 578, 86, 70)}"><small>Natureza</small><b>${esp(c.nat || '—')}</b></div>
-<div class="cf-t cel" style="${pos(227, 578, 86, 70)}"><small>Raridade</small><b>${RN[c.r]}</b></div>
-<div class="cf-t cel f" style="${pos(48, 652, 74, 68)}"><small>Função</small><b>${esp(c.t)}</b></div>
-<div class="cf-t ef" style="${pos(128, 654, 182, 66)}"><p>${esp(c.ef)}</p></div>
-<div class="cf-t cel p" style="${pos(48, 724, 74, 40)}"><small>Peso</small><span class="pp">${pips}</span></div>
-<div class="cf-t nota" style="${pos(128, 724, 182, 38)}"><p>${nota}</p></div>`;
+    const id = 'cpF' + (++n), t = c.ef.length, fs = t < 60 ? 3.35 : t < 85 ? 3 : 2.75, max = Math.max(4, peso);
+    return `<div class="cp"><img class="cp-arte" src="${arte}" alt="" draggable="false"><img class="cp-mold" src="${B}face-${c.r}.webp" alt="" draggable="false">
+<svg class="cp-nome" viewBox="0 0 850 1850" aria-hidden="true"><path id="${id}" d="M165 1212Q425 1148 685 1212" fill="none"/><text font-size="${c.n.length > 22 ? 38 : c.n.length > 17 ? 46 : 52}" text-anchor="middle"><textPath href="#${id}" startOffset="50%">${esc(c.n)}</textPath></text></svg>
+${cel(86, 1360, 304, 1474, 'Arquétipo', 'livro', CARTA_ARQ(c))}${cel(318, 1360, 534, 1474, 'Natureza', 'relogio', c.nat || '—')}${cel(546, 1360, 764, 1474, 'Raridade', 'rosa', RN[c.r])}
+${cel(86, 1490, 234, 1602, 'Função', c.t, c.t)}${z(262, 1488, 754, 1604, 'ef', `<p style="font-size:${fs}cqw">${esc(c.ef)}</p>`)}
+${z(86, 1614, 234, 1722, 'cel', `<small>Peso</small><span class="pp">${Array.from({ length: max }, (_, k) => `<i class="${k < peso ? 'on' : ''}"></i>`).join('')}</span>`)}${z(262, 1614, 754, 1712, 'nota', `<p>${c.fl ? `“${esc(c.fl)}”` : c.id.startsWith('xadrez_') ? 'Coleção Xadrez' : ''}</p>`)}</div>`;
   };
 })();

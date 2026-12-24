@@ -188,7 +188,7 @@
     C.oficina = {
       k: 'Térreo', n: 'A oficina', titulo: 'A oficina',
       rotulo: 'A oficina, nos fundos do térreo. Ande com as setas ou WASD; E examina o que estiver perto.',
-      nada: 'Nada para examinar aqui. Chegue perto da mesa da Confecção, da estante, dos livros, do atril, do baú, do caixote ou da passagem.',
+      nada: 'Nada para examinar aqui. Chegue perto da mesa da Confecção, do Livro de Receitas, do baú dos pacotes, do gaveteiro ou da passagem.',
       img: 'img/oficina.png',
       borda: [10, 162, 504, 328],
       bloq: [
@@ -204,11 +204,12 @@
       obj: {
         passagem: { rot: 'Sala', n: 'a passagem para a sala', acao: 'Ir à sala', verbo: 'passar', ir: 'Voltar para a sala', vai: 'sala', exigeOlhar: true, zona: [30, 164, 62, 188], olha: 3, alvo: [46, 174], caixa: [14, 50, 78, 158], ancora: [46, 44],
           saida: () => [[46, 164], [46, 140]], pisa: (P, dx, dy) => dy < -.5 && P.x > 30 && P.x < 62 && P.y < 170 },
-        mesa: { rot: 'Confecção', n: 'a mesa da Confecção', acao: 'Ver a mesa', ir: 'Ir até a mesa da Confecção', link: { t: 'A Confecção abre pelo Sistema.', url: SISTEMA, rot: 'Abrir no Sistema' }, zona: [150, 296, 226, 324], olha: 3, alvo: [196, 310], caixa: [128, 168, 378, 292], ancora: [268, 152] },
+        mesa: { rot: 'Confecção', n: 'a mesa da Confecção', acao: 'Usar a mesa', ir: 'Ir até a mesa da Confecção', abre: 'confeccao', zona: [150, 296, 226, 324], olha: 3, alvo: [196, 310], caixa: [128, 168, 378, 292], ancora: [268, 152] },
         estante: { rot: 'Frascos', n: 'a estante dos frascos', marca: false, zona: [84, 162, 128, 186], olha: 3, alvo: [106, 172], caixa: [82, 62, 130, 92], ancora: [106, 56] },
         livros: { rot: 'Livros', n: 'os livros', marca: false, zona: [140, 162, 220, 172], olha: 3, alvo: [180, 168], caixa: [132, 35, 228, 138], ancora: [180, 30] },
-        atril: { rot: 'Atril', n: 'o livro no atril', marca: false, zona: [326, 162, 396, 174], olha: 3, alvo: [362, 168], caixa: [322, 80, 400, 138], ancora: [361, 74] },
-        bau: { rot: 'Baú', n: 'o baú', marca: false, zona: [88, 250, 112, 300], olha: 1, alvo: [98, 276], caixa: [16, 234, 88, 302], ancora: [52, 228] },
+        atril: { rot: 'Receitas', n: 'o Livro de Receitas, no atril', acao: 'Ler o livro', ir: 'Ir até o Livro de Receitas', abre: 'livro', zona: [326, 162, 396, 174], olha: 3, alvo: [362, 168], caixa: [322, 80, 400, 138], ancora: [334, 72] },
+        bau: { rot: 'Pacotes', n: 'o baú dos pacotes', acao: 'Abrir o baú', ir: 'Ir até o baú dos pacotes', abre: 'pacotes', zona: [88, 250, 112, 300], olha: 1, alvo: [98, 276], caixa: [16, 234, 88, 302], ancora: [52, 228] },
+        gaveteiro: { rot: 'Histórico', n: 'o gaveteiro do histórico', acao: 'Abrir a gaveta', ir: 'Ir até o gaveteiro do histórico', abre: 'historico', zona: [420, 162, 492, 176], olha: 3, alvo: [456, 169], caixa: [412, 28, 504, 162], ancora: [456, 24] },
         caixote: { rot: 'Caixote', n: 'o caixote de cartões em branco', marca: false, zona: [396, 250, 420, 300], olha: 2, alvo: [410, 276], caixa: [422, 238, 500, 304], ancora: [461, 232] },
       },
       entradas: { sala: { pos: [46, 146], rota: [[46, 182], [104, 196]], dir: 2, calmo: [104, 196] } },
@@ -219,7 +220,16 @@
       velas: [[204, 158], [206, 78], [374, 52], [30, 84]],
       prepara(FD, SW) { ESTRELAS = COMODOS_FX.estrelasDe(FD, SW, [242, 50, 318, 118]) },
       atras() {},
-      frente(g, t, vivo) { COMODOS_FX.velas(g, t, vivo, this.velas, 24, .15); if (vivo) COMODOS_FX.pisca(g, t, ESTRELAS) },
+      janela: (o, x) => OFICINA.abre({ aba: o.abre, fecha: x.fecha }),
+      frente(g, t, vivo) {
+        COMODOS_FX.velas(g, t, vivo, this.velas, 24, .15); if (vivo) COMODOS_FX.pisca(g, t, ESTRELAS);
+        // a mesa trabalhando: um clarão em cima do tampo; quando fica pronta, dourado e mais forte
+        const L = window.CASA ? CASA.E.andamento : []; if (!L.length) return;
+        const pronta = L.some(a => a.prontaEm <= Date.now()), n = vivo ? Math.sin(t / (pronta ? 260 : 900)) : 0, c = pronta ? '255,196,92' : '120,205,255';
+        g.globalCompositeOperation = 'lighter'; const b = g.createRadialGradient(268, 206, 0, 268, 206, 74); b.addColorStop(0, `rgba(${c},${((pronta ? .46 : .36) + n * .08).toFixed(3)})`); b.addColorStop(1, `rgba(${c},0)`);
+        g.fillStyle = b; g.fillRect(190, 130, 156, 152); g.globalCompositeOperation = 'source-over';
+        if (!vivo) return; for (let k = 0; k < 7; k++) { const p = (t / 2600 + k * .143) % 1, x = 268 + Math.sin(k * 2.4) * 34 + Math.sin(t / 700 + k) * 3, y = 206 - p * 46; g.fillStyle = `rgba(${c},${((1 - p) * .85).toFixed(2)})`; g.fillRect(Math.round(x), Math.round(y), pronta ? 2 : 1, pronta ? 2 : 1) }
+      },
       // a vela da mesa esquenta quem chega perto dela; entrando na passagem, escurece
       luz(x, y) { const d = Math.hypot(x - 204, y - 210); return { quente: .09 + .1 * Math.max(0, 1 - d / 140), escuro: x < 70 && y < 164 ? Math.min(.85, (164 - y) / 24) : 0 } },
       sombra: (FD, i) => COMODOS_FX.tapeteVinho(FD, i) ? 'rgb(100,80,80)' : 'rgb(130,112,104)',

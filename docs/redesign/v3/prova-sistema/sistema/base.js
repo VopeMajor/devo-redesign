@@ -9,17 +9,22 @@
   function temaSalvo() { try { const t = localStorage.getItem(TEMA_K); if (t === 'claro' || t === 'escuro') return t } catch {} return matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro' }
   const qs = new URLSearchParams(location.search);
   document.documentElement.dataset.tema = qs.get('tema') === 'claro' || qs.get('tema') === 'escuro' ? qs.get('tema') : temaSalvo();
-  function trocaTema() {
-    if (document.querySelector('.faixa-tema')) return;
-    const novo = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro';
+  function trocaTema(alvo, grava = true) {
+    // sem alvo alterna; com alvo escolhe (os Ajustes usam assim). grava=false: segue o aparelho, sem salvar
+    const vale = (trocaTema.pendente && trocaTema.pendente[0]) || trocaTema.indo || document.documentElement.dataset.tema;   // alternar parte do tema que já está entrando
+    const novo = alvo === 'claro' || alvo === 'escuro' ? alvo : (vale === 'escuro' ? 'claro' : 'escuro');
+    // pedido no meio da faixa: guarda o último e aplica quando ela termina (o último pedido sempre vence)
+    if (document.querySelector('.faixa-tema')) { trocaTema.pendente = [novo, grava]; return }
+    if (novo === document.documentElement.dataset.tema) { if (!grava) try { localStorage.removeItem(TEMA_K) } catch {} return }
     SOM.tocar('tema', .7);
-    if (!calmo.matches) { const f = document.createElement('div'); f.className = 'faixa-tema'; document.body.append(f); setTimeout(() => f.remove(), 760); setTimeout(() => aplica(), 260) } else aplica();
-    function aplica() { document.documentElement.dataset.tema = novo; try { localStorage.setItem(TEMA_K, novo) } catch {} document.dispatchEvent(new CustomEvent('tema', { detail: novo })) }
+    if (!calmo.matches) { const f = document.createElement('div'); f.className = 'faixa-tema'; document.body.append(f); setTimeout(() => { f.remove(); const p = trocaTema.pendente; trocaTema.pendente = null; if (p) trocaTema(p[0], p[1]) }, 760); trocaTema.indo = novo; setTimeout(() => { trocaTema.indo = null; aplica() }, 260) } else aplica();
+    function aplica() { document.documentElement.dataset.tema = novo; try { if (grava) localStorage.setItem(TEMA_K, novo); else localStorage.removeItem(TEMA_K) } catch {} document.dispatchEvent(new CustomEvent('tema', { detail: novo })) }
   }
 
   /* ---------- som: arquivos de jogo (sons/), carregados no primeiro toque ---------- */
   const SOM = (() => {
-    let ac = null, ligado = true, buf = {}, carregando = null;
+    if (new URLSearchParams(location.search).has('janela') && parent !== window) try { if (parent.SIS) return parent.SIS.SOM } catch {}   // janela ao lado: usa o som da tela principal, sem decodificar tudo de novo
+    let ac = null, ligado = true, mudo = 0, buf = {}, carregando = null;
     try { ligado = localStorage.getItem('devo-sis-som') !== '0' } catch {}
     const ARQ = { passa: 'passa.wav', toque: 'toque.wav', abre: 'abre.wav', fecha: 'fecha.wav', troca: 'troca.wav', aviso: 'aviso.wav', confirma: 'confirma.wav', premio: 'premio.wav', seleciona: 'seleciona.wav', erro: 'erro.wav', tema: 'tema.wav', link: 'link.wav', desce: 'desce.wav', baralho: 'baralho.wav', rolar: 'rolar.wav', brilho: 'brilho.mp3', raro: 'powerUp7.mp3', sobe: 'highUp.mp3', salto: 'phaseJump3.mp3', acerto: 'powerUp2.mp3' };
     const BASE = new URL('../sons/', document.currentScript.src).href;
@@ -30,7 +35,7 @@
       return carregando;
     }
     function tocar(nome, vol = 1, taxa = 1) {
-      if (!ligado) return; const a = ctx(); if (!a) return; carrega();
+      if (!ligado || performance.now() < mudo) return; const a = ctx(); if (!a) return; carrega();
       const b = buf[nome]; if (!b) return;
       const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.playbackRate.value = taxa; g.gain.value = vol * (calmo.matches ? .6 : 1) * .8; s.connect(g).connect(a.destination); s.start();
     }
@@ -41,7 +46,7 @@
     ARQ.ambiente = 'ambiente.wav';
     const destrava = () => { if (ligado) { ctx(); carrega() } };
     addEventListener('pointerdown', destrava, { once: true, capture: true }); addEventListener('keydown', destrava, { once: true, capture: true });
-    return { tocar, carrega, ambiente, ctx, get ligado() { return ligado }, set ligado(v) { ligado = v; try { localStorage.setItem('devo-sis-som', v ? '1' : '0') } catch {} if (v) { ctx(); carrega() } } };
+    return { tocar, carrega, ambiente, ctx, cala(ms) { mudo = performance.now() + ms }, get ligado() { return ligado }, set ligado(v) { ligado = v; try { localStorage.setItem('devo-sis-som', v ? '1' : '0') } catch {} if (v) { ctx(); carrega() } } };
   })();
   // passar o mouse por um alvo: um tique baixinho (só com mouse, no máximo um a cada 70 ms)
   let ultPassa = 0;
@@ -64,11 +69,12 @@
     if (P.length) requestAnimationFrame(laco); else rodando = false;
   }
   const liga = () => { if (!rodando) { rodando = true; requestAnimationFrame(laco) } };
-  function estoura(x, y, n = 46, c) { if (calmo.matches) return; const cs = c ? [c] : [cor('--fio'), cor('--ouro'), '#ffffff'];
+  const temFx = () => { if (!fx.isConnected) { document.body.append(fx); medir() } };   // na Casa em pixel a barra não é montada
+  function estoura(x, y, n = 46, c) { temFx(); if (calmo.matches) return; const cs = c ? [c] : [cor('--fio'), cor('--ouro'), '#ffffff'];
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 2 + Math.random() * 6; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.5, gr: .09, at: .955, r: 1 + Math.random() * 2.2, v: 1, dv: .012 + Math.random() * .014, a: 1, c: cs[i % cs.length], f: i % 3 === 0 ? 'l' : i % 3 === 1 ? 'q' : 'c' }) } liga() }
-  function poeira(n = 1) { if (calmo.matches || document.hidden || innerWidth <= 760) return; const cs = [cor('--fio'), cor('--fio'), cor('--carmim')];
+  function poeira(n = 1) { temFx(); if (calmo.matches || document.hidden || innerWidth <= 760) return; const cs = [cor('--fio'), cor('--fio'), cor('--carmim')];
     for (let i = 0; i < n; i++) P.push({ x: Math.random() * W, y: H + 6, vx: (Math.random() - .5) * .25, vy: -.35 - Math.random() * .6, gr: 0, at: 1, r: .7 + Math.random() * 1.5, v: 1, dv: .0032 + Math.random() * .003, a: .55, c: cs[i % 3], f: 'c' }); liga() }
-  function raios(x, y, c, n = 18) { if (calmo.matches) return; for (let i = 0; i < n; i++) { const a = i / n * 6.283; P.push({ x, y, vx: Math.cos(a) * 9, vy: Math.sin(a) * 9, gr: 0, at: .9, r: 2.4, v: 1, dv: .03, a: 1, c, f: 'l' }) } liga() }
+  function raios(x, y, c, n = 18) { temFx(); if (calmo.matches) return; for (let i = 0; i < n; i++) { const a = i / n * 6.283; P.push({ x, y, vx: Math.cos(a) * 9, vy: Math.sin(a) * 9, gr: 0, at: .9, r: 2.4, v: 1, dv: .03, a: 1, c, f: 'l' }) } liga() }
 
   /* ---------- ícones (traço de 1,7) ---------- */
   /* ícones em camadas: placa (f), traço, filete (o) e gema (g) */
@@ -90,29 +96,30 @@
     mudo: sv(`${both('', alto)}<path class="o" d="M9.5 12.5v7"/><path d="M20.4 12.6l6.2 6.8M26.6 12.6l-6.2 6.8"/>`),
     seta: sv(`<path d="M12 7l9 9-9 9"/><path class="o" d="M7.6 10.4l5.6 5.6-5.6 5.6"/><circle class="g" cx="25" cy="16" r="1.6"/>`),
     voltar: sv(`<path d="M20 7l-9 9 9 9"/><path class="o" d="M24.4 10.4L18.8 16l5.6 5.6"/><circle class="g" cx="7" cy="16" r="1.6"/>`),
+    votos: sv(`<g transform="rotate(-38 13 11)">${both('', 'M6.6 7.4h12.8a1.4 1.4 0 0 1 1.4 1.4v4.4a1.4 1.4 0 0 1-1.4 1.4H6.6a1.4 1.4 0 0 1-1.4-1.4V8.8a1.4 1.4 0 0 1 1.4-1.4z')}<path class="o" d="M9 7.4v7.2M17 7.4v7.2"/><path d="M13 14.6v11.6"/><circle class="g" cx="13" cy="11" r="1.5"/></g>${both('', 'M14.6 24.6h12.6a1.4 1.4 0 0 1 1.4 1.4v2.4H13.2V26a1.4 1.4 0 0 1 1.4-1.4z')}<path class="o" d="M16.4 22.4h9"/><path class="g" d="M5 26.4l1.4-1.4 1.4 1.4-1.4 1.4z"/>`),
     cadeado: sv(`${both('', 'M9 14.2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2z')}<path d="M10.6 14.2v-3.6a5.4 5.4 0 0 1 10.8 0v3.6"/><rect class="o" x="9.2" y="16.4" width="13.6" height="9.6" rx="1"/><path class="g" d="M16 18.3a1.6 1.6 0 0 1 .8 3l.6 2.5h-2.8l.6-2.5a1.6 1.6 0 0 1 .8-3z"/>`),
   };
 
   /* ---------- o estado (prova: números de mentira, nomes do jogo) ---------- */
-  const EST = { nome: 'Jinta', estagio: 2, tempoMin: 12 * 60 + 40, tempoMax: 24 * 60, fragmentos: 340, giros: 3, avisos: 3 };
-  try { const t = localStorage.getItem('devo-tempo-prova'); if (t !== null && Number.isFinite(+t) && +t >= 0) EST.tempoMin = Math.min(EST.tempoMax, +t) } catch {}   // o mesmo Tempo do Quarto (o espelho cobra)
+  const EST = { nome: 'Jinta', papel: new URLSearchParams(location.search).get('papel') || 'owner', estagio: 2, tempoMin: 12 * 60 + 40, tempoEscala: 24 * 60, fragmentos: 340, giros: 3, avisos: 3 };
+  try { const t = localStorage.getItem('devo-tempo-prova'); if (t !== null && Number.isFinite(+t) && +t >= 0) EST.tempoMin = +t } catch {}   // o mesmo Tempo do Quarto (o espelho cobra)
   const fmtTempo = m => { const h = Math.floor(m / 60), mm = m % 60; return `${h}h ${String(mm).padStart(2, '0')}min` };
-  function pintaTempo() { const t = $('#tempo'); if (!t) return; t.style.setProperty('--v', Math.round(EST.tempoMin / EST.tempoMax * 100)); $('#tempoTxt').textContent = fmtTempo(EST.tempoMin); t.setAttribute('aria-label', 'Tempo no pulso: ' + fmtTempo(EST.tempoMin)) }
-  function ganhaTempo(min) { EST.tempoMin = Math.min(EST.tempoMax, EST.tempoMin + min); try { localStorage.setItem('devo-tempo-prova', EST.tempoMin) } catch {} pintaTempo(); document.dispatchEvent(new CustomEvent('tempo')) }
+  function pintaTempo() { const t = $('#tempo'); if (!t) return; t.style.setProperty('--v', Math.min(100, Math.round(EST.tempoMin / EST.tempoEscala * 100))); $('#tempoTxt').textContent = fmtTempo(EST.tempoMin); t.setAttribute('aria-label', 'Tempo no pulso: ' + fmtTempo(EST.tempoMin)) }
+  function ganhaTempo(min) { EST.tempoMin = EST.tempoMin + min; try { localStorage.setItem('devo-tempo-prova', EST.tempoMin) } catch {} pintaTempo(); document.dispatchEvent(new CustomEvent('tempo')) }
 
   /* ---------- avisos dourados ---------- */
   function toast(html) { while ($('#toasts').children.length >= 3) $('#toasts').firstChild.remove(); const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<span class="ic"></span><span>${html}</span>`; $('#toasts').append(t); setTimeout(() => t.remove(), 4700) }
 
   /* ---------- abrir uma janela do Sistema (linha de luz) ---------- */
-  function inerte(on) { ['.barra', '.menu', '.miolo'].forEach(q => { const n = $(q); if (n) n.inert = on }) }
+  function inerte(on) { ['.barra', '.menu', '.miolo', '.dk-js', '.dk-d'].forEach(q => { const n = $(q); if (n) n.inert = on }) }
   function abrir(el, som = 'abre', treme = false) { clearTimeout(el._tFecha); if (el.closest('.veu')) inerte(true); el.hidden = false; el.classList.remove('abre', 'treme', 'fecha-jan'); void el.offsetWidth; el.classList.add(treme ? 'treme' : 'abre'); if (som) SOM.tocar(som) }
   function fechar(el, depois) { SOM.tocar('fecha', .7); el.classList.remove('abre', 'treme'); el.classList.add('fecha-jan'); const veu = el.closest('.veu'); if (veu) { veu.classList.add('sai'); inerte(false) } clearTimeout(el._tFecha); el._tFecha = setTimeout(() => { el.hidden = true; el.classList.remove('fecha-jan'); depois && depois() }, calmo.matches ? 10 : 300) }   // reabrir antes do fim cancela o esconder
 
   /* ---------- rotas: cada tela se registra em SIS.telas ---------- */
   const TELAS = {};
-  const ORDEM = ['inicio', 'status', 'cartas', 'arcanos', 'poco', 'casa', 'mensagens'];
+  const ORDEM = ['inicio', 'status', 'votos', 'cartas', 'arcanos', 'poco', 'casa', 'mensagens'];
   const SOM_TELA = { cartas: 'baralho', arcanos: 'rolar', poco: 'desce' };
-  const NOMES = { inicio: ['O núcleo', 'Início'], status: ['A ficha', 'Status'], cartas: ['O leque', 'Cartas'], arcanos: ['A roda', 'Arcanos'], poco: ['O abismo', 'Poço'], mensagens: ['O canal', 'Mensagens'], casa: ['A planta', 'Casa'] };
+  const NOMES = { mesa: ['A mesa', 'Equipe'], inicio: ['O núcleo', 'Início'], status: ['A ficha', 'Status'], cartas: ['O compêndio', 'Cartas'], arcanos: ['A roda', 'Arcanos'], poco: ['O abismo', 'Poço'], mensagens: ['O canal', 'Mensagens'], casa: ['A planta', 'Casa'], oficina: ['A bancada', 'Oficina', 'Casa'], votos: ['O tribunal', 'Deadly Votes', 'Votos'], calendario: ['O almanaque', 'Calendário'], inventario: ['A mochila', 'Inventário'], ajustes: ['A engrenagem', 'Ajustes'], trocas: ['A ala das portas', 'Sala de Trocas', 'Trocas'], torres: ['O céu da cidade', 'Torres de Ruptura', 'Torres'], corporacoes: ['O registro', 'Corporações'], salao: ['O teatro', 'Salão das Máscaras', 'Salão'], jogos: ['A mesa', 'Sala de Jogos', 'Jogos'], conflito: ['Temporada', 'Evento de Conflito'], ranking: ['Temporada I', 'Ranking da Temporada', 'Ranking'] };
   let atual = null, telaEl = null, saida = null, irFoco = false;
   function vai(nome, primeira) {
     if (!TELAS[nome]) nome = 'inicio'; if (nome === atual) return;
@@ -122,22 +129,42 @@
     if (telaEl) { const v = telaEl; v.classList.remove('entra'); v.classList.add('sai'); saida && saida(); setTimeout(() => v.remove(), calmo.matches ? 0 : 340) }
     atual = nome; document.body.dataset.tela = nome;
     const el = document.createElement('section'); el.className = 'tela t-' + nome + (primeira ? '' : ' entra'); el.setAttribute('aria-label', NOMES[nome][1]); el.tabIndex = -1;
+    el.addEventListener('animationend', e => { if (e.target === el) el.classList.remove('entra') });   // o recorte da entrada não fica preso no fundo inteiro da tela
     miolo.append(el); telaEl = el; saida = TELAS[nome].montar(el) || null;
     el.insertAdjacentHTML('afterbegin', `<h1 class="so-leitor" tabindex="-1">${NOMES[nome][1]} · ${NOMES[nome][0]}</h1>`);
     if (!primeira && (tinhaFoco || irFoco || document.activeElement === document.body)) el.querySelector('h1').focus({ preventScroll: true }); irFoco = false;
-    document.querySelectorAll('.menu a').forEach(a => { if (a.dataset.t === nome) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') });
+    document.querySelectorAll('.menu a').forEach(a => { if (a.dataset.t === (nome === 'oficina' ? 'casa' : nome)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') });
     $('#tituloK').textContent = NOMES[nome][1].toUpperCase(); $('#tituloN').textContent = NOMES[nome][0];
     document.title = 'DEVO · ' + NOMES[nome][1];
     if (!primeira) SOM.tocar(SOM_TELA[nome] || 'troca', SOM_TELA[nome] ? .55 : .8);
+    desdobra(el);
+  }
+  /* as janelas da tela se abrem como as do sistema: linha no meio que se estende e abre na altura, em cascata */
+  function desdobra(el) {
+    if (calmo.matches) return;
+    const js = [...new Set([...el.querySelectorAll('.sis-luz,.luz')].map(n => n.parentElement))].filter(j => j && !j.closest('.veu,[data-sem-desdobra]') && !j.classList.contains('jan'));
+    const topo = js.filter(j => !js.some(o => o !== j && o.contains(j))).slice(0, 4);
+    topo.forEach((j, i) => {
+      if (!j.offsetWidth) return; j.style.setProperty('--dd', (120 + i * 90) + 'ms'); j.classList.add('desdobra');
+      const fim = e => { if (e.target !== j) return; j.classList.remove('desdobra'); j.style.removeProperty('--dd'); j.removeEventListener('animationend', fim) };
+      j.addEventListener('animationend', fim);
+    });
+    if (topo.length) setTimeout(() => SOM.tocar('abre', .35), 160);
   }
   addEventListener('hashchange', () => vai(location.hash.slice(1)));
+  // o que muda numa janela ao lado (tema, som, Tempo) muda nas outras na mesma hora
+  addEventListener('storage', e => {
+    if (e.key === TEMA_K) { const t = temaSalvo(); if (t !== document.documentElement.dataset.tema) { document.documentElement.dataset.tema = t; document.dispatchEvent(new CustomEvent('tema', { detail: t })) } }
+    if (e.key === 'devo-sis-som' && (e.newValue !== '0') !== SOM.ligado) { SOM.ligado = e.newValue !== '0'; document.dispatchEvent(new CustomEvent('som')) }
+    if (e.key === 'devo-tempo-prova' && e.newValue !== null && Number.isFinite(+e.newValue) && +e.newValue !== EST.tempoMin) { EST.tempoMin = +e.newValue; pintaTempo(); document.dispatchEvent(new CustomEvent('tempo')) }
+  });
 
   /* ---------- montar a moldura ---------- */
   function montar() {
     document.body.insertAdjacentHTML('afterbegin', `
 <div class="fundo" aria-hidden="true"><div class="chao"><i></i></div></div>
 <header class="barra">
-  <div class="eu"><div class="rosto" aria-hidden="true"><div id="rostoEu"></div></div>
+  <div class="eu"><button type="button" class="rosto" id="btEu" aria-label="Menu do jogador" aria-haspopup="true" aria-expanded="false"><div id="rostoEu"></div></button>
     <div><div class="nome">${EST.nome} <small>Estágio II</small></div>
       <div class="tempo" id="tempo" role="img"><i></i></div>
       <div class="tempo-txt"><span>Tempo</span><strong id="tempoTxt"></strong></div></div></div>
@@ -148,16 +175,16 @@
     <button id="btSino" aria-label="Avisos: ${EST.avisos} novos">${ICONE.sino}<span class="ponto"></span></button>
   </div>
 </header>
-<nav class="menu" aria-label="Menu do Sistema">${ORDEM.map(k => `<a href="#${k}" data-t="${k}" aria-label="${NOMES[k][1]}"><span class="bola">${ICONE[k]}</span><span class="rot">${NOMES[k][1]}</span></a>`).join('')}</nav>
+<nav class="menu" aria-label="Menu do Sistema">${ORDEM.map(k => `<a href="#${k}" data-t="${k}" aria-label="${NOMES[k][1]}"><span class="bola">${ICONE[k]}</span><span class="rot" aria-hidden="true">${NOMES[k][2] || NOMES[k][1]}</span></a>`).join('')}</nav>
 <main class="miolo" id="miolo"></main>
 <div class="toasts" id="toasts" aria-live="polite"></div>`);
     document.body.append(fx); medir();
     const t = $('#tempo'); for (let i = 1; i < 12; i++) { const b = document.createElement('b'); b.style.left = (i / 12 * 100) + '%'; t.append(b) } pintaTempo();
     const pintaTema = () => { const e = document.documentElement.dataset.tema === 'escuro'; $('#btTema').innerHTML = e ? ICONE.sol : ICONE.lua; $('#btTema').setAttribute('aria-label', e ? 'Mudar para o tema claro' : 'Mudar para o tema escuro') };
     const pintaSom = () => { $('#btSom').innerHTML = SOM.ligado ? ICONE.som : ICONE.mudo; $('#btSom').setAttribute('aria-pressed', SOM.ligado ? 'true' : 'false') };
-    pintaTema(); pintaSom(); document.addEventListener('tema', pintaTema);
-    $('#btTema').onclick = trocaTema;
-    $('#btSom').onclick = () => { SOM.ligado = !SOM.ligado; pintaSom(); SOM.tocar('toque') };
+    pintaTema(); pintaSom(); document.addEventListener('tema', pintaTema); document.addEventListener('som', pintaSom);
+    $('#btTema').onclick = () => trocaTema();
+    $('#btSom').onclick = () => { SOM.ligado = !SOM.ligado; document.dispatchEvent(new CustomEvent('som')); SOM.tocar('toque') };
     $('#btSino').onclick = () => { SOM.tocar('toque'); $('#btSino .ponto')?.remove(); $('#btSino').setAttribute('aria-label', 'Avisos'); if (atual === 'inicio') document.dispatchEvent(new CustomEvent('sino')); else { SIS.pedeAviso = true; location.hash = '#inicio' } };
     document.querySelectorAll('.menu a').forEach(a => a.addEventListener('click', () => { irFoco = true }));
     setInterval(() => { if (!document.hidden) poeira(1) }, 1400);
@@ -165,6 +192,7 @@
     // o rosto do jogador na barra: o sprite do Quarto (sistema/retratos.js), se carregou
     // a foto de perfil será a que o jogador escolher; até lá, o ícone padrão de perfil (pedido do dono, 20/12)
     if (EST.foto) $('#rostoEu').innerHTML = `<img src="${EST.foto}" alt="">`; else $('#rostoEu').innerHTML = '<svg class="sem-foto" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="44" r="22"/><path d="M14 120c0-28 20-46 46-46s46 18 46 46z" opacity=".8"/></svg>';
+    (SIS.aoMontar || []).forEach(f => f());
     vai(location.hash.slice(1) || 'inicio', true);
   }
 
@@ -194,17 +222,29 @@
       pgs.forEach((g, n) => g.inert = cel.matches && n !== k);
       if (perde && cel.matches) abas[v].focus({ preventScroll: true });
     };
-    const vai = (v, suave = true) => { tr.scrollTo({ left: v * tr.clientWidth, behavior: suave && !calmo.matches ? 'smooth' : 'auto' }); marca(v) };
+    let alvo = null; const solta = () => { alvo = null };   // tocou na aba: ignora as posições do caminho até chegar, senão o destaque pisca
+    tr.addEventListener('pointerdown', solta, { passive: true }); tr.addEventListener('wheel', solta, { passive: true });
+    const vai = (v, suave = true) => { alvo = v; setTimeout(() => { if (alvo === v) alvo = null }, 900); tr.scrollTo({ left: v * tr.clientWidth, behavior: suave && !calmo.matches ? 'smooth' : 'auto' }); marca(v) };
     abas.forEach((a, v) => { a.onclick = () => { SOM.tocar('troca', .6); vai(v) }; a.onkeydown = e => { const n = { ArrowRight: (v + 1) % abas.length, ArrowLeft: (v + abas.length - 1) % abas.length, Home: 0, End: abas.length - 1 }[e.key]; if (n === undefined) return; e.preventDefault(); vai(n); abas[n].focus() } });
-    let q = 0; const rola = () => { cancelAnimationFrame(q); q = requestAnimationFrame(() => { if (!cel.matches) return; const v = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); if (v !== atual && abas[v]) marca(v) }) };
+    let q = 0; const rola = () => { cancelAnimationFrame(q); q = requestAnimationFrame(() => { if (!cel.matches) return; const v = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); if (alvo !== null) { if (v === alvo) alvo = null; return } if (v !== atual && abas[v]) marca(v) }) };
     tr.addEventListener('scroll', rola, { passive: true });
     const papeis = () => { const c = cel.matches; c ? ab.setAttribute('role', 'tablist') : ab.removeAttribute('role'); abas.forEach(a => c ? a.setAttribute('role', 'tab') : a.removeAttribute('role')); pgs.forEach(g => { if (g.dataset.lb0 === undefined) g.dataset.lb0 = g.getAttribute('aria-labelledby') || ''; if (c) { g.setAttribute('role', 'tabpanel'); g.setAttribute('aria-labelledby', 'aba-' + g.id) } else { if (g.getAttribute('role') === 'tabpanel') g.removeAttribute('role'); g.dataset.lb0 ? g.setAttribute('aria-labelledby', g.dataset.lb0) : g.removeAttribute('aria-labelledby') } }); if (!c) tr.scrollLeft = 0; marca(c ? atual : 0) };
     // celular baixo (ex.: 360×640): a página que não couber encolhe inteira, sem cortar nem rolar
-    const encaixa = () => { pgs.forEach(g => g.style.zoom = ''); if (!cel.matches) return; const h = tr.clientHeight; pgs.forEach(g => { const cs = getComputedStyle(g), tot = g.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); if (tot > h + 1) g.style.zoom = Math.max(.6, (h - 2) / tot).toFixed(3) }) };
-    const ro = new ResizeObserver(() => requestAnimationFrame(encaixa)); ro.observe(tr);
+    // encaixe: encolhe a página até a altura que aparece na tela caber. Mede de novo a cada volta (offsetHeight × zoom; ignora a animação de entrada), porque
+    // o que depende da largura (espaços quadrados) cresce quando a página encolhe; --z deixa os alvos com 44 px.
+    const encaixa = () => {
+      pgs.forEach(g => { g.style.zoom = ''; g.style.removeProperty('--z'); g.classList.remove('aperta'); g.style.maxHeight = '' }); if (!cel.matches) return; const h = tr.clientHeight;
+      pgs.forEach(g => {
+        const cs = getComputedStyle(g), mg = parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
+        let z = 1;
+        for (let k = 0; k < 5; k++) { const vis = (g.offsetHeight + mg) * z; if (vis <= h + 1) break; z = Math.max(.8, z * (h - 2) / vis); g.style.zoom = z.toFixed(3); g.style.setProperty('--z', z.toFixed(3)); if (z === .8) break }
+        if (z === .8 && (g.offsetHeight + mg) * z > h + 6) { g.classList.add('aperta'); g.style.maxHeight = Math.floor(h / z - mg) + 'px' }   // último recurso: tela baixíssima ou zoom de 200%
+      });
+    };
+    const ro = new ResizeObserver(() => requestAnimationFrame(encaixa)); ro.observe(tr); const tEnc = [60, 400, 900].map(t => setTimeout(encaixa, t)); addEventListener("resize", encaixa); pgs.forEach(g => ro.observe(g));   // de novo depois que a tela anterior sai; a página também: conteúdo que chega depois (grade, imagens) refaz o encaixe
     cel.addEventListener('change', papeis); papeis();
     tela.classList.add('com-paginas');
-    return { vai, encaixa, solta: () => { cel.removeEventListener('change', papeis); tr.removeEventListener('scroll', rola); cancelAnimationFrame(q); ro.disconnect() } };
+    return { vai, encaixa, solta: () => { cel.removeEventListener('change', papeis); tr.removeEventListener('scroll', rola); cancelAnimationFrame(q); ro.disconnect(); tEnc.forEach(clearTimeout); removeEventListener("resize", encaixa) } };
   }
-  window.SIS = { paginas, $, calmo, fino, SOM, estoura, poeira, raios, ICONE, EST, fmtTempo, pintaTempo, ganhaTempo, toast, abrir, fechar, telas: TELAS, vai, montar, cor };
+  window.SIS = { fora: url => { location.href = url }, desdobra, atual: () => atual, irFoco: () => { irFoco = true }, trocaTema, inerte, paginas, $, calmo, fino, SOM, estoura, poeira, raios, ICONE, EST, fmtTempo, pintaTempo, ganhaTempo, toast, abrir, fechar, telas: TELAS, vai, montar, cor };
 })();

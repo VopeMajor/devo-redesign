@@ -14,7 +14,7 @@ window.CONVERSA = (() => {
   const pintaTexto = ps => ps.map(([s, dita]) => rubrica(s) ? `<i class="rub">${esc(s)}</i>` : esc(dita ?? s)).join(' ');
   const INERTES = ['.barra-q', '#ctl', '#atalhos', '#marcas', '#cena', '#toasts'];
 
-  let aberta = null;
+  let aberta = null, fechaJa = null;   // fechaJa: a cena de fora encerra a conversa (falha de rede)
 
   /* ctx: { quem: 'galo', nome, rotulo, falante: {galo: ator, eu: ator}, folhas: {galo: canvas, eu: canvas},
            elenco: {galo: cfg, eu: cfg}, comeco (id), fecha() } */
@@ -32,7 +32,7 @@ window.CONVERSA = (() => {
         <p class="cv-texto"></p>
         <p class="so-leitor cv-le" aria-live="polite"></p>
         <div class="cv-esc-caixa" inert><ol class="cv-escolhas"></ol></div>
-        <div class="cv-pe"><button class="cv-segue" type="button"><span>Continuar</span><kbd>E</kbd></button><button class="cv-sai" type="button">${ctx.roteiro ? 'Sair da cena' : 'Sair da conversa'}</button></div>
+        <div class="cv-pe"><button class="cv-segue" type="button"><span>Continuar</span><kbd>E</kbd></button><button class="cv-sai" type="button">${ctx.roteiro && !ctx.leve ? 'Sair da cena' : 'Sair da conversa'}</button>${ctx.pular ? '<button class="cv-pula" type="button" title="Só Owner e Anfitrião">Pular</button>' : ''}</div>
       </div></section>`;
     // computador: dentro da moldura da cena; celular: no pé da tela, sobre a faixa dos controles
     const largo = matchMedia('(min-width:761px)').matches;
@@ -40,11 +40,13 @@ window.CONVERSA = (() => {
     INERTES.forEach(q => { const n = $(q); if (n) n.inert = true });
     document.body.classList.add('conversando'); document.body.classList.toggle('conversa-pe', !largo);
     const jan = $('.cv-jan', caixa); SIS.abrir(jan, 'abre');
-    aberta = caixa;
+    aberta = caixa; fechaJa = () => fecha();
 
     const texto = $('.cv-texto', caixa), nome = $('.cv-nome b', caixa), le = $('.cv-le', caixa), lista = $('.cv-escolhas', caixa), escCaixa = $('.cv-esc-caixa', caixa);
     let tEsc = 0;
     const segue = $('.cv-segue', caixa), sai = $('.cv-sai', caixa), retratoCv = $('.cv-retrato canvas', caixa), retrato = $('.cv-retrato', caixa);
+    if (ctx.saiRot) sai.textContent = ctx.saiRot;
+    if (ctx.semSair) sai.hidden = true;   // uma fala só: nada para abandonar
     segue.focus({ preventScroll: true });   // o foco entra na caixa já na primeira fala (Esc, E e Tab funcionam)
 
     // a região viva nasce vazia; o texto entra um instante depois (os leitores de tela ignoram o que já nasce escrito)
@@ -57,7 +59,8 @@ window.CONVERSA = (() => {
     function retratoDe(quem) {
       if (quem === quemRet) return; quemRet = quem;
       if (palco) { palco.solta(); palco = null; rosto = null }
-      retrato.dataset.quem = quem || '';
+      if (ctx.retratoArte) { const f = ctx.retratoArte(quem, retrato); if (f != null) { retrato.dataset.quem = f ? quem : ''; return } }   // retrato desenhado (o Erick) no lugar do busto em pixel
+      retrato.dataset.quem = quem && ctx.folhas && ctx.folhas[quem] ? quem : '';
       if (!quem || !ctx.folhas[quem]) return;
       const E = ctx.elenco[quem];
       palco = ANIMA.palco(retratoCv, {
@@ -112,6 +115,7 @@ window.CONVERSA = (() => {
     const ICO = {
       karma: `<svg class="cv-ico" viewBox="0 0 40 40" aria-hidden="true"><circle class="c1" cx="20" cy="20" r="18"/><circle class="c2" cx="20" cy="20" r="14.5"/><path class="c3" d="M20 7v24M13 31h14M9 14h22"/><path class="c4" d="M9 14l-4 9h8zM31 14l-4 9h8z"/><path class="c5" d="M5 23a4 2.4 0 0 0 8 0zM27 23a4 2.4 0 0 0 8 0z"/><path class="c6" d="M20 4l2.4 3-2.4 3-2.4-3z"/><circle class="c6" cx="20" cy="14" r="2.2"/></svg>`,
       destino: `<svg class="cv-ico" viewBox="0 0 40 40" aria-hidden="true"><circle class="c1" cx="20" cy="20" r="18"/><circle class="c2" cx="20" cy="20" r="14.5"/><path class="c3" d="M8 22h8l4-9 4 15 3-6h5"/><path class="c6" d="M20 4l2.4 3-2.4 3-2.4-3zM20 30l2.4 3-2.4 3-2.4-3z"/></svg>`,
+      igreja: `<svg class="cv-ico" viewBox="0 0 40 40" aria-hidden="true"><circle class="c1" cx="20" cy="20" r="18"/><circle class="c2" cx="20" cy="20" r="14.5"/><path class="c3" d="M11 31V20l3-4 3 4v11M23 31V20l3-4 3 4v11M15 31V18l5-7 5 7v13z"/><path class="c4" d="M20 5v7M17.5 8h5M18 31v-5a2 2 0 0 1 4 0v5"/><path class="c6" d="M20 17.5l2 2.5-2 2.5-2-2.5z"/></svg>`,
       msg: `<svg class="cv-ico" viewBox="0 0 40 40" aria-hidden="true"><circle class="c1" cx="20" cy="20" r="18"/><circle class="c2" cx="20" cy="20" r="14.5"/><path class="c3" d="M10 13h20v13H17l-5 4v-4h-2z"/><path class="c4" d="M14 18h12M14 22h8"/><circle class="novo" cx="31" cy="10" r="4"/></svg>`,
       tempo: `<svg class="cv-ico" viewBox="0 0 40 40" aria-hidden="true"><circle class="c1" cx="20" cy="20" r="18"/><circle class="c2" cx="20" cy="20" r="14.5"/><circle class="c3" cx="20" cy="21" r="9"/><path class="c4" d="M20 15v6l4 3"/><path class="c6" d="M17 8h6l-1 3h-4z"/></svg>`,
     };
@@ -185,7 +189,7 @@ window.CONVERSA = (() => {
       SOM.tocar('premio', .6);
     }
     const pausa = ms => new Promise(ok => { const id = setTimeout(ok, ms); esperando = () => { clearTimeout(id); esperando = null; ok() } });
-    const calaTodos = () => { for (const a of [ctx.falante.galo, ctx.falante.eu, rosto]) if (a) a.cala() };
+    const calaTodos = () => { for (const a of [...Object.values(ctx.falante), rosto]) if (a) a.cala() };
 
     // "Continuar": enquanto alguém fala, termina a fala de uma vez; parado, vai para o próximo passo
     let falando = false, proximo = null, tSegue = 0, aguardaPalco = false;
@@ -194,7 +198,7 @@ window.CONVERSA = (() => {
       if (aguardaPalco) { if (ctx.adianta) ctx.adianta(); return }   // "Continuar" enquanto alguém ainda anda: chega de uma vez
       if (falando) {
         if (performance.now() - inicioFala < 150) return;   // clique duplo não engole a fala seguinte
-        pulando = true; for (const a of [ctx.falante.galo, ctx.falante.eu, rosto]) if (a && a.fala) a.conclui(); if (esperando) esperando(); return
+        pulando = true; for (const a of [...Object.values(ctx.falante), rosto]) if (a && a.fala) a.conclui(); if (esperando) esperando(); return
       }
       if (proximo) { if (performance.now() - tSegue < 250) return;   // clique duplo não pula a narração seguinte
         const f = proximo; proximo = null; if (calmo.matches) calaTodos(); SOM.tocar('passa', .4); f() }
@@ -207,7 +211,8 @@ window.CONVERSA = (() => {
     }
     async function passo(p, ultimo) {
       if (fechada) return;
-      falando = true; pulando = false; segue.hidden = false; $('span', segue).textContent = 'Continuar';
+      if (p.fim) { ctx.saida = p.fim; fecha(); return }   // uma escolha que encerra a cena
+      falando = true; pulando = false; segue.hidden = false; if (ctx.aoPasso) ctx.aoPasso(p); $('span', segue).textContent = 'Continuar';
       // o que acontece na sala começa junto com o texto; "Continuar" antes do fim adianta o movimento
       // o movimento segue pelos passos seguintes; só é adiantado quando começa a próxima ação na sala
       if (p.palco && ctx.palco) Promise.resolve(ctx.palco(p.palco)).catch(e => console.error(e));
@@ -223,7 +228,7 @@ window.CONVERSA = (() => {
       else if (p.j) await diz('eu', p.j);
       else if (p.p) pensaT(p.p);
       else if (p.n) narra(p.n);
-      else if (p.e) sistema(p.e, p.cartao);
+      else if (p.e) { sistema(p.e, p.cartao); if (p.com) { retratoDe(p.com); caixa.dataset.quem = p.com } }   // com: o NPC fica de perto atrás da caixa, calado
       falando = false;
       if (fechada) return;
       if (fala) await esperaSeguir(ultimo);
@@ -284,7 +289,7 @@ window.CONVERSA = (() => {
     // numa cena longa, sair pede confirmação: o primeiro toque (ou Esc) avisa e o segundo fecha; fica armado até a próxima ação ou 8 s; dois toques em menos de 350 ms não contam
     let tSai = 0, tAviso = 0;
     function querSair() {
-      if (!ctx.roteiro) { fecha(); return }
+      if (!ctx.roteiro || ctx.leve) { fecha(); return }
       if (tSai) { if (performance.now() - tAviso > 350) fecha(); return }   // um clique duplo não conta como confirmação
       tAviso = performance.now();
       sai.textContent = 'Sair? Confirme'; sai.classList.add('confirma'); SOM.tocar('toque', .35); lerAlto('Sair da cena? Aperte de novo para confirmar.');
@@ -294,6 +299,7 @@ window.CONVERSA = (() => {
       if (!tSai) return; if (porTempo) lerAlto('Saída cancelada.'); clearTimeout(tSai); tSai = 0; sai.textContent = 'Sair da cena'; sai.classList.remove('confirma');
     }
     sai.onclick = querSair;
+    { const pl = $('.cv-pula', caixa); if (pl) pl.onclick = () => { ctx.aoPular && ctx.aoPular(); fecha() } }
     // tocar no texto também segue (como num VN)
     texto.addEventListener('click', aperta);
 
@@ -313,7 +319,7 @@ window.CONVERSA = (() => {
       });
     }
 
-    (async () => { try { if (ctx.roteiro) await corre(ctx.roteiro); else await no(ctx.comeco) } catch (e) { console.error(e) } if (!fechada) fecha() })();
+    (async () => { try { if (ctx.roteiro) await corre(ctx.roteiro); else await no(ctx.comeco) } catch (e) { console.error(e) } if (!fechada) { ctx.completa = true; fecha() } })();
   }
-  return { abre, get aberta() { return !!aberta } };
+  return { abre, fecha() { if (aberta) fechaJa() }, get aberta() { return !!aberta } };
 })();

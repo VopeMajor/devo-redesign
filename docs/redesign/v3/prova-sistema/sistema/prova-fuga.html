@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prova: Fuga da Tinta</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ribeye&family=Alegreya+Sans:wght@700;800&display=swap">
+<style>*{box-sizing:border-box}body{margin:0;height:100vh;overflow:hidden;background:#1d2a18;color:#100f0d;font:700 14px/1.1 "Alegreya Sans",sans-serif;position:relative}
+#c{position:absolute;inset:0}#c>*{position:absolute}
+.pa{left:0;right:0;top:0;height:58%;background-size:auto 100%;background-repeat:repeat-x}.ch{left:0;right:0;bottom:0;height:42.3%;background-size:auto 100%;background-repeat:repeat-x}
+.so{inset:0;background:linear-gradient(#100f0d66,#100f0d00 24%,#100f0d00 52%,#100f0d77 58%,#100f0d00 68%,#100f0d00 82%,#100f0d77)}
+.s{background:radial-gradient(closest-side,#100f0dbb 70%,#100f0d00 73%),repeating-linear-gradient(172deg,#100f0d88 0 2px,#0000 2px 5px);border-radius:50%;transform:translate(-50%,50%)}
+.o{transform:translateX(-50%)}.at{filter:brightness(.93) saturate(.9)}.fr{filter:grayscale(1) brightness(.35);opacity:.96}
+.u{position:absolute}.bi{filter:drop-shadow(0 0 3px #100f0d) drop-shadow(0 2px 0 #100f0d);top:10px;width:46px;height:46px;border:0;padding:0;background:url(img-jogos/fu-b-quadro.webp) center/100% 100%;display:grid;place-items:center}.bi img{width:27px;height:27px;object-fit:contain}
+.tr{left:calc(50% + 24px);top:9px;width:min(43vw,560px);transform:translateX(-50%);height:44px;background:url(img-jogos/fu-b-faixa.webp) center/100% 100%}
+.tr i{position:absolute;left:9%;right:9%;top:50%;height:0;border-top:3px dashed #100f0d;margin-top:-1px}.tr b{position:absolute;top:4px;transform:translateX(-50%);width:36px;text-align:center;font:800 14px/1 "Alegreya Sans"}.tr b img{width:36px;height:36px;object-fit:contain;display:block}.tr b span{position:absolute;left:50%;top:38px;transform:translateX(-50%);padding:1px 7px 2px;background:#100f0d;color:#f6ecce;border-radius:3px;white-space:nowrap}.tr .v span{background:#e0654f;color:#100f0d}
+.bt{width:84px}.de{left:12px;bottom:8px}.pu{right:12px;bottom:8px}.tq{right:20px;bottom:100px;width:68px;height:68px}.tq>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.tq>img+img{inset:17% 22% 25%;width:56%;height:58%}
+.av{transform:translate(-50%) rotate(-3deg);font:400 clamp(38px,6.4vw,84px)/1 "Ribeye";color:#f6ecce;-webkit-text-stroke:10px #100f0d;paint-order:stroke fill;white-space:nowrap}
+.te{display:none}.pc .te{padding:12px 30px 13px 26px;background:url(img-jogos/fu-b-faixa.webp) center/100% 100%;display:flex;gap:18px;right:176px;bottom:16px;font-size:18px;color:#100f0d;align-items:center}.te k{display:inline-grid;place-items:center;min-width:36px;height:36px;margin-right:8px;background:#f6ecce;color:#100f0d;border:3px solid #100f0d;border-bottom-width:6px;border-radius:7px;-webkit-text-stroke:0;font-weight:800}
+.pc .bi{width:60px;height:60px;top:16px}.pc .bi img{width:35px;height:35px}.pc .tr{height:60px;width:640px;top:14px;left:50%}.pc .tr b{width:50px;top:4px;font-size:18px}.pc .tr b img{width:50px;height:50px}.pc .tr b span{top:53px}
+.pc .de,.pc .pu{display:none}.pc .tq{right:34px;width:112px;height:112px;bottom:42px}.pc .tq:after{content:"Enter";position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);background:#f6ecce;border:3px solid #100f0d;border-bottom-width:6px;border-radius:7px;padding:2px 10px;font-size:17px;font-weight:800}</style>
+<div id="c"></div>
+<button class="u bi" style="left:12px" aria-label="Sair"><img src="img-jogos/fu-b-sair.webp" alt=""></button><button class="u bi b2" aria-label="Ajustes"><img src="img-jogos/xi-ajustes.webp" alt=""></button><button class="u bi b3" aria-label="Chat"><img src="img-jogos/xi-chat.webp" alt=""></button>
+<div class="u tr"><i></i></div><img class="u bt de" src="img-jogos/fu-b-desliza.webp" alt="Deslizar"><img class="u bt pu" src="img-jogos/fu-b-pula.webp" alt="Pular"><div class="u tq"><img src="img-jogos/fu-b-truque.webp" alt=""></div><div class="u te"><span><k>↑</k>pular</span><span><k>↓</k>deslizar</span></div>
+<script>
+const q=new URLSearchParams(location.search),I=n=>`img-jogos/fu-${n}.webp`,C=document.querySelector('#c'),pc=!!q.get('pc');if(pc)document.body.className='pc';
+document.querySelector('.b2').style.left=pc?'84px':'62px';document.querySelector('.b3').style.left=pc?'152px':'112px';
+// [desenho, x%, pé%, altura%, opções] · t = pista de trás, e = obstáculo da sua pista, a = no ar, f = passa perto da câmera
+const F=pc?17:24,T=35,E={
+ 1:{f:'estudio',bx:20,on:['onda-longe',-1,101,-8],tr:[4,48,60],fr:2,L:[['p-papel',72,T,11,'t'],['ta-a',57,T,17,'t'],['em-a',42,F,36],['p-ratoeira',82,F,18,'e'],['p-frasco',68,F+22,13,'k']]},
+ 2:{f:'canos',bx:6,on:['onda-longe',-1,101,-8],tr:[10,42,54],fr:3,tq:'b-borrao',av:['Abaixe!',39,25],L:[['p-lampada',93,T+18,56,'t'],['ta-c',78,T,17,'t'],['em-b',40,F,33],['p-saco',62,F+17,48,'e']]},
+ 3:{f:'telhado',bx:pc?0:20,on:['onda-longe',-1,101,-8],tr:[0,62,50],fr:1,L:[['p-balde',26,T,13,'t'],['ta-tropeca',35,T,17,'t'],['p-lapis',50,F,24,'e'],['em-pula',52,F+25,33,'a'],['p-frasco',pc?67:69,F+36,13,'k'],['p-frasco',pc?75:77,F+27,13,'k'],['f-fios',pc?80:90,79,26,'f']]},
+ 4:{f:'estudio',bx:64,on:['onda',-1,101,pc?-15:0],tr:[29,42,62],fr:0,L:[['ta-olha',pc?87:84,T,19,'t'],['b-casca',pc?82:79,F-5,11,'e'],['em-tropeca',pc?67.5:64,F,34]]}}[q.get('n')||1];
+const p=(n,s)=>{const i=new Image;i.src=I(n);i.alt='';Object.assign(i.style,s);C.append(i);return i},dv=(c,s)=>{const d=document.createElement('div');d.className=c;Object.assign(d.style,s);C.append(d)};
+dv('pa',{backgroundImage:`url(${I(E.f)})`,backgroundPosition:E.bx+'% 0'});dv('ch',{backgroundImage:`url(${I('chao-'+E.f)})`});dv('so',{});
+const som=(x,y,w)=>dv('s',{left:x+'%',bottom:y+'%',width:w+'vh',height:w*.17+'vh'});
+let onda=0;for(const [n,x,y,h,o] of E.L){if(!onda&&o!=='t'){onda=1;p(E.on[0],{left:E.on[1]+'%',bottom:'-1%',height:E.on[2]+'%',transform:`translateX(${E.on[3]}%)`})}
+ if(o!=='f'&&o!=='k'&&!/lampada|saco/.test(n))som(x+(o==='a'?6:0),o==='t'?T:F,o==='a'?15:h*.85);const i=p(n,{left:x+'%',bottom:y+'%',height:h+'%'});i.className='o '+({t:'at',e:'eu',f:'fr'}[o]||'')}
+const tr=document.querySelector('.tr');[['A Tinta',E.tr[0],'','tinta'],['Nyx',E.tr[2],'','tatu'],['Você',E.tr[1],'v','ema']].forEach(([t,x,c,g])=>{const b=document.createElement('b');b.className=c;b.innerHTML=`<img src="${I('b-'+g)}" alt=""><span>${t}</span>`;b.style.left=12+x*1.2+'%';tr.append(b)});
+if(E.tq)document.querySelector('.tq img').src=I('b-pronto');const g=new Image;g.src=I(E.tq||(E.fr?'b-v'+E.fr:'b-v1'));if(!E.tq&&!E.fr)g.style.cssText='filter:grayscale(1);opacity:.35';if(E.tq)g.style.cssText='inset:22% 27% 30%;width:46%;height:48%';document.querySelector('.tq').append(g);
+if(E.av){const d=document.createElement('div');d.className='u av';d.textContent=E.av[0];d.style.left=E.av[1]+'%';d.style.top=E.av[2]+'%';document.body.append(d)}
+</script>

@@ -4,7 +4,7 @@
   const RPG = '../quarto/index.html';   // os três cômodos em pixel, no motor único (sala e oficina desde 19/12)
   const COM = {
     sala: { k: 'Térreo', n: 'A sala', r: [40, 250, 290, 150], obj: ['A lareira acesa e o relógio', 'A janela da lua', 'O sofá', 'A mesinha do candelabro', 'A escada para o quarto', 'A porta da rua'], visita: true },
-    oficina: { k: 'Térreo', n: 'A oficina', r: [330, 250, 270, 150], obj: ['A mesa da Confecção', 'A estante dos frascos', 'Os livros', 'O baú', 'O livro no atril', 'O caixote de cartões em branco'] },
+    oficina: { k: 'Térreo', n: 'A oficina', r: [330, 250, 270, 150], leva: [['confeccao', 'Confecção', 'A mesa'], ['pacotes', 'Pacotes', 'O baú'], ['livro', 'Receitas', 'O livro no atril'], ['historico', 'Histórico', 'O gaveteiro']] },
     quarto: { k: 'Andar de cima', n: 'O seu quarto', r: [150, 120, 340, 130], obj: ['O espelho da penteadeira', 'O guarda-roupa', 'A cama', 'O criado-mudo', 'A janela redonda da lua'] },
   };
   // onde o jogador estava por último na Casa (gravado pelo RPG); é ali que fica o "VOCÊ"
@@ -70,6 +70,7 @@
 
   SIS.telas.casa = {
     montar(el) {
+      if (window.CASA && (CASA.trancada || CASA.estado)) { let sai = null; const monta = () => { if (CASA.trancada || CASA.estado) OFICINA.porta(el, { refaz: monta }); else sai = SIS.telas.casa.montar(el) }; monta(); return () => sai && sai() }
       el.innerHTML = `<div class="planta-caixa"><div class="folha-rola"><div class="folha">${planta()}<i class="onda" aria-hidden="true"></i></div></div><div class="legenda"><span aria-hidden="true"><i class="e"></i>Você</span><span aria-hidden="true"><i class="v"></i>Visita</span><span id="legDica"><i></i>Toque num cômodo</span><button class="deslize" id="deslize" type="button" aria-label="Deslize a planta para o lado">Deslize ›</button></div></div><section class="jan painel ficha-comodo cascata" id="fc" aria-labelledby="fcT"></section>`;
       let retrato = null;
       function pinta() {
@@ -81,10 +82,11 @@
 <div class="corpo"><div class="carimbo"><div><small>Pavimento</small><b>${c.k}</b></div><div><small>Escala</small><b>1:50</b></div><div><small>Cômodo</small><b>${{ sala: 'Sala', oficina: 'Oficina', quarto: 'Quarto' }[sel]}</b></div><div><small>Ocupante</small><b>${c.visita ? 'O Galo' : c.eu ? 'Você' : '—'}</b></div></div>
 <h2 id="fcT">${c.n}</h2>
 ${c.visita ? '<div class="quem"><div class="hex" aria-hidden="true"><div></div></div><div><b>O Galo</b> está na sala, esperando.</div></div>' : ''}${sel === ONDE ? '<div class="quem eu">Você está aqui.</div>' : ''}
-<h3 class="filete-t">Aqui dentro</h3><ul>${c.obj.map(o => `<li>${o}</li>`).join('')}</ul>
+${c.leva ? `<h3 class="filete-t">Abrir direto</h3><div class="direto">${c.leva.map(([k, n, o]) => `<a href="#oficina" data-aba="${k}"><b>${n}</b><small>${o}</small></a>`).join('')}</div>` : `<h3 class="filete-t">Aqui dentro</h3><ul>${c.obj.map(o => `<li>${o}</li>`).join('')}</ul>`}
 <div class="botoes"><button class="bt sim" id="entrar"><span>Entrar ${c.n.replace(/^(A|O) (seu )?/, m => m.startsWith('A') ? 'na ' : 'no ')}</span></button></div></div>`;
         F.classList.remove('cascata'); void F.offsetWidth; F.classList.add('cascata');
         F.querySelector('#entrar').onclick = entrar;
+        F.querySelectorAll('.direto a').forEach(a => a.addEventListener('click', () => OFICINA.pede({ aba: a.dataset.aba })));
         if (retrato) { retrato.palco.solta(); retrato = null }   // o Galo da ficha anterior sai do relógio
         const hx = F.querySelector('.quem .hex>div'); if (hx && window.SIS_RETRATO) retrato = SIS_RETRATO(hx, 'galo');   // o Galo na sala, vivo
       }
@@ -104,10 +106,11 @@ ${c.visita ? '<div class="quem"><div class="hex" aria-hidden="true"><div></div><
         if (document.querySelector('.link')) return;
         SOM.tocar('link');
         const url = `${RPG}?c=${sel}`;
-        if (SIS.calmo.matches) { location.href = url; return }
+        if (SIS.naJanela) { SIS.atravessa(url, COM[sel].n); return }
+        if (SIS.calmo.matches) { SIS.fora(url); return }
         const L = document.createElement('div'); L.className = 'link'; L.setAttribute('role', 'status');
         L.innerHTML = [520, 400, 300, 210, 140, 80].map((d, i) => `<i style="--d:${d}vmin;--t:${i * .06}s"></i>`).join('') + `<b>Entrando · ${COM[sel].n}</b>`;
-        document.body.append(L); setTimeout(() => { location.href = url }, 1250);
+        document.body.append(L); setTimeout(() => { SIS.fora(url) }, 1250);
       }
       pinta(); dica(); requestAnimationFrame(() => { mostra(false); borda() });
       return () => { if (retrato) retrato.palco.solta() };

@@ -21,6 +21,7 @@
     dra2: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="15" cy="23" r="12" fill="var(--gl-miolo)" stroke="currentColor" stroke-width="1.8" stroke-dasharray="1.6 .9"/><circle cx="15" cy="23" r="8" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width=".9"/><circle cx="25" cy="16" r="12" fill="var(--gl-miolo)" stroke="currentColor" stroke-width="1.8" stroke-dasharray="1.6 .9"/><circle cx="25" cy="16" r="8.5" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="1"/><path d="M25 10.5l2.2 3.3h-4.4zM21.5 14.5h7M22.5 14.5v5M25 14.5v5M27.5 14.5v5M21 20.2h8" stroke="currentColor" stroke-width=".9" fill="none"/><path d="M25 11.4l.9 1.4h-1.8z" fill="var(--carmim)"/></svg>',
     carta: '<svg viewBox="0 0 44 52" aria-hidden="true"><g transform="rotate(-8 22 26)"><rect x="8" y="5" width="28" height="42" rx="2.5" fill="var(--gl-carta)" stroke="currentColor" stroke-width="2"/><rect x="11.5" y="8.5" width="21" height="35" rx="1.5" fill="none" stroke="currentColor" stroke-width=".8"/><path d="M22 13l6.5 13L22 39l-6.5-13z" fill="none" stroke="currentColor" stroke-width="1"/><path d="M22 18v-4M20 16h4" stroke="currentColor" stroke-width="1.1"/><path d="M22 22l3 4-3 4-3-4z" fill="var(--carmim)"/><path d="M11.5 8.5l3 3M32.5 8.5l-3 3M11.5 43.5l3-3M32.5 43.5l-3-3" stroke="currentColor" stroke-width=".8"/></g></svg>',
   };
+  SIS.GL = GL; SIS.CK = CK; SIS.HOJE_CK = HOJE;   // o Calendário usa o mesmo ciclo e os mesmos glifos
   const F = '<span class="sis-luz" aria-hidden="true"><span class="sis-orn"></span><i class="sis-gm tl"></i><i class="sis-gm tr"></i><i class="sis-gm bl"></i><i class="sis-gm br"></i></span><span class="sis-brasao-f" aria-hidden="true"></span><span class="sis-brasao" aria-hidden="true"></span>';
   const linha = (cx, r1, r2, n, k, cada, l2, op) => { let s = ''; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, l = i % cada ? k : l2; s += `<line x1="${(cx + Math.cos(a) * r1).toFixed(1)}" y1="${(cx + Math.sin(a) * r1).toFixed(1)}" x2="${(cx + Math.cos(a) * (r1 - l)).toFixed(1)}" y2="${(cx + Math.sin(a) * (r1 - l)).toFixed(1)}" stroke-opacity="${op}"/>` } return s };
   // cada anel que gira é um <svg> próprio: o navegador só move a camada, sem redesenhar
@@ -62,7 +63,7 @@
         ['arcanos', 'Arcanos', 'Força · Estágio II'],
         ['poco', 'Poço', EST.giros ? `${EST.giros} ${EST.giros === 1 ? 'giro grátis' : 'giros grátis'}` : 'sem giros hoje', EST.giros ? 'n' : ''],
         ['casa', 'Casa', 'O Galo na porta', 'q'],
-        ['mensagens', 'Mensagens', `${EST.avisos} novas`, 'n'],
+        ['mensagens', 'Mensagens', `${SIS.naoLidas()} ${SIS.naoLidas() === 1 ? 'nova' : 'novas'}`, SIS.naoLidas() ? 'n' : ''],
       ];
       const ck = `
   <div class="lado-e ck" id="pgLado">
@@ -70,6 +71,7 @@
     <ol class="dias" aria-label="Ciclo de 7 dias">${CK.map((c, k) => { const feito = k < HOJE || (k === HOJE && marcado); return `<li class="${feito ? 'feito' : k === HOJE ? 'hoje' : ''}${k === 6 ? ' grande' : ''}"${k === HOJE ? ' aria-current="date"' : ''}><span class="so-leitor">${c[0]}: ${c[1]}${feito ? ', resgatado' : k === HOJE ? ', hoje' : ''}</span><small aria-hidden="true">${c[0]}</small><span class="gl" aria-hidden="true">${GL[c[2]]}</span><span class="pr" aria-hidden="true">${c[1]}</span>${feito ? '<b class="ok" aria-hidden="true">✓</b>' : ''}</li>` }).join('')}</ol>
     <div class="seq" aria-hidden="true"><span>Sequência</span><i>${CK.map((c, k) => `<b class="${k < HOJE || (k === HOJE && marcado) ? 'ok' : k === HOJE ? 'hj' : ''}"></b>`).join('')}</i><span class="n">${HOJE + (marcado ? 1 : 0)}/7</span></div>
     <button class="bt sim" id="ckMarca"${marcado ? ' aria-disabled="true"' : ''}><span>${marcado ? 'Presença marcada' : 'Marcar presença'}</span></button>
+    <a class="ver-caso" href="#calendario">Abrir o Calendário<span aria-hidden="true"> ›</span></a>
   </div>`;
       const dv = `
   <div class="lado-e devo" id="pgLado">
@@ -81,14 +83,14 @@
       <div class="cont" role="timer"><span class="so-leitor" id="cF">Fecha em 5 horas e 42 minutos</span><b id="cH" aria-hidden="true">05</b><i aria-hidden="true">:</i><b id="cM" aria-hidden="true">42</b><i aria-hidden="true">:</i><b id="cS" aria-hidden="true">17</b></div>
       <div class="cont-k" aria-hidden="true"><span>h</span><span>min</span><span>s</span></div>
     </div>
-    <dl class="fic"><div><dt>Inscritos</dt><dd id="dvN">${inscrito ? 8 : 7}/12</dd></div><div><dt>Peso máx.</dt><dd>20</dd></div><div><dt>Início</dt><dd>22/12</dd></div></dl>
+    <dl class="fic"><div><dt>Inscritos</dt><dd id="dvN">${inscrito ? 8 : 7}/12</dd></div><div><dt>Peso</dt><dd>20</dd></div><div><dt>Início</dt><dd>22/12</dd></div></dl>
     <div class="vagas" aria-hidden="true"><span>Vagas</span><i>${Array.from({ length: 12 }, (_, k) => `<b class="${k < (inscrito ? 8 : 7) ? 'ok' : ''}${inscrito && k === 7 ? ' eu' : ''}"></b>`).join('')}</i><span class="n">${inscrito ? 8 : 7}/12</span></div>
     <button class="bt sim" id="dvInsc"${inscrito ? ' aria-disabled="true"' : ''}><span>${inscrito ? 'Inscrição enviada' : 'Inscrever-se'}</span></button>
+    <a class="ver-caso" href="#votos">Abrir o caso<span aria-hidden="true"> ›</span></a>
   </div>`;
-      const f = EST.tempoMin / EST.tempoMax;
       let limpaCel = null;
       el.innerHTML = `
-<div class="fundo-hud" aria-hidden="true"><div class="chao"></div>${hud()}<ul class="leit l1"><li>CASA ▸ VISITA NA PORTA</li><li>MENSAGENS ▸ ${EST.avisos} NOVAS</li><li>CHECK-IN ▸ DIA ${HOJE + 1} DE 7</li></ul><ul class="leit l2"><li>POÇO ▸ ${EST.giros} GIROS</li><li>ARCANO ▸ FORÇA II</li><li>FRAGMENTOS ▸ ${EST.fragmentos}</li></ul><i class="scan"></i></div>
+<div class="fundo-hud" aria-hidden="true"><div class="chao"></div>${hud()}<ul class="leit l1"><li>CASA ▸ VISITA NA PORTA</li><li>MENSAGENS ▸ ${SIS.naoLidas()} ${SIS.naoLidas() === 1 ? 'NOVA' : 'NOVAS'}</li><li>CHECK-IN ▸ DIA ${HOJE + 1} DE 7</li></ul><ul class="leit l2"><li>POÇO ▸ ${EST.giros} GIROS</li><li>ARCANO ▸ FORÇA II</li><li>FRAGMENTOS ▸ ${EST.fragmentos}</li></ul><i class="scan"></i></div>
 <section class="holo sis-janela" aria-label="Painel do Sistema">${F}
   <div class="abas" role="tablist" aria-label="Páginas do painel"><button role="tab" id="abaNav" aria-controls="pgNav" aria-selected="true">Navegação</button><button role="tab" id="abaLado" aria-controls="pgLado" aria-selected="false" tabindex="-1">${DEVO ? 'Convocação' : 'Check-in'}${DEVO || !marcado ? `<b class="ponto-a" aria-hidden="true"></b><span class="so-leitor">${DEVO ? ', inscrições abertas' : ', presença pendente'}</span>` : ''}</button></div>
   <div class="trilho">
@@ -96,6 +98,7 @@
   <nav class="nav" id="pgNav" aria-labelledby="navT" data-aba="abaNav">
     <h2 id="navT" class="sel nav-t"><span>Navegação</span><i>${TELAS.length} telas · ${TELAS.filter(x => x[3]).length} avisos</i></h2>
     <ul>${TELAS.map(x => `<li class="${x[3] === 'q' ? 'quente' : ''}"><a href="#${x[0]}" data-som-passa aria-label="${x[1]}: ${x[2]}"><span class="medw">${an}<span class="med">${ICONE[x[0]] || ''}</span>${x[3] ? '<b class="ponto" aria-hidden="true"></b>' : ''}</span><span class="rot" aria-hidden="true">${x[1]}</span><small aria-hidden="true">${x[2]}</small></a></li>`).join('')}</ul>
+    <div class="nav-evs"><a class="nav-ev" href="#conflito" data-som-passa aria-label="Conflito, evento da temporada: ${CONFLITO.E.lado ? CONFLITO.LADOS[CONFLITO.E.lado].nome : 'escolha um lado'}"><img src="img-conflito/brasao-${CONFLITO.E.lado || 'companhia'}.webp" alt=""><span>Conflito<small>${CONFLITO.E.lado ? CONFLITO.LADOS[CONFLITO.E.lado].curto : 'Escolha um lado'}</small></span>${CONFLITO.E.lado ? '' : '<img src="img-conflito/brasao-ordem.webp" alt="">'}</a><a class="nav-ev rk" href="#ranking" data-som-passa><svg class="ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M16 2.6l7.4 4.2v8.4L16 19.4l-7.4-4.2V6.8z"/><path d="M16 2.6l7.4 4.2v8.4L16 19.4l-7.4-4.2V6.8z"/><path class="o" d="M16 5.6l4.8 2.7v5.4L16 16.4l-4.8-2.7V8.3z"/><path class="g" d="M16 7.8l1.9 3.2L16 14.2 14.1 11z"/><path d="M5.4 9c-2 5.6.4 11.6 6.2 14.2M26.6 9c2 5.6-.4 11.6-6.2 14.2"/><path class="o" d="M4.9 13.2l-2.7-1.6M5.7 17l-3.1-.5M8 20.4l-2.9 1M27.1 13.2l2.7-1.6M26.3 17l3.1-.5M24 20.4l2.9 1"/><path class="f" d="M11.4 25h9.2l1.8 4.4H9.6z"/><path d="M16 19.6V25M11.4 25h9.2l1.8 4.4H9.6z"/></svg><span>Ranking<small>da Temporada</small></span></a></div>
   </nav>
   </div>
   <div class="pontos" aria-hidden="true"><i></i><i></i></div>
@@ -105,13 +108,14 @@
       // celular: navegação e check-in são duas páginas lado a lado (deslizar ou tocar na aba)
       const tr = el.querySelector('.trilho'), abas = [...el.querySelectorAll('.abas [role=tab]')], pgs = [el.querySelector('#pgNav'), el.querySelector('#pgLado')], pts = [...el.querySelectorAll('.pontos i')];
       const marcaAba = k => { const perde = pgs.some((g, n) => n !== k && g.contains(document.activeElement)); abas.forEach((a, n) => { a.setAttribute('aria-selected', n === k); a.tabIndex = n === k ? 0 : -1 }); pts.forEach((p, n) => p.classList.toggle('on', n === k)); pgs.forEach((g, n) => { if (celular.matches) g.inert = n !== k; else g.inert = false }); if (perde && celular.matches) abas[k].focus({ preventScroll: true }) };
-      const celular = matchMedia('(max-width:760px)');
+      const celular = matchMedia('(max-width:760px),(min-width:560px) and (max-height:520px) and (orientation:landscape),(max-width:900px) and (orientation:portrait)');
       const vaiPg = (k, suave = true) => { tr.scrollTo({ left: pgs[k].offsetLeft - tr.offsetLeft, behavior: suave && !SIS.calmo.matches ? 'smooth' : 'auto' }); marcaAba(k) };
-      abas.forEach((a, k) => { a.onclick = () => { SOM.tocar('troca', .6); vaiPg(k) }; a.onkeydown = e => { const n = { ArrowRight: 1 - k, ArrowLeft: 1 - k, Home: 0, End: 1 }[e.key]; if (n === undefined) return; e.preventDefault(); vaiPg(n); abas[n].focus() } });
+      abas.forEach((a, k) => { a.onclick = () => { SOM.tocar('troca', .6); vaiPg(k) }; a.onkeydown = e => { const n = { ArrowRight: 1 - k, ArrowLeft: 1 - k, ArrowDown: 1 - k, ArrowUp: 1 - k, Home: 0, End: 1 }[e.key]; if (n === undefined) return; e.preventDefault(); vaiPg(n); abas[n].focus() } });
       let qs = null; tr.addEventListener('scroll', () => { cancelAnimationFrame(qs); qs = requestAnimationFrame(() => { if (!celular.matches) return; const k = Math.round(tr.scrollLeft / tr.clientWidth); if (abas[k] && abas[k].getAttribute('aria-selected') !== 'true') marcaAba(k) }) }, { passive: true });
-      const papeis = () => { const c = celular.matches, tl = el.querySelector('.abas'); c ? tl.setAttribute('role', 'tablist') : tl.removeAttribute('role'); pgs.forEach((g, n) => { if (c) { g.setAttribute('role', 'tabpanel'); g.setAttribute('aria-labelledby', abas[n].id) } else { g.removeAttribute('role'); g.setAttribute('aria-labelledby', n ? (g.querySelector('h2').id ||= 'ladoT') : 'navT') } }) };
+      const papeis = () => { const c = celular.matches, tl = el.querySelector('.abas'); c ? tl.setAttribute('role', 'tablist') : tl.removeAttribute('role'); c && getComputedStyle(tl).flexDirection === 'column' ? tl.setAttribute('aria-orientation', 'vertical') : tl.removeAttribute('aria-orientation'); pgs.forEach((g, n) => { if (c) { g.setAttribute('role', 'tabpanel'); g.setAttribute('aria-labelledby', abas[n].id) } else { g.removeAttribute('role'); g.setAttribute('aria-labelledby', n ? (g.querySelector('h2').id ||= 'ladoT') : 'navT') } }) };
       const ajusta = () => papeis() || marcaAba(celular.matches ? Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)) : 0);
       celular.addEventListener('change', ajusta); limpaCel = () => celular.removeEventListener('change', ajusta); ajusta();
+      const soltaAnu = SIS.faixaAnuncios?.(el);
       // check-in
       const bm = el.querySelector('#ckMarca');
       if (bm) bm.onclick = e => {
@@ -124,7 +128,7 @@
         SIS.toast(`Check-in do ${CK[HOJE][0]}: <strong>${CK[HOJE][1]}</strong>`);
       };
       // convocação: contagem e inscrição
-      let tic = null; const limpa = []; limpa.push(() => limpaCel && limpaCel());
+      let tic = null; const limpa = []; limpa.push(() => limpaCel && limpaCel()); limpa.push(() => soltaAnu && soltaAnu());
       if (DEVO) {
         const fim = Date.now() + (5 * 3600 + 42 * 60 + 17) * 1000; let s = 0, falado = -1; const p = n => String(n).padStart(2, '0');
         const pinta = () => { const mn = Math.floor(s / 60); if (mn !== falado) { falado = mn; el.querySelector('#cF').textContent = s ? (mn ? `Fecha em ${fala(mn)}` : 'Fecha em menos de 1 minuto') : 'Inscrições encerradas' } el.querySelector('#cH').textContent = p(Math.floor(s / 3600)); el.querySelector('#cM').textContent = p(Math.floor(s / 60) % 60); el.querySelector('#cS').textContent = p(s % 60) };
@@ -153,7 +157,7 @@
           if (it.classList.contains('sai')) return;
           ss('devo-sis-comecou', '1'); SOM.tocar('abre'); it.classList.add('sai');
           tm2 = setTimeout(() => { el.classList.remove('antes'); el.querySelector('.holo').inert = false }, SIS.calmo.matches ? 0 : 380);
-          tm3 = setTimeout(() => { it.remove(); el.querySelector('.creditos').inert = false; const h = matchMedia('(max-width:760px)').matches ? el.querySelector('.holo') : el.querySelector('.lado-e h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); depoisDeAbrir(1400) }, SIS.calmo.matches ? 200 : 900);
+          tm3 = setTimeout(() => { it.remove(); el.querySelector('.creditos').inert = false; const h = matchMedia('(max-width:760px),(min-width:560px) and (max-height:520px) and (orientation:landscape),(max-width:900px) and (orientation:portrait)').matches ? el.querySelector('.holo') : el.querySelector('.lado-e h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); depoisDeAbrir(1400) }, SIS.calmo.matches ? 200 : 900);
         };
       } else depoisDeAbrir(1450);
       const sino = () => { if (el.classList.contains('antes')) SIS.pedeAviso = true; else mostraAviso() }; document.addEventListener('sino', sino);

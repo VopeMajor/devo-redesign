@@ -1,0 +1,34 @@
+<!doctype html><html lang="pt-BR" data-tema="escuro"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prova: Living Chess</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Noto+Serif:ital,wght@0,500;0,700;1,500;1,700&display=swap"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="telas/moldura.css"><link rel="stylesheet" href="telas/corporacoes.css"><link rel="stylesheet" href="telas/jogos.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#04070f}body *{box-sizing:border-box}
+.x{position:fixed;inset:0;color:#eaf1fb;font-family:var(--fonte)}.x p,.x h3{margin:0}
+.cena{position:absolute;left:0;right:356px;top:0;bottom:0;background:url(../jogos-arte/conceito/xadrez-pc.webp) 50% 52%/106% auto no-repeat}
+.cena::after{content:"";position:absolute;inset:0;background:linear-gradient(#04070f 7%,transparent 20%,transparent 82%,#04070f 93%),linear-gradient(90deg,#04070f,transparent 7%,transparent 92%,#04070f)}
+.top{position:absolute;z-index:3;left:16px;top:14px;display:flex;gap:8px;align-items:center}.ic{display:grid;place-items:center;width:48px;height:48px;color:#dbe6f4;background:rgba(9,22,46,.94);border:1px solid rgba(160,190,225,.45)}.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7}
+.pl{position:absolute;z-index:3;display:grid;grid-template-columns:48px 1fr auto;gap:0 12px;align-items:center;width:390px;padding:8px 16px 10px 10px;background:linear-gradient(#0c1c3a,#081329);border:1px solid rgba(160,190,225,.4);box-shadow:0 10px 24px #000a}
+.pl i{grid-row:1/3;display:grid;place-items:center;width:48px;height:48px;font:700 21px var(--serifa);border-radius:50%;border:2px solid #9fb4cf;background:#0d2145}.pl b{font-size:17px;line-height:1.2}.pl small{font-size:14px;color:#bfd0e8}.pl em{font-style:normal;color:#e8c88c;font-weight:700}
+.pl strong{grid-column:3;grid-row:1/3;font:700 34px var(--serifa);font-variant-numeric:tabular-nums}.pl u{position:absolute;left:0;right:0;bottom:0;height:3px;background:#5b7ba3}.pl.on{border-color:#8fdcff}.pl.on u{background:#8fdcff;right:22%}
+.op{left:calc((100% - 356px)/2 - 195px);top:14px}.eu{left:calc((100% - 356px)/2 - 195px);bottom:16px}
+.est{position:absolute;z-index:3;left:calc((100% - 356px)/2);bottom:92px;translate:-50% 0;padding:5px 18px;font-weight:600;font-size:15px;background:rgba(6,14,32,.94);border-bottom:2px solid #8fdcff}
+.re{position:absolute;z-index:3;left:16px;bottom:16px;display:flex;gap:6px}.re span{display:grid;place-items:center;width:46px;height:48px;background:rgba(9,22,46,.94);border:1px solid rgba(160,190,225,.4)}.re img{width:28px;height:28px;object-fit:contain}
+.de{position:absolute;z-index:3;right:376px;bottom:16px;padding:0 22px;height:48px;display:grid;place-items:center;font-weight:700;font-size:15px;background:rgba(9,22,46,.94);border:1px solid #c0506a;color:#ffc3cf}
+.x .sis-janela.lat{position:absolute;z-index:3;right:12px;top:14px;bottom:14px;width:340px;padding:26px 26px 22px;display:flex;flex-direction:column;background:rgba(7,17,38,.98)}
+.lat h3{font:700 20px var(--serifa);margin-bottom:8px}.lat ol{list-style:none;margin:0 0 20px;padding:0}.lat li{display:grid;grid-template-columns:34px 1fr 1fr;padding:8px 10px;font-size:16px;border-bottom:1px solid rgba(160,190,225,.16)}.lat li:last-child{background:#173a63}.lat li i{font-style:normal;color:#a9bdd8}
+.msg{font-size:15px;line-height:1.45}.msg b{color:#8fdcff}.cp{margin-top:auto;height:48px;padding:0 14px;display:grid;align-items:center;color:#a3b6d1;border:1px solid #8ea0ba;background:#030814;font-size:15px}
+.so-cel{display:none}
+@media(max-width:760px){.cena{right:0;top:118px;bottom:134px;background:url(../jogos-arte/conceito/xadrez-cel.webp) 50% 74%/108% auto}.cena::after{background:linear-gradient(#04070f,transparent 10%,transparent 92%,#04070f)}
+.top{left:8px;right:8px;top:8px;gap:6px}.top b{font:700 17px var(--serifa);flex:1;text-align:left;padding-left:4px}.ic{width:44px;height:44px}.so-cel{display:grid}.top b.so-cel{display:block}
+.pl{left:8px;right:8px;width:auto;padding:5px 12px 8px 8px;grid-template-columns:42px 1fr auto}.pl i{width:42px;height:42px;font-size:18px}.pl strong{font-size:28px}.pl b{font-size:16px}.op{top:60px}.eu{bottom:64px}.est{left:50%;bottom:134px;font-size:14px}
+.re{left:8px;bottom:8px;gap:5px}.de{right:8px;bottom:8px;padding:0 16px}.x .lat{display:none!important}}
+</style>
+<div class="x"><div class="cena"></div>
+<div class="top"><span class="ic" style="font-size:26px">×</span><b class="so-cel">Living Chess</b><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="ic so-cel"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M3.5 6h1M3.5 12h1M3.5 18h1"/></svg></span><span class="ic so-cel"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></span><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span></div>
+<div class="pl op"><i>N</i><b>Nyx</b><strong>08:41</strong><small>Corte de Ônix</small><u></u></div>
+<p class="est">Combate…</p>
+<div class="pl eu on"><i>J</i><b>Você</b><strong>07:52</strong><small>Corte de Marfim <em>+1</em></small><u></u></div>
+<div class="re"><span><img src="img-jogos/r-fogo.webp"></span><span><img src="img-jogos/r-caveira.webp"></span><span><img src="img-jogos/r-choque.webp"></span><span><img src="img-jogos/r-coracao.webp"></span></div>
+<div class="de">Desistir</div>
+<section class="sis-janela lat" id="lat" style="--osc:62px"><span class="sis-luz"><span class="sis-orn"></span><i class="sis-gm tl"></i><i class="sis-gm tr"></i><i class="sis-gm bl"></i><i class="sis-gm br"></i></span><h3>Lances</h3><ol><li><i>1.</i><span>e4</span><span>e5</span><li><i>2.</i><span>Cf3</span><span>d6</span><li><i>3.</i><span>Bc4</span><span>f6</span><li><i>4.</i><span>Cxe5</span><span></span></ol><h3>Chat da partida</h3><p class="msg"><b>Nyx</b> o relógio do xadrez devia ser crime</p><div class="cp">Diga algo à mesa…</div></section></div></html>

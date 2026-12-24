@@ -1,0 +1,262 @@
+/* Inventário · a mochila. Moldura comum (moldura.css). Grade de espaços (estilo RPG/SAO) e o visor do item.
+   Cor da raridade em todo lugar (borda de baixo do espaço, losango, anel do visor): comum prata · incomum verde-água ·
+   raro azul · épico violeta · lendário ouro · arcano carmim. */
+html[data-tema="escuro"]{--ri-comum:#b9c9dc;--ri-incomum:#7fd6c0;--ri-raro:#8fe3ff;--ri-epico:#c9a6ff;--ri-lendario:#ffc05a;--ri-arcano:#ff5c7a}
+html[data-tema="claro"]{--ri-comum:#53647b;--ri-incomum:#0b6b56;--ri-raro:#1a6fae;--ri-epico:#6b3fb0;--ri-lendario:#875c05;--ri-arcano:#c0163a}
+.r-comum{--rc:var(--ri-comum)}.r-incomum{--rc:var(--ri-incomum)}.r-raro{--rc:var(--ri-raro)}.r-epico{--rc:var(--ri-epico)}.r-lendario{--rc:var(--ri-lendario)}.r-arcano{--rc:var(--ri-arcano)}
+
+.t-inventario{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:22px;align-items:stretch;align-content:start;max-width:1180px;margin:0 auto;padding-top:40px}
+.t-inventario>*{min-width:0;max-width:100%}
+:where(.t-inventario) .sis-janela{padding:30px 40px 46px;--osc:110px}
+:where(.t-inventario) .sis-janela>header.cab{margin-bottom:18px}
+:where(.t-inventario) .sis-janela>header.cab .ex svg{color:var(--fio)}
+
+/* ---------- resumo ---------- */
+:where(.t-inventario) .iv-resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 16px}
+:where(.t-inventario) .iv-resumo>div{position:relative;padding:8px 14px 9px;border:1px solid var(--vidro-borda);background:linear-gradient(90deg,var(--fio-fraco),transparent 120%),var(--vidro2);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+:where(.t-inventario) .iv-resumo dt{font-size:10.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--texto2)}
+:where(.t-inventario) .iv-resumo dd{margin:2px 0 0;display:flex;align-items:baseline;gap:8px}
+:where(.t-inventario) .iv-resumo b{font-family:var(--serifa);font-size:26px;line-height:1;font-variant-numeric:tabular-nums;color:var(--texto)}
+:where(.t-inventario) .iv-resumo small{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--texto3)}
+:where(.t-inventario) .iv-resumo .espaco b{color:var(--fio)}
+
+/* ---------- filtros: o retrato do tipo, o nome e o número ---------- */
+:where(.t-inventario) .iv-filtros{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+:where(.t-inventario) .iv-filtros button{position:relative;display:grid;justify-items:center;align-content:start;gap:3px;min-height:64px;padding:6px 2px 6px;color:var(--texto2);border:1px solid var(--vidro-borda);background:var(--vidro2);clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);transition:color .18s var(--ease),background .18s var(--ease),border-color .18s var(--ease)}
+:where(.t-inventario) .iv-filtros .fi{width:30px;height:30px;display:grid;place-items:center;color:var(--fio)}
+:where(.t-inventario) .iv-filtros .fi img,:where(.t-inventario) .iv-filtros .fi svg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+:where(.t-inventario) .iv-filtros .fi.carta img{width:72%;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.4)}
+:where(.t-inventario) .iv-filtros .fr{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1.1;white-space:nowrap}
+:where(.t-inventario) .iv-filtros b{position:absolute;right:4px;top:3px;font-size:10px;font-weight:600;color:var(--texto3);font-variant-numeric:tabular-nums}
+:where(.t-inventario) .iv-filtros button[aria-checked="true"]{color:var(--texto);border-color:var(--fio);background:linear-gradient(180deg,var(--fio-fraco),transparent 130%),var(--vidro2);box-shadow:inset 0 -3px 0 var(--fio)}
+:where(.t-inventario) .iv-filtros button[aria-checked="true"] b{color:var(--fio)}
+:where(.t-inventario) .iv-filtros button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--fio)}
+@media (hover:hover){:where(.t-inventario) .iv-filtros button:hover{color:var(--texto);border-color:color-mix(in srgb,var(--fio) 60%,transparent)}}
+:where(.t-inventario) .iv-filtro-nome{display:none}
+
+/* ---------- a bandeja de espaços ---------- */
+:where(.t-inventario) .iv-bandeja{position:relative;margin-top:16px;padding:12px;border:1px solid var(--fio-fraco);background:repeating-linear-gradient(0deg,transparent 0 3px,var(--linhas) 3px 4px),color-mix(in srgb,var(--fundo0) 55%,transparent)}
+:where(.t-inventario) .iv-bandeja::before,:where(.t-inventario) .iv-bandeja::after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--fio);pointer-events:none}
+:where(.t-inventario) .iv-bandeja::before{left:-1px;top:-1px;border-right:0;border-bottom:0}
+:where(.t-inventario) .iv-bandeja::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+html[data-tema="claro"] :where(.t-inventario) .iv-bandeja{background:rgba(255,255,255,.55)}
+:where(.t-inventario) .iv-grade{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+:where(.t-inventario) .iv-grade.vemD{animation:ivVemD .28s var(--ease)}:where(.t-inventario) .iv-grade.vemE{animation:ivVemE .28s var(--ease)}
+@keyframes ivVemD{from{opacity:0;transform:translateX(14px)}}@keyframes ivVemE{from{opacity:0;transform:translateX(-14px)}}
+
+:where(.t-inventario) .slot{--rc:var(--vidro-borda);position:relative;aspect-ratio:1;display:grid;place-items:center;cursor:pointer;outline:none;
+  background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--rc) 22%,transparent),transparent 68%),linear-gradient(180deg,rgba(255,255,255,.05),transparent 40%),var(--vidro2);
+  border:1px solid color-mix(in srgb,var(--rc) 45%,var(--vidro-borda));clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+  box-shadow:inset 0 -3px 0 var(--rc),inset 0 0 0 3px rgba(0,0,0,.14);transition:transform .16s var(--ease),filter .16s var(--ease)}
+html[data-tema="claro"] :where(.t-inventario) .slot{background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--rc) 16%,transparent),transparent 70%),linear-gradient(180deg,#fff,#eef3f9)}
+/* losango da raridade no canto */
+:where(.t-inventario) .slot:not(.vazio)::before{content:"";position:absolute;left:5px;top:5px;width:6px;height:6px;transform:rotate(45deg);background:var(--rc);box-shadow:0 0 6px var(--rc);opacity:.9}
+:where(.t-inventario) .slot .art{width:76%;height:76%;display:grid;place-items:center;pointer-events:none}
+:where(.t-inventario) .slot .art img,:where(.t-inventario) .slot .art svg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+html[data-tema="claro"] :where(.t-inventario) .slot .art img{filter:drop-shadow(0 2px 3px rgba(20,40,70,.35))}
+:where(.t-inventario) .slot .art.carta{width:62%;height:84%}
+:where(.t-inventario) .slot .art.carta img{object-fit:cover;border-radius:3px;box-shadow:0 0 0 1.5px var(--rc),0 3px 6px rgba(0,0,0,.5)}
+:where(.t-inventario) .slot .qtd{position:absolute;right:3px;bottom:5px;min-width:20px;padding:1px 5px;font-size:12px;font-weight:700;line-height:1.2;text-align:center;font-variant-numeric:tabular-nums;color:var(--ouro);background:rgba(3,8,20,.82);clip-path:polygon(4px 0,100% 0,100% 100%,0 100%,0 4px)}
+html[data-tema="claro"] :where(.t-inventario) .slot .qtd{background:rgba(255,255,255,.92);box-shadow:inset 0 0 0 1px rgba(122,83,4,.3)}
+:where(.t-inventario) .slot .novo-gm{position:absolute;right:4px;top:4px;width:9px;height:13px;background:linear-gradient(135deg,#ffd0d8,var(--carmim) 55%,#7a0a22);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);animation:ivNovo 1.6s ease-in-out infinite}
+@keyframes ivNovo{50%{opacity:.45}}
+/* espaço vazio: a mesma placa, sem cor, com um losango apagado no meio */
+:where(.t-inventario) .slot.vazio{cursor:default;border-color:var(--fio-fraco);background:var(--vidro2);box-shadow:inset 0 0 0 3px rgba(0,0,0,.12);opacity:.55}
+:where(.t-inventario) .slot.vazio::after{content:"";width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--fio-fraco)}
+/* escolhido: cantoneiras de fio e o espaço sobe um pouco */
+:where(.t-inventario) .slot[aria-selected="true"]{transform:translateY(-2px);filter:brightness(1.12);border-color:var(--fio);box-shadow:inset 0 -3px 0 var(--rc),inset 0 0 0 2px var(--fio),0 0 18px var(--fio-fraco)}
+:where(.t-inventario) .slot:focus-visible{box-shadow:inset 0 -3px 0 var(--rc),inset 0 0 0 3px var(--fio)}
+@media (hover:hover){:where(.t-inventario) .slot:not(.vazio):hover{transform:translateY(-2px);filter:brightness(1.12)}}
+:where(.t-inventario) .slot:not(.vazio):active{transform:scale(.95);transition-duration:.08s}
+
+/* paginador */
+:where(.t-inventario) .iv-pag{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px;margin-top:12px}
+:where(.t-inventario) .iv-pag[hidden]{display:none}
+:where(.t-inventario) .iv-pag p{margin:0;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.2em}
+:where(.t-inventario) .iv-pag p b{font-family:var(--serifa);font-size:20px;color:var(--texto)}
+:where(.t-inventario) .iv-pag p span{margin-left:6px;font-size:12px;color:var(--texto2)}
+:where(.t-inventario) .seta{width:44px;height:44px;display:grid;place-items:center;color:var(--fio);border:1px solid var(--vidro-borda);background:var(--vidro2);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+:where(.t-inventario) .seta svg{width:22px;height:22px}
+:where(.t-inventario) .seta[aria-disabled="true"]{opacity:.35;cursor:default}
+:where(.t-inventario) .seta:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--fio)}
+
+/* ---------- o visor do item ---------- */
+:where(.t-inventario) .iv-detalhe{--rc:var(--fio);display:flex;flex-direction:column}
+:where(.t-inventario) .iv-detalhe>.corpo{display:flex;flex-direction:column;flex:1}
+:where(.t-inventario) .iv-detalhe .corpo.troca>*{animation:surge .3s var(--ease) both}
+:where(.t-inventario) .iv-detalhe .corpo.troca>*:nth-child(2){animation-delay:.04s}:where(.t-inventario) .iv-detalhe .corpo.troca>*:nth-child(3){animation-delay:.08s}:where(.t-inventario) .iv-detalhe .corpo.troca>*:nth-child(n+4){animation-delay:.12s}
+:where(.t-inventario) .visor{position:relative;width:200px;height:200px;margin:2px auto 12px;display:grid;place-items:center}
+:where(.t-inventario) .visor::before{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 40%,transparent),transparent 70%);filter:blur(6px)}
+:where(.t-inventario) .visor .an{position:absolute;border-radius:50%;pointer-events:none}
+:where(.t-inventario) .visor .a1{inset:0;border:1px solid color-mix(in srgb,var(--rc) 55%,transparent);-webkit-mask:conic-gradient(#000 0 80deg,transparent 80deg 100deg,#000 100deg 170deg,transparent 170deg 190deg,#000 190deg 260deg,transparent 260deg 280deg,#000 280deg 350deg,transparent 350deg);mask:conic-gradient(#000 0 80deg,transparent 80deg 100deg,#000 100deg 170deg,transparent 170deg 190deg,#000 190deg 260deg,transparent 260deg 280deg,#000 280deg 350deg,transparent 350deg);animation:ivGira 26s linear infinite}
+:where(.t-inventario) .visor .a2{inset:12px;border:5px dotted color-mix(in srgb,var(--rc) 35%,transparent);animation:ivGira 40s linear infinite reverse}
+:where(.t-inventario) .visor .a3{inset:26px;border:1.5px solid var(--rc);box-shadow:0 0 14px color-mix(in srgb,var(--rc) 45%,transparent),inset 0 0 14px color-mix(in srgb,var(--rc) 30%,transparent)}
+:where(.t-inventario) .visor .a3::before,:where(.t-inventario) .visor .a3::after{content:"";position:absolute;left:50%;width:10px;height:14px;margin-left:-5px;background:var(--rc);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+:where(.t-inventario) .visor .a3::before{top:-8px}:where(.t-inventario) .visor .a3::after{bottom:-8px}
+@keyframes ivGira{to{transform:rotate(360deg)}}
+:where(.t-inventario) .visor .art{position:relative;width:118px;height:118px;display:grid;place-items:center}
+:where(.t-inventario) .visor .art img,:where(.t-inventario) .visor .art svg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55))}
+:where(.t-inventario) .visor.de-carta .art{width:98px;height:136px}
+:where(.t-inventario) .visor.de-carta .art img{object-fit:cover;border-radius:4px;box-shadow:0 0 0 2px var(--rc),0 10px 20px rgba(0,0,0,.55)}
+:where(.t-inventario) .iv-detalhe .tipo{margin:0;text-align:center;font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--fio)}
+:where(.t-inventario) .iv-detalhe .nome{margin:6px 0 8px;text-align:center;font-family:var(--serifa);font-size:25px;line-height:1.18;color:var(--texto);text-wrap:balance}
+html[data-tema="escuro"] :where(.t-inventario) .iv-detalhe .nome{text-shadow:0 0 18px color-mix(in srgb,var(--rc) 35%,transparent)}
+:where(.t-inventario) .linha-r{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:8px 12px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 18%,transparent),transparent 120%);border-left:2px solid var(--rc)}
+:where(.t-inventario) .rar{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--rc)}
+html[data-tema="claro"] :where(.t-inventario) .rar{color:var(--rc)}
+:where(.t-inventario) .rar i{width:8px;height:8px;transform:rotate(45deg);background:var(--rc)}
+:where(.t-inventario) .qtd-g{display:flex;align-items:baseline;gap:8px}
+:where(.t-inventario) .qtd-g small{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--texto2)}
+:where(.t-inventario) .qtd-g b{font-family:var(--serifa);font-size:22px;color:var(--ouro);font-variant-numeric:tabular-nums}
+:where(.t-inventario) .iv-detalhe .sis-div{margin:12px 0 8px}
+:where(.t-inventario) .iv-detalhe .desc{margin:0;font-size:15px;line-height:1.55;color:var(--texto)}
+:where(.t-inventario) .iv-detalhe .onde{margin:10px 0 0;font-size:13px;letter-spacing:.04em;color:var(--texto2)}
+:where(.t-inventario) .iv-detalhe .onde::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;transform:rotate(45deg) translateY(-2px);border:1.5px solid var(--fio)}
+:where(.t-inventario) .iv-detalhe .acao{margin-top:auto;padding-top:18px;display:flex}
+:where(.t-inventario) .iv-detalhe .acao .bt{display:grid;place-items:center;text-decoration:none;color:#fff}
+:where(.t-inventario) .iv-detalhe .vazio{margin:auto;text-align:center;color:var(--texto2)}
+
+@media (min-width:761px) and (max-width:1180px){.t-inventario{grid-template-columns:minmax(0,1fr) minmax(0,340px)}:where(.t-inventario) .iv-grade{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}:where(.t-inventario) .iv-filtros{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* ---------- celular: Mochila e Detalhe lado a lado (páginas) ---------- */
+@media (max-width:760px){
+  .t-inventario{display:block;padding-top:0}
+  :where(.t-inventario) .sis-janela{padding:22px 18px 26px;--osc:62px}
+  :where(.t-inventario) .sis-janela>header.cab{margin-bottom:12px}
+  :where(.t-inventario) .iv-resumo{gap:6px;margin-bottom:10px}
+  :where(.t-inventario) .iv-resumo>div{padding:5px 9px 6px}
+  :where(.t-inventario) .iv-resumo dt{font-size:9.5px;letter-spacing:.16em}
+  :where(.t-inventario) .iv-resumo b{font-size:20px}
+  :where(.t-inventario) .iv-resumo small{display:none}
+  :where(.t-inventario) .iv-filtros{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  :where(.t-inventario) .iv-filtros button{min-height:44px;padding:5px 2px}
+  :where(.t-inventario) .iv-filtros .fi{width:26px;height:26px}
+  :where(.t-inventario) .iv-filtros .fr{display:none}
+  :where(.t-inventario) .iv-filtro-nome{display:flex;justify-content:space-between;align-items:baseline;margin:8px 2px 0;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--fio)}
+  :where(.t-inventario) .iv-filtro-nome i{font-style:normal;font-weight:600;letter-spacing:.12em;color:var(--texto2)}
+  :where(.t-inventario) .iv-bandeja{margin-top:8px;padding:8px}
+  :where(.t-inventario) .iv-grade{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  :where(.t-inventario) .slot{clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+  :where(.t-inventario) .slot .qtd{font-size:11px;right:2px;bottom:4px}
+  :where(.t-inventario) .iv-pag{margin-top:8px}
+  :where(.t-inventario) .visor{width:170px;height:170px;margin-bottom:8px}
+  :where(.t-inventario) .visor .art{width:100px;height:100px}
+  :where(.t-inventario) .visor.de-carta .art{width:84px;height:116px}
+  :where(.t-inventario) .iv-detalhe .nome{font-size:22px}
+  :where(.t-inventario) .iv-detalhe .desc{font-size:14px;line-height:1.5}
+}
+@media (max-width:760px) and (max-height:720px){
+  :where(.t-inventario) .iv-resumo{display:none}
+  :where(.t-inventario) .visor{width:140px;height:140px}
+  :where(.t-inventario) .visor .art{width:84px;height:84px}
+}
+@media (prefers-reduced-motion:reduce){:where(.t-inventario) .visor .an,:where(.t-inventario) .slot .novo-gm{animation:none}}
+/* a arte ocupa a caixa inteira (as artes do jogo têm proporções diferentes) */
+:where(.t-inventario) .art{position:relative}
+:where(.t-inventario) .art>img,:where(.t-inventario) .art>svg{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%}
+:where(.t-inventario) .slot .art.carta>img,:where(.t-inventario) .visor.de-carta .art>img{width:100%;height:100%}
+/* filtros no computador: duas fileiras de cinco, retrato e nome lado a lado */
+@media (min-width:761px){
+  :where(.t-inventario) .iv-filtros{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  :where(.t-inventario) .iv-filtros button{grid-template-columns:30px minmax(0,1fr);justify-items:start;align-items:center;align-content:center;column-gap:8px;min-height:46px;padding:6px 24px 6px 10px}
+  :where(.t-inventario) .iv-filtros .fr{font-size:10.5px;letter-spacing:.1em;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  :where(.t-inventario) .iv-filtros b{top:50%;right:8px;transform:translateY(-50%);font-size:11px}
+}
+:where(.t-inventario) .iv-filtros .fi{position:relative}
+:where(.t-inventario) .iv-filtros .fi>img,:where(.t-inventario) .iv-filtros .fi>svg{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;width:auto;height:auto}
+:where(.t-inventario) .iv-filtros .fi.carta>img{height:100%;width:auto;aspect-ratio:auto}
+@media (min-width:761px){
+  .t-inventario{max-width:1260px;grid-template-columns:minmax(0,1fr) minmax(0,390px)}
+  :where(.t-inventario) .iv-filtros button{padding:6px 8px 6px 8px;column-gap:7px}
+  :where(.t-inventario) .iv-filtros .fr{font-size:10px;letter-spacing:.05em;overflow:visible}
+  :where(.t-inventario) .iv-filtros b{top:4px;right:5px;transform:none;font-size:9.5px}
+}
+:where(.t-inventario) .visor .art.grande{width:128px;height:146px}
+@media (max-width:760px){:where(.t-inventario) .visor .art.grande{width:108px;height:120px}}
+@media (max-width:760px) and (max-height:720px){:where(.t-inventario) .visor .art.grande{width:88px;height:96px}}
+/* largura média (761–1180): só os retratos, numa fileira; o nome do filtro escolhido aparece embaixo */
+@media (min-width:761px) and (max-width:1180px){
+  :where(.t-inventario) .iv-filtros{grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:5px}
+  :where(.t-inventario) .iv-filtros button{grid-template-columns:1fr;justify-items:center;padding:6px 2px;min-height:48px}
+  :where(.t-inventario) .iv-filtros .fr{display:none}
+  :where(.t-inventario) .iv-filtros b{top:3px;right:4px}
+  :where(.t-inventario) .iv-filtro-nome{display:flex;justify-content:space-between;align-items:baseline;margin:8px 2px 0;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--fio)}
+  :where(.t-inventario) .iv-filtro-nome i{font-style:normal;font-weight:600;letter-spacing:.12em;color:var(--texto2)}
+  :where(.t-inventario) .sis-janela{padding:28px 28px 40px}
+}
+@media (min-width:761px) and (max-width:1180px){
+  :where(.t-inventario) .iv-filtros button{padding-top:14px}
+  :where(.t-inventario) .iv-filtros .fi{width:24px;height:24px}
+  :where(.t-inventario) .iv-filtros b{top:2px;right:3px;font-size:9px}
+  :where(.t-inventario) .iv-resumo small{display:none}
+}
+
+/* ---------- r2 ---------- */
+/* filtro novo só aparece (o deslize fica para a troca de página) */
+:where(.t-inventario) .iv-grade.vemF{animation:aparece .18s ease-out}
+/* os anéis do visor dão uma volta curta quando o item muda e param; o "novo" não pisca */
+:where(.t-inventario) .visor .a1,:where(.t-inventario) .visor .a2{animation:none}
+:where(.t-inventario) .troca .visor .a1{animation:ivVolta .7s var(--ease)}
+:where(.t-inventario) .troca .visor .a2{animation:ivVolta .7s var(--ease) reverse}
+@keyframes ivVolta{from{transform:rotate(-50deg)}to{transform:none}}
+:where(.t-inventario) .slot .novo-gm{animation:none}
+/* foco do teclado diferente da escolha: anel duplo (fio + ouro) por dentro */
+:where(.t-inventario) .slot:focus-visible{outline:none;box-shadow:inset 0 -3px 0 var(--rc),inset 0 0 0 2px var(--fio),inset 0 0 0 4px var(--fundo0),inset 0 0 0 6px var(--ouro)}
+/* os cantos de aço ficam livres: o pé reserva o ornamento e o paginador/botão recuam */
+:where(.t-inventario) .sis-janela{padding-bottom:calc(var(--osc) * .6)}
+:where(.t-inventario) .iv-pag,:where(.t-inventario) .iv-detalhe .acao{padding:0 calc(var(--osc) * .32)}
+/* computador largo: retrato, nome e número em três colunas (o número nunca cobre o nome) */
+@media (min-width:1321px){
+  :where(.t-inventario) .iv-filtros button{grid-template-columns:26px minmax(0,1fr) auto;padding:6px 10px 6px 8px;column-gap:7px}
+  :where(.t-inventario) .iv-filtros .fi{width:26px;height:26px}
+  :where(.t-inventario) .iv-filtros .fr{overflow:hidden;text-overflow:ellipsis}
+  :where(.t-inventario) .iv-filtros b{position:static;transform:none;font-size:10px}
+}
+/* até 1320: só os retratos numa fileira, com o nome do filtro escolhido embaixo */
+@media (min-width:761px) and (max-width:1320px){
+  :where(.t-inventario) .iv-filtros{grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:5px}
+  :where(.t-inventario) .iv-filtros button{grid-template-columns:1fr;justify-items:center;padding:14px 2px 6px;min-height:48px}
+  :where(.t-inventario) .iv-filtros .fi{width:24px;height:24px}
+  :where(.t-inventario) .iv-filtros .fr{display:none}
+  :where(.t-inventario) .iv-filtros b{position:absolute;top:2px;right:3px;transform:none;font-size:9px}
+  :where(.t-inventario) .iv-filtro-nome{display:flex;justify-content:space-between;align-items:baseline;margin:8px 2px 0;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--fio)}
+  :where(.t-inventario) .iv-filtro-nome i{font-style:normal;font-weight:600;letter-spacing:.12em;color:var(--texto2)}
+}
+@media (max-width:760px){
+  :where(.t-inventario) .sis-janela{padding:22px 20px calc(var(--osc) * .72)}
+  .t-inventario .pg-trilho>.pg{align-self:start;margin-top:4px}
+}
+@media (max-width:760px){
+  :where(.t-inventario) .iv-filtros button{min-height:47px}
+  :where(.t-inventario) .iv-pag{grid-template-columns:48px 1fr 48px}
+  :where(.t-inventario) .iv-pag .seta{min-height:48px}
+}
+/* r4: alvos de toque compensam o zoom da página (--z vem do encaixe) */
+@media (max-width:760px){
+  :where(.t-inventario) .iv-filtros button{min-height:max(47px,calc(45px / var(--z,1)))}
+  :where(.t-inventario) .iv-pag .seta{min-height:max(48px,calc(45px / var(--z,1)));min-width:max(48px,calc(45px / var(--z,1)))}
+  :where(.t-inventario) .iv-pag{grid-template-columns:auto 1fr auto}
+}
+/* r5: Detalhe no celular — o botão respira e recua dos cantos */
+@media (max-width:760px){:where(.t-inventario) .iv-detalhe .acao{margin-top:16px;padding:0 calc(var(--osc) * .5)}}
+/* r6: Detalhe em tela baixa — visor menor e botão centrado longe dos cantos */
+@media (max-width:760px) and (max-height:720px){
+  :where(.t-inventario) .visor{width:120px;height:120px}
+  :where(.t-inventario) .visor .art.grande{width:76px;height:84px}
+  :where(.t-inventario) .iv-detalhe .acao{margin-top:16px;padding:0;justify-content:center}
+  :where(.t-inventario) .iv-detalhe .acao .bt{width:calc(100% - var(--osc))}
+}
+/* r7 celular baixo: o botão recua 32 px de cada lado (longe dos cantos) e a descrição fica em 3 linhas */
+@media (max-width:760px) and (max-height:720px){
+  :where(.t-inventario) .iv-detalhe .acao .bt{width:calc(100% - 64px);max-width:250px}
+  :where(.t-inventario) .iv-detalhe .desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+}
+@media (max-width:760px) and (max-height:720px){
+  :where(.t-inventario) .iv-detalhe .visor{width:100px;height:100px}
+  :where(.t-inventario) .iv-detalhe .visor .art.grande{width:64px;height:70px}
+  :where(.t-inventario) .iv-detalhe .sis-div{margin-block:4px}
+  :where(.t-inventario) .iv-detalhe .linha-r{padding-block:6px}
+  :where(.t-inventario) .iv-detalhe.sis-janela{padding-bottom:34px}
+}
+.t-inventario .art .chg{width:auto;height:100%;aspect-ratio:.445;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.t-inventario .slot .art:has(.chg){height:78%}

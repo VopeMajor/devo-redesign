@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEVO · Prancha de cosméticos (ilustrados)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Noto+Serif:ital,wght@0,500;0,700;1,500;1,700&display=swap">
+<link rel="stylesheet" href="base.css?v=17">
+<style>
+/* Prancha de teste 2: seis peças ilustradas (pipeline de arte) montadas em camadas que se mexem. */
+body{min-height:100vh;margin:0;overflow-x:hidden;overflow-y:auto;background:radial-gradient(ellipse 90% 70% at 50% 0%,#0b1d48,#040814 70%);color:var(--texto);font-family:var(--fonte)}
+html[data-tema="claro"] body{background:radial-gradient(ellipse 90% 70% at 50% 0%,#f7f9fc,#dfe7f1 70%)}
+.tema{position:fixed;top:14px;right:14px;z-index:9;font:600 12px var(--fonte);letter-spacing:.2em;text-transform:uppercase;color:var(--fio);background:var(--vidro2);border:1px solid var(--vidro-borda);padding:12px 16px;cursor:pointer}
+.topo{text-align:center;padding:34px 16px 4px}
+.topo .k{margin:0;font-size:12px;letter-spacing:.4em;color:var(--fio);text-transform:uppercase}
+.topo h1{margin:6px 0 0;font:italic 700 34px/1.1 var(--serifa)}
+.palco{display:grid;grid-template-columns:380px minmax(0,560px);gap:40px;justify-content:center;align-items:start;padding:28px 20px 60px}
+@media (max-width:1000px){.palco{grid-template-columns:minmax(0,400px)}}
+.rot{margin:0 0 12px;text-align:center;font:600 12px var(--fonte);letter-spacing:.36em;text-transform:uppercase;color:var(--texto2)}
+
+/* ---------- cartão do perfil (como o do Discord) ---------- */
+.cartao{position:relative;overflow:hidden;background:#0d1124;box-shadow:0 26px 70px rgba(0,0,0,.6);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+html[data-tema="claro"] .cartao{background:#fff;box-shadow:0 18px 44px rgba(40,70,110,.22)}
+.capa{position:relative;height:150px;overflow:hidden;background:url(cosmeticos/catedral-nevoa-1200.webp) 50% 30%/cover}
+.capa .lua{position:absolute;left:50%;top:-8px;width:130px;height:130px;margin-left:-65px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,240,.5),rgba(200,210,255,.18) 45%,transparent 70%);mix-blend-mode:screen;animation:lua 6s ease-in-out infinite}
+@keyframes lua{50%{opacity:.45;transform:scale(1.08)}}
+.capa .nevoa{position:absolute;left:-50%;right:-50%;bottom:-18px;height:70px;background:radial-gradient(ellipse 18% 60% at 10% 60%,rgba(220,228,255,.55),transparent 70%),radial-gradient(ellipse 22% 50% at 40% 70%,rgba(220,228,255,.45),transparent 70%),radial-gradient(ellipse 16% 55% at 70% 55%,rgba(220,228,255,.5),transparent 70%),radial-gradient(ellipse 20% 50% at 92% 65%,rgba(220,228,255,.45),transparent 70%);filter:blur(6px);animation:nevoa 26s linear infinite}
+.capa .nevoa.b{bottom:-8px;opacity:.6;animation-duration:38s;animation-direction:reverse}
+@keyframes nevoa{to{transform:translateX(25%)}}
+.capa .morcego{position:absolute;width:16px;height:8px;top:30px;left:-20px;animation:voa 14s linear infinite}
+.capa .morcego:nth-of-type(2){top:48px;animation-delay:-6s;animation-duration:18s;transform:scale(.7)}
+@keyframes voa{0%{transform:translate(0,0)}25%{transform:translate(110px,-10px)}50%{transform:translate(220px,6px)}75%{transform:translate(320px,-8px)}100%{transform:translate(420px,0)}}
+.morcego path{animation:bate .35s ease-in-out infinite alternate;transform-origin:8px 4px}
+@keyframes bate{to{transform:scaleY(.3)}}
+.corpo{position:relative;padding:0 24px 24px}
+
+/* avatar com decoração: a foto por baixo, a moldura ilustrada por cima */
+.dec{position:relative;width:var(--t,200px);height:var(--t,200px)}
+.dec .foto{position:absolute;left:var(--fx,20%);top:var(--fy,18.5%);width:var(--fd,60%);height:var(--fd,60%);border-radius:50%;overflow:hidden;background:#1b2b4c}
+.dec .foto.q{border-radius:0}
+.dec .foto img{width:100%;height:100%;object-fit:cover;display:block}
+.dec>.arte{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* brilho que atravessa só a arte (máscara = a própria moldura) */
+.dec .brilho{position:absolute;inset:0;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%) -150% 0/250% 100% no-repeat;mix-blend-mode:screen;animation:brilho 5.5s ease-in-out infinite}
+@keyframes brilho{0%,30%{background-position:160% 0}70%,100%{background-position:-160% 0}}
+.cartao .dec{--t:196px;margin:-104px auto 0;z-index:2}
+
+/* gato nas velas: chamas e "z" */
+.chamas i{position:absolute;width:13%;height:13%;border-radius:50%;background:radial-gradient(circle,rgba(255,214,120,.85),rgba(255,170,60,.25) 45%,transparent 70%);mix-blend-mode:screen;animation:chama 1.9s ease-in-out infinite}
+.chamas i:nth-child(1){left:14.5%;top:33%}.chamas i:nth-child(2){left:22%;top:38%;animation-delay:-.7s}.chamas i:nth-child(3){left:12%;top:41.5%;animation-delay:-1.2s}
+@keyframes chama{0%,100%{transform:scale(1);opacity:.9}35%{transform:scale(1.18,1.05);opacity:1}70%{transform:scale(.9,1);opacity:.7}}
+.zz{position:absolute;left:78%;top:46%;font:700 15px var(--fonte);color:#e6e9ff;text-shadow:0 0 6px rgba(150,160,255,.8);opacity:0;animation:zz 4s ease-out infinite}
+.zz:nth-of-type(2){animation-delay:1.3s;font-size:12px}.zz:nth-of-type(3){animation-delay:2.6s;font-size:10px}
+@keyframes zz{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(18px,-46px);opacity:0}}
+
+/* rosas: pétalas caindo */
+.petalas i{position:absolute;top:8%;width:12px;height:9px;border-radius:70% 10% 70% 10%;background:linear-gradient(135deg,#e0334f,#7d0d1f);opacity:0;animation:petala 6s linear infinite}
+.petalas i:nth-child(1){left:22%}.petalas i:nth-child(2){left:68%;animation-delay:-1.6s}.petalas i:nth-child(3){left:84%;animation-delay:-3.1s}.petalas i:nth-child(4){left:40%;animation-delay:-4.4s}
+@keyframes petala{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:1}50%{transform:translate(18px,90px) rotate(160deg)}90%{opacity:1}100%{transform:translate(-8px,180px) rotate(320deg);opacity:0}}
+
+/* relógio: faíscas nas safiras */
+.faisca i{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;background:radial-gradient(circle,#fff,rgba(160,210,255,.6) 30%,transparent 65%);animation:faisca 2.6s ease-in-out infinite}
+.faisca i::before{content:"";position:absolute;inset:-6px 7px;background:linear-gradient(90deg,transparent,#fff,transparent);opacity:.8}
+.faisca i::after{content:"";position:absolute;inset:7px -6px;background:linear-gradient(0deg,transparent,#fff,transparent);opacity:.8}
+.faisca i:nth-child(1){left:50%;top:5%}.faisca i:nth-child(2){left:8%;top:47%;animation-delay:-.9s}.faisca i:nth-child(3){left:92%;top:47%;animation-delay:-1.7s}
+@keyframes faisca{0%,100%{transform:scale(.2) rotate(0);opacity:0}45%{transform:scale(1) rotate(45deg);opacity:1}}
+
+/* nome "Luar": prata e violeta com estrelinhas */
+.nome{margin:10px 0 0;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px}
+.luar{position:relative;font:italic 700 32px/1.15 var(--serifa);background:linear-gradient(100deg,#c9d2ff 0%,#ffffff 30%,#b9a6ff 50%,#ffffff 70%,#c9d2ff 100%) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:luar 6s linear infinite;filter:drop-shadow(0 0 8px rgba(170,160,255,.5))}
+@keyframes luar{to{background-position:-220% 0}}
+html[data-tema="claro"] .luar{background-image:linear-gradient(100deg,#3b3f8f 0%,#6a52c9 30%,#2c2f6e 50%,#6a52c9 70%,#3b3f8f 100%);filter:none}
+.luar::after{content:"✦";position:absolute;right:-12px;top:-4px;font-size:11px;color:#fff;-webkit-text-fill-color:#fff;animation:estrela 2.8s ease-in-out infinite}
+html[data-tema="claro"] .luar::after{color:#6a52c9;-webkit-text-fill-color:#6a52c9}
+@keyframes estrela{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+.emb{position:relative;width:46px;height:46px}
+.emb img{width:100%;height:100%;animation:flutua 3.6s ease-in-out infinite}
+@keyframes flutua{50%{transform:translateY(-3px)}}
+.id{margin:0;text-align:center;font-size:11px;letter-spacing:.3em;color:var(--texto3);text-transform:uppercase}
+.bal{margin:18px 0 0;display:flex;gap:12px;align-items:flex-start}
+.bal .dec{--t:78px;flex:none;margin-top:-6px}
+.msg{flex:1;min-width:0}
+.msg .quem{margin:0 0 4px;font-size:11px;letter-spacing:.16em;color:var(--texto3);text-transform:uppercase}
+.balao{position:relative;margin:0;padding:12px 16px;font-size:14px;line-height:1.4;background:linear-gradient(180deg,#1d1a3a,#141228);color:#ece9ff;border:1px solid rgba(185,166,255,.45)}
+.balao::before{content:"";position:absolute;left:-16px;top:-18px;width:58px;height:58px;background:url(cosmeticos/hera-quadro-256.webp) 0 0/150px 150px no-repeat;pointer-events:none}
+.balao::after{content:"";position:absolute;right:-14px;bottom:-16px;width:52px;height:52px;background:url(cosmeticos/hera-quadro-256.webp) 100% 100%/150px 150px no-repeat;pointer-events:none}
+.balao{padding:12px 34px 12px 30px}
+html[data-tema="claro"] .balao{background:#f5f3ff;color:#1b1840;border-color:#8b7ad6}
+.legenda{margin:20px 0 0;padding:12px 0 0;border-top:1px solid var(--fio-fraco);display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:12px}
+.legenda dt{color:var(--texto3);letter-spacing:.14em;text-transform:uppercase;font-size:10.5px;padding-top:2px}
+.legenda dd{margin:0}
+.legenda dd i{font-style:normal;color:var(--ouro);letter-spacing:.12em;font-size:10.5px;text-transform:uppercase;margin-left:6px}
+
+/* ---------- vitrine: as três molduras da foto ---------- */
+.vitrine{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.peca{text-align:center}
+.peca .dec{--t:170px;margin:0 auto}
+.peca h3{margin:8px 0 0;font:italic 700 17px var(--serifa)}
+.peca p{margin:2px 0 0;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ouro)}
+.soltas{margin-top:26px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:end}
+.soltas .dec{--t:120px;margin:0 auto}
+.soltas .emb-g{width:120px;height:112px;margin:0 auto;display:block;animation:flutua 3.6s ease-in-out infinite}
+@media (max-width:560px){.vitrine,.soltas{grid-template-columns:repeat(2,1fr)}.peca .dec{--t:150px}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<button class="tema" type="button" id="tema">Tema claro</button>
+<header class="topo">
+  <p class="k">Prancha de teste 2 · cosméticos ilustrados</p>
+  <h1>Seis peças, no nível do Discord</h1>
+</header>
+<main class="palco">
+  <section>
+    <p class="rot">Cartão completo · coleção Névoa</p>
+    <article class="cartao">
+      <div class="capa" aria-hidden="true"><i class="lua"></i>
+        <svg class="morcego" viewBox="0 0 16 8"><path d="M8 4C6 1 3 0 0 2c2 0 3 1 3.5 2.5C5 3.5 6.5 4 8 6c1.5-2 3-2.5 4.5-1.5C13 3 14 2 16 2c-3-2-6-1-8 2Z" fill="#0b0a14"/></svg>
+        <svg class="morcego" viewBox="0 0 16 8"><path d="M8 4C6 1 3 0 0 2c2 0 3 1 3.5 2.5C5 3.5 6.5 4 8 6c1.5-2 3-2.5 4.5-1.5C13 3 14 2 16 2c-3-2-6-1-8 2Z" fill="#0b0a14"/></svg>
+        <i class="nevoa"></i><i class="nevoa b"></i>
+      </div>
+      <div class="corpo">
+        <div class="dec" style="--fx:20.5%;--fy:20%;--fd:58.5%;--m:url(cosmeticos/gato-velas-512.webp)">
+          <span class="foto"><img src="rostos/herdeiro-180.webp" alt=""></span>
+          <img class="arte" src="cosmeticos/gato-velas-512.webp" alt="">
+          <i class="brilho" aria-hidden="true"></i>
+          <span class="chamas" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span aria-hidden="true"><b class="zz">z</b><b class="zz">z</b><b class="zz">z</b></span>
+        </div>
+        <p class="nome"><span class="luar">Jinta</span><span class="emb"><img src="cosmeticos/ampulheta-alada-256.webp" alt="Emblema: ampulheta alada"></span></p>
+        <p class="id">ID.Record · 0451</p>
+        <div class="bal">
+          <div class="dec" style="--fx:21%;--fy:20.5%;--fd:57%;--m:url(cosmeticos/hera-quadro-256.webp)">
+            <span class="foto q"><img src="rostos/herdeiro-120.webp" alt=""></span>
+            <img class="arte" src="cosmeticos/hera-quadro-256.webp" alt="">
+          </div>
+          <div class="msg"><p class="quem">Jinta</p><p class="balao">Boa sorte na mesa esta noite.</p></div>
+        </div>
+        <dl class="legenda">
+          <dt>Borda</dt><dd>Catedral ao luar <i>Lendária</i></dd>
+          <dt>Moldura</dt><dd>Gato nas velas <i>Lendária</i></dd>
+          <dt>Nome</dt><dd>Luar <i>Épica</i></dd>
+          <dt>Emblema</dt><dd>Ampulheta alada <i>Épica</i></dd>
+          <dt>Balão</dt><dd>Hera de prata <i>Rara</i></dd>
+          <dt>Miniperfil</dt><dd>Quadro de prata com hera <i>Rara</i></dd>
+        </dl>
+      </div>
+    </article>
+  </section>
+
+  <section>
+    <p class="rot">Vitrine · molduras da foto</p>
+    <div class="vitrine">
+      <div class="peca">
+        <div class="dec" style="--fx:20.5%;--fy:18.8%;--fd:59%;--m:url(cosmeticos/rosas-espinhos-512.webp)">
+          <span class="foto"><img src="rostos/herdeiro-180.webp" alt=""></span>
+          <img class="arte" src="cosmeticos/rosas-espinhos-512.webp" alt="">
+          <span class="petalas" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </div>
+        <h3>Coroa de espinhos</h3><p>Lendária</p>
+      </div>
+      <div class="peca">
+        <div class="dec" style="--fx:20.5%;--fy:20%;--fd:58.5%;--m:url(cosmeticos/gato-velas-512.webp)">
+          <span class="foto"><img src="rostos/herdeiro-180.webp" alt=""></span>
+          <img class="arte" src="cosmeticos/gato-velas-512.webp" alt="">
+          <span class="chamas" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span aria-hidden="true"><b class="zz">z</b><b class="zz">z</b><b class="zz">z</b></span>
+        </div>
+        <h3>Gato nas velas</h3><p>Lendária</p>
+      </div>
+      <div class="peca">
+        <div class="dec" style="--fx:22%;--fy:21%;--fd:56%;--m:url(cosmeticos/relogio-engrenagens-512.webp)">
+          <span class="foto"><img src="rostos/herdeiro-180.webp" alt=""></span>
+          <img class="arte" src="cosmeticos/relogio-engrenagens-512.webp" alt="">
+          <i class="brilho" aria-hidden="true"></i>
+          <span class="faisca" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+        <h3>Relógio de ouro</h3><p>Épica</p>
+      </div>
+    </div>
+    <p class="rot" style="margin-top:34px">Peças soltas</p>
+    <div class="soltas">
+      <div class="peca"><img class="emb-g" src="cosmeticos/ampulheta-alada-256.webp" alt=""><h3>Ampulheta alada</h3><p>Emblema · Épica</p></div>
+      <div class="peca"><div class="dec" style="--fx:21%;--fy:20.5%;--fd:57%;--m:url(cosmeticos/hera-quadro-256.webp)"><span class="foto q"><img src="rostos/herdeiro-180.webp" alt=""></span><img class="arte" src="cosmeticos/hera-quadro-256.webp" alt=""><i class="brilho" aria-hidden="true"></i></div><h3>Quadro com hera</h3><p>Miniperfil · Rara</p></div>
+      <div class="peca"><div style="width:120px;height:120px;margin:0 auto;overflow:hidden;position:relative"><div class="capa" style="position:absolute;inset:0;height:auto;background-position:50% 30%"><i class="lua"></i><i class="nevoa"></i></div></div><h3>Catedral ao luar</h3><p>Borda · Lendária</p></div>
+    </div>
+  </section>
+</main>
+<script>
+const b = document.getElementById('tema');
+b.onclick = () => { const h = document.documentElement, c = h.dataset.tema === 'escuro'; h.dataset.tema = c ? 'claro' : 'escuro'; b.textContent = c ? 'Tema escuro' : 'Tema claro' };
+if (/[?&]tema=claro/.test(location.search)) b.click();
+</script>
+</body>
+</html>

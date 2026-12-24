@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DEVO · Sistema</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#040814}iframe{position:fixed;left:0;top:0;border:0;transform-origin:0 0}</style>
+</head>
+<body>
+<script>
+/* Monitor grande: o conjunto inteiro cresce junto, nítido, como se a tela tivesse por volta de 1600 px de largura.
+   O zoom do navegador (Ctrl +) continua valendo por cima. No jogo, o mesmo efeito vai no elemento raiz do Sistema. */
+(function () {
+  const f = document.createElement('iframe'); f.title = 'DEVO'; f.allow = 'fullscreen; autoplay; screen-wake-lock; clipboard-write'; f.allowFullscreen = true;
+  let dpr = devicePixelRatio, larg = outerWidth, pz = 1, escala = false, k = 1;
+  const cresce = () => {
+    if (Math.abs(outerWidth - larg) < 3 && devicePixelRatio !== dpr) pz *= devicePixelRatio / dpr; dpr = devicePixelRatio; larg = outerWidth;
+    k = Math.max(1, Math.min(2.6, innerWidth * pz / 1600, innerHeight * pz / 800)); if (innerWidth * pz < 1700) k = 1; const L = innerWidth / k, A = innerHeight / k;
+    f.style.width = L + 'px'; f.style.height = A + 'px'; f.style.zoom = escala ? '' : k; f.style.transform = escala ? `scale(${k})` : '';
+  };
+  const copia = () => { try { const w = f.contentWindow; if (/\/sistema\/index\.html$/.test(w.location.pathname)) history.replaceState(null, '', w.location.hash || '#inicio'); document.title = w.document.title } catch {} };
+  f.addEventListener('load', () => { const w = f.contentWindow; if (!escala && k > 1 && w.innerWidth > innerWidth / k + 20) { escala = true; cresce() } copia(); w.addEventListener('hashchange', () => setTimeout(copia, 0)); w.focus() });
+  addEventListener('resize', cresce); addEventListener('hashchange', () => { try { if (f.contentWindow.location.hash !== location.hash) f.contentWindow.location.hash = location.hash } catch {} }); addEventListener('focus', () => { if (document.activeElement === document.body) f.contentWindow.focus() });
+  cresce(); f.src = 'index.html' + location.search + location.hash; document.body.append(f);
+})();
+</script>
+</body>
+</html>

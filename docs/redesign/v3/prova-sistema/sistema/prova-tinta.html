@@ -1,0 +1,35 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prova: Living Chess em tinta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ribeye&family=Alegreya+Sans:wght@500;700;800&display=swap">
+<style>
+:root{--papel:#e8d3a2;--creme:#f6e9c8;--tinta:#14100c;--sepia:#6b4a26;--rubro:#a3271f;--tit:Ribeye,serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#14100c}
+body{font:500 16px/1.4 "Alegreya Sans",sans-serif;color:var(--tinta)}p,h3{margin:0}
+.x{position:fixed;inset:0}
+.cena{position:absolute;inset:0 340px 0 0;background:url(../jogos-arte/conceito/tinta-pc.webp) 50% 50%/cover}
+.cena::after{content:"";position:absolute;inset:0;background:radial-gradient(75% 80% at 50% 50%,transparent 62%,#14100ccc)}
+.f{position:absolute;z-index:3}
+.f::before,.bt::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 140% at 30% 20%,var(--creme),var(--papel) 70%,#d2b67c);border:4px solid var(--tinta);border-radius:14px 9px 16px 8px/9px 15px 8px 14px;box-shadow:3px 5px 0 #14100c;filter:url(#pincel)}
+.bt{position:relative;z-index:0;isolation:isolate;display:grid;place-items:center;min-width:48px;height:48px;font:400 17px var(--tit)}.bt svg{width:25px;height:25px;fill:none;stroke:var(--tinta);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.top{left:18px;top:16px;display:flex;gap:10px;align-items:center}.top::before,.re::before{display:none}
+.pl{isolation:isolate;display:grid;grid-template-columns:52px 1fr auto;gap:0 12px;align-items:center;width:370px;padding:9px 20px 11px 12px;left:calc((100% - 340px)/2 - 185px)}
+.pl i{grid-row:1/3;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:400 24px var(--tit);background:var(--tinta);color:var(--creme)}.pl.on i{background:var(--creme);color:var(--tinta);box-shadow:inset 0 0 0 3px var(--tinta)}
+.pl b{font-weight:800;font-size:18px;line-height:1.15}.pl small{font-size:15px;color:#4a3115}.pl strong{grid-column:3;grid-row:1/3;font:400 32px var(--tit)}
+.op{top:14px}.eu{bottom:16px}.pl.on::after{content:"Sua vez";position:absolute;right:16px;top:-17px;background:var(--tinta);color:var(--creme);font:400 15px var(--tit);padding:3px 13px;border-radius:12px 7px 10px 8px}
+.re{left:18px;bottom:18px;display:flex;gap:8px}.de{right:360px;bottom:18px;position:absolute;z-index:3;padding:0 20px;color:var(--rubro)}
+.lat{isolation:isolate;right:14px;top:16px;bottom:18px;width:312px;padding:24px 24px 22px;display:flex;flex-direction:column}
+.lat h3{font:400 23px var(--tit);margin-bottom:6px}.lat ol{list-style:none;margin:0 0 22px;padding:0}.lat li{display:grid;grid-template-columns:34px 1fr 1fr;padding:7px 8px;font-size:17px;border-bottom:2px solid #6b4a2655}.lat li:last-child{background:var(--tinta);color:var(--creme);border-radius:8px 5px 9px 4px}.lat li i{font-style:normal;opacity:.8}
+.cp{margin-top:auto;height:48px;padding:0 14px;display:grid;align-items:center;border:3px solid var(--tinta);border-radius:10px 6px 11px 7px;color:#4a3115}
+.so-cel{display:none}
+@media(max-width:760px){.cena{inset:112px 0 132px;background-image:url(../jogos-arte/conceito/tinta-cel.webp);background-position:50% 52%}.lat{display:none}
+.top{left:10px;right:10px;top:8px;gap:7px}.top h3{flex:1;white-space:nowrap;font:400 17px var(--tit);color:var(--creme)}.so-cel{display:grid}.top h3.so-cel{display:block}.bt{min-width:44px;height:44px}
+.pl{left:10px;right:10px;width:auto;padding:6px 16px 8px 9px;grid-template-columns:44px 1fr auto}.pl i{width:44px;height:44px;font-size:20px}.pl strong{font-size:28px}.op{top:62px}.eu{bottom:68px}.re{left:10px;bottom:12px}.de{right:12px;bottom:12px}}
+</style>
+<svg width="0" height="0" style="position:absolute"><filter id="pincel" x="-5%" y="-5%" width="110%" height="115%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter></svg>
+<div class="x"><div class="cena"></div>
+<div class="f top"><span class="bt"><svg viewBox="0 0 24 24"><path d="M5 5q6 7 14 14M19 5Q11 12 5 19"/></svg></span><h3 class="so-cel">Living Chess</h3><span class="bt"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="#14100c"/></svg></span><span class="bt so-cel"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h11M8 18h12M3 6h1M3 12h1M3 18h1"/></svg></span><span class="bt so-cel"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-6 5v-5H4z"/></svg></span><span class="bt"><svg viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.400"/><circle cx="8.500" cy="17" r="2.400"/></svg></span></div>
+<div class="f pl op"><i>N</i><b>Nyx</b><strong>08:41</strong><small>Exército de Tinta</small></div>
+<div class="f pl eu on"><i>J</i><b>Você</b><strong>07:52</strong><small>Exército de Papel, +1</small></div>
+<div class="f re"><span class="bt"><svg viewBox="0 0 24 24"><path d="M12 20S3 14 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 14 12 20 12 20z" fill="#a3271f"/></svg></span><span class="bt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 7v4M15 7v4M7 14q5 6 10 0z" fill="#14100c"/></svg></span><span class="bt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 7v4M15 7v4"/><circle cx="12" cy="16" r="2.500" fill="#14100c"/></svg></span></div>
+<div class="bt de" style="position:absolute">Desistir</div>
+<section class="f lat"><h3>Lances</h3><ol><li><i>1.</i><span>e4</span><span>e5</span><li><i>2.</i><span>Cf3</span><span>d6</span><li><i>3.</i><span>Bc4</span><span>f6</span><li><i>4.</i><span>Cxe5</span><span></span></ol><h3>Chat</h3><p><b>Nyx</b> o relógio do xadrez devia ser crime</p><div class="cp">Diga algo à mesa…</div></section></div></html>

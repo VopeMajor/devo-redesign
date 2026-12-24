@@ -32,6 +32,7 @@
     { id: 'herdeiro', msgs: [], feitas: [], novas: 0 },
     { id: 'desconhecido', msgs: [], feitas: [], novas: 0 },
   ];
+  SIS.naoLidas = () => FIOS.reduce((n, f) => n + f.novas, 0);
   const hora = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') };
   const nome = s => s.replace(/\{nome\}/g, SIS.EST.nome || 'Jinta');
   const abertas = (n, f) => { const a = n.escolhas.filter(c => !f.feitas.includes(c.id) && (!c.depois || f.feitas.includes(c.depois))); return a };
@@ -49,7 +50,7 @@
   <div class="trancado"><span class="cad" aria-hidden="true">${SIS_ORN.cadeado}</span>
     <div><b>Jogadores</b><p>Conversas livres entre jogadores ainda não foram liberadas.</p></div></div>
 </aside>
-<section class="conv" id="conv" aria-labelledby="convNome"></section><p class="so-leitor" id="avisoLeitor" aria-live="polite"></p></div>`;
+<section class="conv" id="conv" aria-label="Conversa"></section><p class="so-leitor" id="avisoLeitor" aria-live="polite"></p></div>`;
       if (!document.getElementById('ornDefs')) document.body.insertAdjacentHTML('beforeend', SIS_ORN.defs.replace('<svg ', '<svg id="ornDefs" '));   // gradientes dos ícones: uma vez só
       document.body.classList.add('tela-calma');   // o chão para atrás dos vidros
       const lista = el.querySelector('#lista'), conv = el.querySelector('#conv'), raiz = el.querySelector('.msg');

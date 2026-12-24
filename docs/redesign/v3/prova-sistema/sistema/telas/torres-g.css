@@ -1,0 +1,160 @@
+/* Torres em gravura de aço (prova). Uma cena, uma janela, uma faixa. Tudo que é arte é linha branca virada em máscara
+   e pintada do mesmo aço da moldura; cor só na torre escolhida, nas janelas acesas e nos recursos. */
+.t-torres{--aco:linear-gradient(172deg,#f6fbff 0%,#c3d3e6 38%,#8297b4 72%,#5d718f 100%);--G:url(../../torre-arte/gravura/ilha-tinta.webp?5);
+  display:block;position:relative;max-width:1400px;padding:0}
+html[data-tema="claro"] .t-torres{--aco:linear-gradient(172deg,#1c4470,#0f2f57 45%,#0a2445);--G:url(../../torre-arte/gravura/ilha-escura.webp?5)}
+.t-torres .leitura{position:absolute;left:0;top:22px;bottom:18px;width:372px;z-index:3;padding:34px 40px 50px}
+.t-torres .mapa{position:absolute;left:380px;right:0;top:0;bottom:112px;padding:0;display:flex;align-items:flex-end;justify-content:center}
+.t-torres .rec{position:absolute;left:408px;right:8px;bottom:18px;height:104px;z-index:2}
+.t-torres .ceu-g{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#9db6d6,#dbe8f7 60%,#9db6d6);opacity:.42;-webkit-mask:url(../../torre-arte/gravura/ceu-tinta.webp) 60% 0/cover;mask:url(../../torre-arte/gravura/ceu-tinta.webp) 60% 0/cover}
+html[data-tema="claro"] .t-torres .ceu-g{background:#2f5f93;opacity:.3}
+.t-torres .palco-t{position:relative;width:min(100%,(100dvh - 300px) * 1.5);height:auto;max-height:none;aspect-ratio:3/2;overflow:visible;box-shadow:none;border-radius:0;isolation:auto}
+.t-torres .ilha-c,.t-torres .ilha-t,.t-torres .tinge{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--G) center/100% 100% no-repeat;mask:var(--G) center/100% 100% no-repeat}
+.t-torres .ilha-c{background:linear-gradient(#081226,#050b1a);-webkit-mask-image:url(../../torre-arte/gravura/ilha-corpo.webp?5);mask-image:url(../../torre-arte/gravura/ilha-corpo.webp?5)}
+html[data-tema="claro"] .t-torres .ilha-c{background:linear-gradient(#fff,#e6eef7)}
+.t-torres .ilha-t{background:var(--aco)}
+.t-torres .tinge{background:linear-gradient(170deg,#fff,var(--cor) 45%,var(--cor2));opacity:0;transition:opacity .35s var(--ease)}
+.t-torres .tinge.sel{opacity:1}
+html[data-tema="claro"] .t-torres .tinge{background:linear-gradient(170deg,var(--cor2),color-mix(in srgb,var(--cor2) 55%,#000))}
+.t-torres .torre{position:absolute;margin:0;padding:0;transform:none;background:none;border:0;aspect-ratio:auto;cursor:pointer;color:inherit;filter:none;z-index:2}
+.t-torres .torre .alvo{position:absolute;inset:0}
+.t-torres .torre:focus-visible{outline:none}.t-torres .torre:focus-visible .rotulo{outline:2px solid var(--fio);outline-offset:6px}
+.t-torres .rotulo{position:absolute;left:var(--rx);top:var(--ry);transform:translate(-50%,-100%);display:grid;justify-items:center;gap:7px;white-space:nowrap;padding:2px 6px}
+.t-torres .rotulo b{font:600 15px var(--serifa);letter-spacing:.06em;color:var(--texto2);transition:color .25s;text-shadow:0 0 8px var(--fundo0),0 0 3px var(--fundo0)}
+.t-torres .torre:hover .rotulo b{color:var(--texto)}
+.t-torres .torre.sel .rotulo b{color:var(--cor);font-size:18px}
+html[data-tema="claro"] .t-torres .torre.sel .rotulo b{color:var(--cor2);filter:brightness(.62)}
+.t-torres .rotulo .pips{display:flex;gap:6px}
+.t-torres .rotulo .pips i{width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--texto3);background:var(--fundo0);box-shadow:none}
+.t-torres .rotulo .pips i.v{background:var(--cor);border-color:var(--cor)}
+.t-torres .rotulo .pips i.p{border-color:#fff}
+.t-torres .torre .janelas i{width:9px;min-width:0;height:13px;aspect-ratio:auto;border-radius:5px 5px 1px 1px}
+.t-torres .torre .janelas i.v{background:#fff4d8;box-shadow:0 0 7px 2px var(--cor),0 0 20px 6px color-mix(in srgb,var(--cor) 45%,transparent)}
+.t-torres .torre .janelas i.p{background:#fff;box-shadow:0 0 8px 2px rgba(255,255,255,.6)}
+/* a janela da torre */
+.t-torres .leitura h2{font-size:30px;line-height:1.12;margin:4px 0 4px;text-transform:none;letter-spacing:0}
+.t-torres .leitura .anfitriao{border:0;background:none;padding:14px 0 12px;margin:0;border-bottom:1px solid var(--fio-fraco)}
+.t-torres .leitura .andares{margin-top:6px}
+.t-torres .leitura .prox-c{background:none;border:0;border-top:1px solid var(--fio-fraco);padding:14px 0 4px;box-shadow:none}
+.t-torres .leitura .prox-c::before,.t-torres .leitura .prox-c::after{display:none}
+.t-torres .rever{display:block;margin:4px auto -14px;min-height:36px;padding:0 10px;font:600 13px var(--fonte);color:var(--texto2);background:none;border:0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+/* a chave gravada: corpo escuro atrás, linha em aço por cima, um banho leve da cor da torre no anel */
+.t-torres .chg{position:relative;display:block;width:34px;height:92px;flex:none}
+.t-torres .chg i{position:absolute;inset:0;-webkit-mask:var(--k) center/contain no-repeat;mask:var(--k) center/contain no-repeat}
+.t-torres .chg .co{background:#050a16}.t-torres .chg .ti{background:linear-gradient(178deg,#fff,var(--cor) 26%,#d5e0ee 52%,#8ea2bd)}
+.t-torres .chg[data-k="imperador"] .co{--k:url(../../torre-arte/gravura/curta-imperador-corpo.webp)}.t-torres .chg[data-k="imperador"] .ti{--k:url(../../torre-arte/gravura/curta-imperador-tinta.webp)}
+.t-torres .chg[data-k="observatorio"] .co{--k:url(../../torre-arte/gravura/curta-observatorio-corpo.webp)}.t-torres .chg[data-k="observatorio"] .ti{--k:url(../../torre-arte/gravura/curta-observatorio-tinta.webp)}
+.t-torres .chg[data-k="picadeiro"]{width:40px}.t-torres .chg[data-k="picadeiro"] .co{--k:url(../../torre-arte/gravura/curta-picadeiro-corpo.webp)}.t-torres .chg[data-k="picadeiro"] .ti{--k:url(../../torre-arte/gravura/curta-picadeiro-tinta.webp)}
+.t-torres .andares .chg,.t-torres .req-ch .chg{width:14px;height:36px}
+/* a faixa dos recursos */
+.t-torres .rec-in{display:block;height:100%}
+.t-torres .recursos{list-style:none;margin:0;padding:0;height:100%;display:grid;grid-template-columns:.62fr 1fr 1fr 1fr;border-top:1px solid color-mix(in srgb,var(--fio) 40%,transparent);background:linear-gradient(var(--vidro2),transparent)}
+.t-torres .recursos li{position:relative;display:flex;align-items:center;justify-content:center;gap:22px;padding:6px 10px;margin:0;border:0;background:none;box-shadow:none}
+.t-torres .recursos li+li::before{content:"";position:absolute;left:0;top:20px;bottom:12px;width:1px;background:var(--fio-fraco)}
+.t-torres .recursos li::after{display:none}
+.t-torres .recursos .nt{position:absolute;left:50%;top:-10px;transform:translateX(-50%);padding:0 12px;font:600 13px/20px var(--serifa);color:var(--texto2);background:var(--fundo2)}
+.t-torres .recursos .pe{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:9px;align-items:center}
+.t-torres .recursos .pe>:first-child{grid-row:1/3}
+.t-torres .recursos .ic{width:auto;height:auto}.t-torres .recursos .cristal{display:block;width:38px;height:57px}
+.t-torres .recursos .qt{font:700 25px/1 var(--fonte);color:var(--texto);align-self:end;text-align:left}
+.t-torres .recursos small{font-size:12px;color:var(--texto3);align-self:start;margin-top:3px}
+.t-torres .tira{display:none}
+@media (max-width:760px){
+  .t-torres{display:flex;flex-direction:column;padding:6px 0 calc(86px + env(safe-area-inset-bottom))}
+  .t-torres .leitura,.t-torres .mapa,.t-torres .rec{position:relative;inset:auto;width:auto;height:auto}
+  .t-torres .leitura{padding:28px 26px 30px}
+  .com-paginas .pg-trilho>.pg.mapa{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;margin:0;flex-basis:100%;max-width:100%;padding:56px 0 6px}
+  .t-torres .palco-t{width:126%;flex:none;margin:auto 0}
+  .t-torres .ceu-g{opacity:.34;-webkit-mask-position:74% 0;mask-position:74% 0}
+  .t-torres .rotulo b{font-size:13px}.t-torres .torre.sel .rotulo b{font-size:15px}
+  .t-torres .rotulo .pips{gap:4px}.t-torres .rotulo .pips i{width:5px;height:5px}
+  .t-torres .torre .janelas i{width:5px;height:7px}
+  .t-torres .tira{display:flex;align-items:center;gap:14px;width:auto;align-self:stretch;margin:0 20px;padding:12px 0 6px;border:0;border-top:1px solid color-mix(in srgb,var(--fio) 40%,transparent);background:none;box-shadow:none}
+  .t-torres .tira .tx b{font:700 19px var(--serifa);color:var(--texto)}.t-torres .tira .tx span{font-size:13px;color:var(--texto2);letter-spacing:0;text-transform:none}
+  .com-paginas .pg-trilho>.pg.rec{align-self:stretch;overflow:hidden}
+  .t-torres .rec-in{display:grid;height:100%}
+  .t-torres .recursos{grid-template-columns:1fr;grid-template-rows:.7fr 1fr 1fr 1fr;border:0;background:none}
+  .t-torres .recursos li{justify-content:flex-start;gap:0;padding:14px 6px 0}
+  .t-torres .recursos li+li::before{left:0;right:0;top:0;bottom:auto;width:auto;height:1px}
+  .t-torres .recursos .nt{left:6px;top:10px;transform:none;padding:0;background:none;font-size:15px;color:var(--cor)}
+  .t-torres .recursos .pe{flex:1}
+}
+.t-torres .palco-t::before,.t-torres .palco-t::after{display:none}
+/* o céu é fixo e "cover" de 1920×1120: a lua usa a mesma conta para cair no vão dela */
+.t-torres .ceu-g,.t-torres .lua-g{--u:max(100vw / 1920,100dvh / 1120);--px:.78}
+.t-torres .ceu-g{-webkit-mask:url(../../torre-arte/gravura/ceu-tinta.webp) calc((100vw - 1920 * var(--u)) * var(--px)) 0/calc(1920 * var(--u)) auto no-repeat;mask:url(../../torre-arte/gravura/ceu-tinta.webp) calc((100vw - 1920 * var(--u)) * var(--px)) 0/calc(1920 * var(--u)) auto no-repeat}
+.t-torres .lua-g{position:fixed;z-index:-1;pointer-events:none;width:calc(156 * var(--u));height:calc(156 * var(--u));left:calc((100vw - 1920 * var(--u)) * var(--px) + 1252 * var(--u));top:calc(184 * var(--u));background:#eef5ff;opacity:.92;-webkit-mask:url(../../torre-arte/gravura/lua-tinta.webp?5) center/100% 100%;mask:url(../../torre-arte/gravura/lua-tinta.webp?5) center/100% 100%}
+html[data-tema="claro"] .t-torres .lua-g{background:#5d86b3;opacity:.7}
+.t-torres .ceu-g{opacity:.5}
+/* a faixa: nome à esquerda, em cima do cristal; a chave passa da linha com a coroa livre */
+.t-torres .recursos .nt{left:18px;top:8px;transform:none;padding:0;background:none}
+.t-torres .recursos li{justify-content:space-between;padding:0 18px 4px}
+.t-torres .recursos li:first-child .pe{margin:0}
+.t-torres .recursos .pe:has(.cristal){margin-top:28px}
+.t-torres .recursos .cristal{width:32px;height:48px}
+.t-torres .recursos .chg{width:40px;height:112px;margin-top:-20px}.t-torres .recursos .chg[data-k="picadeiro"]{width:47px}
+/* cristal miúdo: sem hachura, a face cheia lê melhor */
+.t-torres .leitura .cristal g{display:none}.t-torres .leitura .cristal>path:first-of-type{fill:currentColor;fill-opacity:.55}
+.t-torres .tira .bt,.t-torres .tira .bt span{color:#fff}
+@media (max-width:760px){
+  .t-torres .ceu-g,.t-torres .lua-g{--px:.665}
+  .t-torres .ceu-g{opacity:.4}
+  .t-torres .lua-g{width:calc(110 * var(--u));height:calc(110 * var(--u));margin:calc(20 * var(--u))}
+  .t-torres .palco-t{margin:auto 0 calc(50% * .28)}
+  .t-torres .recursos li{padding:14px 6px 0;justify-content:flex-start}.t-torres .recursos .nt{left:6px;top:10px}
+  .t-torres .recursos .pe:has(.cristal){margin-top:26px}
+  .t-torres .recursos .chg{width:44px;height:120px;margin:0}.t-torres .recursos .chg[data-k="picadeiro"]{width:52px}
+  .com-paginas .pg-trilho>.pg.rec{margin:0 10px;background:var(--vidro2);flex-basis:calc(100% - 20px)}
+}
+.t-torres .ceu-g,.t-torres .lua-g{--u:calc(max(100vw / 1920,100dvh / 1120) * 1.08);--px:.5}
+.t-torres .recursos li:first-child .pe{margin:28px 0 0}
+html[data-tema="claro"] .t-torres .rotulo .pips i.v{background:var(--cor2);border-color:var(--cor2)}
+html[data-tema="claro"] .t-torres .rotulo .pips i.p{background:#fff;border-color:#0a3263;border-width:1.5px}
+@media (max-width:760px){.t-torres .ceu-g,.t-torres .lua-g{--u:calc(100dvh / 1120);--px:.69}.t-torres .lua-g{width:calc(156 * var(--u));height:calc(156 * var(--u));margin:0}.t-torres .recursos li:first-child .pe{margin:26px 0 0}}
+/* celular: a lua não atravessa as páginas de texto */
+@media (max-width:760px){.com-paginas .pg-trilho>.pg.rec{background:linear-gradient(var(--fundo2),var(--fundo0))}.t-torres .leitura.sis-janela{background-color:var(--fundo2)}}
+
+/* ---------- rodada 6 (crítico 7,8) ---------- */
+.t-torres .lua-g{background:var(--aco);opacity:.85}html[data-tema="claro"] .t-torres .lua-g{background:#456f9f;opacity:.75}
+/* escolhida: no escuro a cor fica só nas luzes, as sombras seguem em aço; no claro a cor entra no papel, por baixo da linha */
+.t-torres .palco-t{isolation:isolate;max-width:none}
+.t-torres .ilha-t{z-index:1}.t-torres .torres-m{z-index:3}
+.t-torres .tinge{z-index:2;-webkit-mask-image:url(../../torre-arte/gravura/ilha-luz.webp?5);mask-image:url(../../torre-arte/gravura/ilha-luz.webp?5);background:linear-gradient(172deg,#fffaf0,var(--cor) 38%,var(--cor))}
+html[data-tema="claro"] .t-torres .tinge{z-index:0;-webkit-mask-image:url(../../torre-arte/gravura/ilha-corpo.webp?5);mask-image:url(../../torre-arte/gravura/ilha-corpo.webp?5);background:linear-gradient(100deg,color-mix(in srgb,var(--cor) 75%,#fff),var(--cor))}
+html[data-tema="claro"] .t-torres .torre.sel .rotulo b{color:var(--cor-txt);filter:none}
+html[data-tema="claro"] .t-torres .rotulo b{text-shadow:none}
+.t-torres .rotulo .pips i{width:8px;height:8px}
+@media (min-width:761px){
+  .t-torres .palco-t{margin-bottom:22px}
+  .t-torres .leitura{padding:44px 44px 34px}
+  .t-torres .leitura .entrar{width:auto;margin:10px 14px 0}
+  .t-torres .pe-rever{display:flex;height:64px;align-items:center;justify-content:center}.t-torres .rever{margin:0}
+  .t-torres .rec>.sis-luz{display:none}
+  .t-torres .recursos li{align-items:flex-end;padding-bottom:12px}
+  .t-torres .recursos .pe:has(.cristal),.t-torres .recursos li:first-child .pe{margin:0}
+  .t-torres .recursos .pe:not(:has(.cristal)){grid-template-rows:1fr auto;align-items:end}
+  .t-torres .recursos .chg,.t-torres .recursos .chg[data-k="picadeiro"]{width:52px;height:112px;margin:-24px 0 -4px}
+  .t-torres .recursos .cristal{height:46px}
+}
+@media (max-width:760px){
+  .t-torres .palco-t{width:117%;margin:auto 0 calc(50% * .22)}
+  .t-torres .rotulo .pips i{width:7px;height:7px}.t-torres .rotulo .pips{gap:4px}
+  .t-torres .torre .janelas i{width:6px;height:9px}
+  .com-paginas .pg-trilho>.pg.rec{padding:30px 26px 24px}
+  .t-torres .rec>.sis-luz{--osc:92px;--os:92px}
+  .t-torres .recursos li{display:grid;grid-template-columns:1fr 1fr;justify-content:stretch;padding:8px 6px 0;align-items:center}
+  .t-torres .recursos .nt{top:12px}
+  .t-torres .recursos .pe,.t-torres .recursos .pe:has(.cristal),.t-torres .recursos li:first-child .pe{margin:22px 0 0;justify-content:start;column-gap:14px}
+  .t-torres .recursos .pe:has(.chg){margin:0}
+  .t-torres .recursos .chg,.t-torres .recursos .chg[data-k="picadeiro"]{width:58px;height:118px}
+}
+.t-torres .chg i{-webkit-mask-position:center bottom;mask-position:center bottom}
+.t-torres .lua-g{opacity:.95}
+@media (max-width:760px){
+  .t-torres .ceu-g{-webkit-mask-position:calc((100vw - 1920 * var(--u)) * var(--px) + 14px) 72px;mask-position:calc((100vw - 1920 * var(--u)) * var(--px) + 14px) 72px}
+  .t-torres .lua-g{translate:14px 72px}
+}
+html[data-tema="claro"] .t-torres .lua-g{-webkit-mask-image:url(../../torre-arte/gravura/lua-escura.webp?5);mask-image:url(../../torre-arte/gravura/lua-escura.webp?5);background:#2c5688;opacity:.8}
+@media (min-width:761px){.t-torres .recursos .chg,.t-torres .recursos .chg[data-k="picadeiro"]{width:63px;margin-right:-6px}}
+@media (max-width:760px){.t-torres .recursos .chg,.t-torres .recursos .chg[data-k="picadeiro"]{width:66px}.t-torres .recursos .pe:has(.chg){margin:22px 0 0}.t-torres .recursos .pe .chg{margin:-22px 0 0}}
+html[data-tema="claro"] .t-torres .chg .ti{background:linear-gradient(178deg,#fff,var(--cor) 26%,#d5e0ee 50%,#8ea2bd 70%,#46638b 80%)}

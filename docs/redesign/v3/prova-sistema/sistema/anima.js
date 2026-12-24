@@ -31,6 +31,8 @@ window.ANIMA = (() => {
     galo: { nome: 'Galo', folha: new URL('../npc-sprites/galo3.png', aqui).href, cintura: 64, rosto: [40, 4], perso: { andar: .88, piscar: 1.35, respira: 1.2, fala: 1.2 } },
     rato: { nome: 'Rato', folha: new URL('../npc-sprites/rato.png', aqui).href, cintura: 64, rosto: [42, 3], perso: { piscar: .8, fala: .85 } },
     coruja: { nome: 'Coruja', folha: new URL('../npc-sprites/coruja.png', aqui).href, cintura: 66, rosto: [40, 10], perso: { piscar: 1.5, respira: 1.15 } },
+    erick: { nome: 'Erick Zorak', folha: new URL('../igreja-arte/erick-cena.png', aqui).href, cintura: 62, rosto: [40, 1], perso: { andar: .8, piscar: 1.6, respira: 1.4, fala: 1.05 } },
+    javali: { nome: 'Javali', folha: new URL('../npc-sprites/javali.png', aqui).href, cintura: 62, rosto: [38, 4], perso: { andar: .92, piscar: 1.2, respira: 1.25, fala: .95 } },
   };
   const aleat = (a, b) => a + Math.random() * (b - a);
   const agoraMs = () => performance.now();
