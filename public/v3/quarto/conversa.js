@@ -227,7 +227,7 @@ window.CONVERSA = (() => {
       if (p.sis === undefined && painel.dataset.tipo === 'sis' && !painel.hidden) SIS.fechar(painel);
       const fala = p.g || p.j || p.n || p.e || p.p;
       if (p.espera && ctx.pronto) { aguardaPalco = true; await ctx.pronto(); aguardaPalco = false; if (fechada) return }   // a fala espera ele chegar
-      if (p.g) await diz(ctx.quem, p.g, p.nome);
+      if (p.g) await diz(p.quem && ctx.elenco[p.quem] ? p.quem : ctx.quem, p.g, p.nome);
       else if (p.j) await diz('eu', p.j);
       else if (p.p) pensaT(p.p);
       else if (p.n) narra(p.n);

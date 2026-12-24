@@ -425,7 +425,7 @@
     mundo.classList.remove('apaga'); setTimeout(() => mundo.classList.remove('troca'), 260);   // a entrada da página (0,5 s / 0,7 s) continua a de antes
   }
   let saindo = false, linkPronto = null;
-  const vaiPara = destino => PONTE.fechaCena(destino);   // o Sistema continua onde estava
+  const vaiPara = destino => /^(sala|igreja)$/.test(destino) ? PONTE.entra(destino) : PONTE.fechaCena(destino);   // outro lugar em pixel, ou o Sistema, que continua onde estava
   function linkSai(destino = (C && C.saida) || 'casa', rot = (C && C.saidaRot) || 'A planta da Casa') {
     if (saindo) return; saindo = true; travado = true;
     SOM.tocar('link');
@@ -673,11 +673,12 @@
   /* ---------- começar ---------- */
   addEventListener('resize', () => { painelOff = null }); addEventListener('resize', medir);
   cv.tabIndex = 0;
-  let inicial = COMODOS[qs.get('c')] ? qs.get('c') : 'sala'; if (qs.has('visita')) inicial = 'sala';
-  traz().then(() => { if (inicial === 'quarto' && EU.etapa < 3) inicial = 'sala'; return Promise.all([arte(inicial), vestir()]) }).then(async () => {
+  let inicial = COMODOS[qs.get('c')] ? qs.get('c') : 'sala'; if (qs.has('visita')) inicial = 'sala'; const naIgreja = inicial === 'igreja', naTorre = qs.get('c') === 'torre';
+  // na torre, quem ainda não tem a Casa anda com o boneco de fábrica
+  Promise.all([naTorre ? traz().catch(() => {}) : traz(), naIgreja && IGREJA.traz(), naTorre && TORRE.traz(qs.get('t'), qs.has('galo'))]).then(() => { if (naTorre) inicial = 'torre'; if (inicial === 'quarto' && EU.etapa < 3) inicial = 'sala'; if (naIgreja) inicial = IGREJA.comeco(); return Promise.all([arte(inicial), vestir()]) }).then(async () => {
     medir();
     await entra(inicial, null);
-    PONTE.cenaPronta(); CASA.carrega();   // a oficina e a mesa trabalhando
+    PONTE.cenaPronta(); if (!naIgreja && !naTorre) { CASA.carrega(); IGREJA.traz().catch(() => {}) }   // a oficina, a mesa trabalhando e o que há lá fora
     if (qs.has('visita') && naPorta() === 'galo') abreVisita();
     if (qs.get('abrir') && OBJ[qs.get('abrir')]) setTimeout(() => { const id = qs.get('abrir'); P.x = OBJ[id].alvo[0]; P.y = OBJ[id].alvo[1]; P.rota = null; P.auto = false; perto = id; examina(id) }, 200);
     // o mesmo relógio de todos os personagens. Com "reduzir movimento" (nada pulsa) ou com uma janela aberta, ele dorme
@@ -687,6 +688,6 @@
     // click: o leitor de tela ativa só com click
     for (const ev of ['keydown', 'pointerdown', 'pointermove', 'click', 'resize', 'focus']) addEventListener(ev, () => ANIMA.acorda(), { capture: true, passive: true });
     document.body.classList.add('pronto');
-  }).catch(e => { console.error(e); if (!document.body.classList.contains('pronto')) PONTE.cenaPronta(e && e.name === 'Error' && e.message ? e.message : 'A Casa não respondeu.') });   // a página de fora oferece tentar de novo
-  window.QUARTO = { arte, abreVisita, guia(on) { guiado = !!on }, jogadorVai: (p, d) => jogadorVai(p, d), camera: () => ({ x: camX, y: camY, ES, VW, VH }), corta: () => { camera(true); marcasPos(); quadroAnt = '' }, refaz: () => grade(), cola: () => { J.x = P.x; J.y = P.y; J.dir = P.r; quadroAnt = ''; ANIMA.acorda() }, caminho: (x, y) => caminho(P.x, P.y, x, y), passo: (...a) => somPasso.passo(...a), ligaPasso: () => somPasso.liga(), P, J, get OBJ() { return OBJ }, livre: (x, y) => livre(x, y), EU, get C() { return C }, get CID() { return CID }, NPC, entra, get FOLHA() { return FOLHA }, traz, trava(on) { travado = !!on; if (on) { segura.clear(); P.rota = null; P.anda = false } else { ANIMA.acorda(); cv.focus({ preventScroll: true }) } }, linkSai: (u, r) => linkSai(u, r), anuncia: t => anuncia(t), acorda: () => { quadroAnt = ''; ANIMA.acorda() } };
+  }).catch(e => { console.error(e); if (!document.body.classList.contains('pronto')) PONTE.cenaPronta(e && e.name === 'Error' && e.message ? e.message : naTorre ? 'A torre não respondeu.' : naIgreja ? 'A Catedral não respondeu.' : 'A Casa não respondeu.') });   // a página de fora oferece tentar de novo
+  window.QUARTO = { segura(on) { seguraTempo = !!on; pintaTempo() }, arte, abreVisita, guia(on) { guiado = !!on }, jogadorVai: (p, d) => jogadorVai(p, d), camera: () => ({ x: camX, y: camY, ES, VW, VH }), corta: () => { camera(true); marcasPos(); quadroAnt = '' }, refaz: () => grade(), cola: () => { J.x = P.x; J.y = P.y; J.dir = P.r; quadroAnt = ''; ANIMA.acorda() }, caminho: (x, y) => caminho(P.x, P.y, x, y), passo: (...a) => somPasso.passo(...a), ligaPasso: () => somPasso.liga(), P, J, get OBJ() { return OBJ }, livre: (x, y) => livre(x, y), EU, get C() { return C }, get CID() { return CID }, NPC, entra, get FOLHA() { return FOLHA }, traz, trava(on) { travado = !!on; if (on) { segura.clear(); P.rota = null; P.anda = false } else { ANIMA.acorda(); cv.focus({ preventScroll: true }) } }, linkSai: (u, r) => linkSai(u, r), anuncia: t => anuncia(t), acorda: () => { quadroAnt = ''; ANIMA.acorda() } };
 })();

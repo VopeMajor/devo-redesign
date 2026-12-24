@@ -27,6 +27,7 @@
     casa: async c => { const r = limpa(await P.casa(c)); PONTE.d = limpa(P.estado()); return r }, resgata: quieto => P.resgata(quieto),
     // a cena em pixel: entrar num cômodo, sair dela, dizer que está de pé; o boneco e a visita da noite
     entra: (c, visita) => PONTE.depois(() => P.entra(c, visita)), fechaCena: k => PONTE.depois(() => P.fechaCena(k)), cenaPronta: erro => P.cenaPronta(erro),
+    catedral: async c => limpa(await P.catedral(c)), torre: async c => limpa(await P.torre(c)),
     boneco: async ap => { const r = limpa(await P.boneco(ap)); PONTE.d = limpa(P.estado()); return r }, dialogo: async c => { const r = limpa(await P.dialogo(c)); PONTE.d = limpa(P.estado()); return r },
     votos: () => { if (PONTE.d.votosEm !== votosEm) { votos = limpa(P.votos()); votosEm = PONTE.d.votosEm } return votos },
     voto: async c => { const r = limpa(await P.voto(c)); PONTE.d = limpa(P.estado()); return r },

@@ -1,18 +1,10 @@
 /* DEVO v3 · Torres de Ruptura: fora da torre é Sistema.
    Mapa: a ilha suspensa com as torres em gravura, cada uma com a sua cor de luz. Leitura: a torre escolhida, o Anfitrião e
    os andares. Recursos: essências e chaves. Tudo vem de /api/torres (PONTE.busca('torres')). Entrar abre a torre em pixel
-   da versão atual por cima (é lá que se sobe); ao voltar, o andar novo acende aqui. */
+   por cima (quarto/torre-cena.js, é lá que se sobe); ao voltar, o andar novo acende aqui. */
 (function () {
   const { SOM, ICONE } = SIS, esc = s => String(s ?? ''), cru = PONTE.cru;   // o texto já chega limpo pela ponte
-  const ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
-  const LUZES = {
-    campanha: { curto: 'Ruptura', cor: '#d9ccff', cor2: '#8f7cff', corTxt: '#5b3fd6' }, imperador: { curto: 'Imperador', cor: '#f5c451', cor2: '#c88a12', corTxt: '#8a5a00' },
-    observatorio: { curto: 'Observatório', cor: '#7fdcff', cor2: '#2a9fd6', corTxt: '#0b5f8a' }, picadeiro: { curto: 'Picadeiro', cor: '#ff5c7a', cor2: '#c41e3f', corTxt: '#c41e3f' },
-  };
-  const veste = t => ({ cor: '#8fd0ff', cor2: '#3f8cc0', corTxt: '#0b5f8a', curto: t.nome.replace(/^Torre d[aeo] /, ''), ...LUZES[t.id], ...t });   // torre nova da equipe: azul do Sistema
-  // o frasco e a chave gravados (chave-g.css); torre nova usa os da Ruptura e do Imperador
-  const CRISTAL = (t, mini) => `<span class="cristal${mini ? ' mini' : ''}" data-k="${LUZES[t.id] ? t.id : 'campanha'}" style="--c1:${t.cor};--c2:${t.corTxt}" aria-hidden="true"><i class="co"></i><i class="ti"></i><i class="vi"></i></span>`;
-  const CHAVE = t => `<span class="chg" data-k="${LUZES[t.id] && t.id !== 'campanha' ? t.id : 'imperador'}" style="--cor:${t.cor}" aria-hidden="true"><i class="co"></i><i class="ti"></i></span>`;
+  const { ROM, veste, CRISTAL, CHAVE } = TORRES;
   let ULTIMO = null, VISTOS = null, galoChamado = false, refletiu = false;   // vale enquanto o Sistema está aberto
   // a gravura da ilha tem 1536×1024: caixa de toque, recorte da torre, ponto do rótulo e janelas (de baixo para cima)
   const GR = {
@@ -159,7 +151,7 @@
         if (tranca || entrando || el.classList.contains('mergulha')) return;
         if (!D.galoVista) galoChamado = true;
         const t = POR[id], b = el.querySelector(`.torre[data-t="${id}"]`);
-        const abre = () => { PONTE.antiga('torres', cena || id); depois(desfaz, 500) };   // com a torre por cima, o mergulho se desfaz por baixo
+        const abre = () => { PONTE.entra(`torre:${id}${cena ? ':' + cena : ''}`); depois(desfaz, 500) };   // com a torre por cima, o mergulho se desfaz por baixo
         SOM.tocar('link'); if (SIS.naJanela) { abre(); return } entrando = true;
         if (calmo() || !b) { const L = document.createElement('div'); L.className = 'link link-torre calmo'; L.style.setProperty('--cor', t.cor); L.setAttribute('role', 'status'); L.innerHTML = `<b>Entrando · ${esc(t.nome)}</b>`; document.body.append(L); depois(abre, 180); return }
         const vai = () => {

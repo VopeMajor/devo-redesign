@@ -59,7 +59,23 @@ export const BENCAOS: Record<string, string> = {
   'Maldição do Charlatão': 'Reduz em 30% suas recompensas de Tempo nos próximos três Deadly Votes dos quais participar.',
 }
 
-/** Orar: o Rup não deu probabilidades nem valores, e "Créditos" ainda não existe no jogo (fica marcado como pendente). */
+/**
+ * Orar (regras do dono, 23/12): uma prece por dia de Brasília e 40% de chance de ser atendida. Os "Créditos" do texto do Rup
+ * são 2 Dracmas Comuns. ORAR é o texto da Catedral da versão anterior (components/v2/catedral), onde a prece não vale.
+ */
+export type PreceId = 'saude' | 'estab' | 'rel'
+export const PRECES: PreceId[] = ['saude', 'estab', 'rel']
+export const PRECE_CHANCE = 40
+export const PRECE_MINUTOS = 60
+export const PRECE_DRACMAS = 2
+/** De quem pode vir a Essência. Empate de proximidade: nesta ordem (os três das Torres primeiro). */
+export const PRECE_NPCS = ['galo', 'coruja', 'javali', 'corvo'] as const
+
+export type PreceGanho = { minutos?: number; item?: string; nome?: string; quantidade?: number }
+export type PreceFeita = { prece: PreceId; atendida: boolean; ganho: PreceGanho }
+/** `viraMs`: quanto falta para a meia-noite de Brasília (a próxima prece). */
+export type PreceDia = { hoje: PreceFeita | null; viraMs: number }
+
 export const ORAR: { id: string; nome: string; descricao: string }[] = [
   { id: 'saude', nome: 'A — Desejar por saúde', descricao: 'Possibilidade de receber uma bênção que concede Tempo adicional.' },
   { id: 'estab', nome: 'B — Desejar estabilidade', descricao: 'Possibilidade de receber uma bênção que concede Créditos adicionais.' },
@@ -79,10 +95,18 @@ export type CatedralPayload =
   | { liberado: false; motivo: string }
   | {
       liberado: true
+      /** começo do id do jogador: separa o que cada conta guarda no mesmo aparelho */
+      eu: string
+      /** o Karma de Caos da primeira visita já foi dado */
+      caos: boolean
       /** já passou pela primeira visita até o fim (o destino aparece com o nome) */
       descoberta: boolean
       oferendas: Record<OferendaId, number>
       equipe: boolean
+      /** null: o banco ainda não tem a tabela das preces */
+      prece: PreceDia | null
+      /** o último ritual, para a cena contar o resultado que a pessoa não chegou a ver (`chave`: a do pedido dela) */
+      ritual: { oferenda: OferendaId; resultado: string; chave: string } | null
     }
 
 export type RitualResultado = { oferenda: OferendaId; resultado: string; restam: number }

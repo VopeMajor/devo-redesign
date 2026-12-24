@@ -1,5 +1,5 @@
 import { getCurrentPlayer } from '@/app/actions/player'
-import { fimPrimeiraVisita, getCatedral, ritual } from '@/lib/devo/catedral-server'
+import { caosPrimeiraVisita, fimPrimeiraVisita, getCatedral, orar, ritual } from '@/lib/devo/catedral-server'
 import { RecordError } from '@/lib/devo/errors'
 
 export const dynamic = 'force-dynamic'
@@ -9,7 +9,9 @@ export const dynamic = 'force-dynamic'
  * GET  /api/catedral → CatedralPayload ({ liberado: false, motivo } sem a Casa)
  * POST /api/catedral { action }:
  *   'visita.fim' { fim: 'altar'|'casa', escolhas? } → { descoberta, caos, oferendas }
+ *   'visita.caos' → { caos } (o Karma da escolha "este lugar era especial", na hora em que a cena mostra)
  *   'ritual' { oferenda, idem, forca? } → { oferenda, resultado, restam } (forca: só a equipe, para testar)
+ *   'orar' { prece: 'saude'|'estab'|'rel', idem, forca? } → { prece, atendida, ganho, viraMs, timeDeltaMs } (uma por dia de Brasília)
  */
 
 function fail(err: unknown) {
@@ -40,8 +42,12 @@ export async function POST(req: Request) {
     switch (body.action) {
       case 'visita.fim':
         return Response.json({ ok: true, ...(await fimPrimeiraVisita(player.id, body)) })
+      case 'visita.caos':
+        return Response.json({ ok: true, ...(await caosPrimeiraVisita(player.id)) })
       case 'ritual':
         return Response.json({ ok: true, ...(await ritual(player.id, body)) })
+      case 'orar':
+        return Response.json({ ok: true, ...(await orar(player.id, body)) })
       default:
         return Response.json({ ok: false, error: 'Ação desconhecida.' }, { status: 400 })
     }

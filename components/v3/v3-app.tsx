@@ -3,7 +3,8 @@
 import { pedeMesa } from '@/lib/devo/virtudes-aba'
 import { pedePoco } from '@/lib/devo/poco-aba'
 import { pedeTorre, SAIU_DA_TORRE } from '@/lib/devo/torres-porta'
-import type { TorresPayload } from '@/lib/devo/torres/tipos'
+import { CENA_GALO_TORRES } from '@/lib/devo/torres/galo'
+import type { SubirResposta, TorreEstado, TorresPayload } from '@/lib/devo/torres/tipos'
 import { CATEGORIA_RESULTADO_LABEL, POCO_LIXO, type PocoPayload, type PocoResultado } from '@/lib/devo/poco'
 import dynamic from 'next/dynamic'
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -24,6 +25,7 @@ import { recordAction, useDeadlyVotes } from '@/components/devo/system/use-deadl
 import { mutate as guarda } from 'swr'
 import { arcadeKey } from '@/lib/devo/arcade/client'
 import type { CasaMapaPayload } from '@/lib/devo/casa-aparencia'
+import type { CatedralPayload } from '@/lib/devo/catedral'
 import { type Boneco, bonecoInicial, ESPELHO_MINUTOS } from '@/lib/devo/casa-boneco'
 import { formatTempo, type EfeitoAplicado } from '@/lib/devo/dialogo/formato'
 import { lerCena, salvarPasso } from '@/components/devo/dialogo/cliente'
@@ -71,7 +73,7 @@ const CHECKIN_MS = 15000
 /** Pedido sem resposta depois disto: a tela oferece tentar de novo em vez de esperar para sempre. */
 const PEDIDO_MS = 15000
 /** Os cômodos da Casa na cena em pixel. */
-const COMODOS = ['sala', 'oficina', 'quarto']
+const COMODOS = ['sala', 'oficina', 'quarto', 'igreja', 'torre']
 const NO_DIALOGO: Record<string, string> = { escolher: 'escolha', efeito: 'efeito', concluir: 'concluir' }
 /** As fases da mesa de trocas, no nome que o quadro usa. */
 const FASE_TROCA: Record<TradeSession['stage'], string> = { placing: 'escolhe', waiting: 'espera', negotiating: 'negocia', revealing: 'revela', done: 'feita', abandoned: 'vazia' }
@@ -175,6 +177,34 @@ function premioDoPacote(p: PacotePremio): { cartas: string[]; item: { nome: stri
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
 /** Os textos das Torres ainda sem versão do dono vêm marcados; a marca é da equipe, não aparece no jogo. */
 const semMarca = (t: string) => t.replace(/^\[PROVISÓRIO\]\s*/, '').replace(/\s*\(provisória\)/, '')
+/** Uma torre como as telas do Sistema a leem (o mapa e o interior em pixel). */
+const falta = (n: number, um: string, varios: string) => (n === 1 ? `Falta 1 ${um}` : `Faltam ${n} ${varios}`)
+const torreV3 = (t: TorreEstado) => ({
+  id: t.id,
+  nome: semMarca(t.nome),
+  tipo: t.tipo,
+  tema: t.tema,
+  npc: { id: t.npc.id, nome: t.npc.nome, titulo: t.npc.id === 'desconhecido' ? '' : (t.npc.titulo ?? '') },
+  essencia: semMarca(t.essencia.nome),
+  ess: t.essencia.quantidade,
+  chave: t.chave && { nome: t.chave.nome, q: t.chave.quantidade },
+  concluidos: t.concluidos,
+  andares: t.andares.map((a) => ({
+    n: a.n,
+    t: semMarca(a.titulo),
+    st: a.estado === 'concluido' ? 'vencido' : a.estado === 'trancado' ? 'trancado' : a.podeSubir ? 'pronto' : 'preso',
+    custo: a.custo,
+    faltaEss: a.faltaEssencias,
+    falta: a.estado === 'trancado' ? `Requer o andar ${ROMANO[a.n - 1] ?? a.n - 1}` : a.faltaEssencias ? falta(a.faltaEssencias, 'essência', 'essências') : a.faltaChaves ? falta(a.faltaChaves, 'chave', 'chaves') : '',
+    chaves: a.chaves.map((k) => ({ torre: k.torre, nome: k.nome + (a.gastaChaves ? ' (gasta)' : ''), q: k.quantidade, tem: k.tem })),
+    cena: a.cena,
+    provisorio: a.provisorio,
+    npc: a.npc.nome,
+    gasta: a.gastaChaves,
+    itens: a.recompensas.itens.map((i) => (i.quantidade > 1 ? `${i.quantidade}× ` : '') + i.nome).join(', '),
+    rec: [...(a.recompensas.chaves && t.chave ? [(a.recompensas.chaves > 1 ? `${a.recompensas.chaves}× ` : '') + t.chave.nome] : []), ...a.recompensas.itens.map((i) => (i.quantidade > 1 ? `${i.quantidade}× ` : '') + i.nome)].join(', '),
+  })),
+})
 const BUSCAS: Record<string, () => Promise<unknown>> = {
   virtudes: async () => ({ ...(await pede<object>('/api/virtudes')), textos: TEXTOS_VIRTUDES, semPrimeiro: SEM_PRIMEIRO_ARCANO, nomes: VIRTUDES, rotulos: AFINIDADE_ROTULO, custos: CUSTO_ESTAGIO }),
   /** A peça de perfil que o jogador está usando (a moldura primeiro). */
@@ -214,32 +244,14 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
   torres: async () => {
     const p = await pede<TorresPayload>('/api/torres')
     if (!p.liberado) return p
-    const falta = (n: number, um: string, varios: string) => (n === 1 ? `Falta 1 ${um}` : `Faltam ${n} ${varios}`)
     return {
       liberado: true,
       galoVista: p.apresentacao.galoVista,
       reflexaoPendente: p.apresentacao.reflexaoPendente,
-      torres: p.torres.map((t) => ({
-        id: t.id,
-        nome: semMarca(t.nome),
-        tipo: t.tipo,
-        tema: t.tema,
-        npc: { id: t.npc.id, nome: t.npc.nome, titulo: t.npc.id === 'desconhecido' ? '' : (t.npc.titulo ?? '') },
-        essencia: semMarca(t.essencia.nome),
-        ess: t.essencia.quantidade,
-        chave: t.chave && { nome: t.chave.nome, q: t.chave.quantidade },
-        concluidos: t.concluidos,
-        andares: t.andares.map((a) => ({
-          n: a.n,
-          t: semMarca(a.titulo),
-          st: a.estado === 'concluido' ? 'vencido' : a.estado === 'trancado' ? 'trancado' : a.podeSubir ? 'pronto' : 'preso',
-          custo: a.custo,
-          faltaEss: a.faltaEssencias,
-          falta: a.estado === 'trancado' ? `Requer o andar ${ROMANO[a.n - 1] ?? a.n - 1}` : a.faltaEssencias ? falta(a.faltaEssencias, 'essência', 'essências') : a.faltaChaves ? falta(a.faltaChaves, 'chave', 'chaves') : '',
-          chaves: a.chaves.map((k) => ({ torre: k.torre, nome: k.nome + (a.gastaChaves ? ' (gasta)' : ''), q: k.quantidade, tem: k.tem })),
-          rec: [...(a.recompensas.chaves && t.chave ? [(a.recompensas.chaves > 1 ? `${a.recompensas.chaves}× ` : '') + t.chave.nome] : []), ...a.recompensas.itens.map((i) => (i.quantidade > 1 ? `${i.quantidade}× ` : '') + i.nome)].join(', '),
-        })),
-      })),
+      galoFa: p.apresentacao.galoFa,
+      pular: p.pularApresentacao,
+      galoCena: CENA_GALO_TORRES,
+      torres: p.torres.map(torreV3),
     }
   },
   mapa: async () => {
@@ -247,6 +259,7 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
     if (!m.liberado) return m
     return { liberado: true, ap: m.boneco ?? bonecoInicial(m.aparencia, null), novo: !m.boneco && !m.aparencia, espelhoUsado: m.espelhoUsado, custo: ESPELHO_MINUTOS, reserva: m.reserva, etapa: m.equipe ? 3 : m.etapa, visita: m.visita, timeDeltaMs: m.timeDeltaMs }
   },
+  catedral: () => pede<CatedralPayload>('/api/catedral'),
   jogos: async () => ({ jogos: (await pede<{ games: number }>(arcadeKey('stats'))).games }),
 }
 
@@ -284,7 +297,7 @@ function Palco() {
   // o que cobre o quadro: a tela da versão atual, uma cena com NPC ou a revelação da Sala de Jogos
   const cena = !!cenas.aberta
   // a cena em pixel da Casa, entre o Sistema e o que abre por cima
-  const [lugar, setLugar] = useState<{ n: number; src: string; estado: 'abre' | 'pronto' | string } | null>(null)
+  const [lugar, setLugar] = useState<{ n: number; src: string; nome: string; estado: 'abre' | 'pronto' | string } | null>(null)
   const sobreLugar = !!cima || cena || state.arcadeReveal
   const coberto = sobreLugar || !!lugar
   const quadro = useRef<HTMLIFrameElement>(null)
@@ -491,8 +504,9 @@ function Palco() {
   /* ---- a cena em pixel: entrar num cômodo da Casa e sair dela (pelo botão, pela porta ou pelo voltar do aparelho) ---- */
   const lugarRef = useRef(lugar)
   lugarRef.current = lugar
-  const entra = useCallback((c: string, visita = false) => {
-    setLugar((l) => ({ n: (l?.n ?? 0) + 1, src: `/v3/cena?c=${COMODOS.includes(c) ? c : 'sala'}${visita ? '&visita' : ''}${new URLSearchParams(window.location.search).has('foto') ? '&foto' : ''}`, estado: 'abre' }))
+  const entra = useCallback((onde: string, visita = false) => {
+    const [c, torre, galo] = onde.split(':') // 'torre:imperador:galo': a torre, com a apresentação do Galo
+    setLugar((l) => ({ n: (l?.n ?? 0) + 1, src: `/v3/cena?c=${COMODOS.includes(c) ? c : 'sala'}${visita ? '&visita' : ''}${c === 'torre' ? `&t=${encodeURIComponent(torre ?? '')}${galo ? '&galo' : ''}` : ''}${new URLSearchParams(window.location.search).has('foto') ? '&foto' : ''}`, nome: c === 'torre' ? 'A torre' : c === 'igreja' ? 'A Catedral' : 'A Casa', estado: 'abre' }))
   }, [])
   const saiLugar = useCallback((depois?: () => void) => {
     const tinha = lugarRef.current && (window.history.state as { v3Lugar?: boolean } | null)?.v3Lugar
@@ -505,7 +519,11 @@ function Palco() {
   const abre = useCallback(
     (nome: string) => {
       const jogo = PARA_JOGO[nome] ?? nome
-      const v3 = DO_JOGO[nome] ?? nome
+      if (nome === 'igreja' && !travaDe('casa')) {
+        fecha(() => entra('igreja'))
+        return
+      }
+      const v3 = nome === 'igreja' ? 'casa' : (DO_JOGO[nome] ?? nome)
       if (NO_V3.has(v3)) {
         const vai = () => {
           const w = quadro.current?.contentWindow
@@ -517,7 +535,7 @@ function Palco() {
       marcaVisto(jogo, travaDe(jogo))
       setCima(jogo)
     },
-    [fecha, saiLugar, marcaVisto, travaDe],
+    [fecha, saiLugar, marcaVisto, travaDe, entra],
   )
 
   // a cena da Casa também ganha a entrada dela, por baixo da de quem abrir por cima
@@ -539,7 +557,7 @@ function Palco() {
   // a cena não ficou de pé: oferece tentar de novo ou sair
   useEffect(() => {
     if (lugar?.estado !== 'abre') return
-    const t = window.setTimeout(() => setLugar((l) => (l?.estado === 'abre' ? { ...l, estado: 'A Casa não respondeu.' } : l)), ESPERA_MS + 4000)
+    const t = window.setTimeout(() => setLugar((l) => (l?.estado === 'abre' ? { ...l, estado: `${l.nome} não respondeu.` } : l)), ESPERA_MS + 4000)
     return () => window.clearTimeout(t)
   }, [lugar?.n, lugar?.estado])
   // o voltar do aparelho fecha a tela de cima: ela ganha uma entrada própria no histórico (o quadro tem as dele)
@@ -813,6 +831,56 @@ function Palco() {
       fechaCena: (k?: string) => agora.current.saiLugar(k && k !== 'casa' ? () => agora.current.abre(k) : undefined),
       cenaPronta: (erro?: string) => setLugar((l) => l && { ...l, estado: erro || 'pronto' }),
       /** O espelho e o guarda-roupa. A mesma chave no segundo pedido: se o primeiro chegou, não cobra de novo. */
+      // a Catedral: o servidor sorteia; o pedido repetido (resposta perdida) devolve o mesmo resultado
+      catedral: async (c: { op: string; prece?: string; oferenda?: string; chave?: string; fim?: string; escolhas?: string[] }) => {
+        const f = new URLSearchParams(window.location.search).get('forca')
+        const forca = f !== null && /^\d$/.test(f) ? { forca: Number(f) } : {}
+        const corpo =
+          c.op === 'orar' ? { action: 'orar', prece: c.prece, idem: crypto.randomUUID(), ...forca }
+          : c.op === 'ritual' ? { action: 'ritual', oferenda: c.oferenda, idem: c.chave, ...forca }
+          : c.op === 'caos' ? { action: 'visita.caos' }
+          : c.op === 'fim' ? { action: 'visita.fim', fim: c.fim, escolhas: c.escolhas }
+          : null
+        if (!corpo) return { ok: false, erro: 'Ação desconhecida.' }
+        const manda = () => comPrazo('/api/catedral', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) })
+        try {
+          const { r, j } = await manda().catch(manda)
+          if (!r.ok || !j?.ok) return { ok: false, erro: j?.error ?? 'A Catedral não respondeu. Tente de novo.' }
+          if (j.timeDeltaMs) dispatch({ type: 'ADD_TIME', ms: j.timeDeltaMs })
+          return j
+        } catch {
+          return { ok: false, erro: 'Sem resposta do servidor. Confira a conexão.' }
+        }
+      },
+      /** Dentro da torre: subir um andar, a oferta do Galo e o fim da apresentação. Quem cobra e entrega é o servidor. */
+      torre: async (c: { op: string; torre?: string; andar?: number; aceitar?: boolean; antes?: boolean | null }) => {
+        const corpo =
+          c.op === 'sobe' ? { action: 'subir', torre: c.torre, andar: c.andar }
+          : c.op === 'fa' ? { action: 'galo.fa', aceitar: !!c.aceitar }
+          : c.op === 'visto' ? { action: 'galo.visto' }
+          : null
+        if (!corpo) return { ok: false, erro: 'Ação desconhecida.' }
+        const manda = () => comPrazo('/api/torres', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) })
+        let repetiu = false
+        try {
+          const { r, j } = await manda().catch(() => {
+            repetiu = true
+            return manda()
+          })
+          if (c.op === 'sobe') {
+            if (r.ok && j?.ok) return { ok: true, torre: torreV3((j as SubirResposta).torre) }
+            // a primeira resposta se perdeu, mas o andar já tinha sido pago: segue daqui
+            if (repetiu && r.status === 409) {
+              const p = await pede<TorresPayload>('/api/torres')
+              const t = p.liberado && p.torres.find((x) => x.id === c.torre)
+              if (t && t.concluidos >= Number(c.andar)) return { ok: true, torre: torreV3(t) }
+            }
+          } else if (r.ok && j?.ok) return { ok: true, fa: !!j.galoFa, ganhou: !!j.concedido || (repetiu && c.antes === null && !!c.aceitar && !!j.galoFa) }
+          return { ok: false, erro: j?.error ?? 'A torre não respondeu. Tente de novo.' }
+        } catch {
+          return { ok: false, erro: 'Sem resposta do servidor. Confira a conexão.' }
+        }
+      },
       boneco: async (ap: Boneco) => {
         const idem = crypto.randomUUID()
         const manda = () => comPrazo('/api/casa/mapa', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'boneco.salvar', boneco: ap, idem, genero: saveRef.current.profile.gender }) })
@@ -1016,10 +1084,10 @@ function Palco() {
       </div>
       {lugar && (
         <div className="v3-lugar" inert={sobreLugar}>
-          <iframe key={lugar.n} ref={quadroLugar} src={lugar.src} title="A Casa" />
+          <iframe key={lugar.n} ref={quadroLugar} src={lugar.src} title={lugar.nome} />
           {lugar.estado !== 'pronto' && (
             <div className={claro ? 'v3-espera claro' : 'v3-espera'}>
-              <p role="status">{lugar.estado === 'abre' ? 'Abrindo a Casa…' : lugar.estado}</p>
+              <p role="status">{lugar.estado === 'abre' ? `Abrindo ${lugar.nome.toLowerCase().replace(/ c/, ' C')}…` : lugar.estado}</p>
               {lugar.estado !== 'abre' && (
                 <div>
                   <button type="button" onClick={() => setLugar((l) => l && { ...l, n: l.n + 1, estado: 'abre' })}>

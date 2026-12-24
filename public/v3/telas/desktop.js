@@ -69,7 +69,8 @@
       ['calendario', 'Calendário', () => !SIS.ciclo() ? 'Eventos e presença' : marcou() ? 'Presença marcada' : 'Marcar presença', () => !!SIS.ciclo() && !marcou(), 'check-in eventos presença'],
       ['corporacoes', 'Corporações', () => 'Grupos de jogadores', 0, 'clã grupo guilda companhia']]],
     ['Lugares', [
-      ['casa', 'Casa', () => D().galo ? 'O Galo na porta' : 'Confecção e Pacotes', () => D().galo, 'quarto oficina sala confecção catedral igreja'],
+      ['casa', 'Casa', () => D().galo ? 'O Galo na porta' : 'Confecção e Pacotes', () => D().galo, 'quarto oficina sala confecção'],
+      ['igreja', 'Igreja', () => 'Catedral de Damasco', 0, 'catedral damasco prece oferenda altar'],
       ['poco', 'Poço', () => 'Moedas e balde', 0, 'milagres moedas dracma gacha balde'],
       ['torres', 'Torres', () => 'Andares e essências', 0, 'ruptura essências chaves andares'],
       ['trocas', 'Sala de Trocas', () => 'Trocas às cegas', 0, 'trocar cartas'],
@@ -81,7 +82,7 @@
       ['mesa', 'Mesa da equipe', () => 'Casos e jogadores', 0, 'dealer anfitrião casos recompensas']]],
   ];
   const DE = {}; TODAS.forEach(([, l]) => l.forEach(x => DE[x[0]] = x));
-  const aberta = k => !D().travas[k] && !D().ocultas.includes(k), tenta = (f, v) => { try { return f ? f() : v } catch { return v } };
+  const aberta = k => k === 'igreja' ? aberta('casa') : !D().travas[k] && !D().ocultas.includes(k), tenta = (f, v) => { try { return f ? f() : v } catch { return v } };
   const cabe = k => !!DE[k] && !!SIS.telas[k] && aberta(k);   // pode virar janela: só o que já é v3
   const agora = () => SIS.atual() === 'oficina' ? 'casa' : SIS.atual();   // a Oficina é a Casa por dentro
   const limpo = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

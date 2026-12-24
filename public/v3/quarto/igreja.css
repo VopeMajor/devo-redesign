@@ -1,0 +1,175 @@
+/* DEVO v3 · Catedral de Damasco: a figura do Erick, a janela do altar, o resultado e a escolha do destino. A cena é sempre noite; só as janelas mudam de tema. */
+body.em-igreja .onde .n{white-space:nowrap}
+.ig-negro{position:absolute;inset:0;z-index:2;background:#060405;opacity:0;pointer-events:none;transition:opacity 0s linear}
+body.em-igreja #mundo{z-index:1}body.em-igreja .conversa{z-index:4}
+@media (min-width:761px){body.em-igreja #mundo{z-index:auto}}
+/* retrato na caixa */
+.cv-retrato.com-arte canvas{display:none}
+.cv-retrato .ig-r{position:absolute;inset:0;overflow:hidden}
+.cv-retrato .ig-r img{position:absolute;left:50%;top:10px;height:552px;translate:-50% 0;image-rendering:pixelated}
+.conversa[data-quem=erick] .cv-nome{color:var(--ouro)}html[data-tema=claro] .conversa[data-quem=erick] .cv-nome{color:#7a5200}
+/* o Erick ocupando a tela */
+.ig-fig{position:absolute;inset:0;z-index:3;overflow:hidden;opacity:0;transition:opacity .4s linear;pointer-events:none;background:linear-gradient(180deg,rgba(8,5,6,.62) 45%,rgba(8,5,6,.97) 92%)}
+.ig-fig.on{opacity:1}
+.ig-fig .luz{position:absolute;inset:0;background:radial-gradient(48% 34% at 50% 30%,rgba(255,186,96,.46),rgba(190,110,50,.18) 55%,transparent)}
+.ig-fig img{position:absolute;left:50%;translate:-50% 0;image-rendering:pixelated;filter:drop-shadow(0 12px 18px #000);transition:height .5s var(--ease),top .5s var(--ease)}
+/* a janela do altar */
+.veu-t.ig-veu,html[data-tema] .veu-t.ig-veu.veu{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.no-altar .marcas,body.no-altar .dica-teclas{opacity:0}
+.veu-t .jan.sis-janela.ig-al{width:500px}
+.ig-al>header h2,.ig-rua header h2{font:inherit;letter-spacing:inherit;color:inherit;margin:0}
+.al-ab{display:flex;gap:8px;margin:0 0 12px;position:relative;z-index:3}
+.al-ab button{flex:1;min-height:46px;font:700 13px var(--fonte);letter-spacing:.16em;text-transform:uppercase;color:var(--texto2);background:var(--vidro);border:1px solid var(--vidro-borda);cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);transition:color .15s,border-color .15s}
+.al-ab button:hover{border-color:var(--fio);color:var(--texto)}
+.al-ab [aria-selected=true],.al-ab [aria-selected=true]:hover{color:#fff;background:linear-gradient(180deg,#1f5f9c,#143f70);border-color:var(--fio)}
+.al-c{position:relative;z-index:3}.al-c.vem{animation:igVem .22s var(--ease)}@keyframes igVem{from{opacity:.2;transform:translateY(6px)}}
+.al-of{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.al-of button,.al-or button{position:relative;border:1px solid var(--vidro-borda);background:#0b1730;color:#e9f2ff;cursor:pointer;transition:border-color .15s,transform .15s}
+.al-of button{display:grid;place-items:center;min-height:72px;padding:6px 2px}
+.al-of img{width:56px;height:56px;image-rendering:pixelated}.al-of .zero img{opacity:.32;filter:grayscale(1)}
+.al-of small{font:700 14px var(--fonte);color:#c5d6ee;position:absolute;right:6px;top:3px}
+:is(.al-of,.al-or) button:hover{border-color:var(--fio)}:is(.al-of,.al-or) button:active{transform:translateY(1px)}
+:is(.al-of,.al-or) [aria-checked=true]{border-color:#ffc05a;box-shadow:inset 0 0 0 1px #ffc05a;background:radial-gradient(circle at 50% 40%,#5b4526,#0b1730 75%)}
+.al-or [aria-checked=true]{background:linear-gradient(90deg,#3b3029,#0b1730 70%)}
+.ig-al button:focus-visible,.ig-rua button:focus-visible,.ig-res button:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px #0a1428}
+.al-fi{margin-top:12px}.al-fi h3{font:700 22px 'Noto Serif',serif;margin:0 0 4px;color:var(--texto)}.al-fi p{margin:0 0 12px;min-height:4.35em;font:500 15px/1.45 'Noto Serif',serif;color:var(--texto2);text-wrap:pretty}
+.al-pr{display:grid;gap:7px;margin:0 0 14px}.al-pr :is(div,button){display:grid;grid-template-columns:1fr auto;gap:3px 10px;font:600 15px var(--fonte)}.al-pr b{font-variant-numeric:tabular-nums}
+.al-pr i{grid-column:1/3;height:6px;background:color-mix(in srgb,var(--texto2) 24%,transparent);position:relative}.al-pr i::after{content:"";position:absolute;inset:0;width:var(--p);background:var(--c)}
+.al-pr .ben{color:#ffdb94;--c:#e9b04c}.al-pr .mal{color:#ff9aa4;--c:#d8394c}.al-pr .nada{color:var(--texto2);--c:#8fa3bd}
+html[data-tema=claro] .al-pr .ben{color:#6f4a00;--c:#b57d12}html[data-tema=claro] .al-pr .mal{color:#a3142b}html[data-tema=claro] .al-pr .nada{--c:#62779a}
+.al-or{display:grid;gap:8px;margin-bottom:14px}.al-or button{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 12px;min-height:58px}
+.al-or b{font:700 22px 'Noto Serif',serif;color:#ffc05a;align-self:flex-start}.al-or strong{display:block;font:700 17px 'Noto Serif',serif;color:#f2f7ff}.al-or small{display:block;font:500 14px/1.4 'Noto Serif',serif;color:#b9cbe4}
+.al-or em{margin-left:auto;font:700 20px var(--fonte);color:#ffdb94;white-space:nowrap}.al-or [aria-disabled=true]{cursor:default;background:rgba(20,44,84,.5)}.al-or [aria-disabled=true] :is(strong,small,b,em){color:#9fb4d2}.al-or [aria-disabled=true][aria-checked=true] :is(b,em){color:#ffdb94}.al-or [aria-disabled=true][aria-checked=true] strong{color:#fff}
+.al-hj{margin:0 0 12px;text-align:center;font:600 14px var(--fonte);color:var(--texto2)}.al-hj b{color:#ffc05a}html[data-tema=claro] .al-hj b{color:#6f4a00}
+.ig-al .al-vai{width:calc(100% - 22px);margin:0 11px;white-space:nowrap}.ig-al .al-vai[disabled]{opacity:.6;cursor:default}
+/* o resultado */
+.ig-res{position:absolute;inset:0;z-index:5;display:grid;place-content:end center;justify-items:center;text-align:center;padding:0 26px 60px;color:#e9dfd0}
+.ig-res.on{background:linear-gradient(180deg,rgba(8,5,6,0) 38%,#080506 72%);animation:igSurge .45s var(--ease)}.ig-res.sai{opacity:0;transition:opacity .24s}
+@keyframes igSurge{from{opacity:0}}
+.ig-res .bt{min-width:220px}.ig-res .pula{min-width:140px;color:#e9f2ff;background:rgba(8,14,30,.72)}
+.ig-res small{font:700 13px var(--fonte);letter-spacing:.3em;text-transform:uppercase;color:#ffc05a}
+.ig-res h2{font:700 32px/1.15 'Noto Serif',serif;margin:8px 0 10px;color:#fff3d8;text-wrap:balance}.ig-res p{font:500 18px/1.5 'Noto Serif',serif;margin:0 0 22px;max-width:32ch;text-wrap:balance}
+.ig-res .gan{display:flex;align-items:center;gap:14px;max-width:none;font:700 24px/1.2 var(--fonte);color:#ffdb94}.ig-res .gan img{width:64px;height:64px;object-fit:contain}
+.ig-res.m small{color:#ff8b8b}.ig-res.m h2{color:#ffdcd6}.ig-res.n small{color:#a9bbd2}.ig-res.n h2{color:#e3e9f1}
+/* sair de casa */
+.veu-t .ig-dest{list-style:none;margin:0;padding:0;display:grid;gap:10px;position:relative;z-index:3}
+.ig-dest button{width:100%;display:flex;align-items:stretch;gap:0;min-height:92px;padding:0;text-align:left;color:#e9f2ff;border:1px solid var(--vidro-borda);background:#0b1730;cursor:pointer;overflow:hidden;transition:border-color .15s,transform .15s}
+.ig-dest button:hover,.ig-dest button:focus-visible{border-color:#8fe3ff}.ig-dest button:active{transform:translateY(1px)}
+.ig-dest span{align-self:center;padding:10px 16px}.ig-dest b{display:block;font:700 19px 'Noto Serif',serif}.ig-dest small{font:500 14px/1.4 'Noto Serif',serif;color:#b9cbe4}
+.ig-dest .vista{flex:none;width:132px;background:#070c1a center/cover no-repeat;border-right:1px solid var(--vidro-borda)}
+.ig-dest .catedral{image-rendering:pixelated;background-image:url(igreja/fora.webp);background-size:300px auto;background-position:50% 20%}
+.ig-dest .oculta .catedral{filter:brightness(.28) saturate(.4)}
+.ig-dest .torres{background:url(../gravura/ilha-tinta-p.webp) 50% 40%/210px auto no-repeat,#070c1a}
+.ig-dest .sistema{background-image:url(igreja/sistema.webp);background-size:cover}
+@media (min-width:761px){.veu-t.ig-veu{display:flex;align-items:center;justify-content:flex-end;padding:calc(var(--b) + 8px) 24px 16px}}
+@media (max-width:760px){
+  .cv-retrato .ig-r img{height:400px;top:2px}
+  .veu-t.ig-veu.veu{padding:0 6px 6px}.veu-t .jan.sis-janela.ig-al{width:100%}
+  .ig-res{padding-bottom:max(48px,env(safe-area-inset-bottom))}
+  .ig-res.m h2{font-size:28px}
+  .ig-dest .vista{width:104px}
+}
+@media (max-width:760px) and (max-height:700px){.al-of button{min-height:60px;padding:2px}.al-of img{width:48px;height:48px}.al-fi{margin-top:8px}.al-fi h3{font-size:19px}.al-fi p{font-size:14px;min-height:0;margin-bottom:8px}.al-pr{gap:4px;margin-bottom:10px}.al-pr :is(div,button){font-size:14px}.al-or button{padding:6px 10px;min-height:50px}.al-or strong{font-size:16px}.al-or small{font-size:13px}.al-ab{margin-bottom:8px}.al-hj{margin-bottom:8px}.ig-res{padding-bottom:26px}.ig-res h2{font-size:26px}.ig-res p{font-size:16px;margin-bottom:14px}}
+@media (prefers-reduced-motion:reduce){.ig-fig,.ig-fig img,.ig-negro,.ig-res{transition:none}.al-c.vem,.ig-res.on{animation:none}}
+/* ---------- acertos da 1ª rodada dos críticos ---------- */
+/* a cena é sempre noite: o palco em volta também */
+html body.em-igreja .palco{background:#060405}html body.em-igreja .palco::before{opacity:0}
+body.em-igreja .mundo::before,body.em-igreja .mundo::after{display:none}
+.ig-res:not(.on){background:linear-gradient(180deg,rgba(8,5,6,0) 62%,#080506 84%)}
+html .ig-res .bt.pula{color:#e9f2ff;background:#0b1730;border-color:#6f9cc4}
+.ig-res.luz{background:linear-gradient(180deg,rgba(8,5,6,0) 55%,#080506 78%)}
+.al-or small,.ig-dest small{text-wrap:balance}
+/* tema claro: os quadros são de vidro claro; só o desenho fica no escuro */
+html[data-tema=claro] :is(.al-or,.ig-dest) button{background:#fff;color:var(--texto);border-color:#9db4d0}
+html[data-tema=claro] .al-or strong{color:var(--texto)}html[data-tema=claro] :is(.al-or,.ig-dest) small{color:#41587a}
+html[data-tema=claro] .al-or :is(b,em){color:#7a5200}
+html[data-tema=claro] .al-or [aria-checked=true]{background:linear-gradient(90deg,#fff0cf,#fff 70%);border-color:#b57d12;box-shadow:inset 0 0 0 1px #b57d12}
+html[data-tema=claro] .al-or [aria-disabled=true]{filter:none;background:#eef3f9;border-color:#c9d6e6;box-shadow:none}
+html[data-tema=claro] .al-or [aria-disabled=true] :is(strong,small,b,em){color:#53688a}
+html[data-tema=claro] .ig-al .al-vai[disabled]{opacity:1;color:#53688a}
+.ig-dest .oculta .catedral{filter:brightness(.5) saturate(.55)}
+@media (min-width:761px){
+  body.em-igreja .dica-teclas{left:24px;transform:none;background:var(--fundo2)}
+  body.em-igreja #mundo{border-color:transparent;box-shadow:none}
+  body.em-igreja #cena{-webkit-mask:linear-gradient(90deg,transparent,#000 44px calc(100% - 44px),transparent);mask:linear-gradient(90deg,transparent,#000 44px calc(100% - 44px),transparent)}
+}
+@media (pointer:coarse),(max-width:760px){.cv-segue kbd{display:none}}
+@media (max-width:760px){
+  .al-pr.duas{grid-template-columns:1fr 1fr;gap:14px}
+  .veu-t .jan.sis-janela.ig-al{padding-bottom:max(22px,calc(env(safe-area-inset-bottom) + 16px))}
+  .veu-t.ig-rua.veu{padding:0 6px 6px}
+}
+@media (max-width:760px) and (max-height:719px){
+  .ig-res.on{background:linear-gradient(180deg,rgba(8,5,6,0) 47%,#080506 59%)}
+  .ig-res .gan{font-size:20px;gap:10px;white-space:nowrap}.ig-res .gan img{width:48px;height:48px}
+}
+.ig-fig img{top:0;height:460px;translate:none;transform-origin:50% 0;transition:transform .5s var(--ease)}
+.ig-res .cx{display:grid;justify-items:center}.ig-res .casa{margin-top:10px}
+body.em-igreja .jan{backdrop-filter:none;-webkit-backdrop-filter:none}
+.ig-al .al-ab button:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--fio)}
+.ig-al .al-ab [aria-selected=true]:focus-visible{box-shadow:inset 0 0 0 3px #fff}
+.ig-al{display:flex;flex-direction:column;max-height:100%}.ig-al[hidden]{display:none}.ig-al>*{flex:none}
+.ig-al .al-c{display:flex;flex-direction:column}.al-c .al-vai{margin-top:auto!important}
+.al-hoje{display:grid;gap:2px;justify-items:center;text-align:center;margin:0 0 12px;padding:10px 12px;border:1px solid var(--vidro-borda);background:#0b1730}
+.al-hoje small{font:700 12px var(--fonte);letter-spacing:.18em;text-transform:uppercase;color:#b9cbe4}.al-hoje b{font:700 20px 'Noto Serif',serif;color:#e3e9f1}.al-hoje span{font:600 15px var(--fonte);color:#c5d6ee}
+.al-hoje.ok{border-color:#ffc05a}.al-hoje.ok :is(b,span){color:#ffdb94}
+html[data-tema=claro] .al-hoje{background:#fff;border-color:#9db4d0}html[data-tema=claro] .al-hoje :is(small,span){color:#41587a}html[data-tema=claro] .al-hoje b{color:var(--texto)}
+html[data-tema=claro] .al-hoje.ok{border-color:#b57d12;background:#fff7e6}html[data-tema=claro] .al-hoje.ok :is(b,span){color:#6f4a00}
+.al-or [aria-disabled=true][aria-checked=true]{filter:none}
+.al-hj.pisca{animation:igPisca .5s 1}@keyframes igPisca{50%{background:rgba(255,192,90,.35)}}
+@media (max-width:760px){.ig-fig img{filter:none}}
+@media (min-width:761px) and (max-height:760px){.veu-t .jan.sis-janela.ig-al{padding:24px 44px 26px}.al-fi p{min-height:0;font-size:14px}.al-or button{min-height:50px;padding:7px 12px}}
+/* celular deitado ou zoom grande: duas colunas */
+@media (min-width:600px) and (max-height:560px){
+  .veu-t.ig-veu.veu{padding:calc(var(--b) + 4px) 8px 4px;justify-content:center;align-items:flex-start}
+  .veu-t .jan.sis-janela.ig-al{width:min(760px,100%);padding:14px 26px 16px;--osc:48px}.ig-al>header.cab{margin-bottom:6px!important}.ig-al .x{top:-6px!important}
+  .al-ab{margin:0 0 8px}.al-ab button{min-height:44px}
+  .ig-al .al-c{display:grid;grid-template-columns:1.1fr 1fr;grid-auto-rows:min-content;column-gap:18px;flex:0 1 auto;min-height:0!important;overflow-y:auto;padding:4px}
+  .al-or{grid-row:1/9;margin:0;gap:6px}.al-or button{min-height:52px;padding:5px 10px}.al-pr.duas{grid-template-columns:1fr}
+  .al-fi{display:contents}.al-of{grid-column:1;grid-row:1}.al-of button{min-height:56px}.al-of img{width:44px;height:44px}.al-fi h3{grid-column:1;grid-row:2;font-size:18px;margin:6px 0 0}.al-fi p{grid-column:1;grid-row:3;margin:0}.al-fi .al-pr{grid-column:2;grid-row:1/3}
+  .al-c .al-vai{grid-column:2;margin-top:0!important}
+  .ig-rua .ig-dest{grid-template-columns:repeat(3,1fr)}.ig-rua .ig-dest button{flex-direction:column;min-height:0;height:100%}.ig-rua .ig-dest .vista{width:100%;height:72px;border:0}.ig-rua .ig-dest span{align-self:flex-start;padding:8px 10px}
+  .veu-t.ig-rua .jan.sis-janela{padding:18px 26px 20px;--osc:48px}
+  #cena{transition:translate .5s var(--ease)}.palco:has(.ig-res) #cena{translate:-20% 0}
+  .ig-res{padding:0 4% 0 56%;place-content:center}.ig-res:is(.on,.on.luz){background:linear-gradient(90deg,rgba(8,5,6,0) 44%,#080506 62%)}.ig-res:not(.on){background:none}.ig-res h2{font-size:26px;margin:4px 0 8px}.ig-res p{font-size:16px;margin-bottom:14px}
+}
+@media (prefers-reduced-motion:reduce){.al-hj.pisca{animation:none}}
+.ig-al .al-vai{flex:none}
+@media (max-width:760px){html[data-tema=claro] body.em-igreja .ctl{background:var(--fundo2)}}
+/* ---------- acertos da 2ª rodada ---------- */
+.ig-veu{--b:var(--barra)}.veu-t.ig-veu:not(.ig-rua){top:var(--barra);--b:0px}
+.ig-al .al-vai{transition:opacity .2s}.ig-al.cedo .al-vai:not(:disabled){opacity:.5}
+html[data-tema=claro] .ig-al .al-or button[role=radio]:focus-visible{outline:3px solid #155f96;outline-offset:2px}
+html[data-tema=claro] .al-or [aria-disabled=true][aria-checked=true]{background:#fff7e6;border-color:#b57d12;box-shadow:inset 0 0 0 1px #b57d12}
+html[data-tema=claro] .veu-q .ig-al .bt.sim.al-vai:disabled{opacity:1;color:#53688a}
+html .ig-res .bt.casa{color:#e9f2ff;background:#0b1730;border-color:#6f9cc4}
+body.em-igreja.por-tab .mundo:has(#cena:focus)::before{content:"";display:block;position:absolute;inset:0;width:auto;height:auto;border:0;z-index:4;pointer-events:none;box-shadow:inset 0 0 0 3px #8fe3ff}
+.ig-abrindo{position:absolute;left:50%;bottom:22%;translate:-50% 0;z-index:12;margin:0;padding:10px 18px;color:#e9f2ff;background:#0b1730;border:1px solid var(--vidro-borda);font:600 15px var(--fonte);white-space:nowrap}
+@media (max-width:599px) and (max-height:500px){.ig-al .al-c{flex:0 1 auto;min-height:0!important;overflow-y:auto;padding:4px}.ig-rua .jan.sis-janela{max-height:100%;overflow-y:auto}}
+@media (prefers-reduced-motion:reduce){.ig-fig img,.ig-al .al-vai,body.em-igreja #cena{transition:none}}
+@media (min-width:600px) and (max-height:560px){body.em-igreja:not(.janela) #marcas{transition:opacity .2s .3s}}
+html[data-tema=claro] .al-or [aria-disabled=true][aria-checked=true] :is(strong,small){color:var(--texto)}html[data-tema=claro] .al-or [aria-disabled=true][aria-checked=true] :is(b,em){color:#7a5200}
+.ig-dest small{display:block}
+@media (max-width:760px) and (max-height:700px){.al-or [aria-disabled=true]:not([aria-checked=true]){display:none}.al-c .al-hoje{margin-block:4px 14px;padding-block:18px}}
+body[data-c=fachada] :is(.ctl,.dica-teclas){visibility:hidden}
+.ig-res.so{place-content:center;padding:0 20px}.ig-res.so.on{background:#060405}.ig-res.so h2{color:var(--texto)}.ig-res.so p{color:var(--texto2)}.ig-res.so .jan{display:grid;justify-items:center;width:min(420px,100%);padding:48px 44px 44px;text-align:center}
+@media (min-width:600px) and (max-width:760px) and (max-height:560px){.veu-t .jan.sis-janela.ig-al{margin:0}.veu-t.ig-veu:not(.ig-rua).veu{justify-content:flex-end}}
+@media (min-width:761px) and (max-height:560px){.veu-t.ig-veu:not(.ig-rua).veu{justify-content:flex-end}.veu-t .jan.sis-janela.ig-al{width:64%;padding:12px 24px 14px}.ig-al .al-c{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);column-gap:14px}.al-or strong{font-size:14.5px;letter-spacing:-.01em}.al-or small{font-size:12.5px}.al-or button{padding:4px 8px;gap:8px}.al-or em{font-size:17px}.al-of{gap:6px}.al-of button{padding:2px;min-width:0}.al-fi p{font-size:13.5px}.al-pr :is(div,button){font-size:13.5px}.ig-al .al-vai{letter-spacing:.12em;padding:0 8px;margin-inline:6px}
+  .veu-t .jan.sis-janela.ig-al{align-self:stretch}.al-ab{margin-right:44px}
+  body.no-altar #cena{translate:-37% 0}.palco:has(.ig-res) #cena{translate:-25% 0}}
+
+/* tocar numa bênção ou maldição mostra o que ela faz */
+.al-pr button{padding:3px 6px;margin:-3px -6px;border:0;background:none;text-align:left;cursor:pointer;position:relative}.al-pr button::before{content:"";position:absolute;inset:-3px 0}
+.al-pr button span{white-space:nowrap}.al-pr u{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:7px;position:relative;font:700 12px/1 var(--fonte);letter-spacing:0;text-decoration:none;vertical-align:1px}.al-pr u::before{content:"";position:absolute;inset:2.5px;border:1px solid currentColor;transform:rotate(45deg)}
+.al-pr button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:inset 3px 0 0 var(--c)}
+.al-pr button:focus-visible{outline:2px solid #8fe3ff;outline-offset:1px}html[data-tema=claro] .al-pr button:focus-visible{outline-color:#155f96}
+.al-fi h3.ben{color:#ffdb94}.al-fi h3.mal{color:#ff9aa4}html[data-tema=claro] .al-fi h3.ben{color:#6f4a00}html[data-tema=claro] .al-fi h3.mal{color:#a3142b}
+body.em-igreja:not(.por-tab) #cena:focus-visible{box-shadow:none}
+@media (min-width:600px) and (max-height:560px){.al-pr button{margin-inline:0;padding-inline:0}.al-pr button[aria-pressed=true]{box-shadow:none}.al-pr :is(div,button){font-size:13px}.al-pr u{margin-left:4px}.ig-al .al-c{overflow-x:clip}}
+.al-de{display:block;font:700 12px var(--fonte);letter-spacing:.18em;text-transform:uppercase;color:var(--texto2);margin:0 0 3px}
+@media (max-width:760px) and (min-height:561px){.al-pr button{min-height:44px;margin-block:0;align-content:center}.al-pr:has(button){gap:2px}.al-pr button::before{inset:0}}
+@media (min-width:600px) and (max-height:560px){.al-de{display:none}}
+/* a fachada no celular: sem fio embaixo, o pé dela some no escuro */
+body.em-igreja[data-c=fachada] #cena{box-shadow:none}
+@media (max-width:760px) and (orientation:portrait){body.em-igreja[data-c=fachada] #cena{-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}}
+@media (max-width:760px) and (min-height:561px) and (max-height:700px){.al-pr button{min-height:38px}.al-de{display:none}}
