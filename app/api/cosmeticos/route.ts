@@ -101,8 +101,7 @@ export async function POST(req: Request) {
       case 'admin.asset':
         return Response.json({ ok: true, ...(await enviarAsset(me, { mime: b.mime, base64: b.base64 })) })
       case 'admin.conceder':
-        await concederCosmetico(me, s(b.playerId), s(b.key), s(b.motivo))
-        break
+        return Response.json({ ok: true, ...(await concederCosmetico(me, s(b.playerId), s(b.key), s(b.motivo))) })
       case 'admin.revogar':
         await revogarCosmetico(me, s(b.playerId), s(b.key), s(b.motivo))
         break

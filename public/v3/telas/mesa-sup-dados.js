@@ -25,7 +25,7 @@
     VN: { paus: 'Paus', copas: 'Copas', ouros: 'Ouros', espadas: 'Espadas', tacas: 'Taças', escudos: 'Escudos' }, AF: ['Excelente', 'Favorecida', 'Regular', 'Regular', 'Difícil', 'Deficiente'], CN: { player: 'Jogador', dealer: 'Dealer', anfitriao: 'Anfitrião', owner: 'Mesa alta' }, CUSTO: [0, 25, 50, 100, 200, 400, 800, 1600], ROM: ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'],
     CFG: null, ORDEM: {}, NOTAS: {}, MULT: [], LIM: [], TX: {}, FINAIS: { afin: false, lim: false }, CUSTA: 0,
     get EU() { return pid(M.UIDEU) }, soma: o => VS.reduce((s, v) => s + (o[v] || 0), 0), orig: j => j.arc.find(a => a.o), arcDe: (j, k) => j.arc.find(a => a.k === k),
-    pedeRec, pedeArte: a => !a ? null : a.includes('/') ? a : `/images/calendario/${a}-512.webp`, arteDe: (a, n) => a.includes('/') ? a.replace(/[<>"]/g, '') : `/images/calendario/${a}-${n}.webp`,
+    deRec, pedeRec, pedeArte: a => !a ? null : a.includes('/') ? a : `/images/calendario/${a}-512.webp`, arteDe: (a, n) => a.includes('/') ? a.replace(/[<>"]/g, '') : `/images/calendario/${a}-${n}.webp`,
     /* a tabela de afinidade inteira, com um só Arcano mudado: é assim que o servidor grava */
     tabela(k, ordem, ok) { const c = Z.CFG.afinidades, d = c.divergencias?.[k]; return { ...c, ordem: { ...c.ordem, [k]: Object.fromEntries(ordem.map((v, i) => [v, i + 1])) }, divergencias: d ? { ...c.divergencias, [k]: { ...d, confirmar: d.confirmar || !ok, confirmado: ok } } : c.divergencias } },
     /* a ordem original de quem tem divergência no texto do dono: as frases de DIF falam dela */

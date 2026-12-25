@@ -102,11 +102,19 @@ const MESA_LE: Record<string, string> = {
   calendario: '/api/calendario?view=mesa',
   convites: '/api/invites',
   jogador: '/api/staff?view=jogador',
+  catalogo: '/api/cosmeticos?view=admin',
+  historico: '/api/cosmeticos?view=historico',
+  posse: '/api/cosmeticos?view=posse',
+  poco: '/api/poco?view=premios',
+  casa: '/api/casa-inteira',
+  registro: '/api/casa-inteira?view=registro',
 }
 const NA_MESA: Record<string, Set<string>> = {
   record: new Set(['create', 'edit', 'status', 'group', 'admission', 'decision', 'entryPrizes', 'apply', 'red']),
   staff: new Set(['recompensa.propor', 'recompensa.aprovar', 'recompensa.rejeitar', 'recompensa.cancelar', 'recompensa.entregar', 'recompensa.desfazer', 'autorizacao.conceder', 'autorizacao.revogar', 'cargo.definir', 'dealer.transferir', 'desbloqueio.definir']),
-  cosmeticos: new Set(['plano.criar', 'plano.editar', 'plano.aprovar', 'plano.rejeitar', 'plano.cancelar', 'plano.distribuir']),
+  cosmeticos: new Set(['plano.criar', 'plano.editar', 'plano.aprovar', 'plano.rejeitar', 'plano.cancelar', 'plano.distribuir', 'admin.salvar', 'admin.asset', 'admin.conceder', 'admin.revogar']),
+  poco: new Set(['premio.salvar', 'premio.ativar', 'premio.remover', 'pesos.salvar', 'secao.item']),
+  'casa-inteira': new Set(['ajuste.salvar', 'ciclo.salvar', 'receita.salvar', 'receita.apagar', 'anuncio.salvar', 'anuncio.tirar']),
   salao: new Set(['avaliacao.lote', 'avaliacao.anuncio', 'evento.salvar', 'evento.remover', 'relogio.abrir', 'relogio.fechar', 'calendario.salvar', 'lote.editar', 'lote.cancelar']),
   corporacoes: new Set(['mesa.fundacao', 'mesa.classificar', 'mesa.escopo']),
   virtudes: new Set(['evoluir', 'arcano', 'potencial', 'afinidades', 'estagios', 'arcano-texto']),
@@ -1133,16 +1141,16 @@ function Palco() {
         }
       },
       /** Mesa da equipe: `le` traz as partes pedidas (a que falhar volta com o erro dela); o resto é um pedido ao servidor, sem repetir. */
-      mesa: async (c: { le?: string[]; q?: string; qv?: string; idv?: string; id?: string; tudo?: boolean; onde?: string; action?: string; [k: string]: unknown }) => {
+      mesa: async (c: { le?: string[]; q?: string; qv?: string; idv?: string; id?: string; assunto?: string; tudo?: boolean; onde?: string; action?: string; [k: string]: unknown }) => {
         const msg = (e: unknown) => (e instanceof Error && e.name !== 'TypeError' ? e.message : 'Sem resposta do servidor. Confira a conexão.')
         if (c.le) {
           const d: Record<string, unknown> = {}
           const falhas: Record<string, string> = {}
           await Promise.all(
             c.le.map(async (k) => {
-              if (!MESA_LE[k] || (k === 'jogador' && !c.id)) return
+              if (!MESA_LE[k] || ((k === 'jogador' || k === 'posse') && !c.id)) return
               const busca = k === 'jogadores' ? c.q : k === 'virtudes' ? c.qv : ''
-              const mais = k === 'virtudes' && c.idv ? `&id=${encodeURIComponent(c.idv)}` : k === 'jogador' ? `&id=${encodeURIComponent(c.id!)}&nivel=${c.tudo ? 'completo' : 'resumido'}` : busca ? `&q=${encodeURIComponent(busca)}` : ''
+              const mais = k === 'virtudes' && c.idv ? `&id=${encodeURIComponent(c.idv)}` : k === 'jogador' ? `&id=${encodeURIComponent(c.id!)}&nivel=${c.tudo ? 'completo' : 'resumido'}` : k === 'posse' ? `&jogador=${encodeURIComponent(c.id!)}` : k === 'registro' && c.assunto ? `&assunto=${encodeURIComponent(c.assunto)}` : busca ? `&q=${encodeURIComponent(busca)}` : ''
               try {
                 d[k] = await pede(MESA_LE[k] + mais)
               } catch (e) {

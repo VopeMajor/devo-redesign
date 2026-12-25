@@ -28,7 +28,7 @@
       v.toque = (d, b, V) => { if ('rele' in d) { SOM.tocar('toque'); v.le(V) } else if (tem()) toque?.call(v, d, b, V) };
       v.le = async V => {
         const tinha = tem(); if (erro) { erro = ''; if (!tinha && V.topo() === v) V.pinta('#frT') } const cara = tinha ? v.html() + v.pe() : '', tL = tinha ? 0 : setTimeout(() => V.O.viva() && V.topo() === v && fala('Lendo'), 700), r = await M.le(partes).catch(() => ({ d: {}, falhas: {} })); clearTimeout(tL); const leu = partes.every(k => k in r.d); if (!V.O.viva()) return;
-        if (!leu && tinha) return recibo('Sem resposta do servidor: a tela mostra a última leitura'); if (!leu) erro = Object.values(r.falhas)[0] || 'Sem resposta do servidor. Confira a conexão.';
+        if (!leu && tinha) return v.calado?.() || recibo('Sem resposta do servidor: a tela mostra a última leitura'); if (!leu) erro = Object.values(r.falhas)[0] || 'Sem resposta do servidor. Confira a conexão.';
         if (!tinha || v.html() + v.pe() !== cara) repinta(V, v); if (!tinha && V.topo() === v) fala(leu ? `${v.tit}: pronto` : erro);
       };
       return v;
@@ -268,7 +268,7 @@
             toque(d, b, V) { const f = F(); if (d.pa1) { f.papel = d.pa1; SOM.tocar('toque', .5); V.pinta(`[data-pa1="${d.pa1}"]`) } else if ('te' in d) { f.teste = !f.teste; SOM.tocar('toque', .5); b.setAttribute('aria-checked', f.teste) } else if ('ir' in d) gera(V, this) }, segura(k, V) { gera(V, this) } } });
       }
     }
-    Object.assign(K, { num, N, deit, nav, sm, md, mais, ck, cab, pagina, comum, bate, cont, area, contou, dia, dias, resgate, txtR, icoR, comLe, abre, grava, repinta });
+    Object.assign(K, { num, N, deit, nav, sm, md, mais, ck, cab, pagina, comum, bate, cont, area, contou, dia, dias, resgate, txtR, icoR, comLe, abre, grava, repinta, buscou, rebusca, denovo, ninguem, dizB, busca });
     return { virtudes, corporacoes, calendario, equipe, jogadores, convites };
   };
 })();

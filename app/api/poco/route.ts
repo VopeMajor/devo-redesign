@@ -23,6 +23,9 @@ export const dynamic = 'force-dynamic'
  *   'secao.item' { key, noPoco }      → { ok, key, noPoco }        (item dentro de cápsula/essência/estético)
  */
 
+/** Prêmio novo: o número do pedido vira o id, então repetir não cria dois. */
+const comNumero = (premio: Record<string, unknown>, idem: unknown) => (premio.novo === true && !premio.id && idem ? { ...premio, id: idem } : premio)
+
 function fail(err: unknown) {
   if (err instanceof RecordError) return Response.json({ ok: false, error: err.message, ...(err.code ? { code: err.code } : {}) }, { status: err.status })
   console.error('[poco]', err)
@@ -61,7 +64,7 @@ export async function POST(req: Request) {
       case 'balde.inspecionar':
         return Response.json({ ok: true, resultado: await inspecionarBalde(player.id) })
       case 'premio.salvar':
-        return Response.json({ ok: true, ...(await salvarPremio(player.id, (body.premio ?? {}) as Record<string, unknown>)) })
+        return Response.json({ ok: true, ...(await salvarPremio(player.id, comNumero((body.premio ?? {}) as Record<string, unknown>, body.idem))) })
       case 'premio.ativar':
         return Response.json({ ok: true, ...(await ativarPremio(player.id, body.id, body.ativo)) })
       case 'premio.remover':

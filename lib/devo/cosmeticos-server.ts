@@ -233,7 +233,7 @@ export async function salvarCosmetico(atorId: string, raw: Record<string, unknow
     const era = atual && toCosmetico(atual)
     if (raw.novo === true && atual) {
       // o mesmo pedido, repetido: já entrou
-      if (era && era.name === name && era.asset === asset && era.categoria === raw.categoria) return key
+      if (era && revCosmetico(era) === revCosmetico({ ...era, name, asset, rarity, origem, categoria: raw.categoria, description: str(raw.description, 300) || null, animado: raw.animado === true, poco: raw.poco === true, ordem: Math.floor(Number(raw.ordem ?? 500)), active: raw.active !== false })) return key
       throw mudou('Já existe um cosmético com este código. Mude o nome.')
     }
     if (raw.rev && (!era || raw.rev !== revCosmetico(era))) throw mudou()
@@ -254,6 +254,8 @@ export async function salvarCosmetico(atorId: string, raw: Record<string, unknow
     // arte em imagem do repositório: leva junto a janela/camadas conhecidas (sem apagar ajustes já gravados)
     const conhecida = IMAGENS_CATALOGO[asset]
     if (conhecida && lerImagem(atual?.meta?.imagem)?.base !== conhecida.imagem.base) Object.assign(meta, { imagem: conhecida.imagem })
+    // trocou por um arquivo ou endereço: a arte antiga não pode continuar por cima da nova
+    else if (!conhecida && era && era.asset !== asset) Object.assign(meta, { imagem: null })
     await upsertItemDef({ key, kind: 'cosmetico', name, description: str(raw.description, 300) || null, rarity, stackable: false, meta, active: raw.active !== false }, c)
     await run(c, "INSERT INTO admin_log (actor_id, action, ref, data) VALUES ($1, 'cosmetico.item', $2, $3)", [ator.id, key, JSON.stringify({ name, rarity, ...meta, active: raw.active !== false })])
     return key
@@ -303,9 +305,10 @@ export async function concederCosmetico(atorId: string, playerId: string, key: s
     const [p] = await run(c, 'SELECT 1 FROM players WHERE id = $1', [playerId])
     if (!p) throw new RecordError('Jogador não encontrado.', 404)
     // já tem, sem prazo: não há o que entregar de novo
-    if ((await run(c, 'SELECT 1 FROM player_items WHERE player_id = $1 AND item_key = $2 AND quantity > 0 AND expires_at IS NULL', [playerId, key])).length) return
+    if ((await run(c, 'SELECT 1 FROM player_items WHERE player_id = $1 AND item_key = $2 AND quantity > 0 AND expires_at IS NULL', [playerId, key])).length) return { jaTinha: true }
     await grantItem({ playerId, item: key, quantidade: 1, motivo: 'owner', ref: str(motivo, 120) || null, atorId: ator.id }, c)
     await run(c, "INSERT INTO admin_log (actor_id, action, target_id, ref, data) VALUES ($1, 'cosmetico.concedido', $2, $3, $4)", [ator.id, playerId, key, JSON.stringify({ motivo: str(motivo, 120) })])
+    return { jaTinha: false }
   })
 }
 

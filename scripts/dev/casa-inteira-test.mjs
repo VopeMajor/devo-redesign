@@ -262,7 +262,7 @@ await test('Registro: todo assunto responde em palavras, sem chave nem código d
     const l = await reg(t); assert(l.length <= 80, 'até 80')
     for (const x of l) { const s = `${x.a} ${x.para} ${x.x}`; assert(!/undefined|null|NaN|\[object|[0-9a-f]{8}-[0-9a-f]{4}|cosmetico:|dracma_|DEVO-[A-Z0-9]{4}/.test(s) && x.a !== 'Mudança da equipe', `${t}: ${s}`) }
   }
-  const c = (await reg('con'))[0]; eq([c.a, c.q, c.para], ['Convite gerado', anf.name, `mesa ${sfx}`], 'convite')
+  const c = (await reg('con')).find((x) => x.para === `mesa ${sfx}`); assert(c, 'convite no Registro'); eq([c.a, c.q, c.para], ['Convite gerado', anf.name, `mesa ${sfx}`], 'convite')
   eq((await owner.get('/api/casa-inteira?view=registro&assunto=x')).status, 400, 'assunto de fora')
 })
 

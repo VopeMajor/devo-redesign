@@ -38,6 +38,8 @@ export async function POST(req: Request) {
   const player = await getCurrentPlayer()
   if (!player) return Response.json({ ok: false, error: 'Sessão ausente.' }, { status: 401 })
   const b = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>
+  // item novo: o número do pedido vira o id, então repetir não cria dois
+  if (b.novo === true && !b.id) b.id = b.idem
   const faz: Record<string, () => Promise<object>> = {
     'ajuste.salvar': () => salvarAjuste(player.id, b),
     'ciclo.salvar': () => salvarCiclo(player.id, b),
