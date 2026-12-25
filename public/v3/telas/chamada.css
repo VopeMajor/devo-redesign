@@ -8,8 +8,9 @@
 .ch-veu .ml-fig>i{background:linear-gradient(transparent 0 44%,rgba(255,246,226,.75) 50%,transparent 56%) 0 -120%/100% 260% no-repeat,repeating-linear-gradient(0deg,rgba(14,14,18,.5) 0 1px,transparent 1px 4px);-webkit-mask:var(--fig) 50% 100%/contain no-repeat,linear-gradient(transparent 34%,#000 74%,transparent 98%);mask:var(--fig) 50% 100%/contain no-repeat,linear-gradient(transparent 34%,#000 74%,transparent 98%);-webkit-mask-composite:source-in;mask-composite:intersect;animation:chVarre 5.2s linear infinite}
 .ch-veu .ml-fig>b{background:var(--fig) 50% 100%/contain no-repeat;filter:brightness(1.8) saturate(.3);opacity:0;animation:chTreme 6.4s steps(1) infinite}
 .ml-fig .cone,.ml-fig .disco{position:absolute;left:50%;translate:-50% 0;pointer-events:none}
-.ml-fig .cone{bottom:-1%;width:86%;height:96%;background:linear-gradient(0deg,rgba(232,222,202,.5),rgba(220,209,189,.13) 45%,transparent 92%);clip-path:polygon(18% 100%,82% 100%,100% 0,0 0);-webkit-mask:linear-gradient(90deg,transparent,#000 30% 70%,transparent);mask:linear-gradient(90deg,transparent,#000 30% 70%,transparent);filter:blur(5px);animation:chCone 3.4s ease-in-out infinite}
+.ml-fig .cone{bottom:-1%;width:86%;height:96%;background:linear-gradient(0deg,transparent 2%,rgba(232,222,202,.5) 11%,rgba(220,209,189,.13) 45%,transparent 92%);clip-path:polygon(18% 100%,82% 100%,100% 0,0 0);-webkit-mask:linear-gradient(90deg,transparent,#000 30% 70%,transparent);mask:linear-gradient(90deg,transparent,#000 30% 70%,transparent);filter:blur(5px);animation:chCone 3.4s ease-in-out infinite}
 .ml-fig .disco{bottom:-.5%;width:72%;height:10%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,250,238,.95),rgba(220,209,189,.45) 42%,transparent 72%);box-shadow:inset 0 0 0 1.5px rgba(247,240,226,.85),0 0 0 5px rgba(14,14,17,.7),0 0 0 6.5px rgba(200,190,172,.7),0 0 34px rgba(220,209,189,.55)}
+@media (max-width:760px){.ml-fig .disco{bottom:2%}}
 @media (min-width:761px){.ch-veu .ml-fig{bottom:calc(var(--cxh,248px) + 34px)}}
 @keyframes chVarre{0%{background-position:0 130%,0 0}70%,100%{background-position:0 -30%,0 0}}
 @keyframes chCone{50%{opacity:.72}}
