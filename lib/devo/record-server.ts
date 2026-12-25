@@ -26,6 +26,7 @@ import {
 import { type Ator, cargoVisivel, normalizeCargo } from './cargos'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs } from './fundacao-db'
+import { umaVez } from './mesa-pedidos'
 import { requireActor, requireCan, requireVotoEditavel } from './permissoes-server'
 import { proposeRewardIn } from './recompensas-server'
 import { potencialDoDeadlyVote } from './virtudes-server'
@@ -572,16 +573,55 @@ export async function createVote(playerId: string, input: Record<string, unknown
     if (tutorial) requireCan(ator, 'dv.tutorial', undefined, 'Só Owner ou Anfitrião criam o Deadly Vote tutorial.')
     const f = voteFields(input)
     const prizes = await cleanPrizes(c, input.prizes)
-    const [row] = await run<{ id: string }>(
-      c,
-      `INSERT INTO deadly_votes (title, arc, briefing, starts_at, max_participants, created_by, whatsapp_url, is_tutorial, location, admission, peso_maximo)
-       VALUES ($1, $2, $3, to_timestamp($4 / 1000.0), $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
-      [f.title, f.arc, f.briefing, f.startsAt, f.max, playerId, f.group, tutorial, f.location, f.admission, f.peso],
-    )
-    await writePrizes(c, row.id, prizes)
-    await gravaDificuldade(c, row.id, input.dif)
-    return row.id
+    return umaVez(c, ator.id, input.idem, input, async () => {
+      const [row] = await run<{ id: string }>(
+        c,
+        `INSERT INTO deadly_votes (title, arc, briefing, starts_at, max_participants, created_by, whatsapp_url, is_tutorial, location, admission, peso_maximo)
+         VALUES ($1, $2, $3, to_timestamp($4 / 1000.0), $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+        [f.title, f.arc, f.briefing, f.startsAt, f.max, playerId, f.group, tutorial, f.location, f.admission, f.peso],
+      )
+      await writePrizes(c, row.id, prizes)
+      await gravaDificuldade(c, row.id, input.dif)
+      return row.id
+    })
   })
+}
+
+/* Quem salva a ficha ou aplica o resultado manda junto o que estava vendo: se outra pessoa da equipe mudou no meio-tempo, não vale. */
+const frase = (v: unknown) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : '')
+type PremioVisto = { recurso?: unknown; chave?: unknown; quantidade?: unknown; label?: unknown }
+const premioVisto = (p: PremioVisto) => [p.recurso, p.chave || null, Number(p.quantidade), frase(p.label)]
+const premiosVistos = (l: unknown) => (Array.isArray(l) ? l.map((p) => premioVisto(p as PremioVisto)) : [])
+const premiosDe = (rows: { resource: string; resource_key: string | null; quantity: number; label: string | null }[]) =>
+  rows.map((p) => premioVisto({ recurso: p.resource, chave: p.resource_key, quantidade: p.quantity, label: p.label }))
+
+const FICHA_MUDOU = 'Alguém mudou esta ficha enquanto você editava. Se salvar de novo, vale a sua versão.'
+
+async function mesmaFicha(c: PoolClient, voteId: string, visto: unknown) {
+  if (!visto || typeof visto !== 'object') return
+  const v = visto as Record<string, unknown>
+  const [r] = await run<{ title: string; arc: string | null; briefing: string | null; location: string | null; admission: string; max: number | null; peso: number | null; inicio: Date }>(
+    c,
+    'SELECT title, arc, briefing, location, admission, max_participants AS max, peso_maximo AS peso, starts_at AS inicio FROM deadly_votes WHERE id = $1',
+    [voteId],
+  )
+  const premios = await run<{ resource: string; resource_key: string | null; quantity: number; label: string | null }>(
+    c,
+    'SELECT resource, resource_key, quantity, label FROM deadly_vote_prizes WHERE vote_id = $1 ORDER BY position, created_at',
+    [voteId],
+  )
+  // o formulário não mostra segundos
+  const minuto = (t: number) => Math.floor(t / 60_000)
+  const tela = [frase(v.title), frase(v.arc), frase(v.briefing), frase(v.location), v.admission, Number(v.maxParticipants) || 0, Number(v.pesoMaximo) || 0, minuto(Number(v.startsAt)), premiosVistos(v.prizes)]
+  const banco = [frase(r.title), frase(r.arc), frase(r.briefing), frase(r.location), r.admission, r.max ?? 0, r.peso ?? 0, minuto(r.inicio.getTime()), premiosDe(premios)]
+  if (JSON.stringify(tela) !== JSON.stringify(banco)) {
+    throw new RecordError(FICHA_MUDOU, 409)
+  }
+  if (v.dif !== undefined && (await temDificuldade(c))) {
+    const d = lerDificuldade(v.dif)
+    const [b] = await run<{ v: string | null; n: string | null }>(c, 'SELECT dif_valor AS v, dif_naipe AS n FROM deadly_votes WHERE id = $1', [voteId])
+    if (b.v !== (d?.v ?? null) || b.n !== (d?.n ?? null)) throw new RecordError(FICHA_MUDOU, 409)
+  }
 }
 
 /** Edita a ficha do caso (título, local, descrição, data, vagas, modo de inscrição, recompensas). */
@@ -593,6 +633,7 @@ export async function updateVote(playerId: string, voteId: string, input: Record
     const [v] = await run<{ results_applied_at: Date | null }>(c, 'SELECT results_applied_at FROM deadly_votes WHERE id = $1 FOR UPDATE', [voteId])
     if (v?.results_applied_at) throw new RecordError('O resultado deste Deadly Vote já foi aplicado aos perfis.', 409)
     const f = voteFields(input)
+    await mesmaFicha(c, voteId, input.visto)
     await run(
       c,
       `UPDATE deadly_votes SET title = $2, arc = $3, briefing = $4, starts_at = to_timestamp($5 / 1000.0), max_participants = $6,
@@ -722,6 +763,27 @@ export async function setEntryDecision(playerId: string, voteId: string, targetI
   })
 }
 
+async function mesmoResultado(c: PoolClient, voteId: string, v: Record<string, unknown>, entries: { player_id: string; decision: string | null; note: string | null }[]) {
+  const [gerais, individuais, espera] = await Promise.all([
+    run<{ resource: string; resource_key: string | null; quantity: number; label: string | null }>(c, 'SELECT resource, resource_key, quantity, label FROM deadly_vote_prizes WHERE vote_id = $1 ORDER BY position, created_at', [voteId]),
+    run<{ player_id: string; resource: string; resource_key: string | null; quantity: number; label: string | null }>(
+      c,
+      'SELECT player_id, resource, resource_key, quantity, label FROM deadly_vote_entry_prizes WHERE vote_id = $1 ORDER BY position, created_at',
+      [voteId],
+    ),
+    run<{ player_id: string }>(c, "SELECT player_id FROM deadly_vote_entries WHERE vote_id = $1 AND admission = 'pendente'", [voteId]),
+  ])
+  const pessoas = (Array.isArray(v.pessoas) ? v.pessoas : []) as { id?: unknown; d?: unknown; nota?: unknown; premios?: unknown }[]
+  const ordena = (l: unknown[][]) => l.sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1))
+  const tela = [premiosVistos(v.premios), ordena(pessoas.map((p) => [p.id, p.d, frase(p.nota), premiosVistos(p.premios)])), (Array.isArray(v.espera) ? v.espera.map(String) : []).sort()]
+  const banco = [
+    premiosDe(gerais),
+    ordena(entries.map((e) => [e.player_id, e.decision, frase(e.note), premiosDe(individuais.filter((x) => x.player_id === e.player_id))])),
+    espera.map((e) => e.player_id).sort(),
+  ]
+  if (JSON.stringify(tela) !== JSON.stringify(banco)) throw new RecordError('Este caso mudou agora há pouco. Confira de novo antes de aplicar.', 409)
+}
+
 export type ApplyResult = { aplicou: boolean; participantes: number; propostas: number; entregues: number; pendentes: number }
 
 /**
@@ -730,9 +792,9 @@ export type ApplyResult = { aplicou: boolean; participantes: number; propostas: 
  * recompensa planejada); 'morreu' → eliminado; 'ausente'/'outro' → sem resultado. As propostas seguem o
  * fluxo da Fundação: quem pode aprovar (Owner; Anfitrião no seu escopo) já aprova e entrega; a proposta de
  * Dealer fica pendente para o Anfitrião/Owner. Gravar 'sobreviveu' num voto tutorial concluído dispara o
- * desbloqueio dos sistemas (gatilho da Fundação).
+ * desbloqueio dos sistemas (gatilho da Fundação). `visto` = decisões e prêmios que estavam na tela de quem aplicou.
  */
-export async function applyVoteResults(playerId: string, voteId: string): Promise<ApplyResult> {
+export async function applyVoteResults(playerId: string, voteId: string, visto?: unknown): Promise<ApplyResult> {
   if (!UUID_RE.test(voteId)) throw new RecordError('ID inválido.')
   return txAs(playerId, async (c) => {
     const ator = await requireStaff(playerId, c)
@@ -747,6 +809,7 @@ export async function applyVoteResults(playerId: string, voteId: string): Promis
     if (!entries.length) throw new RecordError('Nenhum participante aceito neste Deadly Vote.', 409)
     const faltam = entries.filter((e) => !e.decision).length
     if (faltam) throw new RecordError(`Decida o resultado de todos os participantes antes de aplicar (faltam ${faltam}).`, 409)
+    if (visto && typeof visto === 'object') await mesmoResultado(c, voteId, visto as Record<string, unknown>, entries)
     // Inscrições ainda em análise não participam: viram recusadas para não ficarem penduradas.
     await run(c, "UPDATE deadly_vote_entries SET admission = 'recusada' WHERE vote_id = $1 AND admission = 'pendente'", [voteId])
     for (const e of entries) {

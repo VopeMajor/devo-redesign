@@ -108,16 +108,16 @@ export async function POST(req: Request) {
         await editarPlano(me, s(b.id), b)
         break
       case 'plano.aprovar':
-        await aprovarPlano(me, s(b.id))
+        await aprovarPlano(me, s(b.id), b.rev)
         break
       case 'plano.rejeitar':
-        await decidirPlano(me, s(b.id), 'rejeitar')
+        await decidirPlano(me, s(b.id), 'rejeitar', b.rev)
         break
       case 'plano.cancelar':
         await decidirPlano(me, s(b.id), 'cancelar')
         break
       case 'plano.distribuir':
-        return Response.json({ ok: true, ...(await distribuirPlano(me, s(b.id))) })
+        return Response.json({ ok: true, ...(await distribuirPlano(me, s(b.id), b.rev)) })
       default:
         return Response.json({ ok: false, error: 'Ação desconhecida.' }, { status: 400 })
     }

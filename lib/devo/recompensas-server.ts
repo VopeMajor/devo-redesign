@@ -5,6 +5,7 @@ import { pool } from '@/lib/db'
 import { type Ator, can, type PropostaAlvo, type RecompensaTipo } from './cargos'
 import { RecordError } from './errors'
 import { run, txAs, UUID_RE } from './fundacao-db'
+import { mesmaVersao, umaVez } from './mesa-pedidos'
 import { getCard } from './cards'
 import { consumeItem, creditMinutes, deliverCard, grantItem, itemBalance } from './inventario-server'
 import { loadVotoAlvo, requireActor, requireCan } from './permissoes-server'
@@ -187,8 +188,11 @@ async function validate(c: PoolClient, input: PropostaInput) {
 }
 
 /** Propõe uma recompensa. Com `aprovar: true`, quem pode aprovar já aprova na mesma transação. */
-export async function proposeReward(atorId: string, input: PropostaInput, opts: { aprovar?: boolean; entregar?: boolean } = {}) {
-  return txAs(atorId, async (c) => (await proposeRewardIn(c, await requireActor(atorId, c), input, opts)) as string)
+export async function proposeReward(atorId: string, input: PropostaInput, opts: { aprovar?: boolean; entregar?: boolean; idem?: unknown } = {}) {
+  return txAs(atorId, async (c) => {
+    const ator = await requireActor(atorId, c)
+    return umaVez(c, ator.id, opts.idem, [input, opts], async () => (await proposeRewardIn(c, ator, input, opts)) as string)
+  })
 }
 
 /**
@@ -265,28 +269,30 @@ export async function editReward(atorId: string, id: string, patch: Partial<Prop
   })
 }
 
-async function approveIn(c: PoolClient, ator: Ator, id: string, nota: string | null) {
+async function approveIn(c: PoolClient, ator: Ator, id: string, nota: string | null, rev?: unknown) {
   const row = await lockRow(c, id)
   requireCan(ator, 'recompensa.aprovar', alvoDe(row), row.kind === 'externa' ? 'Recompensas externas exigem aprovação de um Owner.' : 'Você não pode aprovar esta recompensa.')
   if (row.status === 'aprovada') return
   if (row.status !== 'pendente') throw new RecordError('Só propostas pendentes podem ser aprovadas.', 409)
+  mesmaVersao(rev, row.revision, 'Esta proposta')
   await run(c, "UPDATE reward_proposals SET status = 'aprovada', authorized_by = $2, decision_note = $3 WHERE id = $1", [id, ator.id, nota])
 }
 
-export async function approveReward(atorId: string, id: string, opts: { nota?: string | null; entregar?: boolean } = {}) {
+export async function approveReward(atorId: string, id: string, opts: { nota?: string | null; entregar?: boolean; rev?: unknown } = {}) {
   return txAs(atorId, async (c) => {
     const ator = await requireActor(atorId, c)
-    await approveIn(c, ator, id, clean(opts.nota, 300) || null)
+    await approveIn(c, ator, id, clean(opts.nota, 300) || null, opts.rev)
     if (opts.entregar) await deliverIn(c, ator, id)
   })
 }
 
-export async function rejectReward(atorId: string, id: string, nota?: string | null) {
+export async function rejectReward(atorId: string, id: string, nota?: string | null, rev?: unknown) {
   return txAs(atorId, async (c) => {
     const ator = await requireActor(atorId, c)
     const row = await lockRow(c, id)
     requireCan(ator, 'recompensa.aprovar', alvoDe(row), 'Você não pode rejeitar esta recompensa.')
     if (row.status !== 'pendente' && row.status !== 'aprovada') throw new RecordError('Esta recompensa não pode ser rejeitada agora.', 409)
+    mesmaVersao(rev, row.revision, 'Esta proposta')
     await run(c, "UPDATE reward_proposals SET status = 'rejeitada', authorized_by = $2, decision_note = $3 WHERE id = $1", [id, ator.id, clean(nota, 300) || null])
   })
 }
@@ -356,8 +362,11 @@ async function deliverIn(c: PoolClient, ator: Ator | null, id: string): Promise<
   return true
 }
 
-export async function deliverReward(atorId: string, id: string) {
-  return txAs(atorId, async (c) => deliverIn(c, await requireActor(atorId, c), id))
+export async function deliverReward(atorId: string, id: string, rev?: unknown) {
+  return txAs(atorId, async (c) => {
+    if (typeof rev === 'number') mesmaVersao(rev, (await lockRow(c, id)).revision, 'Esta recompensa')
+    return deliverIn(c, await requireActor(atorId, c), id)
+  })
 }
 
 /* ------------------------------------------------------------------ Desfazer (só Owner) */

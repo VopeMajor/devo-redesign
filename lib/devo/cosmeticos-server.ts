@@ -28,6 +28,7 @@ import {
 } from './cosmeticos'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
+import { mesmaVersao, umaVez } from './mesa-pedidos'
 import { consumeItem, grantItem, upsertItemDef } from './inventario-server'
 import { requireActor, requireCan } from './permissoes-server'
 import { getConfig, unlocks } from './progresso-server'
@@ -418,15 +419,17 @@ export async function criarPlano(atorId: string, raw: Record<string, unknown>) {
     if (ator.cargo === 'player') throw new RecordError('Você não tem permissão para isso.', 403)
     const v = await validarPlano(c, raw)
     const status: PlanoStatus = ator.cargo === 'dealer' ? 'sugerida' : 'proposta'
-    const [r] = await run<{ id: string }>(
-      c,
-      `INSERT INTO weekly_reward_plans (week_start, game, criterion, resource, resource_key, quantity, note, status, proposed_by)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
-      [v.semana, v.jogo, v.criterio, v.recurso, v.chave, v.quantidade, v.nota, status, ator.id],
-    )
-    await run(c, "INSERT INTO weekly_reward_log (plan_id, actor_id, action, data) VALUES ($1, $2, 'criado', $3)", [r.id, ator.id, JSON.stringify(v)])
-    if (raw.aprovar === true && can(ator, 'recompensa.aprovar', alvoPlano({ week_start: v.semana, proposed_by: ator.id }))) await aprovarIn(c, ator, r.id)
-    return r.id
+    return umaVez(c, ator.id, raw.idem, raw, async () => {
+      const [r] = await run<{ id: string }>(
+        c,
+        `INSERT INTO weekly_reward_plans (week_start, game, criterion, resource, resource_key, quantity, note, status, proposed_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+        [v.semana, v.jogo, v.criterio, v.recurso, v.chave, v.quantidade, v.nota, status, ator.id],
+      )
+      await run(c, "INSERT INTO weekly_reward_log (plan_id, actor_id, action, data) VALUES ($1, $2, 'criado', $3)", [r.id, ator.id, JSON.stringify(v)])
+      if (raw.aprovar === true && can(ator, 'recompensa.aprovar', alvoPlano({ week_start: v.semana, proposed_by: ator.id }))) await aprovarIn(c, ator, r.id)
+      return r.id
+    })
   })
 }
 
@@ -458,26 +461,28 @@ export async function editarPlano(atorId: string, id: string, raw: Record<string
   })
 }
 
-async function aprovarIn(c: Queryable, ator: Ator, id: string) {
+async function aprovarIn(c: Queryable, ator: Ator, id: string, rev?: unknown) {
   const r = await lockPlano(c, id)
   requireCan(ator, 'recompensa.aprovar', alvoPlano(r), 'Você não pode aprovar este plano (peça autorização ao Owner).')
   if (r.status === 'aprovada') return
   if (r.status !== 'proposta' && r.status !== 'sugerida') throw new RecordError('Só planos pendentes podem ser aprovados.', 409)
+  mesmaVersao(rev, r.revision, 'Este plano')
   await run(c, "UPDATE weekly_reward_plans SET status = 'aprovada', approved_by = $2, approved_at = now() WHERE id = $1", [id, ator.id])
   await run(c, "INSERT INTO weekly_reward_log (plan_id, actor_id, action) VALUES ($1, $2, 'aprovado')", [id, ator.id])
 }
 
-export async function aprovarPlano(atorId: string, id: string) {
-  return txAs(atorId, async (c) => aprovarIn(c, await requireActor(atorId, c), id))
+export async function aprovarPlano(atorId: string, id: string, rev?: unknown) {
+  return txAs(atorId, async (c) => aprovarIn(c, await requireActor(atorId, c), id, rev))
 }
 
-export async function decidirPlano(atorId: string, id: string, acao: 'rejeitar' | 'cancelar') {
+export async function decidirPlano(atorId: string, id: string, acao: 'rejeitar' | 'cancelar', rev?: unknown) {
   return txAs(atorId, async (c) => {
     const ator = await requireActor(atorId, c)
     const r = await lockPlano(c, id)
     if (acao === 'rejeitar') requireCan(ator, 'recompensa.aprovar', alvoPlano(r), 'Você não pode rejeitar este plano.')
     else if (!(ator.cargo === 'owner' || r.proposed_by === ator.id)) throw new RecordError('Você não pode cancelar este plano.', 403)
     if (r.status === 'distribuida' || r.status === 'cancelada') throw new RecordError('Este plano já foi encerrado.', 409)
+    mesmaVersao(rev, r.revision, 'Este plano')
     await run(c, 'UPDATE weekly_reward_plans SET status = $2 WHERE id = $1', [id, acao === 'rejeitar' ? 'rejeitada' : 'cancelada'])
     await run(c, 'INSERT INTO weekly_reward_log (plan_id, actor_id, action) VALUES ($1, $2, $3)', [id, ator.id, acao === 'rejeitar' ? 'rejeitado' : 'cancelado'])
   })
@@ -515,13 +520,14 @@ async function vencedores(c: Queryable, semana: string, jogo: string, criterio: 
  * Distribui um plano aprovado: uma proposta 'semanal' por vencedor no fluxo da Fundação (aprovada e entregue
  * por quem pode; registro em reward_log/admin_log). Uma vez só (o gatilho sela 'distribuida').
  */
-export async function distribuirPlano(atorId: string, id: string) {
+export async function distribuirPlano(atorId: string, id: string, rev?: unknown) {
   return txAs(atorId, async (c) => {
     const ator = await requireActor(atorId, c)
     const r = await lockPlano(c, id)
     requireCan(ator, 'recompensa.distribuir', alvoPlano(r), 'Você não pode distribuir este plano (peça autorização ao Owner).')
     if (r.status === 'distribuida') return { distribuidos: r.distributed_count, ja: true }
     if (r.status !== 'aprovada') throw new RecordError('Aprove o plano antes de distribuir.', 409)
+    mesmaVersao(rev, r.revision, 'Este plano')
     const semana = semanaStr(r.week_start)
     const ids = await vencedores(c, semana, jogoDoPlano(r.game), r.criterion)
     let n = 0

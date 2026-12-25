@@ -50,18 +50,20 @@
     levou(x) { const n = x.lev.map(k => CT[k]?.n || k), z = n.filter(t => t.endsWith(' do Xadrez')).map(t => t.replace(' do Xadrez', '')), o = n.filter(t => !t.endsWith(' do Xadrez')); return !n.length ? 'nenhuma carta' : [...o, ...(z.length ? [(z.length > 1 ? z.slice(0, -1).join(', ') + ' e ' + z.at(-1) : z[0]) + ' do Xadrez'] : [])].join(' · ') },
     aceitos: c => c.ins.filter(x => x.a === 'aceita'),
     /* o servidor barra acima das vagas; recusar apaga a decisão */
-    admite(c, x, a) { if (a === 'aceita' && c.vagas && M.aceitos(c).filter(y => y !== x).length >= c.vagas) return 'As vagas deste Deadly Vote já foram preenchidas.'; x.a = a; if (a !== 'aceita') { x.d = null; x.nota = '' } return '' },
+    admite(c, x, a) { if (a === 'aceita' && c.vagas && M.aceitos(c).filter(y => y !== x).length >= c.vagas) return 'As vagas deste Deadly Vote já foram preenchidas.'; return '' },
     /* a geral vai para quem recebe prêmio ou "Outro"; as individuais somam. Quem já tem Arcano é pulado no prêmio de Arcano */
     lote: c => M.aceitos(c).filter(x => x.d === 'premio' || x.d === 'outro').flatMap(x => [...c.premios.map(p => [x, p, 0]), ...x.premios.map(p => [x, p, 1])]).filter(([x, p]) => p.r !== 'arcano' || !TEM_ARCANO.includes(x.id)),
     /* semanas dos jogos: de segunda a domingo; a semana atual quem diz é o servidor */
     SM: d => { const t = new Date(semana + 'T12:00'); t.setDate(t.getDate() + d * 7); return iso(+t)[0] },
-    semTxt: s => { if (!s) return 'qualquer semana'; const m = /\d{4}-\d\d-\d\d/.exec(s); if (!m) return s; s = m[0]; const a = new Date(s + 'T12:00'), b = new Date(+a + 6 * D), f = t => `${t.getDate()}/${D2(t.getMonth() + 1)}`; return `${a.getMonth() === b.getMonth() ? a.getDate() : f(a)} a ${f(b)}` },
+    semTxt: s => { if (!s) return 'qualquer semana'; const m = /\d{4}-\d\d-\d\d/.exec(s); if (!m) return s; s = m[0]; const a = new Date(s + 'T12:00'), b = new Date(+a + 6 * D), f = t => `${D2(t.getDate())}/${D2(t.getMonth() + 1)}`; return `${a.getMonth() === b.getMonth() ? D2(a.getDate()) : f(a)} a ${f(b)}` },
     semanaOk: s => M.CARGO === 'owner' || autorizado.some(r => r === null || r === s), podeSem: a => a.podeAprovar, acabou: a => a.sem < M.SM(0),
     ini2: n => REL.prox + (n - REL.n - 1) * REL.cada * D, usadas: n => REL.usadas[n] || 0, vaga() { let n = REL.n + 1; while (M.usadas(n) >= REL.vagas) n++; return n },
     /* quantas decisões esperam por quem está olhando (o painel "Todas as telas" mostra o número); null = ainda não leu */
     esperam: () => { if (!M.pronta) return null; const pen = l => l.filter(x => x.st === 'pendente').length; return M.RECS.filter(r => ['pendente', 'aprovada'].includes(r.st) && r.podeAprovar).length + pen(FUND) + CASOS.reduce((n, c) => n + (c.aplicado ? 0 : +(c.st === 'concluido' && M.aceitos(c).length > 0) + (['cancelado', 'falha'].includes(c.st) ? 0 : c.ins.filter(x => x.a === 'pendente').length)), 0) + pen(LOTES) + pen(ANUN) + SEM.filter(a => a.podeAprovar && (['sugerida', 'proposta'].includes(a.st) || a.st === 'aprovada' && M.acabou(a))).length },
     corpoCaso: g => ({ title: g.tit, location: g.local || null, arc: g.arco || null, briefing: g.desc || null, startsAt: +new Date(`${g.dt}T${g.hr}`), maxParticipants: g.vagas || null, pesoMaximo: g.peso || null, admission: g.adm, prizes: g.premios.map(pedePremio), ...(g.dif && !M.semCarta ? { dif: g.dif.v === 'C' ? { v: 'C', n: null } : { v: g.dif.v, n: g.dif.n } } : {}) }),
     pedePremio, anfId: n => anfId[n],
+    /* o que está na tela na hora de aplicar: vai junto, para o servidor recusar se outra pessoa mudou alguma coisa */
+    visto: c => ({ premios: c.premios.map(pedePremio), pessoas: M.aceitos(c).map(x => ({ id: UID[x.id], d: x.d, nota: x.nota, premios: x.premios.map(pedePremio) })), espera: c.ins.filter(x => x.a === 'pendente').map(x => UID[x.id]) }),
   };
 
   /* ---------- do servidor para as telas ---------- */
@@ -79,7 +81,7 @@
       }), olhava = M.olha && M.olha(); junta(CASOS, novos); if (olhava) M.olha(olhava);   // a ordem muda quando um caso fecha: a mesa continua no mesmo caso
     },
     recompensas(d) {
-      junta(RECS, d.recompensas.map(r => { const p = { r: r.recurso, k: r.chave, q: r.quantidade }; return { id: r.id, tipo: TIPO_REC[r.tipo], para: pid(r.destinatarioId, r.destinatario), tit: M.txtP(p), fig: M.figP(p), origem: r.origem, por: r.propostoPorNome || ALTA, meu: r.propostoPor === eu, just: r.justificativa, st: r.status, em: r.criadaEm, quando: dia(r.criadaEm), aut: r.autorizadoPorNome || (r.autorizadoPor ? ALTA : ''), nota: r.nota || '', rev: r.revisao, podeAprovar: r.podeAprovar, ...(r.desfeita ? { des: { por: r.desfeita.por || ALTA, quando: dia(r.desfeita.em), motivo: r.desfeita.motivo, rel: r.desfeita.relatorio.join(' · ') } } : {}) } }));
+      junta(RECS, d.recompensas.map(r => { const p = { r: r.recurso, k: r.chave, q: r.quantidade }; return { id: r.id, tipo: TIPO_REC[r.tipo], para: pid(r.destinatarioId, r.destinatario), tit: M.txtP(p), fig: M.figP(p), origem: r.origem.replace('Deadly Vote #', 'Deadly Vote № ').replace(/^Semana (?=\d{4}-\d\d-\d\d$)(.+)/, (_, s) => 'Semana de ' + M.semTxt(s)), por: r.propostoPorNome || ALTA, meu: r.propostoPor === eu, just: r.justificativa, st: r.status, em: r.criadaEm, quando: dia(r.criadaEm), aut: r.autorizadoPorNome || (r.autorizadoPor ? ALTA : ''), nota: r.nota || '', rev: r.revisao, podeAprovar: r.podeAprovar, ...(r.desfeita ? { des: { por: r.desfeita.por || ALTA, quando: dia(r.desfeita.em), motivo: r.desfeita.motivo, rel: r.desfeita.relatorio.join(' · ') } } : {}) } }));
     },
     planos(d) {
       semana = d.semanas.atual; junta(AUT, d.autorizacoes.map(a => ({ id: a.id, quem: a.nome, sem: a.ref })));
@@ -100,7 +102,10 @@
   /* ---------- ler e pedir: uma leitura nunca apaga um pedido que ainda está a caminho ---------- */
   let vers = 0, pend = 0, fila = Promise.resolve(); const quietos = [], calmou = () => new Promise(r => pend ? quietos.push(r) : r()), entra = () => { vers++; pend++ }, sai = () => { vers++; if (!--pend) quietos.splice(0).forEach(f => f()) };
   const viva = () => ['casos', 'pessoas', 'planos', 'recompensas', 'salao', ...(M.CARGO === 'dealer' ? [] : ['corporacoes'])];
-  M.le = async (partes = viva()) => { for (let i = 0; i < 4; i++) { await calmou(); const v = vers, r = await PONTE.mesa({ le: partes }); if (v !== vers) continue; poe(r); return r } return { ok: false, d: {}, falhas: {} } };
+  /* FALTA: partes que não vieram na última leitura. A Mesa avisa, e toda leitura as pede de novo.
+     `aceita`: se quem olha abriu uma janela ou pôs o dedo num botão enquanto a leitura vinha, ela é jogada fora e nada muda */
+  const FALTA = M.FALTA = new Set(), leu = (l, partes) => l.ok && partes.every(k => k in l.d); M.NOME = NOME;
+  M.le = async (partes = viva(), aceita) => { for (let i = 0; i < 4; i++) { await calmou(); const v = vers, r = await PONTE.mesa({ le: [...new Set([...partes, ...FALTA])] }); if (v !== vers) continue; if (aceita && !aceita()) return { ok: false, adiada: true, d: {}, falhas: {} }; poe(r); Object.keys(r.d).forEach(k => FALTA.delete(k)); Object.keys(r.falhas).forEach(k => FALTA.add(k)); return r } return { ok: false, d: {}, falhas: {} } };
   M.abre = async () => {
     const cargo = PONTE.d.cargo; if (!['dealer', 'anfitriao', 'owner'].includes(cargo)) return { ok: false, erro: 'Esta tela é da equipe.' }; if (cargo !== M.CARGO) M.pronta = false; M.CARGO = cargo;
     const r = await M.le([...viva(), 'itens', ...(cargo === 'dealer' ? [] : ['jogadores']), ...(cargo === 'owner' ? ['equipe'] : [])]), f = Object.keys(r.falhas || {});
@@ -112,11 +117,36 @@
   const RELE = { record: ['casos', 'recompensas'], staff: ['recompensas', 'casos', 'pessoas', 'planos'], cosmeticos: ['planos', 'recompensas'], salao: ['salao'], corporacoes: ['corporacoes'] };
   M.faz = async (onde, corpo, confere) => {
     await fila; entra(); let r; try { r = await PONTE.mesa({ onde, ...corpo }) } catch { r = { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' } } finally { sai() }
-    { const l = await M.le(RELE[onde]); if (r.rede) r = confere && !Object.keys(l.falhas).length && confere() ? { ok: true } : { ...r, erro: Object.keys(l.falhas).length || !confere ? r.erro : 'A resposta se perdeu e nada mudou. Tente de novo.' } }
+    const lido = leu(await M.le(RELE[onde]), RELE[onde]);
+    const achou = r.rede && lido && confere?.(); if (r.rede) r = achou ? { ok: true, ja: true, achou } : { ...r, erro: lido && confere ? 'A resposta se perdeu e nada mudou. Tente de novo.' : r.erro }; else if (r.ok && !lido) r.velho = true;   // entrou, mas a Mesa ainda mostra o de antes
     return r;
   };
+  /* um formulário que cria alguma coisa: o mesmo número vai em todas as tentativas, então o servidor nunca cria duas vezes.
+     E, depois de uma resposta perdida, só envia de novo se conseguir olhar a Mesa e não achar lá o que já tinha pedido.
+     Se o formulário mudou nesse meio-tempo e o pedido antigo entrou, diz qual foi (`diz`) e espera a pessoa confirmar o novo */
+  M.novo = () => {
+    let idem = crypto.randomUUID(), duvidas = []; const outro = () => { idem = crypto.randomUUID(); duvidas = [] };
+    return async (onde, corpo, confere, diz) => {
+      const txt = JSON.stringify([onde, corpo]);
+      if (duvidas.length) {
+        if (!leu(await M.le(RELE[onde]), RELE[onde])) return { ok: false, rede: true, erro: 'Ainda não deu para conferir se o pedido anterior entrou. Espere a conexão voltar e tente de novo.' };
+        for (const d of duvidas) { const achou = d.confere(); if (!achou) continue; if (d.txt === txt) return { ok: true, ja: true, achou }; outro(); return { ok: false, erro: `O pedido anterior já entrou: ${d.diz}. Para enviar este também, confirme de novo.` } }
+      }
+      const r = await M.faz(onde, { ...corpo, idem }, confere); if (r.rede) duvidas.push({ txt, confere, diz }); else if (!r.ok && r.erro.startsWith('O pedido anterior já entrou')) outro(); return r;
+    };
+  };
   /* o que se desfaz com outro toque (cadeiras, estado): a tela muda na hora e volta atrás se o servidor recusar */
-  M.manda = (onde, corpo, volta) => { entra(); return fila = fila.then(async () => { let r; try { r = await PONTE.mesa({ onde, ...corpo }) } catch { r = { ok: false, erro: 'Sem resposta do servidor. Confira a conexão.' } } sai(); if (!r.ok) { volta(); M.falhou?.(r.erro) } return r }).catch(() => ({ ok: false })) };
+  const CERTO = new WeakMap(), igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  M.muda = (onde, corpo, alvos, novo, o = {}) => {
+    for (const x of alvos) { let s = CERTO.get(x); if (!s) CERTO.set(x, s = { n: 0, v: {} }); for (const k in novo) if (!(k in s.v)) s.v[k] = x[k]; s.n++; Object.assign(x, novo) }
+    entra(); return fila = fila.then(async () => {
+      let r; try { r = await PONTE.mesa({ onde, ...corpo }) } catch { r = { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' } }
+      for (const x of alvos) { const s = CERTO.get(x); if (r.ok) Object.assign(s.v, novo); if (!--s.n) { Object.assign(x, s.v); CERTO.delete(x) } }   // no fim, fica o último valor que o servidor confirmou
+      sai(); if (!r.ok) perdeu(onde, r, () => alvos.every(x => Object.keys(novo).every(k => igual(x[k], novo[k]))), o); return r;
+    }).catch(() => ({ ok: false }));
+  };
+  /* recusou ou se perdeu: a Mesa se relê, para mostrar o que vale de verdade, e diz o que não foi gravado */
+  const perdeu = async (onde, r, chegou, o) => { const diz = () => { o.perdeu?.(); M.falhou?.([o.quem, r.erro].filter(Boolean).join(' ')) }; if (!r.rede) diz(); const l = await M.le(RELE[onde]); if (r.rede && !(leu(l, RELE[onde]) && chegou())) diz(); M.refez?.() };
   M.assenta = () => fila;
   M.simula = async r => { const x = await PONTE.mesa({ onde: 'staff', action: 'recompensa.desfazer', id: r.id, simular: true }); return x.ok ? { ok: true, l: linhas(x.linhas) } : x };
   const linhas = l => l.map(x => ({ t: x.t, txt: x.txt, q: x.q || '', div: x.t === 'vira' ? 1 : 0 }));

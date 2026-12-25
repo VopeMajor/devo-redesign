@@ -94,7 +94,7 @@ export async function POST(req: Request) {
         await setEntryPrizes(player.id, voteId, String(body.playerId ?? ''), body.prizes ?? [])
         break
       case 'apply':
-        return Response.json({ ok: true, ...(await applyVoteResults(player.id, voteId)) })
+        return Response.json({ ok: true, ...(await applyVoteResults(player.id, voteId, body.visto)) })
       default:
         return Response.json({ ok: false, error: 'Ação desconhecida.' }, { status: 400 })
     }

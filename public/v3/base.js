@@ -57,6 +57,8 @@
     addEventListener('pointerdown', destrava, { once: true, capture: true }); addEventListener('keydown', destrava, { once: true, capture: true });
     return { tocar, carrega, ambiente, ctx, cala(ms) { mudo = performance.now() + ms }, poe(v) { if (v === ligado) return; ligado = v; if (!v) ambiente(false) }, get ligado() { return ligado }, set ligado(v) { ligado = v; PONTE.som(v); if (v) { ctx(); carrega() } ambiente(v && PONTE.d.ambiente === 'ligado') } };
   })();
+  // contorno de foco só para quem está usando o teclado (html.tecla): com o dedo ou o mouse, abrir uma janela não acende nada
+  document.addEventListener('keydown', e => { if (!e.metaKey && !e.ctrlKey && !e.altKey) document.documentElement.classList.add('tecla') }, true); document.addEventListener('pointerdown', () => document.documentElement.classList.remove('tecla'), true);
   // passar o mouse por um alvo: um tique baixinho (só com mouse, no máximo um a cada 70 ms)
   let ultPassa = 0;
   document.addEventListener('pointerover', e => { if (!fino.matches) return; const el = e.target.closest('[data-som-passa],.menu a,.bt,button'); if (!el || el.contains(e.relatedTarget)) return; const t = performance.now(); if (t - ultPassa < 70) return; ultPassa = t; SOM.tocar('passa', .32) });

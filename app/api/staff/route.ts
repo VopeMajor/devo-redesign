@@ -126,15 +126,15 @@ export async function POST(req: Request) {
       case 'recompensa.propor':
         return Response.json({
           ok: true,
-          id: await proposeReward(me, proposta(b) as PropostaInput, { aprovar: b.aprovar === true, entregar: b.entregar === true }),
+          id: await proposeReward(me, proposta(b) as PropostaInput, { aprovar: b.aprovar === true, entregar: b.entregar === true, idem: b.idem }),
         })
       case 'recompensa.editar':
         return Response.json({ ok: true, recompensa: await editReward(me, str(b.id), proposta(b)) })
       case 'recompensa.aprovar':
-        await approveReward(me, str(b.id), { nota: str(b.nota) || null, entregar: b.entregar === true })
+        await approveReward(me, str(b.id), { nota: str(b.nota) || null, entregar: b.entregar === true, rev: b.rev })
         break
       case 'recompensa.rejeitar':
-        await rejectReward(me, str(b.id), str(b.nota) || null)
+        await rejectReward(me, str(b.id), str(b.nota) || null, b.rev)
         break
       case 'recompensa.cancelar':
         await cancelReward(me, str(b.id))
@@ -142,7 +142,7 @@ export async function POST(req: Request) {
       case 'recompensa.desfazer':
         return Response.json({ ok: true, ...(await undoReward(me, str(b.id), { nota: b.nota, simular: b.simular === true, conferido: b.conferido, dividas: b.dividas })) })
       case 'recompensa.entregar':
-        return Response.json({ ok: true, entregou: await deliverReward(me, str(b.id)) })
+        return Response.json({ ok: true, entregou: await deliverReward(me, str(b.id), b.rev) })
       case 'desbloqueio.definir':
         await ownerSetUnlock(me, str(b.playerId), b.flag, b.on !== false)
         break

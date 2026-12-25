@@ -7,6 +7,7 @@ import { getCard } from './cards'
 import { can, seesAllSystems } from './cargos'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
+import { umaVez } from './mesa-pedidos'
 import { creditMinutes, deliverCard, pendingCardCount } from './inventario-server'
 import { requireActor, requireCan } from './permissoes-server'
 import { getConfig, hasUnlock, requireUnlock } from './progresso-server'
@@ -1020,7 +1021,7 @@ function dataValida(v: unknown, campo: string) {
 
 export async function salvarEvento(
   atorId: string,
-  input: { id?: unknown; tipo?: unknown; titulo?: unknown; descricao?: unknown; inicio?: unknown; fim?: unknown; destaques?: unknown; provisorio?: unknown },
+  input: { id?: unknown; tipo?: unknown; titulo?: unknown; descricao?: unknown; inicio?: unknown; fim?: unknown; destaques?: unknown; provisorio?: unknown; idem?: unknown },
 ) {
   const tipo = input.tipo === 'quinzenal' || input.tipo === 'teatro' ? input.tipo : 'especial'
   const titulo = textoAnuncio(input.titulo, 3, 80, 'O título')
@@ -1042,12 +1043,15 @@ export async function salvarEvento(
       if (!r) throw new RecordError('Evento não encontrado.', 404)
       return { id: r.id }
     }
-    const [r] = await run<{ id: string }>(
-      q,
-      'INSERT INTO salao_eventos (tipo, titulo, descricao, inicio, fim, destaques, provisorio, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id',
-      [tipo, titulo, descricao, inicio, fim, destaques, provisorio, ator.id],
-    )
-    return { id: r.id }
+    const id = await umaVez(q, ator.id, input.idem, input, async () => {
+      const [r] = await run<{ id: string }>(
+        q,
+        'INSERT INTO salao_eventos (tipo, titulo, descricao, inicio, fim, destaques, provisorio, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id',
+        [tipo, titulo, descricao, inicio, fim, destaques, provisorio, ator.id],
+      )
+      return r.id
+    })
+    return { id }
   })
 }
 

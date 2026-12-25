@@ -3156,3 +3156,15 @@ DROP TRIGGER IF EXISTS item_ledger_quita_divida ON item_ledger;
 CREATE TRIGGER item_ledger_quita_divida AFTER INSERT ON item_ledger
   FOR EACH ROW WHEN (NEW.delta > 0) EXECUTE FUNCTION devo_quita_divida();
 
+-- 5. Pedidos que criam alguma coisa (caso, recompensa, plano semanal, evento do Salão): cada formulário leva um número, e o
+--    mesmo número nunca cria duas vezes. Se a resposta se perder no caminho, tentar de novo devolve o que já foi criado.
+CREATE TABLE IF NOT EXISTS mesa_pedidos (
+  ator_id uuid NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+  idem text NOT NULL CHECK (length(idem) BETWEEN 6 AND 64),
+  criou text,
+  conteudo text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (ator_id, idem)
+);
+ALTER TABLE mesa_pedidos ADD COLUMN IF NOT EXISTS conteudo text;
+
