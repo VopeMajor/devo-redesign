@@ -36,6 +36,7 @@
     votos: () => { if (PONTE.d.votosEm !== votosEm) { votos = limpa(P.votos()); votosEm = PONTE.d.votosEm } return votos },
     voto: async c => { const r = limpa(await P.voto(c)); PONTE.d = limpa(P.estado()); return r },
     checkin: async alvo => { const r = limpa(await P.checkin(alvo)); PONTE.d = limpa(P.estado()); return r }, recarrega: q => P.recarrega(q),
+    cerimoniou: ids => { P.cerimoniou(ids) },
     limpaAvisos: () => P.limpaAvisos(), som: on => P.som(on), ambiente: v => P.ambiente(v),
     instala: () => P.instala(), notificacoes: () => P.notificacoes(), testa: () => P.testa(),
   };
@@ -44,7 +45,7 @@
   PONTE.pronto = () => {
     if (new URLSearchParams(location.search).has('janela')) return;
     // marcando presença ou com a janela do prêmio aberta, o aviso espera: não cobre o que se ganhou
-    const entrega = a => SIS.segura || document.querySelector('.cl-veu') ? setTimeout(entrega, 400, a) : SIS.calaAviso && SIS.calaAviso(a) ? 0 : SIS.notifica(limpa(a));
+    const entrega = a => SIS.segura || document.querySelector('.cl-veu,.ce-veu') ? setTimeout(entrega, 400, a) : SIS.calaAviso && SIS.calaAviso(a) ? 0 : SIS.notifica(limpa(a));
     solta.push(P.avisos(entrega)); P.pronto();
   };
   addEventListener('pagehide', () => { P.conversa(null, JANELA); solta.forEach(f => f()) });

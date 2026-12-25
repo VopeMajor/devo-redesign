@@ -155,7 +155,7 @@ ${cont > 0 ? `<circle cx="200" cy="200" r="196" fill="none" stroke="var(--fio)" 
         if (!D.apresentado && !cenaPedida) { cenaPedida = true; PONTE.antiga('poco', 'cena') }
       }
       // sem o poço (trancado ou sem resposta), a tela inteira diz o porquê, como nas outras
-      function porta(o) { const tinha = el.contains(document.activeElement); morto = true; PG.solta(); clearInterval(tic); clearInterval(passa); CD.estado(el, { titulo: 'Poço', ...o }); el.insertAdjacentHTML('afterbegin', '<h1 class="so-leitor" tabindex="-1">Poço</h1>'); if (tinha) (el.querySelector('.bt') || el.querySelector('h1')).focus({ preventScroll: true }) }
+      function porta(o) { const tinha = el.contains(document.activeElement); morto = true; PG.solta(); clearInterval(tic); clearInterval(passa); CD.estado(el, { titulo: 'Poço', ...o }); if (!el.querySelector('h1')) el.insertAdjacentHTML('afterbegin', '<h1 class="so-leitor" tabindex="-1">Poço</h1>'); if (tinha) (el.querySelector('.bt') || el.querySelector('h1')).focus({ preventScroll: true }) }
       // a rede caiu com um giro na mão: nada se perde, o botão pergunta de novo ao servidor
       function semRede() { $('#poMoedas').hidden = $('#poBalde').hidden = false; $('#poSolta').hidden = true; rot.textContent = 'Tentar de novo'; btn.removeAttribute('aria-disabled') }
       const assenta = () => { fase = !D.aberto ? 'vazio' : D.aberto.estado === 'girado' ? 'cheio' : 'moeda'; abismo.classList.toggle('cheio', fase === 'cheio'); pintaBotao() };
@@ -222,7 +222,7 @@ ${cont > 0 ? `<circle cx="200" cy="200" r="196" fill="none" stroke="var(--fio)" 
         if (D.aberto.estado === 'girando') return desce(guardado?.giro === D.aberto.id ? guardado.toques : []);
         ocupado = true; pedido++; btn.setAttribute('aria-disabled', 'true'); rot.textContent = 'Um instante…';
         const r = await faz({ action: 'manivela.iniciar', lento: calmo() }); if (!vivo) return; ocupado = false; if (!r.ok) return falha(r.erro);
-        parado(); D.aberto.estado = 'girando'; man = r.params; toques = []; fase = 'girando'; pintaBotao(); rot.textContent = 'Agora!'; btn.removeAttribute('aria-disabled'); diz(`Toque no dourado${man.lento ? ', o ponteiro está mais lento' : ''}. Se preferir, solte: o balde desce com os acertos que você tiver.`);
+        parado(); SIS.segura = true; D.aberto.estado = 'girando'; man = r.params; toques = []; fase = 'girando'; pintaBotao(); rot.textContent = 'Agora!'; btn.removeAttribute('aria-disabled'); diz(`Toque no dourado${man.lento ? ', o ponteiro está mais lento' : ''}. Se preferir, solte: o balde desce com os acertos que você tiver.`);
         conta(); most.innerHTML = mostradorSvg(man.rodadas[0]); inicio = 0; pintaRodadas(); btn.focus({ preventScroll: true }); t0 = performance.now(); raf = requestAnimationFrame(laco);
       }
       function laco() {

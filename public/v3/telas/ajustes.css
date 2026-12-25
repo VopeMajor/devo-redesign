@@ -145,7 +145,7 @@ html[data-tema="claro"] :where(.t-ajustes) .aj-switch[aria-checked="true"] .tril
   :where(.t-ajustes) [data-grupo="tema"] button span{letter-spacing:.08em}
 }
 /* celular baixo (360×640): menos ar nas bordas e a ajuda vazia não ocupa lugar */
-:where(.t-ajustes) .aj-ajuda:empty{display:none}
+:where(.t-ajustes) .aj-ajuda:empty{min-height:0;margin:0}
 @media (max-width:760px) and (max-height:720px){
   :where(.t-ajustes) .sis-janela{padding:20px 22px 46px}
   :where(.t-ajustes) .sis-div{margin-block:6px}
@@ -162,3 +162,7 @@ html[data-tema="claro"] :where(.t-ajustes) .aj-switch[aria-checked="true"] .tril
 :where(.t-ajustes) .sis-div{flex:none}
 @media (max-width:760px) and (max-height:600px){:where(.t-ajustes) .amostra{max-width:56px}}
 :where(.t-ajustes) .conta{margin:2px 0 0;font-size:12.5px;color:var(--texto2);overflow-wrap:anywhere}
+/* celular muito baixo: o enfeite entre App e Sistema dá lugar à linha da Cerimônia */
+@media (max-width:760px) and (max-height:619px){.t-ajustes #ajApp .sis-div{display:none}.t-ajustes #ajApp header.cab.sub{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}.t-ajustes #ajApp .aj-ficha{margin-top:8px}}
+/* celular baixo: Instalar e Ativar não se encostam (a área do dedo continua com 44) */
+@media (max-width:760px) and (max-height:720px){.t-ajustes #ajApp .aj-linha .bt{position:relative;min-height:36px;height:36px;overflow:visible}.t-ajustes #ajApp .aj-linha .bt::before{content:"";position:absolute;inset:-5px 0;background:none;border:0;box-shadow:none;opacity:1;clip-path:none}}

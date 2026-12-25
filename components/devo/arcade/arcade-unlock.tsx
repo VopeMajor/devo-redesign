@@ -8,8 +8,8 @@ import { useDevo } from '../state/devo-store'
 
 const INITIAL_APPS = ['pulso', 'mensagens', 'cartas', 'trocas', 'ajustes'] as const
 
-/** Libera a Sala de Jogos quando o jogador já abriu todos os apps iniciais e mostra a revelação. */
-export function ArcadeUnlock() {
+/** Libera a Sala de Jogos quando o jogador já abriu todos os apps iniciais e mostra a revelação. `propria`: o v3 desenha a dele. */
+export function ArcadeUnlock({ propria = false }: { propria?: boolean }) {
   const { state, dispatch } = useDevo()
   const seenAll = INITIAL_APPS.every((id) => state.seenApps.includes(id))
 
@@ -20,7 +20,7 @@ export function ArcadeUnlock() {
   }, [seenAll, state.arcadeUnlocked, dispatch])
 
   useEffect(() => {
-    if (!state.arcadeReveal) return
+    if (!state.arcadeReveal || propria) return
     playSfx('reveal')
     const s = window.setTimeout(() => playSfx('confirm'), 700)
     const done = window.setTimeout(() => dispatch({ type: 'ARCADE_REVEAL_DONE' }), 4200)
@@ -28,9 +28,9 @@ export function ArcadeUnlock() {
       window.clearTimeout(s)
       window.clearTimeout(done)
     }
-  }, [state.arcadeReveal, dispatch])
+  }, [state.arcadeReveal, propria, dispatch])
 
-  if (!state.arcadeReveal) return null
+  if (!state.arcadeReveal || propria) return null
   return (
     <div
       role="alert"

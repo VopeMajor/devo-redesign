@@ -210,7 +210,7 @@ function reducer(state: DevoState, action: Action): DevoState {
       return { ...state, seenApps: [...state.seenApps, action.appId] }
     case 'UNLOCK_ARCADE':
       if (state.arcadeUnlocked) return state
-      return { ...state, arcadeUnlocked: true, arcadeReveal: true }
+      return { ...state, arcadeUnlocked: true, arcadeReveal: true, desbloqueiosVistos: marcou(state.desbloqueiosVistos, SALA_ABRIU) }
     case 'ADD_TIME':
       if (!action.ms) return state
       return { ...state, timerEndsAt: state.timerEndsAt + action.ms }
@@ -226,7 +226,7 @@ function reducer(state: DevoState, action: Action): DevoState {
       return { ...state, inventory: [...novas, ...state.inventory] }
     }
     case 'ARCADE_REVEAL_DONE':
-      return { ...state, arcadeReveal: false }
+      return { ...state, arcadeReveal: false, desbloqueiosVistos: marcou(state.desbloqueiosVistos, SALA_VISTA) }
     case 'NOTIFY':
       return {
         ...state,
@@ -363,6 +363,11 @@ export function nextId(prefix = 'id') {
   return `${prefix}-${Date.now().toString(36)}-${idCounter}`
 }
 
+/** Marcas da revelação da Sala de Jogos dentro de `desbloqueiosVistos` (vão no save). */
+const SALA_ABRIU = 'jogos-abriu'
+const SALA_VISTA = 'jogos-visto'
+const marcou = (lista: string[], marca: string) => (lista.includes(marca) ? lista : [...lista, marca])
+
 function hydrate(playerName: string | null, save: SaveData | null, characterName: string | null = null): DevoState {
   const base = freshState('landing', playerName, characterName ?? save?.characterName ?? null)
   if (!save || !playerName) return base
@@ -377,6 +382,8 @@ function hydrate(playerName: string | null, save: SaveData | null, characterName
     notifications: save.notifications,
     tradesCompleted: save.tradesCompleted,
     arcadeUnlocked: !!save.arcadeUnlocked,
+    // recarregou antes de ver a Sala abrir: a revelação ainda toca (quem abriu antes desta marca não vê nada de novo)
+    arcadeReveal: !!save.desbloqueiosVistos?.includes(SALA_ABRIU) && !save.desbloqueiosVistos.includes(SALA_VISTA),
     owlMet: !!save.owlMet,
     javaliMet: !!save.javaliMet,
     story: save.welcomed ? null : (save.story ?? null),

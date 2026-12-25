@@ -46,6 +46,7 @@
     return () => { vivo = false; clearTimeout(tt); clearTimeout(ts); document.removeEventListener('ponte-volta', confere) };
   }
 
+  document.addEventListener('destranca', () => { if (V && !V.liberado) { V = null; erro = '' } });
   SIS.telas.arcanos = {
     montar(el) {
       let vivo = true;

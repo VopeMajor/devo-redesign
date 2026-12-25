@@ -83,6 +83,7 @@
   ];
   const DE = {}; TODAS.forEach(([, l]) => l.forEach(x => DE[x[0]] = x));
   const aberta = k => k === 'igreja' ? aberta('casa') : !D().travas[k] && !D().ocultas.includes(k), tenta = (f, v) => { try { return f ? f() : v } catch { return v } };
+  const vista = k => !D().ocultas.includes(k), presa = k => !aberta(k) || !!(window.CER && CER.preso(k === 'igreja' ? 'casa' : k));   // a trancada aparece com o cadeado; tocar nela mostra a porta
   const cabe = k => !!DE[k] && !!SIS.telas[k] && aberta(k);   // pode virar janela: só o que já é v3
   const agora = () => SIS.atual() === 'oficina' ? 'casa' : SIS.atual();   // a Oficina é a Casa por dentro
   const limpo = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -95,11 +96,11 @@
     const de = volta || (document.activeElement && document.activeElement !== document.body ? document.activeElement : bt), atual = agora();
     const v = document.createElement('div'); v.className = 'dk-veu';
     const m = document.createElement('section'); m.className = 'jan sis-janela dk-m'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'dkT');
-    const G = TODAS.map(([t, l]) => [t, l.filter(x => aberta(x[0]))]).filter(g => g[1].length);
+    const G = TODAS.map(([t, l]) => [t, l.filter(x => vista(x[0]))]).filter(g => g[1].length);
     m.innerHTML = `${LUZ}<button type="button" class="dk-x" aria-label="Fechar">${AC.x}</button><h2 id="dkT">Todas as telas</h2>
 <label class="dk-b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><input type="search" placeholder="Procurar uma tela" aria-label="Procurar uma tela" autocomplete="off" spellcheck="false"><kbd aria-hidden="true">Ctrl K</kbd></label>
 <p class="so-leitor" role="status"></p>
-<div class="dk-c" style="--n:${G.length}">${G.map(([t, l], g) => `<section aria-labelledby="dkG${g}"><h3 id="dkG${g}">${t}</h3><ul>${l.map(([k, n, s, a]) => { const av = tenta(a, 0), st = tenta(s, ''), jn = J.find(w => w.k === k); return `<li data-k="${k}"${k === atual ? ' class="aq"' : ''}><a href="#${k}"${k === atual ? ' aria-current="page"' : ''}><i aria-hidden="true">${ICONE[k]}${av ? '<em></em>' : ''}</i><span><b>${n}</b><small>${k === atual ? 'Você está aqui' : jn ? 'Aberta ao lado' : st}</small>${av ? '<span class="so-leitor">, com aviso</span>' : ''}</span></a>${cabe(k) && PC.matches && k !== atual && !jn ? `<button type="button" class="dk-ao" aria-label="Abrir ${n} ao lado" title="Abrir ao lado">${AC.abre}</button>` : ''}</li>` }).join('')}</ul></section>`).join('')}</div>
+<div class="dk-c" style="--n:${G.length}">${G.map(([t, l], g) => `<section aria-labelledby="dkG${g}"><h3 id="dkG${g}">${t}</h3><ul>${l.map(([k, n, s, a]) => { const pr = presa(k), av = !pr && tenta(a, 0), st = pr ? 'Trancado' : tenta(s, ''), jn = J.find(w => w.k === k); return `<li data-k="${k}"${k === atual || pr ? ` class="${k === atual ? 'aq ' : ''}${pr ? 'ce-preso' : ''}"` : ''}><a href="#${k}"${k === atual ? ' aria-current="page"' : ''}><i aria-hidden="true">${ICONE[k]}${pr ? '<img class="ce-mini" src="/v3/img-carta/cadeado.webp" alt="">' : ''}${av ? '<em></em>' : ''}</i><span><b>${n}</b>${pr ? '<span class="so-leitor">, trancado</span>' : ''}<small${pr ? ' aria-hidden="true"' : ''}>${k === atual ? 'Você está aqui' : jn ? 'Aberta ao lado' : st}</small>${av ? '<span class="so-leitor">, com aviso</span>' : ''}</span></a>${cabe(k) && !pr && PC.matches && k !== atual && !jn ? `<button type="button" class="dk-ao" aria-label="Abrir ${n} ao lado" title="Abrir ao lado">${AC.abre}</button>` : ''}</li>` }).join('')}</ul></section>`).join('')}</div>
 <p class="dk-nada" hidden></p>
 <footer class="dk-r"><span class="so-mouse"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> para andar <kbd class="e">Enter</kbd> para abrir</span>${PC.matches ? '<span class="so-mouse"><kbd>Shift</kbd> e clique, ou <kbd>Shift</kbd><kbd>Enter</kbd> abre ao lado</span>' : ''}</footer>`;
     m.tabIndex = -1; document.body.append(v, m); SIS.inerte(true); CX.inert = DO.inert = true; document.body.classList.add('dk-aberto'); bt.setAttribute('aria-expanded', 'true');

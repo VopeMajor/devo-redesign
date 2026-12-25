@@ -22,6 +22,7 @@
   let grav = null;
   const GRAV = () => { const t = document.documentElement.dataset.tema === 'claro' ? 'escura' : 'tinta', p = matchMedia('(max-width:760px)').matches ? '-p' : ''; return grav = grav || Promise.all(['corpo', t, ...(t === 'tinta' ? ['luz'] : [])].map(n => { const i = new Image(); i.src = `/v3/gravura/ilha-${n}${p}.webp`; return i.decode().catch(() => {}) })) };
   ['pointerover', 'focusin'].forEach(e => document.addEventListener(e, x => { if (!grav && x.target.closest && x.target.closest('[href="#torres"],[data-t="torres"]')) GRAV() }, { passive: true }));
+  document.addEventListener('destranca', () => { if (ULTIMO && !ULTIMO.liberado) ULTIMO = null });
   SIS.telas.torres = {
     assina: () => 'torres',
     montar(el) {
@@ -180,6 +181,7 @@
       // o título da tela volta depois de cada montagem, e o foco com ele
       const titulo = foca => { if (!el.isConnected) return; if (!el.querySelector('h1')) el.insertAdjacentHTML('afterbegin', '<h1 class="so-leitor" tabindex="-1">Torres de Ruptura · O céu da cidade</h1>'); if (foca) el.querySelector('h1').focus({ preventScroll: true }) };
       function comeca(tinha = el.contains(document.activeElement)) {
+        el.classList.remove('ce-tranca'); if (tranca && window.CER) { entrou = true; CEU.classList.add('sai'); CER.trancado(el, 'torres', { motivo: D.motivo }); return titulo(tinha) } CEU.classList.remove('sai');
         entrou = true; monta(); titulo(tinha);
         // Recursos não tem botão: quando precisa rolar, entra na ordem do teclado
         const REC = el.querySelector('#toRec'); roR = new ResizeObserver(() => { REC.scrollHeight > REC.clientHeight + 2 && getComputedStyle(REC).overflowY === 'auto' ? REC.tabIndex = 0 : REC.removeAttribute('tabindex') }); roR.observe(REC);
@@ -201,6 +203,7 @@
         if (!r.ok) { if (!entrou) erro(r.erro); else SIS.toast(r.erro); return }
         const mudouTranca = entrou && tranca !== !r.d.liberado, novas = entrou && (r.d.torres || []).map(t => t.id).join() !== T.map(t => t.id).join();
         recebe(r.d);
+        if (tranca && entrou && !mudouTranca) return;
         if (!entrou || mudouTranca || novas) { if (PG) PG.solta(); PG = null; roR?.disconnect(); const tinha = el.contains(document.activeElement); el.innerHTML = ''; comeca(tinha); return }
         const foco = document.activeElement, id = foco && el.contains(foco) && (foco.id ? '#' + foco.id : foco.dataset.t ? `.torre[data-t="${foco.dataset.t}"]` : '');
         el.querySelector('.torres-m').innerHTML = T.filter(t => GR[t.id]).map(torreBt).join(''); el.querySelector('.outras').innerHTML = T.filter(t => !GR[t.id]).map(torreBt).join('');

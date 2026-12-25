@@ -53,6 +53,7 @@
 
   /* a janela de estado: carregando, erro, trancado */
   function estado(el, { titulo, k, texto, tipo, refaz }) {
+    const id = tipo === 'trancado' && window.CER && CER.id(titulo); el.classList.remove('ce-tranca'); if (id) { el.classList.remove('cd-estado'); CER.trancado(el, id, { motivo: texto }); return }   // trancado é a porta com cadeado (cerimonia.js)
     el.classList.add('cd-estado');
     el.innerHTML = `<section class="sis-janela cd-porta ${tipo}" aria-labelledby="cdEt">${LUZ}<i class="cd-selo" aria-hidden="true">${tipo === 'trancado' ? '<img src="/v3/img-carta/cadeado.webp" alt="">' : ''}</i><p class="k" role="${tipo === 'erro' ? 'alert' : 'status'}">${k}</p><h2 id="cdEt">${titulo}</h2><div class="sis-div" aria-hidden="true"></div>${texto ? `<p>${texto}</p>` : ''}${refaz ? '<div class="botoes"><button type="button" class="bt sim"><span>Tentar de novo</span></button></div>' : ''}</section>`;
     const b = el.querySelector('.bt'); if (b) b.onclick = () => { SOM.tocar('toque'); refaz() };

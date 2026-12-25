@@ -42,6 +42,7 @@
     return r;
   }
 
+  document.addEventListener('destranca', () => { if (estado === 'trancada') { estado = 'carregando'; em = 0 } });
   window.CASA = {
     C, carta, RN, RP, COR, ORD, chave, carrega,
     get trancada() { return estado === 'trancada' }, get estado() { return d ? '' : estado || 'carregando' }, get MOTIVO() { return motivo }, get erro() { return erro }, get velha() { return Date.now() - em > 20000 },

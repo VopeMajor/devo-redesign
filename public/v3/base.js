@@ -116,7 +116,7 @@
     get nome() { return PONTE.d.nome }, get papel() { return PONTE.d.cargo }, get fragmentos() { return PONTE.d.fragmentos },
     get tempoMin() { return Math.max(0, Math.floor((PONTE.d.fim - Date.now()) / 60000)) },
     get estagio() { return PONTE.d.arcano ? PONTE.d.arcano.estagio : 0 },
-    get estagioTx() { const a = PONTE.d.arcano; return a ? `Estágio ${ROM[a.estagio] || a.estagio}` : '' },
+    get estagioTx() { const a = PONTE.d.arcano; return a && !(window.CER && CER.preso('arcanos')) ? `Estágio ${ROM[a.estagio] || a.estagio}` : '' },
     get arcanoNome() { const a = PONTE.d.arcano; return a ? a.titulo.replace(/^Arcano d[aoe]s? /, '') : '' },
   };
   const fmtTempo = m => { const h = Math.floor(m / 60), mm = m % 60; return `${h}h ${String(mm).padStart(2, '0')}min` };
@@ -158,7 +158,7 @@
     if (nome === 'pulso') { history.replaceState(null, '', '#status'); SIS.pedePulso = true; if (atual === 'status') { document.dispatchEvent(new CustomEvent('pulso')); return } nome = 'status' }
     if (!TELAS[nome] && nome !== 'inicio' && NOMES[nome]) { if (atual) history.replaceState(null, '', '#' + atual); PONTE.abre(nome); if (atual) return }   // ainda não chegou ao v3: abre a versão atual por cima
     if (!TELAS[nome]) nome = 'inicio'; if (nome === atual) return;
-    const miolo = $('#miolo');
+    const miolo = $('#miolo'); if (!miolo) return;   // o quadro ainda está nascendo: montar() lê o endereço
     clearTimeout(refaz.t); forcado = false;
     const tinhaFoco = telaEl && telaEl.contains(document.activeElement);
     inerte(false); document.querySelectorAll(".veu").forEach(n => n.remove()); PILHA.length = 0;
@@ -184,7 +184,7 @@
     if (forca) forcado = true;
     if (!telaEl) return; const a = assinatura(); if (!forcado && a === assin) return; if (SIS.segura || document.querySelector('.veu,.intro,.dk-m,.painel-sis')) { clearTimeout(refaz.t); refaz.t = setTimeout(refaz, forcado ? 200 : 500); return }
     clearTimeout(refaz.t); forcado = false; assin = a; const f = document.activeElement, dentro = telaEl.contains(f), id = dentro && f.id, hr = dentro && f.getAttribute('href'), kf = dentro && window.CD ? CD.chave(f) : '';
-    saida && saida(); telaEl.classList.remove('cd-estado'); telaEl.innerHTML = ''; saida = TELAS[atual].montar(telaEl) || null; if (!telaEl.querySelector('h1')) telaEl.insertAdjacentHTML('afterbegin', `<h1 class="so-leitor" tabindex="-1">${NOMES[atual][1]} · ${NOMES[atual][0]}</h1>`);
+    saida && saida(); telaEl.classList.remove('cd-estado', 'ce-tranca'); telaEl.innerHTML = ''; saida = TELAS[atual].montar(telaEl) || null; if (!telaEl.querySelector('h1')) telaEl.insertAdjacentHTML('afterbegin', `<h1 class="so-leitor" tabindex="-1">${NOMES[atual][1]} · ${NOMES[atual][0]}</h1>`);
     telaEl.getAnimations({ subtree: true }).forEach(a => { try { if (a.effect.target.closest('[data-estreia]')) return; if (a.effect.getComputedTiming().endTime !== Infinity) a.finish() } catch {} });   // refeita: nada entra de novo
     if (dentro) ((id && document.getElementById(id)) || (hr && telaEl.querySelector(`[href="${hr}"]`)) || (kf && telaEl.querySelector(kf)) || telaEl.querySelector('h1')).focus({ preventScroll: true });
   }

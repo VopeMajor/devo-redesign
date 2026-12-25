@@ -36,6 +36,7 @@
     };
   }
   /* true = mudou alguma coisa. Uma leitura que saiu antes de um pedido não apaga o que o pedido trouxe. */
+  document.addEventListener('destranca', () => { if (D && D.trancada) { vez++; D = null; foto = erro = '' } });
   async function busca() { const a = foto + erro, v = vez, r = await PONTE.busca('corporacoes'); if (v !== vez) return foto + erro !== a; if (r.ok) poeD(r.d); else if (!D) erro = r.erro; return foto + erro !== a }
 
   /* no celular nada rola para baixo: a lista vira páginas que cabem na caixa; no computador rola dentro da janela.

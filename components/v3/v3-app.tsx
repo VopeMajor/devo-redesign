@@ -311,10 +311,10 @@ type Aviso = { id: string; app: string; titulo: string; corpo: string; tom?: str
 export function V3App(props: { initialPlayerName: string | null; initialCharacterName: string | null; initialSave: SaveData | null }) {
   return (
     <DevoProvider {...props}>
-      <NarrativaHost cartaoFlutuante={false}>
+      <NarrativaHost cartaoFlutuante={false} cerimoniaPropria>
         <Palco />
       </NarrativaHost>
-      <ArcadeUnlock />
+      <ArcadeUnlock propria />
       {props.initialPlayerName && <ResgateCartas />}
       <BackExitHint />
     </DevoProvider>
@@ -328,6 +328,13 @@ function Palco() {
   const travaDe = useTravaDe()
   const marcaVisto = useMarcaVisto()
   const narrativa = useNarrativa()
+  const { cerimonia: abrindo, fimCerimonia } = narrativa
+  const cerimonias = (abrindo ?? []).map((s) => s.id).filter((id) => id !== 'virtudes')
+  // só as Virtudes abriram: não há porta para mostrar
+  const semPorta = !!abrindo && !cerimonias.length
+  useEffect(() => {
+    if (semPorta) fimCerimonia()
+  }, [semPorta, fimCerimonia])
   const cenas = useCenas()
   const cal = useCalendario()
   const anuncios = useAnuncios()
@@ -336,17 +343,22 @@ function Palco() {
   const mudo = useMuted()
   const [ambiente, setAmbiente] = useState<AmbientePreferencia>('auto')
   const [cima, setCima] = useState<string | null>(null)
-  // o que cobre o quadro: a tela da versão atual, uma cena com NPC ou a revelação da Sala de Jogos
+  // o que cobre o quadro: a tela da versão atual, uma cena com NPC ou uma partida
   const cena = !!cenas.aberta
   // a cena em pixel da Casa, entre o Sistema e o que abre por cima
   const [lugar, setLugar] = useState<{ n: number; src: string; nome: string; estado: 'abre' | 'pronto' | string } | null>(null)
   // a partida da Sala de Jogos, por cima de tudo; quem a abriu recebe o resultado
   const [partida, setPartida] = useState<{ start: MatchStart; fim: (f: FimDePartida) => void; fechou?: () => void } | null>(null)
-  const sobreLugar = !!cima || cena || state.arcadeReveal || !!partida
+  const sobreLugar = !!cima || cena || !!partida
   const coberto = sobreLugar || !!lugar
   const quadro = useRef<HTMLIFrameElement>(null)
   const quadroLugar = useRef<HTMLIFrameElement>(null)
   const eu = acesso.eu
+  // Owner e Anfitrião já têm a Sala aberta: só marca como visto
+  const equipe = !!eu?.acesso.total
+  useEffect(() => {
+    if (equipe && state.arcadeReveal) dispatch({ type: 'ARCADE_REVEAL_DONE' })
+  }, [equipe, state.arcadeReveal, dispatch])
 
   /* ---- som: a escolha vale neste aparelho; o aviso tem o som do Sistema, então o antigo cala enquanto o quadro está na frente ---- */
   useEffect(() => {
@@ -474,7 +486,7 @@ function Palco() {
     critico: PULSE_CRITICAL_MS,
     conta: state.characterName && state.playerName && state.characterName !== state.playerName ? state.playerName : null,
     fragmentos: eu?.inventario.find((i) => i.key === 'fragmento_arcano')?.quantity ?? 0,
-    arcano: eu?.arcano ?? null,
+    arcano: travaDe('arcanos') ? null : (eu?.arcano ?? null), // trancado não mostra Estágio
     cartas: state.inventory.length,
     cartaAlta: cartaAlta(state.inventory.map((c) => c.cardId)),
     colecao: stackInventory(state.inventory.filter((c) => CARDS.some((x) => x.id === c.cardId))).map((p) => ({ id: p.cardId, n: p.count, origem: state.inventory.find((c) => c.cardId === p.cardId)?.origin ?? null })),
@@ -518,6 +530,8 @@ function Palco() {
     javali: state.javaliMet,
     genero: genderForm(state.profile.gender) === 'f' ? 'a' : 'o',
     travas: Object.fromEntries(SISTEMAS.map((s) => [DO_JOGO[s.id] ?? s.id, travaDe(s.id)] as const).filter(([k, t]) => t && k !== 'status')),
+    // o que acabou de abrir e ainda espera a cerimônia da porta (telas/cerimonia.js); as Virtudes moram no Status e vão junto
+    cerimonia: [...cerimonias, ...(state.arcadeReveal && eu && !equipe ? ['jogos'] : [])],
     ocultas: [...(!eu || eu.cargo === 'player' ? ['mesa'] : []), ...(state.arcadeUnlocked || acesso.salaJogos ? [] : ['jogos'])],
     avisos: state.notifications.map(avisoDe),
     anuncios: anuncios.data?.anuncios ?? [],
@@ -1385,6 +1399,10 @@ function Palco() {
       pronto: () => setPronto(true),
       titulo: (t: string) => {
         document.title = t
+      },
+      cerimoniou: (ids: string[]) => {
+        if (ids.includes('jogos')) dispatch({ type: 'ARCADE_REVEAL_DONE' })
+        if (ids.some((id) => id !== 'jogos')) agora.current.narrativa.fimCerimonia()
       },
       limpaAvisos: () => dispatch({ type: 'CLEAR_NOTIFICATIONS' }),
       som: (on: boolean) => {

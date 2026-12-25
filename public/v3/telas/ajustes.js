@@ -31,6 +31,7 @@
   <header class="cab"><span class="ex">${CEL}</span><h2 id="ajAppT">App</h2></header>
   <div class="aj-linha" id="ajInst"></div>
   <div class="aj-linha" id="ajNotif"></div>
+  <div class="aj-linha"><div class="txt"><strong>Aviso sem pressa</strong><small>O de sistema novo só fecha com o seu toque.</small></div>${switchH('ajCer', ls('devo-sis-cer-espera') === '1', 'Aviso sem pressa: o de sistema novo só fecha com o seu toque')}</div>
   <p class="aj-ajuda" id="ajAjuda" aria-live="polite"></p>
   <div class="sis-div" aria-hidden="true"></div>
   <header class="cab sub"><span class="ex">${GEAR}</span><h2 id="ajSisT">Sistema</h2></header>
@@ -63,6 +64,8 @@
       const sw = el.querySelector('#ajSons');
       const pintaSw = () => { sw.setAttribute('aria-checked', SOM.ligado); sw.querySelector('.st').textContent = SOM.ligado ? 'Ligado' : 'Desligado' };
       sw.onclick = () => { SOM.ligado = !SOM.ligado; pintaSw(); document.dispatchEvent(new CustomEvent('som')); SOM.tocar('toque') };
+      const sc = el.querySelector('#ajCer');   // a cerimônia de sistema novo espera o toque (leitor de tela, quem lê devagar)
+      sc.onclick = () => { const on = sc.getAttribute('aria-checked') !== 'true'; ls('devo-sis-cer-espera', on ? '1' : '0'); sc.setAttribute('aria-checked', on); sc.querySelector('.st').textContent = on ? 'Ligado' : 'Desligado'; SOM.tocar('toque') };
       const somFora = () => pintaSw(); document.addEventListener('som', somFora);
       // grupos de opções (setas movem, como num rádio)
       el.querySelectorAll('.aj-opcoes').forEach(g => {

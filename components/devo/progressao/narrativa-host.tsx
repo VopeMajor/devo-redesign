@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { playSfx } from '@/lib/devo/audio'
 import { CenasProvider, useCenas } from '../dialogo/cenas-host'
 import { useMediaQuery } from '../hooks'
@@ -24,25 +24,25 @@ const MARCA_AVISO_GALO = 'aviso-galo'
 const MELISSA_ESPERA_MS = 6000
 const FIGURA_ESPERA_MS = 4000
 
-type Narrativa = { galoDisponivel: boolean; abrirGalo: () => void }
-const NarrativaContext = createContext<Narrativa>({ galoDisponivel: false, abrirGalo: () => {} })
+type Narrativa = { galoDisponivel: boolean; abrirGalo: () => void; /** sistemas que acabaram de abrir, à espera da cerimônia */ cerimonia: SistemaDef[] | null; fimCerimonia: () => void }
+const NarrativaContext = createContext<Narrativa>({ galoDisponivel: false, abrirGalo: () => {}, cerimonia: null, fimCerimonia: () => {} })
 /** A visita do Galo pronta e como abri-la (o v2 desenha o próprio cartão "Ir para casa" na tela inicial). */
 export const useNarrativa = () => useContext(NarrativaContext)
 /** Título do aviso que chama para casa: no v2, tocar nele abre a visita do Galo. */
 export const AVISO_GALO_TITULO = 'Um endereço entre seus pertences'
 
-/** `cartaoFlutuante`: o cartão "Ir para casa" flutuando no computador (sistema antigo); o v2 tem o dele. */
-export function NarrativaHost({ children, cartaoFlutuante = true }: { children: ReactNode; cartaoFlutuante?: boolean }) {
+/** `cartaoFlutuante`: o cartão "Ir para casa" flutuando no computador (sistema antigo); o v2 tem o dele. `cerimoniaPropria`: o v3 desenha a cerimônia. */
+export function NarrativaHost({ children, cartaoFlutuante = true, cerimoniaPropria = false }: { children: ReactNode; cartaoFlutuante?: boolean; cerimoniaPropria?: boolean }) {
   return (
     <AcessoProvider>
       <CenasProvider>
-        <Gatilhos cartaoFlutuante={cartaoFlutuante}>{children}</Gatilhos>
+        <Gatilhos cartaoFlutuante={cartaoFlutuante} cerimoniaPropria={cerimoniaPropria}>{children}</Gatilhos>
       </CenasProvider>
     </AcessoProvider>
   )
 }
 
-function Gatilhos({ children, cartaoFlutuante }: { children: ReactNode; cartaoFlutuante: boolean }) {
+function Gatilhos({ children, cartaoFlutuante, cerimoniaPropria }: { children: ReactNode; cartaoFlutuante: boolean; cerimoniaPropria: boolean }) {
   const { state, dispatch, notify } = useDevo()
   const { eu } = useAcesso()
   const cenas = useCenas()
@@ -77,12 +77,15 @@ function Gatilhos({ children, cartaoFlutuante }: { children: ReactNode; cartaoFl
     notify({ appId: 'pulso', title: AVISO_GALO_TITULO, body: 'Talvez seja hora de ir para casa.' })
   }, [galoDisponivel, total, state.desbloqueiosVistos, dispatch, notify])
 
+  // no v3 a revelação da Sala também é uma cerimônia: as chamadas esperam por ela
+  const naPorta = !!cerimonia || (cerimoniaPropria && !total && state.arcadeReveal)
+
   /* 4. Chamada da Melissa (Companhia de Despertados). */
   const corporacoesLiberado = !!eu?.acesso.sistemas.corporacoes
   const melissaPendente = !!eu && !total && cenas.carregado && !cenas.vista('melissa-corporacoes') && (cenas.vista('galo-casa') || corporacoesLiberado)
   const agendada = useRef(false)
   useEffect(() => {
-    if (!melissaPendente || cenas.aberta || cerimonia || agendada.current) return
+    if (!melissaPendente || cenas.aberta || naPorta || agendada.current) return
     agendada.current = true
     const t = window.setTimeout(() => {
       agendada.current = false
@@ -92,13 +95,13 @@ function Gatilhos({ children, cartaoFlutuante }: { children: ReactNode; cartaoFl
       window.clearTimeout(t)
       agendada.current = false
     }
-  }, [melissaPendente, cenas, cerimonia])
+  }, [melissaPendente, cenas, naPorta])
 
   /* 5. A figura ??? (só quem devolveu as Cartas Iniciais, depois do primeiro Deadly Vote; o servidor decide). */
   const figuraPendente = !!eu && !total && cenas.carregado && cenas.disponivel('figura-devolveu')
   const figuraAgendada = useRef(false)
   useEffect(() => {
-    if (!figuraPendente || cenas.aberta || cerimonia || figuraAgendada.current) return
+    if (!figuraPendente || cenas.aberta || naPorta || figuraAgendada.current) return
     figuraAgendada.current = true
     const t = window.setTimeout(() => {
       figuraAgendada.current = false
@@ -108,10 +111,15 @@ function Gatilhos({ children, cartaoFlutuante }: { children: ReactNode; cartaoFl
       window.clearTimeout(t)
       figuraAgendada.current = false
     }
-  }, [figuraPendente, cenas, cerimonia])
+  }, [figuraPendente, cenas, naPorta])
 
   const isDesktop = useMediaQuery('(min-width: 1024px)')
-  const ctx = useMemo<Narrativa>(() => ({ galoDisponivel, abrirGalo: () => cenas.abrir('galo-casa') }), [galoDisponivel, cenas])
+  const fimCerimonia = useCallback(() => {
+    if (!cerimonia) return
+    dispatch({ type: 'CELEBRATE_UNLOCKS', flags: cerimonia.map((s) => s.id) })
+    setCerimonia(null)
+  }, [cerimonia, dispatch])
+  const ctx = useMemo<Narrativa>(() => ({ galoDisponivel, abrirGalo: () => cenas.abrir('galo-casa'), cerimonia, fimCerimonia }), [galoDisponivel, cenas, cerimonia, fimCerimonia])
 
   return (
     <NarrativaContext.Provider value={ctx}>
@@ -121,15 +129,7 @@ function Gatilhos({ children, cartaoFlutuante }: { children: ReactNode; cartaoFl
           <CartaoNarrativa />
         </div>
       )}
-      {cerimonia && (
-        <CerimoniaDesbloqueio
-          sistemas={cerimonia}
-          onFim={() => {
-            dispatch({ type: 'CELEBRATE_UNLOCKS', flags: cerimonia.map((s) => s.id) })
-            setCerimonia(null)
-          }}
-        />
-      )}
+      {cerimonia && !cerimoniaPropria && <CerimoniaDesbloqueio sistemas={cerimonia} onFim={fimCerimonia} />}
     </NarrativaContext.Provider>
   )
 }

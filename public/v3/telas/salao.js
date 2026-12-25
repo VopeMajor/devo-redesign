@@ -20,6 +20,7 @@
   let D = null, foto = '', erro = '', vez = 0, aba = 'leiloes', foco = null; const modo = { mercado: 'venda', anuncios: 'mural' };
   function poeD(p) { vez++; const { agora, ...f } = p; foto = JSON.stringify(f); erro = ''; D = p.liberado ? LE(p) : { trancada: p.motivo } }
   /* true = mudou alguma coisa. Uma leitura que saiu antes de um pedido não apaga o que o pedido trouxe. */
+  document.addEventListener('destranca', () => { if (D && D.trancada) { vez++; D = null; foto = erro = '' } });
   async function busca() { const a = foto + erro, v = vez, r = await PONTE.busca('salao'); if (v !== vez) return false; if (r.ok) { const { agora, ...f } = r.d; if (JSON.stringify(f) === foto) { if (r.d.liberado) D.dif = agora - Date.now(); return false } poeD(r.d) } else if (!D) erro = r.erro; return foto + erro !== a }
   const TEATRO = aberto => `<div class="sa-teatro ${aberto ? 'aberto' : ''}" aria-hidden="true"><div class="tt-boca"><img class="tt-fundo" src="${IMG('fundo')}" alt=""><img class="tt-luz" src="${IMG('facho')}" alt=""><i class="tt-cort e"></i><i class="tt-cort d"></i><i class="tt-som"></i></div><img class="tt-quadro" alt="" fetchpriority="high"><img class="tt-gente" src="${IMG('plateia')}" alt=""><i class="tt-veu"></i><p class="sa-espera">Abrindo as cortinas…</p></div>`;
   /* a boca de cena acompanha a área do palco: cx = centro, area = largura livre, borda = onde começa a janela da direita */
@@ -39,7 +40,7 @@
       const ts = []; let PG = null, soltas = [], P = {}, viva = true, tq = 0, anunciado = -1, S0 = null, aprs = null, ocupado = false;
       const depois = (f, ms) => { const t = setTimeout(() => viva && f(), ms); ts.push(t); return t };
       const porta = (k, texto, tipo, refaz) => {
-        CD.estado(el, { titulo: 'Salão das Máscaras', k, texto, tipo, refaz }); el.insertAdjacentHTML('afterbegin', TEATRO(false)); if (tipo !== 'trancado') el.querySelector('.cd-selo').insertAdjacentHTML('afterend', `<img class="sa-psel" src="${IMG('ic-mascara')}" alt="">`);
+        CD.estado(el, { titulo: 'Salão das Máscaras', k, texto, tipo, refaz }); if (tipo === 'trancado') return () => {}; el.insertAdjacentHTML('afterbegin', TEATRO(false)); el.querySelector('.cd-selo').insertAdjacentHTML('afterend', `<img class="sa-psel" src="${IMG('ic-mascara')}" alt="">`);
         const m = () => { const e = cel.matches ? 0 : 84; geo(el.querySelector('.sa-teatro'), { cx: e + (innerWidth - e) / 2, area: innerWidth - e, borda: innerWidth, desvio: 0 }) }; m(); addEventListener('resize', m); return () => removeEventListener('resize', m);
       };
       if (!D || D.trancada) {

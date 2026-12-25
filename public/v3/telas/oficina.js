@@ -94,22 +94,23 @@
 
   /* a porta: trancada, abrindo ou com erro; a planta usa a mesma */
   function porta(el, { voltar = null, refaz } = {}) {
-    const e = CASA.trancada ? 'trancada' : CASA.estado;
+    const e = CASA.trancada ? 'trancada' : CASA.estado, tinha = el.contains(document.activeElement), h1 = el.querySelector('h1'), foca = () => tinha && h1 && h1.focus({ preventScroll: true }); el.classList.remove('ce-tranca'); if (e === 'trancada' && window.CER) { CER.trancado(el, 'casa', { motivo: CASA.MOTIVO, voltar }); return foca() }
     const [k, tx] = e === 'carregando' ? ['Abrindo a porta…', ''] : e === 'erro' ? ['A porta não abriu', CASA.erro || 'Não foi possível abrir a Casa agora.'] : ['Porta trancada', CASA.MOTIVO];
     el.innerHTML = `<section class="sis-janela of-tranca ${e}" aria-labelledby="ofTr">${LUZ}<i class="of-cad" aria-hidden="true"></i><p class="k" ${e === 'erro' ? 'role="alert"' : e === 'carregando' ? 'role="status"' : ''}>${k}</p><h2 id="ofTr" tabindex="-1">Casa</h2><div class="sis-div" aria-hidden="true"></div>${tx ? `<p>${tx}</p>` : ''}${voltar || e === 'erro' ? `<div class="botoes">${voltar ? '<button type="button" class="bt" id="ptV"><span>Voltar</span></button>' : ''}${e === 'erro' ? '<button type="button" class="bt sim" id="ptR"><span>Tentar de novo</span></button>' : ''}</div>` : ''}</section>`;
+    if (h1) el.prepend(h1); foca();
     const V = el.querySelector('#ptV'), R = el.querySelector('#ptR'); if (V) { V.onclick = voltar; setTimeout(() => V.focus(), 60) }
     if (R) R.onclick = () => { SOM.tocar('toque'); CASA.carrega(); refaz(); el.querySelector('#ofTr')?.focus({ preventScroll: true }) };
   }
 
-  function montar(el, { pixel = false, fecha } = {}) {
+  function montar(el, { pixel = false, fecha, veio = false } = {}) {
     let aba = pede.aba || q.get('aba') || 'confeccao', solta = null, vivo = true; banco = null; avisadas = null;
     if (!ABAS.some(a => a[0] === aba)) aba = 'confeccao';
     let fundo = null;
     if (!pixel) { fundo = document.createElement('div'); fundo.className = 'of-fundo'; fundo.innerHTML = '<i></i>'; document.querySelector('.fundo')?.append(fundo) }
     if (CASA.trancada || CASA.estado) {
       // a porta abre quando o servidor responde; a tela que saiu no meio não volta
-      let limpa = () => fundo && fundo.remove(), saiu = false; const refaz = () => { if (saiu) return; const foco = el.contains(document.activeElement); limpa(); limpa = montar(el, { pixel, fecha }) || (() => {}); if (foco) el.querySelector('[role="tab"][aria-selected="true"],#ptR,#ofTr')?.focus({ preventScroll: true }) };
-      if (CASA.estado !== 'erro') CASA.carrega().then(refaz);
+      let limpa = () => fundo && fundo.remove(), saiu = false; const refaz = () => { if (saiu) return; const foco = el.contains(document.activeElement); limpa(); limpa = montar(el, { pixel, fecha, veio: true }) || (() => {}); if (foco) el.querySelector('[role="tab"][aria-selected="true"],#ptR,#ofTr')?.focus({ preventScroll: true }) };
+      if (CASA.estado !== 'erro' && !(veio && CASA.trancada)) CASA.carrega().then(refaz);   // trancada: pergunta uma vez por visita, não sem parar
       porta(el, { voltar: pixel ? fecha : null, refaz }); titulo('A porta'); return () => { saiu = true; limpa() };
     }
     if (CASA.velha) CASA.carrega();   // mostra o que já sabe e confere por trás
