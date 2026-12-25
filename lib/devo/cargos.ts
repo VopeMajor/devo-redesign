@@ -273,3 +273,9 @@ export function cargoVisivel(viewer: Ator | null | undefined, alvo: unknown): Ca
   const c = normalizeCargo(alvo)
   return c === 'owner' && !can(viewer, 'cargo.ver_owner') ? 'player' : c
 }
+
+/** O nome de quem agiu, para quem está olhando: o do Owner só aparece ao próprio Owner; aos outros, "Mesa alta". */
+export function autorVisivel(ator: Ator, id: string | null, nome: string | null, role: string | null) {
+  const oculto = normalizeCargo(role) === 'owner' && !can(ator, 'cargo.ver_owner') && id !== ator.id
+  return oculto ? { id: null, nome: 'Mesa alta' } : { id, nome }
+}

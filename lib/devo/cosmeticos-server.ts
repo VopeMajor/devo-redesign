@@ -2,7 +2,7 @@ import 'server-only'
 import { pool } from '@/lib/db'
 import { GAMES, type GameId } from './arcade/games'
 import { MIN_WEEK_GAMES, weekKey, weekStartMs } from './arcade/server'
-import { type Ator, can, publicCargo } from './cargos'
+import { type Ator, autorVisivel, can, publicCargo } from './cargos'
 import {
   ASSET_URL_RE,
   CRITERIO_LABEL,
@@ -330,7 +330,10 @@ type PlanoRow = {
   status: PlanoStatus
   proposed_by: string | null
   proposer: string | null
+  proposer_role: string | null
+  approved_by: string | null
   approver: string | null
+  approver_role: string | null
   distributed_count: number
   revision: number
   created_at: Date
@@ -344,6 +347,7 @@ function alvoPlano(r: { week_start: Date | string; proposed_by: string | null })
 
 function toPlano(ator: Ator, r: PlanoRow): PlanoSemanal {
   const aberto = r.status !== 'distribuida' && r.status !== 'cancelada'
+  const propos = autorVisivel(ator, r.proposed_by, r.proposer, r.proposer_role)
   return {
     id: r.id,
     semana: semanaStr(r.week_start),
@@ -354,9 +358,9 @@ function toPlano(ator: Ator, r: PlanoRow): PlanoSemanal {
     quantidade: r.quantity,
     nota: r.note,
     status: r.status,
-    propostoPor: r.proposed_by,
-    propostoPorNome: r.proposer,
-    aprovadoPorNome: r.approver,
+    propostoPor: propos.id,
+    propostoPorNome: propos.nome,
+    aprovadoPorNome: autorVisivel(ator, r.approved_by, r.approver, r.approver_role).nome,
     distribuidos: r.distributed_count,
     revisao: r.revision,
     podeAprovar: aberto && can(ator, 'recompensa.aprovar', alvoPlano(r)),
@@ -365,7 +369,7 @@ function toPlano(ator: Ator, r: PlanoRow): PlanoSemanal {
   }
 }
 
-const PLANO_SELECT = `SELECT w.*, p.name AS proposer, a.name AS approver FROM weekly_reward_plans w
+const PLANO_SELECT = `SELECT w.*, p.name AS proposer, p.role AS proposer_role, a.name AS approver, a.role AS approver_role FROM weekly_reward_plans w
   LEFT JOIN players p ON p.id = w.proposed_by LEFT JOIN players a ON a.id = w.approved_by`
 
 /** Semana atual (segunda, horário de Brasília) e a próxima. */

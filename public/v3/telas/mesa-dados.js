@@ -67,8 +67,9 @@
   };
 
   /* ---------- do servidor para as telas ---------- */
+  const soSemana = r => r && (/\d{4}-\d\d-\d\d/.exec(r)?.[0] || r);   // a autorização guarda "Semana AAAA-MM-DD"; vazia = qualquer semana
   const POE = {
-    pessoas(d) { eu = d.eu; fotos = d.fotos; comArcano = new Set(d.comArcano); autorizado = d.semanas; M.NOVATOS = d.novatos; M.QUEM = d.nome; M.EU = d.nome; UID.forEach((id, i) => id && pid(id, G[i][0])) },
+    pessoas(d) { eu = d.eu; fotos = d.fotos; comArcano = new Set(d.comArcano); autorizado = d.semanas.map(soSemana); M.NOVATOS = d.novatos; M.QUEM = d.nome; M.EU = d.nome; UID.forEach((id, i) => id && pid(id, G[i][0])) },
     itens(d) { ITENS.splice(0, ITENS.length, ...d.itens.map(i => [i.key, i.kind, i.name])) },
     jogadores(d) { d.jogadores.forEach(j => pid(j.id, j.name)) },
     equipe(d) { anfId = {}; ANFS.splice(0, ANFS.length, ...d.equipe.filter(p => p.cargo === 'anfitriao').map(p => { anfId[p.name] = p.id; return p.name })) },
@@ -77,14 +78,14 @@
       const novos = d.votes.map(v => {
         const [dt, hr] = iso(v.startsAt), ins = de.get(v.id) || [];
         junta(ins, v.entries.map(e => { const lev = e.cartas.map(c => c.cardId); return { id: pid(e.playerId, e.name), nome: e.name, foto: G[pid(e.playerId)][1], a: e.admission, d: e.decision, nota: e.note || '', lev, peso: lev.reduce((s, k) => s + (CT[k]?.peso ?? 1), 0), premios: e.prizes.map(premio) } }));
-        return { id: v.id, n: v.number, tit: v.title || '', arco: v.arc || '', quando: data(v.startsAt), dt, hr, local: v.location || '', st: v.status, premios: v.prizes.map(premio), dealer: v.creator || ALTA, vagas: v.maxParticipants, peso: v.pesoMaximo, adm: v.admission, dif: v.dif, grupo: v.groupUrl || '', desc: v.briefing || '', tutorial: v.isTutorial, aplicado: v.appliedAt ? `${dia(v.appliedAt)}, ${hora(v.appliedAt)}` : '', entregues: v.rewards.entregue, aguardam: v.rewards.pendente + v.rewards.aprovada, ins };
+        return { id: v.id, n: v.number, tit: v.title || '', arco: v.arc || '', quando: data(v.startsAt), dt, hr, local: v.location || '', st: v.status, premios: v.prizes.map(premio), dealer: v.creator || ALTA, vagas: v.maxParticipants, peso: v.pesoMaximo, adm: v.admission, dif: v.dif, grupo: v.groupUrl || '', desc: v.briefing || '', tutorial: v.isTutorial, aplicado: v.appliedAt ? `${dia(v.appliedAt)}, ${hora(v.appliedAt)}` : '', entregues: v.rewards.entregue, aguardam: v.rewards.pendente + v.rewards.aprovada, rejeitadas: v.rewards.rejeitada, ins };
       }), olhava = M.olha && M.olha(); junta(CASOS, novos); if (olhava) M.olha(olhava);   // a ordem muda quando um caso fecha: a mesa continua no mesmo caso
     },
     recompensas(d) {
       junta(RECS, d.recompensas.map(r => { const p = { r: r.recurso, k: r.chave, q: r.quantidade }; return { id: r.id, tipo: TIPO_REC[r.tipo], para: pid(r.destinatarioId, r.destinatario), tit: M.txtP(p), fig: M.figP(p), origem: r.origem.replace('Deadly Vote #', 'Deadly Vote № ').replace(/^Semana (?=\d{4}-\d\d-\d\d$)(.+)/, (_, s) => 'Semana de ' + M.semTxt(s)), por: r.propostoPorNome || ALTA, meu: r.propostoPor === eu, just: r.justificativa, st: r.status, em: r.criadaEm, quando: dia(r.criadaEm), aut: r.autorizadoPorNome || (r.autorizadoPor ? ALTA : ''), nota: r.nota || '', rev: r.revisao, podeAprovar: r.podeAprovar, ...(r.desfeita ? { des: { por: r.desfeita.por || ALTA, quando: dia(r.desfeita.em), motivo: r.desfeita.motivo, rel: r.desfeita.relatorio.join(' · ') } } : {}) } }));
     },
     planos(d) {
-      semana = d.semanas.atual; junta(AUT, d.autorizacoes.map(a => ({ id: a.id, quem: a.nome, sem: a.ref })));
+      semana = d.semanas.atual; junta(AUT, d.autorizacoes.map(a => ({ id: a.id, quem: a.nome, sem: soSemana(a.ref) })));
       junta(SEM, d.planos.map(a => ({ id: a.id, jogo: JOGOS[a.jogo] ? a.jogo : a.jogo === 'memory-rush' ? 'ink-run' : 'geral', crit: a.criterio, v: { r: a.recurso, k: a.chave, q: a.quantidade, rot: '' }, nota: a.nota || '', por: a.propostoPorNome || ALTA, meu: a.propostoPor === eu, sem: a.semana, st: a.status, rev: a.revisao, em: a.criadoEm, podeAprovar: a.podeAprovar, podeEditar: a.podeEditar, ...(a.aprovadoPorNome ? { apr: a.aprovadoPorNome } : {}), ...(a.status === 'distribuida' ? { n: a.distribuidos } : {}) })));
     },
     salao(d) {

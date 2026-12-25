@@ -759,7 +759,7 @@ export async function filaAvaliacao(atorId: string): Promise<SalaoAvaliacao> {
     relogio: rel,
     calendario: c.calendario,
     eventos: evs,
-    anuncios: anuncios.map((r) => ({ ...anuncio(r, atorId), autorId: r.autor_id, autor: r.autor })),
+    anuncios: anuncios.map((r) => ({ ...anuncio(r, atorId), autorId: r.autor_id, autor: r.autor, custo: r.custo })),
     bandeja: c.bandeja,
     vagas: vag,
   }

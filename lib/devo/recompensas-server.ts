@@ -2,7 +2,7 @@ import 'server-only'
 import { chaveOpcoesArcano, lerOpcoesArcano } from './virtudes'
 import type { PoolClient } from 'pg'
 import { pool } from '@/lib/db'
-import { type Ator, can, type PropostaAlvo, type RecompensaTipo } from './cargos'
+import { type Ator, autorVisivel, can, type PropostaAlvo, type RecompensaTipo } from './cargos'
 import { RecordError } from './errors'
 import { run, txAs, UUID_RE } from './fundacao-db'
 import { mesmaVersao, umaVez } from './mesa-pedidos'
@@ -78,10 +78,12 @@ type Row = {
   status: RecompensaStatus
   proposed_by: string | null
   proposer: string | null
+  proposer_role: string | null
   supervisor_id: string | null
   current_supervisor: string | null
   authorized_by: string | null
   authorizer: string | null
+  authorizer_role: string | null
   authorized_at: Date | null
   decision_note: string | null
   delivered_at: Date | null
@@ -94,16 +96,20 @@ type Row = {
   undo_note?: string | null
   undo_report?: string[] | null
   undoer?: string | null
+  undoer_role?: string | null
 }
 
-const SELECT = `SELECT r.*, d.name AS recipient, p.name AS proposer, p.supervisor_id AS current_supervisor, a.name AS authorizer,
-       (SELECT u.name FROM players u WHERE u.id::text = to_jsonb(r)->>'undone_by') AS undoer
+const SELECT = `SELECT r.*, d.name AS recipient, p.name AS proposer, p.role AS proposer_role, p.supervisor_id AS current_supervisor, a.name AS authorizer, a.role AS authorizer_role,
+       (SELECT u.name FROM players u WHERE u.id::text = to_jsonb(r)->>'undone_by') AS undoer,
+       (SELECT u.role FROM players u WHERE u.id::text = to_jsonb(r)->>'undone_by') AS undoer_role
   FROM reward_proposals r
   LEFT JOIN players d ON d.id = r.recipient_id
   LEFT JOIN players p ON p.id = r.proposed_by
   LEFT JOIN players a ON a.id = r.authorized_by`
 
-function toRecompensa(r: Row): Recompensa {
+function toRecompensa(ator: Ator, r: Row): Recompensa {
+  const propos = autorVisivel(ator, r.proposed_by, r.proposer, r.proposer_role)
+  const autoriza = autorVisivel(ator, r.authorized_by, r.authorizer, r.authorizer_role)
   return {
     id: r.id,
     tipo: r.kind,
@@ -116,18 +122,18 @@ function toRecompensa(r: Row): Recompensa {
     quantidade: r.quantity,
     justificativa: r.justification,
     status: r.status,
-    propostoPor: r.proposed_by,
-    propostoPorNome: r.proposer,
+    propostoPor: propos.id,
+    propostoPorNome: propos.nome,
     supervisorOriginal: r.supervisor_id,
-    autorizadoPor: r.authorized_by,
-    autorizadoPorNome: r.authorizer,
+    autorizadoPor: autoriza.id,
+    autorizadoPorNome: autoriza.nome,
     autorizadoEm: r.authorized_at?.getTime() ?? null,
     nota: r.decision_note,
     entregueEm: r.delivered_at?.getTime() ?? null,
     revisao: r.revision,
     criadaEm: r.created_at.getTime(),
     atualizadaEm: r.updated_at.getTime(),
-    desfeita: r.undone_at ? { por: r.undoer ?? null, em: r.undone_at.getTime(), motivo: r.undo_note ?? '', relatorio: r.undo_report ?? [] } : null,
+    desfeita: r.undone_at ? { por: autorVisivel(ator, r.undone_by ?? null, r.undoer ?? null, r.undoer_role ?? null).nome, em: r.undone_at.getTime(), motivo: r.undo_note ?? '', relatorio: r.undo_report ?? [] } : null,
   }
 }
 
@@ -191,7 +197,12 @@ async function validate(c: PoolClient, input: PropostaInput) {
 export async function proposeReward(atorId: string, input: PropostaInput, opts: { aprovar?: boolean; entregar?: boolean; idem?: unknown } = {}) {
   return txAs(atorId, async (c) => {
     const ator = await requireActor(atorId, c)
-    return umaVez(c, ator.id, opts.idem, [input, opts], async () => (await proposeRewardIn(c, ator, input, opts)) as string)
+    return umaVez(c, ator.id, opts.idem, [input, opts], async () => {
+      const id = await proposeRewardIn(c, ator, input, opts)
+      // só o prêmio de Arcano ligado a um caso volta vazio: no resultado é pulado, aqui a pessoa precisa saber
+      if (!id) throw new RecordError('Este jogador já tem um Arcano.', 409)
+      return id
+    })
   })
 }
 
@@ -265,7 +276,7 @@ export async function editReward(atorId: string, id: string, patch: Partial<Prop
       [id, merged.tipo, v.voteId, v.origem, merged.destinatarioId, merged.recurso, v.chave, v.quantidade, v.justificativa],
     )
     const [after] = await run<Row>(c, `${SELECT} WHERE r.id = $1`, [id])
-    return toRecompensa(after)
+    return toRecompensa(ator, after)
   })
 }
 
@@ -470,7 +481,10 @@ async function passosDesfazer(c: PoolClient, ator: Ator, row: Row): Promise<Pass
   const [e] = await run<{ id: string; escolhido: string | null }>(c, 'SELECT id, escolhido FROM arcano_escolhas WHERE reward_id = $1 FOR UPDATE', [row.id])
   if (!e) return [{ t: 'nao', txt: 'O jogador já tinha um Arcano: esta entrega não deu nada' }]
   if (e.escolhido) return [{ t: 'nao', txt: 'O Arcano já foi escolhido' }]
-  return [{ t: 'retira', txt: 'A escolha do Arcano, ainda não feita', faz: () => run(c, 'DELETE FROM arcano_escolhas WHERE id = $1', [e.id]) }]
+  return [
+    { t: 'retira', txt: 'A escolha do Arcano, ainda não feita', faz: () => run(c, 'DELETE FROM arcano_escolhas WHERE id = $1', [e.id]) },
+    { t: 'nao', txt: 'Arcanos e Virtudes continuam abertos para o jogador' },
+  ]
 }
 
 /**
@@ -504,7 +518,7 @@ export async function undoReward(atorId: string, id: string, o: { nota?: unknown
     }
     await run(c, "UPDATE reward_proposals SET status = 'desfeita', undone_by = $2, undo_note = $3, undo_report = $4 WHERE id = $1", [id, ator.id, nota, JSON.stringify(relatorio)])
     const [after] = await run<Row>(c, `${SELECT} WHERE r.id = $1`, [id])
-    return { linhas, recompensa: toRecompensa(after) }
+    return { linhas, recompensa: toRecompensa(ator, after) }
   })
 }
 
@@ -535,7 +549,7 @@ export async function listRewards(atorId: string, filtro: FiltroRecompensas = {}
   )
   return rows
     .filter((r) => ator.cargo !== 'anfitriao' || r.kind !== 'semanal' || r.proposed_by === ator.id || can(ator, 'recompensa.aprovar', alvoDe(r)))
-    .map((r) => ({ ...toRecompensa(r), podeAprovar: can(ator, 'recompensa.aprovar', alvoDe(r)), podeEditar: can(ator, 'recompensa.editar', alvoDe(r)) }))
+    .map((r) => ({ ...toRecompensa(ator, r), podeAprovar: can(ator, 'recompensa.aprovar', alvoDe(r)), podeEditar: can(ator, 'recompensa.editar', alvoDe(r)) }))
 }
 
 /** Histórico de uma proposta (quem criou, editou, aprovou, entregou), para quem pode vê-la. */
@@ -545,10 +559,10 @@ export async function rewardHistory(atorId: string, id: string) {
   if (!row) throw new RecordError('Recompensa não encontrada.', 404)
   const alvo = alvoDe(row)
   if (!can(ator, 'recompensa.editar', alvo) && !can(ator, 'recompensa.aprovar', alvo)) throw new RecordError('Você não tem permissão para isso.', 403)
-  const log = await run<{ at: Date; action: string; status: string; actor: string | null }>(
+  const log = await run<{ at: Date; action: string; status: string; actor: string | null; actor_id: string | null; actor_role: string | null }>(
     pool,
-    'SELECT l.at, l.action, l.status, a.name AS actor FROM reward_log l LEFT JOIN players a ON a.id = l.actor_id WHERE l.proposal_id = $1 ORDER BY l.at, l.id',
+    'SELECT l.at, l.action, l.status, a.name AS actor, a.id AS actor_id, a.role AS actor_role FROM reward_log l LEFT JOIN players a ON a.id = l.actor_id WHERE l.proposal_id = $1 ORDER BY l.at, l.id',
     [id],
   )
-  return log.map((l) => ({ ...l, at: l.at.getTime() }))
+  return log.map((l) => ({ at: l.at.getTime(), action: l.action, status: l.status, actor: autorVisivel(ator, l.actor_id, l.actor, l.actor_role).nome }))
 }

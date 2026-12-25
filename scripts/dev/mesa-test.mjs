@@ -307,7 +307,7 @@ await test('desfazer carta: na entrega, no inventário (e o save não a traz de 
 await test('desfazer Arcano ainda não escolhido apaga a escolha', async () => {
   const id = await da({ recurso: 'arcano', chave: 'mago,forca,sol', quantidade: 1 }, j2)
   const l = await simula(id)
-  eq(l.map((x) => x.t), ['retira'], 'linha')
+  eq(l.map((x) => x.t), ['retira', 'nao'], 'linha')
   ok200(await staff(owner, { action: 'recompensa.desfazer', id, conferido: l.map((x) => x.txt), nota: 'motivo' }), 'desfazer')
   eq((await q('SELECT 1 FROM arcano_escolhas WHERE reward_id = $1', [id])).length, 0, 'sem escolha')
 })
@@ -484,6 +484,45 @@ await test('equipe: contagens, tempo de supervisão, busca pelo Record e troca d
   const r = await staff(owner, { action: 'cargo.definir', playerId: anf.id, cargo: 'player' })
   eq(r.status, 409, 'Anfitrião com Dealers')
   assert(/transfira os Dealers/.test(r.json.error), r.json.error)
+})
+
+await test('semana autorizada: o Anfitrião aprova e distribui aquela semana, e só ela', async () => {
+  const sem = (await owner.get('/api/cosmeticos?view=planos')).json.semanas, ref = `Semana ${sem.atual}`
+  const plano = (semana, nota) => anf.post('/api/cosmeticos', { action: 'plano.criar', semana, jogo: 'chess', criterio: 'top1', recurso: 'tempo', chave: null, quantidade: 5, nota })
+  const a = await plano(sem.atual, `aut ${sfx}`), b = await plano(sem.proxima, `aut ${sfx}`)
+  ok200(a, 'plano'); ok200(b, 'outro plano')
+  const rec = { action: 'recompensa.propor', tipo: 'semanal', origem: ref, destinatarioId: j2.id, recurso: 'tempo', chave: null, quantidade: 5, justificativa: `semanal ${sfx}` }
+  const r = await staff(anf, rec); ok200(r, 'propor semanal')
+  eq((await staff(anf, { action: 'recompensa.aprovar', id: r.json.id, entregar: true })).status, 403, 'sem autorização')
+  eq((await anf.post('/api/cosmeticos', { action: 'plano.aprovar', id: a.json.id })).status, 403, 'plano sem autorização')
+  ok200(await staff(owner, { action: 'autorizacao.conceder', granteeId: anf.id, escopo: 'recompensa.semanal', ref, expiresAt: null }), 'autorizar')
+  const lista = async () => (await anf.get('/api/staff?view=recompensas')).json.recompensas.find((x) => x.id === r.json.id)
+  eq((await lista()).podeAprovar, true, 'aparece em Decidir')
+  ok200(await staff(anf, { action: 'recompensa.aprovar', id: r.json.id, entregar: true }), 'aprova a recompensa')
+  ok200(await anf.post('/api/cosmeticos', { action: 'plano.aprovar', id: a.json.id }), 'aprova o plano')
+  ok200(await anf.post('/api/cosmeticos', { action: 'plano.distribuir', id: a.json.id }), 'distribui')
+  eq((await anf.post('/api/cosmeticos', { action: 'plano.aprovar', id: b.json.id })).status, 403, 'a outra semana não')
+})
+
+await test('o nome do Owner não chega ao Dealer nem ao Anfitrião pelas recompensas, planos e casos', async () => {
+  const p = await staff(dealer, { action: 'recompensa.propor', tipo: 'evento', voteId: voto, destinatarioId: j1.id, recurso: 'tempo', chave: null, quantidade: 5, justificativa: `nome ${sfx}` })
+  ok200(p, 'propor'); ok200(await staff(owner, { action: 'recompensa.aprovar', id: p.json.id, entregar: true }), 'o Owner aprova')
+  ok200(await staff(owner, { action: 'recompensa.desfazer', id: p.json.id, simular: true }), 'simular')
+  const { semanas } = (await owner.get('/api/cosmeticos?view=planos')).json
+  ok200(await owner.post('/api/cosmeticos', { action: 'plano.criar', semana: semanas.proxima, jogo: 'bluff', criterio: 'top1', recurso: 'tempo', chave: null, quantidade: 5, nota: `nome ${sfx}`, aprovar: true }), 'plano do Owner')
+  for (const s of [dealer, anf]) for (const v of ['/api/staff?view=recompensas', '/api/cosmeticos?view=planos', '/api/record?view=staff']) {
+    const t = await s.get(v); eq(t.status, 200, v)
+    assert(!t.text.includes(owner.name), `${s.name} vê o nome do Owner em ${v}`)
+    if (v.includes('cosmeticos')) assert(!t.text.includes(owner.id), 'nem o número dele')
+  }
+  const vi = async (s) => (await s.get('/api/staff?view=recompensas')).json.recompensas.find((x) => x.id === p.json.id)
+  eq([(await vi(dealer)).autorizadoPorNome, (await vi(owner)).autorizadoPorNome], ['Mesa alta', owner.name], 'quem autorizou')
+})
+
+await test('anúncio pago chega à fila da equipe com o que custou', async () => {
+  const [a] = await q("INSERT INTO salao_anuncios (autor_id, tipo, titulo, texto, custo, status) VALUES ($1, 'propaganda', $2, 'texto do teste', 90, 'pendente') RETURNING id", [j1.id, `Pago ${sfx}`])
+  eq((await dealer.get('/api/salao?view=avaliacao')).json.anuncios.find((x) => x.id === a.id)?.custo, 90, 'custo')
+  await q('DELETE FROM salao_anuncios WHERE id = $1', [a.id])
 })
 
 await db.end()
