@@ -55,7 +55,7 @@ const tipoEvento = (id: string) => `evento:${id}`
 
 type Regras = { falta: 'pausa' | 'reinicia'; ppVirtude: 'arcano' | VirtudeKey; ppVirtudePadrao: VirtudeKey; provisorio: boolean }
 
-const CICLO_PADRAO: Recompensa[] = [
+export const CICLO_PADRAO: Recompensa[] = [
   { tipo: 'pp', quantidade: 50 },
   { tipo: 'pp', quantidade: 75 },
   { tipo: 'item', item: 'fragmento_arcano', quantidade: 2 },

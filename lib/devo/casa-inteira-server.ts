@@ -6,7 +6,7 @@ import { AJUSTES, type AjusteDef, type Campo, CICLO, confereCampos, horas, irmao
 import { ANUNCIO_APPS, ANUNCIO_LIMITES, type AnuncioConfig, lerAnuncios } from './anuncios'
 import { getAnuncios } from './anuncios-server'
 import type { Recompensa } from './calendario'
-import { recompensaValida } from './calendario-server'
+import { CICLO_PADRAO, recompensaValida } from './calendario-server'
 import { CARDS } from './cards'
 import { CARGO_LABEL, normalizeCargo } from './cargos'
 import { chaveMateriais, lerReceitas, nomeCarta, type Receita } from './confeccao'
@@ -67,7 +67,6 @@ function provisorio(d: AjusteDef, m: Map<string, Linha>) {
 }
 const revAjuste = (campos: Campo[], prov: boolean) => marca([campos.map((c) => c.v), prov])
 
-const CICLO_PADRAO: Recompensa[] = [{ tipo: 'pp', quantidade: 50 }]
 const cicloDe = (v: unknown): Recompensa[] => { const l = Array.isArray(v) ? v.map(recompensaValida) : []; return l.length && l.every(Boolean) ? (l as Recompensa[]).slice(0, 14) : CICLO_PADRAO }
 
 export async function lerCasaInteira(atorId: string) {
@@ -354,6 +353,7 @@ export async function lerRegistro(atorId: string, assunto: string | null) {
       case 'virtudes.arcano_escolhido': return [quem, `${arcano(d.arcano)}. ${f('origem').replace('Deadly Vote #', 'Deadly Vote № ')}${f('origem') ? '.' : ''}`]
       case 'virtudes.arcano_texto': return [arcano(r.ref), d.restaurado ? 'O texto original voltou.' : '']
       case 'calendario.evento.criado': case 'calendario.evento.editado': case 'calendario.evento.removido': return [f('titulo'), f('inicio') ? `${dataBr(f('inicio'))}${f('fim') && f('fim') !== f('inicio') ? ` a ${dataBr(f('fim'))}` : ''}.` : '']
+      case 'calendario.regras': return ['', `${d.falta === 'reinicia' ? 'Faltar recomeça a sequência' : 'Faltar só pausa a sequência'}. P.P. ${d.ppVirtude === 'arcano' ? 'na Virtude do Arcano' : `em ${VIRT[f('ppVirtude')] ?? 'Virtude'}`}.`]
       case 'corporacao.aprovada': case 'corporacao.recusada': case 'corporacao.classificada': return [f('nome'), frase([r.action.endsWith('classificada') ? { oficial: 'Oficial', necro: 'Necro-Corporação' }[f('classificacao')] ?? f('classificacao') : '', r.action.endsWith('recusada') && d.devolvido ? 'O Tempo pago voltou' : '', f('nota') ? `Parecer: ${f('nota')}` : '', quem ? `Fundada por ${quem}` : ''].filter(Boolean))]
       case 'convite.gerado': case 'convite.revogado': return [f('nota'), frase([`Para ${cargo(d.papel)}`, d.teste ? 'Conta de teste' : ''].filter(Boolean))]
       default: return [quem, motivo]

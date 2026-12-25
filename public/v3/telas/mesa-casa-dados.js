@@ -4,7 +4,7 @@
 (function () {
   const M = window.MESA, Z = M.sup, { junta } = M, PO = '/images/poco/', COSI = '/images/cosmeticos/';
   const DE = { moldura_avatar: 'moldura', moldura_mini: 'mini', emblema: 'emblema', balao: 'balao', efeito: 'efeito', borda: 'borda' }, PARA = Object.fromEntries(Object.entries(DE).map(([a, b]) => [b, a]));
-  const MOTIVO = { poco: 'Poço dos Milagres', recompensa: 'Recompensa aprovada pela equipe', deadly_vote: 'Deadly Vote', owner: 'Concessão da casa', seed: 'Concessão da casa', semanal: 'Recompensa semanal', owner_revogou: 'Revogado pela Mesa' };
+  const MOTIVO = { poco: 'Poço dos Milagres', recompensa: 'Recompensa aprovada', deadly_vote: 'Deadly Vote', owner: 'Concessão da casa', seed: 'Concessão da casa', semanal: 'Recompensa semanal', owner_revogou: 'Revogado pela Mesa' };
   const MOE = [['dracma_comum', 'Dracma Comum'], ['dracma_incomum', 'Dracma Incomum'], ['dracma_rara', 'Dracma Rara']];
   const SEC = [['lixo', 'Nada de valor', 'Some no balde', PO + 'lixo-chave_torta.webp'], ['capsula', 'Cápsula do tempo', 'Vai para o Diário', PO + 'capsula.webp'], ['fragmento', 'Fragmento Arcano', '', PO + 'fragmento.webp'], ['essencia', 'Essência de afinidade', '', PO + 'essencia.webp'], ['cosmetico', 'Item estético', 'Pela raridade', COSI + 'rosa-sangue/emblema-256.webp']];
   const LIXO = [['chave_torta', 'Chave torta'], ['boleto', 'Boleto'], ['chiclete', 'Chiclete'], ['curativo', 'Curativo'], ['dente', 'Dente'], ['meia', 'Meia'], ['pedra', 'Pedra'], ['tampa', 'Tampa'], ['tampao', 'Tampão'], ['agua_suja', 'Água suja'], ['nada', 'Nada']].map(([k, n]) => [PO + `lixo-${k}.webp`, n]);
@@ -22,9 +22,11 @@
     APPS: [['calendario', 'Calendário'], ['casa', 'Casa'], ['jogos', 'Sala de Jogos'], ['salao', 'Salão das Máscaras'], ['poco', 'Poço dos Milagres'], ['torres', 'Torres de Ruptura'], ['record', 'Deadly Votes'], ['cartas', 'Cartas'], ['arcanos', 'Arcanos'], ['corporacoes', 'Corporações']],
     TIPOS: { rec: 'Recompensas', car: 'Cargos', vin: 'Vínculos', lib: 'Desbloqueios', dv: 'Deadly Votes', sal: 'Salão', cos: 'Cosméticos', poc: 'Poço', cfg: 'Regras', vir: 'Virtudes', cal: 'Calendário', cor: 'Corporações', con: 'Convites' },
     /* chances de uma Dracma em décimos de por cento; a sobra vai para as maiores frações, e a soma dá sempre 1000 */
-    vale: (p, m) => p.on && (!p.moedas.length || p.moedas.includes(m)) && (p.est == null || p.dados < p.est),
+    vale: (p, m) => p.on && !p.ia && (!p.moedas.length || p.moedas.includes(m)) && (p.est == null || p.dados < p.est),
     tabela(m, pesos = C.PESOS[m], premios = C.PREMIOS) { const l = [...SEC.filter(s => pesos[s[0]] > 0).map(s => ({ id: s[0], n: s[1], peso: pesos[s[0]], sec: s })), ...premios.filter(p => C.vale(p, m)).map(p => ({ id: p.id, n: C.nomeP(p), peso: p.peso, pr: p }))], t = l.reduce((x, y) => x + y.peso, 0); l.forEach(x => { x.cru = x.peso / t * 1000; x.c = Math.floor(x.cru) }); const falta = 1000 - l.reduce((x, y) => x + y.c, 0); [...l].sort((x, y) => (y.cru - y.c) - (x.cru - x.c)).slice(0, falta).forEach(x => x.c++); return l },
-    nomeP: p => p.nome || (p.tipo === 'carta' ? M.CT[p.k]?.n || p.k : p.tipo === 'tempo' ? M.txtP({ r: 'tempo', q: p.q }) : nomeI(p.k) || 'Prêmio'),
+    nomeP: p => p.nome || (p.tipo === 'carta' ? M.CT[p.k]?.n || p.k : p.tipo === 'tempo' ? C.tempoP(p) : nomeI(p.k) || 'Prêmio'),
+    /* o servidor entrega minutos × quantidade; aqui o total vai no próprio Tempo */
+    tempoP: p => `${p.qt > 1 ? p.qt + ' × ' : ''}${M.txtP({ r: 'tempo', q: p.q })}`,
     figAnuncio: a => `/v3/img-mesa/${{ calendario: 'ic-calendario', salao: 'fig-mascara', poco: 'p-dracma', cartas: 'verso', arcanos: 'verso' }[a.app] || 'ic-anuncios'}.webp`,
   };
   const larga = M.larga; M.larga = () => { larga?.(); M.assunto = ''; C.POSSE = {}; C.REGS = {}; for (const k of ['COS', 'MOV', 'PREMIOS', 'RECEITAS', 'ANUN', 'QUADRO', 'CASA']) C[k].length = 0; AJ.length = 0 };
@@ -36,8 +38,8 @@
   poe('poco', d => {
     for (const [m] of MOE) { const p = d.probabilidades[m] || {}; C.PESOS[m] = Object.fromEntries(SEC.map(s => [s[0], +p[s[0]] || 0])); C.REVP[m] = d.revs[m] }
     junta(C.PREMIOS, d.premios.map(p => {
-      const nomeAuto = p.tipo === 'carta' ? `Carta: ${M.CT[p.cardId]?.n}` : p.tipo === 'tempo' ? `+${p.minutos >= 60 ? `${Math.round(p.minutos / 6) / 10}h` : `${p.minutos}min`} de Tempo` : p.tipo === 'item' ? nomeI(p.itemKey) : '', mo = MOE.map(m => m[0]).filter(m => p.moedas.includes(m));
-      return { id: p.id, tipo: p.tipo, k: p.itemKey || p.cardId || null, nome: p.nome === nomeAuto ? '' : p.nome, desc: p.descricao || '', img: p.imagem || '', r: p.raridade, peso: p.peso, q: p.tipo === 'tempo' ? p.minutos : p.quantidade, qt: p.quantidade, est: p.estoque, dados: p.entregues, moedas: mo.length === MOE.length ? [] : mo, on: p.ativo, rev: p.rev };
+      const nomeAuto = p.tipo === 'carta' ? `Carta: ${M.CT[p.cardId]?.n}` : p.tipo === 'tempo' ? `+${p.minutos >= 60 ? `${Math.round(p.minutos / 6) / 10}h` : `${p.minutos}min`} de Tempo` : p.tipo === 'item' ? nomeI(p.itemKey) : '', mo = MOE.map(m => m[0]).filter(m => p.moedas.includes(m)), tot = p.minutos * p.quantidade, cabe = tot <= 10080;
+      return { id: p.id, tipo: p.tipo, k: p.itemKey || p.cardId || null, nome: p.nome === nomeAuto ? '' : p.nome, desc: p.descricao || '', img: p.imagem || '', r: p.raridade, peso: p.peso, q: p.tipo === 'tempo' ? cabe ? tot : p.minutos : p.quantidade, qt: p.tipo === 'tempo' && !cabe ? p.quantidade : 1, ia: p.itemAtivo === false, est: p.estoque, dados: p.entregues, moedas: mo.length === MOE.length ? [] : mo, on: p.ativo, rev: p.rev };
     }));
     for (const k of ['capsula', 'essencia']) junta(C.DENTRO[k], d.secoes[k].map(i => ({ k: i.key, n: i.nome, r: i.raridade, on: i.noPoco })), 'k');
   });

@@ -172,8 +172,8 @@ export const AJUSTES: AjusteDef[] = [
     },
   },
   {
-    k: 'virtudes.evolucao', area: 'virtudes', chaves: ['virtudes.evolucao'], n: 'Evolução', nota: 'Com zero no esforço, só a afinidade do Arcano decide a divisão.',
-    ler: (v) => { const o = obj(v['virtudes.evolucao']); return [num('Peso do esforço', Math.round(real(o.peso_direcao, 0.35, 0, 1) * 100), 0, 100, { un: '%' }), num('Fragmentos por Evolução', inteiro(o.fragmentos, 0, 0, 9999), 0, 9999)] },
+    k: 'virtudes.evolucao', area: 'virtudes', chaves: ['virtudes.evolucao'], n: 'Evolução', nota: 'Os Fragmentos valem quando a equipe sobe o Estágio pela Mesa. O preço de quem evolui sozinho não muda aqui.',
+    ler: (v) => { const o = obj(v['virtudes.evolucao']); return [num('Peso do esforço', Math.round(real(o.peso_direcao, 0.35, 0, 1) * 100), 0, 100, { un: '%' }), num('Fragmentos pela Mesa', inteiro(o.fragmentos, 0, 0, 9999), 0, 9999)] },
     grava: (v, x) => ({ 'virtudes.evolucao': { ...obj(v['virtudes.evolucao']), peso_direcao: casas(Number(x[0]) / 100, 2), fragmentos: x[1] } }),
   },
   /* ---------------------------------------------------------------- Salão */
@@ -258,13 +258,13 @@ export const AJUSTES: AjusteDef[] = [
     grava: (_, x) => ({ 'convites.cota_inicial': x[0] }),
   },
   {
-    k: 'desbloqueio.livres', area: 'entrada', chaves: ['desbloqueio.livres'], n: 'Abertos desde o começo', nota: 'Sem marca, o aplicativo só abre depois da história dele.',
-    ler: (v) => { const l = v['desbloqueio.livres'] === undefined ? FLAGS_LIVRES_PADRAO : Array.isArray(v['desbloqueio.livres']) ? (v['desbloqueio.livres'] as unknown[]) : []; return UNLOCK_FLAGS.map((k) => sim(UNLOCK_LABEL[k].replace(' (narrativa)', ''), l.includes(k))) },
+    k: 'desbloqueio.livres', area: 'entrada', chaves: ['desbloqueio.livres'], n: 'Abertos desde o começo', nota: 'Sem marca, o aplicativo só abre depois do tutorial ou da história dele.',
+    ler: (v) => { const l = v['desbloqueio.livres'] === undefined ? FLAGS_LIVRES_PADRAO : Array.isArray(v['desbloqueio.livres']) ? (v['desbloqueio.livres'] as unknown[]) : []; return UNLOCK_FLAGS.map((k) => sim(k === 'galo_casa' ? 'Casa (visita do Galo)' : UNLOCK_LABEL[k], l.includes(k))) },
     grava: (v, x) => ({ 'desbloqueio.livres': [...UNLOCK_FLAGS.filter((_k, i) => x[i]), ...(Array.isArray(v['desbloqueio.livres']) ? (v['desbloqueio.livres'] as unknown[]).filter((k) => !isUnlockFlag(k)) : [])] }),
   },
   /* ---------------------------------------------------------------- Cosméticos */
   {
-    k: 'cosmeticos.raridades', area: 'cosmeticos', chaves: ['cosmeticos.raridades'], n: 'Cor das raridades', nota: 'A cor do nome e a força do brilho em volta.', cab: ['Raridade', 'Cor', 'Brilho (%)'],
+    k: 'cosmeticos.raridades', area: 'cosmeticos', chaves: ['cosmeticos.raridades'], n: 'Cor das raridades', nota: 'Por enquanto, muda só a coleção de cosméticos do site atual.', cab: ['Raridade', 'Cor', 'Brilho (%)'],
     ler: (v) => { const o = obj(v['cosmeticos.raridades']); return RARIDADES_ITEM.map(([k, n]) => { const c = visual(o, k); return par(n, [c.cor, c.forca], 100, { cor: 1 }) }) },
     grava: (v, x) => {
       const o = obj(v['cosmeticos.raridades'])

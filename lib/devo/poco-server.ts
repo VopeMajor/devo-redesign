@@ -149,10 +149,12 @@ type PremioRow = {
   entregues: number
   ativo: boolean
   stackable: boolean | null
+  /** O item do prêmio foi desativado no catálogo: fica fora do sorteio. */
+  item_ativo: boolean | null
 }
 
 const PREMIO_COLS = `p.id, p.tipo, p.item_key, p.card_id, p.minutos, p.quantidade, p.nome, p.descricao, p.imagem, p.raridade,
-  p.peso, p.moedas, p.estoque, p.entregues, p.ativo, d.stackable`
+  p.peso, p.moedas, p.estoque, p.entregues, p.ativo, d.stackable, d.active AS item_ativo`
 
 async function premiosRows(q: Queryable, apenasAtivos: boolean): Promise<PremioRow[]> {
   return run<PremioRow>(
@@ -623,7 +625,7 @@ export async function girarManivela(playerId: string, input: { toques?: unknown;
         c,
         `UPDATE poco_premios p SET entregues = p.entregues + 1, atualizado_at = now()
           WHERE p.id = $1 AND p.ativo AND (p.estoque IS NULL OR p.entregues < p.estoque)
-          RETURNING ${PREMIO_COLS.replace('d.stackable', 'NULL::boolean AS stackable')}`,
+          RETURNING ${PREMIO_COLS.replace('d.stackable, d.active', 'NULL::boolean AS stackable, NULL::boolean')}`,
         [sorteio.id],
       )
       premio = r ?? null
@@ -757,7 +759,7 @@ export async function inspecionarBalde(playerId: string): Promise<PocoResultado>
 /* ------------------------------------------------------------------ Mesa do Owner: prêmios do pool */
 
 export type PocoMesaPremios = {
-  premios: (PocoPremio & { rev: string })[]
+  premios: (PocoPremio & { rev: string; itemAtivo: boolean })[]
   /** Itens que podem virar prêmio: o mesmo catálogo das recompensas normais (tudo que vai ao inventário). */
   catalogo: { key: string; nome: string; kind: ItemKind; raridade: ItemRarity; unico: boolean }[]
   cartas: { id: string; nome: string; raridade: string }[]
@@ -796,7 +798,7 @@ export async function mesaPremios(atorId: string): Promise<PocoMesaPremios> {
   )
   const secoes: PocoMesaPremios['secoes'] = { capsula: [], essencia: [], cosmetico: [] }
   for (const r of secRows) secoes[r.kind].push({ key: r.key, nome: r.name, raridade: r.rarity, noPoco: r.no_poco })
-  const premios = rows.map((r) => ({ ...premioInfo(r), rev: revPremio(r) }))
+  const premios = rows.map((r) => ({ ...premioInfo(r), itemAtivo: !r.item_key || r.item_ativo === true, rev: revPremio(r) }))
   const probabilidades: Record<string, PocoPesos> = {}
   for (const [k, v] of Object.entries(probs.value)) {
     const p = lerPesos(v)
