@@ -164,6 +164,17 @@ await test('duas pessoas da equipe ao mesmo tempo: a segunda confere antes, e re
   for (const m of ['Uma advertência aqui.', 'Outra advertência aqui.']) ok200(await aplica(owner, j1, { motivo: m }), m); assert((await pagina(j1, '/conta')).html.includes('"mais":1'), 'diz que há outra'); await limpa(j1)
 })
 
+await test('o Tempo para na suspensão: volta o que correu, uma vez só, e medidas sobrepostas não somam em dobro', async () => {
+  const fim = async () => Number((await q("SELECT (s.data->>'timerEndsAt')::bigint + coalesce(a.time_pending_ms, 0) AS v FROM player_saves s LEFT JOIN arcade_profiles a ON a.player_id = s.player_id WHERE s.player_id = $1", [j1.id]))[0].v)
+  await q(`INSERT INTO player_saves (player_id, data) VALUES ($1, '{}') ON CONFLICT DO NOTHING`, [j1.id]); await q(`UPDATE player_saves SET data = data || jsonb_build_object('timerEndsAt', $2::bigint) WHERE player_id = $1`, [j1.id, Date.now() + 5 * 36e5])
+  await limpa(j1); const antes = await fim(), a = await aplica(owner, j1, { tipo: 'susp', ate: dia(3) }), b = await aplica(owner, j1, { tipo: 'susp' }); ok200(a, 'a'); ok200(b, 'b')
+  // 10 h fora ao todo: de 10 a 4 h atrás e de 6 h atrás até agora
+  await q("UPDATE conta_medidas SET aplicada_em = now() - interval '10 hours', encerrada_em = now() - interval '4 hours' WHERE id = $1", [a.json.id]); await q("UPDATE conta_medidas SET aplicada_em = now() - interval '6 hours' WHERE id = $1", [b.json.id])
+  eq((await conta(j1)).fora, true, 'ainda fora'); eq(await fim(), antes, 'fora, nada muda'); ok200(await encerra(owner, b.json.id), 'encerrar')
+  await Promise.all([1, 2, 3, 4].map(() => joga(j1))); const h = ((await fim()) - antes) / 36e5; assert(Math.abs(h - 10) < 0.02, `esperava 10 h, veio ${h}`)
+  await joga(j1); await pagina(j1, '/'); assert(Math.abs(((await fim()) - antes) / 36e5 - 10) < 0.02, 'não soma de novo'); await limpa(j1)
+})
+
 await test('banimento sem data pede o Record; a resposta perdida não aplica duas vezes', async () => {
   const idem = randomUUID(), x = { tipo: 'ban', record: REC(j2.name).toLowerCase(), idem }, a = await aplica(owner, j2, x), b = await aplica(owner, j2, x); ok200(a, 'banir'); ok200(b, 'de novo'); eq(b.json.id, a.json.id, 'a mesma'); eq((await ficha(owner, j2)).medidas.length, 1, 'uma só')
   const s = new Session(j2.name); const r = await s.req('POST', '/api/auth/sign-in/email', { email: internalEmail(j2.name), password: 'senha-teste-123' }); if (r.status === 200) { eq((await conta(s)).fora, true, 'entrar de novo não solta'); eq(await joga(s), 401, 'nem libera as rotas') }
@@ -179,6 +190,11 @@ await test('Registro: em palavras, com motivo e sem a nota', async () => {
   const r = await aplica(owner, j1, { tipo: 'susp', ate: dia(4), motivo: 'Ofendeu outra pessoa' }); ok200(await encerra(owner, r.json.id), 'encerrar')
   const l = (await owner.get('/api/casa-inteira?view=registro&assunto=mod')).json.linhas.filter((x) => x.para === j1.name); const [d, m] = [dia(4).slice(8), dia(4).slice(5, 7)]
   eq(l.slice(0, 2).map((x) => x.a), ['Medida encerrada', 'Medida aplicada'], 'títulos'); assert(l[1].x.includes('Suspensão até') && l[1].x.includes('Ofendeu outra pessoa.') && l[1].x.includes(d), l[1].x); assert(!JSON.stringify(l).includes('Segredo'), 'sem a nota'); void m; await limpa(j1)
+})
+
+await test('banco da primeira versão, sem a coluna do Tempo: a moderação vale', async () => {
+  await q('ALTER TABLE conta_medidas RENAME COLUMN tempo_em TO tempo_em_x')
+  try { ok200(await aplica(owner, j1, { tipo: 'susp', ate: dia(2) }), 'aplica'); eq((await conta(j1)).fora, true, 'fora'); await limpa(j1); eq(await joga(j1), 200, 'volta') } finally { await q('ALTER TABLE conta_medidas RENAME COLUMN tempo_em_x TO tempo_em') }
 })
 
 await test('banco sem a tabela: ninguém fica de fora, a Conduta avisa e aplicar pede a atualização', async () => {

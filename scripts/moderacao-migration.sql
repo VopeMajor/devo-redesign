@@ -14,6 +14,9 @@ CREATE TABLE IF NOT EXISTS conta_medidas (
   lida_em timestamptz,
   encerrada_por uuid REFERENCES players(id) ON DELETE SET NULL,
   encerrada_em timestamptz,
+  tempo_em timestamptz,
   CONSTRAINT conta_medidas_adv_chk CHECK (tipo <> 'adv' OR ate IS NULL)
 );
+-- quando o Tempo que correu durante a suspensão foi devolvido (dono, 25/12/2026: o Tempo para enquanto a pessoa está fora)
+ALTER TABLE conta_medidas ADD COLUMN IF NOT EXISTS tempo_em timestamptz;
 CREATE INDEX IF NOT EXISTS conta_medidas_pessoa_idx ON conta_medidas (player_id, aplicada_em DESC);

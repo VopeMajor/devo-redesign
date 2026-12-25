@@ -2,6 +2,7 @@ import 'server-only'
 import { headers } from 'next/headers'
 import { auth } from '@/lib/auth'
 import { pool } from '@/lib/db'
+import { creditTime, drainTime } from './arcade/server'
 import { can, cargoVisivel, normalizeCargo } from './cargos'
 import { mudou } from './config-rev'
 import { recordIdFor } from './deadly-votes'
@@ -19,7 +20,7 @@ import { loadPessoa, requireActor, requireCan } from './permissoes-server'
 
 export type MedidaTipo = 'adv' | 'susp' | 'ban'
 /** O que a própria pessoa recebe: nunca a nota nem quem aplicou. */
-export type MedidaAviso = { id: string; t: MedidaTipo; ate: string | null; motivo: string; /** Advertências por ler depois desta. */ mais: number }
+export type MedidaAviso = { id: string; t: MedidaTipo; ate: string | null; motivo: string; /** Advertências por ler depois desta. */ mais: number; /** O Tempo está parado enquanto a conta fica fora. */ parado: boolean }
 export type Conta = { player: { id: string; name: string; role: string }; medida: MedidaAviso | null }
 
 const HOJE = "(now() AT TIME ZONE 'America/Sao_Paulo')::date"
@@ -28,15 +29,20 @@ const VALE = `m.encerrada_em IS NULL AND CASE WHEN m.tipo = 'adv' THEN m.lida_em
 const ORDEM = "(m.tipo = 'adv'), m.ate DESC NULLS FIRST, (m.tipo = 'ban') DESC, m.aplicada_em"
 
 const semBanco = (err: unknown) => (err as { code?: string } | null)?.code === '42P01'
+/** Banco com a tabela da primeira versão, sem a coluna do Tempo devolvido: a moderação vale, só o Tempo não para. */
+const semColuna = (err: unknown) => (err as { code?: string } | null)?.code === '42703'
+let semColunaAte = 0
 /** Enquanto o banco não tem a tabela, ninguém fica de fora: o jogo segue como antes, e a pergunta volta a cada minuto. */
 let semTabelaAte = 0
 
 export async function contaDoUsuario(userId: string): Promise<Conta | null> {
+  const temColuna = Date.now() >= semColunaAte
   if (Date.now() >= semTabelaAte) {
     try {
-      const [r] = await run<{ id: string; name: string; role: string; mid: string | null; tipo: MedidaTipo; ate: string | null; motivo: string; mais: number }>(
+      const [r] = await run<{ id: string; name: string; role: string; mid: string | null; tipo: MedidaTipo; ate: string | null; motivo: string; mais: number; devolver: boolean }>(
         pool,
-        `SELECT p.id, p.name, p.role, x.id AS mid, x.tipo, x.ate, x.motivo, x.mais
+        `SELECT p.id, p.name, p.role, x.id AS mid, x.tipo, x.ate, x.motivo, x.mais,
+                ${temColuna ? "EXISTS (SELECT 1 FROM conta_medidas t WHERE t.player_id = p.id AND t.tipo <> 'adv' AND t.tempo_em IS NULL)" : 'false'} AS devolver
            FROM players p LEFT JOIN LATERAL (
              SELECT m.id, m.tipo, to_char(m.ate, 'YYYY-MM-DD') AS ate, m.motivo, (count(*) FILTER (WHERE m.tipo = 'adv') OVER ())::int - 1 AS mais FROM conta_medidas m
               WHERE m.player_id = p.id AND ${VALE} ORDER BY ${ORDEM} LIMIT 1) x ON true
@@ -44,14 +50,57 @@ export async function contaDoUsuario(userId: string): Promise<Conta | null> {
         [userId],
       )
       if (!r) return null
-      return { player: { id: r.id, name: r.name, role: r.role }, medida: r.mid ? { id: r.mid, t: r.tipo, ate: r.ate, motivo: r.motivo, mais: r.tipo === 'adv' ? r.mais : 0 } : null }
+      // voltou: recebe de volta o Tempo que correu enquanto estava fora
+      if (r.devolver && (!r.mid || r.tipo === 'adv')) await devolverTempo(r.id)
+      return { player: { id: r.id, name: r.name, role: r.role }, medida: r.mid ? { id: r.mid, t: r.tipo, ate: r.ate, motivo: r.motivo, mais: r.tipo === 'adv' ? r.mais : 0, parado: temColuna && r.tipo !== 'adv' } : null }
     } catch (err) {
+      if (temColuna && semColuna(err)) {
+        semColunaAte = Date.now() + 60_000
+        return contaDoUsuario(userId)
+      }
       if (!semBanco(err)) throw err
       semTabelaAte = Date.now() + 60_000
     }
   }
   const [p] = await run<Conta['player']>(pool, 'SELECT id, name, role FROM players WHERE user_id = $1 LIMIT 1', [userId])
   return p ? { player: p, medida: null } : null
+}
+
+/**
+ * Soma ao pulso o que correu enquanto a conta esteve fora. Só é chamada quando nada mais segura a pessoa; medidas que se
+ * sobrepõem contam uma vez. `tempo_em` marca o que já foi devolvido, então pedidos ao mesmo tempo não somam em dobro.
+ */
+async function devolverTempo(playerId: string) {
+  const c = await pool.connect()
+  try {
+    await c.query('BEGIN')
+    const { rows } = await c.query<{ de: Date; ate: Date }>(
+      `UPDATE conta_medidas m SET tempo_em = now()
+        WHERE m.player_id = $1 AND m.tipo <> 'adv' AND m.tempo_em IS NULL AND NOT (${VALE})
+        RETURNING m.aplicada_em AS de, LEAST(m.encerrada_em, m.ate::timestamp AT TIME ZONE 'America/Sao_Paulo', now()) AS ate`,
+      [playerId],
+    )
+    let ms = 0
+    let fim = 0
+    for (const r of rows.map((x) => [+x.de, +x.ate]).sort((a, b) => a[0] - b[0])) {
+      ms += Math.max(0, r[1] - Math.max(r[0], fim))
+      fim = Math.max(fim, r[1])
+    }
+    await creditTime(c, playerId, ms)
+    await c.query('COMMIT')
+  } catch (err) {
+    await c.query('ROLLBACK').catch(() => {})
+    throw err
+  } finally {
+    c.release()
+  }
+}
+
+/** O save com que a página abre, já com o Tempo que estava por entrar (quem volta de uma suspensão não vê o pulso zerado). */
+export async function comTempo<T extends { timerEndsAt: number }>(playerId: string, save: T | null) {
+  if (!save?.timerEndsAt) return save
+  const ms = await drainTime(playerId).catch(() => 0)
+  return ms ? { ...save, timerEndsAt: save.timerEndsAt + ms } : save
 }
 
 /** A conta da sessão, mesmo quando está fora do jogo. Só para a porta de entrada e o aviso; o resto usa getCurrentPlayer. */

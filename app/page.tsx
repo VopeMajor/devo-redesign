@@ -4,13 +4,13 @@ import { getCharacterName } from '@/lib/devo/character-server'
 import { DevoExperience } from '@/components/devo/devo-experience'
 import { db } from '@/lib/db'
 import { playerSaves } from '@/lib/db/schema'
-import { contaDaSessao } from '@/lib/devo/moderacao-server'
+import { comTempo, contaDaSessao } from '@/lib/devo/moderacao-server'
 import { sanitizeSave, type SaveData } from '@/lib/devo/save'
 
 async function loadSave(playerId: string): Promise<SaveData | null> {
   try {
     const [row] = await db.select({ data: playerSaves.data }).from(playerSaves).where(eq(playerSaves.playerId, playerId)).limit(1)
-    return row ? sanitizeSave(row.data) : null
+    return row ? await comTempo(playerId, sanitizeSave(row.data)) : null
   } catch {
     return null
   }

@@ -6,7 +6,7 @@ import { db } from '@/lib/db'
 import { playerSaves } from '@/lib/db/schema'
 import { normalizeCargo, seesAllSystems } from '@/lib/devo/cargos'
 import { getCharacterName } from '@/lib/devo/character-server'
-import { contaDaSessao } from '@/lib/devo/moderacao-server'
+import { comTempo, contaDaSessao } from '@/lib/devo/moderacao-server'
 import { sanitizeSave, type SaveData } from '@/lib/devo/save'
 import { V3_CSS, V3_FONTES, V3_JS } from '@/lib/devo/v3-quadro'
 
@@ -21,7 +21,7 @@ export const dynamic = 'force-dynamic'
 async function loadSave(playerId: string): Promise<SaveData | null> {
   try {
     const [row] = await db.select({ data: playerSaves.data }).from(playerSaves).where(eq(playerSaves.playerId, playerId)).limit(1)
-    return row ? sanitizeSave(row.data) : null
+    return row ? await comTempo(playerId, sanitizeSave(row.data)) : null
   } catch {
     return null
   }

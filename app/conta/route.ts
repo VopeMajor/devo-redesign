@@ -11,8 +11,8 @@ export async function GET(req: Request) {
   const conta = await contaDaSessao()
   const volta = new URL(req.url).searchParams.get('v') === '3' ? '/v3' : '/'
   if (!conta?.medida) return new Response(null, { status: 307, headers: { location: volta, 'cache-control': 'no-store' } })
-  const { id, t, ate, motivo, mais } = conta.medida
-  const dado = JSON.stringify({ s: { id, t, ate, motivo, mais }, nome: conta.player.name, volta }).replace(/</g, '\\u003c')
+  const { id, t, ate, motivo, mais, parado } = conta.medida
+  const dado = JSON.stringify({ s: { id, t, ate, motivo, mais, parado }, nome: conta.player.name, volta }).replace(/</g, '\\u003c')
   const limpo = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   const titulo = { adv: 'Advertência', susp: 'Conta suspensa', ban: 'Conta banida' }[t]
   const html = `<!doctype html>
