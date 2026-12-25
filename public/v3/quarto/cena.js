@@ -174,6 +174,8 @@
   let sobre = null, marcaChao = null;
   function alvoChao(p) { marcaChao = { x: p[0], y: p[1], t: 0 } }
   let pendente = null, mexeuJogador = false, dedoNaCruz = 0;   // pedido feito durante a chegada: cumpre quando o boneco termina de entrar
+  // o atalho tocado enquanto uma fala ainda se fecha vale assim que os controles voltam
+  function irAte(id, k = 0) { if (!travado) { ANIMA.acorda(); vaiAte(id) } else if (k < 15 && !emCena && !document.body.classList.contains('janela')) setTimeout(() => irAte(id, k + 1), 100) }
   function vaiAte(id) {
     if (!OBJ[id]) return;
     if (P.auto) { pendente = id; return }
@@ -483,7 +485,7 @@
     $('#cenaAjuda').textContent = !lista.length ? '' : 'Logo depois da cena há botões para ir direto: ' + lista.map(([, o]) => o.ir.charAt(0).toLowerCase() + o.ir.slice(1)).join('; ') + '.';
     const tinha = document.activeElement && document.activeElement.closest && document.activeElement.closest('#atalhos');
     $('#atalhos').innerHTML = lista.map(([k, o]) => `<button data-ir="${k}">${o.ir}</button>`).join('');
-    $('#atalhos').querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { if (travado) return; vaiAte(b.dataset.ir) });
+    $('#atalhos').querySelectorAll('[data-ir]').forEach(b => b.onclick = () => irAte(b.dataset.ir));
     marcas.innerHTML = Object.entries(OBJ).filter(([, o]) => o.marca !== false).map(([k, o]) => `<div class="marca" data-o="${k}" aria-hidden="true"><span class="l"></span><b>${o.rot}</b><kbd>E</kbd></div>`).join('');
     // por onde chega
     const E = C.entradas[deOnde] || C.entradas[C.entrada];
@@ -692,6 +694,7 @@
   $('#icSair').innerHTML = ICONE.voltar;
   const pintaTema = () => { const e = document.documentElement.dataset.tema === 'escuro'; $('#btTema').innerHTML = e ? ICONE.sol : ICONE.lua; $('#btTema').setAttribute('aria-label', e ? 'Mudar para o tema claro' : 'Mudar para o tema escuro') };
   const pintaSom = () => { $('#btSom').innerHTML = SOM.ligado ? ICONE.som : ICONE.mudo; $('#btSom').setAttribute('aria-pressed', SOM.ligado ? 'true' : 'false') };
+  document.addEventListener('tema', () => pintaTema());   // trocado em outra janela
   $('#btTema').onclick = () => { const novo = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro'; SOM.tocar('tema', .7); document.documentElement.dataset.tema = novo; try { localStorage.setItem('devo-sis-tema', novo) } catch {} pintaTema() };
   document.addEventListener('som', () => pintaSom()); setInterval(() => { if (!document.hidden) pintaTempo() }, 15000);
   $('#btSom').onclick = () => { SOM.ligado = !SOM.ligado; pintaSom(); SOM.tocar('toque') };
