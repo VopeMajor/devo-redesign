@@ -14,3 +14,14 @@ export const V3_JS = js.map(noJs)
 export const V3_CENA_CSS = cenaCss.map(noCss)
 export const V3_CENA_JS = cenaJs.map(noJs)
 export const V3_FONTES = 'https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Noto+Serif:ital,wght@0,500;0,700;1,500;1,700&family=Ribeye&family=Galindo&display=swap'
+
+/** As partidas da Sala de Jogos (app/v3/partida): cada jogo baixa só o que é dele. */
+const partida = (nome: string, arquivos: string[], fontes: string) => ({
+  nome,
+  fontes: `https://fonts.googleapis.com/css2?${fontes}&display=swap`,
+  css: ['partida/partida', 'partida/papel', ...arquivos.slice(-1)].map(noCss),
+  js: ['partida/partida', ...arquivos].map(noJs),
+})
+export const V3_PARTIDAS: Record<string, ReturnType<typeof partida>> = {
+  'ink-run': partida('Fuga da Tinta', ['telas/fuga-regras', 'partida/fuga-atlas', 'partida/fuga-palco', 'partida/fuga'], 'family=Alegreya+Sans:wght@500;700;800&family=Ribeye'),
+}

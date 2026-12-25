@@ -1,0 +1,7 @@
+/* A página de uma partida da Sala de Jogos: só o chão comum. Papéis, chat e ajustes em papel.css; cada jogo tem o seu. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#100f0d;color-scheme:light}
+body{-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#mesa{position:fixed;inset:0;outline:0}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

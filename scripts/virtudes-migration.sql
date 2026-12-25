@@ -67,7 +67,7 @@ INSERT INTO devo_config (key, value, provisional, note) VALUES
    'PROVISÓRIO: mínimo e teto de P.P. por Estágio (o doc diz que o Arcano define; porArcano sobrescreve o padrão).'),
   ('virtudes.evolucao', '{"peso_direcao": 0.35, "fragmentos": 0}'::jsonb, true,
    'PROVISÓRIO: quanto o tipo de esforço inclina a distribuição (0 = só afinidade) e Fragmentos de Arcano gastos por Evolução.'),
-  ('virtudes.fontes', '{"jogos": {"chess": {"virtude": "ouros", "vitoria": 3, "empate": 2, "derrota": 1}, "memory-rush": {"virtude": "ouros", "vitoria": 3, "empate": 2, "derrota": 1}, "hot-bomb": {"virtude": "espadas", "vitoria": 3, "empate": 2, "derrota": 1}, "bluff": {"virtude": "escudos", "vitoria": 3, "empate": 2, "derrota": 1}}, "deadly_vote": {"participacao": {"paus": 2}, "sobreviveu": {"tacas": 2, "paus": 1}}}'::jsonb, true,
+  ('virtudes.fontes', '{"jogos": {"chess": {"virtude": "ouros", "vitoria": 3, "empate": 2, "derrota": 1}, "ink-run": {"virtude": "ouros", "vitoria": 3, "empate": 2, "derrota": 1}, "hot-bomb": {"virtude": "espadas", "vitoria": 3, "empate": 2, "derrota": 1}, "bluff": {"virtude": "escudos", "vitoria": 3, "empate": 2, "derrota": 1}}, "deadly_vote": {"participacao": {"paus": 2}, "sobreviveu": {"tacas": 2, "paus": 1}}}'::jsonb, true,
    'PROVISÓRIO: P.P. que cada partida da Sala de Jogos e cada Deadly Vote rendem, e em qual Virtude.')
 ON CONFLICT (key) DO NOTHING;
 

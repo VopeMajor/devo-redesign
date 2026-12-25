@@ -314,7 +314,7 @@ export async function historicoCosmeticos(atorId: string, filtro: { key?: string
 
 /* ─────────────────────────────────────── Recompensas semanais (§8) ── */
 
-const JOGOS = ['geral', 'chess', 'memory-rush', 'hot-bomb', 'bluff']
+const JOGOS = ['geral', 'chess', 'ink-run', 'hot-bomb', 'bluff']
 
 type PlanoRow = {
   id: string

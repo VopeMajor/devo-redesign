@@ -1,4 +1,4 @@
-export type GameId = 'chess' | 'hot-bomb' | 'memory-rush' | 'bluff'
+export type GameId = 'chess' | 'hot-bomb' | 'ink-run' | 'bluff'
 
 export type GameMeta = {
   id: GameId
@@ -26,23 +26,26 @@ export type GameMeta = {
  * 3. crie uma linha em `arcade_schedule` para agendá-lo.
  */
 export const GAMES: Record<GameId, GameMeta> = {
-  'memory-rush': {
-    id: 'memory-rush',
-    name: 'Memory Rush',
-    tagline: 'Mesmo tabuleiro. Dois cérebros. Um vencedor.',
-    description: 'Os dois jogadores recebem o mesmo tabuleiro ao mesmo tempo. Cada par encontrado é seu; cada erro custa caro.',
+  'ink-run': {
+    id: 'ink-run',
+    name: 'Fuga da Tinta',
+    tagline: 'A tinta vem atrás. Só um escapa.',
+    description: 'Os dois correm pela mesma pista com a tinta logo atrás. Troque de trilha, pule, deslize e não tropece: quem ela pegar primeiro perde.',
     players: 2,
     durationSec: 120,
-    minDurationSec: 15,
-    maxScore: 6000,
+    minDurationSec: 10,
+    maxScore: 2500,
     rules: [
-      'Quatro fases: 10, 8, 6 e 4 pares.',
-      'Os dois competem pelo mesmo tabuleiro em tempo real.',
-      'Par encontrado pelo oponente sai do seu tabuleiro.',
+      'Pule o que está no chão e deslize por baixo do que está pendurado.',
+      'O que fecha a trilha inteira só se evita trocando de trilha.',
+      'Cada tropeço deixa a tinta chegar mais perto.',
+      'Nove frascos enchem um truque, que sai por sorteio.',
+      'Borrão mancha a tela do outro. Casca põe um obstáculo na trilha dele. Fôlego afasta você da tinta.',
+      'A corrida acelera até a tinta pegar alguém. Quem ela pegar primeiro perde.',
     ],
-    scoring: ['Par: +100', 'Erro: -50 (o placar nunca fica negativo)', 'Combo soma +50 por par seguido (até +300)'],
-    accent: '#c9a227',
-    thumbnail: '/images/arcade/banner-memory-rush.png',
+    scoring: ['Obstáculo limpo: +5', 'Frasco: +7', 'Truque usado: +50', 'Vitória: +600'],
+    accent: '#a9b84e',
+    thumbnail: '/images/arcade/fuga.webp',
     status: 'disponivel',
   },
   chess: {
@@ -185,44 +188,11 @@ export type MatchStart = {
   gameId: GameId
   mode: 'treino' | 'casual' | 'evento'
   seed: number
-  opponent: { name: string; rating: number }
+  opponent: { name: string; rating: number; pid?: string }
   startedAt: number
   serverNow: number
   roomId?: string
   side?: Side
-}
-
-export const MEMORY_PHASES = [10, 8, 6, 4]
-export const MEMORY_SYMBOLS = 13
-export const MEMORY_TOTAL_MS = 120_000
-
-function shuffle<T>(list: T[], r: () => number) {
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = Math.floor(r() * (i + 1))
-    ;[list[i], list[j]] = [list[j], list[i]]
-  }
-  return list
-}
-
-/** Baralho de uma fase: mesmo resultado no navegador e no servidor para a mesma semente. */
-export function memoryDeck(seed: number, phase: number) {
-  const r = rng(seed + phase * 7919)
-  const pool = shuffle(
-    Array.from({ length: MEMORY_SYMBOLS }, (_, i) => i),
-    r,
-  ).slice(0, MEMORY_PHASES[phase])
-  return shuffle([...pool, ...pool], r).map((sym, i) => ({ id: phase * 100 + i, sym }))
-}
-
-export function memoryPairPoints(combo: number) {
-  return 100 + 50 * (Math.min(combo, 5) - 1)
-}
-
-export const MEMORY_MISS_PENALTY = 50
-
-/** Placar depois de um erro. Mesma regra no navegador (tutorial) e no servidor: nunca abaixo de zero. */
-export function memoryAfterMiss(score: number) {
-  return Math.max(0, score - MEMORY_MISS_PENALTY)
 }
 
 /**

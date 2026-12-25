@@ -890,14 +890,14 @@ if (want('sistema') || want('apps') || want('jogos')) {
             await wait(600)
           }
         }
-        if (tab === 'Ranking' && (await tryClick(page.getByRole('button', { name: 'Memory Rush', exact: true }).first()))) {
+        if (tab === 'Ranking' && (await tryClick(page.getByRole('button', { name: 'Fuga da Tinta', exact: true }).first()))) {
           await wait(1200)
           await shot(page, '31-jogos-ranking-jogo')
         }
       })
     }
     // Tutoriais contra o bot.
-    for (const game of ['Memory Rush', 'Living Chess', 'Bomba Quente', 'Blefe']) {
+    for (const game of ['Fuga da Tinta', 'Living Chess', 'Bomba Quente', 'Blefe']) {
       const slug = game.toLowerCase().replace(/\s+/g, '-')
       await step(`tutorial-${slug}`, async () => {
         await openApp(page, 'Sala de Jogos')
@@ -917,7 +917,7 @@ if (want('sistema') || want('apps') || want('jogos')) {
     // Fila "Procurando oponente" (sozinho na fila) e cancelar.
     await step('jogos-fila', async () => {
       await openApp(page, 'Sala de Jogos')
-      const card = page.locator('[aria-label="Jogos da semana"] > *').filter({ hasText: /Memory Rush/i }).first()
+      const card = page.locator('[aria-label="Jogos da semana"] > *').filter({ hasText: /Fuga da Tinta/i }).first()
       await card.getByRole('button', { name: /jogar/i }).first().click({ timeout: 3000 })
       await wait(2500)
       await shot(page, '33-jogos-fila')
@@ -1195,7 +1195,7 @@ if (want('novato')) {
 if (want('partidas')) {
   const A = await account('Veterano', 'DEVO-TEST-ADM1', VET_CARDS)
   const B = await account('Rival', 'DEVO-TEST-0002', ['escudo', 'xadrez_peao', 'xadrez_bispo'])
-  for (const game of ['Memory Rush', 'Living Chess', 'Bomba Quente', 'Blefe']) {
+  for (const game of ['Fuga da Tinta', 'Living Chess', 'Bomba Quente', 'Blefe']) {
     const slug = game.toLowerCase().replace(/\s+/g, '-')
     await step(`partida-${slug}`, async () => {
       // Sai da partida anterior pelo próprio jogo (desistência registrada no servidor) e fecha o resultado:
@@ -1237,24 +1237,6 @@ if (want('partidas')) {
       await wait(10000)
       await shot(A.page, `40-partida-${slug}-a2`)
       await shot(B.page, `40-partida-${slug}-b2`)
-      // Memory Rush online: A procura um par de verdade (carta 1 × cada outra) e as duas telas
-      // mostram o par levado — prova que as cartas viram e que o par sincroniza com o oponente.
-      if (slug === 'memory-rush') {
-        const cards = A.page.getByRole('button', { name: /^Carta (virada|revelada)$/ })
-        const n = await cards.count()
-        for (let k = 1; k < n; k++) {
-          if (!(await tryClick(cards.nth(0), 1500))) break
-          await wait(120)
-          if (k === 1) await shot(A.page, `40-partida-${slug}-a3-virada`)
-          if (!(await tryClick(cards.nth(k), 1500))) break
-          await wait(220)
-          if (await cards.nth(0).isDisabled().catch(() => false)) break
-          await wait(650)
-        }
-        await shot(A.page, `40-partida-${slug}-a3`)
-        await wait(1400)
-        await shot(B.page, `40-partida-${slug}-b3`)
-      }
     })
   }
   // Living Chess: demonstração guiada do Javali (sem bot): entrada da câmera, lances explicados, mate e fim.

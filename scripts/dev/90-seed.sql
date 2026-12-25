@@ -52,14 +52,14 @@ SELECT p.id, g.game, 'casual', 'Rival', 1000, 1, now() - (n || ' hours')::interv
        CASE WHEN (n + length(p.name)) % 3 = 0 THEN 'loss' WHEN (n + length(p.name)) % 3 = 1 THEN 'win' ELSE 'draw' END,
        200 + ((n * 37 + length(p.name) * 53) % 600), 40 + ((n * 29 + length(p.name) * 17) % 160)
 FROM players p
-CROSS JOIN (VALUES ('chess'), ('memory-rush'), ('hot-bomb'), ('bluff')) AS g(game)
+CROSS JOIN (VALUES ('chess'), ('ink-run'), ('hot-bomb'), ('bluff')) AS g(game)
 CROSS JOIN generate_series(1, 4) AS n
 WHERE p.role = 'player' AND p.id::text LIKE '00000000-0000-4000-8000-%';
 
 INSERT INTO arcade_matches (player_id, game_id, mode, opponent_name, opponent_rating, seed, started_at, finished_at, result, score, points)
 SELECT '00000000-0000-4000-8000-000000000007', g.game, 'casual', 'Rival', 1000, 1, now() - (n || ' hours')::interval,
        now() - (n || ' hours')::interval + interval '6 minutes', 'win', 2500, 9000
-FROM (VALUES ('chess'), ('memory-rush'), ('hot-bomb'), ('bluff')) AS g(game)
+FROM (VALUES ('chess'), ('ink-run'), ('hot-bomb'), ('bluff')) AS g(game)
 CROSS JOIN generate_series(1, 3) AS n;
 
 -- Deadly Votes cobrindo os cinco estados (Direção 2 §4): não iniciado (convocado), em andamento,

@@ -230,13 +230,13 @@ CREATE TABLE IF NOT EXISTS arcade_claims (
 
 INSERT INTO arcade_schedule (weekday, game_id, label, start_time, duration_min, registration_close_min, max_players, reward, rules)
 SELECT * FROM (VALUES
-  (1, 'memory-rush', NULL, '20:00', 60, 30, 8, '{"score":400,"chips":300}'::jsonb, NULL),
+  (1, 'ink-run', NULL, '20:00', 60, 30, 8, '{"score":400,"chips":300}'::jsonb, NULL),
   (2, 'chess', NULL, '20:00', 60, 30, 8, '{"score":500,"chips":350}'::jsonb, NULL),
   (3, 'hot-bomb', NULL, '20:00', 60, 30, 8, '{"score":450,"chips":300}'::jsonb, NULL),
-  (4, 'memory-rush', NULL, '20:00', 60, 30, 8, '{"score":400,"chips":300}'::jsonb, NULL),
+  (4, 'ink-run', NULL, '20:00', 60, 30, 8, '{"score":400,"chips":300}'::jsonb, NULL),
   (5, 'chess', NULL, '20:00', 60, 30, 8, '{"score":500,"chips":350}'::jsonb, NULL),
   (6, 'hot-bomb', NULL, '20:00', 60, 30, 8, '{"score":450,"chips":300}'::jsonb, NULL),
-  (0, 'memory-rush', 'Evento especial', '19:00', 90, 30, 12, '{"score":900,"chips":700}'::jsonb, 'Pontuação em dobro. Só um sobrevive ao topo.')
+  (0, 'ink-run', 'Evento especial', '19:00', 90, 30, 12, '{"score":900,"chips":700}'::jsonb, 'Pontuação em dobro. Só um sobrevive ao topo.')
 ) AS v(weekday, game_id, label, start_time, duration_min, registration_close_min, max_players, reward, rules)
 WHERE NOT EXISTS (SELECT 1 FROM arcade_schedule);
 ALTER TABLE arcade_profiles ADD COLUMN IF NOT EXISTS time_pending_ms bigint NOT NULL DEFAULT 0;
@@ -1910,7 +1910,7 @@ INSERT INTO devo_config (key, value, provisional, note) VALUES
    'PROVISÓRIO: mínimo e teto de P.P. por Estágio (o doc diz que o Arcano define; porArcano sobrescreve o padrão).'),
   ('virtudes.evolucao', '{"peso_direcao": 0.35, "fragmentos": 0}'::jsonb, true,
    'PROVISÓRIO: quanto o tipo de esforço inclina a distribuição (0 = só afinidade) e Fragmentos de Arcano gastos por Evolução.'),
-  ('virtudes.fontes', '{"jogos": {"chess": {"virtude": "ouros", "vitoria": 3, "empate": 2, "derrota": 1}, "memory-rush": {"virtude": "ouros", "vitoria": 3, "empate": 2, "derrota": 1}, "hot-bomb": {"virtude": "espadas", "vitoria": 3, "empate": 2, "derrota": 1}, "bluff": {"virtude": "escudos", "vitoria": 3, "empate": 2, "derrota": 1}}, "deadly_vote": {"participacao": {"paus": 2}, "sobreviveu": {"tacas": 2, "paus": 1}}}'::jsonb, true,
+  ('virtudes.fontes', '{"jogos": {"chess": {"virtude": "ouros", "vitoria": 3, "empate": 2, "derrota": 1}, "ink-run": {"virtude": "ouros", "vitoria": 3, "empate": 2, "derrota": 1}, "hot-bomb": {"virtude": "espadas", "vitoria": 3, "empate": 2, "derrota": 1}, "bluff": {"virtude": "escudos", "vitoria": 3, "empate": 2, "derrota": 1}}, "deadly_vote": {"participacao": {"paus": 2}, "sobreviveu": {"tacas": 2, "paus": 1}}}'::jsonb, true,
    'PROVISÓRIO: P.P. que cada partida da Sala de Jogos e cada Deadly Vote rendem, e em qual Virtude.')
 ON CONFLICT (key) DO NOTHING;
 
@@ -2967,4 +2967,19 @@ CREATE TABLE IF NOT EXISTS corporacao_mensagens (
 -- as últimas mensagens de uma Corporação (a lista do chat) e o ritmo de cada Record (limite por minuto)
 CREATE INDEX IF NOT EXISTS corporacao_mensagens_corp_idx ON corporacao_mensagens (corporacao_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS corporacao_mensagens_autor_idx ON corporacao_mensagens (player_id, created_at DESC);
+
+
+-- =============================================================================================
+-- scripts/fuga-migration.sql
+-- =============================================================================================
+-- A Fuga da Tinta entra no lugar do Memory Rush (decisão do dono, 24/12/2026: "não existe mais memory rush").
+-- Só troca o jogo do que ainda vai acontecer: a agenda da semana, os eventos que não terminaram e os planos de prêmio abertos.
+-- O que já foi jogado fica como está (partidas, apostas e pontos). Idempotente: rodar duas vezes não muda nada.
+UPDATE arcade_schedule SET game_id = 'ink-run' WHERE game_id = 'memory-rush';
+UPDATE arcade_events SET game_id = 'ink-run' WHERE game_id = 'memory-rush' AND ends_at > now();
+UPDATE arcade_rooms SET status = 'cancelled' WHERE game_id = 'memory-rush' AND status IN ('waiting', 'active') AND duel_id IS NULL;
+UPDATE weekly_reward_plans SET game = 'ink-run' WHERE game = 'memory-rush' AND status IN ('proposta', 'aprovada');
+-- os pontos de Virtude que o Memory Rush dava passam para a Fuga
+UPDATE devo_config SET value = jsonb_set(value #- '{jogos,memory-rush}', '{jogos,ink-run}', value #> '{jogos,memory-rush}')
+ WHERE key = 'virtudes.fontes' AND value #> '{jogos,memory-rush}' IS NOT NULL AND value #> '{jogos,ink-run}' IS NULL;
 

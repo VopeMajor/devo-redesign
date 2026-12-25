@@ -91,7 +91,7 @@ const TRAZ_JOGO: Record<string, () => Promise<unknown>> = {
   chess: () => import('@/components/devo/arcade/games/quick-chess'),
   'hot-bomb': () => import('@/components/devo/arcade/games/hot-bomb'),
   bluff: () => import('@/components/devo/arcade/games/bluff'),
-  'memory-rush': () => import('@/components/devo/arcade/games/memory-rush'),
+  'ink-run': () => import('@/components/devo/arcade/games/ink-run'),
 }
 const NO_DIALOGO: Record<string, string> = { escolher: 'escolha', efeito: 'efeito', concluir: 'concluir' }
 /** As fases da mesa de trocas, no nome que o quadro usa. */
@@ -626,8 +626,8 @@ function Palco() {
     if (cima && voltarJanela[cima === 'mesa' ? 'record' : cima]?.()) return
     setCima(null)
   })
-  // na partida, quem sai é o X do jogo, que pede confirmação: o voltar do aparelho não derruba ninguém
-  useBackHandler(!!partida, () => {})
+  // na partida, quem sai é o X do jogo, que pede confirmação: o voltar do aparelho só faz o mesmo que ele
+  useBackHandler(!!partida, () => (window as unknown as { DEVO_PARTIDA?: { volta?: () => void } }).DEVO_PARTIDA?.volta?.())
   // e o teclado e o leitor de tela entram nela junto com quem joga
   const caixaPartida = useRef<HTMLDivElement>(null)
   useEffect(() => {

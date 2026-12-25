@@ -377,7 +377,7 @@ function HomeScreen({
               tone="gold"
               kicker="Sala de Jogos · mesa aberta"
               title="Ganhe horas jogando"
-              body="Memory Rush, Living Chess, Bomba Quente e Blefe."
+              body="Living Chess, Blefe, Fuga da Tinta e Bomba Quente."
               onClick={() => onOpen('jogos')}
               label="Ir para a Sala de Jogos"
             />

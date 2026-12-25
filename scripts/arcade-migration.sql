@@ -120,13 +120,13 @@ CREATE TABLE IF NOT EXISTS arcade_claims (
 
 INSERT INTO arcade_schedule (weekday, game_id, label, start_time, duration_min, registration_close_min, max_players, reward, rules)
 SELECT * FROM (VALUES
-  (1, 'memory-rush', NULL, '20:00', 60, 30, 8, '{"score":400,"chips":300}'::jsonb, NULL),
+  (1, 'ink-run', NULL, '20:00', 60, 30, 8, '{"score":400,"chips":300}'::jsonb, NULL),
   (2, 'chess', NULL, '20:00', 60, 30, 8, '{"score":500,"chips":350}'::jsonb, NULL),
   (3, 'hot-bomb', NULL, '20:00', 60, 30, 8, '{"score":450,"chips":300}'::jsonb, NULL),
-  (4, 'memory-rush', NULL, '20:00', 60, 30, 8, '{"score":400,"chips":300}'::jsonb, NULL),
+  (4, 'ink-run', NULL, '20:00', 60, 30, 8, '{"score":400,"chips":300}'::jsonb, NULL),
   (5, 'chess', NULL, '20:00', 60, 30, 8, '{"score":500,"chips":350}'::jsonb, NULL),
   (6, 'hot-bomb', NULL, '20:00', 60, 30, 8, '{"score":450,"chips":300}'::jsonb, NULL),
-  (0, 'memory-rush', 'Evento especial', '19:00', 90, 30, 12, '{"score":900,"chips":700}'::jsonb, 'Pontuação em dobro. Só um sobrevive ao topo.')
+  (0, 'ink-run', 'Evento especial', '19:00', 90, 30, 12, '{"score":900,"chips":700}'::jsonb, 'Pontuação em dobro. Só um sobrevive ao topo.')
 ) AS v(weekday, game_id, label, start_time, duration_min, registration_close_min, max_players, reward, rules)
 WHERE NOT EXISTS (SELECT 1 FROM arcade_schedule);
 ALTER TABLE arcade_profiles ADD COLUMN IF NOT EXISTS time_pending_ms bigint NOT NULL DEFAULT 0;

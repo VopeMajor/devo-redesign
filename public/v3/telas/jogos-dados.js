@@ -2,29 +2,7 @@
    Javali são as de javali-intro.tsx, mesa.tsx, sala-match.tsx e sala-tabs.tsx, palavra por palavra. LE() põe o que o
    servidor manda (painel, apostas e registro) no formato que a tela desenha. */
 (function () {
-/* O Memory Rush saiu da Sala (o dono, 24/12): aqui ele não aparece mais. No lugar dele fica a Fuga da Tinta, com os textos
-   aprovados; enquanto o servidor não a conhece ela só mostra as regras, e abre sozinha quando chegar em games.ts. */
-const GAMES = { ...PONTE.cat.jogos }, PATENTES = PONTE.cat.patentes; delete GAMES['memory-rush'];
-const FUGA = {
-  id: 'ink-run',
-  name: 'Fuga da Tinta',
-  tagline: 'A tinta vem atrás. Só um escapa.',
-  description: 'Os dois correm pela mesma pista com a tinta logo atrás. Troque de trilha, pule, deslize e não tropece: quem ela pegar primeiro perde.',
-  players: 2,
-  durationSec: 120,
-  minDurationSec: 10,
-  maxScore: 2500,
-  rules: [
-    'Pule o que está no chão e deslize por baixo do que está pendurado.',
-    'O que fecha a trilha inteira só se evita trocando de trilha.',
-    'Cada tropeço deixa a tinta chegar mais perto.',
-    'Nove frascos enchem um truque, que sai por sorteio.',
-    'Borrão mancha a tela do outro. Casca põe um obstáculo na trilha dele. Fôlego afasta você da tinta.',
-    'A corrida acelera até a tinta pegar alguém. Quem ela pegar primeiro perde.',
-  ],
-  scoring: ['Obstáculo limpo: +5', 'Frasco: +7', 'Truque usado: +50', 'Vitória: +600'],
-};
-if (!GAMES['ink-run']) GAMES['ink-run'] = { ...FUGA, breve: true };
+const GAMES = PONTE.cat.jogos, PATENTES = PONTE.cat.patentes;
 const JAVALI_FALAS=[
   { text: 'Ora, ora! Um rosto novo na minha mesa. Entre, entre, querid{o|a}. {Bem-vindo|Bem-vinda} à Sala de Jogos!', frame: 'convite' },
   { text: 'Eu sou o Javali, anfitrião desta casa. Ninguém joga aqui sem antes ouvir as regras da casa. E as regras da casa sou eu.', frame: 'trama' },

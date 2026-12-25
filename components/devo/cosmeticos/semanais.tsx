@@ -15,7 +15,7 @@ type Payload = { planos: PlanoSemanal[]; semanas: { atual: string; proxima: stri
 const JOGOS: [string, string][] = [
   ['geral', 'Ranking geral'],
   ['chess', 'Xadrez'],
-  ['memory-rush', 'Memory Rush'],
+  ['ink-run', 'Fuga da Tinta'],
   ['hot-bomb', 'Bomba Quente'],
   ['bluff', 'Blefe'],
 ]
@@ -114,14 +114,14 @@ export function SemanaisPanel({ role }: { role: Exclude<Cargo, 'player'> }) {
           {data.planos.map((p) => (
             <li key={p.id}>
               <article
-                aria-label={`Plano ${JOGO_LABEL[p.jogo] ?? p.jogo} · ${CRITERIO_LABEL[p.criterio]}`}
+                aria-label={`Plano ${JOGO_LABEL[p.jogo] ?? 'Jogo antigo'} · ${CRITERIO_LABEL[p.criterio]}`}
                 className="dv-cut-diag relative bg-[color:var(--in-porcelain)] px-3.5 pb-3 pt-3 shadow-[inset_0_0_0_1px_var(--in-line-strong)]"
                 style={{ '--dv-cut': '9px' } as CSSProperties}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-in-fg-3">
-                      {semanaRef(p.semana)} · {JOGO_LABEL[p.jogo] ?? p.jogo}
+                      {semanaRef(p.semana)} · {JOGO_LABEL[p.jogo] ?? 'Jogo antigo'}
                     </p>
                     <p className="mt-0.5 font-body text-[16px] leading-snug text-in-fg">
                       {CRITERIO_LABEL[p.criterio]} → {resourceText({ recurso: p.recurso, chave: p.chave, quantidade: p.quantidade }, names)}

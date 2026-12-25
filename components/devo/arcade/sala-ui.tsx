@@ -145,7 +145,7 @@ export function JavaliMedallion({ size = 56, className, title }: { size?: number
 /* ── Arte dos jogos (cenas sem texto nem cursor, para cartaz e cartas) ──────────────── */
 
 export const GAME_ART: Record<GameId, { src: string; position: string }> = {
-  'memory-rush': { src: '/images/arcade/memory-rush.jpg', position: '50% 45%' },
+  'ink-run': { src: '/images/arcade/fuga.webp', position: '40% 60%' },
   chess: { src: '/images/arcade/chess.jpg', position: '45% 50%' },
   'hot-bomb': { src: '/images/arcade/hot-bomb.jpg', position: '50% 55%' },
   bluff: { src: '/images/arcade/bluff.png', position: '45% 70%' },

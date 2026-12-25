@@ -94,7 +94,7 @@ Publicado na `redesign` em 22/10 (bc986b5); o dono precisa rodar o `devo-banco-n
   eventos do Calendário dos próximos 14 dias).
 - **Arcanos**: Estágios 0..VII pagos com Fragmentos pelo próprio jogador, vários Arcanos por jogador (Grande
   Fragmento Arcano), texto literal da Força (`docs/redesign/ARCANOS-forca-dono.md`), Força = XI e Justiça = VIII.
-- **Jogos**: menos travamentos (xadrez, Blefe, Memory Rush, Bomba Quente, sincronização das salas).
+- **Jogos**: menos travamentos (xadrez, Blefe, Bomba Quente, sincronização das salas).
 - Migrações novas: `scripts/casa-migration.sql`, `scripts/arcanos-estagios-migration.sql`.
 - Teste local: há Postgres 16 em `/usr/lib/postgresql/16/bin` (initdb/pg_ctl como usuário `postgres`, dados fora de
   /tmp) e `node_modules` instala com `pnpm install`; os `scripts/dev/*-test.mjs` rodam contra `next dev`.

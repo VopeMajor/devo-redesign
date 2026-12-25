@@ -107,6 +107,13 @@ export function eventStatus(e: EventRow, now = Date.now()): EventStatus {
   return 'FINISHED'
 }
 
+/** O Memory Rush saiu da casa: o que ele ainda tinha marcado na agenda vira Fuga da Tinta. */
+const jogoDaAgenda = (id: string) => (id === 'memory-rush' ? 'ink-run' : id)
+/** Eventos de jogos que não existem mais e já terminaram ficam fora; os que ainda vêm mudam de jogo. */
+function eventosDaCasa(events: EventRow[], now: number) {
+  return events.map((e) => (e.ends_at.getTime() > now ? { ...e, game_id: jogoDaAgenda(e.game_id) as GameId } : e)).filter((e) => isGameId(e.game_id))
+}
+
 let ensuredWeek = 0
 
 async function ensureWeekEvents(week: number) {
@@ -124,7 +131,8 @@ async function ensureWeekEvents(week: number) {
     rules: string | null
   }>('SELECT * FROM arcade_schedule WHERE active')
   for (const s of schedule) {
-    if (!isGameId(s.game_id)) continue
+    const jogo = jogoDaAgenda(s.game_id)
+    if (!isGameId(jogo)) continue
     const [hh, mm] = s.start_time.split(':').map(Number)
     const day = (s.weekday + 6) % 7
     const starts = week + day * DAY + ((hh || 0) * 60 + (mm || 0)) * 60 * 1000
@@ -133,7 +141,7 @@ async function ensureWeekEvents(week: number) {
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (schedule_id, starts_at) DO NOTHING`,
       [
         s.id,
-        s.game_id,
+        jogo,
         s.label,
         new Date(starts),
         new Date(starts - DAY),
@@ -251,10 +259,11 @@ async function weekEvents(now: number) {
     [new Date(week - DAY), new Date(week + WEEK)],
   )
   for (const e of events) await progressEvent(e, now)
-  return q<EventRow>('SELECT * FROM arcade_events WHERE starts_at >= $1 AND starts_at < $2 ORDER BY starts_at', [
+  const daSemana = await q<EventRow>('SELECT * FROM arcade_events WHERE starts_at >= $1 AND starts_at < $2 ORDER BY starts_at', [
     new Date(week),
     new Date(week + WEEK),
   ])
+  return eventosDaCasa(daSemana, now)
 }
 
 async function ensureProfile(playerId: string) {
@@ -455,8 +464,8 @@ export async function getDashboard(player: Player) {
     leaderboard(week, now, player.id),
     q<{ id: string; game_id: GameId; mode: string; opponent_name: string; result: string; score: number; finished_at: Date }>(
       `SELECT id, game_id, mode, opponent_name, result, score, finished_at FROM arcade_matches
-       WHERE player_id = $1 AND finished_at IS NOT NULL ORDER BY finished_at DESC LIMIT 6`,
-      [player.id],
+       WHERE player_id = $1 AND finished_at IS NOT NULL AND game_id = ANY($2) ORDER BY finished_at DESC LIMIT 6`,
+      [player.id, Object.keys(GAMES)],
     ),
     pendingClaim(player, now),
     gameRankings(player, week, now),
@@ -504,8 +513,9 @@ export type Dashboard = Awaited<ReturnType<typeof getDashboard>>
 
 async function getEventRow(id: string) {
   const [e] = await q<EventRow>('SELECT * FROM arcade_events WHERE id = $1', [id])
-  if (!e) throw new ArcadeError('Partida não encontrada.', 404)
-  return e
+  const [atual] = e ? eventosDaCasa([e], Date.now()) : []
+  if (!atual) throw new ArcadeError('Partida não encontrada.', 404)
+  return atual
 }
 
 export type DuelView = {
@@ -671,7 +681,7 @@ export async function getBetBoard(player: Player) {
       payout: h.payout,
       at: h.created_at.getTime(),
       gameId: h.game_id,
-      label: `${GAMES[h.game_id]?.name ?? h.game_id} #${String(h.number).padStart(3, '0')}-${h.slot}`,
+      label: `${GAMES[h.game_id]?.name ?? 'Jogo antigo'} #${String(h.number).padStart(3, '0')}-${h.slot}`,
     })),
   }
 }
@@ -859,7 +869,7 @@ const CHAT_BOT_LINES = [
   'apostei tudo no azarão. de novo.',
   'o relógio do xadrez devia ser crime',
   'essa bomba explodiu na MINHA mão no 0.1',
-  'memory rush hoje? tô treinando',
+  'fuga da tinta hoje? tô treinando',
   'quem perde paga a próxima rodada',
   'o Javali tá observando...',
   'odds 3.4? alguém sabe de algo que eu não sei',
@@ -986,9 +996,9 @@ export async function getMiniProfile(viewer: Player, pid: string): Promise<MiniP
     ),
     q<{ game_id: string; total: string }>(
       `SELECT game_id, sum(points) AS total FROM arcade_matches
-        WHERE player_id = $1 AND finished_at >= $2 AND points > 0
+        WHERE player_id = $1 AND finished_at >= $2 AND points > 0 AND game_id = ANY($3)
         GROUP BY game_id ORDER BY total DESC LIMIT 1`,
-      [pid, new Date(week)],
+      [pid, new Date(week), Object.keys(GAMES)],
     ).catch(() => []),
   ])
   const rank = board.find((r) => r.isMe)?.rank ?? null

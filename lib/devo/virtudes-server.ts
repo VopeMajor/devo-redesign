@@ -59,7 +59,7 @@ type Fontes = {
 const FONTES_PADRAO: Fontes = {
   jogos: {
     chess: { virtude: 'ouros', vitoria: 3, empate: 2, derrota: 1 },
-    'memory-rush': { virtude: 'ouros', vitoria: 3, empate: 2, derrota: 1 },
+    'ink-run': { virtude: 'ouros', vitoria: 3, empate: 2, derrota: 1 },
     'hot-bomb': { virtude: 'espadas', vitoria: 3, empate: 2, derrota: 1 },
     bluff: { virtude: 'escudos', vitoria: 3, empate: 2, derrota: 1 },
   },
@@ -277,7 +277,9 @@ export async function potencialDaPartida(c: PoolClient, r: { playerId: string; g
   } catch {
     await c.query('ROLLBACK TO SAVEPOINT devo_pp_cfg').catch(() => {})
   }
-  const f = (cfg?.value ?? FONTES_PADRAO).jogos?.[r.gameId]
+  // a Fuga da Tinta entrou no lugar do Memory Rush: sem linha própria na configuração, vale o que ele rendia
+  const jogos = (cfg?.value ?? FONTES_PADRAO).jogos
+  const f = jogos?.[r.gameId] ?? (r.gameId === 'ink-run' ? jogos?.['memory-rush'] : undefined)
   if (!f) return 0
   const qtd = r.result === 'win' ? f.vitoria : r.result === 'draw' ? f.empate : f.derrota
   return addPotencialSeguro(c, r.playerId, f.virtude, Number(qtd) || 0, r.result === 'win' ? 'jogo.vitoria' : 'jogo.participacao', {

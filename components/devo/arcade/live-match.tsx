@@ -1,6 +1,6 @@
 'use client'
 
-import { Flame, Heart, MessageSquare, Rat, Skull, X, Zap, type LucideIcon } from 'lucide-react'
+import { Crown, Droplets, Eye, Flame, HandMetal, Heart, MessageSquare, Rat, Skull, X, Zap, type LucideIcon } from 'lucide-react'
 import { createContext, memo, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { playSfx } from '@/lib/devo/audio'
@@ -18,6 +18,10 @@ const REACTIONS: Record<ReactionId, { label: string; icon?: LucideIcon; text?: s
   coracao: { label: 'Coração', icon: Heart, color: 'var(--dv-amethyst-text)' },
   f: { label: 'F', text: 'F', color: 'var(--dv-amethyst-text)' },
   rato: { label: 'Rato', icon: Rat, color: '#8a90a0' },
+  palmas: { label: 'Palmas', icon: HandMetal, color: '#ece5d8' },
+  olhos: { label: 'De olho', icon: Eye, color: '#e8e8ee' },
+  choro: { label: 'Choro', icon: Droplets, color: 'var(--dv-amethyst-text)' },
+  coroa: { label: 'Coroa', icon: Crown, color: '#bab09f' },
 }
 
 type Floating = { key: string; id: ReactionId; x: number; drift: number }
@@ -206,7 +210,7 @@ export const LiveMatchLayer = memo(function LiveMatchLayer({ channel }: { channe
 
 function ReactionBar({ onReact }: { onReact: (id: ReactionId) => void }) {
   return (
-    <div className="grid grid-cols-8 gap-0.5 border-y border-dv-line py-1" role="group" aria-label="Reações">
+    <div className="grid grid-cols-6 gap-0.5 border-y border-dv-line py-1" role="group" aria-label="Reações">
       {REACTION_IDS.map((id) => (
         <button
           key={id}

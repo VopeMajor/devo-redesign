@@ -2,8 +2,8 @@
 // servidor em http://localhost:3000 → arcade-test.log.
 // Uso local: DATABASE_URL=... DEVO_URL=http://localhost:3000 node scripts/dev/arcade-test.mjs
 // Cobre: inscrição em evento (sem 500; duas ao mesmo tempo entram; lista cheia recusa), partida casual curta não rende
-// Tempo nem pontos, partida casual longa rende +3 min e pontos, Blefe sem seed e sem a mão adversária, Memory Rush
-// conta dois pares seguidos e ignora símbolo fora da fase, aposta em confronto decidido recusada e aposta cobrada uma
+// Tempo nem pontos, partida casual longa rende +3 min e pontos, Blefe sem seed e sem a mão adversária, Fuga da
+// Tinta refeita no servidor (quem a tinta pega perde; a corrida do outro nunca sai), aposta em confronto decidido recusada e aposta cobrada uma
 // vez, fechamento do evento termina a sala abandonada (45 s) e acerta o confronto e as apostas uma vez, melhor placar
 // da semana ignora o treino.
 // O servidor não tranca a API da Sala de Jogos: o que a revela é `arcadeUnlocked` no save (lib/devo/progresso-server.ts),
@@ -91,33 +91,33 @@ async function signUp(name, invite) {
   return s
 }
 
-/* ------------------------------------------------------------- Memory Rush: mesmo baralho do servidor (lib/devo/arcade/games.ts) */
-function rng(seed) {
-  let a = seed >>> 0
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0
-    let t = a
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+/* ------------------------------------------------------------- Fuga da Tinta: as mesmas regras do aparelho e do servidor */
+await import('../../public/v3/telas/fuga-regras.js')
+const FUGA = globalThis.fugaRegras
+/** Uma corrida bem jogada até o passo `ate` (sem frascos nem truques): troca de trilha, pula e desliza na hora certa. */
+function corrida(semente, lado, ate) {
+  const fita = []
+  const J = FUGA.jogo({ semente, eu: lado, robo: false, rede: true, so: lado })
+  const p = J.P[lado]
+  const faz = (c) => (fita.push([J.n, c]), FUGA.CMD[c](J, lado))
+  while (J.n < ate && !p.pega) {
+    if (J.fase === 'corre') {
+      const x = J.xDe(p)
+      const vem = J.OB.filter((o) => o.x > x && o.x - x < 14).sort((m, n) => m.x - n.x)
+      const fila = vem.filter((o) => o.x - vem[0].x < 1)
+      const em = (t) => fila.find((o) => o.tr === t)
+      const falta = fila.length ? (fila[0].x - x) / J.v : 9
+      if (em(p.tr)?.tipo === 'm' && falta < 0.55 && Math.abs(p.px - p.tr) < 0.1) faz([1, -1].find((d) => Math.abs(p.tr + d) < 2 && em(p.tr + d)?.tipo !== 'm') === 1 ? 'r' : 'l')
+      const o = em(p.tr)
+      if (o && o.tipo !== 'm' && !o.feito && falta < (o.alto ? 0.16 : 0.3)) {
+        o.feito = true
+        if (o.alto) (faz('d'), faz('s'))
+        else faz('p')
+      }
+    }
+    J.passo(FUGA.PASSO)
   }
-}
-function shuffle(list, r) {
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = Math.floor(r() * (i + 1))
-    ;[list[i], list[j]] = [list[j], list[i]]
-  }
-  return list
-}
-const MEMORY_PHASES = [10, 8, 6, 4]
-const MEMORY_SYMBOLS = 13
-function memoryDeck(seed, phase) {
-  const r = rng(seed + phase * 7919)
-  const pool = shuffle(
-    Array.from({ length: MEMORY_SYMBOLS }, (_, i) => i),
-    r,
-  ).slice(0, MEMORY_PHASES[phase])
-  return shuffle([...pool, ...pool], r).map((sym, i) => ({ id: phase * 100 + i, sym }))
+  return { fita, n: J.n, p, pega: p.pega }
 }
 
 /* ------------------------------------------------------------- utilidades de banco */
@@ -142,7 +142,7 @@ const save = (horas = 50) => ({
 })
 
 /** Evento criado direto no banco; os tempos são em segundos a partir de agora (negativo = passado). */
-async function criarEvento({ game = 'memory-rush', opens, closes, starts, ends, max = 8, locked = false, reward = { score: 50 } }) {
+async function criarEvento({ game = 'ink-run', opens, closes, starts, ends, max = 8, locked = false, reward = { score: 50 } }) {
   const [e] = await q(
     `INSERT INTO arcade_events (game_id, label, registration_opens_at, registration_closes_at, starts_at, ends_at, max_players, reward, locked_at)
      VALUES ($1, $2, now() + ($3::int * interval '1 second'), now() + ($4::int * interval '1 second'),
@@ -218,8 +218,8 @@ await test('inscrição em evento: duas ao mesmo tempo entram (sem 500); com a l
 
 /* ------------------------------------------------------------- Partidas casuais */
 await test('casual curta (desistência com 5 s de jogo): vencedor sem Tempo e com 0 ponto de ranking', async () => {
-  const { roomId } = await parear(A, B, 'memory-rush')
-  await iniciadaHa(roomId, 5) // Memory Rush: minDurationSec = 15
+  const { roomId } = await parear(A, B, 'ink-run')
+  await iniciadaHa(roomId, 5) // Fuga da Tinta: minDurationSec = 10
   const b0 = await tempoTotal(B.id)
   const r = await A.arcade('room', { roomId, act: { type: 'resign' } })
   assert(r.status === 200 && r.json?.status === 'finished', `desistência: ${r.status} ${r.text.slice(0, 300)}`)
@@ -237,8 +237,8 @@ await test('casual curta (desistência com 5 s de jogo): vencedor sem Tempo e co
 })
 
 await test('casual longa terminada por desistência: vencedor ganha +3 min de Tempo (uma vez) e pontos', async () => {
-  const { roomId } = await parear(C, D, 'memory-rush')
-  await iniciadaHa(roomId, 30) // > 15 s (minDurationSec) e < 120 s (fim do Memory Rush)
+  const { roomId } = await parear(C, D, 'ink-run')
+  await iniciadaHa(roomId, 30) // > 10 s (minDurationSec)
   const d0 = await tempoTotal(D.id)
   const p0 = await pendente(D.id)
   const c0 = await tempoTotal(C.id)
@@ -295,41 +295,75 @@ await test('Blefe: a sala enviada a cada jogador tem seed 0 e não contém a mã
   }
 })
 
-/* ------------------------------------------------------------- Memory Rush */
-await test('Memory Rush: dois pares seguidos (< 220 ms) contam os dois; símbolo fora da fase é ignorado', async () => {
-  const { roomId } = await parear(G, H, 'memory-rush')
+/* ------------------------------------------------------------- Fuga da Tinta */
+await test('Fuga da Tinta: o servidor refaz a corrida, quem a tinta pega perde e a corrida do outro não sai', async () => {
+  const { roomId, viewB } = await parear(G, H, 'ink-run')
   try {
-    await iniciadaHa(roomId, 20)
+    assert(viewB.state && !('fita' in viewB.state) && viewB.state.tem === 0, `quem entra não recebe fita nenhuma: ${JSON.stringify(viewB.state)}`)
     const { seed } = await sala(roomId)
-    const deck0 = [...new Set(memoryDeck(seed, 0).map((c) => c.sym))]
-    assert(deck0.length === MEMORY_PHASES[0], `fase 0 com ${MEMORY_PHASES[0]} símbolos (veio ${deck0.length})`)
-    const [s1, s2] = deck0
-    const t0 = Date.now()
-    const r1 = await G.arcade('room', { roomId, act: { type: 'pair', phase: 0, sym: s1 } })
-    const r2 = await G.arcade('room', { roomId, act: { type: 'pair', phase: 0, sym: s2 } })
-    const dt = Date.now() - t0
-    assert(r1.status === 200 && r2.status === 200, `pares: ${r1.status}/${r2.status} ${r2.text.slice(0, 200)}`)
-    let st = (await sala(roomId)).state
-    assert(st.pairs.a === 2 && st.claimed[`0:${s1}`] === 'a' && st.claimed[`0:${s2}`] === 'a', `os dois pares contam (em ${dt} ms): ${JSON.stringify({ pairs: st.pairs, claimed: st.claimed })}`)
-    assert(st.score.a === 250, `placar 100 + 150 de combo (veio ${st.score.a})`)
-    // símbolo que não está no tabuleiro da fase 0
-    const fora = Array.from({ length: MEMORY_SYMBOLS }, (_, i) => i).find((s) => !deck0.includes(s))
-    const r3 = await G.arcade('room', { roomId, act: { type: 'pair', phase: 0, sym: fora } })
-    assert(r3.status === 200, `par fora da fase: ${r3.status}`)
-    // fase errada (o tabuleiro ainda está na fase 0)
-    const deck1 = [...new Set(memoryDeck(seed, 1).map((c) => c.sym))]
-    const r4 = await G.arcade('room', { roomId, act: { type: 'pair', phase: 1, sym: deck1[0] } })
-    assert(r4.status === 200, `par de outra fase: ${r4.status}`)
-    // par já tomado pelo outro jogador
-    const r5 = await H.arcade('room', { roomId, act: { type: 'pair', phase: 0, sym: s1 } })
-    assert(r5.status === 200, `par repetido: ${r5.status}`)
-    st = (await sala(roomId)).state
-    assert(st.pairs.a === 2 && st.pairs.b === 0 && st.score.a === 250 && st.score.b === 0, `nada mudou com os pares inválidos: ${JSON.stringify({ pairs: st.pairs, score: st.score })}`)
-    assert(st.phase === 0 && !(`0:${fora}` in st.claimed) && !(`1:${deck1[0]}` in st.claimed), `claimed sem os inválidos: ${JSON.stringify(st.claimed)}`)
-    assert(Object.keys(st.claimed).length === 2, `2 pares tomados (veio ${Object.keys(st.claimed).length})`)
+    // G corre bem; H fica parado (tropeça em tudo) e a tinta o pega antes
+    const parado = FUGA.refaz({ semente: seed, lado: 'b', fita: [], ate: 200 * 120 })
+    assert(parado.pega, 'quem não faz nada é pego')
+    const boa = corrida(seed, 'a', parado.n + 60)
+    assert(!boa.pega, `quem desvia passa do ponto em que o outro cai (${parado.n})`)
+    const seg = Math.ceil((boa.n - 360) / 120) + 1
+    await iniciadaHa(roomId, seg)
+    const meio = Math.floor(boa.fita.length / 2)
+    const manda = (de, ate, n, pega = false) => ({ type: 'fuga', de, n, fita: boa.fita.slice(de, ate), vivo: [boa.p.L, boa.p.tr, boa.p.tropecos], pega })
+    // primeiro pedaço, e depois tudo de novo: o repetido não conta duas vezes
+    const r1 = await G.arcade('room', { roomId, act: manda(0, meio, boa.fita[meio][0]) })
+    assert(r1.status === 200 && r1.json.state.tem === meio, `primeiro pedaço: ${r1.status} ${JSON.stringify(r1.json?.state ?? r1.text).slice(0, 200)}`)
+    // um pedaço que pula comandos não entra
+    const furo = await G.arcade('room', { roomId, act: manda(meio + 2, boa.fita.length, boa.n) })
+    assert(furo.json.state.tem === meio, `pedaço com furo recusado (tem ${furo.json.state.tem})`)
+    const r2 = await G.arcade('room', { roomId, act: manda(0, boa.fita.length, boa.n) })
+    assert(r2.status === 200 && r2.json.status === 'active' && r2.json.state.tem === boa.fita.length, `fita inteira: ${JSON.stringify(r2.json?.state).slice(0, 200)}`)
+    // quem recarregou pede a própria corrida de volta; a do outro continua escondida
+    const volta = await G.arcade('room', { roomId, act: { type: 'fuga', de: 0, n: 0, fita: [], vivo: [12, -1, 0], volta: true } })
+    assert(JSON.stringify(volta.json.state.fita) === JSON.stringify(boa.fita) && volta.json.state.ate === boa.n, 'a própria fita volta inteira')
+    // H jura que está longe da tinta, mas a conta do servidor diz outra coisa
+    const h = await H.arcade('room', { roomId, act: { type: 'fuga', de: 0, n: boa.n, fita: [], vivo: [15, 0, 0], pega: false } })
+    assert(h.status === 200 && h.json.status === 'finished' && h.json.finish?.result === 'loss', `H perde: ${h.status} ${JSON.stringify(h.json?.finish)}`)
+    assert(!JSON.stringify(h.json).includes('"fita"'), 'a corrida do outro não vai na resposta')
+    const room = await sala(roomId)
+    assert(room.result?.winner === 'a' && room.result.reason === 'tinta', `sala: ${JSON.stringify({ w: room.result?.winner, r: room.result?.reason })}`)
+    const conta = FUGA.refaz({ semente: seed, lado: 'a', fita: boa.fita, ate: boa.n })
+    assert(room.result.a.score === conta.pontos + 600, `placar do vencedor = corrida refeita + 600 (veio ${room.result.a.score}, conta ${conta.pontos})`)
+    assert(room.result.b.score === parado.pontos, `placar de quem caiu (veio ${room.result.b.score})`)
+    const vg = await G.arcade('room', { roomId })
+    assert(vg.json.finish?.result === 'win', `G venceu: ${JSON.stringify(vg.json.finish)}`)
   } finally {
     await G.arcade('leave', { roomId })
   }
+})
+
+await test('Fuga da Tinta: quem some corre sem comandos e perde; os dois sumidos também terminam', async () => {
+  const { roomId } = await parear(G, H, 'ink-run')
+  const { seed } = await sala(roomId)
+  const caiB = FUGA.refaz({ semente: seed, lado: 'b', fita: [], ate: 200 * 120 })
+  const boa = corrida(seed, 'a', caiB.n + 60)
+  // G ainda corre e H não manda nada: ninguém caiu na conta de G, então só o abandono (45 s) decide
+  await iniciadaHa(roomId, 40)
+  await G.arcade('room', { roomId, act: { type: 'fuga', de: 0, n: boa.n, fita: boa.fita, vivo: [8, 0, 0], pega: false } })
+  await q("UPDATE arcade_rooms SET started_at = now() - interval '60 seconds', b_seen = now() - interval '50 seconds' WHERE id = $1", [roomId])
+  const g = await G.arcade('room', { roomId })
+  assert(g.json.status === 'finished' && g.json.finish?.result === 'win' && g.json.result?.reason === 'abandono', `abandono: ${JSON.stringify({ s: g.json.status, f: g.json.finish?.result, r: g.json.result?.reason })}`)
+  // agora ninguém responde: a tinta decide pela mesma pista
+  const dois = await parear(G, H, 'ink-run')
+  const s2 = (await sala(dois.roomId)).seed
+  const [a2, b2] = ['a', 'b'].map((lado) => FUGA.refaz({ semente: s2, lado, fita: [], ate: 200 * 120 }).n)
+  await q("UPDATE arcade_rooms SET started_at = now() - interval '3 minutes', a_seen = now() - interval '90 seconds', b_seen = now() - interval '90 seconds' WHERE id = $1", [dois.roomId])
+  await H.arcade('room', { roomId: dois.roomId })
+  const fim = await sala(dois.roomId)
+  const espera = Math.abs(a2 - b2) <= 2 ? null : a2 > b2 ? 'a' : 'b'
+  assert(fim.status === 'finished', `terminou (veio ${fim.status})`)
+  assert(fim.result.reason === 'abandono' || (fim.result.winner ?? null) === espera, `vencedor ${fim.result.winner} por ${fim.result.reason} (esperado ${espera})`)
+})
+
+await test('Memory Rush saiu da casa: a API não abre fila nem treino dele', async () => {
+  const f = await G.arcade('queue', { gameId: 'memory-rush' })
+  const t = await G.arcade('tutorial', { gameId: 'memory-rush' })
+  assert(f.status === 400 && t.status === 400, `fila ${f.status}, treino ${t.status}`)
 })
 
 /* ------------------------------------------------------------- Apostas */
@@ -435,24 +469,24 @@ await test('fechamento do evento: sala abandonada (> 45 s) termina, confronto e 
 
 /* ------------------------------------------------------------- Melhor placar da semana */
 await test('melhor placar da semana no painel ignora o treino', async () => {
-  const st = await T.arcade('tutorial', { gameId: 'memory-rush' })
+  const st = await T.arcade('tutorial', { gameId: 'ink-run' })
   assert(st.status === 200 && st.json?.matchId && st.json.mode === 'treino', `treino: ${st.status} ${st.text.slice(0, 200)}`)
   const fin = await T.arcade('finish', { matchId: st.json.matchId, result: 'win', score: 999999 })
   assert(fin.status === 200 && fin.json?.ok === true, `fim do treino: ${fin.status} ${fin.text.slice(0, 200)}`)
   const [m] = await q('SELECT mode, score FROM arcade_matches WHERE id = $1', [st.json.matchId])
-  assert(m.mode === 'treino' && m.score === 6000, `treino gravado com o teto (${JSON.stringify(m)})`)
+  assert(m.mode === 'treino' && m.score === 2500, `treino gravado com o teto (${JSON.stringify(m)})`)
   let d = await T.view('dashboard')
   assert(d.status === 200, `dashboard: ${d.status}`)
-  assert(!d.json.me.best['memory-rush'], `treino não vira melhor placar (veio ${d.json.me.best['memory-rush']})`)
-  assert(d.json.rankings['memory-rush'].bestWeek === 0, `nem melhor semana (veio ${d.json.rankings['memory-rush'].bestWeek})`)
+  assert(!d.json.me.best['ink-run'], `treino não vira melhor placar (veio ${d.json.me.best['ink-run']})`)
+  assert(d.json.rankings['ink-run'].bestWeek === 0, `nem melhor semana (veio ${d.json.rankings['ink-run'].bestWeek})`)
   await q(
     `INSERT INTO arcade_matches (player_id, game_id, mode, opponent_name, opponent_rating, seed, started_at, finished_at, result, score, stats, points)
-     VALUES ($1, 'memory-rush', 'casual', 'Rival', 1000, 1, now() - interval '2 minutes', now(), 'win', 120, '{}'::jsonb, 64)`,
+     VALUES ($1, 'ink-run', 'casual', 'Rival', 1000, 1, now() - interval '2 minutes', now(), 'win', 120, '{}'::jsonb, 64)`,
     [T.id],
   )
   d = await T.view('dashboard')
-  assert(d.json.me.best['memory-rush'] === 120, `melhor placar = a partida casual (veio ${d.json.me.best['memory-rush']})`)
-  assert(d.json.rankings['memory-rush'].bestWeek === 64, `melhor semana = pontos da casual (veio ${d.json.rankings['memory-rush'].bestWeek})`)
+  assert(d.json.me.best['ink-run'] === 120, `melhor placar = a partida casual (veio ${d.json.me.best['ink-run']})`)
+  assert(d.json.rankings['ink-run'].bestWeek === 64, `melhor semana = pontos da casual (veio ${d.json.rankings['ink-run'].bestWeek})`)
 })
 
 /* ------------------------------------------------------------- fim */

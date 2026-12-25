@@ -68,18 +68,15 @@ function Svg({ className, style, metal = false, title, children }: Props & { chi
 const Line = ({ d, w = 1.8 }: { d: string; w?: number }) => <path d={d} fill="none" strokeWidth={w} />
 const Cut = ({ d }: { d: string }) => <path d={d} fillRule="evenodd" clipRule="evenodd" />
 
-/** Memory Rush — par de cartas: uma virada (contorno), outra revelada com a estrela recortada. */
-export function EmblemMemory(p: Props) {
+/** Fuga da Tinta — a onda de tinta com o olho aberto e a gota que escapa na frente. */
+export function EmblemFuga(p: Props) {
   return (
     <Svg {...p}>
-      <Line d="M7.5 12.5H19.5V35.5H7.5Z" w={1.8} />
-      <Line d="M10.5 16H16.5V32H10.5Z" w={0.9} />
-      <Cut d={'M28.5 12.5H40.5V35.5H28.5Z' + star(34.5, 24, 5.6, 0.16)} />
-      <path d={lozenge(24, 24, 2.2, 3.4)} />
-      <path d={needle(24, 1.5, 24, 13, 1.4, 0.6)} />
-      <path d={needle(24, 35, 24, 46.5, 1.4, 0.4)} />
-      <path d={star(13.5, 6.5, 2.6, 0.18)} />
-      <path d={star(34.5, 41.5, 2.6, 0.18)} />
+      <Cut d={'M5 38.5C5 24 12 13.5 23 13.5C29.5 13.5 33.5 17.5 33 23C30.5 19.5 25.5 20 24.5 24.5C23.5 30 29 34 40 35.5V38.5Z' + lozenge(16.5, 25, 2.4, 4.2)} />
+      <path d="M38.5 14C41.6 18.4 43 20.8 43 23.2A4.5 4.5 0 0 1 34 23.2C34 20.8 35.4 18.4 38.5 14Z" />
+      <Line d="M4 42.4H44" w={1.6} />
+      <path d={needle(23, 13.5, 23, 3.5, 1.4, 0.6)} />
+      <path d={star(38.5, 7.6, 2.6, 0.18)} />
     </Svg>
   )
 }
@@ -133,7 +130,7 @@ export function EmblemBluff(p: Props) {
 }
 
 export const GAME_EMBLEM: Record<GameId, (p: Props) => ReactNode> = {
-  'memory-rush': EmblemMemory,
+  'ink-run': EmblemFuga,
   chess: EmblemChess,
   'hot-bomb': EmblemBomb,
   bluff: EmblemBluff,

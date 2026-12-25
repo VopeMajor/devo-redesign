@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import { LiveLayerTarget, LiveMatchLayer, useLiveChannel } from './live-match'
 
 /*
- * HUD comum dos quatro jogos da Sala de Jogos (Memory Rush, Living Chess, Bomba Quente, Blefe).
+ * HUD comum dos jogos da Sala de Jogos que ainda têm o visual antigo (Living Chess, Bomba Quente, Blefe).
  * Paleta do mármore (IDENTIDADE §0): negro e branco com veios, aço champanhe nos filetes, ametista
  * pequena no que é seu/ativo, rubi só para perigo real (tempo acabando, peça grande perdida).
  */

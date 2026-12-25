@@ -1,4 +1,4 @@
-export const REACTION_IDS = ['gg', 'fogo', 'caveira', 'kkk', 'choque', 'coracao', 'f', 'rato'] as const
+export const REACTION_IDS = ['gg', 'fogo', 'caveira', 'kkk', 'choque', 'coracao', 'f', 'rato', 'palmas', 'olhos', 'choro', 'coroa'] as const
 export type ReactionId = (typeof REACTION_IDS)[number]
 
 export const REACTION_PREFIX = '::'

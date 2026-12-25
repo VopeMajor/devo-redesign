@@ -1,16 +1,7 @@
 import { Chess } from 'chess.js'
 import type { PoolClient } from 'pg'
-import {
-  type GameId,
-  GAMES,
-  MEMORY_PHASES,
-  MEMORY_TOTAL_MS,
-  memoryAfterMiss,
-  memoryDeck,
-  memoryPairPoints,
-  rng,
-  type Side,
-} from './games'
+import { type FugaAct, type FugaState, type FugaView, fugaDecide, fugaEncerra, fugaNew, fugaRecebe, fugaScore, fugaView, parseFuga } from './fuga'
+import { type GameId, GAMES, isGameId, rng, type Side } from './games'
 import { type BluffState, bluffCall, bluffNew, bluffPass, bluffPlay, bluffScore, bluffTimeout, bluffView } from './bluff'
 import { ArcadeError, finishViewFor, getEvent, playerRating, q, recordMatchResult, settleDuel, tx } from './server'
 
@@ -19,23 +10,14 @@ type Pair<T> = { a: T; b: T }
 
 /** Do par formado ao começo: dá tempo de ler com quem se joga, da cortina e do jogo carregar antes do 3-2-1. */
 const COUNTDOWN_MS = 6500
+/** Quem precisa de mais tempo entre formar a sala e valer: a Fuga mostra os comandos e ainda conta 3, 2, 1. */
+const LARGADA_MS: Partial<Record<GameId, number>> = { 'ink-run': 10_000 }
 const ABANDON_MS = 45_000 // celular bloqueado ou outra aba por alguns segundos não vira derrota
 const WAIT_FRESH_MS = 12_000
 /** Relógio total por jogador (10 min). Só corre na vez de quem joga; para quando ele faz o lance. */
 const CHESS_MOVE_MS = 600_000
 /** Tolerância para a animação do lance e a latência antes de cair o tempo. */
 const CHESS_GRACE_MS = 2500
-
-export type MemoryState = {
-  phase: number
-  claimed: Record<string, Side>
-  score: Pair<number>
-  pairs: Pair<number>
-  combo: Pair<number>
-  best: Pair<number>
-  misses: Pair<number>
-  lastAt: Pair<number>
-}
 
 export type ChessState = {
   fen: string
@@ -79,6 +61,8 @@ type RoomRow = {
   started_at: Date | null
   state: Record<string, unknown>
   result: Record<Side, RoomSideResult> & { winner: Side | null; reason: string } | null
+  /** Só nesta resposta: quem voltou à Fuga da Tinta pediu a própria corrida para refazê-la no aparelho. */
+  devolve?: boolean
 }
 
 type RoomSideResult = Awaited<ReturnType<typeof recordMatchResult>> & { oppScore: number; stats: Record<string, number> }
@@ -88,10 +72,7 @@ const zero = (): Pair<number> => ({ a: 0, b: 0 })
 const PIECE_VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }
 
 function initialState(gameId: GameId, seed: number, startAt: number): Record<string, unknown> {
-  if (gameId === 'memory-rush') {
-    const s: MemoryState = { phase: 0, claimed: {}, score: zero(), pairs: zero(), combo: zero(), best: zero(), misses: zero(), lastAt: zero() }
-    return s
-  }
+  if (gameId === 'ink-run') return fugaNew()
   if (gameId === 'chess') {
     const s: ChessState = { fen: new Chess().fen(), moves: [], clock: { a: CHESS_MOVE_MS, b: CHESS_MOVE_MS }, turnAt: startAt, captures: zero() }
     return s
@@ -157,9 +138,11 @@ async function saveState(c: PoolClient, room: RoomRow) {
 function sideScores(room: RoomRow): Pair<{ score: number; stats: Record<string, number> }> {
   const meta = GAMES[room.game_id]
   const cap = (n: number) => Math.max(0, Math.min(meta.maxScore, Math.round(n)))
-  if (room.game_id === 'memory-rush') {
-    const s = room.state as MemoryState
-    const pack = (x: Side) => ({ score: cap(s.score[x]), stats: { pairs: s.pairs[x], misses: s.misses[x], bestCombo: s.best[x], oppPairs: s.pairs[other(x)] } })
+  if (room.game_id === 'ink-run') {
+    const pack = (x: Side) => {
+      const r = fugaScore(room.state as FugaState, room.seed, x)
+      return { score: cap(r.score), stats: r.stats }
+    }
     return { a: pack('a'), b: pack('b') }
   }
   if (room.game_id === 'chess') {
@@ -183,7 +166,7 @@ function sideScores(room: RoomRow): Pair<{ score: number; stats: Record<string, 
 async function finalize(c: PoolClient, room: RoomRow, winner: Side | null, reason: string) {
   if (room.status !== 'active' || !room.b_id || !room.b_name || !room.started_at) return
   const scores = sideScores(room)
-  if (winner && room.game_id === 'chess') scores[winner].score = Math.min(GAMES.chess.maxScore, scores[winner].score + 600)
+  if (winner && (room.game_id === 'chess' || room.game_id === 'ink-run')) scores[winner].score = Math.min(GAMES[room.game_id].maxScore, scores[winner].score + 600)
   const out = {} as Record<Side, RoomSideResult>
   for (const s of ['a', 'b'] as Side[]) {
     const res = winner === null ? 'draw' : winner === s ? 'win' : 'loss'
@@ -219,6 +202,8 @@ async function finalize(c: PoolClient, room: RoomRow, winner: Side | null, reaso
  */
 export async function closeAbandonedRoom(c: PoolClient, id: string) {
   const room = await lockRoom(c, id)
+  // sala de um jogo que saiu da casa: não há mais relógio que a termine
+  if (!isGameId(room.game_id)) return void (await q("UPDATE arcade_rooms SET status = 'cancelled' WHERE id = $1", [id], c))
   await tick(c, room, Date.now())
 }
 
@@ -229,14 +214,16 @@ async function tick(c: PoolClient, room: RoomRow, now: number) {
 
   const seenA = room.a_seen.getTime()
   const seenB = room.b_seen?.getTime() ?? start
+  if (room.game_id === 'ink-run') {
+    const s = room.state as FugaState
+    // a corrida decide primeiro: quem sumiu corre sem comando, e a tinta costuma chegar antes do prazo de abandono
+    const quem = fugaDecide(s, room.seed, start, now)
+    if (quem !== undefined) return finalize(c, room, quem, 'tinta')
+    if (now - Math.max(seenA, start) > ABANDON_MS && now - Math.max(seenB, start) > ABANDON_MS) return finalize(c, room, fugaEncerra(s, room.seed), 'tinta')
+  }
   if (now - Math.max(seenA, start) > ABANDON_MS) return finalize(c, room, 'b', 'abandono')
   if (now - Math.max(seenB, start) > ABANDON_MS) return finalize(c, room, 'a', 'abandono')
-
-  if (room.game_id === 'memory-rush') {
-    const s = room.state as MemoryState
-    if (now >= start + MEMORY_TOTAL_MS) return finalize(c, room, s.score.a === s.score.b ? null : s.score.a > s.score.b ? 'a' : 'b', 'tempo')
-    return
-  }
+  if (room.game_id === 'ink-run') return
   if (room.game_id === 'chess') {
     const s = room.state as ChessState
     const turn: Side = new Chess(s.fen).turn() === 'w' ? 'a' : 'b'
@@ -278,8 +265,7 @@ async function tick(c: PoolClient, room: RoomRow, now: number) {
 /* ---------- ações dos jogos ---------- */
 
 type Action =
-  | { type: 'pair'; phase: number; sym: number }
-  | { type: 'miss' }
+  | FugaAct
   | { type: 'move'; from: string; to: string; promotion?: string }
   | { type: 'resign' }
   | { type: 'pos'; x: number; y: number; h: number }
@@ -293,10 +279,8 @@ function parseAction(raw: unknown): Action {
   const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : NaN)
   const sq = (v: unknown) => (typeof v === 'string' && /^[a-h][1-8]$/.test(v) ? v : '')
   switch (a.type) {
-    case 'pair':
-      return { type: 'pair', phase: num(a.phase), sym: num(a.sym) }
-    case 'miss':
-      return { type: 'miss' }
+    case 'fuga':
+      return parseFuga(a)
     case 'move':
       return { type: 'move', from: sq(a.from), to: sq(a.to), promotion: typeof a.promotion === 'string' && /^[qrbn]$/.test(a.promotion) ? a.promotion : 'q' }
     case 'resign':
@@ -323,30 +307,12 @@ async function applyAction(c: PoolClient, room: RoomRow, side: Side, action: Act
   if (room.status !== 'active' || !room.started_at || now < room.started_at.getTime()) return
   if (action.type === 'resign') return finalize(c, room, other(side), 'desistência')
 
-  if (room.game_id === 'memory-rush') {
-    const s = room.state as MemoryState
-    // o limite vale só para os erros: um par confirmado nunca é descartado (o cliente já o mostrou como seu)
-    if (action.type === 'miss' && now - s.lastAt[side] < 220) return
-    s.lastAt[side] = now
-    if (action.type === 'miss') {
-      s.score[side] = memoryAfterMiss(s.score[side])
-      s.combo[side] = 0
-      s.misses[side] += 1
-    } else if (action.type === 'pair') {
-      if (action.phase !== s.phase) return
-      const key = `${s.phase}:${action.sym}`
-      if (s.claimed[key] || !memoryDeck(room.seed, s.phase).some((c) => c.sym === action.sym)) return
-      s.claimed[key] = side
-      s.combo[side] += 1
-      s.best[side] = Math.max(s.best[side], s.combo[side])
-      s.pairs[side] += 1
-      s.score[side] += memoryPairPoints(s.combo[side])
-      const done = Object.keys(s.claimed).filter((k) => k.startsWith(`${s.phase}:`)).length
-      if (done >= MEMORY_PHASES[s.phase]) {
-        if (s.phase + 1 >= MEMORY_PHASES.length) return finalize(c, room, s.score.a === s.score.b ? null : s.score.a > s.score.b ? 'a' : 'b', 'tabuleiro')
-        s.phase += 1
-      }
-    } else return
+  if (room.game_id === 'ink-run') {
+    if (action.type !== 'fuga') return
+    const s = room.state as FugaState
+    fugaRecebe(s, room.seed, side, action, room.started_at.getTime(), now)
+    const quem = fugaDecide(s, room.seed, room.started_at.getTime(), now)
+    if (quem !== undefined) return finalize(c, room, quem, 'tinta')
     return saveState(c, room)
   }
 
@@ -419,6 +385,13 @@ async function applyAction(c: PoolClient, room: RoomRow, side: Side, action: Act
 
 /* ---------- visão para o cliente ---------- */
 
+/** No Blefe o estado bruto tem a mão adversária, e na Fuga a corrida inteira do outro: só a visão filtrada sai do servidor. */
+function estadoPara(room: RoomRow, side: Side): Record<string, unknown> {
+  if (room.game_id === 'bluff' && (room.state as { hands?: unknown })?.hands) return bluffView(room.state as unknown as BluffState, side) as unknown as Record<string, unknown>
+  if (room.game_id === 'ink-run' && (room.state as { fita?: unknown })?.fita) return fugaView(room.state as FugaState, side, room.devolve) satisfies FugaView
+  return room.state
+}
+
 function view(room: RoomRow, side: Side, now: number) {
   const opp = other(side)
   return {
@@ -430,11 +403,11 @@ function view(room: RoomRow, side: Side, now: number) {
     seed: room.game_id === 'bluff' ? 0 : room.seed,
     side,
     me: side === 'a' ? { name: room.a_name, rating: room.a_rating } : { name: room.b_name ?? '', rating: room.b_rating ?? 1000 },
-    opponent: room.b_id ? (opp === 'a' ? { name: room.a_name, rating: room.a_rating } : { name: room.b_name ?? '', rating: room.b_rating ?? 1000 }) : null,
+    // o pid abre o perfil público (o mesmo do ranking e do chat)
+    opponent: room.b_id ? (opp === 'a' ? { name: room.a_name, rating: room.a_rating, pid: room.a_id } : { name: room.b_name ?? '', rating: room.b_rating ?? 1000, pid: room.b_id }) : null,
     startedAt: room.started_at?.getTime() ?? null,
     serverNow: now,
-    // No Blefe o estado bruto tem a mão adversária: só a visão filtrada sai do servidor.
-    state: room.game_id === 'bluff' && (room.state as { hands?: unknown })?.hands ? (bluffView(room.state as unknown as BluffState, side) as unknown as Record<string, unknown>) : room.state,
+    state: estadoPara(room, side),
     oppLive: opp === 'a' ? room.a_live : room.b_live,
     result: room.result
       ? { winner: room.result.winner, reason: room.result.reason, mine: room.result[side], oppScore: room.result[side]?.oppScore ?? 0 }
@@ -482,7 +455,7 @@ export async function queueCasual(player: Player, gameId: GameId) {
       [player.id],
       c,
     )
-    if (mine?.status === 'active') return view(mine, sideOf(mine, player.id), Date.now())
+    if (mine?.status === 'active' && isGameId(mine.game_id)) return view(mine, sideOf(mine, player.id), Date.now())
     if (mine) await q("UPDATE arcade_rooms SET status = 'cancelled' WHERE id = $1", [mine.id], c)
     await q(
       "UPDATE arcade_rooms SET status = 'cancelled' WHERE status = 'waiting' AND mode = 'casual' AND a_seen < now() - interval '2 minutes'",
@@ -504,7 +477,7 @@ export async function queueCasual(player: Player, gameId: GameId) {
 }
 
 async function joinRoom(c: PoolClient, room: RoomRow, player: Player, rating: number) {
-  const startAt = Date.now() + COUNTDOWN_MS
+  const startAt = Date.now() + (LARGADA_MS[room.game_id] ?? COUNTDOWN_MS)
   const state = initialState(room.game_id, room.seed, startAt)
   const [joined] = await q<RoomRow>(
     `UPDATE arcade_rooms SET status = 'active', b_id = $2, b_name = $3, b_rating = $4, b_seen = now(),
@@ -571,6 +544,7 @@ export async function pollRoom(player: Player, roomId: string, rawAction?: unkno
     else room.b_seen = new Date(now)
     await tick(c, room, now)
     if (action) await applyAction(c, room, side, action, now)
+    if (action?.type === 'fuga' && action.volta) room.devolve = true
     return { room, side, now }
   })
   // Só a sala casual ainda à espera do próprio dono procura adversário (as ativas pulam este passo).
