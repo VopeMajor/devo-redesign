@@ -194,7 +194,7 @@
       const nomeDe = r => r.nome + (r.qtd > 1 ? ` ×${r.qtd}` : ''), nivel = r => r.lixo ? -1 : ['comum', 'incomum', 'raro', 'epico', 'lendario', 'arcano'].indexOf(r.raridade);
       const avisa = L => SIS.toast(L.lista.length > 1 ? `Do fundo do Poço: <strong>${L.lista.length} achados</strong>` : `Do fundo do Poço: <strong>${nomeDe(L.lista[0])}</strong>`);
       async function desce(t) {
-        fase = 'descendo'; ocupado = true; pedido++; SIS.segura = true; pintaBotao(); rot.textContent = 'Descendo…'; btn.setAttribute('aria-disabled', 'true'); if (!t) diz('O balde sobe pela corrente…');
+        fase = 'descendo'; ocupado = true; pedido++; SIS.segura = true; pintaBotao(); rot.textContent = t ? 'Descendo…' : 'Subindo…'; btn.setAttribute('aria-disabled', 'true'); if (!t) diz('O balde sobe pela corrente…');
         if (t) SOM.tocar('desce'); abismo.classList.remove('subindo', 'lixo', 'cheio'); abismo.classList.add('desce');
         const comecou = performance.now(); let abre; const portao = new Promise(ok => { abre = ok }); const idMin = depois(() => abre(), !t ? 300 : calmo() ? 450 : 1500); let tocou = !t; const idToca = depois(() => toca(), calmo() ? 150 : 1100);   // sem toques, o balde já está no fundo: só sobe
         const toca = () => { if (tocou || !vivo) return; tocou = true; abismo.classList.add('toca'); SOM.tocar('toque', .5, .7); depois(() => abismo.classList.remove('toca'), 800) };
