@@ -280,7 +280,7 @@ export const AJUSTES: AjusteDef[] = [
     grava: (v, x) => { const n = x as number[]; return { 'conflito.karma': gravaValores({ ...lerValores(v['conflito.karma']), missoes: { partidas: { alvo: n[0], karma: n[1] }, presenca: { alvo: n[2], karma: n[3] }, voto: { alvo: n[4], karma: n[5] } } }) } },
   },
   {
-    k: 'conflito.karma.campeao', area: 'conflito', chaves: ['conflito.karma'], n: 'Moldura de Campeão', nota: 'Quanto tempo a moldura do último Marco fica com quem venceu.',
+    k: 'conflito.karma.campeao', area: 'conflito', chaves: ['conflito.karma'], n: 'Moldura de Campeão', nota: 'Quanto tempo a moldura fica com o lado que chegou primeiro ao último Marco.',
     ler: (v) => [num('Validade', lerValores(v['conflito.karma']).campeaoDias, 1, 366, { un: 'dias' })],
     grava: (v, x) => ({ 'conflito.karma': gravaValores({ ...lerValores(v['conflito.karma']), campeaoDias: x[0] as number }) }),
   },
