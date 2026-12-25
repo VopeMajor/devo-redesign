@@ -6,12 +6,13 @@ import { isMuted } from '@/lib/devo/audio'
 import { GAMES } from '@/lib/devo/arcade/games'
 import { liveChannelFor } from '@/lib/devo/arcade/reactions'
 import { useDevo } from '../state/devo-store'
+import { useDeadlyVotes } from '../system/use-deadly-votes'
 import { useBackHandler } from '../use-back-handler'
 import { roomOutcome, startOffset } from './use-room'
 
 /** O que a página da partida (public/v3/partida/partida.js) encontra aqui fora. */
 type Ponte = {
-  partida: { jogo: string; treino: boolean; oponente: string; pid?: string; lado: 'a' | 'b'; semente: number; largada: number; desvio: number; sala?: string; canal: string; som: boolean }
+  partida: { jogo: string; treino: boolean; oponente: string; pid?: string; lado: 'a' | 'b'; semente: number; largada: number; desvio: number; sala?: string; canal: string; som: boolean; /** o que a pessoa já escolheu na conta (tabuleiro, exércitos, gráficos) */ ajustes: Record<string, string>; /** a própria foto, se tiver */ foto: string | null }
   /** a página ficou de pé */
   pronto: () => void
   /** o servidor entregou Tempo nesta resposta: entra já. Ele zera o pendente ao entregar, então toda resposta conta, até a atrasada */
@@ -29,8 +30,11 @@ const ESPERA_MS = 15_000
  * A partida com o visual novo, numa página só dela por cima da Sala (a mesma no visual antigo e no Sistema v3).
  * Ela fala direto com `/api/arcade`; daqui só recebe quem joga e devolve o resultado.
  */
-export function PartidaQuadro({ start, onFinish, onQuit }: GameProps) {
+export function PartidaQuadro({ start, settings, onFinish, onQuit }: GameProps) {
   const { dispatch } = useDevo()
+  const { record } = useDeadlyVotes()
+  const conta = useRef({ ajustes: settings, foto: null as string | null })
+  conta.current = { ajustes: settings, foto: record?.avatarVersion ? `/api/record/avatar?v=${record.avatarVersion}` : null }
   const quadro = useRef<HTMLIFrameElement>(null)
   const ponte = useRef<Ponte | null>(null)
   const [estado, setEstado] = useState<'abre' | 'pronto' | 'falhou'>('abre')
@@ -55,6 +59,7 @@ export function PartidaQuadro({ start, onFinish, onQuit }: GameProps) {
         sala: start.roomId,
         canal: liveChannelFor(start),
         som: !isMuted(),
+        ...conta.current,
       },
       pronto: () => {
         setEstado('pronto')

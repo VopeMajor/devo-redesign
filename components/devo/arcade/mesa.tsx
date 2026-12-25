@@ -387,7 +387,7 @@ function GameCard({
           </div>
           <div>
             <dt className="dv-label text-[10px] tracking-[0.12em] text-dv-text-3">Duração</dt>
-            <dd className="font-impact text-[17px] font-semibold leading-tight dv-tabular">~{Math.max(1, Math.round(g.durationSec / 60))} min</dd>
+            <dd className="font-impact text-[17px] font-semibold leading-tight dv-tabular">{g.id === 'chess' ? '10 min cada' : `~${Math.max(1, Math.round(g.durationSec / 60))} min`}</dd>
           </div>
         </dl>
 

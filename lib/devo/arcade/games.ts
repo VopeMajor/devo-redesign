@@ -57,7 +57,7 @@ export const GAMES: Record<GameId, GameMeta> = {
     durationSec: 600,
     minDurationSec: 8,
     maxScore: 3000,
-    rules: ['10 minutos de relógio por jogador; ele só corre na sua vez e para quando você joga.', 'Peão que chega ao fim vira Dama, Torre, Bispo ou Cavalo, à sua escolha.', 'Tempo zerado é derrota.'],
+    rules: ['10 minutos de relógio por jogador; ele só corre na sua vez e para quando você joga.', 'Peão que chega ao fim vira Dama, Torre, Bispo ou Cavalo, à sua escolha.', 'Tempo zerado é derrota.', 'Rei afogado, posição repetida três vezes, cinquenta lances sem captura nem lance de peão ou falta de peças para o mate: empate.'],
     scoring: ['Vitória: +600', 'Captura: + valor da peça x10', 'Tempo restante vira bônus'],
     accent: '#b3141c',
     thumbnail: '/images/arcade/banner-living-chess.png',

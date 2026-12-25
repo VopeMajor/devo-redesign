@@ -65,5 +65,7 @@
     const P = jogo.monta(S, { treino: D.treino, op: NOME, pid: D.pid, lado: D.lado, semente: D.semente, largada: D.largada, aoSair: sai(g => FORA.sai(g === true || g === 'fechada' ? g : false)), aoFim: sai((r, t) => FORA.acaba(r, t)) });
     FORA.volta = () => P.volta(); addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); P.volta() } }); addEventListener('pagehide', () => P.limpa()); SIS.partida = P; FORA.pronto(); J.focus({ preventScroll: true });
   }
-  window.CD = { esc }; window.SIS = { SOM, calmo, fino, sala, conversa, perfil, comeca };
+  /* o que a pessoa escolhe vale também nos outros aparelhos dela; se não gravar, fica neste */
+  const salva = settings => { pede('/api/arcade', { action: 'settings', settings }).catch(() => { }) };
+  window.CD = { esc }; window.SIS = { SOM, calmo, fino, sala, conversa, perfil, comeca, salva, ajustes: D && D.ajustes || {}, foto: D && D.foto };
 })();
