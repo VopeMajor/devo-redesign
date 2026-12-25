@@ -185,7 +185,7 @@
         const repinta = () => { if (muda) recomeca(); else if (aba === 'marcos' && D.lado && !apurando) segue(marcos) };
         if (!r.ok) { SOM.tocar('erro', .5); SIS.toast(r.erro, 'cf-marco'); if (b.isConnected && !muda && r.rede) { b.removeAttribute('aria-busy'); b.querySelector('span').textContent = 'Receber'; b.setAttribute('aria-label', nb) } else repinta(); return }
         if (r.ja) { SIS.toast(`O prêmio do Marco ${i + 1} já é seu.`, 'cf-marco'); return repinta() }
-        SOM.tocar('premio', .8); SIS.toast(`Marco ${i + 1}: <strong>${lista(r.recebeu)}</strong>`, 'cf-marco'); if (muda || !b.isConnected) return repinta(); const q = b.getBoundingClientRect(); SIS.estoura(q.left + q.width / 2, q.top + q.height / 2, 30, D.lado === 'ordem' ? '#ffb14a' : '#e1d6c2'); feito();
+        SOM.tocar('premio', .8); SIS.toast(`Marco ${i + 1}: <strong>${lista(r.recebeu)}</strong>`, 'cf-marco'); if (muda || !b.isConnected) return repinta(); const q = b.getBoundingClientRect(); SIS.estoura(q.left + q.width / 2, q.top + q.height / 2, 30, D.lado === 'ordem' ? '#ffb14a' : '#8fe3ff'); feito();
       }
       const lista = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}`;
       /* a temporada virou antes de a pessoa receber: os prêmios da anterior esperam aqui */
