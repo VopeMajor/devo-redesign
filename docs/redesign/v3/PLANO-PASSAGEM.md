@@ -59,6 +59,18 @@ dizer nas Torres que o custo dobra e como conseguir essências; buscar o Tempo g
 - **Ainda na versão atual até a etapa 7:** avaliar a Bandeja e os anúncios, editar calendário, eventos e contratos.
 - **Antes de abrir para todos:** trocar a cena antiga `melissa-corporacoes` do NarrativaHost; esconder "Painel da equipe" para Dealer.
 
+## Etapa 6: Sala de Jogos (no ar em 25/12, 01h06) e Fuga da Tinta (no ar em 25/12, 02h17)
+
+- **Sala:** banca do Javali com as quatro cartelas, eventos, apostas, ranking e resultado. Só para a equipe.
+- **Fuga da Tinta:** no lugar do Memory Rush nos dois visuais, então vale para **todos os jogadores**. O servidor refaz a corrida pela
+  semente e pelos comandos. A partida abre numa página só dela (`/v3/partida?jogo=`), por `components/devo/arcade/partida-quadro.tsx`
+  e `public/v3/partida/`. **Banco:** `scripts/fuga-migration.sql` só troca dados (agenda, eventos e planos abertos); sem ele o
+  servidor já lê Memory Rush como Fuga.
+- **Quem sai ou some:** a tinta que já pegou alguém não vira desistência, e o painel acerta a corrida que ninguém mais consulta.
+- **Ficou para depois:** "Voltar à partida" na Sala depois de recarregar a página; visual da espera longa e da tela "A partida não abriu";
+  conferir se quem recebeu Borrão ou Casca aplicou o truque.
+- **Faltam:** Blefe, Bomba Quente e Living Chess por dentro (hoje abrem na versão atual).
+
 ## Antes de abrir para todos os jogadores
 - Mostrar o cadeado e o motivo nas telas trancadas (Início, menu e Todas as telas): o motivo já chega em `PONTE.d.travas`.
 - A cerimônia de desbloqueio (`narrativa-host.tsx`, `cerimonia`) precisa contar em `coberto` e na entrada de histórico do
