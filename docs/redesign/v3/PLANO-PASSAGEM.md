@@ -77,15 +77,17 @@ dizer nas Torres que o custo dobra e como conseguir essências; buscar o Tempo g
   As imagens antigas em `public/images/chess/` não são mais usadas.
 
 ## Antes de abrir para todos os jogadores
-- Mostrar o cadeado e o motivo nas telas trancadas (Início, menu e Todas as telas): o motivo já chega em `PONTE.d.travas`.
+- Feito: cadeado e motivo nas telas trancadas (`telas/cerimonia.js`).
 - A cerimônia de desbloqueio (`narrativa-host.tsx`, `cerimonia`) precisa contar em `coberto` e na entrada de histórico do
   `v3-app.tsx`, como a cena já conta. Owner e Anfitrião não a veem; jogador comum veria.
-- A trilha do COMEÇAR só toca na capa do jogo atual: decidir como ela entra no v3 (Ajustes diz só "Sons" até lá).
 - Prêmio do check-in: a carta ganha aparece com nome, função e arte; a carta desenhada inteira vem com a etapa das Cartas.
 - Testar o botão voltar no app instalado (o voltar se rearma 1,5 s depois da saída).
 - Feito (25/12): as fontes que a página não usa não são mais pré-carregadas (26 arquivos viraram 6).
 - Conferir com leitor de tela (NVDA, TalkBack, VoiceOver) e com o botão voltar num Android de verdade.
-- Pronto, esperando o OK do dono pelas imagens (25/12): conversas da Melissa (Calendário e Corporações) e da figura sem nome no
+- No ar (25/12): conversas da Melissa (Calendário e Corporações) e da figura sem nome no
   visual do Sistema (`telas/chamada.js`), com a Melissa aprovada, traço limpo e botão para rever.
 - Pronto (25/12): a chave que abre o v3 para todos fica em `lib/devo/v3-acesso.ts` (`ABERTO`), desligada. Só ligar com OK novo do dono.
-- Esperando decisão do dono: manter capa, login, prólogo e tutorial atuais; trilha do COMEÇAR no v3; oferta de instalar o app.
+- Decidido pelo dono (25/12): capa, login, prólogo e tutorial ficam como estão, e o Sistema troca o azul pela paleta da abertura
+  (grafite, porcelana e champanhe). Raridades, lados do Conflito, brasões, partidas e personagens guardam as cores deles.
+- Pronto no computador de testes (25/12): a trilha toca no Começar do v3 e a cortesia do Anfitrião (instalar o app e notificações)
+  aparece uma vez depois do tutorial (`telas/oferta.js`).

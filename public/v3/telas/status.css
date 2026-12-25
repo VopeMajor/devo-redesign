@@ -61,8 +61,8 @@ html[data-tema="claro"] :where(.t-status) .palco .feixe{opacity:.35}
 :where(.t-status) .acumulo .topo span{color:var(--texto);letter-spacing:.1em}
 :where(.t-status) .entalhes{display:flex;gap:6px;margin:8px 0}
 :where(.t-status) .entalhes i{flex:1;height:10px;transform:skewX(-28deg);background:var(--fio-fraco);border:1px solid var(--vidro-borda)}
-:where(.t-status) .entalhes i.on{background:linear-gradient(90deg,#1593e6,var(--fio));border-color:transparent}
-html[data-tema="claro"] :where(.t-status) .entalhes i.on{background:linear-gradient(90deg,#0f5e99,#2c96dd)}
+:where(.t-status) .entalhes i.on{background:linear-gradient(90deg,#958c7f,var(--fio));border-color:transparent}
+html[data-tema="claro"] :where(.t-status) .entalhes i.on{background:linear-gradient(90deg,#605a51,#978e80)}
 :where(.t-status) .acumulo q{display:block;font-family:var(--serifa);font-style:italic;font-size:14px;color:var(--texto2);quotes:"“" "”";line-height:1.45}
 
 @media (max-width:760px){
@@ -98,8 +98,8 @@ html[data-tema="claro"] :where(.t-status) .entalhes i.on{background:linear-gradi
 
 /* ===== acabamento do Sistema (padrão aprovado em Mensagens) ===== */
 .t-status{padding-top:70px}
-:where(.t-status) .ficha{padding:34px 36px 28px;margin-top:0;--m1:#f4fdff;--m2:#9be6ff;--m3:#3f8cc0}
-html[data-tema="claro"] :where(.t-status) .ficha{--m1:#6cb8ee;--m2:#1f66aa;--m3:#0a3263}
+:where(.t-status) .ficha{padding:34px 36px 28px;margin-top:0;--m1:#fcfbf9;--m2:#e4dac8;--m3:#8c8577}
+html[data-tema="claro"] :where(.t-status) .ficha{--m1:#b9af9e;--m2:#696359;--m3:#333236}
 :where(.t-status) .ficha>.corpo{position:relative;z-index:1}
 :where(.t-status) .ficha>.cab{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.34em;text-transform:uppercase;color:var(--fio)}
 :where(.t-status) .ficha>.cab .ex{width:24px;height:24px;display:grid}:where(.t-status) .ficha>.cab .ex svg{width:100%;height:100%}
@@ -119,9 +119,9 @@ html[data-tema="claro"] :where(.t-status) .ficha{--m1:#6cb8ee;--m2:#1f66aa;--m3:
 :where(.t-status) .virtudes .anel{filter:drop-shadow(0 0 3px var(--fio-fraco))}
 
 /* pedestal: o centro ornamentado na frente do disco */
-:where(.t-status) .palco .ped-orn{position:absolute;left:50%;bottom:-16px;width:210px;height:26px;margin-left:-105px;z-index:1;background:linear-gradient(180deg,var(--m1,#f4fdff),#9be6ff 40%,#3f8cc0);-webkit-mask:url(../ornamentos/divisor-centro.webp) center/contain no-repeat;mask:url(../ornamentos/divisor-centro.webp) center/contain no-repeat}
-html[data-tema="claro"] :where(.t-status) .palco .ped-orn{background:linear-gradient(180deg,#5aaee8,#1f66aa 45%,#0a3263)}
-html[data-tema="escuro"] :where(.t-status) .palco .ped-orn{filter:drop-shadow(0 0 6px rgba(95,208,255,.6))}
+:where(.t-status) .palco .ped-orn{position:absolute;left:50%;bottom:-16px;width:210px;height:26px;margin-left:-105px;z-index:1;background:linear-gradient(180deg,var(--m1,#fcfbf9),#e4dac8 40%,#8c8577);-webkit-mask:url(../ornamentos/divisor-centro.webp) center/contain no-repeat;mask:url(../ornamentos/divisor-centro.webp) center/contain no-repeat}
+html[data-tema="claro"] :where(.t-status) .palco .ped-orn{background:linear-gradient(180deg,#afa595,#696359 45%,#333236)}
+html[data-tema="escuro"] :where(.t-status) .palco .ped-orn{filter:drop-shadow(0 0 6px rgba(205,194,176,.6))}
 @media (max-width:760px){
   .t-status{padding-top:0}
   :where(.t-status) .ficha{padding:22px 18px 20px;margin-top:52px}
@@ -158,8 +158,8 @@ html[data-tema="escuro"] :where(.t-status) .palco .ped-orn{filter:drop-shadow(0 
 
 
 /* ===== rodada 2 dos críticos (arte 8,2 · movimento 7,5 · acessibilidade 8,6) ===== */
-.t-status{--m1:#f4fdff;--m2:#9be6ff;--m3:#3f8cc0}
-html[data-tema="claro"] .t-status{--m1:#6cb8ee;--m2:#1f66aa;--m3:#0a3263}
+.t-status{--m1:#fcfbf9;--m2:#e4dac8;--m3:#8c8577}
+html[data-tema="claro"] .t-status{--m1:#b9af9e;--m2:#696359;--m3:#333236}
 
 /* a ficha: cantos um pouco menores e o conteúdo fora do quadrado de cada canto */
 :where(.t-status) .ficha{--osc:112px;padding:58px 66px 62px}

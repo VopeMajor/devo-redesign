@@ -1,7 +1,7 @@
 /* A cortesia do Anfitrião (oferta.js) */
 .ctz-veu .cd-sobre{width:min(560px,calc(100vw - 20px));max-width:none;height:auto;padding:0;background:none;border:0;box-shadow:none}
-.ctz-jan.sis-janela{--osc:84px;position:relative;padding:44px 48px 40px;background:linear-gradient(rgba(9,26,54,.98),rgba(6,18,40,.98));outline:0}
-html[data-tema="claro"] .ctz-jan.sis-janela{background:linear-gradient(#f6f9fd,#eaf1f9)}
+.ctz-jan.sis-janela{--osc:84px;position:relative;padding:44px 48px 40px;background:linear-gradient(rgba(26,26,30,.98),rgba(18,18,21,.98));outline:0}
+html[data-tema="claro"] .ctz-jan.sis-janela{background:linear-gradient(#faf9f7,#f1f0ee)}
 .ctz-jan>*:not(.sis-luz){position:relative;z-index:1}
 .ctz-jan h2{margin:12px 0 10px;font-family:var(--serifa);font-size:30px;line-height:1.1;font-weight:600;text-align:center;color:var(--texto)}
 .ctz-fala{display:flex;align-items:center;gap:16px}.ctz-fala .sis-orbe{flex:none}.ctz-fala img{width:100%;height:100%;object-fit:cover}

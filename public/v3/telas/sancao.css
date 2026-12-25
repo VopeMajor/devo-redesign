@@ -1,7 +1,7 @@
 /* O aviso de advertência, suspensão e banimento (app/conta) e a Conduta na Mesa. Regras do protótipo aprovado. */
 .su-gr{display:block;width:118px;height:118px;object-fit:contain;margin:6px auto 2px;filter:drop-shadow(0 8px 9px rgba(0,0,0,.45))}
 .su-ql{font-style:normal;font-weight:500;opacity:.85}
-.sn-veu{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:12px;background:radial-gradient(circle at 50% 40%,rgba(11,28,60,.93),rgba(4,9,20,.98))}
+.sn-veu{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:12px;background:radial-gradient(circle at 50% 40%,rgba(29,29,33,.93),rgba(9,9,11,.98))}
 .sn-jan.sis-janela{width:min(440px,100%);box-sizing:border-box;padding:28px 30px 34px;display:grid;gap:14px}
 .sn-jan .me-gr{width:100%}
 .sn{display:grid;justify-items:center;gap:8px;text-align:center}
@@ -25,7 +25,7 @@
 .su-pv{margin-top:4px}
 @media (max-width:760px) and (max-height:700px){.su-gr{width:76px;height:76px}.sn>img{width:96px;height:96px}.sn.pv>img{width:56px;height:56px}.sn.pv{gap:4px;padding:8px 10px 4px}}
 @media (max-height:520px) and (orientation:landscape){:is([data-v=evo],[data-v=pp],[data-v=ordem],[data-v=lim],[data-v=fund],[data-v=corp],[data-v=ckd],[data-v=verEv],[data-v=dea],[data-v=transf],[data-v=san1],[data-v=sanc],[data-v=cargo],[data-v=conv1],[data-v=novoC],[data-v=editor]) .me-frm.sc .me-fc{grid-template-columns:1fr 1fr;min-height:180px;margin-top:8px}:is([data-v=troca],[data-v=txt],[data-v=resg],[data-v=san2],[data-v=san3]) .me-frm.sc .me-fc{display:block;margin-top:8px;min-height:172px}[data-v=san1] :is(.fr-sg:not(.su-md),.sc-av){grid-column:2;grid-row:1/2;margin:0!important;align-self:center}[data-v=san1] .fr-sg:not(.su-md)~.me-cp{grid-column:2;grid-row:2}.su-pq{display:grid;grid-template-columns:1.15fr 1fr;gap:0 20px;position:relative}.su-pq textarea{height:118px}.su-pq .fr-ct{grid-column:1;grid-row:2;position:static;margin-top:3px}.su-pq .me-cp:last-child{grid-column:2;grid-row:1}[data-v=san3] .me-frm.sc .me-fc{display:grid;grid-template-columns:1fr;gap:4px}[data-v=san3] .me-fc:has(>.me-cp){grid-template-columns:1.9fr 1fr!important;gap:0 16px!important}.sn.pv{grid-template-columns:44px 1fr 1fr;grid-template-rows:auto 1fr;gap:4px 12px;text-align:left;justify-items:stretch;min-height:150px}.sn.pv>img{width:44px;height:44px;grid-row:1/3}.sn.pv .sn-t{grid-column:2}.sn.pv dl{grid-column:2;grid-row:2;padding:5px 0;align-self:start}.sn.pv .sn-r{grid-column:3;grid-row:1}.sn.pv .sn-m{grid-column:3;grid-row:1/3;margin-top:20px}.sn.pv .sn-m .lt-c{text-align:left;font-size:14px}.sn.pv .sn-h{font-size:18px}.sn.pv p{font-size:13px}.sn.pv .sn-t small{font-size:12px}.sn.pv dd{font-size:15px}}
-html[data-tema=claro] .sn-veu{background:radial-gradient(circle at 50% 40%,rgba(226,237,250,.94),rgba(186,206,230,.98))}
+html[data-tema=claro] .sn-veu{background:radial-gradient(circle at 50% 40%,rgba(237,236,234,.94),rgba(207,204,197,.98))}
 .sn.pv{background:var(--vidro2)}
 .sn-veu{animation:snV .3s ease-out both}
 .sn-jan.sis-janela{animation:snJ .42s cubic-bezier(.2,.8,.3,1) both}

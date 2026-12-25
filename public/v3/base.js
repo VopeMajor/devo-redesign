@@ -70,7 +70,7 @@
   function medir() { dpr = Math.min(innerWidth <= 760 ? 1 : 1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; fx.width = W * dpr; fx.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0) }
   addEventListener('resize', medir);
   const CORES = {}; document.addEventListener('tema', () => { for (const k in CORES) delete CORES[k] });
-  function cor(nome) { return CORES[nome] || (CORES[nome] = getComputedStyle(document.documentElement).getPropertyValue(nome).trim() || '#8fe3ff') }
+  function cor(nome) { return CORES[nome] || (CORES[nome] = getComputedStyle(document.documentElement).getPropertyValue(nome).trim() || '#e1d6c2') }
   function laco() {
     g.clearRect(0, 0, W, H);
     P = P.filter(p => (p.v -= p.dv) > 0);

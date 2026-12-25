@@ -1,7 +1,7 @@
 /* Calendário · o almanaque. Moldura comum (moldura.css). Cores com sentido:
    carmim = fique atento e o check-in de hoje · prata hachurada = dia de folga · ouro = hoje no mês e prêmio · fio = seleção. */
-.t-calendario{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) minmax(0,.98fr);gap:20px;align-items:stretch;align-content:start;max-width:1320px;margin:0 auto;padding-top:40px;--gl-miolo:rgba(4,16,36,.85);--gl-carta:#0c2346}
-html[data-tema="claro"] .t-calendario{--gl-miolo:#fff;--gl-carta:#f2f7fd}
+.t-calendario{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) minmax(0,.98fr);gap:20px;align-items:stretch;align-content:start;max-width:1320px;margin:0 auto;padding-top:40px;--gl-miolo:rgba(16,16,19,.85);--gl-carta:#232328}
+html[data-tema="claro"] .t-calendario{--gl-miolo:#fff;--gl-carta:#f7f6f4}
 :where(.t-calendario) .sis-janela{padding:30px 40px 50px}
 :where(.t-calendario) .cl-mes{--osc:112px}
 :where(.t-calendario) :is(.cl-ck,.cl-prox){--osc:100px;padding-bottom:70px}
@@ -21,7 +21,7 @@ html[data-tema="claro"] .t-calendario{--gl-miolo:#fff;--gl-carta:#f2f7fd}
 :where(.t-calendario) .seta:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--fio)}
 :where(.t-calendario) .titulo-mes{margin:0;display:flex;align-items:baseline;justify-content:center;gap:12px}
 :where(.t-calendario) .titulo-mes b{font-family:var(--serifa);font-size:33px;font-weight:700;line-height:1;text-transform:uppercase;letter-spacing:.04em;color:var(--texto)}
-html[data-tema="escuro"] :where(.t-calendario) .titulo-mes b{text-shadow:0 0 18px rgba(95,208,255,.3)}
+html[data-tema="escuro"] :where(.t-calendario) .titulo-mes b{text-shadow:0 0 18px rgba(205,194,176,.3)}
 :where(.t-calendario) .titulo-mes span{font-size:13px;font-weight:700;letter-spacing:.28em;color:var(--fio)}
 
 :where(.t-calendario) .grade.clVemD{animation:clVemD .3s var(--ease)}:where(.t-calendario) .grade.clVemE{animation:clVemE .3s var(--ease)}
@@ -163,19 +163,19 @@ html[data-tema="claro"] :where(.t-calendario) .atencao .txt .enf{color:var(--car
 .cl-veu .palco{position:relative;width:250px;height:250px;margin:2px auto 0;display:grid;place-items:center}
 .cl-veu .palco>*{grid-area:1/1}
 .cl-veu .raios{width:250px;height:250px;border-radius:50%;background:radial-gradient(circle,rgba(255,220,170,.35),transparent 45%),repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--ouro) 55%,transparent) 0 3deg,transparent 3deg 12deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 72%);mask:radial-gradient(circle,#000 30%,transparent 72%);animation:clRaios 1.1s .15s var(--ease) backwards}
-html[data-tema="claro"] .cl-veu .raios{background:radial-gradient(circle,rgba(156,196,234,.5),transparent 45%),repeating-conic-gradient(from 0deg,rgba(156,196,234,.6) 0 3deg,transparent 3deg 12deg)}
+html[data-tema="claro"] .cl-veu .raios{background:radial-gradient(circle,rgba(198,191,178,.5),transparent 45%),repeating-conic-gradient(from 0deg,rgba(198,191,178,.6) 0 3deg,transparent 3deg 12deg)}
 @keyframes clRaios{from{opacity:0;transform:scale(.5) rotate(-30deg)}to{opacity:1;transform:none}}
-.cl-veu .roseta{--os:96px;width:192px;height:192px;transform:rotate(45deg);background:linear-gradient(160deg,#e9eef4 0%,#9aa8b9 30%,#4a5668 62%,#c6d0dc 100%);
+.cl-veu .roseta{--os:96px;width:192px;height:192px;transform:rotate(45deg);background:linear-gradient(160deg,#eeedeb 0%,#a9a6a2 30%,#585550 62%,#d0cfcd 100%);
   -webkit-mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,url(../ornamentos/canto-bl.webp) bottom left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-br.webp) bottom right/var(--os) var(--os) no-repeat;
   mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,url(../ornamentos/canto-bl.webp) bottom left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-br.webp) bottom right/var(--os) var(--os) no-repeat;
   filter:drop-shadow(0 0 1px rgba(255,255,255,.5)) drop-shadow(0 2px 6px rgba(0,0,0,.6));animation:clRoseta .7s .1s var(--ease) backwards}
-html[data-tema="claro"] .cl-veu .roseta{background:linear-gradient(160deg,#6cb8ee 0%,#1f66aa 38%,#0a3263 70%,#3f8fd0 100%);filter:drop-shadow(0 1px 0 #fff)}
+html[data-tema="claro"] .cl-veu .roseta{background:linear-gradient(160deg,#b9af9e 0%,#696359 38%,#333236 70%,#91897b 100%);filter:drop-shadow(0 1px 0 #fff)}
 @keyframes clRoseta{from{opacity:0;transform:rotate(15deg) scale(.85)}to{opacity:1;transform:rotate(45deg)}}
 .cl-veu .medalha{position:relative;width:138px;height:138px;border-radius:50%;display:grid;place-items:center;
-  background:radial-gradient(circle at 50% 38%,rgba(122,10,34,.55),transparent 62%),radial-gradient(circle at 50% 30%,#14305a,#061226 72%);
-  box-shadow:0 0 0 2px #c6d0dc,0 0 0 5px #1a2a44,0 0 0 7px #8a97a8,inset 0 0 22px rgba(0,0,0,.8),0 10px 30px rgba(0,0,0,.55)}
-html[data-tema="claro"] .cl-veu .medalha{background:radial-gradient(circle at 50% 38%,rgba(208,28,66,.07),transparent 62%),radial-gradient(circle at 50% 30%,#fff,#dde8f4 72%);box-shadow:0 0 0 2px #1f66aa,0 0 0 5px #eef4fa,0 0 0 7px #0a3263,inset 0 0 18px rgba(10,50,99,.18),0 10px 24px rgba(10,50,99,.25)}
-.cl-veu .medalha::before{content:"";position:absolute;inset:9px;border-radius:50%;border:1px dashed rgba(198,208,220,.4)}
+  background:radial-gradient(circle at 50% 38%,rgba(122,10,34,.55),transparent 62%),radial-gradient(circle at 50% 30%,#313034,#121215 72%);
+  box-shadow:0 0 0 2px #d0cfcd,0 0 0 5px #2a292e,0 0 0 7px #989591,inset 0 0 22px rgba(0,0,0,.8),0 10px 30px rgba(0,0,0,.55)}
+html[data-tema="claro"] .cl-veu .medalha{background:radial-gradient(circle at 50% 38%,rgba(208,28,66,.07),transparent 62%),radial-gradient(circle at 50% 30%,#fff,#e8e7e5 72%);box-shadow:0 0 0 2px #696359,0 0 0 5px #f4f3f1,0 0 0 7px #333236,inset 0 0 18px rgba(51,50,54,.18),0 10px 24px rgba(51,50,54,.25)}
+.cl-veu .medalha::before{content:"";position:absolute;inset:9px;border-radius:50%;border:1px dashed rgba(208,207,205,.4)}
 .cl-veu .medalha::after{content:"";position:absolute;left:50%;top:-12px;width:14px;height:19px;margin-left:-7px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(135deg,#ffd0d8 0%,#ff5c7a 35%,var(--carmim) 60%,#7a0a22 100%)}
 .cl-veu .pres{position:relative;width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(255,92,122,.25));animation:clSobe .55s .25s var(--ease) backwards}
 @keyframes clSobe{from{opacity:0;transform:translateY(26px) scale(.8)}to{opacity:1;transform:none}}
@@ -189,7 +189,7 @@ html[data-tema="claro"] .cl-veu .medalha{background:radial-gradient(circle at 50
 .cl-veu .faixa b::after{content:"";position:absolute;inset:3px 14px;border-top:1px solid rgba(255,255,255,.45);border-bottom:1px solid rgba(255,255,255,.25);pointer-events:none}
 @keyframes clBate{from{opacity:0;transform:scale(1.6)}to{opacity:1;transform:none}}
 .cl-veu h2{margin:12px 0 0;font-family:var(--serifa);font-size:32px;color:var(--texto)}
-html[data-tema="escuro"] .cl-veu h2{text-shadow:0 0 18px rgba(95,208,255,.3)}
+html[data-tema="escuro"] .cl-veu h2{text-shadow:0 0 18px rgba(205,194,176,.3)}
 .cl-veu .cl-rev .sis-div{width:220px;margin:6px auto 8px}
 .cl-veu .nota{margin:0 0 20px;font-size:14px;color:var(--texto2)}
 .cl-veu .cl-rev .bt{flex:none;width:auto;min-width:220px}
@@ -339,17 +339,17 @@ html[data-tema="escuro"] .cl-veu h2{text-shadow:0 0 18px rgba(95,208,255,.3)}
 }
 :where(.t-calendario) .evs .mais{display:none}
 @media (max-width:760px) and (max-height:720px){:where(.t-calendario) .cl-prox .evs li.mais{display:block;padding:8px 0 0;border:0;background:none;text-align:center;font-size:12px;color:var(--texto2)}:where(.t-calendario) .cl-prox .evs li.mais::before,:where(.t-calendario) .cl-prox .evs li.mais::after{display:none}}
-.cl-veu{--gl-miolo:rgba(4,16,36,.85)}
+.cl-veu{--gl-miolo:rgba(16,16,19,.85)}
 html[data-tema="claro"] .cl-veu{--gl-miolo:#fff}
 @media (max-height:720px){.cl-veu .palco{zoom:.78}.cl-veu .cl-rev.sis-janela{padding-top:26px;padding-bottom:28px}.cl-veu .nota{margin-bottom:14px}}
 @media (max-height:600px){.cl-veu .palco{zoom:.58}.cl-veu h2{font-size:26px;margin-top:8px}.cl-veu .rar{margin-top:8px}}
 .cl-veu .palco:has(.inteira){margin-bottom:30px}.cl-veu .palco:has(.inteira) .faixa{margin-bottom:-26px}
 /* a hora do prêmio é uma chapa fechada: a tela de trás não aparece por dentro dela */
-.cl-veu .cl-rev.sis-janela{background:linear-gradient(rgba(9,26,54,.98),rgba(6,18,40,.98))}html[data-tema="claro"] .cl-veu .cl-rev.sis-janela{background:linear-gradient(#f6f9fd,#eaf1f9)}
+.cl-veu .cl-rev.sis-janela{background:linear-gradient(rgba(26,26,30,.98),rgba(18,18,21,.98))}html[data-tema="claro"] .cl-veu .cl-rev.sis-janela{background:linear-gradient(#faf9f7,#f1f0ee)}
 .cl-veu .nota{text-wrap:balance}
 /* rever a apresentação da Melissa: o retrato dela ao lado do dia escolhido */
 :where(.t-calendario) .dia-cx{position:relative;display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
-:where(.t-calendario) .rever{position:absolute;z-index:2;right:0;top:20px;width:44px;height:44px;padding:0;overflow:hidden;border:2px solid var(--fio);border-radius:50%;background:radial-gradient(circle at 50% 35%,#2c6cb0,#0f2a55)}
+:where(.t-calendario) .rever{position:absolute;z-index:2;right:0;top:20px;width:44px;height:44px;padding:0;overflow:hidden;border:2px solid var(--fio);border-radius:50%;background:radial-gradient(circle at 50% 35%,#70695f,#2b2b2f)}
 :where(.t-calendario) .rever img{position:absolute;left:-52%;top:-4%;width:200%;max-width:none}
 :where(.t-calendario) .rever+.dia>:first-child,:where(.t-calendario) .rever+.dia h3{padding-right:52px}
 @media (hover:hover){:where(.t-calendario) .rever:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--fio) 35%,transparent)}}

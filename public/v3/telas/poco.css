@@ -75,21 +75,21 @@ html[data-tema="claro"] :where(.t-poco) .abismo .luz-fundo{background:radial-gra
 
 /* a garganta do poço: escurece até quase preto no fundo, nos dois temas (é um buraco) */
 :where(.t-poco) .abismo .garganta{position:absolute;left:50%;top:78%;width:64%;aspect-ratio:2;transform:translate(-50%,-50%);border-radius:50%;z-index:5;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(2,4,10,.97),rgba(2,4,10,.82) 45%,rgba(2,4,10,.35) 75%,transparent)}
+  background:radial-gradient(closest-side,rgba(4,4,5,.97),rgba(4,4,5,.82) 45%,rgba(4,4,5,.35) 75%,transparent)}
 :where(.t-poco) .abismo .luz-fundo{top:84%;width:16%;transform:translate(-50%,-50%);opacity:.55}
 :where(.t-poco) .abismo.desce .luz-fundo{transform:translate(-50%,-50%) scale(1.6);opacity:.9}
-html[data-tema="claro"] :where(.t-poco) .abismo .luz-fundo{background:radial-gradient(closest-side,#bfe4ff,rgba(120,190,240,.35) 55%,transparent)}
+html[data-tema="claro"] :where(.t-poco) .abismo .luz-fundo{background:radial-gradient(closest-side,#e4ded5,rgba(192,182,164,.35) 55%,transparent)}
 :where(.t-poco) .abismo.desce{cursor:pointer}
 :where(.t-poco) .abismo .sobe{top:80%}
 :where(.t-poco) .fundo-lista li img,:where(.t-poco) .fundo-lista li .vazio{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--fio) 30%,transparent),transparent 72%),color-mix(in srgb,var(--fio) 12%,var(--vidro2));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fio) 60%,transparent)}
 :where(.t-poco) .fundo-lista li .vazio{color:var(--fio)}
 @media (max-width:760px){:where(.t-poco) .abismo .anel.fundo{display:none}}
-html[data-tema="claro"] :where(.t-poco) .abismo .garganta{background:radial-gradient(closest-side,#0b1d48,#1d3766 40%,rgba(58,86,128,.55) 68%,transparent)}
-:where(.t-poco) .abismo .garganta::before,:where(.t-poco) .abismo .garganta::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(143,227,255,.22)}
-:where(.t-poco) .abismo .garganta::before{inset:16% 18%}:where(.t-poco) .abismo .garganta::after{inset:32% 34%;border-color:rgba(143,227,255,.14)}
+html[data-tema="claro"] :where(.t-poco) .abismo .garganta{background:radial-gradient(closest-side,#1f1f24,#39383a 40%,rgba(90,85,76,.55) 68%,transparent)}
+:where(.t-poco) .abismo .garganta::before,:where(.t-poco) .abismo .garganta::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(225,214,194,.22)}
+:where(.t-poco) .abismo .garganta::before{inset:16% 18%}:where(.t-poco) .abismo .garganta::after{inset:32% 34%;border-color:rgba(225,214,194,.14)}
 @media (max-width:760px){:where(.t-poco) .manivela{margin-top:20px}}
 @media (max-width:760px){:where(.t-poco) .abismo{width:min(86vw,340px)}}
-:where(.t-poco) .abismo .garganta::before{border-color:rgba(143,227,255,.45)}:where(.t-poco) .abismo .garganta::after{border-color:rgba(143,227,255,.3)}
+:where(.t-poco) .abismo .garganta::before{border-color:rgba(225,214,194,.45)}:where(.t-poco) .abismo .garganta::after{border-color:rgba(225,214,194,.3)}
 
 /* ===== acabamento de Mensagens nos dois painéis do Poço ===== */
 :where(.t-poco) .fundo-lista.sis-janela,:where(.t-poco) .giros.sis-janela{--osc:96px;padding:46px 40px 36px;margin-top:56px;align-self:center}
@@ -105,11 +105,11 @@ html[data-tema="claro"] :where(.t-poco) .abismo .garganta{background:radial-grad
 :where(.t-poco) .fundo-lista li{transition:background .18s var(--ease)}
 :where(.t-poco) .rodadas li{transition:background .18s var(--ease),border-color .18s var(--ease),transform .18s var(--ease)}
 :where(.t-poco) .abismo .anel{transform-style:flat}
-:where(.t-poco) .abismo .bocal{position:absolute;left:0;right:0;top:0;margin:auto;width:100%;aspect-ratio:1;transform:rotateX(60deg) scale(1.01);z-index:12;pointer-events:none;filter:drop-shadow(0 0 6px rgba(120,220,255,.45))}
+:where(.t-poco) .abismo .bocal{position:absolute;left:0;right:0;top:0;margin:auto;width:100%;aspect-ratio:1;transform:rotateX(60deg) scale(1.01);z-index:12;pointer-events:none;filter:drop-shadow(0 0 6px rgba(217,206,186,.45))}
 :where(.t-poco) .abismo .bocal svg{width:100%;height:100%;display:block;overflow:visible}
 :where(.t-poco) .mostrador svg{overflow:visible}
-html[data-tema="claro"] .t-poco{--m1:#6cb8ee;--m2:#1f66aa;--m3:#0a3263}
-html[data-tema="claro"] :where(.t-poco) .abismo .bocal{filter:drop-shadow(0 2px 4px rgba(10,50,99,.35))}
+html[data-tema="claro"] .t-poco{--m1:#b9af9e;--m2:#696359;--m3:#333236}
+html[data-tema="claro"] :where(.t-poco) .abismo .bocal{filter:drop-shadow(0 2px 4px rgba(51,50,54,.35))}
 :where(.t-poco) .abismo .corda .balde,:where(.t-poco) .abismo .corda .cadeia{transform-box:view-box;transform-origin:200px -40px}
 :where(.t-poco) .abismo .corda{filter:none}
 :where(.t-poco) .abismo .corda>g{animation:balanca 5.2s ease-in-out infinite}
@@ -119,18 +119,18 @@ html[data-tema="claro"] :where(.t-poco) .abismo .bocal{filter:drop-shadow(0 2px 
 :where(.t-poco) .abismo.desce .corda .cadeia{translate:0 26px}
 @media (prefers-reduced-motion:reduce){:where(.t-poco) .abismo .corda>g{animation:none}}
 :where(.t-poco) .abismo.desce .corda .balde{transform-origin:200px 290px}
-:where(.t-poco) .abismo .bocal{transform:rotateX(60deg) scale(1.03);filter:drop-shadow(0 0 8px rgba(120,220,255,.4)) drop-shadow(0 10px 10px rgba(0,0,0,.5))}
+:where(.t-poco) .abismo .bocal{transform:rotateX(60deg) scale(1.03);filter:drop-shadow(0 0 8px rgba(217,206,186,.4)) drop-shadow(0 10px 10px rgba(0,0,0,.5))}
 :where(.t-poco) .mostrador{margin-top:26px}
 :where(.t-poco) .fundo-lista.sis-janela{padding-bottom:40px}
-:where(.t-poco) .fundo-lista .ponteira{position:absolute;left:50%;bottom:-9px;width:44px;height:20px;margin-left:-22px;z-index:3;clip-path:polygon(0 50%,50% 0,100% 50%,50% 100%);background:linear-gradient(135deg,var(--m1,#f4fdff),var(--m2,#9be6ff) 40%,var(--m3,#3f8cc0) 75%,var(--m1,#f4fdff));filter:drop-shadow(0 0 4px rgba(120,220,255,.5))}
+:where(.t-poco) .fundo-lista .ponteira{position:absolute;left:50%;bottom:-9px;width:44px;height:20px;margin-left:-22px;z-index:3;clip-path:polygon(0 50%,50% 0,100% 50%,50% 100%);background:linear-gradient(135deg,var(--m1,#fcfbf9),var(--m2,#e4dac8) 40%,var(--m3,#8c8577) 75%,var(--m1,#fcfbf9));filter:drop-shadow(0 0 4px rgba(217,206,186,.5))}
 :where(.t-poco) .fundo-lista .ponteira::after{content:"";position:absolute;inset:5px 13px;clip-path:polygon(0 50%,50% 0,100% 50%,50% 100%);background:linear-gradient(135deg,#ff8aa0,var(--carmim) 50%,#7a0f24)}
 :where(.t-poco) .giros .regra{border-left:0;padding-left:20px;position:relative}
 :where(.t-poco) .giros .regra .lz{position:absolute;left:3px;top:.62em;width:7px;height:7px;transform:rotate(45deg);background:var(--fio);box-shadow:0 0 6px var(--fio)}
 :where(.t-poco) .giros .regra::after{content:"";position:absolute;left:6px;top:calc(.62em + 12px);bottom:4px;width:1px;background:linear-gradient(var(--fio),transparent)}
 
 /* botão da manivela: aro de metal e duas gemas nas pontas */
-:where(.t-poco) .manivela .bt.sim{position:relative;box-shadow:0 0 0 1.5px var(--m2,#9be6ff),0 0 0 3.5px #06101f,0 0 0 4.5px var(--m3,#3f8cc0),0 8px 22px rgba(255,59,92,.32)}
-:where(.t-poco) .manivela .bt.sim::before,:where(.t-poco) .manivela .bt.sim::after{content:"";position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;transform:rotate(45deg) skewX(0);background:linear-gradient(135deg,#ff8aa0,var(--carmim) 55%,#7a0f24);box-shadow:0 0 0 2px var(--m2,#9be6ff),0 0 0 3.5px #06101f,0 0 8px var(--carmim)}
+:where(.t-poco) .manivela .bt.sim{position:relative;box-shadow:0 0 0 1.5px var(--m2,#e4dac8),0 0 0 3.5px #101012,0 0 0 4.5px var(--m3,#8c8577),0 8px 22px rgba(255,59,92,.32)}
+:where(.t-poco) .manivela .bt.sim::before,:where(.t-poco) .manivela .bt.sim::after{content:"";position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;transform:rotate(45deg) skewX(0);background:linear-gradient(135deg,#ff8aa0,var(--carmim) 55%,#7a0f24);box-shadow:0 0 0 2px var(--m2,#e4dac8),0 0 0 3.5px #101012,0 0 8px var(--carmim)}
 :where(.t-poco) .manivela .bt.sim::before{left:-9px}:where(.t-poco) .manivela .bt.sim::after{right:-9px}
 @media (max-width:760px){:where(.t-poco) .mostrador{margin-top:16px}:where(.t-poco) .abismo .corda{clip-path:inset(14% 0 0 0)}}
 
@@ -145,12 +145,12 @@ html[data-tema="claro"] :where(.t-poco) .abismo .bocal{filter:drop-shadow(0 2px 
 @keyframes onda{0%{transform:scale(.4);opacity:.55}100%{transform:scale(2.9);opacity:0}}
 :where(.t-poco) .abismo.desce .poca .selo{opacity:1;transition:opacity .6s var(--ease)}
 :where(.t-poco) .abismo.desce .poca .ondas circle{animation-duration:1.4s}
-html[data-tema="claro"] .t-poco{--pd1:#4a6a98;--pd2:#8fb0d8;--pd3:#c9dbf0;--ag1:#2a5591;--ag2:#0e2550}
+html[data-tema="claro"] .t-poco{--pd1:#6e685d;--pd2:#b3aca1;--pd3:#dcd9d4;--ag1:#59544b;--ag2:#26262b}
 @media (prefers-reduced-motion:reduce){:where(.t-poco) .abismo .poca .ondas circle{animation:none;opacity:.25;transform:scale(1.6)}}
 :where(.t-poco) .abismo .parede{position:absolute;left:0;right:0;top:0;margin:auto;width:100%;aspect-ratio:1;z-index:0;pointer-events:none;transform:rotateX(60deg)}
 :where(.t-poco) .abismo .parede svg{width:100%;height:100%;display:block}
 :where(.t-poco) .abismo .agua{transform:translateY(11.8%) scale(.25) rotateX(64deg)}
-html[data-tema="claro"] .t-poco{--ag1:#10284d;--ag2:#050f24}
+html[data-tema="claro"] .t-poco{--ag1:#28282d;--ag2:#0f0f12}
 html[data-tema="claro"] :where(.t-poco) .abismo .luz-fundo{opacity:.3}
 :where(.t-poco) .abismo .sobe:not(.vem){visibility:hidden}
 html[data-tema="claro"] :where(.t-poco) .abismo:not(.desce) .luz-fundo{display:none}
@@ -166,8 +166,8 @@ html[data-tema="claro"] :where(.t-poco) .abismo.desce .luz-fundo{opacity:.6}
 :where(.t-poco) .abismo .parede{z-index:-1}
 :where(.t-poco) .abismo .agua{z-index:0;transform:translateY(12.6%) scale(.215) rotateX(60deg)}
 :where(.t-poco) .abismo .luzpar{position:absolute;left:0;right:0;top:0;margin:auto;width:100%;aspect-ratio:1;z-index:11;pointer-events:none;border-radius:50%;transform:rotateX(60deg);
-  background:linear-gradient(to bottom,rgba(150,210,255,.12),transparent 42%,rgba(2,6,17,.55));-webkit-mask:radial-gradient(closest-side,#000 97%,transparent);mask:radial-gradient(closest-side,#000 97%,transparent)}
-html[data-tema="claro"] .t-poco{--friso:#33507a}
+  background:linear-gradient(to bottom,rgba(212,202,185,.12),transparent 42%,rgba(6,6,7,.55));-webkit-mask:radial-gradient(closest-side,#000 97%,transparent);mask:radial-gradient(closest-side,#000 97%,transparent)}
+html[data-tema="claro"] .t-poco{--friso:#534f47}
 @media (max-width:760px){:where(.t-poco) .abismo .poca .selo .pont,:where(.t-poco) .abismo .poca .selo .srunas{display:none}:where(.t-poco) .abismo .poca .selo path{stroke-width:1.6}}
 :where(.t-poco) .abismo .garganta::before,:where(.t-poco) .abismo .garganta::after{display:none}
 :where(.t-poco) .abismo .poca .selo{opacity:.85}
@@ -218,9 +218,9 @@ html[data-tema] :is(.t-poco,.po-veu){--r-comum:#b9c9dc;--r-incomum:#6fdcb6;--r-r
 html[data-tema="claro"] :is(.t-poco,.po-veu){--r-comum:#53647b;--r-incomum:#0b6b56;--r-rara:#1a5fa4;--r-promo:#6b3fb0;--r-lendaria:#b0143a;--r-unica:#7a4e00}
 :where(.t-poco) .po-cai{position:absolute;left:50%;top:80%;width:13%;margin-left:-6.5%;z-index:19;animation:poCai .66s cubic-bezier(.5,0,.85,.6) both;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
 @keyframes poCai{0%{transform:translate(-130%,-620%) rotate(-30deg);opacity:0}14%{opacity:1}88%{transform:translate(0,-30%) scale(.42) rotate(200deg) rotateX(50deg);opacity:1}100%{transform:translate(0,0) scale(.3) rotate(215deg) rotateX(60deg);opacity:0}}
-:where(.t-poco) .abismo[data-balde="ferro"]{--b1:#12161c;--b2:#39424e;--b3:#77848f;--b4:#4d5863;--b5:#0e1116}
+:where(.t-poco) .abismo[data-balde="ferro"]{--b1:#151519;--b2:#424142;--b3:#84827f;--b4:#595653;--b5:#111113}
 :where(.t-poco) .abismo[data-balde="cobre"]{--b1:#2a0f06;--b2:#7a3616;--b3:#d07a45;--b4:#96491f;--b5:#220b04}
-:where(.t-poco) .abismo[data-balde="prata"]{--b1:#2b333e;--b2:#8794a4;--b3:#eef4fb;--b4:#a9b6c5;--b5:#222932}
+:where(.t-poco) .abismo[data-balde="prata"]{--b1:#323236;--b2:#95928e;--b3:#f4f3f1;--b4:#b6b4b1;--b5:#28282d}
 :where(.t-poco) .abismo.cheio .corda .boca-luz{opacity:.55}
 :where(.t-poco) .manivela .bt[aria-disabled="true"]{filter:saturate(.35);opacity:.72}
 :where(.t-poco) .manivela .bt.treme{animation:treme .26s var(--ease) 2}

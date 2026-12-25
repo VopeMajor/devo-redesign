@@ -60,7 +60,7 @@
         const O = J0 = CD.sobre({ ...o, aoFechar() { if (J0 === O) J0 = null; f && f(); depois(() => bate(), 320) } }), ds = [...O.J.querySelectorAll('.cf-dlg>p,.cf-dlg>dl')]; ds.forEach((n, i) => n.id = 'cfDs' + i); if (ds.length) O.J.setAttribute('aria-describedby', ds.map(n => n.id).join(' ')); return O;
       };
       const LER = '(min-width:761px) and (min-height:521px)';
-      const fala = t => { const f = $('#cfF'); f.textContent = ''; depois(() => f.textContent = t, 60) };
+      const fala = t => { const f = $('#faf5ed'); f.textContent = ''; depois(() => f.textContent = t, 60) };
 
       /* ================= a escolha ================= */
       function escolha(foco) {
@@ -134,7 +134,7 @@
         if (calmo.matches) { SOM.tocar('confirma'); painel(true); avisa(); return }
         const t0 = troca ? 700 : 260; el.classList.add('carimba'); let acabou = false;
         const acaba = () => { if (acabou) return; acabou = true; el.removeEventListener('pointerdown', acaba); S.classList.add('sai'); el.classList.remove('carimba', 'bateu'); painel(true); avisa(); depois(() => S.remove(), 350) };   // um toque pula direto para o painel
-        depois(() => { if (!acabou) { el.append(S); el.addEventListener('pointerdown', acaba) } }, t0); depois(() => { if (acabou) return; el.classList.add('bateu'); SOM.tocar('confirma'); const r = S.getBoundingClientRect(); SIS.estoura(r.left + r.width / 2, r.top + r.height * .4, 40, k === 'ordem' ? '#ffb14a' : '#8fe3ff') }, t0 + 420); depois(acaba, t0 + 1650);
+        depois(() => { if (!acabou) { el.append(S); el.addEventListener('pointerdown', acaba) } }, t0); depois(() => { if (acabou) return; el.classList.add('bateu'); SOM.tocar('confirma'); const r = S.getBoundingClientRect(); SIS.estoura(r.left + r.width / 2, r.top + r.height * .4, 40, k === 'ordem' ? '#ffb14a' : '#e1d6c2') }, t0 + 420); depois(acaba, t0 + 1650);
       }
 
       /* ================= com lado: Marcos, Loja, Conheça ================= */
@@ -185,7 +185,7 @@
         const repinta = () => { if (muda) recomeca(); else if (aba === 'marcos' && D.lado && !apurando) segue(marcos) };
         if (!r.ok) { SOM.tocar('erro', .5); SIS.toast(r.erro, 'cf-marco'); if (b.isConnected && !muda && r.rede) { b.removeAttribute('aria-busy'); b.querySelector('span').textContent = 'Receber'; b.setAttribute('aria-label', nb) } else repinta(); return }
         if (r.ja) { SIS.toast(`O prêmio do Marco ${i + 1} já é seu.`, 'cf-marco'); return repinta() }
-        SOM.tocar('premio', .8); SIS.toast(`Marco ${i + 1}: <strong>${lista(r.recebeu)}</strong>`, 'cf-marco'); if (muda || !b.isConnected) return repinta(); const q = b.getBoundingClientRect(); SIS.estoura(q.left + q.width / 2, q.top + q.height / 2, 30, D.lado === 'ordem' ? '#ffb14a' : '#8fe3ff'); feito();
+        SOM.tocar('premio', .8); SIS.toast(`Marco ${i + 1}: <strong>${lista(r.recebeu)}</strong>`, 'cf-marco'); if (muda || !b.isConnected) return repinta(); const q = b.getBoundingClientRect(); SIS.estoura(q.left + q.width / 2, q.top + q.height / 2, 30, D.lado === 'ordem' ? '#ffb14a' : '#e1d6c2'); feito();
       }
       const lista = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}`;
       /* a temporada virou antes de a pessoa receber: os prêmios da anterior esperam aqui */

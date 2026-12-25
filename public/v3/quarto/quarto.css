@@ -1,6 +1,6 @@
 /* DEVO v3 · o Quarto: o palco em pixel dentro do Sistema e as duas janelas (Espelho e Guarda-roupa). */
 body.quarto{background:#07040a}
-html[data-tema="claro"] body.quarto{background:#e9eef5}
+html[data-tema="claro"] body.quarto{background:#eeedeb}
 body.quarto{--barra:56px}
 
 /* ---------- a barra do quarto (fina: o quarto é o centro) ---------- */
@@ -22,7 +22,7 @@ body.quarto{--barra:56px}
 /* ---------- o palco: a arte do sótão ampliada por inteiro, emoldurada pelo Sistema ---------- */
 .palco{position:fixed;left:0;right:0;top:var(--barra);bottom:0;display:grid;place-items:center;overflow:hidden;z-index:1}
 .palco::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(120,40,30,.22),transparent 70%),repeating-linear-gradient(0deg,var(--linhas) 0 1px,transparent 1px 3px);pointer-events:none}
-html[data-tema="claro"] .palco::before{background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(31,127,196,.10),transparent 70%)}
+html[data-tema="claro"] .palco::before{background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(128,121,109,.10),transparent 70%)}
 .mundo{position:relative;opacity:0;transform:scale(.985);transition:opacity .5s,transform .7s var(--ease)}
 body.pronto .mundo{opacity:1;transform:none}
 .mundo::before,.mundo::after{content:"";position:absolute;width:26px;height:26px;border:2px solid var(--fio);pointer-events:none;z-index:2}
@@ -30,14 +30,14 @@ body.pronto .mundo{opacity:1;transform:none}
 .mundo::after{right:-8px;bottom:-8px;border-left:0;border-top:0}
 body.cam .mundo::before,body.cam .mundo::after{display:none}
 #cena{display:block;image-rendering:pixelated;image-rendering:crisp-edges;outline:none;touch-action:none;box-shadow:0 0 0 1px var(--vidro-borda),0 24px 70px rgba(0,0,0,.55)}
-html[data-tema="claro"] #cena{box-shadow:0 0 0 1px var(--vidro-borda),0 18px 50px rgba(40,70,110,.28)}
+html[data-tema="claro"] #cena{box-shadow:0 0 0 1px var(--vidro-borda),0 18px 50px rgba(71,69,67,.28)}
 #cena:focus-visible{box-shadow:0 0 0 2px var(--fio),0 24px 70px rgba(0,0,0,.55)}
 
 /* etiquetas do Sistema sobre o que dá para examinar: só aparecem de perto */
 .marcas{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.marca{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;padding:5px 8px 5px 10px;translate:-50% -100%;font-size:12px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#e9f7ff;background:rgba(8,18,40,.78);border:1px solid rgba(143,227,255,.55);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);opacity:0;scale:.9;transition:opacity .2s,scale .25s var(--ease)}
-.marca .l{width:7px;height:7px;transform:rotate(45deg);background:#8fe3ff;box-shadow:0 0 8px #8fe3ff}
-.marca kbd{font:inherit;font-size:11px;letter-spacing:0;padding:1px 6px;border:1px solid rgba(143,227,255,.6);color:#8fe3ff}
+.marca{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;padding:5px 8px 5px 10px;translate:-50% -100%;font-size:12px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#f6f5f3;background:rgba(18,18,22,.78);border:1px solid rgba(225,214,194,.55);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);opacity:0;scale:.9;transition:opacity .2s,scale .25s var(--ease)}
+.marca .l{width:7px;height:7px;transform:rotate(45deg);background:#e1d6c2;box-shadow:0 0 8px #e1d6c2}
+.marca kbd{font:inherit;font-size:11px;letter-spacing:0;padding:1px 6px;border:1px solid rgba(225,214,194,.6);color:#e1d6c2}
 .marca.on{opacity:1;scale:1}
 @media (pointer:coarse){.marca kbd{display:none}}
 
@@ -91,7 +91,7 @@ body.janela .ctl,body.janela .dica-teclas{opacity:0;pointer-events:none}
 .moldura-oval .v0{stop-color:color-mix(in srgb,var(--fio) 22%,var(--vidro2))}
 .moldura-oval .v1{stop-color:var(--vidro2)}
 html[data-tema="claro"] .moldura-oval .v0{stop-color:#ffffff}
-html[data-tema="claro"] .moldura-oval .v1{stop-color:#dbe6f2}
+html[data-tema="claro"] .moldura-oval .v1{stop-color:#e6e5e3}
 .moldura-oval .o1{fill:none;stroke:var(--fio);stroke-width:2}
 .moldura-oval .o2{fill:none;stroke:var(--fio);stroke-opacity:.45;stroke-width:1}
 .moldura-oval .o3{fill:var(--carmim)}
@@ -128,8 +128,8 @@ html[data-tema="claro"] .moldura-oval .v1{stop-color:#dbe6f2}
 .opcoes .amostra{position:absolute;right:7px;top:7px;width:12px;height:12px;background:var(--c);transform:rotate(45deg);box-shadow:0 0 0 1px var(--vidro-borda)}
 
 /* ---------- o GUARDA-ROUPA: o provador à esquerda e um cabide de verdade, com o trilho ---------- */
-.guarda{--silhueta:#20345a}
-html[data-tema="claro"] .guarda{--silhueta:#9fb4cf}
+.guarda{--silhueta:#353438}
+html[data-tema="claro"] .guarda{--silhueta:#b6b2aa}
 .guarda .corpo{display:grid;grid-template-columns:300px 1fr;gap:20px;padding:18px 18px 10px;position:relative}
 .guarda .corpo::before,.guarda .corpo::after{content:"";position:absolute;top:0;bottom:0;width:50%;z-index:3;pointer-events:none;background:linear-gradient(90deg,var(--vidro2),color-mix(in srgb,var(--vidro2) 85%,var(--fio)));border:1px solid var(--vidro-borda)}
 .guarda .corpo::before{left:0;animation:portaE .7s .25s var(--ease) both}
@@ -225,10 +225,10 @@ html.foto .guarda .corpo::before,html.foto .guarda .corpo::after{display:none}
 
 /* ================= rodada 2 (críticos de arte, movimento e acessibilidade) ================= */
 /* saída pela escada: os anéis do Sistema (mesmo desenho da Casa) */
-.link{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:all;background:rgba(2,6,16,0);animation:link-fundo 1.3s ease-in forwards}
-@keyframes link-fundo{60%{background:rgba(2,6,16,.75)}100%{background:#fff}}
+.link{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:all;background:rgba(6,6,7,0);animation:link-fundo 1.3s ease-in forwards}
+@keyframes link-fundo{60%{background:rgba(6,6,7,.75)}100%{background:#fff}}
 html:not([data-tema="claro"]) .link{animation-name:link-fundo-esc}
-@keyframes link-fundo-esc{60%{background:rgba(2,6,16,.8)}100%{background:var(--fundo0)}}
+@keyframes link-fundo-esc{60%{background:rgba(6,6,7,.8)}100%{background:var(--fundo0)}}
 .link i{position:absolute;left:50%;top:50%;border-radius:50%;border:2px solid #fff;box-shadow:0 0 18px var(--fio);width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);animation:link-anel 1s var(--ease) forwards;animation-delay:var(--t)}
 @keyframes link-anel{from{transform:scale(1.6);opacity:0}30%{opacity:1}to{transform:scale(0);opacity:1}}
 .link b{position:relative;font-size:13px;letter-spacing:.6em;color:#fff;text-transform:uppercase;text-shadow:0 0 12px var(--fio);animation:surge .4s .2s both}
@@ -354,7 +354,7 @@ body[data-c="quarto"] .marca[data-o="escada"]:not(.on){opacity:0;pointer-events:
 }
 .jan:focus{outline:none}
 /* etiqueta apagada legível: o texto fica quase cheio, só a moldura e o losango esmaecem */
-.marca:not(.on){opacity:.78;background:rgba(8,18,40,.62);border-color:rgba(143,227,255,.28)}
+.marca:not(.on){opacity:.78;background:rgba(18,18,22,.62);border-color:rgba(225,214,194,.28)}
 @media (max-width:760px){.opcoes [role=option]:focus-visible,.ganchos [role=option]:focus-visible .cab{outline-offset:-4px}}
 /* rodada 4 */
 .ganchos .desc{display:none}
@@ -364,7 +364,7 @@ body[data-c="quarto"] .marca[data-o="escada"]:not(.on){opacity:0;pointer-events:
 html[data-tema="claro"] .veu-q .bt.sim:disabled{color:color-mix(in srgb,var(--texto3) 45%,transparent);border-style:dashed}
 html:not([data-tema="claro"]) .veu-q .bt.sim:disabled{border-style:dashed}
 @media (pointer:fine) and (min-width:761px){.ctl{right:max(16px,calc(50vw - var(--mw,1024px) / 2))}}
-.marca:not(.on){background:rgba(8,18,40,.74)}
+.marca:not(.on){background:rgba(18,18,22,.74)}
 html[data-tema="claro"] .veu-q .bt:disabled{opacity:.6}
 /* rodada 5: nome, estado e descrição num bloco só ao lado do cabide; a roupa vestida não repete a frase do topo */
 @media (max-width:760px){
@@ -387,13 +387,13 @@ body.pronto .mundo.apaga{opacity:0;filter:brightness(.4)}
    por cima da borda; as escolhas dentro da caixa, embaixo da fala (a caixa cresce suave) ---------- */
 .conversa{position:absolute;z-index:3;left:0;right:0;margin-inline:auto;bottom:16px;width:min(900px,calc(100% - 32px))}
 .cv-jan{padding:16px 20px 12px}
-html[data-tema="claro"] .cv-jan{background:rgba(250,252,255,.94)}
-html[data-tema="escuro"] .cv-jan{background:rgba(10,20,44,.9)}
+html[data-tema="claro"] .cv-jan{background:rgba(253,252,250,.94)}
+html[data-tema="escuro"] .cv-jan{background:rgba(21,21,24,.9)}
 /* retrato: placa chanfrada do Sistema atrás do busto, cantoneiras ciano; o busto sai por cima da placa */
 .cv-retrato{position:absolute;z-index:2;left:14px;bottom:100%;width:168px;height:174px;pointer-events:none;transition:opacity .2s,transform .25s var(--ease)}
-.cv-placa{position:absolute;left:0;right:0;bottom:0;height:128px;background:rgba(10,20,44,.9);
-  clip-path:polygon(0 14px,14px 0,100% 0,100% 100%,0 100%);box-shadow:inset 0 0 0 1px var(--vidro-borda),inset 0 -40px 50px -30px rgba(143,227,255,.18)}
-html[data-tema="claro"] .cv-placa{background:rgba(250,252,255,.94);box-shadow:inset 0 0 0 1px var(--vidro-borda)}
+.cv-placa{position:absolute;left:0;right:0;bottom:0;height:128px;background:rgba(21,21,24,.9);
+  clip-path:polygon(0 14px,14px 0,100% 0,100% 100%,0 100%);box-shadow:inset 0 0 0 1px var(--vidro-borda),inset 0 -40px 50px -30px rgba(225,214,194,.18)}
+html[data-tema="claro"] .cv-placa{background:rgba(253,252,250,.94);box-shadow:inset 0 0 0 1px var(--vidro-borda)}
 .cv-retrato::before,.cv-retrato::after{content:"";position:absolute;z-index:3;width:18px;height:18px;border:2px solid var(--fio);pointer-events:none}
 .cv-retrato::before{left:0;top:40px;border-right:0;border-bottom:0}
 .cv-retrato::after{right:0;top:40px;border-left:0;border-bottom:0}
@@ -459,7 +459,7 @@ body.conversando .ctl{visibility:hidden}
 
 /* ---------- a visita da noite ---------- */
 /* o breu: nada se vê. Preto com um grão fixo (não anima), e a moldura, o brilho de fora e o título também se apagam */
-.negro{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:#020104;transition:opacity 1.6s var(--ease)}
+.negro{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:#020102;transition:opacity 1.6s var(--ease)}
 .negro::after{content:"";position:absolute;inset:0;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='96' height='96' filter='url(%23n)'/%3E%3C/svg%3E");image-rendering:pixelated;background-size:192px}
 body.em-breu .palco::before{opacity:0}
 .palco::before{transition:opacity 1.2s var(--ease)}
@@ -472,17 +472,17 @@ body.em-breu .barra-q{opacity:.35}
 body.em-breu .barra-q .onde{opacity:.25}
 /* a noite: escura e fria, mas a lareira, as velas, o lampião e a janela continuam acesos (buracos na máscara) */
 .noite{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .9s var(--ease);
-  background:radial-gradient(circle calc(var(--es-fogo,120px)) at var(--fogo,50% 50%),rgba(255,120,40,.08),transparent 70%),linear-gradient(rgba(10,10,32,.86),rgba(4,4,14,.9));
+  background:radial-gradient(circle calc(var(--es-fogo,120px)) at var(--fogo,50% 50%),rgba(255,120,40,.08),transparent 70%),linear-gradient(rgba(12,12,15,.86),rgba(5,5,6,.9));
   mask-composite:intersect;-webkit-mask-composite:source-in}
 .noite.pisca{animation:pisca .7s ease-in-out both}
 @keyframes pisca{0%{opacity:.82}20%{opacity:1}40%{opacity:.82}65%{opacity:.97}100%{opacity:.82}}
 /* o Anfitrião se materializa: coluna de luz ciano do chão para cima, com riscas e faíscas quadradas subindo */
 .clarao{position:absolute;z-index:1;width:0;height:0;pointer-events:none;--es:2}
 .clarao::before{content:"";position:absolute;left:calc(-20px * var(--es));bottom:0;width:calc(40px * var(--es));height:calc(118px * var(--es));clip-path:polygon(0 100%,100% 100%,78% 0,22% 0);opacity:0;transform-origin:50% 100%;
-  background:repeating-linear-gradient(0deg,rgba(143,227,255,.0) 0 2px,rgba(143,227,255,.35) 2px 3px),linear-gradient(90deg,transparent,rgba(143,227,255,.4) 10%,rgba(143,227,255,.55) 30%,rgba(220,250,255,.85) 50%,rgba(143,227,255,.55) 70%,rgba(143,227,255,.4) 90%,transparent);
+  background:repeating-linear-gradient(0deg,rgba(225,214,194,.0) 0 2px,rgba(225,214,194,.35) 2px 3px),linear-gradient(90deg,transparent,rgba(225,214,194,.4) 10%,rgba(225,214,194,.55) 30%,rgba(247,244,240,.85) 50%,rgba(225,214,194,.55) 70%,rgba(225,214,194,.4) 90%,transparent);
   -webkit-mask-image:linear-gradient(0deg,#000 55%,transparent);mask-image:linear-gradient(0deg,#000 55%,transparent);mix-blend-mode:screen}
-.clarao::after{content:"";position:absolute;left:0;bottom:0;width:calc(2px * var(--es));height:calc(2px * var(--es));opacity:0;background:#dff8ff;
-  box-shadow:calc(-12px * var(--es)) calc(-6px * var(--es)) #8fe3ff,calc(9px * var(--es)) calc(-14px * var(--es)) #dff8ff,calc(-5px * var(--es)) calc(-22px * var(--es)) #8fe3ff,calc(14px * var(--es)) calc(-4px * var(--es)) #8fe3ff,calc(3px * var(--es)) calc(-30px * var(--es)) #dff8ff,calc(-15px * var(--es)) calc(-26px * var(--es)) #8fe3ff}
+.clarao::after{content:"";position:absolute;left:0;bottom:0;width:calc(2px * var(--es));height:calc(2px * var(--es));opacity:0;background:#f5f3f0;
+  box-shadow:calc(-12px * var(--es)) calc(-6px * var(--es)) #e1d6c2,calc(9px * var(--es)) calc(-14px * var(--es)) #f5f3f0,calc(-5px * var(--es)) calc(-22px * var(--es)) #e1d6c2,calc(14px * var(--es)) calc(-4px * var(--es)) #e1d6c2,calc(3px * var(--es)) calc(-30px * var(--es)) #f5f3f0,calc(-15px * var(--es)) calc(-26px * var(--es)) #e1d6c2}
 .clarao.vai::before{animation:coluna 1.2s var(--ease) both}
 .clarao.vai::after{animation:faisca 1.1s steps(6) both}
 
@@ -493,13 +493,13 @@ body.em-breu .barra-q .onde{opacity:.25}
 
 /* na cena, o vidro é opaco (não refaz o desfoque a cada quadro da sala que muda atrás dele) */
 body.em-cena .conversa .jan,body.em-cena .cv-painel{backdrop-filter:none;-webkit-backdrop-filter:none}
-html[data-tema="escuro"] body.em-cena .cv-jan{background:rgba(10,20,44,.96)}
+html[data-tema="escuro"] body.em-cena .cv-jan{background:rgba(21,21,24,.96)}
 
 /* painel do Sistema acima da caixa: é a voz de cima — faixa de título própria, borda dupla e cantoneiras maiores */
 .cv-painel{position:absolute;z-index:2;left:0;right:0;margin-inline:auto;bottom:calc(100% + 18px);width:min(640px,100%);padding:0 0 16px;
   box-shadow:0 0 0 1px color-mix(in srgb,var(--fio) 40%,transparent),inset 0 0 0 4px color-mix(in srgb,var(--fio) 10%,transparent),0 18px 50px rgba(0,0,0,.45)}
-html[data-tema="escuro"] .cv-painel{background:rgba(9,18,40,.96)}
-html[data-tema="claro"] .cv-painel{background:rgba(250,252,255,.97)}
+html[data-tema="escuro"] .cv-painel{background:rgba(19,19,22,.96)}
+html[data-tema="claro"] .cv-painel{background:rgba(253,252,250,.97)}
 .cv-painel .q1,.cv-painel .q2{width:26px;height:26px}
 .cv-p-topo{display:flex;align-items:center;gap:14px;padding:12px 20px 12px 16px;background:linear-gradient(90deg,color-mix(in srgb,var(--fio) 14%,transparent),color-mix(in srgb,var(--fio) 4%,transparent));box-shadow:0 1px 0 var(--fio),0 6px 14px -8px color-mix(in srgb,var(--fio) 60%,transparent)}
 .cv-p-topo small{display:block;font:700 10.5px var(--fonte);letter-spacing:.34em;text-transform:uppercase;color:var(--fio)}
@@ -599,14 +599,14 @@ body.em-cena .conversa .jan::after,body.em-cena .cv-painel::after{display:none}
 /* cinco escolhas: a quinta ocupa a linha inteira */
 .cv-escolhas li:nth-child(5):last-child{grid-column:1/-1}
 /* tema claro, de noite: o papel fica um pouco mais baixo e quente, para não ofuscar o fogo */
-html[data-tema="claro"] body.em-cena .cv-jan,html[data-tema="claro"] body.em-cena .cv-painel{background:rgba(238,240,244,.97)}
+html[data-tema="claro"] body.em-cena .cv-jan,html[data-tema="claro"] body.em-cena .cv-painel{background:rgba(241,240,238,.97)}
 html[data-tema="claro"] .cv-destino .rot text{fill:var(--texto)}
 html[data-tema="claro"] .cv-destino .rot .m{stroke:var(--texto)}
 /* o anel no chão do clarão: elipse 2:1 que abre e some um pouco depois da coluna */
 .clarao .anel{position:absolute;left:calc(-24px * var(--es));top:calc(-6px * var(--es));width:calc(48px * var(--es));height:calc(12px * var(--es));opacity:0;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 12' shape-rendering='crispEdges' fill='%238fe3ff'%3E%3Crect x='0' y='4' width='1' height='1'/%3E%3Crect x='0' y='5' width='1' height='1'/%3E%3Crect x='0' y='6' width='1' height='1'/%3E%3Crect x='0' y='7' width='1' height='1'/%3E%3Crect x='1' y='4' width='1' height='1'/%3E%3Crect x='1' y='7' width='1' height='1'/%3E%3Crect x='2' y='3' width='1' height='1'/%3E%3Crect x='2' y='4' width='1' height='1'/%3E%3Crect x='2' y='7' width='1' height='1'/%3E%3Crect x='2' y='8' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3Crect x='3' y='8' width='1' height='1'/%3E%3Crect x='4' y='2' width='1' height='1'/%3E%3Crect x='4' y='3' width='1' height='1'/%3E%3Crect x='4' y='8' width='1' height='1'/%3E%3Crect x='4' y='9' width='1' height='1'/%3E%3Crect x='5' y='2' width='1' height='1'/%3E%3Crect x='5' y='9' width='1' height='1'/%3E%3Crect x='6' y='2' width='1' height='1'/%3E%3Crect x='6' y='9' width='1' height='1'/%3E%3Crect x='7' y='1' width='1' height='1'/%3E%3Crect x='7' y='2' width='1' height='1'/%3E%3Crect x='7' y='9' width='1' height='1'/%3E%3Crect x='7' y='10' width='1' height='1'/%3E%3Crect x='8' y='1' width='1' height='1'/%3E%3Crect x='8' y='10' width='1' height='1'/%3E%3Crect x='9' y='1' width='1' height='1'/%3E%3Crect x='9' y='10' width='1' height='1'/%3E%3Crect x='10' y='1' width='1' height='1'/%3E%3Crect x='10' y='10' width='1' height='1'/%3E%3Crect x='11' y='1' width='1' height='1'/%3E%3Crect x='11' y='10' width='1' height='1'/%3E%3Crect x='12' y='1' width='1' height='1'/%3E%3Crect x='12' y='10' width='1' height='1'/%3E%3Crect x='13' y='1' width='1' height='1'/%3E%3Crect x='13' y='10' width='1' height='1'/%3E%3Crect x='14' y='0' width='1' height='1'/%3E%3Crect x='14' y='1' width='1' height='1'/%3E%3Crect x='14' y='10' width='1' height='1'/%3E%3Crect x='14' y='11' width='1' height='1'/%3E%3Crect x='15' y='0' width='1' height='1'/%3E%3Crect x='15' y='11' width='1' height='1'/%3E%3Crect x='16' y='0' width='1' height='1'/%3E%3Crect x='16' y='11' width='1' height='1'/%3E%3Crect x='17' y='0' width='1' height='1'/%3E%3Crect x='17' y='11' width='1' height='1'/%3E%3Crect x='18' y='0' width='1' height='1'/%3E%3Crect x='18' y='11' width='1' height='1'/%3E%3Crect x='19' y='0' width='1' height='1'/%3E%3Crect x='19' y='11' width='1' height='1'/%3E%3Crect x='20' y='0' width='1' height='1'/%3E%3Crect x='20' y='11' width='1' height='1'/%3E%3Crect x='21' y='0' width='1' height='1'/%3E%3Crect x='21' y='11' width='1' height='1'/%3E%3Crect x='22' y='0' width='1' height='1'/%3E%3Crect x='22' y='11' width='1' height='1'/%3E%3Crect x='23' y='0' width='1' height='1'/%3E%3Crect x='23' y='11' width='1' height='1'/%3E%3Crect x='24' y='0' width='1' height='1'/%3E%3Crect x='24' y='11' width='1' height='1'/%3E%3Crect x='25' y='0' width='1' height='1'/%3E%3Crect x='25' y='11' width='1' height='1'/%3E%3Crect x='26' y='0' width='1' height='1'/%3E%3Crect x='26' y='11' width='1' height='1'/%3E%3Crect x='27' y='0' width='1' height='1'/%3E%3Crect x='27' y='11' width='1' height='1'/%3E%3Crect x='28' y='0' width='1' height='1'/%3E%3Crect x='28' y='11' width='1' height='1'/%3E%3Crect x='29' y='0' width='1' height='1'/%3E%3Crect x='29' y='11' width='1' height='1'/%3E%3Crect x='30' y='0' width='1' height='1'/%3E%3Crect x='30' y='11' width='1' height='1'/%3E%3Crect x='31' y='0' width='1' height='1'/%3E%3Crect x='31' y='11' width='1' height='1'/%3E%3Crect x='32' y='0' width='1' height='1'/%3E%3Crect x='32' y='11' width='1' height='1'/%3E%3Crect x='33' y='0' width='1' height='1'/%3E%3Crect x='33' y='1' width='1' height='1'/%3E%3Crect x='33' y='10' width='1' height='1'/%3E%3Crect x='33' y='11' width='1' height='1'/%3E%3Crect x='34' y='1' width='1' height='1'/%3E%3Crect x='34' y='10' width='1' height='1'/%3E%3Crect x='35' y='1' width='1' height='1'/%3E%3Crect x='35' y='10' width='1' height='1'/%3E%3Crect x='36' y='1' width='1' height='1'/%3E%3Crect x='36' y='10' width='1' height='1'/%3E%3Crect x='37' y='1' width='1' height='1'/%3E%3Crect x='37' y='10' width='1' height='1'/%3E%3Crect x='38' y='1' width='1' height='1'/%3E%3Crect x='38' y='10' width='1' height='1'/%3E%3Crect x='39' y='1' width='1' height='1'/%3E%3Crect x='39' y='10' width='1' height='1'/%3E%3Crect x='40' y='1' width='1' height='1'/%3E%3Crect x='40' y='2' width='1' height='1'/%3E%3Crect x='40' y='9' width='1' height='1'/%3E%3Crect x='40' y='10' width='1' height='1'/%3E%3Crect x='41' y='2' width='1' height='1'/%3E%3Crect x='41' y='9' width='1' height='1'/%3E%3Crect x='42' y='2' width='1' height='1'/%3E%3Crect x='42' y='9' width='1' height='1'/%3E%3Crect x='43' y='2' width='1' height='1'/%3E%3Crect x='43' y='3' width='1' height='1'/%3E%3Crect x='43' y='8' width='1' height='1'/%3E%3Crect x='43' y='9' width='1' height='1'/%3E%3Crect x='44' y='3' width='1' height='1'/%3E%3Crect x='44' y='8' width='1' height='1'/%3E%3Crect x='45' y='3' width='1' height='1'/%3E%3Crect x='45' y='4' width='1' height='1'/%3E%3Crect x='45' y='7' width='1' height='1'/%3E%3Crect x='45' y='8' width='1' height='1'/%3E%3Crect x='46' y='4' width='1' height='1'/%3E%3Crect x='46' y='7' width='1' height='1'/%3E%3Crect x='47' y='4' width='1' height='1'/%3E%3Crect x='47' y='5' width='1' height='1'/%3E%3Crect x='47' y='6' width='1' height='1'/%3E%3Crect x='47' y='7' width='1' height='1'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;image-rendering:pixelated;mix-blend-mode:screen}
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 12' shape-rendering='crispEdges' fill='%23e1d6c2'%3E%3Crect x='0' y='4' width='1' height='1'/%3E%3Crect x='0' y='5' width='1' height='1'/%3E%3Crect x='0' y='6' width='1' height='1'/%3E%3Crect x='0' y='7' width='1' height='1'/%3E%3Crect x='1' y='4' width='1' height='1'/%3E%3Crect x='1' y='7' width='1' height='1'/%3E%3Crect x='2' y='3' width='1' height='1'/%3E%3Crect x='2' y='4' width='1' height='1'/%3E%3Crect x='2' y='7' width='1' height='1'/%3E%3Crect x='2' y='8' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3Crect x='3' y='8' width='1' height='1'/%3E%3Crect x='4' y='2' width='1' height='1'/%3E%3Crect x='4' y='3' width='1' height='1'/%3E%3Crect x='4' y='8' width='1' height='1'/%3E%3Crect x='4' y='9' width='1' height='1'/%3E%3Crect x='5' y='2' width='1' height='1'/%3E%3Crect x='5' y='9' width='1' height='1'/%3E%3Crect x='6' y='2' width='1' height='1'/%3E%3Crect x='6' y='9' width='1' height='1'/%3E%3Crect x='7' y='1' width='1' height='1'/%3E%3Crect x='7' y='2' width='1' height='1'/%3E%3Crect x='7' y='9' width='1' height='1'/%3E%3Crect x='7' y='10' width='1' height='1'/%3E%3Crect x='8' y='1' width='1' height='1'/%3E%3Crect x='8' y='10' width='1' height='1'/%3E%3Crect x='9' y='1' width='1' height='1'/%3E%3Crect x='9' y='10' width='1' height='1'/%3E%3Crect x='10' y='1' width='1' height='1'/%3E%3Crect x='10' y='10' width='1' height='1'/%3E%3Crect x='11' y='1' width='1' height='1'/%3E%3Crect x='11' y='10' width='1' height='1'/%3E%3Crect x='12' y='1' width='1' height='1'/%3E%3Crect x='12' y='10' width='1' height='1'/%3E%3Crect x='13' y='1' width='1' height='1'/%3E%3Crect x='13' y='10' width='1' height='1'/%3E%3Crect x='14' y='0' width='1' height='1'/%3E%3Crect x='14' y='1' width='1' height='1'/%3E%3Crect x='14' y='10' width='1' height='1'/%3E%3Crect x='14' y='11' width='1' height='1'/%3E%3Crect x='15' y='0' width='1' height='1'/%3E%3Crect x='15' y='11' width='1' height='1'/%3E%3Crect x='16' y='0' width='1' height='1'/%3E%3Crect x='16' y='11' width='1' height='1'/%3E%3Crect x='17' y='0' width='1' height='1'/%3E%3Crect x='17' y='11' width='1' height='1'/%3E%3Crect x='18' y='0' width='1' height='1'/%3E%3Crect x='18' y='11' width='1' height='1'/%3E%3Crect x='19' y='0' width='1' height='1'/%3E%3Crect x='19' y='11' width='1' height='1'/%3E%3Crect x='20' y='0' width='1' height='1'/%3E%3Crect x='20' y='11' width='1' height='1'/%3E%3Crect x='21' y='0' width='1' height='1'/%3E%3Crect x='21' y='11' width='1' height='1'/%3E%3Crect x='22' y='0' width='1' height='1'/%3E%3Crect x='22' y='11' width='1' height='1'/%3E%3Crect x='23' y='0' width='1' height='1'/%3E%3Crect x='23' y='11' width='1' height='1'/%3E%3Crect x='24' y='0' width='1' height='1'/%3E%3Crect x='24' y='11' width='1' height='1'/%3E%3Crect x='25' y='0' width='1' height='1'/%3E%3Crect x='25' y='11' width='1' height='1'/%3E%3Crect x='26' y='0' width='1' height='1'/%3E%3Crect x='26' y='11' width='1' height='1'/%3E%3Crect x='27' y='0' width='1' height='1'/%3E%3Crect x='27' y='11' width='1' height='1'/%3E%3Crect x='28' y='0' width='1' height='1'/%3E%3Crect x='28' y='11' width='1' height='1'/%3E%3Crect x='29' y='0' width='1' height='1'/%3E%3Crect x='29' y='11' width='1' height='1'/%3E%3Crect x='30' y='0' width='1' height='1'/%3E%3Crect x='30' y='11' width='1' height='1'/%3E%3Crect x='31' y='0' width='1' height='1'/%3E%3Crect x='31' y='11' width='1' height='1'/%3E%3Crect x='32' y='0' width='1' height='1'/%3E%3Crect x='32' y='11' width='1' height='1'/%3E%3Crect x='33' y='0' width='1' height='1'/%3E%3Crect x='33' y='1' width='1' height='1'/%3E%3Crect x='33' y='10' width='1' height='1'/%3E%3Crect x='33' y='11' width='1' height='1'/%3E%3Crect x='34' y='1' width='1' height='1'/%3E%3Crect x='34' y='10' width='1' height='1'/%3E%3Crect x='35' y='1' width='1' height='1'/%3E%3Crect x='35' y='10' width='1' height='1'/%3E%3Crect x='36' y='1' width='1' height='1'/%3E%3Crect x='36' y='10' width='1' height='1'/%3E%3Crect x='37' y='1' width='1' height='1'/%3E%3Crect x='37' y='10' width='1' height='1'/%3E%3Crect x='38' y='1' width='1' height='1'/%3E%3Crect x='38' y='10' width='1' height='1'/%3E%3Crect x='39' y='1' width='1' height='1'/%3E%3Crect x='39' y='10' width='1' height='1'/%3E%3Crect x='40' y='1' width='1' height='1'/%3E%3Crect x='40' y='2' width='1' height='1'/%3E%3Crect x='40' y='9' width='1' height='1'/%3E%3Crect x='40' y='10' width='1' height='1'/%3E%3Crect x='41' y='2' width='1' height='1'/%3E%3Crect x='41' y='9' width='1' height='1'/%3E%3Crect x='42' y='2' width='1' height='1'/%3E%3Crect x='42' y='9' width='1' height='1'/%3E%3Crect x='43' y='2' width='1' height='1'/%3E%3Crect x='43' y='3' width='1' height='1'/%3E%3Crect x='43' y='8' width='1' height='1'/%3E%3Crect x='43' y='9' width='1' height='1'/%3E%3Crect x='44' y='3' width='1' height='1'/%3E%3Crect x='44' y='8' width='1' height='1'/%3E%3Crect x='45' y='3' width='1' height='1'/%3E%3Crect x='45' y='4' width='1' height='1'/%3E%3Crect x='45' y='7' width='1' height='1'/%3E%3Crect x='45' y='8' width='1' height='1'/%3E%3Crect x='46' y='4' width='1' height='1'/%3E%3Crect x='46' y='7' width='1' height='1'/%3E%3Crect x='47' y='4' width='1' height='1'/%3E%3Crect x='47' y='5' width='1' height='1'/%3E%3Crect x='47' y='6' width='1' height='1'/%3E%3Crect x='47' y='7' width='1' height='1'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;image-rendering:pixelated;mix-blend-mode:screen}
 /* a luz do clarão no chão: o tapete fica ciano por um instante */
-.clarao .chao{position:absolute;left:calc(-32px * var(--es));top:calc(-10px * var(--es));width:calc(64px * var(--es));height:calc(20px * var(--es));opacity:0;background:radial-gradient(ellipse closest-side,rgba(143,227,255,.5),rgba(143,227,255,.2) 55%,transparent);mix-blend-mode:screen}
+.clarao .chao{position:absolute;left:calc(-32px * var(--es));top:calc(-10px * var(--es));width:calc(64px * var(--es));height:calc(20px * var(--es));opacity:0;background:radial-gradient(ellipse closest-side,rgba(225,214,194,.5),rgba(225,214,194,.2) 55%,transparent);mix-blend-mode:screen}
 .clarao.vai .chao{animation:anel 1.4s var(--ease) both}
 @media (prefers-reduced-motion:reduce){.clarao.vai .chao{animation:none;opacity:.8}}
 .clarao.vai .anel{animation:anel 1.4s var(--ease) both}
@@ -645,7 +645,7 @@ html[data-tema="claro"] .cv-sai.confirma{color:var(--carmim-txt)}
 /* tema claro no celular: além da borda do cômodo o escuro continua (sem a linha reta da arte sobre o papel) */
 @media (max-width:760px),(max-height:500px){html[data-tema="claro"] body.em-cena .palco{background:#140806}}
 /* o retrato no claro é do mesmo papel da caixa */
-html[data-tema="claro"] .cv-placa{background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(16,28,51,.05) 3px 4px),linear-gradient(rgba(238,240,244,.97),rgba(213,222,234,.97))}
+html[data-tema="claro"] .cv-placa{background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(28,28,32,.05) 3px 4px),linear-gradient(rgba(241,240,238,.97),rgba(222,221,219,.97))}
 /* computador: quando o gráfico encolhe para caber, os rótulos viram texto comum (não encolhem com o desenho) */
 @media (min-width:761px) and (min-height:501px){
   .cv-painel.aperta .cv-d-corpo{display:flex;align-items:stretch;gap:12px;padding:10px 18px 0}
@@ -758,7 +758,7 @@ body.no-olho .marcas{visibility:hidden}
 @media (max-width:760px),(max-height:560px){.ganchos .cab{display:flex;justify-content:center;align-items:center}.ganchos canvas{flex:none}}
 @media (min-width:600px) and (max-height:560px){.espelho .opcoes{flex:1 1 0}.espelho .dica-desl[hidden]{display:none}
   /* celular deitado: quem passa por baixo do direcional continua visível */
-  .cruz button{transition:background .2s,opacity .2s}body.sob-cruz .cruz button{background:rgba(9,18,40,.18);opacity:.8}}
+  .cruz button{transition:background .2s,opacity .2s}body.sob-cruz .cruz button{background:rgba(19,19,22,.18);opacity:.8}}
 @media (min-width:600px) and (max-height:560px){.camadas{padding:0}}
 /* o Simon fica junto à porta, à esquerda: os retratos vão para a direita e não cobrem ninguém */
 @media (min-width:600px){body.visita-simon .conversa .cv-retrato{left:auto;right:18px}}

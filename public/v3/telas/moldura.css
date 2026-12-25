@@ -2,16 +2,16 @@
    o brilho fica no pai (.sis-luz) porque a máscara corta o filtro do próprio elemento; gemas carmim nos cantos.
    Regra: nenhuma filigrana abaixo de ~32 px. Mesmo acabamento aprovado em Mensagens (20/12). */
 .sis-janela{position:relative;--osc:132px;background:radial-gradient(ellipse 70% 60% at 50% 0%,var(--fio-fraco),transparent 70%),var(--vidro)}
-html[data-tema="escuro"] .sis-janela{background:radial-gradient(ellipse 80% 70% at 50% 28%,rgba(36,104,170,.55),rgba(9,26,54,.92) 72%),var(--vidro)}
+html[data-tema="escuro"] .sis-janela{background:radial-gradient(ellipse 80% 70% at 50% 28%,rgba(107,101,91,.55),rgba(26,26,30,.92) 72%),var(--vidro)}
 .sis-janela::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,var(--linhas) 0 1px,transparent 1px 3px)}
 .sis-luz{position:absolute;inset:0;pointer-events:none;z-index:2}
-html[data-tema="escuro"] .sis-luz{filter:drop-shadow(0 0 1.5px #c8f3ff) drop-shadow(0 0 9px rgba(95,208,255,.5))}
-html[data-tema="claro"] .sis-luz{filter:drop-shadow(0 1px 0 rgba(255,255,255,.95)) drop-shadow(0 2px 3px rgba(20,60,120,.3))}
+html[data-tema="escuro"] .sis-luz{filter:drop-shadow(0 0 1.5px #f0ebe3) drop-shadow(0 0 9px rgba(205,194,176,.5))}
+html[data-tema="claro"] .sis-luz{filter:drop-shadow(0 1px 0 rgba(255,255,255,.95)) drop-shadow(0 2px 3px rgba(63,61,62,.3))}
 .sis-orn{--os:var(--osc,132px);--th:calc(var(--os) * .0875);--oi:calc(var(--os) * .036);position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(160deg,#f4fdff 0%,#9be6ff 28%,#3f8cc0 60%,#b5f0ff 100%) 0 0/100% 100%;
+  background:linear-gradient(160deg,#fcfbf9 0%,#e4dac8 28%,#8c8577 60%,#ede6d9 100%) 0 0/100% 100%;
   -webkit-mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,url(../ornamentos/canto-bl.webp) bottom left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-br.webp) bottom right/var(--os) var(--os) no-repeat,url(../ornamentos/trilho-h.webp) left var(--os) top 0/calc(100% - 2 * var(--os)) var(--th) no-repeat,url(../ornamentos/trilho-hb.webp) left var(--os) bottom 0/calc(100% - 2 * var(--os)) var(--th) no-repeat,url(../ornamentos/trilho-v.webp) left 0 top var(--os)/var(--th) calc(100% - 2 * var(--os)) no-repeat,url(../ornamentos/trilho-vr.webp) right 0 top var(--os)/var(--th) calc(100% - 2 * var(--os)) no-repeat;
   mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,url(../ornamentos/canto-bl.webp) bottom left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-br.webp) bottom right/var(--os) var(--os) no-repeat,url(../ornamentos/trilho-h.webp) left var(--os) top 0/calc(100% - 2 * var(--os)) var(--th) no-repeat,url(../ornamentos/trilho-hb.webp) left var(--os) bottom 0/calc(100% - 2 * var(--os)) var(--th) no-repeat,url(../ornamentos/trilho-v.webp) left 0 top var(--os)/var(--th) calc(100% - 2 * var(--os)) no-repeat,url(../ornamentos/trilho-vr.webp) right 0 top var(--os)/var(--th) calc(100% - 2 * var(--os)) no-repeat}
-html[data-tema="claro"] .sis-orn,html[data-tema="claro"] .sis-metal{background:linear-gradient(160deg,#6cb8ee 0%,#1f66aa 38%,#0a3263 70%,#3f8fd0 100%) 0 0/100% 100%}
+html[data-tema="claro"] .sis-orn,html[data-tema="claro"] .sis-metal{background:linear-gradient(160deg,#b9af9e 0%,#696359 38%,#333236 70%,#91897b 100%) 0 0/100% 100%}
 /* placa pequena: dois cantos de cima, filete em cima e embaixo, laterais esmaecendo */
 .sis-orn.cab{
   -webkit-mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,
@@ -26,18 +26,18 @@ html[data-tema="claro"] .sis-orn,html[data-tema="claro"] .sis-metal{background:l
 .sis-gm.bl{left:calc(var(--osc) * .085 - 7px);bottom:calc(var(--osc) * .085 - 9.5px)}.sis-gm.br{right:calc(var(--osc) * .085 - 7px);bottom:calc(var(--osc) * .085 - 9.5px)}
 /* o brasão faz parte da janela: o vidro sobe e preenche o desenho */
 .sis-brasao,.sis-brasao-f{position:absolute;left:50%;width:300px;height:70px;margin-left:-150px;top:-56px;pointer-events:none}
-.sis-brasao{z-index:4;background:linear-gradient(180deg,#f4fdff,#9be6ff 40%,#3f8cc0 85%);-webkit-mask:url(../ornamentos/brasao.webp) center/contain no-repeat;mask:url(../ornamentos/brasao.webp) center/contain no-repeat}
-html[data-tema="claro"] .sis-brasao{background:linear-gradient(180deg,#5aaee8,#1f66aa 45%,#0a3263)}
-html[data-tema="escuro"] .sis-brasao{filter:drop-shadow(0 0 1.5px #c8f3ff) drop-shadow(0 0 10px rgba(95,208,255,.55))}
+.sis-brasao{z-index:4;background:linear-gradient(180deg,#fcfbf9,#e4dac8 40%,#8c8577 85%);-webkit-mask:url(../ornamentos/brasao.webp) center/contain no-repeat;mask:url(../ornamentos/brasao.webp) center/contain no-repeat}
+html[data-tema="claro"] .sis-brasao{background:linear-gradient(180deg,#afa595,#696359 45%,#333236)}
+html[data-tema="escuro"] .sis-brasao{filter:drop-shadow(0 0 1.5px #f0ebe3) drop-shadow(0 0 10px rgba(205,194,176,.55))}
 .sis-brasao::after{content:"";position:absolute;left:50%;top:52%;width:9px;height:13px;margin:-6px 0 0 -4.5px;background:linear-gradient(135deg,#ffd0d8 0%,#ff5c7a 35%,var(--carmim) 60%,#7a0a22 100%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .sis-brasao-f{z-index:3;-webkit-mask:url(../ornamentos/brasao-fundo.webp) center/contain no-repeat;mask:url(../ornamentos/brasao-fundo.webp) center/contain no-repeat;
-  background:repeating-linear-gradient(0deg,var(--linhas) 0 1px,transparent 1px 3px),linear-gradient(180deg,#0e284b,#112f57 70%,#123462)}
-html[data-tema="claro"] .sis-brasao-f{background:repeating-linear-gradient(0deg,var(--linhas) 0 1px,transparent 1px 3px),linear-gradient(180deg,#f4f8fc,#eef4fa)}
+  background:repeating-linear-gradient(0deg,var(--linhas) 0 1px,transparent 1px 3px),linear-gradient(180deg,#28282d,#2f2f33 70%,#353437)}
+html[data-tema="claro"] .sis-brasao-f{background:repeating-linear-gradient(0deg,var(--linhas) 0 1px,transparent 1px 3px),linear-gradient(180deg,#f8f7f5,#f4f3f1)}
 /* divisor: o centro ornamentado com filete duplo */
 .sis-div{position:relative;height:22px;pointer-events:none}
 .sis-div::before{content:"";position:absolute;left:4%;right:4%;top:50%;height:4px;margin-top:-2px;border-top:1px solid var(--fio-fraco);border-bottom:1px solid var(--fio-fraco)}
-.sis-div::after{content:"";position:absolute;left:50%;top:0;width:220px;height:22px;margin-left:-110px;background:linear-gradient(180deg,#f4fdff,#9be6ff 40%,#3f8cc0);-webkit-mask:url(../ornamentos/divisor-centro.webp) center/contain no-repeat;mask:url(../ornamentos/divisor-centro.webp) center/contain no-repeat}
-html[data-tema="claro"] .sis-div::after{background:linear-gradient(180deg,#5aaee8,#1f66aa 45%,#0a3263)}
+.sis-div::after{content:"";position:absolute;left:50%;top:0;width:220px;height:22px;margin-left:-110px;background:linear-gradient(180deg,#fcfbf9,#e4dac8 40%,#8c8577);-webkit-mask:url(../ornamentos/divisor-centro.webp) center/contain no-repeat;mask:url(../ornamentos/divisor-centro.webp) center/contain no-repeat}
+html[data-tema="claro"] .sis-div::after{background:linear-gradient(180deg,#afa595,#696359 45%,#333236)}
 /* medalhão (bola de metal com aro), o mesmo das bolas do menu e dos canais */
 .sis-orbe{width:68px;height:68px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--bola);box-shadow:0 0 0 1px rgba(255,255,255,.7),0 6px 16px rgba(0,0,0,.35);position:relative;transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
 .sis-orbe>.cx{width:60px;height:60px;border-radius:50%;overflow:hidden;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 50% 35%,var(--fundo1),var(--fundo0))}
@@ -64,8 +64,8 @@ html[data-tema="claro"] .sis-div::after{background:linear-gradient(180deg,#5aaee
 .sis-janela>header.cab .num::before{content:"·";margin-right:.5em;letter-spacing:0}
 .sis-janela>header.cab .reg{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:10px;letter-spacing:.14em;color:var(--texto3);font-weight:600}
 /* aviso: chapa fechada, mais espaço para os cantos, medalhão de quem chama */
-.jan.aviso.sis-janela{--osc:84px;width:min(520px,92vw);padding:48px 56px 58px;background:linear-gradient(rgba(9,26,54,.98),rgba(6,18,40,.98))}
-html[data-tema="claro"] .jan.aviso.sis-janela{background:linear-gradient(#f6f9fd,#eaf1f9)}
+.jan.aviso.sis-janela{--osc:84px;width:min(520px,92vw);padding:48px 56px 58px;background:linear-gradient(rgba(26,26,30,.98),rgba(18,18,21,.98))}
+html[data-tema="claro"] .jan.aviso.sis-janela{background:linear-gradient(#faf9f7,#f1f0ee)}
 .jan.aviso .quem-av{display:flex;align-items:center;gap:16px;justify-content:center;margin:4px 0 2px}
 .jan.aviso .quem-av .grande{margin:0;text-align:left;text-wrap:balance}
 .jan.aviso .quem-av .sis-orbe img{width:100%;height:100%;object-fit:cover}
@@ -82,10 +82,10 @@ html[data-tema="claro"] .jan.aviso.sis-janela{background:linear-gradient(#f6f9fd
 /* títulos de janela como h2, com o visual do cabeçalho */
 .sis-janela>header.cab h2{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;margin:0}
 /* contraste: dentro do vidro azul o texto terciário sobe um tom no escuro */
-html:not([data-tema="claro"]) .sis-janela{--texto3:#a3b6d1}
+html:not([data-tema="claro"]) .sis-janela{--texto3:#b8b4ad}
 .veu .resultado.sis-janela{width:min(440px,92vw)}
-@media (max-width:760px){.veu{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(2,6,16,.8)}html[data-tema="claro"] .veu{background:rgba(200,214,232,.85)}}
-/* aviso, rodada 2: medalhão em cima e manchete no centro; o #014 não briga com o título */
+@media (max-width:760px){.veu{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(6,6,7,.8)}html[data-tema="claro"] .veu{background:rgba(214,212,209,.85)}}
+/* aviso, rodada 2: medalhão em cima e manchete no centro; o #161619 não briga com o título */
 .jan.aviso .quem-av{flex-direction:column;gap:8px}
 .jan.aviso .quem-av .grande{text-align:center;font-size:26px}
 .jan.aviso .quem-av .sis-orbe{width:76px;height:76px}.jan.aviso .quem-av .sis-orbe>.cx{width:68px;height:68px}
@@ -94,7 +94,7 @@ html:not([data-tema="claro"]) .sis-janela{--texto3:#a3b6d1}
 .jan.aviso .sis-div::before{left:0;right:0}
 .jan.aviso .nq{white-space:nowrap}
 @media (max-width:760px){.sis-janela>header.cab .reg{display:none}.sis-janela>header.cab:has(.reg){padding:0}
-  .veu{background:rgba(2,6,16,.9)}html[data-tema="claro"] .veu{background:rgba(214,226,240,.92)}
+  .veu{background:rgba(6,6,7,.9)}html[data-tema="claro"] .veu{background:rgba(226,224,222,.92)}
   .jan.aviso .quem-av .grande{font-size:22px}}
 .jan[tabindex="-1"]:focus{outline:none}
 .jan.aviso.sis-janela{backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -103,9 +103,9 @@ html:not([data-tema="claro"]) .sis-janela{--texto3:#a3b6d1}
 
 /* 21/12: o dono escolheu a moldura em aço no escuro e tirou o brasão de cima (só a moldura) */
 .sis-brasao,.sis-brasao-f{display:none!important}
-html[data-tema="escuro"] .sis-orn,html[data-tema="escuro"] .sis-metal{background:linear-gradient(160deg,#e9eef4 0%,#9aa8b9 30%,#4a5668 62%,#c6d0dc 100%) 0 0/100% 100%!important}
-html[data-tema="escuro"] .sis-div::after{background:linear-gradient(180deg,#e9eef4,#9aa8b9 45%,#4a5668)!important}
-html[data-tema="escuro"] .sis-luz{filter:drop-shadow(0 1px 0 rgba(0,0,0,.6)) drop-shadow(0 0 6px rgba(180,195,215,.18))!important}
+html[data-tema="escuro"] .sis-orn,html[data-tema="escuro"] .sis-metal{background:linear-gradient(160deg,#eeedeb 0%,#a9a6a2 30%,#585550 62%,#d0cfcd 100%) 0 0/100% 100%!important}
+html[data-tema="escuro"] .sis-div::after{background:linear-gradient(180deg,#eeedeb,#a9a6a2 45%,#585550)!important}
+html[data-tema="escuro"] .sis-luz{filter:drop-shadow(0 1px 0 rgba(0,0,0,.6)) drop-shadow(0 0 6px rgba(196,193,189,.18))!important}
 
 /* 21/12: ao entrar numa tela, cada janela se desdobra (linha no meio → largura → altura), curta e em cascata */
 .desdobra{animation:desdobra .4s var(--dd,120ms) var(--ease) backwards}

@@ -37,8 +37,8 @@
 .ficha-comodo .bt{margin-top:6px}
 
 /* a entrada no RPG Maker: anéis que se fecham num ponto e um clarão */
-.link{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:all;background:rgba(2,6,16,0);animation:link-fundo 1.25s ease-in forwards}
-@keyframes link-fundo{60%{background:rgba(2,6,16,.75)}100%{background:#fff}}
+.link{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:all;background:rgba(6,6,7,0);animation:link-fundo 1.25s ease-in forwards}
+@keyframes link-fundo{60%{background:rgba(6,6,7,.75)}100%{background:#fff}}
 .link i{position:absolute;left:50%;top:50%;border-radius:50%;border:2px solid #fff;box-shadow:0 0 18px var(--fio);width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);animation:link-anel 1s var(--ease) forwards;animation-delay:var(--t)}
 @keyframes link-anel{from{transform:scale(1.6);opacity:0}30%{opacity:1}to{transform:scale(0);opacity:1}}
 .link b{position:relative;font-size:13px;letter-spacing:.6em;color:#fff;text-transform:uppercase;text-shadow:0 0 12px var(--fio);animation:surge .4s .2s both}
@@ -66,7 +66,7 @@
 }
 /* no tema escuro a entrada termina no fundo da noite, sem clarão branco */
 html:not([data-tema="claro"]) .link{animation-name:link-fundo-esc}
-@keyframes link-fundo-esc{60%{background:rgba(2,6,16,.8)}100%{background:var(--fundo0)}}
+@keyframes link-fundo-esc{60%{background:rgba(6,6,7,.8)}100%{background:var(--fundo0)}}
 .folha-rola{min-width:0}
 .legenda{font-size:11px}
 @media (max-width:760px){
@@ -123,7 +123,7 @@ html:not([data-tema="claro"]) .link{animation-name:link-fundo-esc}
 }
 
 /* o Galo na ficha da sala: medalhão de aço ao lado do texto */
-.ficha-comodo .quem .hex{flex:none;width:64px;height:64px;padding:3px;box-sizing:border-box;border-radius:50%;background:conic-gradient(from 30deg,#e9eef6,#7d8ba1 20%,#cfd8e6 38%,#5c6b84 60%,#dfe6f0 80%,#e9eef6);box-shadow:0 0 0 1px rgba(5,10,24,.7),0 4px 10px rgba(0,0,0,.4)}
+.ficha-comodo .quem .hex{flex:none;width:64px;height:64px;padding:3px;box-sizing:border-box;border-radius:50%;background:conic-gradient(from 30deg,#eeedeb,#8d8a84 20%,#d8d7d5 38%,#6e6a63 60%,#e6e5e3 80%,#eeedeb);box-shadow:0 0 0 1px rgba(10,10,13,.7),0 4px 10px rgba(0,0,0,.4)}
 .ficha-comodo .quem .hex>div{width:100%;height:100%;border-radius:50%;overflow:hidden;background-color:#1a1020;background-image:radial-gradient(circle at 50% 35%,#5a1c2c,#160c1a)}
 
 @media (max-width:760px) and (min-height:520px) and (max-height:760px){.ficha-comodo .quem{padding:2px 10px}.ficha-comodo .quem .hex{width:60px;height:60px}.ficha-comodo .corpo{gap:5px}.ficha-comodo .botoes{padding-top:0}}

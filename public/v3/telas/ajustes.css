@@ -21,8 +21,8 @@
 /* o interruptor: trilho de aço com um losango que corre */
 :where(.t-ajustes) .aj-switch{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 2px;flex:none}
 :where(.t-ajustes) .aj-switch .trilho{position:relative;width:58px;height:26px;border:1px solid var(--vidro-borda);background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,255,255,.04)),var(--vidro2);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);transition:background .2s var(--ease)}
-html[data-tema="claro"] :where(.t-ajustes) .aj-switch .trilho{background:linear-gradient(180deg,#dde6f1,#fff)}
-:where(.t-ajustes) .aj-switch .trilho i{position:absolute;left:5px;top:50%;width:16px;height:16px;margin-top:-8px;transform:rotate(45deg);background:linear-gradient(135deg,#f4f8fc,#9aa8b9 60%,#5a6678);box-shadow:0 0 0 1px rgba(0,0,0,.3);transition:left .22s var(--ease),background .22s var(--ease)}
+html[data-tema="claro"] :where(.t-ajustes) .aj-switch .trilho{background:linear-gradient(180deg,#e6e5e3,#fff)}
+:where(.t-ajustes) .aj-switch .trilho i{position:absolute;left:5px;top:50%;width:16px;height:16px;margin-top:-8px;transform:rotate(45deg);background:linear-gradient(135deg,#f8f7f5,#a9a6a2 60%,#686560);box-shadow:0 0 0 1px rgba(0,0,0,.3);transition:left .22s var(--ease),background .22s var(--ease)}
 :where(.t-ajustes) .aj-switch[aria-checked="true"] .trilho{border-color:var(--fio);background:linear-gradient(90deg,var(--fio-fraco),color-mix(in srgb,var(--fio) 40%,transparent)),var(--vidro2)}
 :where(.t-ajustes) .aj-switch[aria-checked="true"] .trilho i{left:35px;background:linear-gradient(135deg,#ffd0d8,var(--carmim) 55%,#7a0a22);box-shadow:0 0 8px var(--carmim)}
 :where(.t-ajustes) .aj-switch .st{min-width:74px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--texto2);text-align:left}
@@ -41,15 +41,15 @@ html[data-tema="claro"] :where(.t-ajustes) .aj-switch .trilho{background:linear-
 /* amostras do tema: uma janelinha pintada em cada um */
 :where(.t-ajustes) .amostra{position:relative;width:100%;max-width:96px;aspect-ratio:16/10;display:block;overflow:hidden;border:1px solid rgba(255,255,255,.25);box-shadow:0 4px 10px rgba(0,0,0,.35)}
 :where(.t-ajustes) .amostra i{position:absolute;display:block}
-:where(.t-ajustes) .amostra.escuro{background:radial-gradient(ellipse at 50% 30%,#0b1d48,#040814)}
-:where(.t-ajustes) .amostra.claro{background:radial-gradient(ellipse at 50% 30%,#fff,#dfe7f1)}
-:where(.t-ajustes) .amostra.aparelho{background:linear-gradient(115deg,#040814 0 50%,#eef3f9 50% 100%)}
-:where(.t-ajustes) .amostra .b{left:0;right:0;top:0;height:14%;background:rgba(143,227,255,.25)}
-:where(.t-ajustes) .amostra.claro .b{background:rgba(31,127,196,.18)}
-:where(.t-ajustes) .amostra .j{left:10%;top:26%;width:46%;height:58%;border:1px solid #9aa8b9;background:rgba(36,104,170,.55)}
-:where(.t-ajustes) .amostra .j2{left:62%;top:26%;width:28%;height:58%;border:1px solid #9aa8b9;background:rgba(36,104,170,.35)}
-:where(.t-ajustes) .amostra.claro .j,:where(.t-ajustes) .amostra.claro .j2{border-color:#1f66aa;background:rgba(255,255,255,.9)}
-:where(.t-ajustes) .amostra.aparelho .j2{border-color:#1f66aa;background:#fff}
+:where(.t-ajustes) .amostra.escuro{background:radial-gradient(ellipse at 50% 30%,#1f1f24,#08080a)}
+:where(.t-ajustes) .amostra.claro{background:radial-gradient(ellipse at 50% 30%,#fff,#e7e6e4)}
+:where(.t-ajustes) .amostra.aparelho{background:linear-gradient(115deg,#08080a 0 50%,#f3f2f0 50% 100%)}
+:where(.t-ajustes) .amostra .b{left:0;right:0;top:0;height:14%;background:rgba(225,214,194,.25)}
+:where(.t-ajustes) .amostra.claro .b{background:rgba(128,121,109,.18)}
+:where(.t-ajustes) .amostra .j{left:10%;top:26%;width:46%;height:58%;border:1px solid #a9a6a2;background:rgba(107,101,91,.55)}
+:where(.t-ajustes) .amostra .j2{left:62%;top:26%;width:28%;height:58%;border:1px solid #a9a6a2;background:rgba(107,101,91,.35)}
+:where(.t-ajustes) .amostra.claro .j,:where(.t-ajustes) .amostra.claro .j2{border-color:#696359;background:rgba(255,255,255,.9)}
+:where(.t-ajustes) .amostra.aparelho .j2{border-color:#696359;background:#fff}
 :where(.t-ajustes) .amostra .m{left:22%;top:44%;width:8px;height:8px;transform:rotate(45deg);background:#ff3b5c}
 
 /* app: selo de estado + uma ação */
@@ -70,8 +70,8 @@ html[data-tema="claro"] :where(.t-ajustes) .aj-switch .trilho{background:linear-
 
 /* sessão: o perfil no hexágono, os números e a saída */
 :where(.t-ajustes) .heroi{display:grid;justify-items:center;gap:4px;margin-top:4px}
-:where(.t-ajustes) .hex{width:112px;height:112px;display:grid;place-items:center;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:linear-gradient(135deg,#e9eef4,#9aa8b9 45%,#4a5668)}
-html[data-tema="claro"] :where(.t-ajustes) .hex{background:linear-gradient(135deg,#6cb8ee,#1f66aa 45%,#0a3263)}
+:where(.t-ajustes) .hex{width:112px;height:112px;display:grid;place-items:center;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:linear-gradient(135deg,#eeedeb,#a9a6a2 45%,#585550)}
+html[data-tema="claro"] :where(.t-ajustes) .hex{background:linear-gradient(135deg,#b9af9e,#696359 45%,#333236)}
 :where(.t-ajustes) .hex-in{width:104px;height:104px;clip-path:inherit;display:grid;place-items:end center;overflow:hidden;background:radial-gradient(circle at 50% 35%,var(--fundo1),var(--fundo0))}
 :where(.t-ajustes) .hex-in svg{width:70%;height:70%;fill:var(--fio)}
 :where(.t-ajustes) .quem{margin:10px 0 0;font-family:var(--serifa);font-size:28px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--texto)}
@@ -126,8 +126,8 @@ html[data-tema="claro"] :where(.t-ajustes) .hex{background:linear-gradient(135de
 /* r5: as três legendas do tema na mesma linha */
 :where(.t-ajustes) [data-grupo="tema"] button span{white-space:nowrap;letter-spacing:.1em}
 /* interruptor no tema claro: trilho azul-aço com contorno, o losango dentro */
-html[data-tema="claro"] :where(.t-ajustes) .aj-switch .trilho{border-color:var(--fio);background:linear-gradient(180deg,#c9d9ea,#e9f0f8)}
-html[data-tema="claro"] :where(.t-ajustes) .aj-switch[aria-checked="true"] .trilho{background:linear-gradient(90deg,#9fc3e6,#5f97cc)}
+html[data-tema="claro"] :where(.t-ajustes) .aj-switch .trilho{border-color:var(--fio);background:linear-gradient(180deg,#d9d7d3,#f0efed)}
+html[data-tema="claro"] :where(.t-ajustes) .aj-switch[aria-checked="true"] .trilho{background:linear-gradient(90deg,#c5beb3,#9a9283)}
 :where(.t-ajustes) .aj-switch .trilho i{width:14px;height:14px;margin-top:-7px}
 /* celular: as três páginas com a mesma altura (a moldura não pula ao arrastar) */
 @media (max-width:760px){:where(.t-ajustes) .sis-janela{min-height:min(600px,calc(100dvh - var(--barra) - 190px))}}
