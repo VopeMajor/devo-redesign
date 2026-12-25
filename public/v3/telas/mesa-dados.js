@@ -55,7 +55,7 @@
     lote: c => M.aceitos(c).filter(x => x.d === 'premio' || x.d === 'outro').flatMap(x => [...c.premios.map(p => [x, p, 0]), ...x.premios.map(p => [x, p, 1])]).filter(([x, p]) => p.r !== 'arcano' || !TEM_ARCANO.includes(x.id)),
     /* semanas dos jogos: de segunda a domingo; a semana atual quem diz é o servidor */
     SM: d => { const t = new Date(semana + 'T12:00'); t.setDate(t.getDate() + d * 7); return iso(+t)[0] },
-    semTxt: s => { if (!s) return 'qualquer semana'; if (!/^\d{4}-\d\d-\d\d$/.test(s)) return s; const a = new Date(s + 'T12:00'), b = new Date(+a + 6 * D), f = t => `${t.getDate()}/${D2(t.getMonth() + 1)}`; return `${a.getMonth() === b.getMonth() ? a.getDate() : f(a)} a ${f(b)}` },
+    semTxt: s => { if (!s) return 'qualquer semana'; const m = /\d{4}-\d\d-\d\d/.exec(s); if (!m) return s; s = m[0]; const a = new Date(s + 'T12:00'), b = new Date(+a + 6 * D), f = t => `${t.getDate()}/${D2(t.getMonth() + 1)}`; return `${a.getMonth() === b.getMonth() ? a.getDate() : f(a)} a ${f(b)}` },
     semanaOk: s => M.CARGO === 'owner' || autorizado.some(r => r === null || r === s), podeSem: a => a.podeAprovar, acabou: a => a.sem < M.SM(0),
     ini2: n => REL.prox + (n - REL.n - 1) * REL.cada * D, usadas: n => REL.usadas[n] || 0, vaga() { let n = REL.n + 1; while (M.usadas(n) >= REL.vagas) n++; return n },
     /* quantas decisões esperam por quem está olhando (o painel "Todas as telas" mostra o número); null = ainda não leu */

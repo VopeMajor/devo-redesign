@@ -189,7 +189,7 @@
     if (dentro) ((id && document.getElementById(id)) || (hr && telaEl.querySelector(`[href="${hr}"]`)) || (kf && telaEl.querySelector(kf)) || telaEl.querySelector('h1')).focus({ preventScroll: true });
   }
   document.addEventListener('ponte', () => { SOM.poe(PONTE.d.som); document.dispatchEvent(new CustomEvent('som')); pintaEu(); pintaTempo(); document.dispatchEvent(new CustomEvent('tempo')); refaz() });
-  const pintaEu = () => { const n = $('.barra .nome'); if (n) n.innerHTML = `${EST.nome}${EST.estagioTx ? ` <small>${EST.estagioTx}</small>` : ''}` };
+  const pintaEu = () => { const n = $('.barra .nome'); if (n) n.innerHTML = `<span>${EST.nome}</span>${EST.estagioTx ? ` <small>${EST.estagioTx}</small>` : ''}` };
   /* as janelas da tela se abrem como as do sistema: linha no meio que se estende e abre na altura, em cascata */
   function desdobra(el) {
     if (calmo.matches) return;
@@ -217,7 +217,7 @@
 <div class="fundo" aria-hidden="true"><div class="chao"><i></i></div></div>
 <header class="barra">
   <div class="eu"><button type="button" class="rosto" id="btEu" aria-label="Menu do jogador" aria-haspopup="true" aria-expanded="false"><div id="rostoEu"></div></button>
-    <div><div class="nome">${EST.nome}${EST.estagioTx ? ` <small>${EST.estagioTx}</small>` : ''}</div>
+    <div><div class="nome"><span>${EST.nome}</span>${EST.estagioTx ? ` <small>${EST.estagioTx}</small>` : ''}</div>
       <div class="tempo" id="tempo" role="img"><i></i></div>
       <div class="tempo-txt"><span>Tempo</span><strong id="tempoTxt"></strong></div></div></div>
   <div class="titulo" aria-hidden="true"><div class="k" id="tituloK"></div><div class="n" id="tituloN"></div></div>
