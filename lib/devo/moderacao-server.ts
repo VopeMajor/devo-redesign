@@ -103,13 +103,29 @@ export async function comTempo<T extends { timerEndsAt: number }>(playerId: stri
   return ms ? { ...save, timerEndsAt: save.timerEndsAt + ms } : save
 }
 
-/** A conta da sessão, mesmo quando está fora do jogo. Só para a porta de entrada e o aviso; o resto usa getCurrentPlayer. */
+/** A sessão só não existe quando o banco respondeu que não existe. */
+async function leConta(cabecalhos: Headers): Promise<Conta | null> {
+  const session = await auth.api.getSession({ headers: cabecalhos })
+  return session?.user ? await contaDoUsuario(session.user.id) : null
+}
+
+/**
+ * A conta da sessão, mesmo quando está fora do jogo. Só para a porta de entrada e o aviso; o resto usa getCurrentPlayer.
+ * Um tropeço do banco não é falta de sessão: tenta mais duas vezes e, se não der, falha (a rota responde 500 e a tela
+ * tenta de novo) em vez de dizer "Sessão ausente" a quem está dentro.
+ */
 export async function contaDaSessao(): Promise<Conta | null> {
-  try {
-    const session = await auth.api.getSession({ headers: await headers() })
-    return session?.user ? await contaDoUsuario(session.user.id) : null
-  } catch {
-    return null
+  const cabecalhos = await headers()
+  for (let vez = 0; ; vez++) {
+    try {
+      return await leConta(cabecalhos)
+    } catch (err) {
+      if (vez >= 2) {
+        console.error('[sessao] o banco não respondeu', err)
+        throw err
+      }
+      await new Promise((ok) => setTimeout(ok, 120 * (vez + 1)))
+    }
   }
 }
 

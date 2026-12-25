@@ -1,8 +1,9 @@
 /* Bomba Quente: o palco em 2.5D. WebGL puro, sem biblioteca: um programa, um buffer, umas 30 chamadas por quadro.
-   O tambor, as barras e o chão são 3D de verdade; personagens, bomba e fumaça são desenhos de pé, a 12 poses por segundo.
+   O tambor, as barras e o chão são 3D de verdade; o que fica de pé é desenho. Os bonecos são montados em peças
+   (corpo, duas pernas em 16 posições) e orelhas, cachecol, braços e cabeça se dobram a cada quadro da tela.
    Não sabe regra nenhuma: recebe o jogo (bomba-regras.js) e desenha. */
 (function () {
-  const A = SIS.bombaAtlas, IMG = n => `img-jogos/bq-${n}.webp`, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mist = (a, b, k) => a + (b - a) * k, sobe = k => 1 - (1 - k) ** 3, P12 = t => Math.floor(t * 12) / 12, suave = k => k * k * (3 - 2 * k);
+  const A = SIS.bombaAtlas, IMG = n => `img-jogos/bq-${n}.webp`, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mist = (a, b, k) => a + (b - a) * k, sobe = k => 1 - (1 - k) ** 3, P12 = t => Math.floor(t * 24) / 24, suave = k => k * k * (3 - 2 * k);
   const RT = 10.05, LADO = 2.1, ALT = 3.4, TAU = Math.PI * 2, { sin, cos, abs, floor, min, max, hypot } = Math;
   const VS = 'attribute vec4 p;attribute vec2 u;attribute vec4 c;varying vec2 v;varying vec4 k;void main(){gl_Position=p;v=u;k=c;}', FS = 'precision mediump float;varying vec2 v;varying vec4 k;uniform sampler2D t;void main(){vec4 x=texture2D(t,v);gl_FragColor=vec4(x.rgb*k.rgb,x.a)*k.a;}';
   const VX = 10, CAP = 9000;
@@ -10,7 +11,7 @@
   /* ---------- as folhas: carregadas uma vez por sessão, com insistência se a rede falhar ---------- */
   const cache = {}, leve = matchMedia('(max-width:760px),(max-height:500px)'), puxa = (src, vez = 0) => new Promise(ok => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => { }) : Promise.resolve()).then(() => ok(i)); i.onerror = () => vez < 4 ? setTimeout(() => puxa(src, vez + 1).then(ok), 600 * (vez + 1)) : ok(null); i.src = src + (vez ? '?t=' + vez : '') });
   const folha = (n, m = leve.matches) => { const s = IMG(n + (m && n !== 'lado' ? '-m' : '')); return cache[s] || (cache[s] = puxa(s).then(i => { if (!i) delete cache[s]; return i })) };
-  const BASE = ['gente', 'coisas', 'tampo', 'lado', 'cena1', 'fundo1'];
+  const BASE = ['gente2', 'coisas', 'tampo', 'lado', 'cena1', 'fundo1'];
 
   function palco(cv, { calma = () => false } = {}) {
     let gl = null, pr, bf, loc, T = {}, W = 1, H = 1, asp = 1, pronto = false, perdido = false; const D = new Float32Array(CAP * VX); let n = 0, tex = null, chamadas = 0;
@@ -100,20 +101,20 @@
     }
 
     /* ---------- efeitos ---------- */
-    let fx = [], marcas = [], iris = null; const PASSOS = {}; let vooBomba = null, treme = 0, quique = 0, luzBoom = -9;
+    let fx = [], marcas = [], ondas = [], iris = null; const PASSOS = {}; let vooBomba = null, treme = 0, quique = 0, luzBoom = -9;
     const solto = (nome, x, y, z, h, dur, o = {}) => { if (fx.length < 60) fx.push({ nome, x, y, z, h, dur, t0: o.em || rel, vx: 0, vy: 0, vz: 0, cresce: .4, gira: 0, vg: 0, ...o }) };
     let rel = 0;
     const efeito = {
-      passe(d) { vooBomba = { t0: rel, de: d.de }; solto('bate2', d.x, 1.6, d.z, 3, .3, { cresce: .8 }); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; solto('faisca1', d.x, 1.4, d.z, .7, .42, { vx: cos(a) * 5, vz: sin(a) * 5, vy: 2.4 }) } if (!calma()) treme = max(treme, .18) },
+      passe(d) { vooBomba = { t0: rel, de: d.de }; solto('bate2', d.x, 1.6, d.z, 3, .3, { cresce: .8 }); if (!calma()) ondas.push({ x: d.x, z: d.z, t0: rel, r: 3.2, dur: .38 }); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; solto('faisca1', d.x, 1.4, d.z, .7, .42, { vx: cos(a) * 5, vz: sin(a) * 5, vy: 2.4 }) } if (!calma()) treme = max(treme, .18) },
       bate(p, forte) { solto('bate1', p.x, p.y + .9, p.z + .1, forte ? 1.9 : 1.4, .24, { gira: Math.random() * 3 }) }, estrela(p) { solto('estrelas', p.x, p.y + ALT, p.z, .8, .5) },
-      pouso(p) { for (const s of [-1, 1]) solto('po1', p.x + s * .4, p.y + .1, p.z, .7, .34, { vx: s * 3 }) }, pulo(p) { solto('po2', p.x, p.y + .1, p.z, .9, .3) }, mola(o) { solto('bate1', o.x, 1, o.z, 1.6, .22) },
-      boom(p, ultimo) { const EM = [0, .07, .16, .28, .42, .57, .74]; for (let i = 0; i < 6; i++) solto('x' + i, p.x, 1.5, p.z, [3, 7.5, 10, 9.6, 9.6, 8][i], EM[i + 1] - EM[i] + .012, { em: rel + EM[i], cresce: .12, frente: true }); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; solto('po2', p.x, .4, p.z, 1.5, .8, { em: rel + .1, vx: cos(a) * 9, vz: sin(a) * 9 }) } marcas.push([p.x, p.z, 1.9, Math.random() * 3]); if (marcas.length > 5) marcas.shift(); if (!calma()) { treme = 1; quique = 1 } luzBoom = rel; if (!ultimo) iris = { t0: rel + 1.75, alvo: p.x * .35, x: 0, y: 0, abre: false } },
-      fogo(d) { const x = d.x / 8 * asp * .8, y = .35 + (d.y - 5) * .13; ceu.push({ x, y, t0: rel, h: .5 + (d.y - 5) * .06 }) }, terremoto() { if (!calma()) treme = 1.2 }, abre() { iris = { t0: rel, x: 0, y: -.1, abre: true } }, limpa() { fx = []; marcas = []; ceu = []; iris = null; vooBomba = null }, nova() { fx = []; vooBomba = null },
+      pouso(p) { for (const [vx, vz] of [[-3.4, 0], [3.4, 0], [-1.8, 1.6], [1.8, 1.6]]) solto('po1', p.x + vx * .12, p.y + .1, p.z + vz * .1, .75, .42, { vx, vz, vy: .6, quadros: ['po1', 'po2', 'po3'] }) }, pulo(p) { solto('po2', p.x, p.y + .1, p.z, 1, .34, { quadros: ['po1', 'po2', 'po3'] }) }, mola(o) { solto('bate1', o.x, 1, o.z, 1.6, .22) },
+      boom(p, ultimo) { const EM = [0, .07, .16, .28, .42, .57, .74]; for (let i = 0; i < 6; i++) solto('x' + i, p.x, 1.5, p.z, [3, 7.5, 10, 9.6, 9.6, 8][i], EM[i + 1] - EM[i] + .012, { em: rel + EM[i], cresce: .12, frente: true }); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; solto('po2', p.x, .4, p.z, 1.5, .8, { em: rel + .1, vx: cos(a) * 9, vz: sin(a) * 9 }) } if (!calma()) { ondas.push({ x: p.x, z: p.z, t0: rel, r: 9, dur: .62 }); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + Math.random() * .4, f = 5 + Math.random() * 6; solto('po1', p.x, 1.6, p.z, .28 + Math.random() * .3, .75 + Math.random() * .3, { em: rel + .05, tinta: true, cresce: 0, vx: cos(a) * f, vz: sin(a) * f * .7, vy: 5 + Math.random() * 5, vg: 6 }) } } marcas.push([p.x, p.z, 1.9, Math.random() * 3]); if (marcas.length > 5) marcas.shift(); if (!calma()) { treme = 1; quique = 1 } luzBoom = rel; if (!ultimo) iris = { t0: rel + 1.75, alvo: p.x * .35, x: 0, y: 0, abre: false } },
+      fogo(d) { const x = d.x / 8 * asp * .8, y = .35 + (d.y - 5) * .13; ceu.push({ x, y, t0: rel, h: .5 + (d.y - 5) * .06 }) }, terremoto() { if (!calma()) treme = 1.2 }, abre() { iris = { t0: rel, x: 0, y: -.1, abre: true } }, limpa() { fx = []; marcas = []; ondas = []; ceu = []; iris = null; vooBomba = null }, nova() { fx = []; vooBomba = null },
     }; let ceu = [];
 
     /* ---------- um quadro ---------- */
     function pose(J, p, carrega, t) {
-      const k = p.lado === 'a' ? 'co' : 'ur', v = hypot(p.vx, p.vz), fim = J.fim, s = PASSOS[p.i] || (PASSOS[p.i] = { d: 0, po: 0 }); if (fim && fim !== 'x') return [k, fim === p.lado ? 'vence' : 'perde']; if (p.voa) return [k, 'fuligem']; if (p.tombo > 0) return [k, 'tonto']; if (J.fase === 'boom') return [k, 'vence']; if (p.y > .12 && (p.jv > .5 || p.jv < -.5)) return [k, carrega ? 'b1' : 'pula']; if (v < .6 || J.fase === 'conta') return [k, carrega ? 'bfica' : 'fica']; const c = floor(s.d * .62) % 4; return [k, (carrega ? 'b' : 'c') + [1, 2, 3, 2][c]];
+      const k = p.lado === 'a' ? 'co' : 'ur', v = hypot(p.vx, p.vz), fim = J.fim, s = vivo(J, p, t); if (fim && fim !== 'x') return [k, fim === p.lado ? 'vence' : 'perde']; if (p.voa) return [k, 'fuligem']; if (p.tombo > 0) return [k, 'tonto']; if (J.fase === 'boom') return [k, 'vence']; if (p.y > .12 && (p.jv > .5 || p.jv < -.5)) return [k, carrega ? 'b1' : 'pula']; if (v < .6 || J.fase === 'conta') return [k, carrega ? 'bfica' : 'fica']; return [k, carrega ? 'b1' : 'c1'];
     }
     function pinta(J, dt, { cena = 1, t, eu = 'a', fim = 0 }) {
       if (!gl || perdido) return; rel = t; chamadas = 0; n = 0; const cm = calma(), S = J.tilt;
@@ -129,6 +130,7 @@
       if (cena < 4) { const g = cena === 3 ? -t * 2.4 : S.x * S.m * 1.3; dePe('coisas', 'bolona', 0, -LADO + .3, 0, 9.4, { ay: .5, yf: -4.2, gira: cm ? 0 : cena === 3 ? P12(t) * -2.4 : g }) }
       lateral(cena); tampo();
       for (const [x, z, r, g] of marcas) { cor(.6, .6, .6, .75); noChao('sombra', x, z, r, r * .9, g) } cor();
+      ondas = ondas.filter(o => t - o.t0 < o.dur); for (const o of ondas) { const k = max(0, (t - o.t0) / o.dur), r = o.r * sobe(k) + .3; cor(1, .97, .86, (1 - k) * .85); noChao('anel2', o.x, o.z, r, r) } cor();
       const sb = (x, z, r, al) => { cor(1, 1, 1, al); noChao('sombra', x, z, r, r * .62) };
       for (const s of J.barras) { const dx = cos(s.a), dz = -sin(s.a); cor(.04, .09, .09, .42); usa('coisas'); const L = s.len + .2, w = .34, P = (u, v) => noTambor(dx * u - dz * v + .18, .015, dz * u + dx * v + .32); quad(P(-L, -w), P(L, -w), P(L, w), P(-L, w), BU, BV, BU, BV) }
       for (const o of J.OB) sb(o.x + .12, o.z + .2, o.mola ? 1.15 : .75, .62); for (const c of J.bolas) sb(c.x, c.z, mist(.7, .25, cl(c.y / 12)), .7); for (const p of J.P) if (!p.voa) sb(p.x, p.z + .05, mist(.95, .55, cl(p.y / 2.4)), .72);
@@ -148,24 +150,55 @@
       if (iris) fechaIris(t); manda();
     }
     let corte = true, desce = 0, topo = 0, corteD = false;
-    function solta1(e, t) { const k = (t - e.t0) / e.dur, d = t - e.t0, q = P12(k * e.dur) / e.dur; cor(1, 1, 1, !e.frente && k > .75 ? (1 - k) * 4 : 1); dePe('coisas', e.nome, e.x + e.vx * d, max(0, e.y + e.vy * d - 6 * d * d * (e.vy ? 1 : 0)), e.z + e.vz * d, e.h * (1 - e.cresce + sobe(cl(k * 1.6)) * e.cresce), { ay: .5, gira: e.gira }); cor() }
+    function solta1(e, t) { const k = (t - e.t0) / e.dur, d = t - e.t0, q = P12(k * e.dur) / e.dur; cor(1, 1, 1, !e.frente && k > .75 ? (1 - k) * 4 : 1); const nome = e.quadros ? e.quadros[min(e.quadros.length - 1, floor(k * e.quadros.length))] : e.nome; if (e.tinta) cor(.07, .063, .06, k > .8 ? (1 - k) * 5 : 1); dePe('coisas', nome, e.x + e.vx * d, max(0, e.y + e.vy * d - 6 * d * d * (e.vy ? 1 : 0)), e.z + e.vz * d, e.h * (1 - e.cresce + sobe(cl(k * 1.6)) * e.cresce), { ay: .5, gira: e.gira + e.vg * d }); cor() }
     const PONTA = { r6: [.1, .17], r5: [.27, .13], r4: [.46, .03] };
     /* onde fica o alto da cabeça em cada desenho (fração da largura e da altura): a bomba pousa ali */
-    const CABECA = { co: { b: [.63, .17], b1: [.61, .17], b2: [.66, .17] }, ur: { b: [.555, .08] } };
-    function bomba(J, x, y, z, t, s = 1, mx = 0, my = 2.5) {
-      const r = J.resta, c = J.fase === 'conta' ? 'r6' : r > .55 ? 'r6' : r > .22 ? 'r5' : 'r4', fr = calma() ? 0 : r > .22 ? floor(t * 2.6) % 5 === 0 : floor(t * 5) % 2, q = A.coisas.q[c], pulsa = 1 + sin(t * mist(26, 8, cl(r * 1.4))) * mist(.075, .02, cl(r * 1.4)), h = 2.35 * s, R = calma() ? 1 : pulsa; if (r < .22 && J.fase === 'joga' && !calma() && floor(t * 5) % 2) cor(1, .62, .5); dePe('coisas', fr ? c + 'b' : c, x, y, z, h, { ex: 1 / R * 1.02, ey: R, gira: sin(P12(t) * 5) * .06, ay: .98, dx: mx, dy: my }); cor();
-      const [u, v] = PONTA[c], w = h * q[2] / q[3]; if (J.fase !== 'conta') { const nf = calma() || floor(t * 12) % 2 ? 'faisca1' : 'faisca2', o = { ay: .5, dx: mx + (u - .5) * w, dy: my + (.98 - v) * h * R }, g = 1.15 + sin(t * 40) * .1; cor(.07, .06, .06); dePe('coisas', nf, x, y, z, g * 1.42, o); cor(); dePe('coisas', nf, x, y, z, g, o) }
+    const VOO = .3, MEIO = .92, TOPO = { co: [203, 50], ur: [164, 24] }, CABECA = { co: { b: [.63, .17], b1: [.61, .17], b2: [.66, .17] }, ur: { b: [.555, .08] } };
+    function bomba(J, x, y, z, t, s = 1, mx = 0, my = 2.5, vira = 0) {
+      const r = J.resta, c = J.fase === 'conta' ? 'r6' : r > .55 ? 'r6' : r > .22 ? 'r5' : 'r4', fr = calma() ? 0 : r > .22 ? floor(t * 2.6) % 5 === 0 : floor(t * 5) % 2, q = A.coisas.q[c], pulsa = 1 + sin(t * mist(26, 8, cl(r * 1.4))) * mist(.075, .02, cl(r * 1.4)), h = 2.35 * s, R = calma() ? 1 : pulsa; if (r < .22 && J.fase === 'joga' && !calma() && floor(t * 5) % 2) cor(1, .62, .5); dePe('coisas', fr ? c + 'b' : c, x, y, z, h, { ex: 1 / R * 1.02, ey: R, gira: vira + (calma() ? 0 : sin(t * 5) * .06), ay: .98, dx: mx, dy: my }); cor();
+      const [u, v] = PONTA[c], w = h * q[2] / q[3]; if (J.fase !== 'conta') { const nf = calma() || floor(t * 12) % 2 ? 'faisca1' : 'faisca2', fx_ = (u - .5) * w, fy_ = (.98 - v) * h * R, cv = cos(vira), sv = sin(vira), o = { ay: .5, dx: mx + fx_ * cv - fy_ * sv, dy: my + fx_ * sv + fy_ * cv }, g = 1.15 + sin(t * 40) * .1; cor(.07, .06, .06); dePe('coisas', nf, x, y, z, g * 1.42, o); cor(); dePe('coisas', nf, x, y, z, g, o) }
+    }
+    /* ---------- os bonecos ---------- */
+    const GE = A.gente2, UN = ALT / 300, VOLTA = { co: 1 / 2.35, ur: 1 / 2.8 }, SOLTO = { co: 188, ur: 112 }, rampa = (a, b, x) => suave(cl((x - a) / (b - a)));
+    /* mola: puxa `k` de volta para 0 e passa um pouco do ponto, como borracha */
+    const mola = (o, k, v, dt, f, a) => { o[v] += (-f * o[k] - a * o[v]) * dt; o[k] += o[v] * dt };
+    function vivo(J, p, t) {
+      const s = PASSOS[p.i] || (PASSOS[p.i] = { d: 0, po: 0, ps: '', q: 0, qv: 0, o: 0, ov: 0, b: 0, bv: 0, gira: 0, lado: p.face, ax: 0, vx: 0, jv: 0, z: 1 + p.i * 1.3, h: -9 });
+      return s;
+    }
+    /* o corpo dobra: x, y do desenho em 300 de altura entram e saem deslocados. Orelha e cachecol chegam atrasados na ponta */
+    let dobra = null; const saida = [0, 0]; function torce(x, y) {
+      const m = dobra; saida[0] = x; saida[1] = y; if (!m || m.forca <= 0) return saida; const g = m.forca, cab = 1 - rampa(150, 205, y); if (m.corre) saida[1] += cab * 3 * sin(m.f2 + .7) * g;
+      if (m.k === 'co' ? y < 175 && !m.senta : y > 118) { const w = cl((SOLTO[m.k] - x) / SOLTO[m.k]) ** 1.5 * (m.k === 'co' ? 1 - rampa(130, 175, y) : rampa(118, 150, y)); if (w > 0) { const at = w * (m.k === 'co' ? 1.5 : 3.4); saida[1] += w * g * (m.amp * sin(m.f2 - at) + m.cai); saida[0] += w * g * (m.amp * .35 * cos(m.f2 - at) + m.vento) } }
+      if (m.braco) { if (m.alto) { if (x > 262 && y < 190) saida[1] += rampa(262, 300, x) * m.braco * sin(m.f2 * 1.0 + 1) * g; if (m.k === 'ur' ? x < 135 && y > 60 && y < 175 : x < 172 && y > 120 && y < 175) saida[1] += .7 * m.braco * sin(m.f2 + 2.4) * g } else if (y > 160 && y < 222) { const w = rampa(160, 185, y) * (1 - rampa(205, 222, y)); if (x > 238) saida[0] -= w * rampa(238, 262, x) * m.braco * sin(m.f) * g; else if (x < 172 && x > 100) saida[0] += w * (1 - rampa(140, 172, x)) * m.braco * sin(m.f) * g } }
+      return saida;
+    }
+    /* uma peça do boneco: ox, oy é onde ela encaixa no corpo; NX, NY, quantas dobras ela tem */
+    function peca(b, nome, ox, oy, NX, NY) {
+      const q = GE.q[nome]; if (!q || !usa('gente2')) return; const w = q[2], h = q[3], R = []; for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const [x, y] = NX > 1 ? torce(ox + w * i / NX, oy + h * j / NY) : (saida[0] = ox + w * i, saida[1] = oy + h * j, saida), a = (x - b.cx) * b.u * b.f * b.ex, c = (b.cy - y) * b.u * b.ey - b.gy, X = a * b.c - c * b.s, Y = a * b.s + c * b.c + b.gy; R.push(tela(b.p[0] + X, b.p[1] + Y * Cu[1], b.p[2] + Y * Cu[2])) }
+      if (n > CAP - NX * NY * 6) manda(), usa('gente2'); const L = NX + 1; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const k = j * L + i, u = v => (q[0] + .5 + (w - 1) * v / NX) / GE.w, y = v => (q[1] + .5 + (h - 1) * v / NY) / GE.h; quad(R[k], R[k + 1], R[k + 1 + L], R[k + L], u(i), y(j), u(i + 1), y(j + 1)) }
     }
     function boneco(J, p, dt, t, eu, fim) {
-      const s = PASSOS[p.i] || (PASSOS[p.i] = { d: 0, po: 0 }), v = hypot(p.vx, p.vz), tem = J.A.dono === p.lado && J.fase !== 'boom' && !fim, voando = vooBomba && t - vooBomba.t0 < .2, [k, ps] = pose(J, p, tem && !voando, t); if (J.fase === 'joga' && p.y < .05) { s.d += v * dt * 2.6; if (v > 3 && t - s.po > .2) { s.po = t; solto('po1', p.x - p.vx * .06, .05, p.z - p.vz * .06, .5, .28, { cresce: .6 }) } }
-      const at = A.gente.q[k + '-' + ps]; if (!at) return; let x = p.x, y = p.y, z = p.z, gira = 0, ex = 1, ey = 1, f = p.face; const q12 = P12(t); if (ps === 'fica' || ps === 'bfica' || ps === 'vence' || ps === 'perde') { ey = 1 + sin(q12 * 5 + p.i) * .022; ex = 2 - ey } if (ps === 'vence' && !calma()) y += abs(sin(q12 * 7 + p.i)) * .5; if (p.y > .1) { ey = p.jv > 3 ? 1.09 : p.jv < -4 ? 1.05 : .97; ex = 2 - ey } if (J.fase === 'conta' && !calma()) { ex = 1 }
-      if (ps === 'tonto' && !p.voa) gira = sin(q12 * 26) * .09; let maior = 1; if (p.voa && !fim) { /* preto de fuligem: sobe até o meio da tela, para no ar, pisca e cai */ const d = t - luzBoom, kx = p.x > 0 ? 1 : -1; if (!calma()) { const u = cl(d / .5), e = sobe(u), q = max(0, d - 1.15); x = mist(p.x, p.x * .35, e); z = mist(p.z, 4.6, e); y = e * .9 + (u >= 1 && !q ? sin(q12 * 9) * .1 : 0) + q * 5 - q * q * 34; gira = u < 1 ? -kx * floor(u * 6) / 6 * TAU : -kx * P12(q) * 5; maior = mist(1, 1.4, e); if (y < -14) return } }
-      const M = A.gente, hh = ALT * at[3] / 300 * maior, [cx, cy] = CABECA[k][ps] || CABECA[k].b, bx = f * (cx - at[4] / at[2]) * hh * at[2] / at[3] * ex, by = (.985 - cy) * hh * ey - .22; if (tem && !voando) bomba(J, x, y, z, t, 1, bx, by);
-      cor(); dePe('gente', k + '-' + ps, x, y, z, hh, { f, ex, ey, gira, ax: at[4] / at[2], ay: .99 }); cor();
-      if (voando && vooBomba.de !== p.lado) { const o = J.P[1 - p.i], kv = cl((t - vooBomba.t0) / .2); bomba(J, mist(o.x, p.x, kv), mist(o.y, p.y, kv) + sin(kv * 3.14) * 1.4, mist(o.z, p.z, kv), t) }
-      if (J.inv > 0 && !fim && J.fase === 'joga') dePe('coisas', 'estrelas', x, y, z, .72, { ay: .5, dy: p.lado === eu ? 3.15 : tem ? 5.5 : 3.8, ex: cos(q12 * 5) });
-      if (p.lado === eu && !fim && J.fase !== 'boom') { const dy = (tem ? 5.6 : J.inv > 0 ? 3.7 : 3.3) + sin(q12 * 6) * .1; cor(.07, .063, .06); dePe('coisas', 'seta', x, y, z, 1.62, { ay: 1, dy: dy - .2, ex: 1.12 }); cor(1, .8, .24); dePe('coisas', 'seta', x, y, z, 1.22, { ay: 1, dy }); cor() }
-      if (tem && J.resta < .5 && J.fase === 'joga') { const g = (t * 2.2 + p.i) % 1; cor(1, 1, 1, 1 - g); dePe('coisas', 'suor', x, y, z, .55, { ay: .5, dx: -f * (.9 + g * .5), dy: 2.2 + g * .4 }); cor() }
+      const s = vivo(J, p, t), cm = calma(), v = hypot(p.vx, p.vz), tem = J.A.dono === p.lado && J.fase !== 'boom' && !fim, voo = vooBomba && t - vooBomba.t0 < VOO, voando = voo && vooBomba.de !== p.lado; let [k, ps] = pose(J, p, tem && !voando, t); const noAr = p.y > .12 && abs(p.jv) > .5, monta = /^[cb][123]$/.test(ps), corre = monta && !noAr, carrega = ps[0] === 'b', d = min(dt, .05);
+      if (J.fase === 'joga' && p.y < .05) { s.d += v * dt * VOLTA[k]; const pisou = floor(s.d * 2); if (v > 3 && pisou !== s.po) { s.po = pisou; solto('po1', p.x - p.vx * .06, .05, p.z - p.vz * .06, .62, .36, { cresce: .6, quadros: ['po1', 'po2', 'po3'], vx: -p.vx * .12, vy: .5 }) } }
+      if (monta) ps = carrega ? 'bcorre' : 'corre'; let x = p.x, y = p.y, z = p.z, f = p.face, gira = 0;
+      /* trocou de pose, pulou, caiu, levou: o corpo amassa e volta */
+      if (dt && !cm) { if (ps !== s.ps) { if (s.ps) s.qv += ps === 'tonto' ? -3.2 : 1.5; s.ps = ps } if (noAr && !s.ar) s.qv += 3.4; if (!noAr && s.ar) { s.qv -= min(5.2, 1.6 + abs(s.jv) * .34); s.bv -= 5 } s.ar = noAr; s.jv = p.jv; for (let i = 0; i < 2; i++) { mola(s, 'q', 'qv', d / 2, 420, 17); mola(s, 'b', 'bv', d / 2, 260, 11) } const ac = cl((p.vx - s.vx) / max(d, .004) / 60, -1, 1); s.vx = p.vx; s.ax += (ac - s.ax) * min(1, d * 9); const inc = corre ? -p.vx * .014 - s.ax * .1 : noAr ? -p.vx * .02 : 0; s.gira += (inc - s.gira) * min(1, d * 12); s.lado += (f - s.lado) * min(1, d * 22); if (abs(f - s.lado) < .04) s.lado = f } else { s.lado = f; s.ps = ps; s.gira = s.q = s.b = 0 }
+      if (!cm && abs(s.lado) < .999) f = (s.lado < 0 ? -1 : 1) * max(.55, abs(s.lado)); gira = s.gira; let ey = 1 + cl(s.q, -.24, .24), respira = /fica|vence|perde/.test(ps) && !cm ? sin(t * (tem ? 11 : 4.4) + p.i) * .02 : 0; ey += respira; if (noAr && !cm) ey += cl(p.jv * .008, -.05, .09); let ex = 1 / ey;
+      if (ps === 'vence' && !cm) { const h = (t * 2.3 + p.i * .5) % 1, u = 4 * h * (1 - h); y += u * .62; ey *= 1 + (h < .12 || h > .88 ? -.1 : .03); ex = 1 / ey } if (ps === 'tonto' && !p.voa) gira += sin(t * 24) * .1; let maior = 1;
+      if (p.voa && !fim) { /* preto de fuligem: sobe até o meio da tela, para no ar, pisca e cai */ const e0 = t - luzBoom, kx = p.x > 0 ? 1 : -1; if (!cm) { const u = cl(e0 / .5), e = sobe(u), q = max(0, e0 - 1.15); x = mist(p.x, p.x * .35, e); z = mist(p.z, 4.6, e); y = e * .9 + (u >= 1 && !q ? sin(t * 9) * .1 : 0) + q * 5 - q * q * 34; gira = u < 1 ? -kx * sobe(u) * TAU : -kx * q * 5; maior = mist(1, 1.4, e); if (y < -14) return } }
+      const fase = s.d * TAU, m = GE.q[k + '-' + ps]; if (!m) return; const pecas = /corre$/.test(ps), aereo = cl(p.jv, -11, 11);
+      dobra = cm || p.voa ? null : { k, forca: 1, corre, senta: ps === 'perde', f: fase, f2: corre ? fase * 2 : t * (ps === 'vence' ? 14 : noAr ? 9 : 2.6) + p.i * 2, amp: corre ? 15 : ps === 'vence' ? 12 : ps === 'tonto' ? 10 : k === 'co' ? 4 : 5, cai: noAr ? aereo * 2.6 : corre ? -4 : 0, vento: corre ? -6 : 0, braco: corre ? (carrega ? 5 : 9) : tem ? 5 : ps === 'vence' ? 9 : 0, alto: carrega || ps === 'vence' };
+      const pulinho = corre && !noAr && !cm ? abs(sin(fase + .25)) * .085 : 0, b = { p: mundo(x, y + pulinho, z), u: UN * maior, f, ex, ey, c: cos(gira), s: sin(gira), gy: p.voa || ps === 'tonto' ? 1.4 : 0, cx: m[6], cy: m[7] }, Q = GE.quadril[k + '-' + ps]; b.gy *= maior;
+      /* a bomba fica atrás da mão, no alto da cabeça */
+      if (tem && !voando) { const [bx, by] = ps === 'bcorre' ? TOPO[k] : [(CABECA[k][ps] || CABECA[k].b)[0] * m[2], (CABECA[k][ps] || CABECA[k].b)[1] * m[3]], [tx, ty] = torce(bx, by), a = (tx - b.cx) * b.u * f * ex, c = (b.cy - ty) * b.u * ey; bomba(J, x, y + pulinho, z, t, 1, a * b.c - c * b.s, a * b.s + c * b.c - .22 + cl(s.b * .6, -.3, .4), -s.gira * .8 - s.ax * .12) }
+      cor(); if (pecas) { const i = noAr ? (p.jv > 0 ? 14 : 3) : floor((s.d % 1 + 1) % 1 * 16), pe = (j, qx, qy) => { const L = GE.q[k + '-p' + j]; peca(b, k + '-p' + j, qx + L[4], qy + L[5], 1, 1) }; pe((noAr ? (p.jv > 0 ? 6 : 13) : i + 8) % 16, Q[0], Q[1]); peca(b, k + '-' + ps, m[4], m[5], 12, 10); pe(i, Q[2], Q[3]) } else peca(b, k + '-' + ps, m[4], m[5], dobra ? 12 : 1, dobra ? 10 : 1);
+      /* pisca de vez em quando, às vezes duas seguidas */
+      const Z = GE.q[k + '-' + ps + '-z']; if (Z && !cm) { if (t > s.z || t < s.h) { s.h = t; s.z = t + (Math.random() < .25 ? .3 : 1.6 + Math.random() * 2.6) } if (t - s.h < .11) peca(b, k + '-' + ps + '-z', m[4] + Z[4], m[5] + Z[5], 2, 2) } dobra = null; cor();
+      if (voando) { const o = J.P[1 - p.i], kv = cl((t - vooBomba.t0) / VOO), onde = u => [mist(o.x, p.x, u), mist(o.y, p.y, u) + sin(u * 3.14) * 1.9, mist(o.z, p.z, u)]; if (!cm) for (const [at, al] of [[.3, .16], [.18, .3]]) { const u = suave(cl(kv - at)); if (kv > at) { cor(.07, .063, .06, al); dePe('coisas', 'r6', ...onde(u), 2.35, { ay: .98, dy: 2.5 }) } } cor(); const vg = cm ? 0 : -suave(kv) * TAU * p.face; bomba(J, ...onde(suave(kv)), t, 1, sin(vg) * MEIO, 2.5 + MEIO * (1 - cos(vg)), vg); s.bv = -7 }
+      if (J.inv > 0 && !fim && J.fase === 'joga') dePe('coisas', 'estrelas', x, y, z, .72, { ay: .5, dy: p.lado === eu ? 3.15 : tem ? 5.5 : 3.8, ex: cos(cm ? 0 : t * 5) });
+      if (p.lado === eu && !fim && J.fase !== 'boom') { const dy = (tem ? 5.6 : J.inv > 0 ? 3.7 : 3.3) + (cm ? 0 : sin(t * 6) * .1); cor(.07, .063, .06); dePe('coisas', 'seta', x, y, z, 1.62, { ay: 1, dy: dy - .2, ex: 1.12 }); cor(1, .8, .24); dePe('coisas', 'seta', x, y, z, 1.22, { ay: 1, dy }); cor() }
+      if (tem && J.resta < .5 && J.fase === 'joga') for (const g0 of [0, .5]) { const g = (t * 1.9 + p.i + g0) % 1; cor(1, 1, 1, 1 - g); dePe('coisas', 'suor', x, y, z, .5, { ay: .5, dx: (g0 ? 1 : -1) * p.face * (.9 + g * .7), dy: 2.3 + g * .7 - g * g * .9, gira: (g0 ? -1 : 1) * p.face * .5 }); cor() }
     }
     const COS = [], SEN = []; for (let i = 0; i <= 64; i++) { COS.push(cos(i / 64 * TAU)); SEN.push(sin(i / 64 * TAU)) }
     function tampo() { if (!usa('tampo')) return; cor(); const c = noTambor(0, 0, 0), P = COS.map((x, i) => noTambor(x * RT, 0, SEN[i] * RT)); for (let i = 0; i < 64; i++) { vt(c, .5, .5); vt(P[i], .5 + COS[i] * .5, .5 + SEN[i] * .5); vt(P[i + 1], .5 + COS[i + 1] * .5, .5 + SEN[i + 1] * .5) } tinta(0, 1) }

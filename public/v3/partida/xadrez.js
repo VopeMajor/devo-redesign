@@ -23,7 +23,7 @@
   const guarda = v => { try { localStorage.setItem('devo-xadrez', JSON.stringify(v)) } catch { } }, le = () => { try { return JSON.parse(localStorage.getItem('devo-xadrez')) || {} } catch { return {} } };
   const { esc } = CD, ic = n => `<img src="${IMG('xi-' + n)}" alt="" draggable="false">`, bi = (n, id, rot, cls = '') => `<button type="button" class="xz-ic ${cls}" id="${id}" aria-label="${rot}">${ic(n)}</button>`;
   const agora = () => performance.now();
-  const sobe = k => 1 - (1 - k) ** 3, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mist = (a, b, k) => a + (b - a) * k, passo = t => Math.floor(t * 12) / 12;
+  const sobe = k => 1 - (1 - k) ** 3, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mist = (a, b, k) => a + (b - a) * k, passo = t => t;
 
   /* ---------- as folhas de desenho, carregadas uma vez ---------- */
   /* o "Auto" lembra por uma semana o que este aparelho aguenta, se for lento em duas partidas */
@@ -91,7 +91,7 @@ ${demo ? `<section class="xz-jav" aria-live="polite"><i id="xzJ" aria-hidden="tr
     function efeito(g, n, x, y, l, a = 1, gira = 0, f = 1) { const I = F[3]; if (!I) return; const e = I.width / 4; g.save(); g.globalAlpha = a; g.translate(x, y); if (gira) g.rotate(gira); g.scale(f, 1); g.drawImage(I, n % 4 * e, (n >> 2) * e, e, e, -l / 2, -l / 2, l, l); g.restore() }
     const sombra = (g, x, y, l, a = .5) => { g.fillStyle = `rgba(20,12,4,${a})`; g.beginPath(); g.ellipse(x, y, l * .36, l * .12, 0, 0, 7); g.fill() };
 
-    /* onde cada peça está no instante t (em casas: u, v; altura z), com pose e amassado em 12 quadros por segundo */
+    /* onde cada peça está no instante t (em casas: u, v; altura z), com pose e amassado; `molha` depois liga um estado no outro, como borracha */
     /* ninguém em fila de soldadinho: metade olha para dentro, os peões variam, e quem anda fica virado para onde foi */
     const PEOES = { w: [1, -1, 1, 1, -1, 1, -1, -1], b: [-1, 1, 1, -1, 1, -1, -1, 1] }, olha = u => (u.f ||= (c => u.t === 'p' ? PEOES[u.c][c] : { a: 1, b: 1, c: 1, d: 1, e: -1, f: -1, g: -1, h: -1 }['abcdefgh'[c]])(sq(u.s).c)) * (base === 'w' ? 1 : -1);
     function estado(u, t) {
@@ -99,7 +99,7 @@ ${demo ? `<section class="xz-jav" aria-live="polite"><i id="xzJ" aria-hidden="tr
       if (mate && mate.rei === u.id && calma()) { o.pose = 'apanha'; return o }
       if (mate && mate.rei === u.id) { const k = cl((t - mate.t0) / 1.1), q = passo(k * 1.1) / 1.1; o.pose = 'apanha'; o.sy = 1 - .86 * q ** 2; o.sx = 1 + .55 * q ** 2; o.x = k < .5 ? Math.sin(t * 40) * .03 : 0; if (k > .92) o.a = 0; o.poca = k; return o }
       if (mate && mate.vence === u.c && !calma()) { const k = passo(t - mate.t0 + u.id * .13) % .6 / .6; o.z = Math.abs(Math.sin(k * Math.PI)) * .16; return o }
-      if (!an) { if (xeque && u.t === 'k' && u.c === j.turn()) { o.pose = 'apanha'; if (!calma() && t < tremeAte) o.x = Math.sin(t * 46) * .035 } if (sel === u.s && !calma()) { const k = passo(t) % .5 / .5; o.sy = 1 + Math.sin(k * 6.28) * .05; o.sx = 2 - o.sy; o.z = .1 + Math.abs(Math.sin(k * 3.14)) * .12 } if (pule && pule.id === u.id) { const k = cl((t - pule.t0) / .42); o.z = Math.sin(k * Math.PI) * .14; o.sy = k >= 1 ? 1 : k < .15 || k > .88 ? .9 : 1.05; o.sx = 2 - o.sy } return o }
+      if (!an) { if (xeque && u.t === 'k' && u.c === j.turn()) { o.pose = 'apanha'; if (!calma() && t < tremeAte) o.x = Math.sin(t * 46) * .035 } if (sel === u.s && !calma()) { const k = passo(t) % .5 / .5; o.sy = 1 + Math.sin(k * 6.28) * .05; o.sx = 2 - o.sy; o.z = .1 + Math.abs(Math.sin(k * 3.14)) * .12 } if (pule && pule.id === u.id && pule.g) { const k = cl((t - pule.t0) / pule.dur), s = Math.sin(k * Math.PI); if (pule.g === 1) { o.sy = 1 + Math.sin(k * 6.28) * -.1 * (k < .5 ? 1 : .9); o.sx = 2 - o.sy } else if (pule.g === 2) { const v = cl(k < .5 ? k * 6 : (1 - k) * 6); o.f *= Math.cos(v * Math.PI); if (Math.abs(o.f) < .2) o.f = o.f < 0 ? -.2 : .2; o.z = Math.sin(v * Math.PI) * .06 } else { o.x = Math.sin(k * 25) * .03 * s; o.sy = 1 + .05 * s; o.sx = 2 - o.sy } } else if (pule && pule.id === u.id) { const k = cl((t - pule.t0) / .42); o.z = Math.sin(k * Math.PI) * .14; o.sy = k >= 1 ? 1 : k < .15 || k > .88 ? .9 : 1.05; o.sx = 2 - o.sy } return o }
       const T = t - an.t0, A = an;
       if (u.id === A.id) {
         const a = uv(A.de), b = uv(A.pa), du = b.u - a.u, dv = b.v - a.v, L = Math.hypot(du, dv) || 1; o.f = du ? Math.sign(du) : olha(u); o.u = a.u + .5; o.v = a.v + pe(); const cr = .11, qT = passo(T);
@@ -115,6 +115,15 @@ ${demo ? `<section class="xz-jav" aria-live="polite"><i id="xzJ" aria-hidden="tr
       if (A.vic && u.id === A.vic.id) { const a = uv(A.de), b = uv(A.vic.s); o.f = a.u <= b.u ? -1 : 1; if (T > A.susto) { o.pose = 'apanha'; o.z = T < A.susto + .16 ? .16 : 0; o.x = Math.sin(t * 44) * .03 } if (T >= A.imp) { const k = passo(T - A.imp); o.sy = k < .09 ? .4 : .12; o.sx = 1.5; if (k > .1) o.a = 0 } return o }
       if (A.roq && u.id === A.roq.id) { const a = uv(A.roq.de), b = uv(A.roq.pa), k = cl((T - .16) / (A.dur - .26)); o.u = a.u + .5 + (b.u - a.u) * sobe(k); o.v = a.v + pe(); o.pose = k > 0 && k < 1 ? 'salta' : 'fica'; o.f = b.u < a.u ? -1 : 1; o.z = Math.sin(k * Math.PI) * .25 }
       return o;
+    }
+    /* cada peça tem mola: amassa ao trocar de pose, estica na subida, inclina para onde vai e balança ao parar */
+    const molas = new Map(); let mexeu = 0;
+    function molha(u, o, t) {
+      let c = molas.get(u.id); if (!c || calma()) { molas.set(u.id, { x: 1, vx: 0, g: 0, vg: 0, u: o.u, z: o.z, p: o.pose, f: o.f, t }); return }
+      const d = Math.min(.05, t - c.t); if (t - c.t > .25) { c.u = o.u; c.z = o.z; c.p = o.pose; c.f = o.f; c.vx = c.vg = 0 } c.t = t; if (d <= 0) { o.sx *= 2 - c.x; o.sy *= c.x; o.g = c.g; return }
+      if (o.pose !== c.p) { c.vx += o.pose === 'bate' ? -3.4 : o.pose === 'apanha' ? 2.6 : 1.7; c.p = o.pose } const vu = (o.u - c.u) / d, vz = (o.z - c.z) / d; c.u = o.u; c.z = o.z;
+      const n = 3, h = d / n, alvo = cl(vu * .035, -.2, .2); for (let i = 0; i < n; i++) { c.vx += (-380 * (c.x - 1) - 15 * c.vx) * h; c.x += c.vx * h; c.vg += (-210 * (c.g - alvo) - 11 * c.vg) * h; c.g += c.vg * h }
+      c.x = cl(c.x, .72, 1.3); const e = cl(vz * .012, -.05, .07); o.sy *= c.x + e; o.sx *= 2 - c.x - e; o.g = c.g; if (Math.abs(c.x - 1) > .004 || Math.abs(c.vx) > .06 || Math.abs(c.g) > .004 || Math.abs(c.vg) > .05) mexeu = t;
     }
     let lupa = 1, enquadra = null, perto = false; const custo = [], passos = []; let ultQ = 0, teto = aparelho(), xeque = j.inCheck(), tremeAte = 0;
 
@@ -138,14 +147,14 @@ ${demo ? `<section class="xz-jav" aria-live="polite"><i id="xzJ" aria-hidden="tr
       const pingo = a => { const p = uv(a.s), x = px(p.u + .5, p.v + .5), y = py(p.v + .5), l = G.c * w(p.v + .5); g.fillStyle = '#f6e9c8'; g.beginPath(); g.ellipse(x, y, l * .24, l * .19, 0, 0, 7); g.fill(); g.fillStyle = '#14100c'; g.beginPath(); g.ellipse(x, y, l * .17, l * .13, 0, 0, 7); g.fill(); g.beginPath(); g.arc(x + l * .2, y - l * .13, l * .035, 0, 7); g.arc(x - l * .19, y + l * .15, l * .028, 0, 7); g.fill() };
       for (const a of alvos) if (a.cap) { const p = uv(a.s); g.strokeStyle = '#f6e9c8'; g.lineWidth = lw * 2.6; quad(g, p.u, p.v, .06); g.stroke(); g.strokeStyle = '#a3271f'; g.lineWidth = lw * 1.5; g.stroke() }
       if (foco) { const p = uv(foco); g.setLineDash([7, 5]); g.strokeStyle = '#f6e9c8'; g.lineWidth = lw * 2.6; quad(g, p.u, p.v, .1); g.stroke(); g.strokeStyle = '#14100c'; g.lineWidth = lw * 1.2; g.stroke(); g.setLineDash([]) }
-      fx = fx.filter(f => t - f.t0 < f.dur); const chao = fx.filter(f => f.chao), ar = fx.filter(f => !f.chao); const L = un.map(u => ({ u, o: estado(u, t) })).sort((a, b) => a.o.v - b.o.v || a.o.z - b.o.z);
+      fx = fx.filter(f => t - f.t0 < f.dur); const chao = fx.filter(f => f.chao), ar = fx.filter(f => !f.chao); const vivas = an || mate || sel || xeque || pule || t - mexeu < .6, L = un.map(u => { const o = estado(u, t); if (vivas) molha(u, o, t); return { u, o } }).sort((a, b) => a.o.v - b.o.v || a.o.z - b.o.z);
       for (const f of chao) pintaFx(g, f, t);
       const vejo = []; if (!an || mate) { const rei = (xeque || mate) && un.find(u => mate ? u.id === mate.rei : u.t === 'k' && u.c === j.turn()); if (rei) vejo.push([rei.s, .62, rei.id]); if (sel) { vejo.push([sel, .5]); for (const a of alvos) vejo.push([a.s, .5]) } }
       const tapa = u => { const p = uv(u.s), s = G.c * w(p.v + pe()), h = alt(u.t) * s, x = px(p.u + .5, p.v + pe()), y = py(p.v + pe()); if (u.s === sel) return false; return vejo.some(([k, z, id]) => { if (k === u.s || id === u.id) return false; const a = uv(k); if (a.v >= p.v) return false; const X = px(a.u + .5, a.v + .5), Y = py(a.v + z + .2); return Math.abs(X - x) < s * .5 && Y > y - h * .97 && Y < y }) };
-      for (const { u, o } of L) { const s = G.c * w(o.v), x = px(o.u, o.v) + o.x * s, y = py(o.v); if (o.poca !== undefined && o.poca > .3) efeito(g, o.poca > .97 ? 2 : 2, x, y, s * 2.1 * cl((o.poca - .3) * 1.6), 1); if (o.a <= 0 || Z && (x + s * 1.7 < Z.x || x - s * 1.7 > Z.x + Z.w || y + s * .4 < Z.y || y - s * 3.4 > Z.y + Z.h)) continue; const al = vejo.length && tapa(u) ? o.a * (mate ? 1 - cl((t - mate.t0 - .5) / .4) : .5) : o.a; if (al <= 0) continue; sombra(g, x, y, s * (1 - Math.min(.5, o.z * .3)) * mist(1, .8, cima), .5 * al); peca(g, u.t, u.c, o.pose, x, y - o.z * s, alt(u.t) * s, { f: o.f, sx: o.sx, sy: o.sy, a: al }) }
+      for (const { u, o } of L) { const s = G.c * w(o.v), x = px(o.u, o.v) + o.x * s, y = py(o.v); if (o.poca !== undefined && o.poca > .3) efeito(g, o.poca > .97 ? 2 : 2, x, y, s * 2.1 * cl((o.poca - .3) * 1.6), 1); if (o.a <= 0 || Z && (x + s * 1.7 < Z.x || x - s * 1.7 > Z.x + Z.w || y + s * .4 < Z.y || y - s * 3.4 > Z.y + Z.h)) continue; const al = vejo.length && tapa(u) ? o.a * (mate ? 1 - cl((t - mate.t0 - .5) / .4) : .5) : o.a; if (al <= 0) continue; sombra(g, x, y, s * (1 - Math.min(.5, o.z * .3)) * mist(1, .8, cima), .5 * al); peca(g, u.t, u.c, o.pose, x, y - o.z * s, alt(u.t) * s, { f: o.f, sx: o.sx, sy: o.sy, a: al, gira: o.g || 0 }) }
       for (const a of alvos) if (!a.cap) pingo(a); else { const p = uv(a.s), s = G.c * w(p.v + .8); efeito(g, 5, px(p.u + .86, p.v + .8), py(p.v + .84), s * .52, 1, -.12) }
       for (const f of ar) pintaFx(g, f, t);
-      if (Z) g.restore(); custo.push(performance.now() - c0); if (custo.length > 600) custo.shift(); visto++; if (an || fx.length || trans || pule && t - pule.t0 < .45 || mate && t - mate.t0 < 4 || xeque && t < tremeAte) segueQuadro(); else { ultQ = 0; if (pule) { pule = null; pede(); return } zona = null; if (sel && !calma()) { const u = un.find(u => u.s === sel); zona = u && area([sel]); clearTimeout(tick); ultQ = 0; tick = setTimeout(segueQuadro, 84) } }
+      if (Z) g.restore(); custo.push(performance.now() - c0); if (custo.length > 600) custo.shift(); visto++; if (an || fx.length || trans || pule && t - pule.t0 < (pule.dur || .45) + .03 || mate && t - mate.t0 < 4 || xeque && t < tremeAte || t - mexeu < .05) segueQuadro(); else { ultQ = 0; if (pule) { pule = null; pede(); return } zona = null; if (sel && !calma()) { const u = un.find(u => u.s === sel); zona = u && area([sel]); clearTimeout(tick); ultQ = 0; tick = setTimeout(segueQuadro, aj.graf === 'low' ? 60 : 12) } }
     }
     function pintaFx(g, f, t) { const k = (t - f.t0) / f.dur; if (k < 0) return; const u = f.u2 === undefined ? f.u : mist(f.u, f.u2, k), v = f.v2 === undefined ? f.v : mist(f.v, f.v2, k), s = G.c * w(v), x = px(u, v), y = py(v) - ((f.z || 0) + (f.arco ? Math.sin(k * Math.PI) * f.arco : 0)) * s; efeito(g, f.n, x, y, s * f.l * (f.cresce ? mist(.6, 1, sobe(cl(k * 2.5))) : 1), f.some ? cl((1 - k) * 2.2) : 1, f.gira ? passo(t) * 9 : 0) }
     const segueQuadro = () => { if (!raf && S.viva()) raf = requestAnimationFrame(pinta) }, pede = () => { cheia = true; segueQuadro() };
@@ -320,7 +329,7 @@ ${demo ? `<section class="xz-jav" aria-live="polite"><i id="xzJ" aria-hidden="tr
     const ro = new ResizeObserver(() => { mede(); pintaLances(); if (enquadra) return enquadra(false); pintaBase(); poeCasas(); pede() }); ro.observe(palco);
     for (const n of ['xz-t-rubro', 'xz-t-campo', 'xz-t-botao', 'xz-rubro', 'xz-tinta', 'xi-x', 'xi-seta']) new Image().src = IMG(n); // os papéis já abrem com a arte pronta
     monteUn(); mede(); fazCasas(); pintaLances(); pintaChat(); if (demo) fala(-1); else rede = SIS.sala({ ms: 800, bate, chega: daSala, cai: queda, some: semSala }); const pronto = veste();
-    const tm = setInterval(() => { placas(); if (!an && !sel && !fx.length && !xeque && !painel && corre && !calma() && aj.graf !== 'low' && document.visibilityState === 'visible' && Math.random() < .06) { const L = un.filter(u => u.c === j.turn()); pule = { id: L[Math.floor(Math.random() * L.length)].id, t0: agora() / 1000 }; zona = area([un.find(u => u.id === pule.id).s]); segueQuadro() } }, 250);
+    const tm = setInterval(() => { placas(); if (!an && !sel && !fx.length && !xeque && !painel && corre && !calma() && aj.graf !== 'low' && document.visibilityState === 'visible' && Math.random() < .16) { const L = un.filter(u => u.c === j.turn()); pule = { id: L[Math.floor(Math.random() * L.length)].id, t0: agora() / 1000, g: Math.floor(Math.random() * 4) }; pule.dur = [.45, .7, 1.2, .6][pule.g]; zona = area([un.find(u => u.id === pule.id).s]); segueQuadro() } }, 250);
     /* 3, 2, 1, JÁ: os dois aparelhos contam pelo relógio do servidor; quem chega depois da largada entra direto */
     function conta() {
       if (demo) { inicio = 1; placas(); return $('#xzM').focus({ preventScroll: true }) } if (acabou) return; if (!daqui) { diz('Arrumando a mesa…'); return depois(conta, 100) } /* sem a primeira resposta não há relógio nem posição para mostrar */ sinc(); if (acabou || selado) return;

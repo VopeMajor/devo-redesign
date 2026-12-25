@@ -8,10 +8,10 @@ import * as schema from './schema'
  *
  * - Cloudflare Workers (produção via OpenNext): um Worker não pode reaproveitar sockets entre
  *   requisições ("Cannot perform I/O on behalf of a different request"). Por isso cada requisição
- *   ganha o próprio Pool, guardado num WeakMap pela `ctx` da requisição, com `maxUses: 1` como
- *   recomenda a doc do OpenNext (opennext.js.org/cloudflare/howtos/db): cada conexão atende uma
- *   consulta/transação e é fechada. Quem mantém as conexões quentes com o Neon é o Hyperdrive
- *   (binding `HYPERDRIVE`); sem ele, cai para `DATABASE_URL` direto.
+ *   ganha o próprio Pool, guardado num WeakMap pela `ctx` da requisição. Dentro dela a conexão é reaproveitada:
+ *   abrir uma por consulta (`maxUses: 1`) fazia cada consulta da partida custar quatro apertos de mão com o Neon,
+ *   e a Sala pergunta várias vezes por segundo. No fim da requisição o Worker fecha o que ficou aberto. Com o
+ *   Hyperdrive (binding `HYPERDRIVE`) as conexões ficam quentes; sem ele, cai para `DATABASE_URL` direto.
  * - Node (`next dev`, `next start` do CI de capturas, qualquer host fora da Cloudflare): um Pool
  *   global comum lendo `DATABASE_URL`, como sempre foi.
  *
@@ -43,7 +43,7 @@ function current(): Conn {
     let conn = perRequest.get(cf.ctx)
     if (!conn) {
       const connectionString = cf.env.HYPERDRIVE?.connectionString ?? cf.env.DATABASE_URL ?? process.env.DATABASE_URL
-      const pool = new Pool({ connectionString, maxUses: 1 })
+      const pool = new Pool({ connectionString })
       conn = { pool, db: drizzle(pool, { schema }) }
       perRequest.set(cf.ctx, conn)
     }
