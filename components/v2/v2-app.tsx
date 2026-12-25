@@ -47,9 +47,9 @@ import './v2-telas.css'
  * Os sistemas abrem janelas; cada tela entra nas próximas etapas do plano (PLANO-PUBLICACAO.md).
  */
 
-const barlow = Barlow({ subsets: ['latin', 'latin-ext'], weight: ['400', '500', '600', '700'], variable: '--v2-barlow' })
-const barlowCond = Barlow_Semi_Condensed({ subsets: ['latin', 'latin-ext'], weight: ['500', '600', '700'], variable: '--v2-barlow-cond' })
-const jersey = Jersey_15({ subsets: ['latin'], weight: '400', variable: '--v2-jersey' })
+const barlow = Barlow({ subsets: ['latin', 'latin-ext'], weight: ['400', '500', '600', '700'], variable: '--v2-barlow', preload: false })
+const barlowCond = Barlow_Semi_Condensed({ subsets: ['latin', 'latin-ext'], weight: ['500', '600', '700'], variable: '--v2-barlow-cond', preload: false })
+const jersey = Jersey_15({ subsets: ['latin'], weight: '400', variable: '--v2-jersey', preload: false })
 const FONTES_V2 = [barlow.variable, barlowCond.variable, jersey.variable].join(' ')
 
 /** Fontes dos apps do protótipo que ainda virão (Cinzel, EB Garamond, VT323…): pelo Google, como no protótipo. */

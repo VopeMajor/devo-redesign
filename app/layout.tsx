@@ -18,40 +18,40 @@ import './globals.css'
  */
 const cfBeaconToken = process.env.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN?.trim()
 
-const cardBanner = Almendra({ subsets: ['latin'], weight: '700', variable: '--font-card-banner' })
-const cardTitle = Cinzel({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-card-title' })
-const cardBody = EB_Garamond({ subsets: ['latin'], weight: ['400', '500'], style: ['normal', 'italic'], variable: '--font-card-body' })
+const cardBanner = Almendra({ subsets: ['latin'], weight: '700', variable: '--font-card-banner', preload: false })
+const cardTitle = Cinzel({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-card-title', preload: false })
+const cardBody = EB_Garamond({ subsets: ['latin'], weight: ['400', '500'], style: ['normal', 'italic'], variable: '--font-card-body', preload: false })
 
 const sans = IBM_Plex_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
-  variable: '--font-plex-sans',
+  variable: '--font-plex-sans', preload: false,
 })
 
 const mono = IBM_Plex_Mono({
   subsets: ['latin'],
   weight: ['400', '500'],
-  variable: '--font-plex-mono',
+  variable: '--font-plex-mono', preload: false,
 })
 
 const serif = Cormorant_Garamond({
   subsets: ['latin'],
   // 300 = serifada fina dos títulos do interior (RECORD FILE, CARTAS DEVO)
   weight: ['300', '400', '500', '600'],
-  variable: '--font-cormorant',
+  variable: '--font-cormorant', preload: false,
 })
 
 /** Fonte de impacto do "Tribunal do Relógio": números grandes e títulos curtos (ver IDENTIDADE.md). */
 const impact = Oswald({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-oswald',
+  variable: '--font-oswald', preload: false,
 })
 
 const blackletter = UnifrakturMaguntia({
   subsets: ['latin'],
   weight: '400',
-  variable: '--font-unifraktur',
+  variable: '--font-unifraktur', preload: false,
 })
 
 export const metadata: Metadata = {

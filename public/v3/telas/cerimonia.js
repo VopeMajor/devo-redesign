@@ -125,6 +125,6 @@
   function entra() { const t = document.querySelector('.tela.ce-tranca:not(.sai)'); if (!t || t._livre || preso(t.dataset.porta)) return; t._livre = true; document.dispatchEvent(new CustomEvent('destranca')); SIS.refaz(true); if (!SIS.naJanela) PONTE.viu(SIS.atual()) }
   function ve() { marca(); entra(); if (SIS.naJanela) return; const ped = pedidas(); na.forEach(k => ped.includes(k) || na.delete(k)); const ids = ped.filter(k => !na.has(k)); if (!ids.length) return; ids.forEach(k => na.add(k)); const jogos = ids.includes('jogos'), resto = ids.filter(k => k !== 'jogos'); if (resto.length) abre(resto); if (jogos) abre(['jogos']) }   // a Sala tem o texto próprio: cerimônia só dela
   document.addEventListener('ponte', ve);
-  window.CER = { S, trancado, abre, preso, id: titulo => Object.keys(S).find(k => S[k].nome === titulo || (titulo === 'Poço' && k === 'poco')) };
+  window.CER = { S, trancado, abre, preso, ocupada, aberta: () => aberta || !!fila.length, id: titulo => Object.keys(S).find(k => S[k].nome === titulo || (titulo === 'Poço' && k === 'poco')) };
   (SIS.aoMontar = SIS.aoMontar || []).push(() => { marca(); setTimeout(() => { ve(); if (prova.length) abre(prova) }, q.has('foto') ? 300 : 1200) });
 })();

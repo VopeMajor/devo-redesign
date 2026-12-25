@@ -56,6 +56,7 @@
       }
       let CK, HJ, marcado; const puxa = () => { const c = SIS.ciclo(); CK = c.CK; HJ = c.HOJE; marcado = c.marcado }; puxa();
       const T = []; const depois = (f, ms) => T.push(setTimeout(f, ms));
+      if (!SIS.naJanela) { const chama = n => PONTE.chama('melissa-calendario') || (n && depois(() => chama(n - 1), 1500)); depois(() => chama(4), 900) }   // a Melissa apresenta o Calendário na primeira visita
       let mes = new Date(HOJE.getFullYear(), HOJE.getMonth(), 1), sel = new Date(HOJE);
       const MIN = new Date(HOJE.getFullYear(), HOJE.getMonth() - 1, 1), MAX = new Date(HOJE.getFullYear(), HOJE.getMonth() + 12, 1);
 
@@ -72,7 +73,7 @@
     <div class="celas" id="clCelas" role="rowgroup"></div>
   </div>
   <ul class="legenda" aria-label="Legenda"><li class="atencao"><i></i>Fique atento</li><li class="folga"><i></i>Dia de folga</li><li class="hoje"><i></i>Hoje</li></ul>
-  <div class="dia" id="clDia"></div>
+  <div class="dia-cx">${SIS.naJanela ? '' : '<button type="button" class="rever" id="clRever" aria-label="Rever a apresentação da Melissa" title="Rever a apresentação da Melissa"><img src="/v3/melissa/sorriso.webp" alt=""></button>'}<div class="dia" id="clDia"></div></div>
 </section>
 <section class="cl-ck sis-janela" id="clCk" aria-labelledby="clCkT">${LUZ}
   <header class="cab"><span class="ex">${PRESENTE.replace('viewBox="0 0 40 40"', 'viewBox="0 0 40 40" class="ic-cab"')}</span><h2 id="clCkT">Presença</h2><span class="num" id="clCkN">Dia ${HJ + 1} de ${CK.length}</span></header>
@@ -96,6 +97,7 @@
     
   </button></li>`).join('')}${proximos.length > 5 ? `<li class="mais">e mais ${proximos.length - 5} · veja no Mês</li>` : ''}</ul><p class="rodape">Toque para ver no mês</p>` : '<p class="vazio">Nada programado por enquanto. A Companhia avisa quando houver.</p>'}
 </section>`;
+      el.querySelector('#clRever')?.addEventListener('click', () => PONTE.chama('melissa-calendario', true) || SIS.toast('A Melissa não atendeu. Tente de novo.'));
       const PG = SIS.paginas(el, [[el.querySelector('#clMes'), 'Mês'], [el.querySelector('#clCk'), 'Check-in', { aviso: !marcado || ativosCk.some(e => !e.ck.feitosHoje && e.ck.feitos < e.ck.premios.length) }], [el.querySelector('#clProx'), 'Próximos']]);
 
       // ---------- o mês ----------

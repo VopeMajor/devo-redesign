@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { playMusic, startAmbientSePermitido, stopMusic, unlockAudio } from '@/lib/devo/audio'
 import { IntroScreen } from './intro/intro-screen'
 import { PrologueScreen } from './intro/prologue-screen'
@@ -11,7 +11,7 @@ import { authClient } from '@/lib/auth-client'
 const AUTO_START_KEY = 'devo_auto_start'
 import { DevoOS } from './os/devo-os'
 import { V2Sistema } from '../v2/v2-app'
-import { callName, DevoProvider, useDevo } from './state/devo-store'
+import { callName, DevoProvider, postSave, useDevo } from './state/devo-store'
 import type { SaveData } from '@/lib/devo/save'
 import { BackExitHint, useBackHandler } from './use-back-handler'
 import { ArcadeUnlock } from './arcade/arcade-unlock'
@@ -45,21 +45,52 @@ export function DevoExperience({
   initialPlayerName,
   initialCharacterName = null,
   initialSave,
+  v3 = false,
 }: {
   initialPlayerName: string | null
   initialCharacterName?: string | null
   initialSave: SaveData | null
+  /** O DEVO v3 aberto a todos: o Sistema é a página /v3; aqui ficam a capa, o login, o prólogo e o tutorial. */
+  v3?: boolean
 }) {
   return (
     <DevoProvider initialPlayerName={initialPlayerName} initialCharacterName={initialCharacterName} initialSave={initialSave}>
-      <DevoRoot />
+      <DevoRoot v3={v3} />
       <BackExitHint />
       <TelaEntrada />
     </DevoProvider>
   )
 }
 
-function DevoRoot() {
+/** Do fim da entrada para o Sistema v3: grava onde o jogador está e troca de página. */
+function VaiAoV3() {
+  const { state } = useDevo()
+  const agora = useRef(state)
+  const [falhou, setFalhou] = useState(false)
+  const vai = useCallback(async () => {
+    setFalhou(false)
+    const r = await postSave({ ...agora.current, story: null })
+    if (r?.ok) window.location.replace('/v3')
+    else setFalhou(true)
+  }, [])
+  useEffect(() => void vai(), [vai])
+  return (
+    <div role="status" className="fixed inset-0 z-[70] grid place-items-center bg-[#050a16] px-6 text-center text-dv-text">
+      {falhou ? (
+        <div>
+          <p>Sem resposta do servidor. Confira a conexão.</p>
+          <button type="button" autoFocus onClick={() => void vai()} className="dv-focus mt-4 min-h-11 border border-current px-6">
+            Tentar de novo
+          </button>
+        </div>
+      ) : (
+        <p>Abrindo o Sistema…</p>
+      )}
+    </div>
+  )
+}
+
+function DevoRoot({ v3 }: { v3: boolean }) {
   const { state, dispatch } = useDevo()
   // Cortina única (kit/transition): ação em 850ms, some em 1800ms, ignora cliques duplos.
   const { curtain, run } = useCurtain()
@@ -181,15 +212,16 @@ function DevoRoot() {
           }
         />
       )}
-      {state.phase === 'os' && (
+      {state.phase === 'os' && v3 && !antigo && <VaiAoV3 />}
+      {state.phase === 'os' && (!v3 || antigo) && (
         <NarrativaHost cartaoFlutuante={antigo}>
           {/* DEVO v2 para todos (dono, 08/11/2026). O sistema antigo ainda abre com ?antigo no endereço. */}
           {antigo ? <DevoOS onExit={exitToLanding} /> : <V2Sistema onExit={exitToLanding} />}
         </NarrativaHost>
       )}
-      {state.phase === 'os' && offerPwa && <PwaOffer onClose={() => setOfferPwa(false)} />}
-      {state.phase === 'os' && <ArcadeUnlock />}
-      {state.phase === 'os' && state.playerName && <ResgateCartas />}
+      {state.phase === 'os' && (!v3 || antigo) && offerPwa && <PwaOffer onClose={() => setOfferPwa(false)} />}
+      {state.phase === 'os' && (!v3 || antigo) && <ArcadeUnlock />}
+      {state.phase === 'os' && (!v3 || antigo) && state.playerName && <ResgateCartas />}
 
       {naming && (
         <AccessScreen

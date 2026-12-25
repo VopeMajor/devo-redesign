@@ -32,10 +32,10 @@ export const useNarrativa = () => useContext(NarrativaContext)
 export const AVISO_GALO_TITULO = 'Um endereço entre seus pertences'
 
 /** `cartaoFlutuante`: o cartão "Ir para casa" flutuando no computador (sistema antigo); o v2 tem o dele. `cerimoniaPropria`: o v3 desenha a cerimônia. */
-export function NarrativaHost({ children, cartaoFlutuante = true, cerimoniaPropria = false }: { children: ReactNode; cartaoFlutuante?: boolean; cerimoniaPropria?: boolean }) {
+export function NarrativaHost({ children, cartaoFlutuante = true, cerimoniaPropria = false, cenasDeFora }: { children: ReactNode; cartaoFlutuante?: boolean; cerimoniaPropria?: boolean; cenasDeFora?: ReadonlySet<string> }) {
   return (
     <AcessoProvider>
-      <CenasProvider>
+      <CenasProvider deFora={cenasDeFora}>
         <Gatilhos cartaoFlutuante={cartaoFlutuante} cerimoniaPropria={cerimoniaPropria}>{children}</Gatilhos>
       </CenasProvider>
     </AcessoProvider>
@@ -47,6 +47,15 @@ function Gatilhos({ children, cartaoFlutuante, cerimoniaPropria }: { children: R
   const { eu } = useAcesso()
   const cenas = useCenas()
   const total = !!eu?.acesso.total
+
+  /* Quem sai de uma chamada no meio não a recebe de novo em segundos: ela fica para a próxima entrada no jogo. */
+  const adiadas = useRef(new Set<string>())
+  const antes = useRef<string | null>(null)
+  useEffect(() => {
+    const a = antes.current
+    antes.current = cenas.aberta
+    if (a && !cenas.aberta && !cenas.vista(a)) adiadas.current.add(a)
+  }, [cenas])
 
   /* 1. Cerimônia para flags novas (uma vez por flag; a marca vai no save). Espera a cortina de entrada sair. */
   const [cerimonia, setCerimonia] = useState<SistemaDef[] | null>(null)
@@ -85,7 +94,7 @@ function Gatilhos({ children, cartaoFlutuante, cerimoniaPropria }: { children: R
   const melissaPendente = !!eu && !total && cenas.carregado && !cenas.vista('melissa-corporacoes') && (cenas.vista('galo-casa') || corporacoesLiberado)
   const agendada = useRef(false)
   useEffect(() => {
-    if (!melissaPendente || cenas.aberta || naPorta || agendada.current) return
+    if (!melissaPendente || cenas.aberta || naPorta || agendada.current || adiadas.current.has('melissa-corporacoes')) return
     agendada.current = true
     const t = window.setTimeout(() => {
       agendada.current = false
@@ -101,7 +110,7 @@ function Gatilhos({ children, cartaoFlutuante, cerimoniaPropria }: { children: R
   const figuraPendente = !!eu && !total && cenas.carregado && cenas.disponivel('figura-devolveu')
   const figuraAgendada = useRef(false)
   useEffect(() => {
-    if (!figuraPendente || cenas.aberta || naPorta || figuraAgendada.current) return
+    if (!figuraPendente || cenas.aberta || naPorta || figuraAgendada.current || adiadas.current.has('figura-devolveu')) return
     figuraAgendada.current = true
     const t = window.setTimeout(() => {
       figuraAgendada.current = false

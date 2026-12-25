@@ -33,6 +33,7 @@ import type { CorpChat, CorpPayload } from '@/lib/devo/corporacoes'
 import type { SalaoAvaliacao, SalaoPayload } from '@/lib/devo/salao'
 import { type Boneco, bonecoInicial, ESPELHO_MINUTOS } from '@/lib/devo/casa-boneco'
 import { formatTempo, type EfeitoAplicado } from '@/lib/devo/dialogo/formato'
+import { getCena } from '@/lib/devo/dialogo/registro'
 import { lerCena, salvarPasso } from '@/components/devo/dialogo/cliente'
 import { genderForm } from '@/lib/devo/player-name'
 import { lerImagem, type MeusCosmeticos, urlImagem, type Visual } from '@/lib/devo/cosmeticos'
@@ -82,7 +83,9 @@ const PEDIDO_MS = 15000
 /** Os cômodos da Casa na cena em pixel. */
 const COMODOS = ['sala', 'oficina', 'quarto', 'igreja', 'torre']
 /** As cenas da história que as telas do quadro encenam (as outras seguem na versão atual). */
-const CENAS_V3 = new Set(['galo-casa', 'melissa-corporacoes'])
+const CENAS_V3 = new Set(['galo-casa', 'melissa-corporacoes', 'melissa-calendario', 'figura-devolveu'])
+/** As que chegam por cima de qualquer tela, desenhadas pelo Sistema (public/v3/telas/chamada.js). */
+const CHAMADAS = new Set(['melissa-corporacoes', 'melissa-calendario', 'figura-devolveu'])
 /** O que a tela das Corporações pode pedir; o que é da equipe fica na Mesa. */
 const NA_CORP = new Set(['apresentacao.concluir', 'previa', 'entrar', 'pedido.cancelar', 'pedido.decidir', 'sair', 'membro.cargo', 'membro.remover', 'lideranca.passar', 'fundar', 'fundacao.cancelar', 'convite.enviar', 'convite.responder', 'convite.cancelar', 'carta.transferir', 'brasao.editar', 'lema.editar', 'recrutamento.publicar', 'papel.definir', 'chat.listar', 'chat.enviar'])
 /** O que a tela do Salão das Máscaras pode pedir; avaliar a Bandeja e os anúncios continua no painel da equipe. */
@@ -353,11 +356,12 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
 type Alvo = { tipo: 'diario' } | { tipo: 'evento'; eventoId: string }
 type Aviso = { id: string; app: string; titulo: string; corpo: string; tom?: string; em: number; visita: boolean }
 
-export function V3App(props: { initialPlayerName: string | null; initialCharacterName: string | null; initialSave: SaveData | null }) {
+/** `capa`: o v3 está aberto a todos, e sair volta para a página inicial com `?capa` (sem ela, a página inicial traria de volta para cá). */
+export function V3App({ capa = false, ...props }: { capa?: boolean; initialPlayerName: string | null; initialCharacterName: string | null; initialSave: SaveData | null }) {
   return (
     <DevoProvider {...props}>
-      <NarrativaHost cartaoFlutuante={false} cerimoniaPropria>
-        <Palco />
+      <NarrativaHost cartaoFlutuante={false} cerimoniaPropria cenasDeFora={CHAMADAS}>
+        <Palco capa={capa} />
       </NarrativaHost>
       <ArcadeUnlock propria />
       {props.initialPlayerName && <ResgateCartas />}
@@ -366,7 +370,7 @@ export function V3App(props: { initialPlayerName: string | null; initialCharacte
   )
 }
 
-function Palco() {
+function Palco({ capa }: { capa: boolean }) {
   useDevoEngine()
   const { state, dispatch } = useDevo()
   const acesso = useAcesso()
@@ -389,7 +393,8 @@ function Palco() {
   const [ambiente, setAmbiente] = useState<AmbientePreferencia>('auto')
   const [cima, setCima] = useState<string | null>(null)
   // o que cobre o quadro: a tela da versão atual, uma cena com NPC ou uma partida
-  const cena = !!cenas.aberta
+  const chamada = cenas.aberta && CHAMADAS.has(cenas.aberta) ? cenas.aberta : null
+  const cena = !!cenas.aberta && !chamada
   // a cena em pixel da Casa, entre o Sistema e o que abre por cima
   const [lugar, setLugar] = useState<{ n: number; src: string; nome: string; estado: 'abre' | 'pronto' | string } | null>(null)
   // a partida da Sala de Jogos, por cima de tudo; quem a abriu recebe o resultado
@@ -580,6 +585,7 @@ function Palco() {
     travas: Object.fromEntries(SISTEMAS.map((s) => [DO_JOGO[s.id] ?? s.id, travaDe(s.id)] as const).filter(([k, t]) => t && k !== 'status')),
     // o que acabou de abrir e ainda espera a cerimônia da porta (telas/cerimonia.js); as Virtudes moram no Status e vão junto
     cerimonia: [...cerimonias, ...(state.arcadeReveal && eu && !equipe ? ['jogos'] : [])],
+    chamada,
     ocultas: [...(!eu || eu.cargo === 'player' ? ['mesa'] : []), ...(state.arcadeUnlocked || acesso.salaJogos ? [] : ['jogos'])],
     avisos: state.notifications.map(avisoDe),
     anuncios: anuncios.data?.anuncios ?? [],
@@ -748,11 +754,8 @@ function Palco() {
   const sair = useCallback(() => {
     stopMusic()
     stopAmbient()
-    window.location.assign('/')
-  }, [])
-
-  // a Melissa ainda não apresenta o Calendário aqui: a arte dela é refeita antes (PLANO-PASSAGEM.md). O servidor não marca
-  // a cena como vista, então ela toca quando a versão nova chegar.
+    window.location.assign(capa ? '/?capa' : '/')
+  }, [capa])
 
   // virou o dia em Brasília: o check-in de hoje já é outro
   const viradaEm = d?.liberado ? d.diario.proximoDiaEm : 0
@@ -767,8 +770,8 @@ function Palco() {
   const avisaQuadro = useRef<((a: Aviso) => void) | null>(null)
   const [ouve, setOuve] = useState(false)
   const [pronto, setPronto] = useState(false)
-  const agora = useRef({ abre, sair, checkin: cal.checkin, recarregaCal, recarregaVotos: votes.refresh, recarregaCenas: cenas.recarregar, cenaVista: cenas.vista, saiLugar, marcaVisto, travaDe, narrativa })
-  agora.current = { abre, sair, checkin: cal.checkin, recarregaCal, recarregaVotos: votes.refresh, recarregaCenas: cenas.recarregar, cenaVista: cenas.vista, saiLugar, marcaVisto, travaDe, narrativa }
+  const agora = useRef({ abre, sair, checkin: cal.checkin, recarregaCal, recarregaVotos: votes.refresh, recarregaCenas: cenas.recarregar, cenaVista: cenas.vista, cenas, saiLugar, marcaVisto, travaDe, narrativa })
+  agora.current = { abre, sair, checkin: cal.checkin, recarregaCal, recarregaVotos: votes.refresh, recarregaCenas: cenas.recarregar, cenaVista: cenas.vista, cenas, saiLugar, marcaVisto, travaDe, narrativa }
   /** As Corporações como a tela as recebe: o que o servidor manda, se a chamada já foi vista e as cartas presas no Salão. */
   const lerCorp = useCallback(async () => {
     const p = (await BUSCAS.corporacoes()) as CorpPayload
@@ -1454,7 +1457,7 @@ function Palco() {
         try {
           if (c.op === 'ler') {
             const e = await Promise.race([lerCena(c.cena), new Promise<never>((_, nao) => window.setTimeout(() => nao(new TypeError('demorou')), PEDIDO_MS))])
-            return { ok: true, passo: e.progresso.passo, fim: e.progresso.fim, tempo: formatTempo(e.tempos['lembra:2'] ?? 60) }
+            return { ok: true, passo: e.progresso.passo, fim: e.progresso.fim, tempo: formatTempo(e.tempos['lembra:2'] ?? 60), escolhas: e.progresso.escolhas, efeitos: e.progresso.efeitos }
           }
           const campo = NO_DIALOGO[c.op]
           if (!campo) return { ok: false, erro: 'Ação desconhecida.' }
@@ -1472,6 +1475,10 @@ function Palco() {
         }
       },
       ...conversas,
+      /** A chamada que chega por cima do Sistema: o texto da cena, abrir pelo pedido de uma tela e fechar. */
+      roteiro: (id: string) => (CHAMADAS.has(id) ? getCena(id) : null),
+      chama: (id: string, rever = false) => CHAMADAS.has(id) && agora.current.cenas.carregado && agora.current.cenas.abrir(id, { seNaoVista: !rever }),
+      fimChamada: (fim: boolean) => agora.current.cenas.encerrar(!!fim),
       viu: (k: string) => {
         const id = PARA_JOGO[k] ?? k
         agora.current.marcaVisto(id, agora.current.travaDe(id))

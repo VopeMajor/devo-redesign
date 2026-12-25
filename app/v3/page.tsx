@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { V3App } from '@/components/v3/v3-app'
 import { db } from '@/lib/db'
 import { playerSaves } from '@/lib/db/schema'
-import { normalizeCargo, seesAllSystems } from '@/lib/devo/cargos'
+import { chegouAoSistema, podeVerV3, v3Aberto } from '@/lib/devo/v3-acesso'
 import { getCharacterName } from '@/lib/devo/character-server'
 import { comTempo, contaDaSessao } from '@/lib/devo/moderacao-server'
 import { sanitizeSave, type SaveData } from '@/lib/devo/save'
@@ -31,8 +31,10 @@ export default async function V3Page() {
   const conta = await contaDaSessao()
   if (conta?.medida) redirect('/conta?v=3')
   const player = conta?.player
-  if (!player || !seesAllSystems(normalizeCargo(player.role))) redirect('/')
+  if (!player || !podeVerV3(player.role)) redirect('/')
   const [save, characterName] = await Promise.all([loadSave(player.id), getCharacterName(player.id)])
+  // com o v3 aberto a todos, quem ainda não fez o prólogo e o tutorial começa por eles
+  if (v3Aberto() && !chegouAoSistema(save)) redirect('/')
   return (
     <>
       {/* o quadro só entra depois das primeiras respostas do servidor: os arquivos dele já vêm vindo enquanto isso */}
@@ -43,7 +45,7 @@ export default async function V3Page() {
       {V3_JS.map((f) => (
         <link key={f} rel="prefetch" as="script" href={f} />
       ))}
-      <V3App initialPlayerName={player.name} initialCharacterName={characterName} initialSave={save} />
+      <V3App capa={v3Aberto()} initialPlayerName={player.name} initialCharacterName={characterName} initialSave={save} />
     </>
   )
 }

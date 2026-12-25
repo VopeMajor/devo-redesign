@@ -428,7 +428,7 @@ function toSave(state: DevoState): SaveData {
   }
 }
 
-function postSave(state: DevoState) {
+export function postSave(state: DevoState) {
   return fetch('/api/save', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

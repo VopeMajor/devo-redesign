@@ -6,6 +6,7 @@ import { db } from '@/lib/db'
 import { playerSaves } from '@/lib/db/schema'
 import { comTempo, contaDaSessao } from '@/lib/devo/moderacao-server'
 import { sanitizeSave, type SaveData } from '@/lib/devo/save'
+import { chegouAoSistema, v3Aberto } from '@/lib/devo/v3-acesso'
 
 async function loadSave(playerId: string): Promise<SaveData | null> {
   try {
@@ -16,11 +17,15 @@ async function loadSave(playerId: string): Promise<SaveData | null> {
   }
 }
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const conta = await contaDaSessao()
   // advertência por ler, suspensão ou banimento: antes de tudo, o aviso (app/conta)
   if (conta?.medida) redirect('/conta')
   const player = conta?.player ?? null
   const [save, characterName] = player ? await Promise.all([loadSave(player.id), getCharacterName(player.id)]) : [null, null]
-  return <DevoExperience initialPlayerName={player?.name ?? null} initialCharacterName={characterName} initialSave={save} />
+  // v3 aberto a todos: quem já joga entra direto nele. `?capa` mostra a página inicial (Sair) e `?antigo`, o jogo de antes
+  const q = await searchParams
+  const aberto = v3Aberto()
+  if (aberto && chegouAoSistema(save) && !('capa' in q) && !('antigo' in q)) redirect('/v3')
+  return <DevoExperience v3={aberto} initialPlayerName={player?.name ?? null} initialCharacterName={characterName} initialSave={save} />
 }

@@ -3,7 +3,7 @@
    a chamada da Melissa. Quem decide tudo é o servidor (/api/corporacoes): aqui só se mostra o que ele conta (D) e se pede
    (PONTE.corp), e cada resposta já traz o estado novo. O papel da equipe (aprovar, classificar) fica na Mesa. */
 (function () {
-  const { SOM, ICONE, EST, calmo } = SIS, { FORMAS, CORES, DIVISOES, FIGURAS, ORNATOS, CARGO, ALFABETO, CENA, PAPEIS } = CORP, { cru } = PONTE;
+  const { SOM, ICONE, EST, calmo } = SIS, { FORMAS, CORES, DIVISOES, FIGURAS, ORNATOS, CARGO, ALFABETO, PAPEIS } = CORP, { cru } = PONTE;
   // o que vem do servidor já chega limpo; o que se digita aqui passa por esc() (limpar duas vezes dá no mesmo)
   const esc = s => PONTE.limpa(cru(s));
   const dia = ms => new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: 'short', year: 'numeric' }).format(ms).replace(/\./g, '').replace(/ de /g, ' ');
@@ -340,40 +340,24 @@ ${corp ? '' : `<div class="of-t" id="ofPs" role="group" aria-label="Etapas">${['
       };
 
       /* ================= a chamada da Melissa ================= */
-      let naChamada = false;
-      function chamada() {
-        if (naChamada) return; naChamada = true; const primeira = !D.apresentado, conta = !D.cenaVista; let acabou = false, multa = 0;
-        const tx = t => cru(PONTE.texto(t));
-        const marca = t => { let r = '', k = 0; esc(t).split('*').forEach((p, i) => r += i % 2 ? `<strong>${p}</strong>` : p); return r }, fila = [...CENA]; let n = 0, tm = 0, inteiro = true, fig = false, pose = '';
-        const S = CD.sobre({ cls: 'au-veu co-cham', trava: true, rotulo: 'Chamada da Companhia de Despertados', foco: '#mlS', aoFechar: () => { clearInterval(tm); naChamada = false; if (acabou || D.pula) vista(acabou && conta) }, html: `<div class="ml-fx" aria-hidden="true"></div><p class="ml-k">Companhia de Despertados</p>${D.pula ? '<button type="button" class="au-pula" id="mlP">Pular</button>' : ''}<div class="ml-fig" id="mlG" aria-hidden="true"><img alt=""><i></i></div><section class="au-caixa sis-janela">${CD.LUZ}<p class="au-nome" id="mlN"></p><p class="au-fala" id="mlF" aria-live="polite"></p><div class="ml-esc" id="mlE"></div><div class="au-pe">${bt('mlS', 'Continuar', 'sim')}</div></section>` });
-        const Q = s => S.J.querySelector(s), Cx = Q('.au-caixa'), ro = new ResizeObserver(() => S.J.style.setProperty('--cxh', Cx.offsetHeight + 'px')); ro.observe(Cx);
-        S.J._esc = () => Q('#mlP') ? S.fecha() : 0; const fim = todo => { acabou = todo === true; ro.disconnect(); S.fecha() };
-        const completa = () => { clearInterval(tm); inteiro = true; const s = fila[n]; const F = Q('#mlF'); if (!F.children[1]) quadro(tx(s.n || s.t)); F.lastChild.innerHTML = marca(tx(s.n || s.t)) }, quadro = t => { const F = Q('#mlF'); F.innerHTML = '<span class="so-leitor"></span><span aria-hidden="true"></span>'; F.firstChild.textContent = t.replace(/\*/g, '') };
-        const pinta = () => {
-          const s = fila[n]; if (!s) return fim(true); const E = Q('#mlE'); E.innerHTML = ''; Q('#mlS').hidden = !!s.esc; Cx.classList.toggle('narra', !!s.n);
-          if (s.esc) { Q('#mlN').textContent = 'Você'; Q('#mlF').textContent = ''; E.innerHTML = s.esc.map(([t], i) => `<button type="button" data-i="${i}">${t}</button>`).join(''); const nasceu = performance.now(); E.querySelectorAll('button').forEach(b => b.onclick = async () => { if (E.inert || performance.now() - nasceu < 500) return;   /* o segundo toque em "Continuar" não responde */ SOM.tocar('seleciona', .7); let i = +b.dataset.i; if (conta) { E.inert = true; const dito = b.innerHTML; b.textContent = 'Aguarde…'; const r = await PONTE.dialogo({ op: 'escolher', cena: 'melissa-corporacoes', id: s.id, opcao: i }); E.inert = false; if (!S.viva()) return; if (!r.ok) { b.innerHTML = dito; b.focus({ preventScroll: true }); return aviso(r.erro) } i = r.opcao ?? i; multa = r.ms || 0 } fila.splice(n + 1, 0, ...s.esc[i][1]); n++; pinta(); if (fila[n]) Q('#mlS').focus({ preventScroll: true }) }); E.firstElementChild.focus({ preventScroll: true }); return }
-          const G = Q('#mlG'); if (s.holo === 'materializa') { fig = true; pose = 'sorriso'; G.firstElementChild.src = '/v3/melissa/sorriso.webp'; G.className = 'ml-fig liga'; SOM.tocar('abre', .8) } if (s.holo === 'encerra') { G.className = 'ml-fig desliga'; SOM.tocar('fecha', .8) }
-          if (s.p && s.p !== pose) { pose = s.p; G.firstElementChild.src = `/v3/melissa/${pose}.webp`; G.classList.remove('troca'); void G.offsetWidth; G.classList.add('troca') }
-          if (s.multa && multa < 0) { SIS.ganhaTempo(); SOM.tocar('erro', .8); SIS.toast(`− ${SIS.fmtTempo(Math.round(-multa / 6e4))}`); multa = 0 }
-          Q('#mlN').textContent = s.p ? 'Melissa' : ''; Q('#mlS span').textContent = n === fila.length - 1 ? 'Fechar' : 'Continuar'; const t = tx(s.n || s.t), puro = t.replace(/\*/g, ''); quadro(t); { const px = fila.slice(n + 1).flatMap(x => x.p || (x.esc || []).map(e => (e[1][0] || {}).p)).filter(p => p && p !== pose)[0]; if (px) new Image().src = `/v3/melissa/${px}.webp` } if (calmo.matches || document.documentElement.classList.contains('foto')) return completa();
-          inteiro = false; const F = Q('#mlF'); let k = 0; clearInterval(tm); tm = setInterval(() => { k += 2; let r = '', falta = k; t.split('*').forEach((p, i) => { if (falta <= 0) return; const x = esc(p.slice(0, falta)); falta -= p.length; r += i % 2 ? `<strong>${x}</strong>` : x }); F.lastChild.innerHTML = r; if (k >= puro.length) completa() }, 24);
-        };
-        const segue = () => { if (!inteiro) return completa(); n++; SOM.tocar('passa', .4); pinta() };
-        Q('#mlS').onclick = segue; if (Q('#mlP')) Q('#mlP').onclick = () => fim(false); pinta(); return S;
-      }
+      // quem desenha é a chamada do Sistema (chamada.js), com o texto da própria cena; a mesma que o jogo faz tocar sozinha
+      const CHAMADA = 'melissa-corporacoes', naChamada = () => PONTE.d.chamada === CHAMADA;
+      function chamada() { if (!naChamada() && !PONTE.chama(CHAMADA, true)) aviso('A Companhia não atendeu. Tente de novo.') }
+      const ouviu = e => { if (e.detail.id !== CHAMADA) return; if (e.detail.fim) D.cenaVista = true; if (e.detail.fim || D.pula) vista() }; document.addEventListener('chamada-fim', ouviu);
 
       // a chamada foi vista: o servidor guarda, e quem a ouviu inteira fica com a cena concluída
-      async function vista(cena) { if (!D.apresentado) { D.apresentado = D.pula = true; PONTE.corp({ action: 'apresentacao.concluir' }) } if (cena) { D.cenaVista = true; await PONTE.dialogo({ op: 'concluir', cena: 'melissa-corporacoes' }) } }
+      function vista() { if (!D.apresentado) { D.apresentado = D.pula = true; PONTE.corp({ action: 'apresentacao.concluir' }) } }
 
       /* o que mudou no servidor (um pedido aprovado, um convite novo) entra sozinho, sem tirar o que o jogador está fazendo */
       const saiu = () => tela.m && (!D.minha || D.minha.id !== tela.m.id);   // carta marcada e lema em rascunho só seguram a tela de quem ainda é da Corporação
-      const naVez = () => !document.hidden && !ocupado && (saiu() || !el.querySelector('.co-lf,#coPl .co-ct [aria-pressed="true"]')) && !naChamada && !document.querySelector('.veu') && !(el.contains(document.activeElement) && document.activeElement.matches('input,textarea') && document.activeElement.value);
+      const naVez = () => !document.hidden && !ocupado && (saiu() || !el.querySelector('.co-lf,#coPl .co-ct [aria-pressed="true"]')) && !naChamada() && !document.querySelector('.veu') && !(el.contains(document.activeElement) && document.activeElement.matches('input,textarea') && document.activeElement.value);
       let tVez = 0; const mostra = antes => { clearTimeout(tVez); if (!viva) return; if (!naVez()) { tVez = setTimeout(mostra, 1200, antes); return }
         const m = D.minha, f = document.activeElement, foco = el.contains(f) && CD.chave ? CD.chave(f) : ''; if (m && m.id !== antes.id) return entra(); tudo({ pag: pgAtual(), foco }); if (antes.id && !m) aviso(`Você não faz mais parte de <b>${esc(antes.nome)}</b>.`) };
-      const confere = async () => { if (document.hidden || ocupado || naChamada) return; await busca(); if (!viva) return; if (D.trancada) return SIS.refaz(true); if (tela.foto !== foto) mostra(tela.m || {}) };
+      const confere = async () => { if (document.hidden || ocupado || naChamada()) return; await busca(); if (!viva) return; if (D.trancada) return SIS.refaz(true); if (tela.foto !== foto) mostra(tela.m || {}) };
       tudo(); confere(); const tC = setInterval(() => document.documentElement.classList.contains('coberto') || confere(), 45000); document.addEventListener('ponte-volta', confere);
-      if (!D.apresentado) D.cenaVista ? vista(false) : depois(() => viva && chamada(), 500);
-      return () => { viva = false; T.forEach(clearTimeout); clearTimeout(tVez); clearInterval(tC); clearInterval(ouveChat); document.removeEventListener('ponte-volta', confere); limpaPartes() };
+      const toca = n => viva && (naChamada() || PONTE.chama(CHAMADA, true) || (n && depois(() => toca(n - 1), 1500)));   // na primeira visita ela toca sozinha; se o jogo ainda carrega, tenta de novo em silêncio
+      if (!D.apresentado) D.cenaVista ? vista() : depois(() => toca(4), 500);
+      return () => { viva = false; T.forEach(clearTimeout); clearTimeout(tVez); clearInterval(tC); clearInterval(ouveChat); document.removeEventListener('ponte-volta', confere); document.removeEventListener('chamada-fim', ouviu); limpaPartes() };
     }
   };
 })();

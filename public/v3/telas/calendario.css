@@ -209,7 +209,7 @@ html[data-tema="escuro"] .cl-veu h2{text-shadow:0 0 18px rgba(95,208,255,.3)}
   :where(.t-calendario) .legenda{gap:12px;font-size:10px;letter-spacing:.1em;margin-top:10px}
   :where(.t-calendario) .dia{margin-top:10px;padding-top:10px;height:96px;min-height:0;overflow:hidden}
   :where(.t-calendario) .dia .data{font-size:17px;margin-bottom:6px}
-  :where(.t-calendario) .dia small{font-size:12.5px}
+  :where(.t-calendario) .dia small{font-size:12.5px}:where(.t-calendario) .dia li:not(:only-child) small{-webkit-line-clamp:1}
   :where(.t-calendario) .extra{margin-top:14px;padding:12px 10px 14px}
   :where(.t-calendario) .acao{padding:0 12px}
   :where(.t-calendario) .txt .desc{-webkit-line-clamp:1}
@@ -347,3 +347,10 @@ html[data-tema="claro"] .cl-veu{--gl-miolo:#fff}
 /* a hora do prêmio é uma chapa fechada: a tela de trás não aparece por dentro dela */
 .cl-veu .cl-rev.sis-janela{background:linear-gradient(rgba(9,26,54,.98),rgba(6,18,40,.98))}html[data-tema="claro"] .cl-veu .cl-rev.sis-janela{background:linear-gradient(#f6f9fd,#eaf1f9)}
 .cl-veu .nota{text-wrap:balance}
+/* rever a apresentação da Melissa: o retrato dela ao lado do dia escolhido */
+:where(.t-calendario) .dia-cx{position:relative;display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+:where(.t-calendario) .rever{position:absolute;z-index:2;right:0;top:20px;width:44px;height:44px;padding:0;overflow:hidden;border:2px solid var(--fio);border-radius:50%;background:radial-gradient(circle at 50% 35%,#2c6cb0,#0f2a55)}
+:where(.t-calendario) .rever img{position:absolute;left:-52%;top:-4%;width:200%;max-width:none}
+:where(.t-calendario) .rever+.dia>:first-child,:where(.t-calendario) .rever+.dia h3{padding-right:52px}
+@media (hover:hover){:where(.t-calendario) .rever:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--fio) 35%,transparent)}}
+@media (max-width:760px) and (max-height:700px){:where(.t-calendario) .dia li:not(:only-child) small{display:none}}

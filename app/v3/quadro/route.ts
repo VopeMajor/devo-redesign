@@ -1,5 +1,5 @@
 import { getCurrentPlayer } from '@/app/actions/player'
-import { normalizeCargo, seesAllSystems } from '@/lib/devo/cargos'
+import { podeVerV3 } from '@/lib/devo/v3-acesso'
 import { V3_CSS, V3_FONTES, V3_JS } from '@/lib/devo/v3-quadro'
 
 export const dynamic = 'force-dynamic'
@@ -32,6 +32,6 @@ ${V3_JS.map((f) => `<script src="${f}"></script>`).join('\n')}
 
 export async function GET() {
   const player = await getCurrentPlayer()
-  if (!player || !seesAllSystems(normalizeCargo(player.role))) return new Response('Não encontrado.', { status: 404 })
+  if (!player || !podeVerV3(player.role)) return new Response('Não encontrado.', { status: 404 })
   return new Response(HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'SAMEORIGIN' } })
 }

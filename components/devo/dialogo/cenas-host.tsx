@@ -47,11 +47,14 @@ type Ctx = {
   carregado: boolean
   config: Resumo['config']
   recarregar: () => Promise<void>
+  /** Fecha a cena que outra camada desenhou: `fim` = foi até o fim. */
+  encerrar: (fim: boolean) => void
 }
 
 const CenasContext = createContext<Ctx | null>(null)
 
-export function CenasProvider({ children }: { children: ReactNode }) {
+/** `deFora`: cenas que outra camada desenha (o Sistema v3); aqui ficam só abertas, e ela chama `encerrar`. */
+export function CenasProvider({ children, deFora }: { children: ReactNode; deFora?: ReadonlySet<string> }) {
   const [resumo, setResumo] = useState<Resumo | null>(null)
   const [aberta, setAberta] = useState<{ id: string; opts: AbrirOpts } | null>(null)
   const abertaRef = useRef(aberta)
@@ -106,38 +109,36 @@ export function CenasProvider({ children }: { children: ReactNode }) {
 
   abrirRef.current = abrir
 
+  const encerrar = useCallback(
+    (fim: boolean) => {
+      const a = abertaRef.current
+      if (!a) return
+      // Marca vista na hora (a interface reage já); o servidor confirma no recarregar.
+      if (fim) setResumo((r) => (r ? { ...r, cenas: { ...r.cenas, [a.id]: { passo: 0, fim: true } } } : r))
+      setAberta(null)
+      void recarregar()
+      if (fim) a.opts.aoFim?.()
+      else a.opts.aoSair?.()
+    },
+    [recarregar],
+  )
+
   const value = useMemo<Ctx>(
-    () => ({ abrir, aberta: aberta?.id ?? null, vista, disponivel, carregado: !!resumo, config: resumo?.config ?? { galoExplorarMin: 2 }, recarregar }),
-    [abrir, aberta, vista, disponivel, resumo, recarregar],
+    () => ({ abrir, aberta: aberta?.id ?? null, vista, disponivel, carregado: !!resumo, config: resumo?.config ?? { galoExplorarMin: 2 }, recarregar, encerrar }),
+    [abrir, aberta, vista, disponivel, resumo, recarregar, encerrar],
   )
 
   return (
     <CenasContext.Provider value={value}>
       {children}
-      {aberta && (
-        <CenaDialogo
-          key={aberta.id}
-          cena={aberta.id}
-          onEscolha={aberta.opts.aoEscolher}
-          onFim={() => {
-            // Marca vista na hora (a interface reage já); o servidor confirma no recarregar.
-            setResumo((r) => (r ? { ...r, cenas: { ...r.cenas, [aberta.id]: { passo: 0, fim: true } } } : r))
-            setAberta(null)
-            void recarregar()
-            aberta.opts.aoFim?.()
-          }}
-          onSair={() => {
-            setAberta(null)
-            void recarregar()
-            aberta.opts.aoSair?.()
-          }}
-        />
+      {aberta && !deFora?.has(aberta.id) && (
+        <CenaDialogo key={aberta.id} cena={aberta.id} onEscolha={aberta.opts.aoEscolher} onFim={() => encerrar(true)} onSair={() => encerrar(false)} />
       )}
     </CenasContext.Provider>
   )
 }
 
-const FORA: Ctx = { abrir: () => false, aberta: null, vista: () => false, disponivel: () => false, carregado: false, config: { galoExplorarMin: 2 }, recarregar: async () => {} }
+const FORA: Ctx = { abrir: () => false, aberta: null, vista: () => false, disponivel: () => false, carregado: false, config: { galoExplorarMin: 2 }, recarregar: async () => {}, encerrar: () => {} }
 
 /** Abrir cenas de qualquer tela do sistema (fora do host: não faz nada). */
 export function useCenas() {

@@ -1,0 +1,63 @@
+/* As conversas por cima do Sistema (chamada.js). A caixa e o holograma são os da chamada das Corporações (.co-cham, .ml-*). */
+.ch-erro{position:relative;z-index:1;margin:6px 0 0;font-size:15px;color:#ffb3c0}.ch-erro:empty{display:none}
+.ch-veu .au-pe [aria-disabled="true"]{opacity:.55}.ch-veu .ml-esc{margin-top:4px}
+/* o traço da Melissa fica limpo: as linhas do holograma passam só por trás dela */
+.ch-veu .ml-fig{-webkit-mask:none;mask:none}.ch-veu .ml-fig img{box-sizing:content-box;padding:0 40px;margin:0 -40px;max-width:none;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
+.ch-veu .ml-fig i{display:none}.ch-veu .ml-fig.liga{animation-fill-mode:backwards}
+.ch-veu .ml-fig img[src*="larga"]{width:123.2%;max-width:none}
+/* o evento de exemplo, projetado ao lado da Melissa */
+.ch-ev{position:absolute;z-index:1;left:calc(50% + .5*min(620px,60vh,96vw));top:9vh;width:min(330px,24vw)}
+.ch-ev article{position:relative;display:block;padding:18px;--osc:54px;animation:chProjeta .5s var(--ease) both;background:linear-gradient(rgba(11,29,60,.95),rgba(6,17,38,.97))}
+.ch-ev img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border:1px solid var(--vidro-borda)}
+.ch-ev article>div{position:relative;z-index:1;padding-top:12px}.ch-ev small{font-size:14px;font-weight:600;color:#ffc46b}.ch-ev em{float:right;padding:1px 8px;border:1px solid rgba(191,208,232,.6);background:repeating-linear-gradient(135deg,rgba(191,208,232,.2) 0 2px,transparent 2px 5px);font-style:normal;font-size:12px;font-weight:600;color:#dbe9fb}.ch-ev h3{margin:2px 0 4px;font-family:var(--serifa);font-size:24px;color:#eef6ff}.ch-ev p{margin:0;font-size:15px;line-height:1.45;color:#bfd0e8}
+.ml-fig img:not([src]){visibility:hidden}
+@keyframes chProjeta{0%{opacity:0;clip-path:inset(49% 0);filter:brightness(2.4)}100%{opacity:1;clip-path:inset(0)}}
+/* a conversa longa rola por dentro da moldura; o botão fica parado */
+.ch-veu .au-caixa.sis-janela{max-height:calc(100dvh - 68px)}.ch-mi{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8fb4dc transparent}.ch-veu .au-fala{flex:none;min-height:0}.ch-veu .au-pe{flex:none}.ch-veu .ml-esc button{text-wrap:balance}
+.ch-veu .au-fala s{visibility:hidden;text-decoration:none}
+.ch-mi:focus-visible{outline:2px solid #8fdcff;outline-offset:4px}
+/* o quarto à noite: papel de parede, a janela e o luar, a banca e o celular em pé sobre ela */
+.ch-n .cd-sobre{background:#050b18!important}
+.ch-noite{container-type:size;position:absolute;inset:0 0 calc(var(--cxh,248px) - 6px);overflow:hidden}
+.ch-papel{position:absolute;inset:0;background:radial-gradient(62cqw 78cqh at 40% 44%,rgba(28,62,116,.42),rgba(5,12,28,.9) 78%),linear-gradient(rgba(10,26,56,.8),rgba(6,15,34,.86)),url(../img-corp/damasco-m.webp) center/300px}
+.ch-jan{position:absolute;left:24%;top:5%;height:74%;aspect-ratio:200/537;translate:-50% 0;filter:drop-shadow(0 12px 22px rgba(0,0,0,.65))}.ch-jan .arco{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.8)}
+.ch-jan .ceu{position:absolute;inset:9% 12% 6%;overflow:hidden;border-radius:50% 50% 0 0/24% 24% 0 0;background:radial-gradient(95% 42% at 56% 34%,#3f6fb4,#15305f 58%,#0a1a38)}.ch-jan .ceu img{position:absolute;left:22%;top:19%;width:66%;filter:drop-shadow(0 0 12px rgba(170,205,255,.75))}
+.ch-raio{position:absolute;left:50%;top:32%;width:88cqh;height:88cqh;background:conic-gradient(from 90deg at 0 0,transparent 17deg,rgba(160,200,255,.2) 21deg 25deg,transparent 29deg,rgba(160,200,255,.24) 33deg 38deg,transparent 42deg,rgba(160,200,255,.18) 46deg 51deg,transparent 57deg);-webkit-mask:radial-gradient(circle at 0 0,transparent 6%,#000 22%,transparent 78%);mask:radial-gradient(circle at 0 0,transparent 6%,#000 22%,transparent 78%);filter:blur(6px)}
+.ch-banca{position:absolute;inset:auto -2% 0;height:27cqh}.ch-banca i{position:absolute;left:0;right:0}
+.ch-banca .tampo{top:0;height:46%;background:radial-gradient(46cqw 100% at 48% 30%,rgba(150,190,245,.34),transparent),repeating-linear-gradient(1deg,rgba(4,9,20,.4) 0 1px,transparent 1px 7px,rgba(190,214,245,.05) 7px 8px,transparent 8px 13px),linear-gradient(#13223f,#243a60);border-top:1px solid rgba(160,190,230,.35)}
+.ch-banca .beira{top:46%;height:9%;background:url(../img-casa/barra-tinta.webp) center/auto 150% repeat-x,linear-gradient(#8ea3c2,#41567a 40%,#17243d);box-shadow:0 8px 14px rgba(0,0,0,.7)}
+.ch-banca .gav{top:55%;bottom:0;background:linear-gradient(rgba(5,11,26,.25),rgba(5,11,26,.6) 40%,#050b18 84%),url(../img-casa/gaveta-tinta.webp) 50% 0/auto 100% repeat-x,#101d36}
+/* o celular: moldura do Sistema, tela acesa enquanto a mensagem chega */
+.ch-cel{position:absolute;left:71%;bottom:21cqh;height:min(56cqh,92cqw);aspect-ratio:9/16.5;translate:-50% 0;border-radius:9% / 5%;background:linear-gradient(105deg,#d9e6f7,#7f96b8 9%,#34486c 24%,#1a2947 70%,#8ba3c6 94%,#dce8f8);box-shadow:inset 0 0 0 1px #0a1428,0 14px 22px rgba(0,0,0,.65),0 0 44px rgba(95,190,255,.28);transition:box-shadow .5s}
+.ch-cel::after{content:'';position:absolute;z-index:-1;left:-6%;right:-6%;bottom:-5%;height:9%;border-radius:50%;background:rgba(0,0,0,.6);filter:blur(6px)}
+.ch-cel .tela{padding:0;position:absolute;inset:3.4% 6%;display:grid;place-content:center;justify-items:center;gap:12px;overflow:hidden;border-radius:6% / 3.4%;background:repeating-linear-gradient(0deg,rgba(143,220,255,.09) 0 1px,transparent 1px 4px),radial-gradient(90% 60% at 50% 45%,#2a76b4,#0e2c5a 60%,#081a38);box-shadow:inset 0 0 0 2px #060e1e,inset 0 0 26px rgba(143,220,255,.4);transition:filter .5s}
+.ch-cel .tela b{font:700 min(64px,11cqh,15cqw)/1 var(--serifa);letter-spacing:.06em;color:#e6f6ff;text-shadow:0 0 16px rgba(143,220,255,.85)}
+.ch-cel .tela span{display:flex;gap:7px}.ch-cel u{width:7px;height:7px;rotate:45deg;background:#8fdcff;animation:chTecla 1.4s ease-in-out 8}.ch-cel u:nth-child(2){animation-delay:.18s}.ch-cel u:nth-child(3){animation-delay:.36s}
+@keyframes chTecla{0%,60%,100%{opacity:.35}30%{opacity:1}}
+/* filetes gravados nas pontas do aparelho */
+.ch-cel>i{position:absolute;z-index:1;left:17%;right:17%;height:9%;background:url(../img-casa/barra-tinta.webp) center/contain no-repeat}.ch-cel>i:first-child{top:4.5%}.ch-cel>i:nth-child(2){bottom:4.5%;scale:1 -1}
+.ch-noite:not(.fala) .ch-cel{box-shadow:inset 0 0 0 1px #0a1428,0 14px 22px rgba(0,0,0,.65)}.ch-noite:not(.fala) .ch-cel .tela{filter:brightness(.42) saturate(.7)}
+/* cinco moedas de cobre deitadas na banca */
+.ch-moedas{position:absolute;left:50%;bottom:16.5cqh;width:min(560px,88cqw,96cqh);translate:-50% 0;display:flex;justify-content:center;gap:1.5%;margin:0;padding:0;list-style:none;opacity:0;transition:opacity .4s}
+.ch-moedas li{position:relative;width:18.5%;aspect-ratio:1/.5;filter:drop-shadow(0 2px 0 #7a3d1c) drop-shadow(0 3px 0 #4a210d) drop-shadow(0 7px 6px rgba(0,0,0,.7))}.ch-moedas li:nth-child(2){translate:0 26%}.ch-moedas li:nth-child(4){translate:-6% 30%}.ch-moedas li:nth-child(3){translate:0 -12%}
+.ch-moedas img{position:absolute;left:0;bottom:0;width:100%;transform:scaleY(.5);transform-origin:50% 100%;filter:sepia(1) saturate(2.6) hue-rotate(-22deg) brightness(1.12) contrast(1.08)}.ch-moedas li:nth-child(2n) img{rotate:0deg}
+.moedas .ch-moedas{opacity:1}.moedas .ch-moedas li{animation:chCai .5s var(--ease) both}.moedas .ch-moedas li:nth-child(2){animation-delay:.1s}.moedas .ch-moedas li:nth-child(3){animation-delay:.2s}.moedas .ch-moedas li:nth-child(4){animation-delay:.3s}.moedas .ch-moedas li:nth-child(5){animation-delay:.4s}
+.postas .ch-moedas li{animation:none!important}
+@keyframes chCai{0%{opacity:0;transform:translateY(-26px)}100%{opacity:1;transform:none}}
+.ch-breu{position:absolute;inset:0;background:#02040a;opacity:0;transition:opacity .6s}.sombra .ch-breu{opacity:.38}.moedas .ch-breu{opacity:0}.pisca .ch-breu{animation:chPisca 1.3s steps(1) both}
+@keyframes chPisca{0%{opacity:.95}14%{opacity:.1}24%{opacity:.95}46%{opacity:.2}58%{opacity:1}84%{opacity:.38}}
+@media (max-width:760px){
+  .ch-ev{left:12px;right:12px;top:74px;width:auto}.ch-ev article{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;padding:14px;--osc:40px}.ch-ev article>div{padding:0}.ch-ev h3{font-size:20px}.ch-ev p{font-size:14px;line-height:1.35}
+  .ch-veu .ml-fig:has(img[src*="larga"]){left:calc(50% - 26px)}.ch-raio{height:60cqh;width:46cqw}.ch-jan{top:62px;height:calc(76cqh - 62px)}.ch-cel{height:min(50cqh,92cqw)}
+}
+@media (min-width:761px){.ch-cel{left:50%}.ch-jan{left:22%}.ch-moedas{left:51%}}
+/* celular deitado: a figura à esquerda, a caixa à direita */
+@media (max-height:520px) and (min-width:560px){
+  .ch-veu .au-caixa.sis-janela{left:auto;right:12px;bottom:12px;translate:none;width:min(520px,58vw);--osc:44px;padding:22px 26px 18px;max-height:calc(100dvh - 76px)}
+  .ch-veu .ml-k{left:16px;right:auto;top:14px;width:auto;font-size:16px;text-align:left}
+  .ch-veu .ml-fig{left:21vw;bottom:0;width:min(40vw,88vh)}
+  .ch-veu:has(#chEv article) .ml-fig{left:18vw}.ch-ev{left:auto;right:12px;top:62px;width:min(520px,58vw)}.ch-ev article{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:8px 12px;--osc:0px}.ch-ev .sis-gm{display:none}.ch-ev img{height:64px;aspect-ratio:auto}.ch-ev article>div{padding:0}.ch-ev h3{font-size:17px;margin:0;line-height:1.2}.ch-ev p{font-size:13px;line-height:1.3}
+  .ch-veu:has(#chEv article) .au-caixa.sis-janela{min-height:0;height:calc(100vh - 166px);max-height:none;padding-block:16px 12px}
+  .ch-veu .au-fala{font-size:15px;line-height:1.4}.ch-noite{right:auto;bottom:0;width:41vw;-webkit-mask:linear-gradient(90deg,#000 86%,transparent);mask:linear-gradient(90deg,#000 86%,transparent)}.ch-cel{left:70%}.ch-moedas{left:50%}.ch-jan{left:26%}.ch-jan{top:52px;height:calc(76cqh - 52px)}.ch-veu .ml-esc button{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){.ch-ev article,.ch-cel u,.ch-moedas li,.pisca .ch-breu{animation:none!important}.ch-cel,.ch-cel .tela,.ch-moedas,.ch-breu{transition:none}}
