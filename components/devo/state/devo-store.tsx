@@ -434,7 +434,7 @@ export function postSave(state: DevoState, prazo?: number) {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(toSave(state)),
     keepalive: true,
-    signal: prazo ? AbortSignal.timeout(prazo) : undefined,
+    signal: prazo ? AbortSignal.timeout?.(prazo) : undefined,
   }).catch(() => null)
 }
 
