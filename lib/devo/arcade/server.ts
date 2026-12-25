@@ -513,7 +513,7 @@ export type DuelView = {
   eventId: string
   slot: number
   winner: string | null
-  sides: { name: string; rating: number; odds: number; pct: number; bettors: number; isMe: boolean; isBot: boolean; wins: number }[]
+  sides: { pid: string | null; name: string; rating: number; odds: number; pct: number; bettors: number; isMe: boolean; isBot: boolean; wins: number }[]
   myBet: { pick: string; amount: number; odds: number; status: string; payout: number } | null
 }
 
@@ -558,6 +558,7 @@ async function duelViews(eventIds: string[], player: Player): Promise<DuelView[]
         const implied = Math.max(0.05, totalMoney ? 0.7 * s.p + 0.3 * (s.money / totalMoney) : s.p)
         const pid = humanKey.get(`${d.event_id}:${s.name}`)
         return {
+          pid: pid ?? null,
           name: s.name,
           rating: s.rating,
           odds: Math.max(1.05, Math.round((0.92 / implied) * 100) / 100),
@@ -597,6 +598,7 @@ export async function getEvent(player: Player, id: string) {
       const row = board.find((b) => b.name === en.name)
       const duel = duels.find((d) => d.sides.some((s) => s.name === en.name))
       return {
+        pid: en.player_id,
         name: en.name,
         isBot: en.is_bot,
         isMe: en.player_id === player.id,

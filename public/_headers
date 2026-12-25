@@ -30,6 +30,8 @@
   Cache-Control: public,max-age=86400
 /v3/img-salao/*
   Cache-Control: public,max-age=86400
+/v3/img-jogos/*
+  Cache-Control: public,max-age=86400
 /v3/img-corp/*
   Cache-Control: public,max-age=86400
 /v3/herdeiro/*

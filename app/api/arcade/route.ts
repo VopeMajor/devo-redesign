@@ -109,7 +109,7 @@ export async function POST(req: Request) {
       case 'leave': {
         const roomId = s('roomId')
         if (!UUID_RE.test(roomId)) throw new ArcadeError('Sala inválida.')
-        return Response.json(await leaveRoom(player, roomId))
+        return Response.json(await leaveRoom(player, roomId, body.soEspera === true))
       }
       case 'finish':
         return Response.json(

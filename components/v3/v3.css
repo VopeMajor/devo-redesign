@@ -17,8 +17,10 @@
 .v3-lugar { position: fixed; inset: 0; z-index: 30; background: #050d20; animation: v3-cima 0.2s ease-out; }
 .v3-lugar > iframe { display: block; width: 100%; height: 100%; border: 0; }
 .v3-cima { position: fixed; inset: 0; z-index: 40; animation: v3-cima 0.2s ease-out; }
+/* a partida da Sala de Jogos: por cima de tudo, no lugar da cortina */
+.v3-partida { position: fixed; inset: 0; z-index: 50; background: #04070f; animation: v3-cima 0.25s ease-out; }
 @keyframes v3-cima { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .v3-cima, .v3-lugar { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .v3-cima, .v3-lugar, .v3-partida { animation: none; } }
 
 /* a tela do v2 aberta sozinha: o Sistema continua por trás, escurecido, e a janela usa a altura toda no celular */
 #os.unica { --topo: 6px; --tarefa: 6px; background: rgba(3, 9, 22, 0.82) !important; }

@@ -17,7 +17,8 @@ import { ArcadeError, finishViewFor, getEvent, playerRating, q, recordMatchResul
 type Player = { id: string; name: string }
 type Pair<T> = { a: T; b: T }
 
-const COUNTDOWN_MS = 4000
+/** Do par formado ao começo: dá tempo de ler com quem se joga, da cortina e do jogo carregar antes do 3-2-1. */
+const COUNTDOWN_MS = 6500
 const ABANDON_MS = 45_000 // celular bloqueado ou outra aba por alguns segundos não vira derrota
 const WAIT_FRESH_MS = 12_000
 /** Relógio total por jogador (10 min). Só corre na vez de quem joga; para quando ele faz o lance. */
@@ -575,14 +576,15 @@ export async function pollRoom(player: Player, roomId: string, rawAction?: unkno
   return withFinish(player, out.room, out.side, out.now)
 }
 
-export async function leaveRoom(player: Player, roomId: string) {
+/** `soEspera`: cancelar a busca. Se o adversário entrou no mesmo instante, a partida segue em vez de virar derrota. */
+export async function leaveRoom(player: Player, roomId: string, soEspera = false) {
   const out = await tx(async (c) => {
     const room = await lockRoom(c, roomId)
     const side = sideOf(room, player.id)
     if (room.status === 'waiting') {
       if (room.mode === 'casual') await q("UPDATE arcade_rooms SET status = 'cancelled' WHERE id = $1", [room.id], c)
       room.status = room.mode === 'casual' ? 'cancelled' : room.status
-    } else if (room.status === 'active') {
+    } else if (room.status === 'active' && !soEspera) {
       await finalize(c, room, other(side), 'desistência')
     }
     return { room, side, now: Date.now() }

@@ -8,7 +8,7 @@ import type { SubirResposta, TorreEstado, TorresPayload } from '@/lib/devo/torre
 import { CATEGORIA_RESULTADO_LABEL, POCO_LIXO, type PocoPayload, type PocoResultado } from '@/lib/devo/poco'
 import dynamic from 'next/dynamic'
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ambienteEntra, ambientePreferencia, calaSfx, setAmbientePreferencia, setMuted, stopAmbient, stopMusic, type AmbientePreferencia } from '@/lib/devo/audio'
+import { ambienteEntra, ambientePreferencia, calaSfx, setAmbientePreferencia, setMuted, startArcadeAmbience, stopAmbient, stopArcadeAmbience, stopMusic, type AmbientePreferencia } from '@/lib/devo/audio'
 import { promptInstall, requestNotifications, sendTestPush, usePwa } from '@/lib/devo/pwa'
 import { ALL_RARITIES, CARDS, getCard, getCardArquetipo, getCardMeta, getCardPeso, getCardRadius, getCollections, PESO_TEXTO, RARITY_META } from '@/lib/devo/cards'
 import { stackInventory } from '@/components/devo/shared/deck-panel'
@@ -23,7 +23,9 @@ import { QUICK_PHRASES, TRADE_PROTOCOL } from '@/lib/devo/trade-rooms'
 import { arcLabel, sortVotes } from '@/lib/devo/deadly-votes'
 import { recordAction, useDeadlyVotes } from '@/components/devo/system/use-deadly-votes'
 import { mutate as guarda } from 'swr'
-import { arcadeKey } from '@/lib/devo/arcade/client'
+import { arcadeKey, type BetBoard, type ChatLine, type Dashboard, type EventDetail, type MatchStart, type MiniProfile, type RoomPoll, roomToStart } from '@/lib/devo/arcade/client'
+import { GAMES, PATENTES } from '@/lib/devo/arcade/games'
+import { markStartReceived } from '@/components/devo/arcade/use-room'
 import type { CasaMapaPayload } from '@/lib/devo/casa-aparencia'
 import type { CatedralPayload } from '@/lib/devo/catedral'
 import type { CorpChat, CorpPayload } from '@/lib/devo/corporacoes'
@@ -32,7 +34,7 @@ import { type Boneco, bonecoInicial, ESPELHO_MINUTOS } from '@/lib/devo/casa-bon
 import { formatTempo, type EfeitoAplicado } from '@/lib/devo/dialogo/formato'
 import { lerCena, salvarPasso } from '@/components/devo/dialogo/cliente'
 import { genderForm } from '@/lib/devo/player-name'
-import { lerImagem, type MeusCosmeticos, urlImagem } from '@/lib/devo/cosmeticos'
+import { lerImagem, type MeusCosmeticos, urlImagem, type Visual } from '@/lib/devo/cosmeticos'
 import { arteEssencia } from '@/lib/devo/essencias-arte'
 import { CHANCE_POR_NIVEL, chaveMateriais, COMBINACAO_MAX, RECEITA_RARIDADE, type CasaPayload, type Tentativa } from '@/lib/devo/confeccao'
 import { PACOTES, type PacotePremio } from '@/lib/devo/pacotes'
@@ -53,6 +55,7 @@ import { CenasGatilho } from '@/components/devo/torres/gatilho'
 import { BackExitHint, useBackHandler, voltaSilenciosa } from '@/components/devo/use-back-handler'
 import { useMarcaVisto, useTravaDe } from '@/components/v2/acesso'
 import { voltarJanela } from '@/components/v2/voltar'
+import { contaFim, type FimDePartida } from './partida-fim'
 import './v3.css'
 
 /**
@@ -63,7 +66,7 @@ import './v3.css'
  */
 
 /** Telas que o quadro já tem. As outras abrem a versão atual. */
-const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas', 'poco', 'torres', 'casa', 'oficina', 'corporacoes', 'salao'])
+const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas', 'poco', 'torres', 'casa', 'oficina', 'corporacoes', 'salao', 'jogos'])
 /** Nome da tela no v3 → id do sistema no jogo (os outros são iguais). */
 const PARA_JOGO: Record<string, string> = { status: 'virtudes', votos: 'record', perfil: 'record', igreja: 'casa', oficina: 'casa' }
 const DO_JOGO: Record<string, string> = { virtudes: 'status', record: 'votos', pulso: 'status' }
@@ -82,6 +85,14 @@ const CENAS_V3 = new Set(['galo-casa', 'melissa-corporacoes'])
 const NA_CORP = new Set(['apresentacao.concluir', 'previa', 'entrar', 'pedido.cancelar', 'pedido.decidir', 'sair', 'membro.cargo', 'membro.remover', 'lideranca.passar', 'fundar', 'fundacao.cancelar', 'convite.enviar', 'convite.responder', 'convite.cancelar', 'carta.transferir', 'brasao.editar', 'lema.editar', 'recrutamento.publicar', 'papel.definir', 'chat.listar', 'chat.enviar'])
 /** O que a tela do Salão das Máscaras pode pedir; avaliar a Bandeja e os anúncios continua no painel da equipe. */
 const NO_SALAO = new Set(['apresentacao.concluir', 'aviso.lido', 'bandeja.enviar', 'bandeja.retirar', 'lance', 'mercado.vender', 'mercado.comprar', 'mercado.retirar', 'anuncio.criar', 'anuncio.retirar', 'abertura', 'fila'])
+/** Os jogos por dentro: cada um só baixa quando alguém entra na fila dele. */
+const trazPartida = () => import('./v3-partida')
+const TRAZ_JOGO: Record<string, () => Promise<unknown>> = {
+  chess: () => import('@/components/devo/arcade/games/quick-chess'),
+  'hot-bomb': () => import('@/components/devo/arcade/games/hot-bomb'),
+  bluff: () => import('@/components/devo/arcade/games/bluff'),
+  'memory-rush': () => import('@/components/devo/arcade/games/memory-rush'),
+}
 const NO_DIALOGO: Record<string, string> = { escolher: 'escolha', efeito: 'efeito', concluir: 'concluir' }
 /** As fases da mesa de trocas, no nome que o quadro usa. */
 const FASE_TROCA: Record<TradeSession['stage'], string> = { placing: 'escolhe', waiting: 'espera', negotiating: 'negocia', revealing: 'revela', done: 'feita', abandoned: 'vazia' }
@@ -100,6 +111,8 @@ async function comPrazo(url: string, init?: RequestInit, ms = PEDIDO_MS) {
 
 // as telas da versão atual só vêm quando uma delas abre (ou com a página parada, logo depois de entrar)
 const trazTelas = () => import('@/components/v2/v2-app')
+// sem aviso próprio: a cortina da Sala fica na tela até o jogo estar carregado
+const V3Partida = dynamic(trazPartida, { ssr: false, loading: () => null })
 const V2TelaUnica = dynamic(() => trazTelas().then((m) => m.V2TelaUnica), {
   ssr: false,
   loading: () => (
@@ -117,6 +130,11 @@ async function pede<T>(url: string): Promise<T> {
   return j as T
 }
 const ORDEM_ITENS: ItemKind[] = ['pacote', 'essencia', 'chave', 'fragmento', 'moeda', 'capsula', 'cosmetico', 'outro']
+/** O 503 de banco desatualizado traz instrução para a equipe, não para quem joga. */
+function erroDaSala(j: unknown) {
+  const d = (j ?? {}) as { error?: string; code?: string }
+  return d.code === 'banco_desatualizado' ? 'A Sala de Jogos está em manutenção. Tente de novo daqui a pouco.' : (d.error ?? 'A Sala de Jogos não respondeu.')
+}
 /** A arte ilustrada de cada item (as chaves são desenhadas no quadro; sem arte = null). */
 function arteDoItem(i: Pick<InventoryItem, 'key' | 'kind' | 'meta'>): string | null {
   if (i.kind === 'pacote') return `/images/pacotes/${i.key.replace(/^pacote:/, '')}/arte-384.webp`
@@ -309,7 +327,9 @@ function Palco() {
   const cena = !!cenas.aberta
   // a cena em pixel da Casa, entre o Sistema e o que abre por cima
   const [lugar, setLugar] = useState<{ n: number; src: string; nome: string; estado: 'abre' | 'pronto' | string } | null>(null)
-  const sobreLugar = !!cima || cena || state.arcadeReveal
+  // a partida da Sala de Jogos, por cima de tudo; quem a abriu recebe o resultado
+  const [partida, setPartida] = useState<{ start: MatchStart; fim: (f: FimDePartida) => void } | null>(null)
+  const sobreLugar = !!cima || cena || state.arcadeReveal || !!partida
   const coberto = sobreLugar || !!lugar
   const quadro = useRef<HTMLIFrameElement>(null)
   const quadroLugar = useRef<HTMLIFrameElement>(null)
@@ -482,6 +502,7 @@ function Palco() {
         }
       }),
     galo: narrativa.galoDisponivel,
+    javali: state.javaliMet,
     genero: genderForm(state.profile.gender) === 'f' ? 'a' : 'o',
     travas: Object.fromEntries(SISTEMAS.map((s) => [DO_JOGO[s.id] ?? s.id, travaDe(s.id)] as const).filter(([k, t]) => t && k !== 'status')),
     ocultas: [...(!eu || eu.cargo === 'player' ? ['mesa'] : []), ...(state.arcadeUnlocked || acesso.salaJogos ? [] : ['jogos'])],
@@ -505,6 +526,19 @@ function Palco() {
   cimaRef.current = cima
   const cenaRef = useRef(cena)
   cenaRef.current = cena
+  const partidaRef = useRef(partida)
+  partidaRef.current = partida
+  const acabaPartida = useCallback((f: FimDePartida) => {
+    const p = partidaRef.current
+    if (!p) return
+    const tinha = (window.history.state as { v3Cima?: boolean } | null)?.v3Cima
+    partidaRef.current = null
+    setPartida(null)
+    // o quadro volta a responder antes de contar o resultado
+    const conta = () => window.setTimeout(() => p.fim(f), 60)
+    if (tinha) voltaSilenciosa(conta)
+    else conta()
+  }, [])
   const fecha = useCallback((depois?: () => void) => {
     const tinha = cimaRef.current && (window.history.state as { v3Cima?: boolean } | null)?.v3Cima
     cimaRef.current = null
@@ -573,15 +607,15 @@ function Palco() {
   }, [lugar?.n, lugar?.estado])
   // o voltar do aparelho fecha a tela de cima: ela ganha uma entrada própria no histórico (o quadro tem as dele)
   useEffect(() => {
-    if (!cima && !cena) return
+    if (!cima && !cena && !partida) return
     const marca = () => {
-      if ((cimaRef.current || cenaRef.current) && !(window.history.state as { v3Cima?: boolean } | null)?.v3Cima) window.history.pushState({ ...(window.history.state ?? {}), v3Cima: true }, '')
+      if ((cimaRef.current || cenaRef.current || partidaRef.current) && !(window.history.state as { v3Cima?: boolean } | null)?.v3Cima) window.history.pushState({ ...(window.history.state ?? {}), v3Cima: true }, '')
     }
     marca()
     const pop = () => window.setTimeout(marca)
     window.addEventListener('popstate', pop)
     return () => window.removeEventListener('popstate', pop)
-  }, [cima, cena])
+  }, [cima, cena, partida])
   // a cena acabou por ela mesma (não pelo voltar): a entrada dela sai em silêncio
   const tinhaCena = useRef(false)
   useEffect(() => {
@@ -592,6 +626,8 @@ function Palco() {
     if (cima && voltarJanela[cima === 'mesa' ? 'record' : cima]?.()) return
     setCima(null)
   })
+  // na partida, quem sai é o X do jogo, que pede confirmação: o voltar do aparelho não derruba ninguém
+  useBackHandler(!!partida, () => {})
   // fechou uma tela da versão atual: a do quadro confere de novo o que ela pode ter mudado (boneco, moldura, itens)
   const haviaCima = useRef(false)
   useEffect(() => {
@@ -675,6 +711,25 @@ function Palco() {
     calendarioSalao.current = p.owner?.calendario ?? null
     return { ...p, owner: !!p.owner }
   }, [dispatch])
+  /* ---- a Sala de Jogos: o painel, as apostas e o registro; o Tempo que o servidor guardou entra no pulso ---- */
+  const sala = useRef<{ settings: Record<string, string>; roomId: string | null; pronta: MatchStart | null; premio: Dashboard['claim'] }>({ settings: {}, roomId: null, pronta: null, premio: null })
+  const leSala = useCallback(
+    async <T,>(url: string) => {
+      const { r, j } = await comPrazo(url, { cache: 'no-store' })
+      if (!r.ok || !j) throw new Error(erroDaSala(j))
+      const ms = (j as { timeDeltaMs?: number }).timeDeltaMs
+      if (ms) dispatch({ type: 'ADD_TIME', ms })
+      return j as T
+    },
+    [dispatch],
+  )
+  const lerArcade = useCallback(async () => {
+    const [d, b, c] = await Promise.all([leSala<Dashboard>(arcadeKey('dashboard')), leSala<BetBoard>(arcadeKey('bets')), leSala<{ messages: ChatLine[] }>(arcadeKey('chat', '&channel=lobby')).catch(() => null)])
+    const { settings, ...me } = d.me
+    sala.current.settings = (settings ?? {}) as Record<string, string>
+    sala.current.premio = d.claim
+    return { d: { ...d, me }, b, c: (c?.messages ?? []).map((m) => ({ de: m.author, t: m.body, em: m.at, pid: m.pid ?? null })) }
+  }, [leSala])
   const ponte = useMemo(
     () => ({
       estado: () => JSON.parse(fotoRef.current),
@@ -685,6 +740,8 @@ function Palco() {
         colecoes: getCollections().map((c) => [c.name, c.cards]),
         peso: PESO_TEXTO,
         trocas: { protocolo: TRADE_PROTOCOL, frases: QUICK_PHRASES },
+        jogos: Object.fromEntries(Object.values(GAMES).map(({ accent: _a, thumbnail: _t, ...g }) => [g.id, g])),
+        patentes: PATENTES,
       }),
       /** Fala com o nome e o tratamento do jogador. */
       texto: (t: string) => withName(t, callName(saveRef.current), saveRef.current.profile.gender),
@@ -730,6 +787,7 @@ function Palco() {
           }
           if (k === 'corporacoes') return { ok: true, d: await lerCorp() }
           if (k === 'salao') return { ok: true, d: await lerSalao() }
+          if (k === 'sala') return { ok: true, d: await lerArcade() }
           return { ok: true, d: await BUSCAS[k]() }
         } catch (e) {
           return { ok: false, erro: e instanceof Error && e.name !== 'TypeError' ? e.message : 'Sem resposta do servidor. Confira a conexão.' }
@@ -1051,6 +1109,175 @@ function Palco() {
           return { ...semRede, d: await estado() }
         }
       },
+      /**
+       * Sala de Jogos: inscrição, aposta, prêmio da semana, a fila e a partida. Quem pareia, decide o resultado e mexe no
+       * Tempo é o servidor; a partida roda por cima do Sistema e a promessa de `jogar` traz como ela acabou.
+       */
+      jogos: async (c: { action: string; [k: string]: unknown }) => {
+        const semRede = { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' }
+        const erroDe = (e: unknown) => (e instanceof Error && e.name !== 'TypeError' ? { ok: false, erro: e.message } : semRede)
+        const manda = async (corpo: Record<string, unknown>, ms?: number) => {
+          const { r, j } = await comPrazo('/api/arcade', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) }, ms)
+          if (!r.ok || !j) throw new Error(erroDaSala(j))
+          return j
+        }
+        const tempo = (ms?: number) => ms && dispatch({ type: 'ADD_TIME', ms })
+        const respira = () => new Promise((ok) => window.setTimeout(ok, 60))
+        const estado = () => lerArcade().catch(() => null)
+        const daSala = (j: RoomPoll) => {
+          sala.current.roomId = j.status === 'waiting' || j.status === 'active' ? j.id : null
+          if (j.status === 'active') {
+            const s = roomToStart(j)
+            markStartReceived(s)
+            sala.current.pronta = s
+          }
+          tempo(j.finish?.timeDeltaMs)
+          return { ok: true, st: j.status, jogo: j.gameId, modo: j.mode, op: j.opponent?.name ?? null, falta: j.startedAt ? j.startedAt - j.serverNow : null, fim: j.finish ? contaFim(j.finish, j.result?.oppScore ?? 0, j.mode) : null }
+        }
+        switch (c.action) {
+          case 'preparar':
+            void trazPartida().catch(() => {})
+            void TRAZ_JOGO[String(c.jogo)]?.().catch(() => {})
+            return { ok: true }
+          case 'som':
+            if (c.on && ambientePreferencia() !== 'desligado') startArcadeAmbience()
+            else stopArcadeAmbience()
+            return { ok: true }
+          case 'javali':
+            dispatch({ type: 'JAVALI_MET' })
+            return { ok: true }
+          case 'evento':
+            try {
+              return { ok: true, d: await leSala<EventDetail>(arcadeKey('event', `&id=${encodeURIComponent(String(c.id))}`)) }
+            } catch (e) {
+              return erroDe(e)
+            }
+          case 'perfil':
+            try {
+              const pid = encodeURIComponent(String(c.pid))
+              const [p, v, m] = await Promise.all([
+                leSala<MiniProfile>(arcadeKey('profile', `&pid=${pid}`)),
+                pede<{ visuais: Visual[] }>(`/api/cosmeticos?view=visuais&ids=${pid}`).catch(() => null),
+                pede<MeusCosmeticos>('/api/cosmeticos').catch(() => null),
+              ])
+              const usa = v?.visuais.find((x) => x.id === p.id)
+              const pecas = usa ? ([['Emblema', usa.emb], ['Moldura', usa.mini], ['Balão', usa.bal], ['Nome', usa.ef], ['Borda', usa.borda]] as const) : []
+              const vitrine = pecas.flatMap(([rotulo, k]) => {
+                const x = k ? m?.catalogo.find((y) => y.key === k) : null
+                return x ? [{ rotulo, nome: x.name, arte: x.imagem ? urlImagem(x.imagem, 96) : null }] : []
+              })
+              return { ok: true, d: { ...p, foto: p.avatarVersion ? `/api/arcade?view=avatar&pid=${p.id}&v=${p.avatarVersion}` : null, vitrine } }
+            } catch (e) {
+              return erroDe(e)
+            }
+          case 'inscrever': {
+            const vai = () => manda({ action: 'register', eventId: c.id })
+            try {
+              await vai().catch((e: Error) => {
+                if (e.name !== 'TypeError') throw e
+                return vai()
+              })
+              return { ok: true, d: await estado() }
+            } catch (e) {
+              const d = await estado()
+              return d?.d.events.some((x) => x.id === c.id && x.joined) ? { ok: true, d } : { ...erroDe(e), d }
+            }
+          }
+          case 'apostar': {
+            const min = Number(c.minutos) || 0
+            const vai = () => manda({ action: 'bet', duelId: c.duelo, pick: c.em, amount: min })
+            let repetiu = false
+            try {
+              const j = await vai().catch((e: Error) => {
+                if (e.name !== 'TypeError') throw e
+                repetiu = true
+                return vai()
+              })
+              tempo(j.timeDeltaMs)
+              const d = await estado()
+              await respira()
+              return { ok: true, odd: j.odds, d }
+            } catch (e) {
+              const d = await estado()
+              // as respostas se perderam, mas a aposta está no livro: o Tempo já saiu
+              const meu = repetiu ? d?.b.events.flatMap((x) => x.duels).find((x) => x.id === c.duelo)?.myBet : null
+              if (!meu || meu.pick !== c.em || meu.amount !== min) return { ...erroDe(e), d }
+              tempo(-min * 60_000)
+              await respira()
+              return { ok: true, odd: meu.odds, d }
+            }
+          }
+          case 'resgatar': {
+            const era = sala.current.premio
+            const antes = saveRef.current.timerEndsAt
+            const vai = () => manda({ action: 'claim' })
+            let repetiu = false
+            try {
+              const j = await vai().catch((e: Error) => {
+                if (e.name !== 'TypeError') throw e
+                repetiu = true
+                return vai()
+              })
+              tempo(j.timeDeltaMs)
+              const d = await estado()
+              await respira()
+              return { ok: true, horas: j.reward?.hours ?? 0, d }
+            } catch (e) {
+              const d = await estado()
+              await respira()
+              const h = era?.reward?.hours ?? 0
+              if (!repetiu || !era || !d || d.d.claim) return { ...erroDe(e), d }
+              // o prêmio foi pago e só a resposta se perdeu
+              if (saveRef.current.timerEndsAt - antes < h * 3_600_000) tempo(h * 3_600_000)
+              await respira()
+              return { ok: true, horas: h, d }
+            }
+          }
+          case 'fila':
+          case 'duelo':
+            sala.current.pronta = null
+            try {
+              return daSala((await manda(c.action === 'fila' ? { action: 'queue', gameId: c.jogo } : { action: 'duel', eventId: c.id })) as RoomPoll)
+            } catch (e) {
+              return erroDe(e)
+            }
+          case 'espera':
+            if (!sala.current.roomId) return { ok: false, erro: 'Sala não encontrada.' }
+            try {
+              return daSala((await manda({ action: 'room', roomId: sala.current.roomId }, 8000)) as RoomPoll)
+            } catch (e) {
+              return erroDe(e)
+            }
+          case 'largar':
+            if (!sala.current.roomId) return { ok: true, st: 'cancelled' }
+            try {
+              return daSala((await manda({ action: 'leave', roomId: sala.current.roomId, soEspera: !c.todo }, 6000)) as RoomPoll)
+            } catch (e) {
+              return erroDe(e)
+            }
+          case 'treino':
+            try {
+              const s = (await manda({ action: 'tutorial', gameId: c.jogo })) as MatchStart
+              markStartReceived(s)
+              sala.current.pronta = s
+              return { ok: true }
+            } catch (e) {
+              return erroDe(e)
+            }
+          case 'jogar': {
+            const start = sala.current.pronta
+            if (!start || partidaRef.current) return { ok: false, erro: 'A partida não está pronta.' }
+            sala.current.pronta = null
+            sala.current.roomId = null
+            // o jogo entra já carregado, no lugar da cortina; se demorar demais, abre mesmo assim e mostra o que houver
+            await Promise.race([Promise.all([trazPartida(), TRAZ_JOGO[start.gameId]?.()]).catch(() => {}), new Promise((ok) => window.setTimeout(ok, 12_000))])
+            const f = await new Promise<FimDePartida>((fim) => setPartida({ start, fim }))
+            return { ok: true, ...f }
+          }
+          default:
+            return { ok: false, erro: 'Ação desconhecida.' }
+        }
+      },
       boneco: async (ap: Boneco) => {
         const idem = crypto.randomUUID()
         const manda = () => comPrazo('/api/casa/mapa', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'boneco.salvar', boneco: ap, idem, genero: saveRef.current.profile.gender }) })
@@ -1283,6 +1510,13 @@ function Palco() {
         <div className="v3-cima">
           <NaoAbriu key={cima} onFechar={() => fecha()}>
             <V2TelaUnica id={cima} onFechar={() => fecha()} onAbre={abre} onExit={sair} />
+          </NaoAbriu>
+        </div>
+      )}
+      {partida && (
+        <div className="v3-partida">
+          <NaoAbriu key={partida.start.matchId} onFechar={() => acabaPartida({ tipo: 'falha' })}>
+            <V3Partida start={partida.start} settings={sala.current.settings} onTempo={(ms) => dispatch({ type: 'ADD_TIME', ms })} onFim={acabaPartida} />
           </NaoAbriu>
         </div>
       )}
