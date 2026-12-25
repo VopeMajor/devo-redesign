@@ -19,7 +19,7 @@ Protótipo aprovado: branch `ccr-a1dc3a06-5krin1`, `docs/redesign/v3/prova-siste
 4. Casa (planta, oficina, quarto e sala) e Igreja.
 5. Corporações e Salão das Máscaras.
 6. Sala de Jogos e os quatro jogos (a Fuga da Tinta entra no lugar do Memory Rush: migração).
-7. Cerimônias e Mesa da equipe.
+7. Cerimônias e Mesa da equipe. Cerimônias e telas trancadas no ar em 25/12/2026 às 04h52 (arte 9,5; interação 9,5; acessibilidade 9,5; supervisor 9,7); a Mesa é a próxima.
 8. O que ainda não existe no servidor: Conflito, Ranking, moderação. Dependem das respostas do dono.
 9. Perfil (espera a arte) e a troca para todos os jogadores.
 
