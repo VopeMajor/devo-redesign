@@ -1,4 +1,4 @@
-/* Poço · o abismo. Tudo é decidido no servidor (/api/poco): o giro grátis, a moeda, os parâmetros da manivela, a contagem
+/* Poço. Tudo é decidido no servidor (/api/poco): o giro grátis, a moeda, os parâmetros da manivela, a contagem
    dos toques e o prêmio. Aqui só se desenha: o ponteiro segue a mesma conta do servidor (lib/devo/poco.ts › ponteiro) e a
    tela manda os instantes dos toques, nunca o número de acertos. */
 (function () {
@@ -15,59 +15,25 @@
   const rel = ms => { const m = Math.floor(ms / 60000); return m < 1 ? 'agora' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.floor(m / 60)} h` : m < 2880 ? 'ontem' : `há ${Math.floor(m / 1440)} dias` };
   const LUZ = '<span class="sis-luz" aria-hidden="true"><span class="sis-orn"></span><i class="sis-gm tl"></i><i class="sis-gm tr"></i><i class="sis-gm bl"></i><i class="sis-gm br"></i></span>';
 
-  /* o túnel: cada anel é um círculo deitado em 3D (gira só no próprio plano, na placa de vídeo) */
-  // runas gravadas nas faixas do poço (traços curtos, desenhados num quadro 10×14)
-  const RUNAS = ['M0 0V14M0 4L7 0M0 8L7 4', 'M0 0V14M7 0V14M0 7L7 3', 'M3.5 0V14M0 4L3.5 7 7 4', 'M0 14L3.5 0 7 14M1.6 8H5.4', 'M0 0L7 7 0 14M7 0V14', 'M0 0V14L7 10V4L0 0', 'M3.5 0V14M0 3L7 11M7 3L0 11', 'M0 2L7 0V14L0 12z'];
-  function aneis() {
-    // o fundo: água parada com um selo aceso por baixo
-    let selo = ''; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, x = 100 + Math.cos(a) * 68, y = 100 + Math.sin(a) * 68; selo += `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a * 180 / Math.PI + 90).toFixed(0)}) translate(-3.5 -7)" d="${RUNAS[i % RUNAS.length]}"/>` }
-        const aguaG = `<defs><radialGradient id="poSombra" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset=".6" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs><defs><radialGradient id="poAgua" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#040405"/><stop offset=".7" stop-color="var(--ag2,#141417)"/><stop offset="1" stop-color="var(--ag1,#343437)"/></radialGradient></defs>
-<circle cx="100" cy="100" r="96" fill="url(#poAgua)"/>
-<g class="selo" fill="none" stroke="var(--fio)" stroke-linecap="round"><circle cx="100" cy="100" r="80" stroke-width="1.4"/><circle cx="100" cy="100" r="56" stroke-width="1"/><circle class="pont" cx="100" cy="100" r="84" stroke-width=".6" stroke-dasharray="2 5"/>
-<path d="M100 44L148.5 128H51.5zM100 156L51.5 72H148.5z" stroke-width="1"/><g class="srunas" stroke-width="1.3">${selo}</g><path d="M100 88l12 12-12 12-12-12z" fill="var(--carmim)" stroke="none"/></g>
-<circle class="respingo" cx="100" cy="100" r="22" fill="none" stroke="#f5f4f2" stroke-width="2.2"/><circle class="respingo r2" cx="100" cy="100" r="22" fill="none" stroke="#f5f4f2" stroke-width="1.2"/><ellipse class="sombra-balde" cx="100" cy="100" rx="34" ry="34" fill="url(#poSombra)"/><path d="M100 88l12 12-12 12-12-12z" fill="var(--carmim)" opacity=".9"/><path d="M100 88l-12 12h12z" fill="#ff8aa0" opacity=".8"/><g class="ondas" fill="none" stroke="#e8e2d8"><circle cx="100" cy="100" r="30"/><circle cx="100" cy="100" r="30"/><circle cx="100" cy="100" r="30"/></g>
-<g stroke="#eeeae3" stroke-linecap="round" fill="none"><path d="M70 40h34M112 44h18" stroke-opacity=".35" stroke-width="2"/><path d="M84 30h22" stroke-opacity=".2" stroke-width="1.5"/></g><circle cx="100" cy="100" r="95" fill="none" stroke="#d9d0c0" stroke-opacity=".45" stroke-width="1.6"/>`;
-    const N = 6; let h = `<div class="parede" aria-hidden="true"><svg viewBox="0 0 400 400"><defs><radialGradient id="poParede" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#030304"/><stop offset=".55" stop-color="#0b0b0d"/><stop offset=".9" stop-color="var(--pd1,#1a1a1e)"/><stop offset="1" stop-color="var(--pd2,#3b393c)"/></radialGradient></defs><circle cx="200" cy="200" r="197" fill="url(#poParede)"/></svg></div>`;
-    for (let k = 0; k < N; k++) {
-      const s = Math.pow(.84, k), dy = (1 - s) * 16, op = Math.max(.16, 1 - k * .1);
-      // alvenaria: blocos em fiadas desencontradas, com aresta clara em cima e junta escura
-      const nb = 30 - k * 2, desl = k % 2 ? .5 : 0; let juntas = '', arestas = '';
-      for (let i = 0; i < nb; i++) { const a = (i + desl) / nb * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a);
-        juntas += `M${(200 + c * 168).toFixed(1)} ${(200 + sn * 168).toFixed(1)}L${(200 + c * 195).toFixed(1)} ${(200 + sn * 195).toFixed(1)}`;
-        const b = a + Math.PI * 2 / nb * .8, cb = Math.cos(b), sb = Math.sin(b);
-        arestas += `M${(200 + c * 193.5).toFixed(1)} ${(200 + sn * 193.5).toFixed(1)}A193.5 193.5 0 0 1 ${(200 + cb * 193.5).toFixed(1)} ${(200 + sb * 193.5).toFixed(1)}` }
-      // a cada terceira fiada, um friso de runas acesas no lugar das pedras lisas
-      let runas = '';
-      if (k % 3 === 2) { const nr = 22 - k; for (let i = 0; i < nr; i++) { const a = i / nr * Math.PI * 2, x = 200 + Math.cos(a) * 186, y = 200 + Math.sin(a) * 186;
-        runas += `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a * 180 / Math.PI + 90).toFixed(0)}) translate(-3.5 -7)" d="${RUNAS[(i * 5 + k) % RUNAS.length]}"/>` } }
-      const cont = k < 4 ? (.75 - k * .18).toFixed(2) : 0, ar = Math.max(.12, .55 - k * .06).toFixed(2);
-      h += `<div class="anel pedra${k > 5 ? " fundo" : ""}" style="--s:${s.toFixed(3)};--dy:${dy.toFixed(1)}%;--op:${op.toFixed(2)};--esc:${(k * .07).toFixed(2)};z-index:${N - k}"><svg viewBox="0 0 400 400" aria-hidden="true">${k === N - 1 ? `<g class="poca" transform="translate(200 200) scale(1.77) translate(-100 -100)">${aguaG}</g>` : ''}
-<circle cx="200" cy="200" r="182" fill="none" stroke="url(#poPedra)" stroke-width="29"/>
-<circle cx="200" cy="200" r="182" fill="none" stroke="#060607" style="stroke-opacity:var(--esc)" stroke-width="29"/>
-<path d="${juntas}" stroke="#070708" stroke-opacity=".8" stroke-width="1.6"/>
-<path d="${arestas}" fill="none" stroke="var(--fio)" stroke-opacity="${ar}" stroke-width="1.1"/>
-${runas ? `<circle cx="200" cy="200" r="186" fill="none" stroke="var(--friso,#18181c)" stroke-width="15"/>` : ''}
-${cont > 0 ? `<circle cx="200" cy="200" r="196" fill="none" stroke="var(--fio)" stroke-opacity="${cont}" stroke-width="${k ? 1.2 : 2}"/>` : ''}</svg></div>`;
-      if (runas) h += `<div class="anel giro${k % 2 ? " inv" : ""}${k > 5 ? " fundo" : ""}" style="--s:${s.toFixed(3)};--dy:${dy.toFixed(1)}%;--v:${40 + k * 8}s;--op:${op.toFixed(2)};z-index:${N - k}"><svg viewBox="0 0 400 400" aria-hidden="true"><g class="runas" fill="none" stroke="var(--fio)" stroke-width="1.5" stroke-linecap="round">${runas}</g></svg></div>`;
-    }
-    h += `<svg class="po-defs" width="0" height="0" aria-hidden="true"><defs><radialGradient id="poPedra" cx="200" cy="200" r="196" gradientUnits="userSpaceOnUse"><stop offset=".88" stop-color="var(--pd1,#1a1a1e)"/><stop offset=".95" stop-color="var(--pd2,#3b393c)"/><stop offset="1" stop-color="var(--pd3,#58534a)"/></radialGradient></defs></svg>`;
+  /* o poço da neblina em camadas: a gravura, a roldana, a corrente e o balde, que somem atrás da borda de pedra (poco.css) */
+  const GOTAS = [[-90, -120], [-46, -170], [10, -190], [62, -150], [104, -105]].map(([x, y]) => `<b style="--x:${x};--y:${y}"></b>`).join('');
+  const POCO = balde => `<div class="poco-arte" aria-hidden="true"><i class="grav"></i><i class="aceso"></i><i class="brilho"></i><i class="fagulhas"></i><span class="roda"><i></i></span><i class="braco"></i>
+<div class="corda"><div class="tona"><i class="on"></i><i class="on"></i><i class="re"></i><i class="re"></i></div><div class="vai"><div class="pende"><i class="cadeia"></i>${balde}</div></div><div class="tona">${GOTAS}</div></div></div>`;
 
-    h += `<div class="luzpar" aria-hidden="true"></div>`;
-    // o bocal: aro de metal pintado (o mesmo da moldura), com volutas e quatro gemas; não gira, é a boca do poço
-    const VOL = 'M-38 0C-30 -14 -14 -16 -8 -6C-4 1 -12 7 -17 2C-20 -1 -17 -5 -14 -3M38 0C30 -14 14 -16 8 -6C4 1 12 7 17 2C20 -1 17 -5 14 -3M-8 -6C-4 -12 4 -12 8 -6M-26 4C-18 10 -8 10 0 14C8 10 18 10 26 4';
-    let vol = '', gem = '';
-    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, x = 200 + Math.cos(a) * 204, y = 200 + Math.sin(a) * 204, rot = a * 180 / Math.PI + 90;
-      vol += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)})"><path d="${VOL}" fill="none" stroke="#101012" stroke-width="5.5" stroke-linecap="round"/><path d="${VOL}" fill="none" stroke="url(#bcMet)" stroke-width="3" stroke-linecap="round"/></g>` }
-    const GEMA = '<path d="M-14 0L0 -11 14 0 0 11z" fill="#101012"/><path d="M-12 0L0 -9.4 12 0 0 9.4z" fill="url(#bcMet)"/><path d="M-8 0L0 -6.2 8 0 0 6.2z" fill="var(--carmim)"/><path d="M-8 0L0 -6.2 0 0z" fill="#ff8aa0"/><path d="M-4.6 -1.2L-1 -4.2 .6 -2.4z" fill="#fff"/>';
-    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, x = 200 + Math.cos(a) * 204, y = 200 + Math.sin(a) * 204;
-      gem += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a * 180 / Math.PI + 90).toFixed(0)})">${GEMA}</g>` }
-    h += `<div class="bocal" aria-hidden="true"><svg viewBox="-30 -30 460 460"><defs><linearGradient id="bcMet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--m1,#fcfbf9)"/><stop offset=".35" stop-color="var(--m2,#e4dac8)"/><stop offset=".7" stop-color="var(--m3,#8c8577)"/><stop offset="1" stop-color="var(--m1,#fcfbf9)"/></linearGradient></defs>
-<circle cx="200" cy="200" r="204" fill="none" stroke="#101012" stroke-width="19"/><circle cx="200" cy="200" r="204" fill="none" stroke="url(#bcMet)" stroke-width="15"/>
-<circle cx="200" cy="200" r="210" fill="none" stroke="#101012" stroke-opacity=".7" stroke-width="1.2"/><circle cx="200" cy="200" r="199" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
-<circle cx="200" cy="200" r="204" fill="none" stroke="#101012" stroke-opacity=".45" stroke-width="1.4" stroke-dasharray="1.4 9"/>
-<circle cx="200" cy="200" r="190" fill="none" stroke="url(#bcMet)" stroke-width="2"/>${vol}${gem}</svg></div>`;
-    return h;
-  }
+  const BALDE = `<svg class="balde" viewBox="176 194 48 58"><defs><linearGradient id="bdMet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--m1,#fcfbf9)"/><stop offset=".35" stop-color="var(--m2,#e4dac8)"/><stop offset=".7" stop-color="var(--m3,#8c8577)"/><stop offset="1" stop-color="var(--m1,#fcfbf9)"/></linearGradient>
+<linearGradient id="bdMad" x1="0" x2="1"><stop offset="0" stop-color="var(--b1,#20130c)"/><stop offset=".22" stop-color="var(--b2,#5a3820)"/><stop offset=".45" stop-color="var(--b3,#8a5a33)"/><stop offset=".62" stop-color="var(--b4,#6b4427)"/><stop offset="1" stop-color="var(--b5,#1b100a)"/></linearGradient>
+<radialGradient id="bdBoca" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#08080a"/><stop offset=".8" stop-color="#141417"/><stop offset="1" stop-color="#3b2716"/></radialGradient><linearGradient id="bdRaio" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--rc,#ffd36b)" stop-opacity=".9"/><stop offset="1" stop-color="var(--rc,#ffd36b)" stop-opacity="0"/></linearGradient></defs><path class="raio" d="M184 214L172 156H228L216 214z" fill="url(#bdRaio)"/><g class="pingos" fill="#e8e2d8"><circle cx="189" cy="250" r="1.3"/><circle cx="200" cy="252" r="1.5"/><circle cx="210" cy="250" r="1.2"/></g>
+<path d="M183 214 Q200 186 217 214" fill="none" stroke="url(#bdMet)" stroke-width="2.4"/>
+<circle cx="200" cy="198.5" r="3.2" fill="none" stroke="url(#bdMet)" stroke-width="1.8"/>
+<path d="M181.5 214 L218.5 214 L214.5 247 Q200 251 185.5 247 Z" fill="url(#bdMad)"/>
+<path d="M188 214.6 L189.6 248.6 M194 214.8 L194.8 249.6 M200 215 L200 250 M206 214.8 L205.2 249.6 M212 214.6 L210.4 248.6" stroke="#140b06" stroke-opacity=".7" stroke-width=".9"/>
+<path d="M191 215 L192.2 249 M203 215 L202.6 249.8" stroke="#c48b52" stroke-opacity=".35" stroke-width=".8"/>
+<ellipse cx="200" cy="214" rx="18.5" ry="4.2" fill="url(#bdBoca)" stroke="url(#bdMet)" stroke-width="1.8"/><ellipse class="boca-luz" cx="200" cy="214" rx="16.5" ry="3.4" fill="var(--rc,#ffd36b)"/><ellipse class="boca-agua" cx="200" cy="214.4" rx="16" ry="3.2" fill="#716a60"/>
+<path d="M182.6 222 Q200 226.4 217.4 222 L217 225.6 Q200 230 183 225.6 Z" fill="url(#bdMet)"/>
+<path d="M184.5 238.5 Q200 242.6 215.5 238.5 L215.1 242 Q200 246.2 184.9 242 Z" fill="url(#bdMet)"/>
+<g fill="#fff" fill-opacity=".85"><circle cx="187" cy="224.6" r=".9"/><circle cx="200" cy="226.8" r=".9"/><circle cx="213" cy="224.6" r=".9"/><circle cx="188.5" cy="241" r=".9"/><circle cx="200" cy="243" r=".9"/><circle cx="211.5" cy="241" r=".9"/></g>
+<path d="M181.8 214 L183.2 214 L182.9 221" stroke="url(#bdMet)" stroke-width="1.4"/><path d="M218.2 214 L216.8 214 L217.1 221" stroke="url(#bdMet)" stroke-width="1.4"/>
+<path d="M196 230 l4 -3 4 3 -4 3z" fill="var(--carmim)" stroke="url(#bdMet)" stroke-width=".8"/></svg>`;
 
   /* o mostrador: o ponteiro vai e volta num arco de 300°. pos 0..1 é a posição que o servidor confere */
   const A0 = 120, ARCO = 300, grau = p => A0 + Math.max(0, Math.min(1, p)) * ARCO;
@@ -94,26 +60,7 @@ ${cont > 0 ? `<circle cx="200" cy="200" r="196" fill="none" stroke="var(--fio)" 
   <div class="corpo"><div class="po-qual" id="poQual"></div><ul id="poChances"></ul><div class="dv-pg" id="poPg" hidden></div>
   <p class="nota">Cada acerto na manivela afasta um pouco do lixo.</p><button type="button" class="po-equipe" id="poEquipe" hidden>Probabilidades</button></div><span class="ponteira" aria-hidden="true"></span></section>
 <div class="poco-centro">
-  <div class="abismo" id="abismo">${aneis()}
-    <svg class="corda" viewBox="0 0 400 400" aria-hidden="true"><defs>
-<linearGradient id="bdMet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--m1,#fcfbf9)"/><stop offset=".35" stop-color="var(--m2,#e4dac8)"/><stop offset=".7" stop-color="var(--m3,#8c8577)"/><stop offset="1" stop-color="var(--m1,#fcfbf9)"/></linearGradient>
-<linearGradient id="bdMad" x1="0" x2="1"><stop offset="0" stop-color="var(--b1,#20130c)"/><stop offset=".22" stop-color="var(--b2,#5a3820)"/><stop offset=".45" stop-color="var(--b3,#8a5a33)"/><stop offset=".62" stop-color="var(--b4,#6b4427)"/><stop offset="1" stop-color="var(--b5,#1b100a)"/></linearGradient>
-<radialGradient id="bdBoca" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#08080a"/><stop offset=".8" stop-color="#141417"/><stop offset="1" stop-color="#3b2716"/></radialGradient></defs>
-<g class="cadeia"><rect x="196.6" y="-40.0" width="6.8" height="11" rx="3.4" fill="none" stroke="url(#bdMet)" stroke-width="1.7"/><rect x="199.1" y="-31.6" width="1.8" height="11" rx=".9" fill="url(#bdMet)"/><rect x="196.6" y="-23.2" width="6.8" height="11" rx="3.4" fill="none" stroke="url(#bdMet)" stroke-width="1.7"/><rect x="199.1" y="-14.8" width="1.8" height="11" rx=".9" fill="url(#bdMet)"/><rect x="196.6" y="-6.4" width="6.8" height="11" rx="3.4" fill="none" stroke="url(#bdMet)" stroke-width="1.7"/><rect x="199.1" y="2.0" width="1.8" height="11" rx=".9" fill="url(#bdMet)"/><rect x="196.6" y="10.4" width="6.8" height="11" rx="3.4" fill="none" stroke="url(#bdMet)" stroke-width="1.7"/><rect x="199.1" y="18.8" width="1.8" height="11" rx=".9" fill="url(#bdMet)"/><rect x="196.6" y="27.2" width="6.8" height="11" rx="3.4" fill="none" stroke="url(#bdMet)" stroke-width="1.7"/><rect x="199.1" y="35.6" width="1.8" height="11" rx=".9" fill="url(#bdMet)"/><rect x="196.6" y="44.0" width="6.8" height="11" rx="3.4" fill="none" stroke="url(#bdMet)" stroke-width="1.7"/><rect x="199.1" y="52.4" width="1.8" height="11" rx=".9" fill="url(#bdMet)"/><rect x="196.6" y="60.8" width="6.8" height="11" rx="3.4" fill="none" stroke="url(#bdMet)" stroke-width="1.7"/><rect x="199.1" y="69.2" width="1.8" height="11" rx=".9" fill="url(#bdMet)"/><rect x="196.6" y="77.6" width="6.8" height="11" rx="3.4" fill="none" stroke="url(#bdMet)" stroke-width="1.7"/><rect x="199.1" y="86.0" width="1.8" height="11" rx=".9" fill="url(#bdMet)"/><rect x="196.6" y="94.4" width="6.8" height="11" rx="3.4" fill="none" stroke="url(#bdMet)" stroke-width="1.7"/><rect x="199.1" y="102.8" width="1.8" height="11" rx=".9" fill="url(#bdMet)"/><rect x="196.6" y="111.2" width="6.8" height="11" rx="3.4" fill="none" stroke="url(#bdMet)" stroke-width="1.7"/><rect x="199.1" y="119.6" width="1.8" height="11" rx=".9" fill="url(#bdMet)"/><rect x="196.6" y="128.0" width="6.8" height="11" rx="3.4" fill="none" stroke="url(#bdMet)" stroke-width="1.7"/><rect x="199.1" y="136.4" width="1.8" height="11" rx=".9" fill="url(#bdMet)"/><rect x="196.6" y="144.8" width="6.8" height="11" rx="3.4" fill="none" stroke="url(#bdMet)" stroke-width="1.7"/><rect x="199.1" y="153.2" width="1.8" height="11" rx=".9" fill="url(#bdMet)"/><rect x="196.6" y="161.6" width="6.8" height="11" rx="3.4" fill="none" stroke="url(#bdMet)" stroke-width="1.7"/><rect x="199.1" y="170.0" width="1.8" height="11" rx=".9" fill="url(#bdMet)"/><rect x="196.6" y="178.4" width="6.8" height="11" rx="3.4" fill="none" stroke="url(#bdMet)" stroke-width="1.7"/><rect x="199.1" y="186.8" width="1.8" height="11" rx=".9" fill="url(#bdMet)"/><rect x="196.6" y="195.2" width="6.8" height="11" rx="3.4" fill="none" stroke="url(#bdMet)" stroke-width="1.7"/><rect x="199.1" y="203.6" width="1.8" height="11" rx=".9" fill="url(#bdMet)"/><rect x="196.6" y="212.0" width="6.8" height="11" rx="3.4" fill="none" stroke="url(#bdMet)" stroke-width="1.7"/><rect x="199.1" y="220.4" width="1.8" height="11" rx=".9" fill="url(#bdMet)"/><rect x="196.6" y="228.8" width="6.8" height="11" rx="3.4" fill="none" stroke="url(#bdMet)" stroke-width="1.7"/><rect x="199.1" y="237.2" width="1.8" height="11" rx=".9" fill="url(#bdMet)"/></g>
-<g class="balde"><g transform="translate(200 236) scale(1.9) translate(-200 -196)"><defs><linearGradient id="bdRaio" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--rc,#ffd36b)" stop-opacity=".9"/><stop offset="1" stop-color="var(--rc,#ffd36b)" stop-opacity="0"/></linearGradient></defs><path class="raio" d="M184 214L172 156H228L216 214z" fill="url(#bdRaio)"/><g class="pingos" fill="#e8e2d8"><circle cx="189" cy="250" r="1.3"/><circle cx="200" cy="252" r="1.5"/><circle cx="210" cy="250" r="1.2"/></g>
-<path d="M183 214 Q200 186 217 214" fill="none" stroke="url(#bdMet)" stroke-width="2.4"/>
-<circle cx="200" cy="198.5" r="3.2" fill="none" stroke="url(#bdMet)" stroke-width="1.8"/>
-<path d="M181.5 214 L218.5 214 L214.5 247 Q200 251 185.5 247 Z" fill="url(#bdMad)"/>
-<path d="M188 214.6 L189.6 248.6 M194 214.8 L194.8 249.6 M200 215 L200 250 M206 214.8 L205.2 249.6 M212 214.6 L210.4 248.6" stroke="#140b06" stroke-opacity=".7" stroke-width=".9"/>
-<path d="M191 215 L192.2 249 M203 215 L202.6 249.8" stroke="#c48b52" stroke-opacity=".35" stroke-width=".8"/>
-<ellipse cx="200" cy="214" rx="18.5" ry="4.2" fill="url(#bdBoca)" stroke="url(#bdMet)" stroke-width="1.8"/><ellipse class="boca-luz" cx="200" cy="214" rx="16.5" ry="3.4" fill="var(--rc,#ffd36b)"/><ellipse class="boca-agua" cx="200" cy="214.4" rx="16" ry="3.2" fill="#716a60"/>
-<path d="M182.6 222 Q200 226.4 217.4 222 L217 225.6 Q200 230 183 225.6 Z" fill="url(#bdMet)"/>
-<path d="M184.5 238.5 Q200 242.6 215.5 238.5 L215.1 242 Q200 246.2 184.9 242 Z" fill="url(#bdMet)"/>
-<g fill="#fff" fill-opacity=".85"><circle cx="187" cy="224.6" r=".9"/><circle cx="200" cy="226.8" r=".9"/><circle cx="213" cy="224.6" r=".9"/><circle cx="188.5" cy="241" r=".9"/><circle cx="200" cy="243" r=".9"/><circle cx="211.5" cy="241" r=".9"/></g>
-<path d="M181.8 214 L183.2 214 L182.9 221" stroke="url(#bdMet)" stroke-width="1.4"/><path d="M218.2 214 L216.8 214 L217.1 221" stroke="url(#bdMet)" stroke-width="1.4"/>
-<path d="M196 230 l4 -3 4 3 -4 3z" fill="var(--carmim)" stroke="url(#bdMet)" stroke-width=".8"/>
-</g></g></svg>
-    <div class="garganta"></div><div class="luz-fundo"></div><div class="sobe" id="sobe"></div></div>
+  <div class="abismo" id="abismo">${POCO(BALDE)}<div class="sobe" id="sobe"></div></div>
   <div class="manivela">
     <div class="mostrador" id="most"><svg viewBox="0 0 150 150" aria-hidden="true" id="mostSvg"></svg><div class="leit"><b id="acertos">0/5</b><small>acertos</small></div></div>
     <ol class="rodadas" id="rodadas" aria-hidden="true">${'<li></li>'.repeat(5)}</ol>
@@ -152,8 +99,9 @@ ${cont > 0 ? `<circle cx="200" cy="200" r="196" fill="none" stroke="var(--fio)" 
         if (['carregando', 'erro', 'vazio', 'moeda', 'cheio'].includes(fase) && !ocupado) assenta();
         pintaTudo();
         // a primeira vez no Poço: a neblina, com as falas de sempre
-        if (!D.apresentado && !cenaPedida) { cenaPedida = true; PONTE.antiga('poco', 'cena') }
+        if (!D.apresentado && !cenaPedida) { cenaPedida = true; neblina() }
       }
+      function neblina() { if (veu || SIS.naJanela) return; SIS.neblina({ moedas: D.moedas, podePular: D.podePular, aoFim: ok => { if (!vivo) return; if (ok) D.apresentado = true; assenta(); btn.focus({ preventScroll: true }); if (ok) carrega() } }) }
       // sem o poço (trancado ou sem resposta), a tela inteira diz o porquê, como nas outras
       function porta(o) { const tinha = el.contains(document.activeElement); morto = true; PG.solta(); clearInterval(tic); clearInterval(passa); CD.estado(el, { titulo: 'Poço', ...o }); if (!el.querySelector('h1')) el.insertAdjacentHTML('afterbegin', '<h1 class="so-leitor" tabindex="-1">Poço</h1>'); if (tinha) (el.querySelector('.bt') || el.querySelector('h1')).focus({ preventScroll: true }) }
       // a rede caiu com um giro na mão: nada se perde, o botão pergunta de novo ao servidor
@@ -215,7 +163,7 @@ ${cont > 0 ? `<circle cx="200" cy="200" r="196" fill="none" stroke="var(--fio)" 
 
       /* ---------- a manivela ---------- */
       const pintaRodadas = () => { const n = man?.rodadas.length ?? 5, U = $('#rodadas'); if (U.children.length !== n) U.innerHTML = '<li></li>'.repeat(n); [...U.children].forEach((li, i) => li.classList.toggle('agora', i === rodada && fase === 'girando')) };
-      const conta = () => { $('#acertos').textContent = `${acertos}/${man?.rodadas.length ?? 5}` };
+      const conta = () => { abismo.style.setProperty('--volta', acertos); $('#acertos').textContent = `${acertos}/${man?.rodadas.length ?? 5}` };
       const parado = () => { man = null; acertos = 0; rodada = 0; mostEl.classList.remove('acertou', 'errou'); [...$('#rodadas').children].forEach(li => delete li.dataset.r); most.innerHTML = mostradorSvg(PARADO); conta(); pintaRodadas() };
       parado();
       async function gira() {
@@ -258,17 +206,16 @@ ${cont > 0 ? `<circle cx="200" cy="200" r="196" fill="none" stroke="var(--fio)" 
       async function desce(t) {
         fase = 'descendo'; ocupado = true; pedido++; SIS.segura = true; pintaBotao(); rot.textContent = 'Descendo…'; btn.setAttribute('aria-disabled', 'true'); if (!t) diz('O balde sobe pela corrente…');
         SOM.tocar('desce'); abismo.classList.remove('subindo', 'lixo', 'cheio'); abismo.classList.add('desce');
-        const anis = abismo.getAnimations({ subtree: true }).filter(a => a.animationName === 'anel'); if (!calmo()) anis.forEach(a => a.updatePlaybackRate(9));
         const comecou = performance.now(); let abre; const portao = new Promise(ok => { abre = ok }); const idMin = depois(() => abre(), calmo() ? 450 : 1500), idToca = depois(() => toca(), calmo() ? 150 : 1100); let tocou = false;
         const toca = () => { if (tocou || !vivo) return; tocou = true; abismo.classList.add('toca'); SOM.tocar('toque', .5, .7); depois(() => abismo.classList.remove('toca'), 800) };
         pular = () => { if (performance.now() - comecou > 600) { clearTimeout(idMin); abre() } }; depois(() => { if (fase === 'descendo' && pular) { rot.textContent = 'Puxar o balde'; btn.removeAttribute('aria-disabled') } }, 600);
         // girar entrega os instantes; inspecionar mostra o que o servidor já sorteou e guardou
         const L = await (async () => { if (t) { const meu = guardado; if (meu) meu.foi = true; const g = await faz({ action: 'manivela.girar', toques: t, giro: D.aberto.id }); if (g.ok || !g.rede) guardado = null; else if (meu) meu.foi = false; if (!g.ok) return g; if (vivo && man) { acertos = g.acertos; conta() } } return recolhe() })();
         if (!vivo) { SIS.segura = false; if (L.ok) avisa(L); return }
-        if (!L.ok) { pular = null; clearTimeout(idToca); anis.forEach(a => a.updatePlaybackRate(1)); parado(); return falha(L.erro) }
+        if (!L.ok) { pular = null; clearTimeout(idToca); parado(); return falha(L.erro) }
         achado = L; await portao; if (!vivo) return;
         pular = null; clearTimeout(idToca); toca(); const m = L.lista.reduce((a, b) => nivel(b) > nivel(a) ? b : a); abismo.style.setProperty('--rc', corDe(m)); abismo.classList.toggle('lixo', m.lixo);
-        anis.forEach(a => a.updatePlaybackRate(1)); abismo.classList.remove('desce'); abismo.classList.add('subindo'); if (!m.lixo) SOM.tocar('sobe', .5); rot.textContent = 'Subindo…'; btn.setAttribute('aria-disabled', 'true');
+        abismo.classList.remove('desce'); abismo.classList.add('subindo'); if (!m.lixo) SOM.tocar('sobe', .5); rot.textContent = 'Subindo…'; btn.setAttribute('aria-disabled', 'true');
         await espera(calmo() ? 150 : 1300); if (!vivo) return;
         if (m.img && !m.lixo) { const b = el.querySelector('.corda .balde').getBoundingClientRect(), a = abismo.getBoundingClientRect(); sobe.style.setProperty('--rc', corDe(m)); sobe.style.left = (b.left + b.width / 2 - a.left) + 'px'; sobe.style.top = (b.top + b.height * .12 - a.top) + 'px'; sobe.innerHTML = `<img src="${grande(m.img)}" alt="">`; sobe.classList.remove('vem'); void sobe.offsetWidth; sobe.classList.add('vem'); SOM.tocar(nivel(m) >= 2 ? 'raro' : 'salto', .8) }
         await espera(m.img && !m.lixo && !calmo() ? 750 : 200); if (!vivo) return; abismo.classList.remove('subindo');
@@ -353,7 +300,7 @@ ${L.erro ? `<p class="erro-ec" role="alert">${L.erro}</p>` : ''}<p class="po-peq
       async function principal() {
         if (fase === 'erro') { rot.textContent = 'Um instante…'; btn.setAttribute('aria-disabled', 'true'); return carrega() }
         if (ocupado || !D || btn.getAttribute('aria-disabled') === 'true') return D && !ocupado && fase === 'vazio' ? nega('Sem moedas e sem giro grátis por hoje.') : undefined;
-        if (fase === 'vazio' && !D.apresentado) return PONTE.antiga('poco', 'cena');
+        if (fase === 'vazio' && !D.apresentado) return neblina();
         if (fase === 'vazio') { if (!D.giroGratis.disponivel) return moedas(btn); if (await lanca({ gratis: true })) gira(); return }
         if (fase === 'moeda') return gira(); if (fase === 'cheio') desce(null);
       }

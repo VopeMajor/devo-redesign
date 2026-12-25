@@ -40,7 +40,7 @@
     votos: () => { if (PONTE.d.votosEm !== votosEm) { votos = limpa(P.votos()); votosEm = PONTE.d.votosEm } return votos },
     voto: async c => { const r = limpa(await P.voto(c)); PONTE.d = limpa(P.estado()); return r },
     checkin: async alvo => { const r = limpa(await P.checkin(alvo)); PONTE.d = limpa(P.estado()); return r }, recarrega: q => P.recarrega(q),
-    roteiro: id => limpa(P.roteiro(id)), chama: (id, rever) => P.chama(id, rever), fimChamada: fim => P.fimChamada(fim),
+    neblina: () => limpa(P.neblina()), roteiro: id => limpa(P.roteiro(id)), chama: (id, rever) => P.chama(id, rever), fimChamada: fim => P.fimChamada(fim),
     cerimoniou: ids => { P.cerimoniou(ids) },
     limpaAvisos: () => P.limpaAvisos(), som: on => P.som(on), musica: () => P.musica(), ambiente: v => P.ambiente(v),
     instala: () => P.instala(), notificacoes: () => P.notificacoes(), testa: () => P.testa(),

@@ -2,6 +2,7 @@
 
 import { pedeMesa } from '@/lib/devo/virtudes-aba'
 import { pedePoco } from '@/lib/devo/poco-aba'
+import { NEBLINA } from '@/lib/devo/poco-neblina'
 import { pedeSecaoMesa } from '@/lib/devo/mesa-aba'
 import { pedeTorre, SAIU_DA_TORRE } from '@/lib/devo/torres-porta'
 import { CENA_GALO_TORRES } from '@/lib/devo/torres/galo'
@@ -251,7 +252,7 @@ const PACOTES_INFO = PACOTES.map((p) => ({
   desc: p.descricao,
   linhas: p.cartas ? p.cartas.map((l) => [l.rotulo, l.opcoes.reduce((s, o) => s + o.chance, 0)]) : p.premios.map((x) => [x.rotulo, x.chance]),
 }))
-const NO_POCO = new Set(['moeda.lancar', 'moeda.varias', 'manivela.iniciar', 'manivela.girar', 'balde.inspecionar', 'balde.escolher'])
+const NO_POCO = new Set(['apresentacao.concluir', 'moeda.lancar', 'moeda.varias', 'manivela.iniciar', 'manivela.girar', 'balde.inspecionar', 'balde.escolher'])
 const NA_CASA = new Set(['confeccao.iniciar', 'mesa.aprimorar', 'pacote.abrir'])
 /** O que saiu do pacote: as cartas (ids) ou o item, com o nome e a arte dele. */
 function premioDoPacote(p: PacotePremio): { cartas: string[]; item: { nome: string; img: string | null; chave: string | null } | null } {
@@ -1499,6 +1500,8 @@ function Palco({ capa }: { capa: boolean }) {
         }
       },
       ...conversas,
+      /** A apresentação do Poço, com as falas de sempre (public/v3/telas/neblina.js). */
+      neblina: () => NEBLINA,
       /** A chamada que chega por cima do Sistema: o texto da cena, abrir pelo pedido de uma tela e fechar. */
       roteiro: (id: string) => (CHAMADAS.has(id) ? getCena(id) : null),
       chama: (id: string, rever = false) => CHAMADAS.has(id) && agora.current.cenas.carregado && agora.current.cenas.abrir(id, { seNaoVista: !rever }),
