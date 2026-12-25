@@ -3,6 +3,7 @@ import { createHash, createHmac, randomBytes } from 'node:crypto'
 import type { PoolClient } from 'pg'
 import { pool } from '@/lib/db'
 import { can, normalizeCargo, seesAllSystems } from './cargos'
+import { mudou } from './config-rev'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
 import { CARDS } from './cards'
@@ -181,6 +182,11 @@ function premioInfo(r: PremioRow): PocoPremio {
     ativo: r.ativo,
   }
 }
+
+/** Marca do que a Mesa viu: quem salva por cima manda de volta. Os entregues mudam sozinhos e não contam. */
+const marcaDe = (v: unknown) => createHash('sha1').update(JSON.stringify(v)).digest('hex').slice(0, 12)
+const revPremio = (r: PremioRow) => { const { entregues: _, ...p } = premioInfo(r); return marcaDe(p) }
+const revPesos = (v: unknown) => { const p = lerPesos(v); return marcaDe(POCO_CATEGORIAS.map((k) => p?.[k] ?? 0)) }
 
 /** Chances por moeda (sem manivela), categorias + prêmios elegíveis: o que o jogador e a Mesa veem. */
 function chancesPorMoeda(probs: Record<string, unknown>, moedas: string[], premios: PocoPremio[]): Record<string, LinhaChance[]> {
@@ -751,12 +757,13 @@ export async function inspecionarBalde(playerId: string): Promise<PocoResultado>
 /* ------------------------------------------------------------------ Mesa do Owner: prêmios do pool */
 
 export type PocoMesaPremios = {
-  premios: PocoPremio[]
+  premios: (PocoPremio & { rev: string })[]
   /** Itens que podem virar prêmio: o mesmo catálogo das recompensas normais (tudo que vai ao inventário). */
   catalogo: { key: string; nome: string; kind: ItemKind; raridade: ItemRarity; unico: boolean }[]
   cartas: { id: string; nome: string; raridade: string }[]
   moedas: { key: string; nome: string }[]
   probabilidades: Record<string, PocoPesos>
+  revs: Record<string, string>
   chances: Record<string, LinhaChance[]>
   /** O que cada seção sorteia por dentro (cápsula, essência, item estético) e se está no Poço. */
   secoes: Record<'capsula' | 'essencia' | 'cosmetico', { key: string; nome: string; raridade: ItemRarity; noPoco: boolean }[]>
@@ -789,7 +796,7 @@ export async function mesaPremios(atorId: string): Promise<PocoMesaPremios> {
   )
   const secoes: PocoMesaPremios['secoes'] = { capsula: [], essencia: [], cosmetico: [] }
   for (const r of secRows) secoes[r.kind].push({ key: r.key, nome: r.name, raridade: r.rarity, noPoco: r.no_poco })
-  const premios = rows.map(premioInfo)
+  const premios = rows.map((r) => ({ ...premioInfo(r), rev: revPremio(r) }))
   const probabilidades: Record<string, PocoPesos> = {}
   for (const [k, v] of Object.entries(probs.value)) {
     const p = lerPesos(v)
@@ -801,6 +808,7 @@ export async function mesaPremios(atorId: string): Promise<PocoMesaPremios> {
     cartas: CARDS.map((c) => ({ id: c.id, nome: c.name, raridade: c.rarity })),
     moedas: moedas.map((m) => ({ key: m.key, nome: m.name })),
     probabilidades,
+    revs: Object.fromEntries(moedas.map((m) => [m.key, revPesos(probs.value[m.key])])),
     chances: chancesPorMoeda(probs.value, moedas.map((m) => m.key), premios.filter((p) => p.ativo)),
     secoes,
   }
@@ -810,8 +818,10 @@ export async function mesaPremios(atorId: string): Promise<PocoMesaPremios> {
 export async function salvarPremio(atorId: string, raw: Record<string, unknown>) {
   return txAs(atorId, async (c) => {
     const ator = await exigeOwner(atorId, c)
-    const id = typeof raw.id === 'string' && raw.id ? raw.id : null
-    if (id && !UUID_RE.test(id)) throw new RecordError('Prêmio inválido.', 400)
+    // prêmio novo pode trazer o id feito na tela: o mesmo pedido, repetido, não cria dois
+    const veio = typeof raw.id === 'string' && raw.id ? raw.id : null
+    if (veio && !UUID_RE.test(veio)) throw new RecordError('Prêmio inválido.', 400)
+    const id = raw.novo === true ? null : veio
     const tipo = PREMIO_TIPOS.find((t) => t === raw.tipo)
     if (!tipo) throw new RecordError('Tipo de prêmio inválido.', 400)
 
@@ -872,6 +882,9 @@ export async function salvarPremio(atorId: string, raw: Record<string, unknown>)
     const vals = [tipo, itemKey, cardId, minutos, quantidade, nome, descricao, imagem, raridade, peso, moedas, estoque, ativo]
     let premioId: string
     if (id) {
+      const [antes] = await run<PremioRow>(c, `SELECT ${PREMIO_COLS} FROM poco_premios p LEFT JOIN item_defs d ON d.key = p.item_key WHERE p.id = $1 FOR UPDATE OF p`, [id])
+      if (!antes) throw raw.rev ? mudou('Outra pessoa removeu este prêmio.') : new RecordError('Prêmio não encontrado.', 404)
+      if (raw.rev && raw.rev !== revPremio(antes)) throw mudou()
       const [r] = await run<{ id: string }>(
         c,
         `UPDATE poco_premios SET tipo = $2, item_key = $3, card_id = $4, minutos = $5, quantidade = $6, nome = $7, descricao = $8,
@@ -884,10 +897,11 @@ export async function salvarPremio(atorId: string, raw: Record<string, unknown>)
     } else {
       const [r] = await run<{ id: string }>(
         c,
-        `INSERT INTO poco_premios (tipo, item_key, card_id, minutos, quantidade, nome, descricao, imagem, raridade, peso, moedas, estoque, ativo, criado_por)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING id`,
-        [...vals, ator.id],
+        `INSERT INTO poco_premios (tipo, item_key, card_id, minutos, quantidade, nome, descricao, imagem, raridade, peso, moedas, estoque, ativo, criado_por, id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, coalesce($15::uuid, gen_random_uuid())) ON CONFLICT (id) DO NOTHING RETURNING id`,
+        [...vals, ator.id, veio],
       )
+      if (!r) return { id: veio as string }
       premioId = r.id
     }
     await run(c, 'INSERT INTO admin_log (actor_id, action, ref, data) VALUES ($1, $2, $3, $4)', [
@@ -907,19 +921,25 @@ export async function ativarPremio(atorId: string, idRaw: unknown, ativoRaw: unk
     const id = typeof idRaw === 'string' && UUID_RE.test(idRaw) ? idRaw : null
     if (!id) throw new RecordError('Prêmio inválido.', 400)
     const ativo = ativoRaw === true
-    const [r] = await run<{ id: string }>(c, 'UPDATE poco_premios SET ativo = $2, atualizado_at = now() WHERE id = $1 RETURNING id', [id, ativo])
-    if (!r) throw new RecordError('Prêmio não encontrado.', 404)
-    await run(c, 'INSERT INTO admin_log (actor_id, action, ref, data) VALUES ($1, $2, $3, $4)', [ator.id, ativo ? 'poco.premio.ativado' : 'poco.premio.desativado', id, JSON.stringify({ ativo })])
+    const [era] = await run<{ ativo: boolean; nome: string }>(c, 'SELECT ativo, nome FROM poco_premios WHERE id = $1 FOR UPDATE', [id])
+    if (!era) throw new RecordError('Prêmio não encontrado.', 404)
+    if (era.ativo === ativo) return { id, ativo }
+    await run(c, 'UPDATE poco_premios SET ativo = $2, atualizado_at = now() WHERE id = $1', [id, ativo])
+    await run(c, 'INSERT INTO admin_log (actor_id, action, ref, data) VALUES ($1, $2, $3, $4)', [ator.id, ativo ? 'poco.premio.ativado' : 'poco.premio.desativado', id, JSON.stringify({ nome: era.nome })])
     return { id, ativo }
   })
 }
 
 /** Tira um prêmio do pool de vez (Owner). Giros antigos guardam a cópia do prêmio, então o histórico fica. */
-export async function removerPremio(atorId: string, idRaw: unknown) {
+export async function removerPremio(atorId: string, idRaw: unknown, rev?: unknown) {
   return txAs(atorId, async (c) => {
     const ator = await exigeOwner(atorId, c)
     const id = typeof idRaw === 'string' && UUID_RE.test(idRaw) ? idRaw : null
     if (!id) throw new RecordError('Prêmio inválido.', 400)
+    if (rev) {
+      const [antes] = await run<PremioRow>(c, `SELECT ${PREMIO_COLS} FROM poco_premios p LEFT JOIN item_defs d ON d.key = p.item_key WHERE p.id = $1 FOR UPDATE OF p`, [id])
+      if (antes && rev !== revPremio(antes)) throw mudou()
+    }
     const [r] = await run<{ id: string; nome: string }>(c, 'DELETE FROM poco_premios WHERE id = $1 RETURNING id, nome', [id])
     if (!r) throw new RecordError('Prêmio não encontrado.', 404)
     await run(c, 'INSERT INTO admin_log (actor_id, action, ref, data) VALUES ($1, $2, $3, $4)', [ator.id, 'poco.premio.removido', id, JSON.stringify({ nome: r.nome })])
@@ -928,7 +948,7 @@ export async function removerPremio(atorId: string, idRaw: unknown) {
 }
 
 /** Pesos das seções de UMA moeda (Owner). Peso 0 tira a seção do sorteio dessa moeda. */
-export async function salvarPesos(atorId: string, moedaRaw: unknown, pesosRaw: unknown) {
+export async function salvarPesos(atorId: string, moedaRaw: unknown, pesosRaw: unknown, rev?: unknown) {
   return txAs(atorId, async (c) => {
     const ator = await exigeOwner(atorId, c)
     const moeda = typeof moedaRaw === 'string' ? moedaRaw : ''
@@ -941,7 +961,9 @@ export async function salvarPesos(atorId: string, moedaRaw: unknown, pesosRaw: u
       if (!Number.isFinite(n) || n < 0 || n > 1_000_000) throw new RecordError('Peso inválido.', 400)
       pesos[k] = n
     }
+    await run(c, 'SELECT pg_advisory_xact_lock(hashtext($1))', ['devo_config:poco.probabilidades'])
     const atual = await cfgProbabilidades(c)
+    if (rev && rev !== revPesos(atual.value[moeda])) throw mudou()
     // O sorteio parte das seções: sem nenhuma, a moeda deixaria de poder ser lançada.
     if (POCO_CATEGORIAS.every((k) => pesos[k] === 0)) throw new RecordError('Deixe ao menos uma seção com peso nesta moeda.', 400)
     const value = { ...atual.value, [moeda]: pesos }
@@ -951,7 +973,7 @@ export async function salvarPesos(atorId: string, moedaRaw: unknown, pesosRaw: u
        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = now()`,
       [JSON.stringify(value), atual.provisional, ator.id],
     )
-    await run(c, 'INSERT INTO admin_log (actor_id, action, ref, data) VALUES ($1, $2, $3, $4)', [ator.id, 'poco.pesos', moeda, JSON.stringify(pesos)])
+    await run(c, 'INSERT INTO admin_log (actor_id, action, ref, data) VALUES ($1, $2, $3, $4)', [ator.id, 'poco.pesos', moeda, JSON.stringify({ ...pesos, era: lerPesos(atual.value[moeda]) })])
     return { moeda, pesos }
   })
 }
@@ -962,6 +984,8 @@ export async function itemNaSecao(atorId: string, keyRaw: unknown, noPocoRaw: un
     const ator = await exigeOwner(atorId, c)
     const key = typeof keyRaw === 'string' ? keyRaw.slice(0, 80) : ''
     const noPoco = noPocoRaw === true
+    const [era] = await run<{ no: boolean }>(c, "SELECT (CASE WHEN kind = 'essencia' THEN coalesce(meta->>'poco', 'true') <> 'false' ELSE coalesce(meta->>'poco', 'false') = 'true' END) AS no FROM item_defs WHERE key = $1 AND kind IN ('capsula', 'essencia', 'cosmetico') FOR UPDATE", [key])
+    if (era && era.no === noPoco) return { key, noPoco }
     const [r] = await run<{ key: string }>(
       c,
       `UPDATE item_defs SET meta = coalesce(meta, '{}'::jsonb) || jsonb_build_object('poco', $2::text)

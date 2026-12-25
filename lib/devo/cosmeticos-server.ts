@@ -1,4 +1,5 @@
 import 'server-only'
+import { createHash } from 'node:crypto'
 import { pool } from '@/lib/db'
 import { GAMES, type GameId } from './arcade/games'
 import { MIN_WEEK_GAMES, weekKey, weekStartMs } from './arcade/server'
@@ -26,6 +27,7 @@ import {
   toCosmetico,
   type Visual,
 } from './cosmeticos'
+import { mudou } from './config-rev'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
 import { mesmaVersao, umaVez } from './mesa-pedidos'
@@ -173,7 +175,22 @@ export async function visuais(idsRaw: string[]): Promise<Visual[]> {
 
 /* ─────────────────────────────────────────────── Administração (Owner) ── */
 
-export type ItemAdmin = CosmeticoDef & { donos: number; equipados: number }
+export type ItemAdmin = CosmeticoDef & { donos: number; equipados: number; rev: string }
+
+/** Marca do que a Mesa viu; a posse muda sozinha e não conta. */
+const revCosmetico = (c: CosmeticoDef) => createHash('sha1').update(JSON.stringify([c.name, c.description, c.rarity, c.categoria, c.asset, c.animado, c.poco, c.origem, c.ordem, c.active])).digest('hex').slice(0, 12)
+
+/** O que uma pessoa tem e está usando (Owner), para conceder e revogar sabendo. */
+export async function possePessoa(atorId: string, jogador: string) {
+  const ator = await requireActor(atorId)
+  requireCan(ator, 'item.conceder')
+  if (!UUID_RE.test(jogador)) throw new RecordError('Jogador não encontrado.', 404)
+  const [tem, eq] = await Promise.all([
+    run<{ k: string }>(pool, "SELECT i.item_key AS k FROM player_items i JOIN item_defs d ON d.key = i.item_key AND d.kind = 'cosmetico' WHERE i.player_id = $1 AND i.quantity > 0", [jogador]),
+    equipados(jogador),
+  ])
+  return { jogador, tem: tem.map((r) => r.k), usa: Object.values(eq).filter(Boolean) }
+}
 
 export async function adminCatalogo(atorId: string): Promise<ItemAdmin[]> {
   const ator = await requireActor(atorId)
@@ -189,7 +206,7 @@ export async function adminCatalogo(atorId: string): Promise<ItemAdmin[]> {
     ),
   ])
   const m = new Map(cont.map((c) => [c.key, c]))
-  return cat.map((c) => ({ ...c, donos: Number(m.get(c.key)?.donos ?? 0), equipados: Number(m.get(c.key)?.equipados ?? 0) }))
+  return cat.map((c) => ({ ...c, rev: revCosmetico(c), donos: Number(m.get(c.key)?.donos ?? 0), equipados: Number(m.get(c.key)?.equipados ?? 0) }))
 }
 
 const SLUG_RE = /^cosmetico:[a-z0-9][a-z0-9-]{1,60}$/
@@ -211,7 +228,20 @@ export async function salvarCosmetico(atorId: string, raw: Record<string, unknow
     const asset = str(raw.asset, 420)
     if (!/^devo:[a-z]+\/[a-z0-9-]+$/.test(asset) && !ASSET_URL_RE.test(asset)) throw new RecordError('Asset inválido: envie um arquivo ou use uma URL https.')
     const origem = ORIGENS.includes(String(raw.origem)) ? String(raw.origem) : 'exclusivo'
-    const [atual] = await run<{ meta: Record<string, unknown> }>(c, "SELECT meta FROM item_defs WHERE key = $1 AND kind = 'cosmetico'", [key])
+    await run(c, 'SELECT pg_advisory_xact_lock(hashtext($1))', [`item_defs:${key}`])
+    const [atual] = await run<DefRow>(c, "SELECT key, name, description, rarity, meta, active FROM item_defs WHERE key = $1 AND kind = 'cosmetico'", [key])
+    const era = atual && toCosmetico(atual)
+    if (raw.novo === true && atual) {
+      // o mesmo pedido, repetido: já entrou
+      if (era && era.name === name && era.asset === asset && era.categoria === raw.categoria) return key
+      throw mudou('Já existe um cosmético com este código. Mude o nome.')
+    }
+    if (raw.rev && (!era || raw.rev !== revCosmetico(era))) throw mudou()
+    if (era && era.categoria !== raw.categoria) {
+      if (atual.meta?.nome || atual.meta?.borda || atual.meta?.balao) throw new RecordError('Este visual é desenhado pelo próprio jogo: a categoria não muda.')
+      const [u] = await run<{ n: number }>(c, 'SELECT count(*)::int AS n FROM player_cosmetics WHERE $1 IN (moldura_avatar, moldura_mini, emblema, balao, efeito, borda)', [key])
+      if (u.n) throw new RecordError('Tem gente usando este cosmético: a categoria não muda enquanto isso.', 409)
+    }
     const meta = {
       ...(atual?.meta ?? {}),
       categoria: raw.categoria,
@@ -272,6 +302,8 @@ export async function concederCosmetico(atorId: string, playerId: string, key: s
     await exigeCosmetico(c, key)
     const [p] = await run(c, 'SELECT 1 FROM players WHERE id = $1', [playerId])
     if (!p) throw new RecordError('Jogador não encontrado.', 404)
+    // já tem, sem prazo: não há o que entregar de novo
+    if ((await run(c, 'SELECT 1 FROM player_items WHERE player_id = $1 AND item_key = $2 AND quantity > 0 AND expires_at IS NULL', [playerId, key])).length) return
     await grantItem({ playerId, item: key, quantidade: 1, motivo: 'owner', ref: str(motivo, 120) || null, atorId: ator.id }, c)
     await run(c, "INSERT INTO admin_log (actor_id, action, target_id, ref, data) VALUES ($1, 'cosmetico.concedido', $2, $3, $4)", [ator.id, playerId, key, JSON.stringify({ motivo: str(motivo, 120) })])
   })
@@ -283,6 +315,7 @@ export async function revogarCosmetico(atorId: string, playerId: string, key: st
     const ator = await requireActor(atorId, c)
     requireCan(ator, 'item.conceder')
     await exigeCosmetico(c, key)
+    if (!(await run(c, 'SELECT 1 FROM player_items WHERE player_id = $1 AND item_key = $2 AND quantity > 0', [playerId, key])).length) throw new RecordError('Esta pessoa não tem este cosmético.', 409)
     await consumeItem({ playerId, item: key, quantidade: 1, motivo: 'owner_revogou', ref: str(motivo, 120) || null, atorId: ator.id }, c)
     await run(
       c,
@@ -296,22 +329,22 @@ export async function revogarCosmetico(atorId: string, playerId: string, key: st
   })
 }
 
-export type DistribuicaoLinha = { at: number; jogador: string; jogadorId: string; item: string; itemNome: string; delta: number; motivo: string; ator: string | null }
+export type DistribuicaoLinha = { at: number; jogador: string; jogadorId: string; item: string; itemNome: string; delta: number; motivo: string; ator: string | null; nota: string | null }
 
 /** Histórico de distribuição (livro-razão do inventário, só cosméticos). Owner. */
 export async function historicoCosmeticos(atorId: string, filtro: { key?: string | null; playerId?: string | null } = {}): Promise<DistribuicaoLinha[]> {
   const ator = await requireActor(atorId)
   requireCan(ator, 'item.conceder')
-  const rows = await run<{ at: Date; jogador: string; player_id: string; item_key: string; nome: string; delta: string; reason: string; ator: string | null }>(
+  const rows = await run<{ at: Date; jogador: string; player_id: string; item_key: string; nome: string; delta: string; reason: string; ref: string | null; ator: string | null }>(
     pool,
-    `SELECT l.at, p.name AS jogador, l.player_id, l.item_key, d.name AS nome, l.delta, l.reason, a.name AS ator
+    `SELECT l.at, p.name AS jogador, l.player_id, l.item_key, d.name AS nome, l.delta, l.reason, l.ref, a.name AS ator
        FROM item_ledger l JOIN item_defs d ON d.key = l.item_key JOIN players p ON p.id = l.player_id
        LEFT JOIN players a ON a.id = l.actor_id
       WHERE d.kind = 'cosmetico' AND ($1::text IS NULL OR l.item_key = $1) AND ($2::uuid IS NULL OR l.player_id = $2)
       ORDER BY l.at DESC LIMIT 120`,
     [filtro.key || null, filtro.playerId && UUID_RE.test(filtro.playerId) ? filtro.playerId : null],
   )
-  return rows.map((r) => ({ at: r.at.getTime(), jogador: r.jogador, jogadorId: r.player_id, item: r.item_key, itemNome: r.nome, delta: Number(r.delta), motivo: r.reason, ator: r.ator }))
+  return rows.map((r) => ({ at: r.at.getTime(), jogador: r.jogador, jogadorId: r.player_id, item: r.item_key, itemNome: r.nome, delta: Number(r.delta), motivo: r.reason, ator: r.ator, nota: r.reason.startsWith('owner') ? r.ref : null }))
 }
 
 /* ─────────────────────────────────────── Recompensas semanais (§8) ── */

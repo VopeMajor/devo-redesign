@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic'
  *   'balde.inspecionar'              → { ok, resultado }         (revela o prêmio e o segredo do sorteio)
  * Mesa do Owner (prêmios do pool; só quem pode 'config.editar'; tudo vai para admin_log):
  *   GET  /api/poco?view=premios          → PocoMesaPremios
- *   'premio.salvar' { premio }        → { ok, id }                 (cria ou edita; validado no servidor)
+ *   'premio.salvar' { premio }        → { ok, id }                 (cria ou edita; validado no servidor; premio.rev = o que a tela viu, premio.novo + id = cria uma vez só)
  *   'premio.ativar' { id, ativo }     → { ok, id, ativo }
  *   'premio.remover' { id }           → { ok, id }                 (tira do pool de vez)
  *   'pesos.salvar' { moeda, pesos }   → { ok, moeda, pesos }       (seções de uma moeda; 0 = fora)
@@ -24,7 +24,7 @@ export const dynamic = 'force-dynamic'
  */
 
 function fail(err: unknown) {
-  if (err instanceof RecordError) return Response.json({ ok: false, error: err.message }, { status: err.status })
+  if (err instanceof RecordError) return Response.json({ ok: false, error: err.message, ...(err.code ? { code: err.code } : {}) }, { status: err.status })
   console.error('[poco]', err)
   return Response.json({ ok: false, error: 'O poço não respondeu. Tente de novo.' }, { status: 500 })
 }
@@ -65,9 +65,9 @@ export async function POST(req: Request) {
       case 'premio.ativar':
         return Response.json({ ok: true, ...(await ativarPremio(player.id, body.id, body.ativo)) })
       case 'premio.remover':
-        return Response.json({ ok: true, ...(await removerPremio(player.id, body.id)) })
+        return Response.json({ ok: true, ...(await removerPremio(player.id, body.id, body.rev)) })
       case 'pesos.salvar':
-        return Response.json({ ok: true, ...(await salvarPesos(player.id, body.moeda, body.pesos)) })
+        return Response.json({ ok: true, ...(await salvarPesos(player.id, body.moeda, body.pesos, body.rev)) })
       case 'secao.item':
         return Response.json({ ok: true, ...(await itemNaSecao(player.id, body.key, body.noPoco)) })
       default:

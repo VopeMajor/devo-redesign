@@ -14,6 +14,7 @@ import {
   listarPlanos,
   listCatalogo,
   meusCosmeticos,
+  possePessoa,
   revogarCosmetico,
   salvarCosmetico,
   visuais,
@@ -29,13 +30,14 @@ export const dynamic = 'force-dynamic'
  * GET  ?view=visuais&ids=a,b,c                 → { visuais: Visual[] } (aparência pública, sem cargo de Owner)
  * GET  ?view=asset&id=<uuid>                   → arquivo enviado pelo Owner (CSP fechada)
  * GET  ?view=admin | historico | planos        → Owner / equipe
+ * GET  ?view=posse&jogador=<uuid>              → { jogador, tem, usa } (Owner: o que a pessoa tem e está usando)
  * POST { action: 'equipar', slot, key|null }   → { ok, equipados }
  * POST admin.salvar | admin.asset | admin.conceder | admin.revogar (Owner)
  * POST plano.criar | plano.editar | plano.aprovar | plano.rejeitar | plano.cancelar | plano.distribuir (equipe, por cargo)
  */
 
 function fail(err: unknown) {
-  if (err instanceof RecordError) return Response.json({ ok: false, error: err.message }, { status: err.status })
+  if (err instanceof RecordError) return Response.json({ ok: false, error: err.message, ...(err.code ? { code: err.code } : {}) }, { status: err.status })
   console.error('[cosmeticos]', err)
   return Response.json({ ok: false, error: 'Falha nos cosméticos.' }, { status: 500 })
 }
@@ -72,6 +74,8 @@ export async function GET(req: Request) {
         return Response.json({ itens: await adminCatalogo(player.id) })
       case 'historico':
         return Response.json({ historico: await historicoCosmeticos(player.id, { key: p('item'), playerId: p('jogador') }) })
+      case 'posse':
+        return Response.json(await possePessoa(player.id, p('jogador') ?? ''))
       case 'planos':
         return Response.json(await listarPlanos(player.id))
       default:

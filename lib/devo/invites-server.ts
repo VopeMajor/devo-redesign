@@ -1,4 +1,5 @@
 import { randomInt } from 'node:crypto'
+import type { PoolClient } from 'pg'
 import { pool } from '@/lib/db'
 import { normalizeInvite } from '@/lib/auth'
 import { type Ator, can, CARGOS, normalizeCargo } from './cargos'
@@ -124,6 +125,7 @@ export async function createInvite(playerId: string, input: Record<string, unkno
         [code, want, note, playerId, isTest, supervisor],
       )
       if (rowCount) {
+        await registra(c, playerId, 'convite.gerado', want, note, isTest)
         if (ator.cargo === 'player') await consumeItem({ playerId: ator.id, item: 'convite', quantidade: 1, motivo: 'convite_gerado', ref: code }, c)
         return code
       }
@@ -133,16 +135,21 @@ export async function createInvite(playerId: string, input: Record<string, unkno
   })
 }
 
+/** O código não vai para o Registro: quem lê não precisa dele, e ele abre uma conta. */
+const registra = (c: PoolClient, atorId: string, acao: string, papel: string, nota: string | null, teste: boolean) =>
+  c.query('INSERT INTO admin_log (actor_id, action, data) VALUES ($1, $2, $3)', [atorId, acao, JSON.stringify({ papel, nota, teste })])
+
 /** Revoga um convite ainda não usado. Se era da cota de um Jogador, a unidade volta. */
 export async function revokeInvite(playerId: string, raw: unknown) {
   return txAs(playerId, async (c) => {
     const ator = await requireActor(playerId, c)
     const code = normalizeInvite(raw)
-    const { rows } = await c.query<{ code: string }>(
-      `DELETE FROM invite_codes WHERE code = $1 AND used_at IS NULL AND ($3 = 'owner' OR created_by = $2) RETURNING code`,
+    const { rows } = await c.query<{ code: string; role: string; note: string | null; is_test: boolean }>(
+      `DELETE FROM invite_codes WHERE code = $1 AND used_at IS NULL AND ($3 = 'owner' OR created_by = $2) RETURNING code, role, note, is_test`,
       [code, playerId, ator.cargo],
     )
     if (!rows.length) throw new RecordError('Convite não encontrado ou já utilizado.', 404)
+    await registra(c, playerId, 'convite.revogado', rows[0].role, rows[0].note, !!rows[0].is_test)
     if (ator.cargo === 'player') {
       await grantItem({ playerId: ator.id, item: 'convite', quantidade: 1, motivo: 'convite_revogado', ref: code, idem: `convite-revogado:${code}` }, c)
     }
