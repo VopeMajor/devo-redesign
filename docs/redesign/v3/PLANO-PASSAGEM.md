@@ -38,7 +38,7 @@ servidor confirmar, e o pedido leva o número do giro (o servidor recusa se for 
 a cena da neblina no Poço ainda abrem na versão atual por cima; botão "Ponteiro lento" no Poço (muda o jogo, decisão do dono);
 dizer nas Torres que o custo dobra e como conseguir essências; buscar o Tempo ganho no Poço logo após o prêmio.
 
-## Etapa 4: Casa, Catedral e interior das Torres
+## Etapa 4: Casa, Catedral e interior das Torres (no ar em 24/12, 21h41)
 
 - **Casa:** planta com a rosa dos ventos e oficina no Sistema; sala, quarto e oficina para andar, espelho (boneco novo), guarda-roupa
   e a Visita da noite. As roupas de exemplo trancadas do protótipo saíram (não existem no jogo). A visita do Simon acontece
@@ -49,6 +49,15 @@ dizer nas Torres que o custo dobra e como conseguir essências; buscar o Tempo g
   `lib/devo/torres/galo.ts`). O "Selo do andar" do protótipo não vira recompensa, porque não existe no jogo.
 - **Falta decidir ou ligar:** bênçãos e maldições só ficam anotadas, ainda sem efeito no jogo; "NPCs mais próximos" na prece = quem
   mais deu Essências (empate: Galo, Coruja, Javali, Corvo); a cena da neblina do Poço segue na versão atual.
+
+## Etapa 5: Corporações e Salão das Máscaras (no ar em 24/12, 22h55)
+
+- **Corporações:** as duas portas (de fora e de dentro), oficina do brasão, chat, membros, pedidos, transferência de cartas, convites e a
+  chamada da Melissa (cabelo curto). Sem mudança no banco.
+- **Salão:** palco com a contagem, lances, Mercado, Anúncios, Bandeja, Calendário Devo e a apresentação do Herdeiro (texto literal).
+  Resposta perdida na rede não cobra duas vezes.
+- **Ainda na versão atual até a etapa 7:** avaliar a Bandeja e os anúncios, editar calendário, eventos e contratos.
+- **Antes de abrir para todos:** trocar a cena antiga `melissa-corporacoes` do NarrativaHost; esconder "Painel da equipe" para Dealer.
 
 ## Antes de abrir para todos os jogadores
 - Mostrar o cadeado e o motivo nas telas trancadas (Início, menu e Todas as telas): o motivo já chega em `PONTE.d.travas`.
