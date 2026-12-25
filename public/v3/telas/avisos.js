@@ -134,9 +134,10 @@
     <li role="none"><a role="menuitem" href="#perfil"><span class="orbe" aria-hidden="true">${ICONE.status}</span><span><strong>Perfil</strong><small>Foto, convites, diário e coleção</small></span></a></li>
     <li role="none"><a role="menuitem" href="#inventario"><span class="orbe" aria-hidden="true">${ICONE.mochila}</span><span><strong>Inventário</strong><small>Cartas e itens</small></span></a></li>
     <li role="none"><a role="menuitem" href="#ajustes"><span class="orbe" aria-hidden="true">${ICONE.engrenagem}</span><span><strong>Ajustes</strong><small>Som, tema, app e sessão</small></span></a></li>
+    <li role="none"><a role="menuitem" href="#atendimento"><span class="orbe" aria-hidden="true">${ICONE.mensagens}</span><span><strong>Falar com a equipe</strong><small>${PONTE.d.sac ? 'Resposta nova' : 'Dúvida, problema ou denúncia'}</small></span></a></li>
   </ul>`, 'menu-eu', true);
     if (!el) return;
-    el.querySelectorAll('[role="menuitem"]').forEach(a => a.addEventListener('click', () => { SOM.tocar('link', .7); sai(a.getAttribute('href')) }));
+    el.querySelectorAll('[role="menuitem"]').forEach(a => a.addEventListener('click', e => { SOM.tocar('link', .7); if (a.hash === '#atendimento') { e.preventDefault(); fechaPainel(); return PONTE.depois(() => SIS.atendimento()) } sai(a.getAttribute('href')) }));
     el.querySelector('[role="menuitem"]').focus({ preventScroll: true });
   }
 

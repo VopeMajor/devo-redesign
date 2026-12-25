@@ -47,6 +47,7 @@ FILES=(
   scripts/mesa-migration.sql
   scripts/moderacao-migration.sql
   scripts/conflito-migration.sql
+  scripts/sac-migration.sql
 )
 {
   echo "-- DEVO — banco novo de produção (gerado; NÃO editar à mão)."

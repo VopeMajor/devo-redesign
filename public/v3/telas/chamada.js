@@ -6,12 +6,14 @@
   const SONS = { holograma: ['abre', .8], chamada: ['link', .8], luz: ['fecha', .7], item: ['premio', .8], sistema: ['seleciona', .7], tempo: ['erro', .7] };
   const MELISSA = p => `/v3/melissa/${p === 'apresenta' ? 'apresenta-larga' : p}.webp`, MOEDA = '/images/poco/itens/dracma-incomum-256.webp', LUA = '/v3/gravura/lua-escura.webp';
   const PALCO = {
-    holograma: '<div class="ml-fx" aria-hidden="true"></div><div class="ml-fig" id="chG" aria-hidden="true"><img alt=""><i></i></div><div class="ch-ev" id="chEv"></div>',
+    holograma: '<div class="ml-fx" aria-hidden="true"></div><div class="ml-fig" id="chG" aria-hidden="true"><u class="cone"></u><img alt=""><i></i><b></b><u class="disco"></u></div><div class="ch-ev" id="chEv"></div>',
     'casa-noite': `<div class="ch-noite" aria-hidden="true"><i class="ch-papel"></i><div class="ch-jan"><i class="ceu"><img src="${LUA}" alt=""></i><img class="arco" src="/v3/img-casa/nicho-e.webp" alt=""><i class="ch-raio"></i></div>
 <div class="ch-banca"><i class="tampo"></i><i class="beira"></i><i class="gav"></i></div>
 <div class="ch-cel"><i></i><i></i><div class="tela"><b>???</b><span><u></u><u></u><u></u></span></div></div>
 <ul class="ch-moedas">${`<li><img src="${MOEDA}" alt=""></li>`.repeat(5)}</ul><i class="ch-breu"></i></div>`,
   };
+  // a figura é luz: as linhas e o tremor usam o próprio desenho como molde (chamada.css)
+  const veste = (G, pose) => { const u = MELISSA(pose); G.querySelector('img').src = u; G.style.setProperty('--fig', `url("${u}")`); G.classList.toggle('larga', /larga/.test(u)) };
   let aberta = '', tenta = 0;
 
   /* o Natal do próprio Calendário (ou o exemplo do jogo, se a equipe tirou o Natal) */
@@ -39,8 +41,8 @@
       if (G) {
         const holo = p.holo, ex = s.tipo === 'fala' ? s.expressao || p.expressao : p.expressao;
         if (holo === 'encerra') { G.className = mudo ? 'ml-fig' : 'ml-fig desliga'; pose = '' }
-        if (holo === 'materializa' || (s.tipo === 'fala' && !pose)) { pose = ex || 'sorriso'; G.firstElementChild.src = MELISSA(pose); G.className = 'ml-fig liga' }
-        else if (ex && ex !== pose) { pose = ex; G.firstElementChild.src = MELISSA(pose); G.classList.remove('troca'); void G.offsetWidth; G.classList.add('troca') }
+        if (holo === 'materializa' || (s.tipo === 'fala' && !pose)) { pose = ex || 'sorriso'; veste(G, pose); G.className = 'ml-fig liga' }
+        else if (ex && ex !== pose) { pose = ex; veste(G, pose); G.classList.remove('troca'); void G.offsetWidth; G.classList.add('troca') }
         const ev = Q('#chEv'), on = s.id === 'exemplo-natal'; if (on !== !!ev.firstChild) { const x = natal(); ev.innerHTML = on ? `<article class="sis-janela" data-sem-desdobra>${CD.LUZ}<img src="${x.arte}" alt=""><div><small>Exemplo · 25 de dezembro</small><em>${x.enf}</em><h3>${x.titulo}</h3><p>${x.texto}</p></div></article>` : '' }
       }
       if (noite) { const N = Q('.ch-noite'); if (s.fx !== 'luz-pisca') N.classList.remove('sombra', 'pisca'); if (s.fx === 'luz-pisca') { N.classList.add('sombra'); if (!mudo && !quieto) { N.classList.remove('pisca'); void N.offsetWidth; N.classList.add('pisca') } } if (s.fx === 'revela') { N.classList.add('moedas'); N.classList.toggle('postas', !!mudo) } N.classList.toggle('fala', s.tipo === 'fala' || s.tipo === 'escolha') }

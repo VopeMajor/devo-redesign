@@ -219,7 +219,7 @@ window.TORRE = (() => {
       zona: [222, 316, 290, 334], olha: 0, alvo: [256, 326], caixa: [224, 300, 288, 336], ancora: [256, 334], saida: () => [[256, 334]],
       pisa: (P, dx, dy) => dy > .5 && P.y > 326 && P.x > 222 && P.x < 290, aviso: 'A saída leva ao mapa das Torres.' },
   };
-  if (NPCID) obj.npc = { rot: curtoNpc, n: npcBaixo, acao: 'Falar', verbo: 'falar', ir: `Falar com ${npcBaixo}`, abre: 'npc',
+  if (NPCID) obj.npc = { rot: curtoNpc, n: npcBaixo, acao: 'Falar', verbo: 'falar', ir: `Falar com ${npcBaixo}`, abre: 'npc', npc: NPCID,
     zona: [NX - 30, NY - 6, NX + 30, NY + 16], olha: 1, alvo: [NX + 22, NY + 4], caixa: [NX - 18, NY - 90, NX + 18, NY], ancora: [NX, NY - 96] };
 
   COMODOS.torre = {
@@ -409,6 +409,7 @@ ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini"
   async function vnAndar(n, depois) {
     const a = andar(n), ps = a.provisorio ? [] : a.cena || [];
     if (CONVERSA.aberta || !a.provisorio && !ps.length) { depois(); return }
+    if (NPCID && QUARTO.NPC[NPCID] && !QUARTO.OBJ.npc) QUARTO.presenca(NPCID, true);   // tinha ido embora: volta para a cena do andar
     const ctx = await elenco(ps); $('#palco').inert = false;
     CONVERSA.abre({ ...ctx, ...(a.provisorio ? { pular: false, semSair: true } : {}), rotulo: `Cena do andar ${romano(n)}, ${cru(a.t)}`, fim: 'Continuar',
       roteiro: a.provisorio ? [{ e: `Andar ${romano(n)} · ${cru(a.t)} | A cena deste andar ainda vai receber o texto.`, com: NPCID }] : roteiro(ps), fecha: depois });
@@ -469,7 +470,7 @@ ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini"
   /* a apresentação das Torres pelo Galo: texto LITERAL do dono (lib/devo/torres/galo.ts), entregue pela ponte */
   async function apresentacao(ctx) {
     const n = QUARTO.NPC.galo; if (!n || !n.folha || CONVERSA.aberta || !D.galoCena) { ctx && ctx.fecha(); return }
-    QUARTO.trava(true); olha(n); let pulou = false;
+    QUARTO.trava(true); olha(n); let pulou = false, sumiu = false;
     const R = roteiro(D.galoCena), ops = D.galoCena.find(p => (p.opcoes || []).some(o => o.efeito)).opcoes.map(o => o.efeito), aceita = ops.indexOf('galo.fa.aceitar');
     const E = await elenco([]);
     const c = { ...E, rotulo: 'Apresentação das Torres de Ruptura, com o Galo', roteiro: R, fim: 'Encerrar', ganhou: false,
@@ -480,9 +481,10 @@ ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini"
         D.galoFa = r.fa; if (r.ganhou) { c.ganhou = true; T.ess += 1; refaz() }
         return { ok: true, opcao: i === aceita && !r.fa ? 1 - aceita : i };
       },
-      palco: o => { if (o === 'some') { n.alfaAlvo = 0; QUARTO.acorda() } },
+      palco: o => { if (o === 'some') { sumiu = true; QUARTO.presenca('galo', false) } },
       fecha: async () => {
-        n.alfaAlvo = 1; n.oculto = false; QUARTO.acorda();
+        if (!sumiu && (c.completa || pulou)) QUARTO.presenca('galo', false);   // ele foi embora: só volta na próxima vez que você entrar na torre
+        if (sumiu && !c.completa && !pulou) QUARTO.presenca('galo', true);   // saiu no meio: ele espera para retomar
         QUARTO.trava(false); ctx && ctx.fecha(); QUARTO.anuncia('Fim da apresentação.');
         if ((c.completa || pulou) && !D.galoVista) { const r = await PONTE.torre({ op: 'visto' }); if (r.ok) D.galoVista = true }
       } };

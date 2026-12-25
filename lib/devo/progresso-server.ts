@@ -5,6 +5,7 @@ import { RecordError } from './errors'
 import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
 import { itemBalance, pendingCardCount, readInventory } from './inventario-server'
 import { requireActor, requireCan } from './permissoes-server'
+import { sacNovas } from './sac-server'
 import { resumoDaTemporada } from './temporada-server'
 import { arcanoInfo, isArcano } from './virtudes'
 import { type Acesso, destinoDoKarma, type EuPayload, FLAGS_LIVRES_PADRAO, isUnlockFlag, UNLOCK_FLAGS, type UnlockFlag } from './progresso'
@@ -210,7 +211,7 @@ export async function getEu(playerId: string): Promise<EuPayload> {
   const cargo = normalizeCargo(p.role)
   if (cargo === 'player') await ensureInviteQuota(p.id).catch(() => {})
   const acesso = await unlocks(p.id)
-  const [inventario, cartasPendentes, convites, temporada] = await Promise.all([
+  const [inventario, cartasPendentes, convites, temporada, sac] = await Promise.all([
     readInventory(p.id).catch((err) => {
       console.error('[eu] inventário', err)
       return [] as Awaited<ReturnType<typeof readInventory>>
@@ -218,6 +219,7 @@ export async function getEu(playerId: string): Promise<EuPayload> {
     pendingCardCount(p.id).catch(() => 0),
     cargo === 'player' ? inviteQuota(p.id) : Promise.resolve(null),
     resumoDaTemporada(p.id).catch(() => null),
+    sacNovas(p.id),
   ])
   return {
     id: p.id,
@@ -231,5 +233,6 @@ export async function getEu(playerId: string): Promise<EuPayload> {
     cartasPendentes,
     arcano: isArcano(p.arcano) ? { ...arcanoInfo(p.arcano), estagio: p.arcano_estagio } : null,
     temporada,
+    sac,
   }
 }

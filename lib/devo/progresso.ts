@@ -109,6 +109,8 @@ export type EuPayload = {
   arcano: { key: string; titulo: string; numeral: string; estagio: number } | null
   /** A temporada (Conflito e Ranking) e o lado da pessoa nela; null = nenhuma aberta ainda. */
   temporada: { numero: number; encerrada: boolean; lado: 'companhia' | 'ordem' | null } | null
+  /** Atendimento: respostas da equipe ainda não lidas. */
+  sac: number
 }
 
 export type CardDelivery = { id: string; cardId: string; origin: string; createdAt: number }

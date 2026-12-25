@@ -116,9 +116,11 @@ const MESA_LE: Record<string, string> = {
   casa: '/api/casa-inteira',
   temporadas: '/api/conflito?view=mesa',
   registro: '/api/casa-inteira?view=registro',
+  sac: '/api/sac?view=mesa',
+  sacfala: '/api/sac?view=mesa',
 }
 const NA_MESA: Record<string, Set<string>> = {
-  record: new Set(['create', 'edit', 'status', 'group', 'admission', 'decision', 'entryPrizes', 'apply', 'red']),
+  record: new Set(['create', 'edit', 'status', 'group', 'admission', 'decision', 'entryPrizes', 'apply', 'red', 'karma']),
   staff: new Set(['recompensa.propor', 'recompensa.aprovar', 'recompensa.rejeitar', 'recompensa.cancelar', 'recompensa.entregar', 'recompensa.desfazer', 'autorizacao.conceder', 'autorizacao.revogar', 'cargo.definir', 'medida.aplicar', 'medida.encerrar', 'dealer.transferir', 'desbloqueio.definir']),
   cosmeticos: new Set(['plano.criar', 'plano.editar', 'plano.aprovar', 'plano.rejeitar', 'plano.cancelar', 'plano.distribuir', 'admin.salvar', 'admin.asset', 'admin.conceder', 'admin.revogar']),
   poco: new Set(['premio.salvar', 'premio.ativar', 'premio.remover', 'pesos.salvar', 'secao.item']),
@@ -129,6 +131,7 @@ const NA_MESA: Record<string, Set<string>> = {
   calendario: new Set(['evento.salvar', 'evento.remover', 'regras']),
   invites: new Set(['create', 'revoke']),
   conflito: new Set(['temporada.salvar', 'temporada.apagar']),
+  sac: new Set(['responder', 'encerrar', 'reabrir']),
 }
 /** Os jogos por dentro: cada um só baixa quando alguém entra na fila dele. */
 const trazPartida = () => import('./v3-partida')
@@ -372,7 +375,7 @@ export function V3App({ capa = false, ...props }: { capa?: boolean; initialPlaye
 
 function Palco({ capa }: { capa: boolean }) {
   useDevoEngine()
-  const { state, dispatch } = useDevo()
+  const { state, dispatch, notify } = useDevo()
   const acesso = useAcesso()
   const travaDe = useTravaDe()
   const marcaVisto = useMarcaVisto()
@@ -584,6 +587,7 @@ function Palco({ capa }: { capa: boolean }) {
       }),
     galo: narrativa.galoDisponivel,
     javali: state.javaliMet,
+    sac: eu?.sac ?? 0,
     genero: genderForm(state.profile.gender) === 'f' ? 'a' : 'o',
     travas: Object.fromEntries(SISTEMAS.map((s) => [DO_JOGO[s.id] ?? s.id, travaDe(s.id)] as const).filter(([k, t]) => t && k !== 'status')),
     // o que acabou de abrir e ainda espera a cerimônia da porta (telas/cerimonia.js); as Virtudes moram no Status e vão junto
@@ -1116,14 +1120,28 @@ function Palco({ capa }: { capa: boolean }) {
         }
       },
       /** Corporações: cada pedido volta com o estado novo da tela (o chat, só com as mensagens). */
+      /** Atendimento: a pessoa fala com a equipe. O número do envio vem da janela, para repetir sem duplicar. */
+      sac: async (c: { op: 'lista' | 'ler' | 'abrir' | 'escrever' | 'lido'; id?: string; tipo?: string; assunto?: string; texto?: string; ate?: number; idem?: string; foto?: string }) => {
+        const { op, ...campos } = c
+        try {
+          const { r, j } =
+            op === 'lista' || op === 'ler'
+              ? await comPrazo(op === 'ler' ? `/api/sac?id=${encodeURIComponent(c.id ?? '')}` : '/api/sac', { cache: 'no-store' })
+              : await comPrazo('/api/sac', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: op, ...campos }) }, c.foto ? 60000 : PEDIDO_MS)
+          if (op === 'lido') void guarda('/api/eu')
+          return r.ok && j ? { ok: true, ...(j as object) } : { ok: false, erro: j?.error ?? 'O atendimento não respondeu. Tente de novo.' }
+        } catch {
+          return { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' }
+        }
+      },
       corp: async (c: { action: string; [k: string]: unknown }) => {
         if (!NA_CORP.has(c.action)) return { ok: false, erro: 'Ação desconhecida.' }
         const semRede = { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' }
         const falha = (j: { error?: string } | null) => ({ ok: false, erro: j?.error ?? 'A Companhia não respondeu. Tente de novo.' })
-        const conversa = () => comPrazo('/api/corporacoes?view=chat', { cache: 'no-store' })
+        const conversa = (antes?: unknown) => comPrazo('/api/corporacoes?view=chat' + (antes ? `&antes=${encodeURIComponent(String(antes))}` : ''), { cache: 'no-store' })
         if (c.action === 'previa' || c.action === 'chat.listar') {
           try {
-            const { r, j } = await (c.action === 'previa' ? comPrazo(`/api/corporacoes?codigo=${encodeURIComponent(String(c.codigo ?? ''))}`, { cache: 'no-store' }) : conversa())
+            const { r, j } = await (c.action === 'previa' ? comPrazo(`/api/corporacoes?codigo=${encodeURIComponent(String(c.codigo ?? ''))}`, { cache: 'no-store' }) : conversa(c.antes))
             return r.ok && j ? { ok: true, ...(j as object) } : falha(j)
           } catch {
             return semRede
@@ -1190,9 +1208,9 @@ function Palco({ capa }: { capa: boolean }) {
           const falhas: Record<string, string> = {}
           await Promise.all(
             c.le.map(async (k) => {
-              if (!MESA_LE[k] || ((k === 'jogador' || k === 'posse') && !c.id)) return
+              if (!MESA_LE[k] || ((k === 'jogador' || k === 'posse' || k === 'sacfala') && !c.id)) return
               const busca = k === 'jogadores' ? c.q : k === 'virtudes' ? c.qv : ''
-              const mais = k === 'virtudes' && c.idv ? `&id=${encodeURIComponent(c.idv)}` : k === 'jogador' ? `&id=${encodeURIComponent(c.id!)}&nivel=${c.tudo ? 'completo' : 'resumido'}` : k === 'posse' ? `&jogador=${encodeURIComponent(c.id!)}` : k === 'registro' && c.assunto ? `&assunto=${encodeURIComponent(c.assunto)}` : busca ? `&q=${encodeURIComponent(busca)}` : ''
+              const mais = k === 'virtudes' && c.idv ? `&id=${encodeURIComponent(c.idv)}` : k === 'jogador' ? `&id=${encodeURIComponent(c.id!)}&nivel=${c.tudo ? 'completo' : 'resumido'}` : k === 'sacfala' ? `&id=${encodeURIComponent(c.id!)}` : k === 'posse' ? `&jogador=${encodeURIComponent(c.id!)}` : k === 'registro' && c.assunto ? `&assunto=${encodeURIComponent(c.assunto)}` : busca ? `&q=${encodeURIComponent(busca)}` : ''
               try {
                 d[k] = await pede(MESA_LE[k] + mais)
               } catch (e) {
@@ -1548,6 +1566,18 @@ function Palco({ capa }: { capa: boolean }) {
       delete w.DEVO_PONTE
     }
   }, [ponte])
+
+  /* ---- a equipe respondeu no Atendimento: um aviso por resposta nova, também se a página recarregar ---- */
+  const sac = eu?.sac
+  useEffect(() => {
+    if (sac === undefined) return
+    let antes = 0
+    try {
+      antes = Number(localStorage.getItem('devo-v3-sac')) || 0
+      localStorage.setItem('devo-v3-sac', String(sac))
+    } catch {}
+    if (sac > antes) notify({ appId: 'ajustes', title: 'Atendimento', body: 'A equipe respondeu ao seu pedido.' })
+  }, [sac, notify])
 
   /* ---- avisos que chegam: um de cada vez no quadro; com uma cena na frente, esperam; com a tela antiga, ela mostra ---- */
   const chegou = state.toasts[0]

@@ -25,7 +25,7 @@
 
   const Z = M.sup = {
     situ,
-    JOG, de: i => ACHA.get(+i), gente, FLAGS, VS, isoDe, mesDe, leu: {}, LV: [], XV: [], LJ: [], XJ: [], EQ: [], CORPS: [], CAL: [], CICLO: [], INV: [], PODE: [], REGRAS: { falta: 'pausa', virt: 'arcano', pad: 'paus', prov: true }, CKHOJE: 0, HOJE: isoDe(Date.now()),
+    JOG, de: i => ACHA.get(+i), gente, FLAGS, VS, isoDe, mesDe, leu: {}, LV: [], XV: [], LJ: [], XJ: [], EQ: [], CORPS: [], CAL: [], CICLO: [], INV: [], SAC: [], PODE: [], REGRAS: { falta: 'pausa', virt: 'arcano', pad: 'paus', prov: true }, CKHOJE: 0, HOJE: isoDe(Date.now()),
     VN: { paus: 'Paus', copas: 'Copas', ouros: 'Ouros', espadas: 'Espadas', tacas: 'Taças', escudos: 'Escudos' }, AF: ['Excelente', 'Favorecida', 'Regular', 'Regular', 'Difícil', 'Deficiente'], CN: { player: 'Jogador', dealer: 'Dealer', anfitriao: 'Anfitrião', owner: 'Mesa alta' }, CUSTO: [0, 25, 50, 100, 200, 400, 800, 1600], ROM: ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'],
     CFG: null, ORDEM: {}, NOTAS: {}, MULT: [], LIM: [], TX: {}, FINAIS: { afin: false, lim: false }, CUSTA: 0,
     get EU() { return pid(M.UIDEU) }, soma: o => VS.reduce((s, v) => s + (o[v] || 0), 0), orig: j => j.arc.find(a => a.o), arcDe: (j, k) => j.arc.find(a => a.k === k),
@@ -36,7 +36,7 @@
     BASE: { imperador: 'escudos,tacas,espadas,paus,copas,ouros', lua: 'ouros,escudos,tacas,espadas,copas,paus', imperatriz: 'tacas,escudos,copas,ouros,espadas,paus', diabo: 'copas,tacas,escudos,espadas,ouros,paus', morte: 'tacas,ouros,espadas,escudos,copas,paus', sol: 'copas,escudos,espadas,paus,ouros,tacas', mundo: 'escudos,tacas,ouros,paus,espadas,copas', julgamento: 'espadas,copas,paus,escudos,tacas,ouros' },
     DIF: { imperador: ['Ouros 2º (×0,25), Taças 6º (×0,015), Paus e Copas empatados em ×0,10', 'Taças 2º, Paus 4º, Copas 5º, Ouros 6º'], lua: ['Paus 5º e Copas 6º. Aparece duas vezes: numa delas, Taças 2º e Escudos 3º', 'Copas 5º, Paus 6º'], imperatriz: ['Escudos ×0,50, Taças ×0,25', 'Taças 1º, Escudos 2º'], diabo: ['Paus ×0,05, Ouros ×0,015', 'Ouros 5º, Paus 6º'], morte: ['O exemplo da introdução dá Copas ×0,15, Ouros e Espadas ×0,10, Escudos ×0,05', 'A tabela, igual à lista completa'], sol: ['Escudos 2º, Espadas 3º, Taças 6º', 'A lista: a tabela foi cortada depois de Ouros'], mundo: ['Os símbolos de Paus e Copas contradizem os números', 'Os números: Paus ×0,10, Copas ×0,015'], julgamento: ['Os símbolos não batem com os números', 'Os números da lista'] },
   };
-  M.larga = () => { Z.leu = {}; M.q = {}; M.alvo = M.alvoV = ''; for (const k of ['LV', 'XV', 'LJ', 'XJ', 'EQ', 'CORPS', 'CAL', 'INV']) Z[k].length = 0 };
+  M.larga = () => { Z.leu = {}; M.q = {}; M.alvo = M.alvoV = ''; for (const k of ['LV', 'XV', 'LJ', 'XJ', 'EQ', 'CORPS', 'CAL', 'INV', 'SAC']) Z[k].length = 0 };
 
   const P = M.POE, junto = (k, f) => { const antes = P[k]; P[k] = (d, a) => { antes?.(d, a); f(d, a || {}); Z.leu[k] = true } };
   junto('jogadores', (d, a) => lista(Z.LJ, Z.XJ, d.jogadores.map(p => { const j = gente(p.id, p.name); j.cargo = p.cargo; j.teste = p.isTest; j.dvs = p.deadlyVotes; j.rec = p.record; j.sit = p.medida || null; if (p.cargo !== 'dealer') j.sup = null; else if (p.supervisorId) j.sup = p.supervisorId; return j }), a.q));
@@ -63,5 +63,6 @@
     junta(Z.CAL, d.eventos.map(e => ({ id: e.id, tit: e.titulo, desc: e.descricao || '', ini: e.inicio, fim: e.fim, enf: e.enfase, anual: e.anual, arte: ARTE.exec(e.arte || '')?.[1] || e.arte || '', por: e.autor || 'Mesa alta', em: e.atualizadoEm, ck: e.checkin ? { tit: e.checkin.titulo, rs: e.checkin.recompensas.map(deRec) } : null })));
     Z.CICLO = d.ciclo.map(r => [r.rotulo.replace(/ PP$/, ' P.P.').replace(/ Arcanos?$/, ''), ICONE[r.icone] || 'item']); Object.assign(Z.REGRAS, { falta: d.regras.falta, virt: d.regras.ppVirtude, pad: d.regras.ppVirtudePadrao, prov: d.regras.provisorio, rev: d.regras.rev }); Z.HOJE = d.hoje; Z.CKHOJE = d.checkinsHoje;
   });
+  junto('sac', d => junta(Z.SAC, d.chamados));
   junto('convites', d => { Z.PODE = d.canGrant; Z.CORTE = !!d.corte; junta(Z.INV, d.invites.map(i => ({ cod: i.code, papel: i.role, nota: i.note || '', por: i.createdBy || '', sup: i.supervisor || '', teste: i.isTest, em: isoDe(Date.parse(i.createdAt)), quem: i.usedBy || '', usado: i.usedAt ? isoDe(Date.parse(i.usedAt)) : '' })), 'cod') });
 })();

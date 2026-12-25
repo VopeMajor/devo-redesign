@@ -945,8 +945,9 @@ const mensagem = (r: MensagemRow, playerId: string): CorpMensagem => ({
   em: r.created_at.getTime(),
 })
 
-/** As mensagens recentes (as últimas 60, da mais velha para a mais nova). Só membros. */
-export async function chatRecentes(playerId: string): Promise<CorpChat> {
+/** As mensagens recentes (as últimas 60, da mais velha para a mais nova), ou as 60 que vieram antes de uma delas. Só membros. */
+export async function chatRecentes(playerId: string, antes?: string | null): Promise<CorpChat & { mais: boolean }> {
+  if (antes && !/^[0-9a-f-]{36}$/i.test(antes)) throw new RecordError('Mensagem inválida.', 400)
   const eu = await membroDe(pool, playerId)
   if (!eu) throw new RecordError('Só membros da Corporação leem o chat.', 403)
   const rows = await run<MensagemRow>(
@@ -957,11 +958,13 @@ export async function chatRecentes(playerId: string): Promise<CorpChat> {
          LEFT JOIN players p ON p.id = m.player_id
          LEFT JOIN corporacao_membros cm ON cm.player_id = m.player_id AND cm.corporacao_id = m.corporacao_id
         WHERE m.corporacao_id = $1
-        ORDER BY m.created_at DESC LIMIT $2
+          AND ($3::uuid IS NULL OR (m.created_at, m.id) < (SELECT a.created_at, a.id FROM corporacao_mensagens a WHERE a.id = $3::uuid AND a.corporacao_id = $1))
+        ORDER BY m.created_at DESC, m.id DESC LIMIT $2
      ) x ORDER BY created_at, id`,
-    [eu.corporacao_id, CHAT_LISTA],
+    [eu.corporacao_id, CHAT_LISTA + 1, antes || null],
   )
-  return { mensagens: rows.map((r) => mensagem(r, playerId)), max: CHAT_MAX_CARACTERES }
+  const mais = rows.length > CHAT_LISTA
+  return { mensagens: rows.slice(mais ? 1 : 0).map((r) => mensagem(r, playerId)), max: CHAT_MAX_CARACTERES, mais }
 }
 
 /** Envia uma mensagem ao chat (só membros de Corporação ativa; até 300 caracteres; com limite de ritmo). */

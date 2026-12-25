@@ -129,11 +129,19 @@
     for (const [id, f] of Object.entries(quem || {})) {
       const E = ANIMA.ELENCO[id]; if (!E || !E.folha) continue;
       const a = ANIMA.ator({ nome: E.nome, cintura: E.cintura, perso: E.perso, sombra: false, x: f.x, y: f.y, dir: f.dir });
-      NPC[id] = { ator: a, ficha: f, folha: null, pes: [94, 94, 94, 94] };
+      NPC[id] = { ator: a, ficha: f, folha: null, pes: [94, 94, 94, 94], alfa: 1 };
       // sem a folha, ninguém de visita (e o lugar dele fica livre)
       ANIMA.folha(E.folha).then(fl => { if (!NPC[id] || NPC[id].ator !== a) return; NPC[id].folha = fl; NPC[id].pes = pes(fl); a.troca(fl); quadroAnt = ''; ANIMA.acorda() })
         .catch(e => { console.error(e); if (NPC[id] && NPC[id].ator === a) { delete NPC[id]; BLOQ = BLOQ.filter(b => b !== f.bloq); grade() } });
     }
+  }
+
+  // alguém some da cena (ou volta) sem sair do cômodo: o desenho esmaece, e o lugar, a ficha e o atalho dele vão junto
+  function presenca(id, sim) {
+    const n = NPC[id]; if (!n) return; n.alfaAlvo = sim ? 1 : 0; if (sim) n.oculto = false; if (calmo.matches) { n.alfa = n.alfaAlvo; n.oculto = !sim }
+    const o = Object.keys(C.obj).find(k => C.obj[k].npc === id), b = n.ficha.bloq; if (o) { if (sim) OBJ[o] = C.obj[o]; else delete OBJ[o]; for (const e of [marcas.querySelector(`[data-o="${o}"]`), $(`#atalhos [data-ir="${o}"]`)]) if (e) e.style.display = sim ? '' : 'none' }
+    if (b) { BLOQ = BLOQ.filter(x => x !== b); if (sim) BLOQ.push(b); grade() }
+    quadroAnt = ''; marcasPos(); acaoPinta(); ANIMA.acorda();
   }
 
   /* ---------- entrada: teclas, cruz, clique ---------- */
@@ -692,7 +700,7 @@
   function marcasSob() {
     const a = (P.x - 15 - camX) * ES, b = (P.y - 84 - camY) * ES, c = (P.x + 15 - camX) * ES, d = (P.y - camY) * ES;
     document.body.classList.toggle('sob-cruz', innerHeight <= 560 && a < 180 && d > VH * ES - 180);
-    for (const el of marcas.children) { const q = el._r; el.classList.toggle('sob', !!q && q[0] < c && q[2] > a && q[1] < d && q[3] > b) }
+    for (const el of marcas.children) { const q = el._r, s = !!q && q[0] < c && q[2] > a && q[1] < d && q[3] > b, h = el.offsetHeight || 28, y = s && d + 12 + h < VH * ES ? Math.round(d + 12 + h - q[3]) : 0; if (el._d !== y) { el._d = y; el.style.marginTop = y ? y + 'px' : '' } el.classList.toggle('sob', s && !y) }   // a etiqueta que cairia sobre o personagem desce para baixo dos pés
   }
   marcas.addEventListener('pointerdown', e => { const m = e.target.closest('.marca'); if (!m || travado) return; e.preventDefault(); vaiAte(m.dataset.o) });
   function acaoPinta() {
@@ -740,5 +748,5 @@
     for (const ev of ['keydown', 'pointerdown', 'pointermove', 'click', 'resize', 'focus']) addEventListener(ev, () => ANIMA.acorda(), { capture: true, passive: true });
     document.body.classList.add('pronto');
   }).catch(e => { console.error(e); if (!document.body.classList.contains('pronto')) PONTE.cenaPronta(e && e.name === 'Error' && e.message ? e.message : naTorre ? 'A torre não respondeu.' : naIgreja ? 'A Catedral não respondeu.' : 'A Casa não respondeu.') });   // a página de fora oferece tentar de novo
-  window.QUARTO = { segura(on) { seguraTempo = !!on; pintaTempo() }, arte, abreVisita, guia(on) { guiado = !!on }, jogadorVai: (p, d) => jogadorVai(p, d), camera: () => ({ x: camX, y: camY, ES, VW, VH }), corta: () => { camera(true); marcasPos(); quadroAnt = '' }, refaz: () => grade(), cola: () => { J.x = P.x; J.y = P.y; J.dir = P.r; quadroAnt = ''; ANIMA.acorda() }, caminho: (x, y) => caminho(P.x, P.y, x, y), passo: (...a) => somPasso.passo(...a), ligaPasso: () => somPasso.liga(), P, J, get OBJ() { return OBJ }, livre: (x, y) => livre(x, y), EU, get C() { return C }, get CID() { return CID }, NPC, entra, get FOLHA() { return FOLHA }, traz, trava(on) { travado = !!on; if (on) { segura.clear(); P.rota = null; P.anda = false } else { ANIMA.acorda(); cv.focus({ preventScroll: true }) } }, linkSai: (u, r) => linkSai(u, r), anuncia: t => anuncia(t), acorda: () => { quadroAnt = ''; ANIMA.acorda() } };
+  window.QUARTO = { segura(on) { seguraTempo = !!on; pintaTempo() }, arte, abreVisita, guia(on) { guiado = !!on }, jogadorVai: (p, d) => jogadorVai(p, d), camera: () => ({ x: camX, y: camY, ES, VW, VH }), corta: () => { camera(true); marcasPos(); quadroAnt = '' }, refaz: () => grade(), presenca, cola: () => { J.x = P.x; J.y = P.y; J.dir = P.r; quadroAnt = ''; ANIMA.acorda() }, caminho: (x, y) => caminho(P.x, P.y, x, y), passo: (...a) => somPasso.passo(...a), ligaPasso: () => somPasso.liga(), P, J, get OBJ() { return OBJ }, livre: (x, y) => livre(x, y), EU, get C() { return C }, get CID() { return CID }, NPC, entra, get FOLHA() { return FOLHA }, traz, trava(on) { travado = !!on; if (on) { segura.clear(); P.rota = null; P.anda = false } else { ANIMA.acorda(); cv.focus({ preventScroll: true }) } }, linkSai: (u, r) => linkSai(u, r), anuncia: t => anuncia(t), acorda: () => { quadroAnt = ''; ANIMA.acorda() } };
 })();

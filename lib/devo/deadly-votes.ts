@@ -93,6 +93,8 @@ export type StaffEntry = {
   prizes: DvPrize[]
   /** Cartas que o participante escolheu levar (o Dealer confere o peso). */
   cartas: CartaLevada[]
+  /** Karma que a equipe já deu por este caso (+ ordem, − caos); null para quem não dá Karma. */
+  karma: number | null
 }
 export type StaffRewardTally = { pendente: number; aprovada: number; entregue: number; rejeitada: number; desfeita: number }
 export type StaffVote = DeadlyVote & {

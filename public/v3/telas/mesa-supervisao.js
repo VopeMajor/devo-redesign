@@ -305,7 +305,7 @@
             toque(d, b, V) { const f = F(); if (d.pa1) { f.papel = d.pa1; SOM.tocar('toque', .5); V.pinta(`[data-pa1="${d.pa1}"]`) } else if ('te' in d) { f.teste = !f.teste; SOM.tocar('toque', .5); b.setAttribute('aria-checked', f.teste) } else if ('ir' in d) gera(V, this) }, segura(k, V) { gera(V, this) } } });
       }
     }
-    Object.assign(K, { num, N, deit, nav, sm, md, mais, ck, cab, pagina, comum, bate, cont, area, contou, dia, dias, resgate, txtR, icoR, comLe, abre, grava, repinta, buscou, rebusca, denovo, ninguem, dizB, busca });
+    Object.assign(K, { num, N, deit, nav, sm, md, mais, ck, cab, pagina, comum, bate, cont, area, contou, dia, dias, liga, resgate, txtR, icoR, comLe, abre, grava, repinta, buscou, rebusca, denovo, ninguem, dizB, busca });
     return { virtudes, corporacoes, calendario, equipe, jogadores, convites };
   };
 })();

@@ -249,12 +249,12 @@ export async function tirarAnuncio(atorId: string, idRaw: unknown, rev: unknown)
 
 /** Assunto → começos de ação em `admin_log`. */
 const ASSUNTO: Record<string, string[]> = {
-  rec: ['recompensa.', 'item.'], car: ['cargo.', 'autorizacao.'], mod: ['conta.'], vin: ['dealer.'], lib: ['desbloqueio.'], dv: ['deadly_vote.', 'karma.'], sal: ['salao.'], cos: ['cosmetico.'],
+  rec: ['recompensa.', 'item.'], car: ['cargo.', 'autorizacao.'], mod: ['conta.', 'sac.'], vin: ['dealer.'], lib: ['desbloqueio.'], dv: ['deadly_vote.', 'karma.'], sal: ['salao.'], cos: ['cosmetico.'],
   poc: ['poco.'], cfg: ['config.', 'catalogo.'], vir: ['virtudes.'], cal: ['calendario.'], cor: ['corporacao.'], con: ['convite.'], tem: ['temporada.'],
 }
 const TITULO: Record<string, string> = {
   'recompensa.entregue': 'Recompensa entregue', 'recompensa.desfeita': 'Recompensa desfeita', 'item.conceder': 'Item entregue', 'item.retirar': 'Item retirado',
-  'conta.medida': 'Medida aplicada', 'conta.encerrada': 'Medida encerrada', 'cargo.alterado': 'Cargo alterado', 'autorizacao.concedida': 'Autorização concedida', 'autorizacao.revogada': 'Autorização retirada', 'dealer.supervisor': 'Dealer transferido',
+  'conta.medida': 'Medida aplicada', 'conta.encerrada': 'Medida encerrada', 'sac.respondido': 'Pedido respondido', 'sac.encerrado': 'Pedido encerrado', 'sac.reaberto': 'Pedido reaberto', 'cargo.alterado': 'Cargo alterado', 'autorizacao.concedida': 'Autorização concedida', 'autorizacao.revogada': 'Autorização retirada', 'dealer.supervisor': 'Dealer transferido',
   'desbloqueio.liberado': 'Sistema liberado', 'desbloqueio.revogado': 'Sistema trancado', 'deadly_vote.resultado': 'Resultado aplicado', 'deadly_vote.red_coringa': 'Red Coringa', 'karma.ajustado': 'Karma ajustado',
   'salao.lote.aprovado': 'Lote aprovado', 'salao.lote.editado': 'Lote alterado', 'salao.lote.cancelado': 'Lote cancelado', 'salao.aberto': 'Salão aberto', 'salao.fechado': 'Salão fechado', 'salao.calendario': 'Calendário do Salão alterado', 'salao.relogio': 'Relógio do Salão alterado',
   'cosmetico.concedido': 'Cosmético concedido', 'cosmetico.revogado': 'Cosmético revogado', 'cosmetico.item': 'Cosmético salvo', 'cosmetico.asset': 'Arte enviada', 'cosmetico.removido': 'Cosmético retirado', 'cosmetico.item_removido': 'Cosmético fora do catálogo',
@@ -328,7 +328,8 @@ export async function lerRegistro(atorId: string, assunto: string | null) {
       case 'desbloqueio.liberado': case 'desbloqueio.revogado': return [quem, `${isUnlockFlag(d.flag) ? UNLOCK_LABEL[d.flag].replace(' (narrativa)', '') : 'Sistema'}.`]
       case 'deadly_vote.resultado': { const x = (d.decisoes ?? {}) as Record<string, number>, n = (k: string, um: string, v: string) => (x[k] ? [`${x[k]} ${x[k] === 1 ? um : v}`] : []); return [caso, frase([[...n('premio', 'recebeu prêmio', 'receberam prêmio'), ...n('morreu', 'morreu', 'morreram'), ...n('ausente', 'não compareceu', 'não compareceram'), ...n('outro', 'com outro desfecho', 'com outro desfecho')].join(', ')].filter(Boolean))] }
       case 'deadly_vote.red_coringa': return [caso, 'A dificuldade mudou para Red Coringa.']
-      case 'karma.ajustado': { const n = Number(d.delta ?? 0); return [quem, `${n < 0 ? 'Menos' : 'Mais'} ${Math.abs(n)} de Karma. ${motivo}`] }
+      case 'karma.ajustado': { const n = Number(d.delta ?? 0); return [quem, `${d.caso ? `Deadly Vote № ${Number(d.caso)}. ${Math.abs(n)} de Karma para ${n < 0 ? 'o Caos' : 'a Ordem'}.` : `${n < 0 ? 'Menos' : 'Mais'} ${Math.abs(n)} de Karma.`} ${motivo}`] }
+      case 'sac.respondido': case 'sac.encerrado': case 'sac.reaberto': return [quem, f('assunto') ? `Assunto: ${f('assunto')}.` : '']
       case 'salao.lote.aprovado': case 'salao.lote.editado': case 'salao.lote.cancelado': {
         const l = lotes.find((x) => x.k === r.ref), de = (d.de ?? {}) as Record<string, number>, pa = (d.para ?? {}) as Record<string, number>
         const x = r.action === 'salao.lote.editado' ? [de.edicao !== pa.edicao && `Edição: ${de.edicao} para ${pa.edicao}`, de.lanceMinimo !== pa.lanceMinimo && `Lance mínimo: ${horas(de.lanceMinimo)} para ${horas(pa.lanceMinimo)}`].filter(Boolean) : d.edicao ? [`Edição ${d.edicao}`] : []

@@ -32,6 +32,7 @@
     // a Mesa da equipe monta tudo com o próprio esc(): aqui o texto passa como veio
     mesa: c => P.mesa(c),
     conflito: async c => { const r = limpa(await P.conflito(c)); PONTE.d = limpa(P.estado()); return r },
+    sac: async c => limpa(await P.sac(c)),
     corp: async c => { const r = limpa(await P.corp(c)); PONTE.d = limpa(P.estado()); return r },
     catedral: async c => limpa(await P.catedral(c)), torre: async c => limpa(await P.torre(c)),
     visita: async c => { const r = limpa(await P.visita(c)); PONTE.d = limpa(P.estado()); return r },

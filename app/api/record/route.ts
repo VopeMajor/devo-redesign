@@ -6,6 +6,7 @@ import {
   getRecord,
   getStaffBoard,
   joinVote,
+  karmaDoCaso,
   leaveVote,
   revelarRedCoringa,
   RecordError,
@@ -89,6 +90,9 @@ export async function POST(req: Request) {
         break
       case 'decision':
         await setEntryDecision(player.id, voteId, String(body.playerId ?? ''), body.decision ?? null, body.note, body.eliminadoPor)
+        break
+      case 'karma':
+        await karmaDoCaso(player.id, voteId, String(body.playerId ?? ''), body.delta, body.motivo, body.idem)
         break
       case 'entryPrizes':
         await setEntryPrizes(player.id, voteId, String(body.playerId ?? ''), body.prizes ?? [])

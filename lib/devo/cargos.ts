@@ -108,6 +108,10 @@ export type Alvos = {
   'desbloqueio.override': undefined
   /** Ajuste manual de Karma (as escolhas de diálogo ajustam pelo servidor, sem ator). */
   'karma.ajustar': undefined
+  /** Karma de um participante depois do resultado aplicado, no Deadly Vote que a pessoa pode editar (Owner, Anfitrião). */
+  'karma.caso': undefined
+  /** Atendimento: ler e responder os pedidos dos jogadores (Owner, Anfitrião). */
+  'sac.atender': undefined
   /** Conceder/retirar itens diretamente, fora do fluxo de recompensas. */
   'item.conceder': undefined
   /** Ver o cargo real de outra pessoa (inclusive Owner). */
@@ -147,7 +151,7 @@ export type Acao = keyof Alvos
 export const ACOES = [
   'admin.global', 'cargo.gerenciar', 'conta.moderar', 'dealer.transferir', 'dv.criar', 'dv.editar', 'dv.tutorial', 'recompensa.propor',
   'recompensa.editar', 'recompensa.aprovar', 'recompensa.distribuir', 'recompensa.desfazer', 'convite.gerar', 'convite.teste', 'dados.resumidos',
-  'dados.completos', 'jogar', 'desbloqueio.override', 'karma.ajustar', 'item.conceder', 'cargo.ver_owner',
+  'dados.completos', 'jogar', 'desbloqueio.override', 'karma.ajustar', 'karma.caso', 'sac.atender', 'item.conceder', 'cargo.ver_owner',
   'cosmetico.equipar_qualquer', 'catalogo.editar', 'config.editar', 'autorizacao.gerenciar', 'equipe.ver', 'salao.avaliar', 'salao.relogio',
   'virtudes.ver', 'virtudes.evoluir', 'virtudes.ajustar',
   'corporacao.aprovar', 'corporacao.classificar',
@@ -204,6 +208,8 @@ export function can<A extends Acao>(ator: Ator | null | undefined, acao: A, alvo
     case 'salao.avaliar':
       return isStaff(c)
     case 'dv.tutorial':
+    case 'karma.caso':
+    case 'sac.atender':
     case 'equipe.ver':
     case 'salao.relogio':
     case 'virtudes.ver':

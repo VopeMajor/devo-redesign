@@ -74,6 +74,7 @@ html[data-tema="claro"] :where(.t-corporacoes,.t-salao,.t-jogos,.co-veu) .co-ini
 /* papel de parede: o fundo inteiro atrás das janelas */
 .co-parede{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--fundo0)}
 .co-parede i{position:absolute;inset:0;background:center/cover no-repeat;filter:brightness(1.25)}
+.pa-v i.foto,.t-corporacoes .co-parede.foto i,.t-corporacoes .co-pi.foto i{filter:none!important}
 .co-parede.vai{opacity:0;transition:opacity .4s}
 html[data-tema="claro"] .co-parede i{filter:brightness(2.3) saturate(1.15)}
 @media (max-width:760px){.co-parede i{background-position:var(--px,50%) 50%;filter:brightness(1.7)}html[data-tema="claro"] .co-parede i{filter:brightness(2.6) saturate(1.2)}}
@@ -380,3 +381,29 @@ html[data-tema="claro"] .com-parede .co-ch.sis-janela{background:linear-gradient
 /* filete em pixel inteiro: com 11,55 px a lateral do Chat virava uma barra em 1920 */
 @media (min-width:761px){.t-corporacoes.dentro .sis-orn{--th:12px}}
 .t-corporacoes h2[tabindex]:focus-visible,.t-corporacoes h1:focus-visible{outline:none}
+/* ---------- chat: arrasta para cima e para baixo, cinco balões à vista, e abre inteiro ---------- */
+:where(.dentro) .co-fl .pp-l{overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--vidro-borda) transparent}
+.co-ch .co-amp{position:absolute;z-index:4;right:26px;top:18px;display:grid;place-items:center;width:44px;height:44px;color:var(--fio)}.co-ch.lid .co-amp{right:26px}
+.co-ch .co-amp svg{width:24px;height:24px;transition:transform .2s var(--ease)}@media (hover:hover){.co-ch .co-amp:hover svg{transform:scale(1.14)}}
+.co-ch .co-amp:focus-visible,.co-chx :is(.co-volta,.co-fim):focus-visible,.co-ch .co-fim:focus-visible{outline:2px solid var(--fio);outline-offset:2px}
+.co-ch .co-fim{position:absolute;z-index:2;left:50%;bottom:8px;translate:-50% 0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 12px;font-size:14px;font-weight:700;white-space:nowrap;color:#17171a;background:linear-gradient(120deg,#f7f1e4,#cfc3ae);clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}.co-ch .co-fim[hidden]{display:none}.co-ch .co-fim svg{width:18px;height:18px;rotate:-90deg}
+.co-ant{align-self:center;text-align:center}.co-ant small{font-size:13px;color:var(--texto2)}
+.co-veu.co-chx .co-jn.co-ch{position:relative;width:min(760px,94vw);height:min(860px,92dvh);max-height:none;padding:26px 40px 44px;isolation:isolate}
+.co-chx .co-chc{display:flex;align-items:center;gap:14px;min-height:48px;margin-bottom:10px;padding-right:10px}.co-chx .co-chc h2{flex:1;min-width:0;font-size:20px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-chx .co-volta{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 8px;font-size:15px;font-weight:700;color:var(--texto)}.co-chx .co-volta svg{width:22px;height:22px;color:var(--fio)}
+.co-chx .corpo{position:relative;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;padding:0}
+.co-chx .co-pi{display:block;position:absolute;z-index:-1;inset:6px;pointer-events:none}.co-chx .co-pi i{position:absolute;inset:0;background:var(--px,50%) 50%/cover;opacity:.5}
+.co-chx.com-parede .co-chc{padding-inline:6px;background:rgba(17,17,20,.86)}html[data-tema="claro"] .co-chx.com-parede .co-chc{background:rgba(252,251,249,.94)}
+.co-chx .co-ev button:focus-visible{outline:none;box-shadow:inset 0 0 0 3px #fff}
+@media (max-width:760px){
+  .co-ch .co-amp{right:16px;top:14px}
+  .co-veu.co-chx .co-jn.co-ch{width:100vw;height:100dvh;padding:20px 18px 40px}
+  :where(.dentro) .co-ch .co-fl .pp-l{gap:8px;padding:2px 4px 6px 2px;-webkit-mask:linear-gradient(transparent,#000 14px);mask:linear-gradient(transparent,#000 14px)}
+  .co-ch .co-msg{gap:8px}.co-ch .co-msg .co-ini{width:32px;height:32px;font-size:15px}
+  .co-ch .co-msg>div{padding:5px 11px 5px;display:flow-root}.co-ch .co-msg b{margin:0;font-size:13px;line-height:1.3}.co-ch .co-msg b small{font-size:12px}
+  .co-ch .co-msg p{display:inline;font-size:15px;line-height:1.35}.co-ch .co-msg time{float:right;margin:4px 0 0 12px}
+}
+@media (min-width:761px){.co-ch.lid .co-pa{margin-right:44px}.co-ch.lid>.co-pa{translate:-44px 0;margin:0}}
+.co-veu.co-chx .co-jn.co-ch.sis-janela{background:#17171a!important}html[data-tema=claro] .co-veu.co-chx .co-jn.co-ch.sis-janela{background:#f3f1ed!important}
+.com-parede .co-ant{padding:0 12px;background:rgba(17,17,20,.86)}html[data-tema=claro] .com-parede .co-ant{background:rgba(252,251,249,.94)}
+@media (max-width:760px){.co-veu.co-chx .co-jn.co-ch{--osc:36px;padding:30px 20px 44px}}

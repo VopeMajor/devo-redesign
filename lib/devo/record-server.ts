@@ -23,7 +23,8 @@ import {
   type VoteAdmission,
 } from './deadly-votes'
 
-import { type Ator, cargoVisivel, normalizeCargo } from './cargos'
+import { type Ator, can, cargoVisivel, normalizeCargo } from './cargos'
+import { adjustKarma } from './progresso-server'
 import { karmaDoVoto } from './conflito-server'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs } from './fundacao-db'
@@ -324,6 +325,16 @@ export async function getStaffBoard(playerId: string): Promise<StaffBoard> {
     )
     .then((r) => r.rows)
     .catch(() => [])
+  // Karma dado pela equipe em cada caso; o banco antigo sem a tabela não derruba a Mesa
+  const daKarma = can(ator, 'karma.caso')
+  const karmaBy = new Map<string, number>()
+  if (daKarma) {
+    const k = await pool
+      .query<{ ref: string; player_id: string; n: number }>("SELECT ref, player_id, sum(delta)::int AS n FROM karma_log WHERE reason = 'deadly_vote' AND ref = ANY($1::text[]) GROUP BY ref, player_id", [ids.map((id) => `caso:${id}`)])
+      .then((r) => r.rows)
+      .catch(() => [])
+    for (const r of k) karmaBy.set(`${r.ref}:${r.player_id}`, r.n)
+  }
   const entryPrizesBy = new Map<string, DvPrize[]>()
   for (const p of entryPrizes) {
     const k = `${p.vote_id}:${p.player_id}`
@@ -345,6 +356,7 @@ export async function getStaffBoard(playerId: string): Promise<StaffBoard> {
       joinedAt: e.joined_at.getTime(),
       prizes: entryPrizesBy.get(`${e.vote_id}:${e.player_id}`) ?? [],
       cartas: Array.isArray(e.cartas) ? e.cartas : [],
+      karma: daKarma ? (karmaBy.get(`caso:${e.vote_id}:${e.player_id}`) ?? 0) : null,
     })
     byVote.set(e.vote_id, list)
   }
@@ -735,6 +747,32 @@ async function lockVoteForResult(c: PoolClient, ator: Ator, voteId: string) {
   )
   if (!v) throw new RecordError('Deadly Vote não encontrado.', 404)
   return v
+}
+
+const KARMA_CASO_MAX = 999
+
+/**
+ * Karma dado pela equipe a um participante, depois de aplicado o resultado (+ ordem, − caos). O número do envio (`idem`)
+ * impede que o mesmo pedido some duas vezes. O jogador não vê o valor nem quem deu.
+ */
+export async function karmaDoCaso(playerId: string, voteId: string, targetId: string, deltaRaw: unknown, motivoRaw: unknown, idem: unknown) {
+  const delta = Number(deltaRaw)
+  if (!UUID_RE.test(voteId) || !UUID_RE.test(targetId) || typeof idem !== 'string' || !/^[A-Za-z0-9_-]{6,64}$/.test(idem)) throw new RecordError('Dados inválidos.')
+  if (!Number.isInteger(delta) || !delta || Math.abs(delta) > KARMA_CASO_MAX) throw new RecordError(`O Karma vai de 1 a ${KARMA_CASO_MAX}.`)
+  const motivo = text(motivoRaw, 160)
+  await txAs(playerId, async (c) => {
+    const ator = await requireStaff(playerId, c)
+    requireCan(ator, 'karma.caso', undefined, 'Só Owner e Anfitrião dão Karma.')
+    const v = await lockVoteForResult(c, ator, voteId)
+    if (!v.results_applied_at) throw new RecordError('O Karma é dado depois de aplicar o resultado aos perfis.', 409)
+    if (!(await run(c, "SELECT 1 FROM deadly_vote_entries WHERE vote_id = $1 AND player_id = $2 AND admission = 'aceita'", [voteId, targetId])).length) throw new RecordError('Participante não encontrado entre os aceitos.', 404)
+    const chave = `caso:${voteId}:${ator.id}:${idem}`
+    const [ja] = await run<{ player_id: string; delta: number }>(c, 'SELECT player_id, delta FROM karma_log WHERE idem_key = $1', [chave])
+    if (ja && (ja.player_id !== targetId || ja.delta !== delta)) throw new RecordError('O pedido anterior já entrou, como estava antes da mudança. Para enviar este também, confirme de novo.', 409)
+    if (ja) return
+    const final = await adjustKarma({ playerId: targetId, delta, motivo: 'deadly_vote', ref: `caso:${voteId}`, atorId: ator.id, idem: chave }, c)
+    await run(c, "INSERT INTO admin_log (actor_id, action, target_id, data) VALUES ($1, 'karma.ajustado', $2, $3)", [ator.id, targetId, JSON.stringify({ delta, motivo, final, caso: v.number })])
+  })
 }
 
 /**

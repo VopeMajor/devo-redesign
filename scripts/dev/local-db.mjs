@@ -53,6 +53,7 @@ const files = [
   join(root, 'scripts', 'mesa-migration.sql'),
   join(root, 'scripts', 'moderacao-migration.sql'),
   join(root, 'scripts', 'conflito-migration.sql'),
+  join(root, 'scripts', 'sac-migration.sql'),
   ...(fresh ? [join(here, '90-seed.sql'), join(here, '91-seed-poco.sql'), join(here, '92-seed-torres.sql'), join(here, '93-seed-salao.sql'), join(here, '94-seed-cosmeticos.sql'), join(here, '95-seed-virtudes.sql'), join(here, '96-seed-corporacoes.sql'), join(here, '91-seed-narrativa.sql'), join(here, '97-seed-calendario.sql')] : []),
 ]
 for (const f of files) await db.exec(readFileSync(f, 'utf8'))

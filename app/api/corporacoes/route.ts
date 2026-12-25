@@ -37,7 +37,7 @@ export const dynamic = 'force-dynamic'
  * GET  /api/corporacoes                  → CorpPayload ({ liberado: false, motivo } quando trancado)
  * GET  /api/corporacoes?codigo=CRP-…     → { corporacao } (prévia antes de pedir entrada) · 400/404
  * GET  /api/corporacoes?view=mesa        → CorpMesa (Owner/Anfitrião)
- * GET  /api/corporacoes?view=chat        → CorpChat (as últimas mensagens do chat; só membros)
+ * GET  /api/corporacoes?view=chat        → CorpChat (as últimas mensagens do chat; só membros; &antes=<id> → as anteriores)
  * GET  /api/corporacoes/papel?v=…        → a imagem do papel de parede enviada pelo líder (só membros)
  * POST /api/corporacoes { action }:
  *   'apresentacao.concluir'
@@ -70,7 +70,7 @@ export async function GET(req: Request) {
   try {
     const url = new URL(req.url)
     if (url.searchParams.get('view') === 'mesa') return Response.json(await mesaCorporacoes(player.id))
-    if (url.searchParams.get('view') === 'chat') return Response.json(await chatRecentes(player.id))
+    if (url.searchParams.get('view') === 'chat') return Response.json(await chatRecentes(player.id, url.searchParams.get('antes')))
     const codigo = url.searchParams.get('codigo')
     if (codigo !== null) return Response.json({ ok: true, ...(await previaCodigo(player.id, codigo)) })
     return Response.json(await getCorporacoes(player.id))

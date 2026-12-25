@@ -95,12 +95,13 @@
     function invOff(avisa) { if (!R.classList.contains('invertido')) return; R.classList.remove('invertido'); $('#bqI').hidden = true; if (avisa) { diz('Controles normais'); som('troca', .4) } }
 
     /* ---------- o laço ---------- */
-    const passos = []; let firme = 0, prova = null;
+    const passos = [], telas = []; let firme = 0, prova = null, vistos = 0, alto = false, semAlto = false, antesT = 0;
+    const tela120 = () => { if (telas.length < 40) return false; const o = [...telas].sort((a, b) => a - b); return o[o.length >> 1] < 9.4 };
     function ajusta() { /* só baixa a nitidez se for mesmo ela; o que não melhora volta atrás */
-      if (aj.graf !== 'auto' || firme > 1) { passos.length = 0; return } const lentos = passos.filter(x => x > 24).length / passos.length, med = passos.reduce((a, b) => a + b, 0) / passos.length; passos.length = 0; const at = teto || (leve.matches ? 2 : 1.5), dp = Math.min(at, devicePixelRatio || 1); if (prova) { const a = prova; prova = null; if (lentos < a.lentos * .85 || med < a.med * .92) lembra(teto); else { teto = a.teto; firme++; mede(); return } } if (lentos < .15 || dp <= 1.01) return; prova = { lentos, med, teto }; teto = dp > 1.5 ? 1.5 : dp > 1.25 ? 1.25 : 1; mede();
+      if (aj.graf !== 'auto' || firme > 1) { passos.length = 0; return } const lentos = passos.filter(x => x > (alto ? 12.5 : 21)).length / passos.length, med = passos.reduce((a, b) => a + b, 0) / passos.length; passos.length = 0; /* tela de 120: tenta o quadro cheio; se engasgar, volta a 60 e fica */ if (alto) { if (lentos > .12) { alto = false; semAlto = true } return } if (tela120() && !semAlto && lentos < .04) { alto = true; return } const at = teto || (leve.matches ? 2 : 1.5), dp = Math.min(at, devicePixelRatio || 1); if (prova) { const a = prova; prova = null; if (lentos < a.lentos * .85 || med < a.med * .92) lembra(teto); else { teto = a.teto; firme++; mede(); return } } if (lentos < .15 || dp <= 1.01) return; prova = { lentos, med, teto }; teto = dp > 1.5 ? 1.5 : dp > 1.25 ? 1.25 : 1; mede();
     }
     function quadro(so, agora = performance.now()) {
-      if (!P.ok || !J) return; let dt = Math.min(.1, (agora - ult) / 1000 || .016); if (so === true) dt = 0; else { if (!ult) dt = .016; const real = agora - ult; if (ult && real < 200) { passos.push(real); if (passos.length > 150) ajusta() } ult = agora } if (!(corre && parado)) t += dt; if (!treino && !corre && !acabou && daqui && falta() <= 0) vai();
+      if (!P.ok || !J) return; let dt = Math.min(.1, (agora - ult) / 1000 || .016); if (so === true) dt = 0; else { if (!ult) dt = .016; const real = agora - ult; if (ult && real < 200) { passos.push(real); if (passos.length > (prova || vistos < 2 ? 50 : 110)) { vistos++; ajusta() } } ult = agora } if (!(corre && parado)) t += dt; if (!treino && !corre && !acabou && daqui && falta() <= 0) vai();
       /* a conexão caiu ou um papel está aberto: a rodada segue, porque o relógio é do servidor */
       if (corre && !parado && dt) { dirige(); const n = Math.max(1, Math.round(dt * 60)), hora = treino ? 0 : rede.agora(); for (let i = 0; i < n && !J.fim; i++) J.passo(dt / n, ent, !painel && !acabou, hora); chia(dt) }
       P.pinta(J, dt, { cena, t, eu: minhas, fim: mostraFim }); if (voos.length) segue(); const N = $('#bqV i'), L = J.tilt; if (N) { const m = Math.min(1, L.m / .26); N.style.transform = `translate(${(L.x * m * 19).toFixed(1)}px,${(L.z * m * 19).toFixed(1)}px)`; const nv = L.m > .22 ? 2 : L.m > .1 ? 1 : 0; if (nv !== chao) { chao = nv; $('#bqV').className = 'bq-nv n' + nv; $('#bqV').setAttribute('aria-label', 'Tambor ' + ['firme', 'inclinado', 'muito inclinado'][nv]) } }
@@ -109,8 +110,8 @@
     }
     /* o tique acelera com o pavio, sem dizer o tempo exato */
     function chia(dt) { if (J.fase !== 'joga') return; tique -= dt; if (tique <= 0) { const r = J.resta; tique = .2 + r * .75; faz('tique', 900 + (1 - r) * 500, .035 + (1 - r) * .05); if (r < .22 && J.A.dono === minhas) vibra(8) } }
-    /* no máximo uns 60 a 90 quadros; parado numa janela do treino, o palco descansa */
-    const laco = a => { raf = requestAnimationFrame(laco); a = a || performance.now(); if (ult && a - ult < 10.5) return; if (parado && painel && a - painelT > 1500) return; quadro(false, a) };
+    /* 60 quadros, ou 90 a 120 nas telas e aparelhos que aguentam; parado numa janela do treino, o palco descansa */
+    const laco = a => { raf = requestAnimationFrame(laco); a = a || performance.now(); if (antesT && a - antesT < 100) { telas.push(a - antesT); if (telas.length > 60) telas.shift() } antesT = a; if (ult && a - ult < (alto ? 5.5 : 10.5)) return; if (parado && painel && a - painelT > 1500) return; quadro(false, a) };
 
     /* ---------- controles ---------- */
     function dirige() { let x = 0, z = 0; if (dedo) { x = dedo.x; z = dedo.y } else { if (tec.has('l')) x--; if (tec.has('r')) x++; if (tec.has('u')) z--; if (tec.has('d')) z++; const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l } } ent[0] = x; ent[1] = z }
