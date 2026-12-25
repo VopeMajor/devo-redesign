@@ -11,9 +11,12 @@
   /* o dia vira à meia-noite de Brasília, esteja a pessoa onde estiver */
   const BR = 3 * 36e5, noBr = ms => new Date(ms - BR), sabado = ms => { const d = noBr(ms); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + ((6 - d.getUTCDay() + 7) % 7 || 7)) + BR };
   const romano = n => [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v } return s }, ''), pl = (n, a, b) => `${K(n)} ${n === 1 ? a : b}`;
+  const CONFLITO_IDEM = {};
+  /* pedidos sem resposta: se a releitura mostra que entraram, o mesmo pedido volta (não vale duas vezes) para trazer o Tempo dele */
+  const PERDIDOS = new Map(), guarda = (c, entrou) => PERDIDOS.set(JSON.stringify(c), { c, entrou }), achei = c => PERDIDOS.delete(JSON.stringify(c));
   const bt = (id, t, c = '', x = '') => `<button type="button" class="bt ${c}" id="${id}" ${x}><span>${t}</span></button>`;
 
-  const CENA = `<div class="cf-cena" aria-hidden="true"><picture class="cf-ceu"><source media="(max-width:760px)" srcset="${IMG('cena-v')}"><img src="${IMG('cena-h')}" alt="" fetchpriority="high"></picture><i class="cf-brasa"></i><i class="cf-noite"></i><img class="cf-fig cia" src="${IMG('cia')}" alt=""><img class="cf-fig ord" src="${IMG('ord')}" alt=""><i class="cf-luz"></i></div>`;
+  const CENA = `<div class="cf-cena" aria-hidden="true"><picture class="cf-ceu"><source media="(max-width:760px)" srcset="${IMG('cena-v')}"><img src="${IMG('cena-h')}" alt="" fetchpriority="high"></picture><i class="cf-brasa"></i><i class="cf-noite"></i><picture><source media="(max-width:760px),(max-height:520px)" srcset="${IMG('cia-m')}"><img class="cf-fig cia" src="${IMG('cia')}" alt=""></picture><picture><source media="(max-width:760px),(max-height:520px)" srcset="${IMG('ord-m')}"><img class="cf-fig ord" src="${IMG('ord')}" alt=""></picture><i class="cf-luz"></i></div>`;
 
   SIS.telas.conflito = {
     /* busca no servidor e pinta; se a temporada vira com a tela aberta, começa de novo */
@@ -21,12 +24,12 @@
       let viva = true, fora = null, te = 0;
       const vazia = () => { clearTimeout(te); el.classList.remove('cd-estado', 'ce-tranca'); [...el.children].forEach(n => n.tagName !== 'H1' && !n.classList.contains('cf-cena') && n.remove()) };
       const fundo = () => { if (!el.querySelector('.cf-cena')) el.insertAdjacentHTML('afterbegin', CENA); el.dataset.cam = 'meio'; el.dataset.lado = '' };
-      const diz = o => { const h = el.querySelector('h1'), c = el.querySelector('.cf-cena'); CD.estado(el, { titulo: 'Conflito', ...o }); if (h) el.prepend(h); if (c) el.prepend(c); fundo() };
+      const diz = o => { const tinha = el.contains(document.activeElement), h = el.querySelector('h1'), c = el.querySelector('.cf-cena'); CD.estado(el, { titulo: 'Conflito', ...o }); if (h) el.prepend(h); if (c) el.prepend(c); fundo(); if (tinha && h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } };
       const abre = async foco => {
         fora && fora(); fora = null; vazia(); fundo(); te = setTimeout(() => viva && diz({ k: 'Abrindo…', tipo: 'carregando' }), 180);
         const r = await PONTE.busca('conflito'); if (!viva) return; vazia();
         if (!r.ok) diz({ k: 'Sem resposta', texto: r.erro, tipo: 'erro', refaz: () => abre(true) });
-        else if (!r.d.temporada) { diz({ k: 'Fora de temporada', texto: r.d.proxima ? `A próxima temporada começa em ${falta(r.d.proxima - r.d.agora)}.` : 'O Evento de Conflito abre com a próxima temporada.', tipo: 'fora' }); if (r.d.proxima) te = setTimeout(() => viva && abre(), Math.min(36e5, Math.max(5e3, r.d.proxima - r.d.agora + 3e3))) }
+        else if (!r.d.temporada) { diz({ k: 'Fora de temporada', texto: r.d.proxima ? `A próxima temporada começa em ${falta(r.d.proxima - r.d.agora)}.` : 'O Evento de Conflito abre com a próxima temporada.', tipo: 'fora', selo: IMG('p-tempo') }); if (r.d.proxima) te = setTimeout(() => viva && abre(), Math.min(36e5, Math.max(5e3, r.d.proxima - r.d.agora + 3e3))) }
         else fora = tela(el, r.d, abre);
         if (foco) { const h = el.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } }
       };
@@ -41,6 +44,8 @@
       const le = d => { D = d; off = d.agora - Date.now(); fim = d.temporada.encerrada; aberta = !!d.placar; placar = d.placar || { companhia: 0, ordem: 0 } }; le(D);
       /* o dia ou a temporada viraram: é hora de perguntar de novo ao servidor */
       const hora = () => `${agora() >= D.temporada.acaba}${noBr(agora()).getUTCDay() === 6}${!!D.proxima && agora() >= D.proxima}`; let estado = hora();
+      /* o lado ou a temporada mudaram por fora (outro aparelho, a virada): a tela recomeça inteira */
+      const outra = d => !!d && (!d.temporada || d.temporada.numero !== D.temporada.numero || d.lado !== D.lado), recomeca = () => deNovo(true);
       const cam = k => { el.dataset.cam = k; el.dataset.lado = D.lado || ver || '' };
       const solta = () => { limpa && limpa(); limpa = null };
       const barra = (k, n) => queueMicrotask(() => { if (!viva) return; const a = document.querySelector('#tituloK'), b = document.querySelector('#tituloN'); if (a) a.textContent = k.toUpperCase(); if (b) b.textContent = n });
@@ -104,8 +109,10 @@
         const b = O.J.querySelector(sel), t = b.querySelector('span').innerHTML; let indo = false;
         b.onclick = async () => {
           if (indo || b.getAttribute('aria-disabled') === 'true') return; indo = true; b.setAttribute('aria-busy', 'true'); b.querySelector('span').textContent = 'Aguarde…';
-          const r = await PONTE.conflito(typeof corpo === 'function' ? corpo() : corpo); indo = false; if (!viva) { if (r.ok) SIS.toast('Pedido concluído.'); return }
-          if (r.d && r.d.temporada) le(r.d); if (r.ok) return feito(r);
+          const r = await PONTE.conflito(corpo); indo = false; if (!viva) { if (r.ok) SIS.toast('Pedido concluído.'); return }
+          if (r.ok && !r.d || r.rede) perdeu = true; const acao = corpo.action; if (acao === 'comprar') { if (r.rede) { const n = comprei(corpo.item), T0 = D.temporada.numero; guarda(corpo, d => d.temporada.numero === T0 && (d.compras[corpo.item] || 0) > n) } else achei(corpo) }
+          if (outra(r.d) && !(r.ok && acao === 'lado')) { SOM.tocar(r.ok ? 'confirma' : 'erro', .5); SIS.toast(r.ok ? 'Pedido concluído.' : r.erro); if (O.viva()) O.fecha(); return recomeca() }
+          if (r.d) le(r.d); if (r.ok) return feito(r);
           b.removeAttribute('aria-busy'); b.querySelector('span').innerHTML = t; SOM.tocar('erro', .5); if (!O.viva()) return SIS.toast(r.erro);
           let e = O.J.querySelector('.cf-recusa'); if (!e) { e = document.createElement('p'); e.className = 'cf-recusa'; e.setAttribute('role', 'alert'); O.J.querySelector('.cf-bts').before(e) } e.textContent = ''; setTimeout(() => { e.innerHTML = r.erro }, 60);
           if (!r.rede) { perdeu = true; b.remove(); O.J.querySelector('.cf-bts').classList.add('um'); const n = O.J.querySelector('#cfOn'); n.querySelector('span').textContent = 'Voltar'; n.focus({ preventScroll: true }); falhou && falhou() }
@@ -135,7 +142,7 @@
         const at = document.activeElement; if (foco && (!at || at === document.body || el.contains(at))) $('#cfAb [aria-selected=true]').focus({ preventScroll: true });
       }
       const meu = () => placar[D.lado], ok = i => i < D.feitos, pego = i => D.pegos.includes(i + 1), espera = i => ok(i) && !pego(i);
-      const lider = () => !aberta || placar.companhia === placar.ordem ? null : placar.companhia > placar.ordem ? 'companhia' : 'ordem', ajuda = t => `<button type="button" class="cf-aj" aria-label="${t}"><span aria-hidden="true">?</span></button>`;
+      const lider = () => !aberta || placar.companhia === placar.ordem ? null : placar.companhia > placar.ordem ? 'companhia' : 'ordem', ajuda = t => `<button type="button" class="cf-aj" id="cfAj" aria-label="${t}"><span aria-hidden="true">?</span></button>`;
       function marcos() {
         const k = D.lado, M = LADOS[k].marcos, feitos = D.feitos, cia = k === 'companhia', d = new Date(sabado(agora()) - BR - 7 * 864e5), chave = `${D.temporada.numero}:${fim ? 'fim' : d.toISOString().slice(0, 10)}`, nova = aberta && visto() !== chave && !FOTO && !calmo.matches, soma = placar.companhia + placar.ordem, L = lider();
         if (aberta && !nova && !FOTO && visto() !== chave) visto(chave);
@@ -143,13 +150,13 @@
         const num = l => `<span class="${l}${aberta && l === L ? ' frente' : ''}">${aberta ? `<b data-n="${placar[l]}">${nova ? '0' : K(placar[l])}</b>` : '<b aria-hidden="true">— — —</b><span class="so-leitor">oculto até a apuração</span>'}<small>${LADOS[l].karma}</small></span>`, img = a => IMG((cia ? 'placa' : 'vela') + (a ? '-acesa' : ''));
         const P0 = $('#cfPn'), tinha = P0.contains(document.activeElement); P0.classList.remove('conta'); P0.classList.toggle('espera', nova);
         P0.innerHTML = `<h2 class="so-leitor">Marcos</h2><div class="cf-placar ${aberta ? 'aberto' : 'selado'}" role="group" aria-label="Placar">${num('companhia')}<i class="cf-selo" aria-hidden="true"><img src="${IMG('sigilo')}" alt=""><img src="${IMG('sigilo')}" alt=""><img src="${IMG(fim && L ? 'brasao-' + L : 'p-tempo')}" alt=""></i>${num('ordem')}<span class="cf-cabo" aria-hidden="true"><i style="--v:${aberta && soma ? placar.companhia / soma : .5}"></i></span><div class="cf-prz"><p${fim ? ' class="cf-nb"' : ''}>${fim ? (L ? `A ${LADOS[L].curto} venceu a temporada` : 'A temporada terminou empatada') : aberta ? `Apuração de sábado, ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}` : `Próxima apuração: sábado, <span class="cf-nb">em <span id="cfAp">${ate(sabado(agora()))}</span></span>`}</p>${ajuda('Como funcionam os Marcos')}</div></div>
-<div class="cf-trilha" style="--f:${nova ? 0 : Math.max(0, feitos - 1) / 4}" role="group" aria-label="Marcos">${M.map(([m], i) => `<button type="button" class="${ok(i) && !nova ? 'ok' : ''}${espera(i) ? ' cena' : ''}" data-m="${i}" aria-label="${ROM[i]}, Marco ${i + 1}, ${K(m)} Karma${ok(i) ? ', alcançado' : ''}${espera(i) ? ', prêmio à espera' : ''}"><img src="${img(ok(i) && !nova)}" alt=""><span>${ROM[i]}</span></button>`).join('')}</div><div class="cf-det" id="cfD"></div>`;
+<div class="cf-trilha" style="--f:${nova ? 0 : Math.max(0, feitos - 1) / 4}" role="group" aria-label="Marcos">${M.map(([m], i) => `<button type="button" class="${ok(i) && !nova ? 'ok' : ''}${espera(i) ? ' cena' : ''}" data-m="${i}" aria-label="${ROM[i]}, Marco ${i + 1}, ${K(m)} Karma${ok(i) ? ', alcançado' : ''}${pego(i) ? ', recebido' : ''}${espera(i) ? ', prêmio à espera' : ''}"><img src="${img(ok(i) && !nova)}" alt=""><span>${ROM[i]}</span></button>`).join('')}</div><div class="cf-det" id="cfD"></div>`;
         const det = som => {
           const [m, pr] = M[sel], dele = sel === 4 && ok(sel) && D.campeao && D.campeao !== k; el.querySelectorAll('.cf-trilha button').forEach((b, i) => b.setAttribute('aria-pressed', i === sel));
           const cala = P0.classList.contains('espera'), sit = cala ? '' : ok(sel) ? 'Alcançado' : aberta ? `${m - meu() === 1 ? 'Falta 1' : `Faltam ${K(m - meu())}`}` : '';
-          const D = $('#cfD'); D.innerHTML = `<header><div><h3>Marco ${sel + 1}${sit ? ` <small class="${ok(sel) ? 'sim' : ''}">${sit}</small>` : ''}</h3><span>${K(m)} Karma<i class="cf-lg"> da ${LADOS[k].curto}</i></span></div>${ok(sel) && !cala ? `${pego(sel) ? '<span class="cf-pego">Recebido</span>' : `<button type="button" class="cf-cenab" id="cfCn" aria-label="Receber os prêmios do Marco ${sel + 1}"><span>Receber</span>${ICONE.seta}</button>`}` : ''}</header><ul>${pr.map((t, i) => `<li><img src="${IMG(PREMIO(t, k))}" alt=""><span>${t}${dele && !i ? ` <em>Ficou com a ${LADOS[D.campeao].curto}.</em>` : ''}</span></li>`).join('')}</ul>`;
-          if (som) { SOM.tocar('troca', .5); fala(`Marco ${sel + 1}, ${K(m)} Karma${sit ? ', ' + sit : ''}, ${pr.length} ${pr.length === 1 ? 'prêmio' : 'prêmios'}`); if (!calmo.matches) { D.classList.remove('entra'); void D.offsetWidth; D.classList.add('entra') } }
-          const c = $('#cfCn'); if (c) c.onclick = () => recebe(c, sel, () => { const b = el.querySelector(`[data-m="${sel}"]`); if (!b) return; b.classList.remove('cena'); b.setAttribute('aria-label', b.getAttribute('aria-label').replace(', prêmio à espera', '')); det(); b.focus({ preventScroll: true }) });
+          const N = $('#cfD'); N.innerHTML = `<header><div><h3>Marco ${sel + 1}${sit ? ` <small class="${ok(sel) ? 'sim' : ''}">${sit}</small>` : ''}</h3><span>${K(m)} Karma<i class="cf-lg"> da ${LADOS[k].curto}</i></span></div>${ok(sel) && !cala ? `${pego(sel) ? '<span class="cf-pego">Recebido</span>' : `<button type="button" class="cf-cenab" id="cfCn" aria-label="${recebendo ? 'Aguarde…' : `Receber os prêmios do Marco ${sel + 1}`}"><span>${recebendo ? 'Aguarde…' : 'Receber'}</span></button>`}` : ''}</header><ul>${pr.map((t, i) => `<li><img src="${IMG(PREMIO(t, k))}" alt=""><span>${t}${dele && !i ? ` <em>Ficou com a ${LADOS[D.campeao].curto}.</em>` : ''}</span></li>`).join('')}</ul>`;
+          if (som) { SOM.tocar('troca', .5); fala(`Marco ${sel + 1}, ${K(m)} Karma${sit ? ', ' + sit : ''}, ${pr.length} ${pr.length === 1 ? 'prêmio' : 'prêmios'}`); if (!calmo.matches) { N.classList.remove('entra'); void N.offsetWidth; N.classList.add('entra') } }
+          const c = $('#cfCn'); if (c) c.onclick = () => recebe(c, sel, () => { const b = el.querySelector(`[data-m="${sel}"]`); if (!b) return; b.classList.remove('cena'); b.setAttribute('aria-label', b.getAttribute('aria-label').replace(', prêmio à espera', ', recebido')); det(); b.focus({ preventScroll: true }) });
         };
         $('.cf-aj').onclick = () => { SOM.tocar('toque'); evento('Marcos', P(TX.marcos) + `<p>Cada pessoa recebe os prêmios aqui, no Marco alcançado, depois de ganhar Karma para o seu lado na temporada.</p>${ganhar()}<h3>Apuração semanal</h3><p>${TX.apuracao}</p>`) };
         el.querySelectorAll('.cf-trilha button').forEach(b => b.onclick = () => { if (+b.dataset.m === sel) return; sel = +b.dataset.m; det(true) }); det();
@@ -168,10 +175,14 @@
       /* receber o prêmio de um Marco. A cena de cada um entra aqui quando o texto dela for escrito. */
       let recebendo = false;
       async function recebe(b, i, feito) {
-        if (recebendo) return; if (!D.contribuiu) { SOM.tocar('erro', .5); SIS.toast(`Ganhe Karma para a ${LADOS[D.lado].curto} nesta temporada para receber este prêmio.`, 'cf-marco'); return }
-        recebendo = true; b.setAttribute('aria-busy', 'true'); b.querySelector('span').textContent = 'Aguarde…'; const r = await PONTE.conflito({ action: 'resgatar', marco: i + 1 }); recebendo = false;
-        if (r.d && r.d.temporada && viva) le(r.d); if (!r.ok) { SOM.tocar('erro', .5); SIS.toast(r.erro, 'cf-marco'); if (viva && b.isConnected) { b.removeAttribute('aria-busy'); b.querySelector('span').textContent = 'Receber'; if (!r.rede) marcos() } return }
-        SOM.tocar('premio', .8); SIS.toast(`Marco ${i + 1}: <strong>${lista(r.recebeu)}</strong>`, 'cf-marco'); if (!viva || !b.isConnected) return; const q = b.getBoundingClientRect(); SIS.estoura(q.left + q.width / 2, q.top + q.height / 2, 30, D.lado === 'ordem' ? '#ffb14a' : '#8fe3ff'); feito();
+        if (recebendo) return;
+        recebendo = true; b.setAttribute('aria-busy', 'true'); b.querySelector('span').textContent = 'Aguarde…'; const nb = b.getAttribute('aria-label'); b.setAttribute('aria-label', 'Aguarde…'); const c = { action: 'resgatar', marco: i + 1 }, T0 = D.temporada.numero, r = await PONTE.conflito(c); recebendo = false; r.rede ? guarda(c, d => d.temporada.numero === T0 && d.pegos.includes(i + 1)) : achei(c);
+        if (!viva) { if (r.ok && !r.ja) SIS.toast(`Marco ${i + 1}: <strong>${lista(r.recebeu)}</strong>`, 'cf-marco'); return }
+        const muda = outra(r.d); if (!muda && r.d) le(r.d); if (r.ok && !r.d) { perdeu = true; D.pegos.push(i + 1) } if (r.rede) perdeu = true;
+        const repinta = () => { if (muda) recomeca(); else if (aba === 'marcos' && D.lado && !apurando) segue(marcos) };
+        if (!r.ok) { SOM.tocar('erro', .5); SIS.toast(r.erro, 'cf-marco'); if (b.isConnected && !muda && r.rede) { b.removeAttribute('aria-busy'); b.querySelector('span').textContent = 'Receber'; b.setAttribute('aria-label', nb) } else repinta(); return }
+        if (r.ja) { SIS.toast(`O prêmio do Marco ${i + 1} já é seu.`, 'cf-marco'); return repinta() }
+        SOM.tocar('premio', .8); SIS.toast(`Marco ${i + 1}: <strong>${lista(r.recebeu)}</strong>`, 'cf-marco'); if (muda || !b.isConnected) return repinta(); const q = b.getBoundingClientRect(); SIS.estoura(q.left + q.width / 2, q.top + q.height / 2, 30, D.lado === 'ordem' ? '#ffb14a' : '#8fe3ff'); feito();
       }
       const lista = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}`;
       /* a temporada virou antes de a pessoa receber: os prêmios da anterior esperam aqui */
@@ -180,9 +191,9 @@
         const O = jan({ cls: 'cf-veu ' + A.lado, rotulo: `Prêmios da ${T}`, foco: '#cfOs', html: `<section class="cf-dlg sis-janela">${CD.LUZ}<img class="cf-bra" src="${IMG('brasao-' + A.lado)}" alt=""><h2>Prêmios da ${T}</h2><p>A ${LADOS[A.lado].curto} alcançou ${n === 1 ? `o Marco ${A.marcos[0]}, e o prêmio dele ainda é seu.` : `os Marcos ${lista(A.marcos)}, e os prêmios deles ainda são seus.`}</p><div class="cf-bts">${bt('cfOn', 'Depois')}${bt('cfOs', 'Receber', 'sim')}</div></section>` });
         O.J.querySelector('#cfOn').onclick = O.fecha; const b = O.J.querySelector('#cfOs'); let indo = false;
         b.onclick = async () => {
-          if (indo) return; indo = true; b.setAttribute('aria-busy', 'true'); b.querySelector('span').textContent = 'Aguarde…'; const veio = []; let r = { ok: true };
-          for (const m of A.marcos) { r = await PONTE.conflito({ action: 'resgatar', marco: m, numero: A.numero }); if (!r.ok) break; veio.push(...r.recebeu) }
-          if (r.d && r.d.temporada && viva) le(r.d); if (veio.length) { SOM.tocar('premio', .8); SIS.toast(`<strong>${lista(veio)}</strong>`) } if (!r.ok) { SOM.tocar('erro', .5); SIS.toast(r.erro) } if (O.viva()) O.fecha();
+          if (indo) return; indo = true; b.setAttribute('aria-busy', 'true'); b.querySelector('span').textContent = 'Aguarde…'; const veio = []; let r = { ok: true }, falhou = 0;
+          for (const m of A.marcos) { r = await PONTE.conflito({ action: 'resgatar', marco: m, numero: A.numero }); if (!r.ok) { falhou = m; break } if (!r.ja) veio.push(...r.recebeu) }
+          const muda = viva && outra(r.d); if (r.d && viva && !muda) le(r.d); if (!r.d) perdeu = true; if (veio.length) { SOM.tocar('premio', .8); SIS.toast(`<strong>${lista(veio)}</strong>`) } if (!r.ok) { SOM.tocar('erro', .5); SIS.toast(r.erro); if (viva && !muda && r.rede && O.viva()) { A.marcos.splice(0, A.marcos.indexOf(falhou)); indo = false; b.removeAttribute('aria-busy'); b.querySelector('span').textContent = 'Tentar de novo'; return } } if (O.viva()) O.fecha(); if (muda) recomeca();
         };
       }
 
@@ -194,11 +205,12 @@
         $('#cfPn').innerHTML = `<div class="cf-lt"><h2>Loja da ${L.curto}</h2>${ajuda('Como funciona a Loja de Karma')}${saldo()}</div><ul class="cf-loja">${L.loja.map(([id, n, lim, , pr]) => { const r = Math.max(0, lim - vend(id)), caro = D.karma < pr, meu = unico(id) && comprei(id); return `<li><button type="button" class="${r ? '' : 'fora'}${ultimo === id ? ' novo' : ''}" data-c="${id}" aria-label="${n}, ${r ? `${K(pr)} Karma, ${r === 1 ? 'resta' : 'restam'} ${r} de ${lim} no mundo${meu ? ', você já tem' : caro ? `, faltam ${K(pr - D.karma)} de Karma` : ''}` : 'esgotado'}"><img src="${IMG('loja-' + id)}" alt="">${r ? '' : `<i class="cf-esg"><img src="${IMG('esgotado-' + D.lado)}" alt=""><span>Esgotado</span></i>`}<b>${n}</b><em class="${caro && r ? 'caro' : ''}">${caro && r ? '<img src="/v3/img-carta/cadeado.webp" alt="">' : ''}${K(pr)} Karma</em><small>${meu ? 'você já tem' : r ? `${r === 1 ? 'resta' : 'restam'} ${r}<span class="cf-lim"> de ${lim}</span>` : `<span class="cf-nd">0 de ${lim}</span><span class="cf-es">Esgotado</span>`}</small></button></li>` }).join('')}</ul>`;
         ultimo = null; $('.cf-aj').onclick = () => { SOM.tocar('toque'); evento('Loja de Karma', P(TX.loja) + ganhar()) }; el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { SOM.tocar('toque'); item(b.dataset.c) });
       }
+      const IDEM = CONFLITO_IDEM;   // o mesmo pedido até o servidor responder: sem resposta, tentar de novo não compra duas vezes
       function item(id) {
-        const k = D.lado, [, n, lim, desc, pr] = LADOS[k].loja.find(x => x[0] === id), r = Math.max(0, lim - vend(id)), tem = comprei(id), dele = unico(id) && tem, pode = r && D.karma >= pr && !dele, idem = 'cf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+        const k = D.lado, [, n, lim, desc, pr] = LADOS[k].loja.find(x => x[0] === id), r = Math.max(0, lim - vend(id)), tem = comprei(id), dele = unico(id) && tem, pode = r && D.karma >= pr && !dele, idem = IDEM[id] ||= 'cf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
         const O = jan({ cls: 'cf-veu ' + k, rotulo: n, foco: '#cfOn', html: `<section class="cf-dlg item sis-janela">${CD.LUZ}<div class="cf-obj${r ? '' : ' fora'}"><img src="${IMG('loja-' + id)}" alt=""></div><h2>${n}</h2><p>${desc}</p><dl><div><dt>No mundo</dt><dd>${r ? `${r === 1 ? 'resta' : 'restam'} ${r} de ${lim}` : 'Esgotado'}</dd></div>${tem ? `<div><dt>Você comprou</dt><dd>${tem}</dd></div>` : ''}<div><dt>Seu Karma</dt><dd>${pode ? `${K(D.karma)} <i aria-hidden="true">→</i><span class="so-leitor">fica</span> ${K(D.karma - pr)}` : K(D.karma)}</dd></div></dl>${dele ? '<p class="cf-falta">Você já tem este item.</p>' : r && !pode ? `<p class="cf-falta" role="note">Faltam ${K(pr - D.karma)} de Karma.</p>` : ''}<div class="cf-bts${pode ? '' : ' um'}">${bt('cfOn', pode ? 'Agora não' : 'Voltar')}${pode ? bt('cfOs', `Comprar por ${K(pr)}`, 'sim') : ''}</div></section>` });
         O.J.querySelector('#cfOn').onclick = O.fecha; if (!pode) return; const de = D.karma;
-        manda(O, '#cfOs', { action: 'comprar', item: id, idem }, () => { SOM.tocar('premio', .7); ultimo = id; const hora = /chiclete|pastilha/.test(id); if (aba === 'loja') loja(); O.fecha(); conta(de, D.karma); $(`[data-c="${id}"]`)?.focus({ preventScroll: true }); SIS.toast(hora ? `<strong>+2h</strong> de Tempo no seu pulso` : `<strong>${n}</strong> está no seu Inventário`) });
+        manda(O, '#cfOs', { action: 'comprar', item: id, idem }, r => { delete IDEM[id]; if (!r.d) { D.karma -= pr; D.compras[id] = comprei(id) + 1; D.vendidos[id] = vend(id) + 1 } SOM.tocar('premio', .7); ultimo = id; const hora = /chiclete|pastilha/.test(id); if (aba === 'loja') loja(); O.fecha(); conta(de, D.karma); $(`[data-c="${id}"]`)?.focus({ preventScroll: true }); SIS.toast(hora ? `<strong>+2h</strong> de Tempo no seu pulso` : `<strong>${n}</strong> está no seu Inventário`) }, () => { delete IDEM[id] });
       }
       function conta(a, b) { const n = $('#cfK'); if (!n || calmo.matches) return; const t0 = performance.now(), f = t => { if (!viva || !n.isConnected) return; const u = Math.max(0, Math.min(1, (t - t0) / 600)); n.textContent = K(Math.round(a + (b - a) * (1 - Math.pow(1 - u, 3)))); if (u < 1) requestAnimationFrame(f) }; requestAnimationFrame(f); depois(() => { if (n.isConnected) n.textContent = K(D.karma) }, 700) }
 
@@ -213,14 +225,20 @@
         el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { if (b.dataset.t === texto) return; texto = b.dataset.t; poe(true) }); poe();
       }
 
-      D.lado ? painel() : escolha(); depois(atrasados, 700);
+      D.lado ? painel() : escolha(); 
+      /* os prêmios da temporada passada esperam a apuração, o carimbo e a janela aberta terminarem */
+      (function espera1() { depois(() => { if (J0 || apurando || el.classList.contains('carimba')) espera1(); else atrasados() }, 700) })();
       /* o relógio: se a apuração começa com a tela aberta, ela acontece ali mesmo (e espera a janela de cima fechar) */
+      const segue = faz => { const k = CD.chave(document.activeElement), t = el.contains(document.activeElement); faz(); if (t && !el.contains(document.activeElement)) (k && el.querySelector(k) || el.querySelector('h1'))?.focus({ preventScroll: true }) };
+      async function recupera(d) {
+        for (const { c, entrou } of [...PERDIDOS.values()]) { if (!entrou(d)) continue; const r = await PONTE.conflito(c); if (r.rede) return; achei(c); if (c.item) delete CONFLITO_IDEM[c.item]; if (r.ok) SIS.toast(c.item ? 'A compra tinha entrado: já é sua.' : `Marco ${c.marco}: <strong>${lista(r.recebeu)}</strong>`, 'cf-achei') }
+      }
       async function pergunta() {
         if (lendo) return; lendo = true; const r = await PONTE.busca('conflito'); lendo = false; if (!viva || !r.ok) return; const a = D;
-        if (!r.d.temporada || r.d.temporada.numero !== a.temporada.numero || r.d.lado !== a.lado) return deNovo(); if (J0 || el.classList.contains('carimba')) { perdeu = true; return }
-        le(r.d); estado = hora(); if (D.lado) { if (aba === 'marcos') marcos(); else if (aba === 'loja') { const f = document.activeElement?.dataset?.c; loja(); f && $(`[data-c="${f}"]`)?.focus({ preventScroll: true }) } } else if (!ver) escolha();
+        if (!r.d.temporada || r.d.temporada.numero !== a.temporada.numero || r.d.lado !== a.lado) return deNovo(el.contains(document.activeElement)); if (J0 || el.classList.contains('carimba')) { perdeu = true; return }
+        perdeu = false; le(r.d); estado = hora(); if (PERDIDOS.size) recupera(r.d); if (D.lado) { if (aba === 'marcos') marcos(); else if (aba === 'loja') segue(loja) } else if (!ver) segue(escolha);
       }
-      const bate = () => { const r = $('#cfRel'), a = $('#cfAp'); if (r) r.textContent = ate(D.temporada.acaba); if (a) a.textContent = ate(sabado(agora())); if (document.hidden || J0 || el.classList.contains('carimba')) return; if (perdeu || hora() !== estado) { perdeu = false; pergunta() } };
+      const bate = () => { const r = $('#cfRel'), a = $('#cfAp'); if (r) r.textContent = ate(D.temporada.acaba); if (a) a.textContent = ate(sabado(agora())); if (document.hidden || J0 || el.classList.contains('carimba')) return; if (perdeu || hora() !== estado) pergunta() };
       tk = setInterval(bate, 20000); const vira = () => Math.max(1e3, Math.min(sabado(agora()), D.temporada.acaba > agora() ? D.temporada.acaba : Infinity) - agora()) + 500 + Math.random() * 2500; let tm = setTimeout(function m() { bate(); tm = setTimeout(m, Math.min(6 * 36e5, vira())) }, Math.min(6 * 36e5, vira())); const volta = () => { if (!document.hidden) bate() }; document.addEventListener('visibilitychange', volta);
       return () => { viva = false; solta(); clearInterval(tk); clearTimeout(tm); ts.forEach(clearTimeout); destranca(); el.removeEventListener('keydown', aoTeclar); document.removeEventListener('visibilitychange', volta); if (J0) { J0.fecha(); J0 = null } };
   }

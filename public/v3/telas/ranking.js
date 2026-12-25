@@ -22,12 +22,12 @@
     montar(el) {
       let viva = true, fora = null, te = 0;
       const vazia = () => { clearTimeout(te); el.classList.remove('cd-estado', 'ce-tranca', 'fim'); [...el.children].forEach(n => n.tagName !== 'H1' && n.remove()) };
-      const diz = o => { const h = el.querySelector('h1'); CD.estado(el, { titulo: 'Ranking', ...o }); if (h) el.prepend(h) };
+      const diz = o => { const tinha = el.contains(document.activeElement), h = el.querySelector('h1'); CD.estado(el, { titulo: 'Ranking', ...o }); if (h) el.prepend(h); if (tinha && h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } };
       const abre = async foco => {
         fora && fora(); fora = null; vazia(); te = setTimeout(() => viva && diz({ k: 'Abrindo…', tipo: 'carregando' }), 180);
         const r = await PONTE.busca('ranking'); if (!viva) return; vazia();
         if (!r.ok) diz({ k: 'Sem resposta', texto: r.erro, tipo: 'erro', refaz: () => abre(true) });
-        else if (!r.d.temporada) { diz({ k: 'Fora de temporada', texto: r.d.proxima ? `A próxima temporada começa em ${falta(r.d.proxima - r.d.agora)}.` : 'O Ranking abre com a próxima temporada.', tipo: 'fora' }); if (r.d.proxima) te = setTimeout(() => viva && abre(), Math.min(36e5, Math.max(5e3, r.d.proxima - r.d.agora + 3e3))) }
+        else if (!r.d.temporada) { diz({ k: 'Fora de temporada', texto: r.d.proxima ? `A próxima temporada começa em ${falta(r.d.proxima - r.d.agora)}.` : 'O Ranking abre com a próxima temporada.', tipo: 'fora', selo: '/v3/img-conflito/p-tempo.webp' }); if (r.d.proxima) te = setTimeout(() => viva && abre(), Math.min(36e5, Math.max(5e3, r.d.proxima - r.d.agora + 3e3))) }
         else fora = tela(el, r.d, abre);
         if (foco) { const h = el.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } }
       };
@@ -108,7 +108,7 @@
       /* a lista se renova ao voltar para a tela e a cada poucos minutos; no fim da temporada, na hora */
       async function renova() {
         if (lendo) return; if (J0) { perdeu = true; return } lendo = true; const r = await PONTE.busca('ranking'); lendo = false; if (!viva) return; lido = Date.now(); if (!r.ok) return;
-        if (!r.d.temporada || r.d.temporada.numero !== D.temporada.numero || r.d.temporada.acaba !== FIM) return deNovo(); if (J0) { perdeu = true; return }
+        if (!r.d.temporada || r.d.temporada.numero !== D.temporada.numero || r.d.temporada.acaba !== FIM) return deNovo(el.contains(document.activeElement)); if (J0) { perdeu = true; return }
         const antes = JSON.stringify([D.listas, D.pessoas, D.temporada]), eraFim = fim; D = r.d; off = D.agora - Date.now(); memo = {}; fim = acabou(); if (JSON.stringify([D.listas, D.pessoas, D.temporada]) === antes && fim === eraFim) return;
         el.classList.toggle('fim', fim); relogio(); podio(fim !== eraFim ? 'volta' : 0); placa(); pagina(); if (fim && !eraFim) fala('A temporada terminou.');
       }

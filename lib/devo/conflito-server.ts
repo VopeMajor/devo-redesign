@@ -276,6 +276,11 @@ const idemDe = (v: unknown) => {
   if (typeof v !== 'string' || !/^[A-Za-z0-9_-]{6,64}$/.test(v)) throw new RecordError('Pedido inválido. Atualize a página.')
   return v
 }
+/** Tempo que aquele pedido deu: vai na repetição, para o pulso não perder o que a primeira resposta levava. */
+const tempoDaLoja = (item: string) => {
+  const x = [...LOJA.companhia, ...LOJA.ordem].find((m) => m.id === item)
+  return x && 'minutos' in x.da ? x.da.minutos * 60_000 : 0
+}
 const comTempo = async (playerId: string) => (await drainTime(playerId).catch(() => 0)) || undefined
 
 export async function comprar(playerId: string, b: { item?: unknown; idem?: unknown }) {
@@ -283,7 +288,7 @@ export async function comprar(playerId: string, b: { item?: unknown; idem?: unkn
   const out = await txAs(playerId, async (c) => {
     await minhaVez(c, playerId)
     const [ja] = await run<{ item: string }>(c, 'SELECT item FROM conflito_compras WHERE idem_key = $1', [idem])
-    if (ja) return { item: ja.item }
+    if (ja) return { item: ja.item, ja: true, tempoMs: tempoDaLoja(ja.item) }
     const t = await temporadaVista(c)
     if (!t) throw new RecordError(SEM_TEMPORADA, 409)
     const { lado } = await vinculo(c, playerId, t)
@@ -314,8 +319,8 @@ export async function resgatarMarco(playerId: string, b: { marco?: unknown; nume
     // a anterior também vale: quem não abriu a tela antes de a nova começar não perde o prêmio
     const t = vista && b.numero === vista.numero - 1 ? await temporadaEncerrada(c, vista.numero - 1) : vista
     if (!t || (b.numero !== undefined && b.numero !== t.numero)) throw new RecordError(t ? 'Os prêmios desta temporada não estão mais disponíveis.' : SEM_TEMPORADA, 409)
-    const [ja] = await run<{ entregue: string[] }>(c, 'SELECT entregue FROM conflito_resgates WHERE temporada_id = $1 AND player_id = $2 AND marco = $3', [t.id, playerId, n])
-    if (ja) return { marco: n, recebeu: ja.entregue, ja: true }
+    const [ja] = await run<{ entregue: string[]; lado: Lado }>(c, 'SELECT entregue, lado FROM conflito_resgates WHERE temporada_id = $1 AND player_id = $2 AND marco = $3', [t.id, playerId, n])
+    if (ja) return { marco: n, recebeu: ja.entregue, ja: true, tempoMs: premiosDoMarco(ja.lado)[n - 1].reduce((s, x) => s + (x.t === 'tempo' ? x.minutos * 60_000 : 0), 0) }
     const { lado } = await vinculo(c, playerId, t)
     if (!lado) throw new RecordError('Escolha um lado para receber os prêmios dos Marcos.', 409)
     const m = await momento(c, t)

@@ -88,6 +88,8 @@ const NA_CORP = new Set(['apresentacao.concluir', 'previa', 'entrar', 'pedido.ca
 /** O que a tela do Salão das Máscaras pode pedir; avaliar a Bandeja e os anúncios continua no painel da equipe. */
 const NO_SALAO = new Set(['apresentacao.concluir', 'aviso.lido', 'bandeja.enviar', 'bandeja.retirar', 'lance', 'mercado.vender', 'mercado.comprar', 'mercado.retirar', 'anuncio.criar', 'anuncio.retirar', 'abertura', 'fila'])
 /** O que a tela do Conflito pode pedir; a temporada e os valores são da Mesa. */
+/** Pedidos do Conflito que ficaram sem resposta: se voltarem como já feitos, o Tempo deles ainda precisa entrar no pulso. */
+const semResposta = new Set<string>()
 const NO_CONFLITO = new Set(['lado', 'comprar', 'resgatar'])
 /** A Mesa da equipe: o que cada parte lê e o que ela pode pedir. Quem decide se o cargo pode é o servidor. */
 const MESA_LE: Record<string, string> = {
@@ -908,13 +910,20 @@ function Palco() {
         const manda = () => comPrazo('/api/conflito', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(c) })
         const fresco = () => BUSCAS.conflito().catch(() => null)
         // a resposta pode se perder no caminho: o mesmo pedido de novo não compra nem entrega duas vezes
-        const p = await manda().catch(() => manda().catch(() => null))
-        if (!p) return { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' }
+        const pedido = JSON.stringify(c)
+        const p = await manda().catch(() => {
+          semResposta.add(pedido)
+          return manda().catch(() => null)
+        })
+        if (!p) return { ok: false, rede: true, erro: 'Não sabemos se o pedido entrou. Tente de novo: ele não vale duas vezes.' }
         const { r, j } = p
+        if (r.status >= 500) semResposta.add(pedido)
         if (!r.ok || !j?.ok) return { ok: false, rede: r.status >= 500, erro: j?.error ?? 'Não foi possível concluir. Tente de novo.', d: r.status < 500 ? await fresco() : null }
-        if (j.timeDeltaMs) dispatch({ type: 'ADD_TIME', ms: j.timeDeltaMs })
+        const perdida = semResposta.delete(pedido)
+        const ms = Math.max(j.timeDeltaMs ?? 0, perdida && j.ja ? (j.tempoMs ?? 0) : 0)
+        if (ms) dispatch({ type: 'ADD_TIME', ms })
         const [d] = await Promise.all([fresco(), guarda('/api/eu')])
-        return { ...j, ok: true, d }
+        return { ...j, ja: !!j.ja && !perdida, ok: true, d }
       },
       /** "Anfitrião de quê?": a resposta vai para o servidor, que só guarda a primeira. */
       reflexao: (escolha: number) => void comPrazo('/api/torres', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'reflexao', escolha }) }).catch(() => {}),

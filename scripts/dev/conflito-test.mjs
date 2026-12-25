@@ -175,6 +175,7 @@ await test('placar: fora do sábado ninguém recebe o número, nem na loja nem n
 await test('Marcos: a pessoa resgata uma vez, só os alcançados e só quem contribuiu', async () => {
   const antes = await pend(a), d0 = await item(a, 'dracma_comum'); eq((await faz(a, 'resgatar', { marco: 3 })).status, 409, 'ainda não'); eq((await faz(a, 'resgatar', { marco: 9 })).status, 400, 'não existe'); eq((await faz(d, 'resgatar', { marco: 1 })).status, 409, 'sem lado')
   const rs = await Promise.all([1, 1, 2].map((marco) => faz(a, 'resgatar', { marco }))); for (const r of rs) ok200(r, 'resgatar'); eq((await pend(a)) - antes, 100 * 36e5, '+100 h, uma vez'); eq([(await item(a, 'dracma_comum')) - d0, await item(a, 'pacote:xadrez')], [10, 1], 'Marco 2'); eq((await con(a)).pegos, [1, 2], 'marcados')
+  const dn = await faz(a, 'resgatar', { marco: 1 }); eq([dn.json.ja, dn.json.tempoMs, dn.json.timeDeltaMs ?? 0], [true, 100 * 36e5, 0], 'a repetição diz quanto Tempo o pedido deu'); eq((await faz(a, 'resgatar', { marco: 2 })).json.tempoMs, 0, 'sem Tempo no Marco 2'); eq((await pend(a)) - antes, 100 * 36e5, 'sem dar de novo')
   ok200(await faz(d, 'lado', { lado: 'companhia' }), 'd entra'); eq((await faz(d, 'resgatar', { marco: 1 })).status, 409, 'sem contribuir'); await poe(d, 'companhia', 1); ok200(await faz(d, 'resgatar', { marco: 1 }), 'contribuiu')
 })
 

@@ -149,3 +149,5 @@ html.foto .t-ranking *{animation:none!important;transition:none!important}
 @media (min-width:761px) and (max-width:1100px) and (min-height:900px) and (orientation:portrait){.rk-tt .rk-ct{font-size:18px;text-wrap:pretty}}
 .rk-nm small{display:block;font-size:max(12px,var(--f)*.56);line-height:1.2;color:#d3e4f6}
 #rkPg button{flex:none}.fim .nada .rk-nm b{padding-inline:12%}
+/* a ficha não deixa o pódio aparecer por dentro */
+html[data-tema="claro"] .rk-veu .rk-pf{background:radial-gradient(ellipse 85% 60% at 50% 0,rgba(31,127,196,.16),transparent 72%),rgb(250,252,254)!important}html[data-tema="escuro"] .rk-veu .rk-pf{background:radial-gradient(ellipse 85% 60% at 50% 0,rgba(60,150,230,.2),transparent 72%),rgb(8,20,44)!important}
