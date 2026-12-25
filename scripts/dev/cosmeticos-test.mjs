@@ -332,13 +332,17 @@ await test('semanais: Anfitrião propõe; só aprova com autorização; editar v
   const [p1] = await q('SELECT status, revision, approved_by FROM weekly_reward_plans WHERE id = $1', [id])
   assert(p1.status === 'proposta' && p1.revision >= 1 && !p1.approved_by, `edição volta a pendente: ${JSON.stringify(p1)}`)
   ok200(await owner.cos({ action: 'plano.aprovar', id }), 'owner aprova')
+  // o banco pode já ter prêmios desta semana, de outros testes: conta só os que esta distribuição criou
+  const conta = async (st) => (await q(`SELECT count(*)::int AS n FROM reward_proposals WHERE kind = 'semanal' AND origin = $1 ${st}`, [`Semana ${semana}`]))[0].n
+  const antes = await conta("AND status = 'entregue'")
+  const todos = await conta('')
   const d1 = await owner.cos({ action: 'plano.distribuir', id })
   ok200(d1, 'distribui')
-  const [{ n }] = await q("SELECT count(*)::int AS n FROM reward_proposals WHERE kind = 'semanal' AND origin = $1 AND status = 'entregue'", [`Semana ${semana}`])
+  const n = (await conta("AND status = 'entregue'")) - antes
   assert(n === d1.json.distribuidos && n >= 1, `propostas entregues: ${n} / ${d1.json.distribuidos}`)
   const d2 = await owner.cos({ action: 'plano.distribuir', id })
   ok200(d2, 'segunda distribuição')
-  const [{ n: n2 }] = await q("SELECT count(*)::int AS n FROM reward_proposals WHERE kind = 'semanal' AND origin = $1", [`Semana ${semana}`])
+  const n2 = (await conta('')) - todos
   assert(d2.json.ja === true && n2 === n, 'não duplica')
   const fechado = await owner.cos({ action: 'plano.editar', id, quantidade: 2 })
   assert(fechado.status === 409, `plano distribuído é imutável: ${fechado.status}`)
