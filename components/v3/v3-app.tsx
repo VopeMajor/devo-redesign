@@ -89,7 +89,10 @@ const NO_SALAO = new Set(['apresentacao.concluir', 'aviso.lido', 'bandeja.enviar
 /** Os jogos por dentro: cada um só baixa quando alguém entra na fila dele. */
 const trazPartida = () => import('./v3-partida')
 const TRAZ_JOGO: Record<string, () => Promise<unknown>> = {
-  chess: () => import('@/components/devo/arcade/games/quick-chess'),
+  chess: () => {
+    adiantaPartida('chess')
+    return import('@/components/devo/arcade/games/quick-chess')
+  },
   'hot-bomb': () => {
     adiantaPartida('hot-bomb')
     return import('@/components/devo/arcade/games/hot-bomb')

@@ -54,7 +54,7 @@ export const GAMES: Record<GameId, GameMeta> = {
     tagline: 'Cada captura é um combate.',
     description: 'Xadrez rápido com exércitos vivos: soldados, guardiões, cavaleiros e magos lutam a cada captura. 10 minutos de relógio por jogador, que só corre na própria vez.',
     players: 2,
-    durationSec: 70,
+    durationSec: 600,
     minDurationSec: 8,
     maxScore: 3000,
     rules: ['10 minutos de relógio por jogador; ele só corre na sua vez e para quando você joga.', 'Peão que chega ao fim vira Dama, Torre, Bispo ou Cavalo, à sua escolha.', 'Tempo zerado é derrota.'],

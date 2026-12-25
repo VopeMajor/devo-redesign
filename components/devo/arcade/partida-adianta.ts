@@ -19,6 +19,22 @@ const FOLHAS: Record<string, () => string[]> = {
       ...['tambor', 'bala', 'bala2', 'placa', 'monte', 'lampada', 'cone', 'poca', 'corrente', 'vela', 'fumaca', 'tinta', 'estouro', 'verso', 'papel-v', 'papel-d', 'aro', 'fumo', 'capsula', 'fig-j', 'fig-q', 'fig-k'].map((n) => `bf-${n}`),
       ...['bq-h-placa', 'bq-h-placa2', 'bq-h-mancha', 'bq-h-janela', 'bq-h-sair', 'bq-h-aro', 'xz-t-papel', 'xi-ampulheta', 'xi-ajustes', 'xi-chat'],
     ].map((n) => `/v3/img-jogos/${n}.webp`),
+  // o tabuleiro e os exércitos que este aparelho escolheu nos Ajustes da partida
+  chess: () => {
+    let a: { tab?: string; ex?: string } = {}
+    try {
+      a = JSON.parse(localStorage.getItem('devo-xadrez') ?? '{}') ?? {}
+    } catch {}
+    const leve = matchMedia('(max-width:760px),(max-height:500px)').matches ? '-m' : ''
+    const ex = (['glass', 'matte'].includes(a.ex ?? '') ? `-${a.ex}` : '') + leve
+    const tab = ['classic', 'void'].includes(a.tab ?? '') ? a.tab : 'devo'
+    const sala = matchMedia('(max-height:500px) and (min-width:560px)').matches ? 'sala-d' : matchMedia('(max-width:760px)').matches ? 'sala-m' : 'sala'
+    return [
+      ...[`w${ex}`, `b${ex}`, `tab-${tab}`, `testa-${tab}`, 'fx', sala, 'papel', 'kraft', 'rubro', 'tinta', 'anel', 't-papel', 't-kraft', 't-placa', 't-botao', 't-rubro', 't-tinta', 't-campo'].map((n) => `xz-${n}`),
+      ...['x', 'olho', 'cima', 'lances', 'chat', 'ajustes', 'ampulheta', 'bandeira', 'seta'].map((n) => `xi-${n}`),
+      ...['fogo', 'choque', 'caveira', 'palmas'].map((n) => `xr-${n}`),
+    ].map((n) => `/v3/img-jogos/${n}.webp`)
+  },
   'hot-bomb': () => {
     const leve = matchMedia('(max-width:760px),(max-height:500px)').matches ? '-m' : ''
     return [

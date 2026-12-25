@@ -11,7 +11,7 @@ type Pair<T> = { a: T; b: T }
 /** Do par formado ao começo: dá tempo de ler com quem se joga, da cortina e do jogo carregar antes do 3-2-1. */
 const COUNTDOWN_MS = 6500
 /** Quem precisa de mais tempo entre formar a sala e valer: a Fuga mostra os comandos, o Blefe as regras, e os dois ainda contam 3, 2, 1. */
-const LARGADA_MS: Partial<Record<GameId, number>> = { 'ink-run': 10_000, bluff: 13_000, 'hot-bomb': 12_000 }
+const LARGADA_MS: Partial<Record<GameId, number>> = { chess: 10_000, 'ink-run': 10_000, bluff: 13_000, 'hot-bomb': 12_000 }
 const ABANDON_MS = 45_000 // celular bloqueado ou outra aba por alguns segundos não vira derrota
 const WAIT_FRESH_MS = 12_000
 /** Relógio total por jogador (10 min). Só corre na vez de quem joga; para quando ele faz o lance. */

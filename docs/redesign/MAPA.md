@@ -42,7 +42,7 @@ com vermelho de alerta (#d51f2b) e "papel claro" (`.dv-light`) no Record, tipogr
 | Jogo | Arquivos | Notas |
 |---|---|---|
 | Memory Rush | `memory-rush.tsx` | 2 jogadores, mesmo tabuleiro, fases 10/8/6/4 pares, +100/−50, combo, avisos de pressão; tutorial contra bot |
-| Living Chess | `quick-chess.tsx`, `chess/living-board.tsx`, `chess/pieces3d.ts`, `chess/titan-pieces.ts`, `chess/marble.ts`, `chess/clock-backdrop.tsx`, `chess/versus-bar.tsx`, `lib/devo/arcade/chess-themes.ts` | Three.js; relógio 30s por lance; capturas viram combate; **sem bot**: o Tutorial é a demonstração guiada do Javali (lances roteirizados) |
+| Living Chess | `partida-quadro.tsx` + `public/v3/partida/xadrez.js` (página própria em `/v3/partida?jogo=chess`) | Desenho de tinta em 2.5D; 10 min de relógio por jogador; capturas viram combate; **sem bot**: o Tutorial é a demonstração guiada do Javali (lances roteirizados) |
 | Bomba Quente | `hot-bomb.tsx` | Three.js; joystick no celular, paisagem; 3 pontos |
 | Blefe | `bluff.tsx`, `bluff.css`, `lib/devo/arcade/bluff.ts` | cartas e blefe |
 

@@ -7,9 +7,9 @@
 
   /* ---------- som: os mesmos arquivos do Sistema ---------- */
   const SOM = (() => {
-    const ARQ = ['toque', 'abre', 'fecha', 'troca', 'aviso', 'confirma', 'premio', 'desce'], BASE = new URL('../sons/', document.currentScript.src).href, buf = {}, indo = {}; let ac = null;
+    const ARQ = ['toque', 'abre', 'fecha', 'troca', 'aviso', 'confirma', 'premio', 'desce'], MP3 = { raro: 'powerUp7', salto: 'phaseJump3' }, BASE = new URL('../sons/', document.currentScript.src).href, buf = {}, indo = {}; let ac = null;
     const ctx = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)() } catch { return null } } if (ac.state === 'suspended') ac.resume(); return ac };
-    const pega = k => { const a = ctx(); return a ? indo[k] ||= fetch(`${BASE}${k}.wav`).then(r => r.arrayBuffer()).then(b => a.decodeAudioData(b)).then(b => { buf[k] = b }).catch(() => { delete indo[k] }) : Promise.resolve() };
+    const pega = k => { const a = ctx(); return a ? indo[k] ||= fetch(BASE + (MP3[k] ? MP3[k] + '.mp3' : k + '.wav')).then(r => r.arrayBuffer()).then(b => a.decodeAudioData(b)).then(b => { buf[k] = b }).catch(() => { delete indo[k] }) : Promise.resolve() };
     const acorda = () => { if (S.ligado) { ctx(); ARQ.forEach(pega) } };
     ['pointerdown', 'keydown'].forEach(n => addEventListener(n, acorda, { once: true, capture: true }));
     document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : S.ligado && ac.resume() });

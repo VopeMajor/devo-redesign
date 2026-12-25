@@ -59,7 +59,7 @@ dizer nas Torres que o custo dobra e como conseguir essências; buscar o Tempo g
 - **Ainda na versão atual até a etapa 7:** avaliar a Bandeja e os anúncios, editar calendário, eventos e contratos.
 - **Antes de abrir para todos:** trocar a cena antiga `melissa-corporacoes` do NarrativaHost; esconder "Painel da equipe" para Dealer.
 
-## Etapa 6: Sala de Jogos (no ar em 25/12, 01h06) e Fuga da Tinta (no ar em 25/12, 02h17)
+## Etapa 6: Sala de Jogos (25/12, 01h06), Fuga da Tinta (02h17), Blefe (03h11) e Bomba Quente (03h41), no ar
 
 - **Sala:** banca do Javali com as quatro cartelas, eventos, apostas, ranking e resultado. Só para a equipe.
 - **Fuga da Tinta:** no lugar do Memory Rush nos dois visuais, então vale para **todos os jogadores**. O servidor refaz a corrida pela
@@ -69,7 +69,10 @@ dizer nas Torres que o custo dobra e como conseguir essências; buscar o Tempo g
 - **Quem sai ou some:** a tinta que já pegou alguém não vira desistência, e o painel acerta a corrida que ninguém mais consulta.
 - **Ficou para depois:** "Voltar à partida" na Sala depois de recarregar a página; visual da espera longa e da tela "A partida não abriu";
   conferir se quem recebeu Borrão ou Casca aplicou o truque.
-- **Faltam:** Blefe, Bomba Quente e Living Chess por dentro (hoje abrem na versão atual).
+- **Blefe:** mesa de tinta com a raposa; quem perde a disputa leva a mesa inteira, sem limite de cartas. Para todos os jogadores.
+- **Bomba Quente:** circo em 2.5D, coelho e urso, controles invertidos uma vez por rodada. Para todos os jogadores. A bomba só passa
+  quando o servidor confirma. Som desligado e qualidade salvos na conta pelo jogo antigo não são lidos: a escolha fica no aparelho.
+- **Falta:** Living Chess por dentro.
 
 ## Antes de abrir para todos os jogadores
 - Mostrar o cadeado e o motivo nas telas trancadas (Início, menu e Todas as telas): o motivo já chega em `PONTE.d.travas`.
