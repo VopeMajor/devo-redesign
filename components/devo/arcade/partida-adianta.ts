@@ -5,7 +5,11 @@ const FOLHAS: Record<string, () => string[]> = {
   'ink-run': () => {
     const leve = matchMedia('(max-width:760px),(max-height:500px)').matches ? '-m' : ''
     const onda = innerWidth / innerHeight > 0.9 ? 'onda-pc' : 'onda'
-    return ['gente', 'coisas', onda, 'chao-estudio', 'parede-estudio', 'teto-estudio'].map((n) => `/v3/img-jogos/fu3-${n}${leve}.webp?v=${process.env.V3_VERSAO ?? '1'}`)
+    return [
+      ...['gente', 'coisas', onda, 'chao-estudio', 'parede-estudio', 'teto-estudio'].map((n) => `/v3/img-jogos/fu3-${n}${leve}.webp?v=${process.env.V3_VERSAO ?? '1'}`),
+      // o papel da abertura e o painel, no endereço que a página usa
+      ...['fu3-onda-abre', 'fu3-ta-pula', 'fu3-em-olha', 'fu-b-sair', 'fu-b-faixa', 'fu-b-tinta', 'fu-b-tatu', 'fu-b-ema', 'fu-b-quadro', 'fu-b-truque', 'fu-e-olhos', 'xi-ajustes', 'xi-chat', 'bq-h-mancha', 'bq-h-placa2'].map((n) => `/v3/img-jogos/${n}.webp`),
+    ]
   },
 }
 
@@ -20,7 +24,7 @@ export function adiantaPartida(jogo: string) {
   if (!p || feito.has(jogo)) return
   feito.add(jogo)
   const falhou = () => feito.delete(jogo)
-  for (const u of [...p.css, ...p.js]) fetch(u).catch(falhou)
+  for (const u of [...p.css, ...p.js]) fetch(u).then((r) => r.blob()).catch(falhou)
   for (const u of FOLHAS[jogo]?.() ?? []) {
     const i = new Image()
     i.onerror = falhou

@@ -138,7 +138,7 @@ ${[['mesa', 'Na sala'], ['agenda', 'Agenda'], ['ranking', 'Ranking'], ['apostas'
       /* ---------- peças ---------- */
       const cab = (ic, t, mais) => `<h3 class="jo-h"><img src="${IMG(ic)}" alt=""><span>${t}</span>${mais ? `<button type="button" class="co-g" data-ir="${mais[1]}">${mais[0]}</button>` : ''}</h3>`;
       const cartaz = (e, det = true) => { const s = status(e), a = rotAte(e), ao = s === 'LIVE'; return `<article class="jo-ev ${s.toLowerCase()}"><div class="ev-a"><img src="${OBJ(e.g)}" alt=""><div><p class="k">${selo(e)}<span>Nº ${N3(e.n)}</span></p><h4 ${det ? '' : 'aria-level="3"'}>${nomeEv(e)}</h4><p>${e.label ? GAMES[e.g].name + ' · ' : ''}${quando(e.ini)}</p></div></div>
-<dl><div><dt>${ao ? 'Agora' : a ? a[0] : 'Situação'}</dt><dd ${a ? `data-ate="${a[1]}"` : ''}>${ao ? 'Em jogo' : a ? falta(a[1] - AG()) : ROT[s]}</dd></div><div><dt>Por vitória</dt><dd>+${e.score} pts${e.h ? `<small>+${e.h}h</small>` : ''}</dd></div><div><dt>Jogadores</dt><dd>${e.vagas}/${e.max}</dd></div></dl>${barra(e)}
+<dl><div><dt>${ao ? 'Agora' : a ? a[0] : 'Situação'}</dt><dd ${a ? `data-ate="${a[1]}"` : ''}>${ao ? 'Em jogo' : a ? falta(a[1] - AG()) : s === 'UPCOMING' ? 'Inscrições em breve' : ROT[s]}</dd></div><div><dt>Por vitória</dt><dd>+${e.score} pts${e.h ? `<small>+${e.h}h</small>` : ''}</dd></div><div><dt>Jogadores</dt><dd>${e.vagas}/${e.max}</dd></div></dl>${barra(e)}
 <div class="ev-b">${det ? bt('', 'Detalhes', '', `data-det="${e.id}"`) : ''}${['FINISHED', 'CANCELLED', 'UPCOMING'].includes(s) ? '' : btEv(e)}</div></article>` };
       const naPropria = e => e.eu || e.duelos.some(d => d.l.some(x => x.eu));
       const nAp = n => n === 1 ? '1 aposta' : `${n} apostas`;
@@ -312,12 +312,12 @@ ${conta([['Seu Tempo agora', T(EST.tempoMin)], ['Depois da aposta', T(Math.max(0
         Object.assign(im.style, { left: para.left + 'px', top: para.top + 'px', width: para.width + 'px', height: para.height + 'px' }); f.style.setProperty('--fb', innerHeight * .46 + 22 + 'px'); f.style.setProperty('--fx', innerWidth / 2 + 'px');
         if (!calmo.matches && de.width) im.animate([{ transform: `translate(${de.left + de.width / 2 - para.left - para.width / 2}px,${de.top + de.height / 2 - para.top - para.height / 2}px) scale(${de.height / para.height})` }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,.9,.2,1)' });
         if (treino) PONTE.jogos({ action: 'preparar', jogo: g });
-        const [ok] = await Promise.all([treino ? PONTE.jogos({ action: 'treino', jogo: g }) : { ok: true }, new Promise(r => setTimeout(r, VIRADA))]), abriu = () => { clearTimeout(tarda); f.classList.add('fecha') }, r = ok.ok ? await PONTE.jogos({ action: 'jogar', abriu }) : ok; clearTimeout(tarda);
+        const [ok] = await Promise.all([treino ? PONTE.jogos({ action: 'treino', jogo: g }) : { ok: true }, new Promise(r => setTimeout(r, VIRADA))]), abriu = () => clearTimeout(tarda), r = ok.ok ? await PONTE.jogos({ action: 'jogar', abriu }) : ok; clearTimeout(tarda); if (r.ok) f.classList.add('fim');
         /* voltou da partida: os números novos chegam antes da janela do resultado, se não demorarem */
         if (r.ok && r.tipo === 'fim' && !treino) { const era = D; await Promise.race([busca().then(m => m && viva && chega(era, true)), new Promise(r => setTimeout(r, 1500))]) }
         jogando = SIS.segura = false; solta && solta(); depois(confere, r.tipo === 'saiu' ? 1200 : 60); SIS.inerte(false); f.classList.add('sai'); setTimeout(() => f.remove(), 320); if (!viva) return; if (F && F.isConnected) F.focus({ preventScroll: true }); focaMesa();
         if (!r.ok) { SOM.tocar('erro', .7); return aviso(r.erro) }
-        if (r.tipo === 'saiu') { if (r.guardado) aviso('O resultado entra quando a corrida terminar.'); else if (!treino) { cara('desdem'); aviso('Você desistiu da partida. Conta como derrota.') } return }
+        if (r.tipo === 'saiu') { if (r.guardado === true) { aviso('O resultado entra quando a corrida terminar.'); depois(confere, 10000) } else if (!treino && !r.guardado) { cara('desdem'); aviso('Você desistiu da partida. Conta como derrota.') } return }
         if (r.tipo === 'fim' && demo) return fimDemo(g); resultado(g, modo, op || 'Javali', r);
       }
 

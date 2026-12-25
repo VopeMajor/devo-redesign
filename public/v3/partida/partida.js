@@ -61,7 +61,7 @@
   /* ---------- abre o jogo na mesa ---------- */
   function comeca(jogo) {
     if (!D) return; const J = document.getElementById('mesa'), S = { J, viva: () => true, filha: null }; J.innerHTML = jogo.html({ treino: D.treino, op: NOME }); let fora = false; const sai = f => (...a) => { if (fora) return; fora = true; f(...a) };
-    const P = jogo.monta(S, { treino: D.treino, op: NOME, pid: D.pid, lado: D.lado, semente: D.semente, largada: D.largada, aoSair: sai(g => FORA.sai(g === true)), aoFim: sai((r, t) => FORA.acaba(r, t)) });
+    const P = jogo.monta(S, { treino: D.treino, op: NOME, pid: D.pid, lado: D.lado, semente: D.semente, largada: D.largada, aoSair: sai(g => FORA.sai(g === true || g === 'fechada' ? g : false)), aoFim: sai((r, t) => FORA.acaba(r, t)) });
     FORA.volta = () => P.volta(); addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); P.volta() } }); addEventListener('pagehide', () => P.limpa()); SIS.partida = P; FORA.pronto(); J.focus({ preventScroll: true });
   }
   window.CD = { esc }; window.SIS = { SOM, calmo, fino, sala, conversa, perfil, comeca };

@@ -39,7 +39,7 @@
 .ft .bq-msg.vai b{animation:ft-corre .8s linear both}@keyframes ft-corre{0%{scale:1.35}10%,80%{scale:1;opacity:1}100%{scale:.2;opacity:1}}@media(prefers-reduced-motion:reduce){.ft-m.op.bateu::before{animation:none!important;opacity:1}.ft .bq-msg.vai b{animation:none!important}.ft-tq.on,.ft-m img{animation:none!important}}
 
 /* perfil do oponente */
-.ft-pf{display:grid;justify-items:center;gap:6px;min-height:190px;align-content:center;padding:0 12px}.ft-pf p{margin:0}.ft-foto{width:84px;height:84px;border-radius:50%;object-fit:cover;border:4px solid var(--tin);box-shadow:0 0 0 3px var(--cre)}.ft-ca{font-weight:800}.ft-dv{font-size:17px}#ftCo{display:inline-block;min-width:1ch;font-size:1.25em;font-variant-numeric:tabular-nums}
+.ft .bq-folha h3{text-wrap:balance}.ft-pf{display:grid;margin-top:8px;justify-items:center;gap:6px;min-height:190px;align-content:center;padding:0 12px}.ft-pf p{margin:0}.ft-foto{width:84px;height:84px;border-radius:50%;object-fit:cover;border:4px solid var(--tin);box-shadow:0 0 0 3px var(--cre)}.ft-ca{font-weight:800}.ft-dv{font-size:17px}#ftCo{display:inline-block;min-width:1ch;font-size:1.25em;font-variant-numeric:tabular-nums}
 /* o aviso de conexão ocupa o lugar das dicas de tecla */
 .ft:has(.bq-cai:not(:empty)) .ft-tec{visibility:hidden}
 /* no celular baixo o aviso desce o bastante para não cobrir as plaquinhas da faixa */
@@ -51,4 +51,4 @@
 .ft .perfil .ft-gr dd{font:400 27px/1.1 var(--tit);font-variant-numeric:lining-nums}.ft-pf .ft-foto[src*="fu-b-"]{border:0;box-shadow:none;border-radius:0;object-fit:contain}
 .ft .abre .bq-dois{column-gap:14px}
 /* computador baixo: a dica fica acima da cabeça de quem corre, com a seta ao lado */
-@media(max-height:820px){.ft.pc .ft-dica{top:104px;grid-auto-flow:column;align-items:center;gap:18px}.ft.pc .ft-dica b{font-size:54px;-webkit-text-stroke-width:9px}.ft.pc .ft-dica svg{width:76px;height:52px}}
+@media(max-height:820px){.ft.pc .ft-dica{top:110px;grid-auto-flow:column;align-items:center;gap:18px}.ft.pc .ft-dica b{font-size:54px;-webkit-text-stroke-width:9px}.ft.pc .ft-dica svg{width:60px;height:40px}}

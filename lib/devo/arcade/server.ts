@@ -3,7 +3,7 @@ import { pool } from '@/lib/db'
 import { publicCargo } from '../cargos'
 import { potencialDaPartida } from '../virtudes-server'
 import { REACTION_IDS } from './reactions'
-import { closeAbandonedRoom } from './rooms'
+import { acertaSalas, closeAbandonedRoom } from './rooms'
 import {
   type EventStatus,
   type GameId,
@@ -455,6 +455,7 @@ async function pendingClaim(player: Player, now: number) {
 }
 
 export async function getDashboard(player: Player) {
+  await acertaSalas(player.id)
   const now = Date.now()
   const week = weekStartMs(now)
   const [profile, events, mine, board, recent, claim, rankings] = await Promise.all([

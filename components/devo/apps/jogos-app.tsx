@@ -29,6 +29,7 @@ import {
   queueCasual,
   roomToStart,
   startTutorial,
+  type Guardado,
 } from '@/lib/devo/arcade/client'
 import type { GameId } from '@/lib/devo/arcade/games'
 import { liveChannelFor } from '@/lib/devo/arcade/reactions'
@@ -49,6 +50,9 @@ const TABS: { value: Tab; label: string }[] = [
   { value: 'apostas', label: 'Apostas' },
 ]
 const ORDER: Tab[] = TABS.map((t) => t.value)
+
+/** Sair de uma corrida em que a tinta já pegou você não é recusa da casa: é só um recado. */
+const GUARDADO = 'O resultado entra quando a corrida terminar.'
 
 export function JogosApp() {
   const [tab, setTab] = useState<Tab>('mesa')
@@ -142,9 +146,10 @@ export function JogosApp() {
   const runningRef = useRef(running)
   runningRef.current = running
 
-  const quit = (guardado?: boolean) => {
+  const quit = (guardado?: Guardado) => {
     const roomId = running?.start.roomId
-    if (roomId && !running?.finish && guardado !== true) leaveRoom(roomId).catch(() => {})
+    if (roomId && !running?.finish && !guardado) leaveRoom(roomId).catch(() => {})
+    if (guardado === true) setNotice(GUARDADO)
     runningRef.current = null
     setRunning(null)
     mutate()
@@ -292,7 +297,7 @@ export function JogosApp() {
         {notice &&
           createPortal(
             <ToastStack>
-              <Toast tone="alert" source="Sala de Jogos" title="A casa recusou" body={notice} onClose={() => setNotice(null)} />
+              <Toast tone={notice === GUARDADO ? 'system' : 'alert'} source="Sala de Jogos" title={notice === GUARDADO ? 'Resultado guardado' : 'A casa recusou'} body={notice} onClose={() => setNotice(null)} />
             </ToastStack>,
             document.body,
           )}

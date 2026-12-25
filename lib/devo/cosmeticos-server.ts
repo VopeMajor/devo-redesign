@@ -447,7 +447,7 @@ export async function editarPlano(atorId: string, id: string, raw: Record<string
     await run(c, 'UPDATE weekly_reward_plans SET week_start = $2, game = $3, criterion = $4, resource = $5, resource_key = $6, quantity = $7, note = $8 WHERE id = $1', [
       id,
       v.semana,
-      v.jogo,
+      v.jogo === jogoDoPlano(r.game) ? r.game : v.jogo, // sem trocar de jogo, fica o que estava: mudar tira a aprovação
       v.criterio,
       v.recurso,
       v.chave,

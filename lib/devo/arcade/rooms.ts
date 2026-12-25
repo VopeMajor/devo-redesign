@@ -207,6 +207,12 @@ export async function closeAbandonedRoom(c: PoolClient, id: string) {
   await tick(c, room, Date.now())
 }
 
+/** Acerta as partidas casuais que o jogador deixou para trás: se o oponente também sumiu, ninguém mais roda o relógio delas. */
+export async function acertaSalas(playerId: string) {
+  const abertas = await q<{ id: string }>("SELECT id FROM arcade_rooms WHERE (a_id = $1 OR b_id = $1) AND status = 'active' AND mode = 'casual' AND started_at < now()", [playerId])
+  for (const r of abertas) await tx((c) => closeAbandonedRoom(c, r.id))
+}
+
 async function tick(c: PoolClient, room: RoomRow, now: number) {
   if (room.status !== 'active' || !room.started_at) return
   const start = room.started_at.getTime()
@@ -455,8 +461,14 @@ export async function queueCasual(player: Player, gameId: GameId) {
       [player.id],
       c,
     )
-    if (mine?.status === 'active' && isGameId(mine.game_id)) return view(mine, sideOf(mine, player.id), Date.now())
-    if (mine) await q("UPDATE arcade_rooms SET status = 'cancelled' WHERE id = $1", [mine.id], c)
+    if (mine?.status === 'active' && isGameId(mine.game_id)) {
+      // o oponente pode ter sumido e ninguém mais consultar a sala: ela se acerta antes de dizer se a partida continua
+      const room = await lockRoom(c, mine.id)
+      await tick(c, room, Date.now())
+      const side = sideOf(room, player.id)
+      const pego = room.game_id === 'ink-run' && (room.state as FugaState).pega[side] > 0
+      if (room.status === 'active' && !pego) return view(room, side, Date.now())
+    } else if (mine) await q("UPDATE arcade_rooms SET status = 'cancelled' WHERE id = $1", [mine.id], c)
     await q(
       "UPDATE arcade_rooms SET status = 'cancelled' WHERE status = 'waiting' AND mode = 'casual' AND a_seen < now() - interval '2 minutes'",
       [],

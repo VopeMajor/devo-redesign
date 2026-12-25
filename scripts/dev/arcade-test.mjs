@@ -409,6 +409,34 @@ await test('Fuga da Tinta: sair depois de ser pego não é desistência; o resul
   assert(g.json.status === 'finished' && g.json.finish?.result === 'win' && g.json.result?.reason === 'tinta', `fim: ${JSON.stringify({ s: g.json.status, f: g.json.finish?.result, r: g.json.result?.reason })}`)
 })
 
+await test('Fuga da Tinta: pego, saiu, e o oponente sumiu: o painel acerta a corrida e "Jogar" abre outra sala', async () => {
+  const { roomId } = await parear(G, H, 'ink-run')
+  const { seed } = await sala(roomId)
+  // G vai bem até um pouco antes de H cair, e não responde mais
+  const parado = FUGA.refaz({ semente: seed, lado: 'b', fita: [], ate: 200 * 120 })
+  const boa = corrida(seed, 'a', parado.n - 60)
+  await iniciadaHa(roomId, Math.ceil((parado.n - 360) / 120) + 1)
+  await G.arcade('room', { roomId, act: { type: 'fuga', de: 0, n: boa.n, fita: boa.fita, vivo: [10, 0, 0], pega: false } })
+  await H.arcade('room', { roomId, act: { type: 'fuga', de: 0, n: parado.n, fita: [], vivo: [0, 0, 3], pega: true } })
+  await H.arcade('leave', { roomId })
+  assert((await sala(roomId)).status === 'active', 'a sala ainda espera G')
+  // antes do prazo, "Jogar" não devolve a corrida que já acabou para H
+  const cedo = await H.arcade('queue', { gameId: 'bluff' })
+  assert(cedo.json.id !== roomId && cedo.json.status === 'waiting', `fila nova enquanto espera: ${cedo.json.id === roomId ? 'a sala velha' : cedo.json.status}`)
+  await H.arcade('leave', { roomId: cedo.json.id })
+  assert((await sala(roomId)).status === 'active', 'a fila nova não cancelou a corrida')
+  await iniciadaHa(roomId, Math.ceil((parado.n - 360) / 120) + 60)
+  const antes = await tempoTotal(H.id)
+  const painel = await H.view('dashboard')
+  const fim = await sala(roomId)
+  assert(fim.status === 'finished' && fim.result.reason === 'tinta', `o painel acertou a corrida: ${fim.status} ${fim.result?.reason}`)
+  assert(painel.json.recent[0]?.id && painel.json.recent[0].result === fim.result.b.result, `e já mostra o resultado: ${JSON.stringify(painel.json.recent[0])}`)
+  assert((await tempoTotal(H.id)) - antes <= 3 * MIN, 'Tempo no máximo uma vez')
+  const nova = await H.arcade('queue', { gameId: 'bluff' })
+  assert(nova.json.status === 'waiting' && nova.json.id !== roomId, 'sala nova')
+  await H.arcade('leave', { roomId: nova.json.id })
+})
+
 await test('Memory Rush saiu da casa: a API não abre fila nem treino dele', async () => {
   const f = await G.arcade('queue', { gameId: 'memory-rush' })
   const t = await G.arcade('tutorial', { gameId: 'memory-rush' })

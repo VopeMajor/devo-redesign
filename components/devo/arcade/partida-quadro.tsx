@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { GameProps, RoomPoll } from '@/lib/devo/arcade/client'
+import type { GameProps, Guardado, RoomPoll } from '@/lib/devo/arcade/client'
 import { isMuted } from '@/lib/devo/audio'
 import { GAMES } from '@/lib/devo/arcade/games'
 import { liveChannelFor } from '@/lib/devo/arcade/reactions'
@@ -17,8 +17,8 @@ type Ponte = {
   /** o servidor entregou Tempo nesta resposta: entra já. Ele zera o pendente ao entregar, então toda resposta conta, até a atrasada */
   credita: (ms: number) => void
   acaba: (r: RoomPoll | null, treino?: { result: 'win' | 'loss' | 'draw'; score: number; oppScore: number; stats: Record<string, number> }) => void
-  /** `guardado`: não é desistência, o resultado ainda vai sair */
-  sai: (guardado?: boolean) => void
+  /** `guardado`: não é desistência, o resultado ainda vai sair; `fechada`: a sala deixou de existir */
+  sai: (guardado?: Guardado) => void
   /** a página põe aqui o que fazer quando o voltar do aparelho é apertado */
   volta?: () => void
 }
@@ -110,8 +110,9 @@ export function PartidaQuadro({ start, onFinish, onQuit }: GameProps) {
         />
       )}
       {estado === 'abre' && (
-        <div data-carregando="" className="absolute inset-0 grid place-content-center justify-items-center gap-5 text-[17px] font-semibold text-[#f6ecce]">
+        <div data-carregando="" className="absolute inset-0 grid place-content-center justify-items-center gap-5 bg-[#100f0d] p-6 text-center text-[17px] font-semibold text-[#f6ecce]">
           <p role="status">Abrindo a partida…</p>
+          {demora && start.roomId && <p>Desistir agora conta como derrota.</p>}
           {demora && (
             <button type="button" onClick={() => onQuit()} className="min-h-12 rounded-md border-2 border-[#f6ecce] bg-[#100f0d] px-6 text-[16px] font-bold">
               {start.roomId ? 'Desistir da partida' : 'Sair'}

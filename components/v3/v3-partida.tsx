@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { arcadePost, type GameOutcome, leaveRoom, type MatchFinish, type MatchStart, type RoomPoll } from '@/lib/devo/arcade/client'
+import { arcadePost, type GameOutcome, type Guardado, leaveRoom, type MatchFinish, type MatchStart, type RoomPoll } from '@/lib/devo/arcade/client'
 import type { GameId } from '@/lib/devo/arcade/games'
 import { setArcadeAmbienceMuffled } from '@/lib/devo/audio'
 import { liveChannelFor } from '@/lib/devo/arcade/reactions'
@@ -58,10 +58,10 @@ export default function V3Partida({ start, settings, onTempo, onFim }: { start: 
     }
   }
 
-  const sai = (guardado?: boolean) => {
+  const sai = (guardado?: Guardado) => {
     if (acabou.current) return
     acabou.current = true
-    if (guardado === true) return onFim({ tipo: 'saiu', guardado })
+    if (guardado) return onFim({ tipo: 'saiu', guardado })
     // o que estava para receber vem junto com a resposta de quem sai
     if (start.roomId) leaveRoom(start.roomId).then((r: RoomPoll) => r.finish?.timeDeltaMs && tempo.current(r.finish.timeDeltaMs)).catch(() => {})
     onFim({ tipo: 'saiu' })
