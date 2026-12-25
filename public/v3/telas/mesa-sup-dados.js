@@ -38,7 +38,7 @@
   junto('jogadores', (d, a) => lista(Z.LJ, Z.XJ, d.jogadores.map(p => { const j = gente(p.id, p.name); j.cargo = p.cargo; j.teste = p.isTest; j.dvs = p.deadlyVotes; j.rec = p.record; if (p.cargo !== 'dealer') j.sup = null; else if (p.supervisorId) j.sup = p.supervisorId; return j }), a.q));
   junto('equipe', d => {
     const novos = d.equipe.map(p => { const j = gente(p.id, p.name); j.cargo = p.cargo; j.sup = p.supervisorId; j.supNome = p.supervisorName || ''; j.casos = p.casos; j.abertos = p.abertos; j.desde = mesDe(p.desde); j.hist = p.historico.map(h => [h.nome || 'Mesa alta', h.ate ? `${mesDe(h.de)} a ${mesDe(h.ate)}` : 'desde ' + mesDe(h.de)]); return j });
-    for (const j of Z.EQ) if (!novos.includes(j)) { j.cargo = 'player'; j.sup = null } Z.EQ.splice(0, Z.EQ.length, ...novos);
+    for (const j of Z.EQ) if (!novos.includes(j)) { /* o Anfitrião só vê os seus: quem some pode ter ido para outra supervisão */ if (M.CARGO === 'owner') j.cargo = 'player'; j.sup = null } Z.EQ.splice(0, Z.EQ.length, ...novos);
   });
   junto('jogador', d => { const j = gente(d.id, d.name); j.cargo = d.cargo; j.desde = mesDe(d.desde); j.ficha = { cartas: d.cartas, frag: d.fragmentos, arcano: d.arcano, e: d.estagio, pp: d.pontosPotencial, dv: [d.deadlyVotes.total, d.deadlyVotes.sobreviveu, d.deadlyVotes.eliminado] }; if (d.completo) { const l = j.livres ||= {}; for (const k in FLAGS) l[k] = d.completo.desbloqueios.includes(k); j.todos = d.completo.livres || [] } });
   junto('virtudes', (d, a) => {
