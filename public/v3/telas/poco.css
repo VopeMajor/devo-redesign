@@ -336,8 +336,9 @@ html[data-tema="claro"] .t-poco{--po-f:url(../img-poco/poco-c.webp);--po-r:url(.
   .t-poco .manivela{flex:0 1 250px;gap:6px;margin:0}.t-poco .mostrador.mostrador{width:104px;height:104px;margin:0}
 }
 @media (max-height:520px) and (orientation:landscape) and (max-width:760px){
+  .t-poco .pg{justify-content:flex-start;align-content:start}.t-poco .poco-centro.poco-centro{margin-block:0 auto;height:auto;flex:0 0 100%}
   .t-poco .poco-centro{flex-direction:row;align-items:flex-start;justify-content:center;gap:8px}
   .t-poco .abismo{--pw:min(48vw,330px);flex:none;width:calc(var(--pw)*.94);height:calc(var(--pw)*.72)}
-  .t-poco .manivela{flex:0 1 250px;gap:6px;margin:0}.t-poco .mostrador.mostrador{width:92px;height:92px;margin:0}
+  .t-poco .abismo{--pw:min(44vw,320px)}.t-poco .manivela{flex:0 0 324px;width:324px;gap:6px;margin:0}.t-poco .mostrador.mostrador{width:92px;height:92px;margin:0}
 }
 .t-poco .po-mais small{white-space:nowrap}
