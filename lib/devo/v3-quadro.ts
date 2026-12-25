@@ -13,4 +13,4 @@ export const V3_CSS = css.map(noCss)
 export const V3_JS = js.map(noJs)
 export const V3_CENA_CSS = cenaCss.map(noCss)
 export const V3_CENA_JS = cenaJs.map(noJs)
-export const V3_FONTES = 'https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Noto+Serif:ital,wght@0,500;0,700;1,500;1,700&display=swap'
+export const V3_FONTES = 'https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Noto+Serif:ital,wght@0,500;0,700;1,500;1,700&family=Ribeye&family=Galindo&display=swap'

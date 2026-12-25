@@ -75,7 +75,7 @@
       ['torres', 'Torres', () => 'Andares e essências', 0, 'ruptura essências chaves andares'],
       ['trocas', 'Sala de Trocas', () => 'Trocas às cegas', 0, 'trocar cartas'],
       ['salao', 'Salão das Máscaras', () => 'Leilões e anúncios', 0, 'leilão lance mercado herdeiro'],
-      ['jogos', 'Sala de Jogos', () => 'A mesa do Javali', 0, 'xadrez blefe bomba memória apostas javali']]],
+      ['jogos', 'Sala de Jogos', () => 'A mesa do Javali', 0, 'xadrez blefe bomba fuga tinta corrida apostas javali']]],
     ['Sistema', [
       ['mensagens', 'Mensagens', () => D().naoLidas ? pl(D().naoLidas, 'nova', 'novas') : 'Conversas', () => D().naoLidas > 0, 'conversa chat canal'],
       ['ajustes', 'Ajustes', () => 'Som, tema e app', 0, 'configurações sair início'],

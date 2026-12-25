@@ -53,11 +53,14 @@ export function useRoom(start: MatchStart, intervalMs: number, heartbeat?: () =>
     [start.roomId],
   )
 
+  // A função precisa ser sempre a mesma: o SWR recomeça a contagem quando ela muda, e um jogo que se
+  // redesenha mais depressa que o intervalo (o Blefe, a cada 200 ms) nunca chegava a consultar a sala.
+  const every = useCallback((d?: RoomPoll) => (d?.status === 'finished' || d?.status === 'cancelled' ? 0 : intervalMs), [intervalMs])
   const { data, mutate } = useSWR<RoomPoll>(
     online ? ['arcade-room', start.roomId] : null,
     async () => (await request(beat.current?.())).next,
     {
-      refreshInterval: (d) => (d?.status === 'finished' || d?.status === 'cancelled' ? 0 : intervalMs),
+      refreshInterval: every,
       dedupingInterval: 0,
       refreshWhenHidden: true,
       refreshWhenOffline: false,

@@ -1,6 +1,15 @@
 /* DEVO v3 · o Sistema: tema, som, partículas, rotas e o estado do jogador (vem do jogo pela ponte.js). */
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
+  /* quem lê .matches durante o resize faz o navegador engolir o aviso de mudança (ao girar o aparelho, a tela ficava com o desenho da medida antiga): aqui o aviso que faltou é dado no quadro seguinte */
+  const mede = window.matchMedia.bind(window), VIVAS = new Set();
+  window.matchMedia = q => {
+    const m = mede(q), L = new Set(), poe = m.addEventListener.bind(m), tira = m.removeEventListener.bind(m), dado = { m, foi: m.matches }; m.addEventListener('change', () => dado.foi = m.matches);
+    m.addEventListener = (t, f, o) => { if (t === 'change') { L.add(f); VIVAS.add(dado) } poe(t, f, o) };
+    m.removeEventListener = (t, f, o) => { if (t === 'change') { L.delete(f); if (!L.size) VIVAS.delete(dado) } tira(t, f, o) };
+    return m;
+  };
+  let qM = 0; addEventListener('resize', () => { cancelAnimationFrame(qM); qM = requestAnimationFrame(() => [...VIVAS].forEach(d => { if (d.m.matches !== d.foi) { d.foi = d.m.matches; d.m.dispatchEvent(new MediaQueryListEvent('change', { matches: d.foi, media: d.m.media })) } })) });
   const calmo = matchMedia('(prefers-reduced-motion: reduce)');
   const fino = matchMedia('(pointer: fine)');
 

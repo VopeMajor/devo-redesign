@@ -535,6 +535,11 @@ export async function joinDuel(player: Player, eventId: string) {
       await q(`UPDATE arcade_rooms SET ${room.a_id === player.id ? 'a' : 'b'}_seen = now() WHERE id = $1`, [room.id], c)
       return view(room, sideOf(room, player.id), Date.now())
     }
+    // quem esperava saiu: a partida não começa sem ele. Quem chegou agora toma o lugar na espera
+    if (room.status === 'waiting' && Date.now() - room.a_seen.getTime() > WAIT_FRESH_MS) {
+      const [troca] = await q<RoomRow>('UPDATE arcade_rooms SET a_id = $2, a_name = $3, a_rating = $4, a_seen = now(), updated_at = now() WHERE id = $1 RETURNING *', [room.id, player.id, player.name, rating], c)
+      return view(troca, 'a', Date.now())
+    }
     return joinRoom(c, room, player, rating)
   })
 }
@@ -583,6 +588,8 @@ export async function leaveRoom(player: Player, roomId: string, soEspera = false
     const side = sideOf(room, player.id)
     if (room.status === 'waiting') {
       if (room.mode === 'casual') await q("UPDATE arcade_rooms SET status = 'cancelled' WHERE id = $1", [room.id], c)
+      // no evento a sala fica (quem esperou vence se ninguém vier), mas marcada como vazia
+      else await q('UPDATE arcade_rooms SET a_seen = to_timestamp(0) WHERE id = $1', [room.id], c)
       room.status = room.mode === 'casual' ? 'cancelled' : room.status
     } else if (room.status === 'active' && !soEspera) {
       await finalize(c, room, other(side), 'desistência')

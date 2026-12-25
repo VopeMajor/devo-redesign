@@ -88,7 +88,7 @@ export async function POST(req: Request) {
       case 'register':
         return Response.json(await registerEntry(player, s('eventId')))
       case 'bet':
-        return Response.json(await placeBet(player, s('duelId'), s('pick'), Number(body.amount)))
+        return Response.json(await placeBet(player, s('duelId'), s('pick'), Number(body.amount), Number(body.odds) || 0))
       case 'tutorial': {
         const gameId = s('gameId')
         if (!isGameId(gameId)) throw new ArcadeError('Jogo inválido.')

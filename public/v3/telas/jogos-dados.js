@@ -50,7 +50,7 @@ const JAVALI_FIM = { treino: 'Treino é por conta da casa. A próxima, querid{o|
 const JAVALI_AGENDA = 'Aqui ninguém aposta dinheiro. Aposta-se Tempo. Muito mais divertido.';
 const REGRA = { casual: 'Pontos de ranking = 20% do placar (até 250) + 40 por vitória, 20 por empate ou 10 por derrota.', evento: 'Em evento, pontos de ranking = placar + bônus do evento.', treino: 'Treino contra o bot não vale ranking nem Tempo.' };
 const APOSTA = { valores: [5, 15, 30, 60, 120, 240], reserva: 30 }, PREMIOS = [['1º', 12], ['2º', 8], ['3º', 5], ['4º ao 10º', 2], ['11º ao 50º', 1]], CRITICO = 360;
-const ORDEM = ['chess', 'bluff', 'ink-run', 'hot-bomb'], ART = { chess: 'cavalos', bluff: 'revolver', 'ink-run': 'tinteiro', 'hot-bomb': 'bomba' };
+const ORDEM = ['chess', 'bluff', 'ink-run', 'hot-bomb'], ART = { chess: 'xadrez', bluff: 'blefe', 'ink-run': 'fuga', 'hot-bomb': 'bomba' };
 let dif = 0;   // o relógio que vale é o do servidor
 const AG = () => Date.now() + dif;
 const status = (e, now = AG()) => e.cancelada ? 'CANCELLED' : now < e.abre ? 'UPCOMING' : now < e.fecha ? 'REGISTRATION' : now < e.ini ? 'LOCKED' : now < e.fim ? 'LIVE' : 'FINISHED';

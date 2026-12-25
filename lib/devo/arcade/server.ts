@@ -566,7 +566,7 @@ async function duelViews(eventIds: string[], player: Player): Promise<DuelView[]
           bettors: s.bettors,
           isMe: pid === player.id,
           isBot: !pid,
-          wins: Math.max(0, Math.round((s.rating - 800) / 40)),
+          wins: Math.max(0, Math.round((s.rating - 1000) / 20)),
         }
       }),
       myBet: bet ? { pick: bet.pick_name, amount: bet.amount, odds: Number(bet.odds), status: bet.status, payout: bet.payout } : null,
@@ -676,7 +676,7 @@ export async function getBetBoard(player: Player) {
   }
 }
 
-export async function placeBet(player: Player, duelId: string, pick: string, rawAmount: number) {
+export async function placeBet(player: Player, duelId: string, pick: string, rawAmount: number, seen = 0) {
   const amount = Math.floor(Number(rawAmount))
   if (!Number.isFinite(amount) || amount < 5 || amount > 240) throw new ArcadeError('Aposte entre 5 minutos e 4 horas do seu Tempo.')
   const [d] = await q<DuelRow>('SELECT * FROM arcade_duels WHERE id = $1', [duelId])
@@ -693,6 +693,8 @@ export async function placeBet(player: Player, duelId: string, pick: string, raw
   await ensureProfile(player.id)
   const [view] = (await duelViews([e.id], player)).filter((x) => x.id === duelId)
   const odds = view?.sides.find((s) => s.name === pick)?.odds ?? 1.5
+  // a cotação que o jogador leu veio junto: se piorou nesse meio-tempo, recusa sem cobrar
+  if (seen && odds < seen - 0.001) throw new ArcadeError(`A cotação mudou para ${odds.toFixed(2).replace('.', ',')}×. Confira e aposte de novo.`)
   const cost = amount * MINUTE
   return tx(async (c) => {
     const [aberto] = await q<{ winner_name: string | null }>('SELECT winner_name FROM arcade_duels WHERE id = $1 FOR UPDATE', [duelId], c)

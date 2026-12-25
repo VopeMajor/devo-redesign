@@ -8,7 +8,7 @@ import type { SubirResposta, TorreEstado, TorresPayload } from '@/lib/devo/torre
 import { CATEGORIA_RESULTADO_LABEL, POCO_LIXO, type PocoPayload, type PocoResultado } from '@/lib/devo/poco'
 import dynamic from 'next/dynamic'
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ambienteEntra, ambientePreferencia, calaSfx, setAmbientePreferencia, setMuted, startArcadeAmbience, stopAmbient, stopArcadeAmbience, stopMusic, type AmbientePreferencia } from '@/lib/devo/audio'
+import { ambienteEntra, ambientePreferencia, calaSfx, isMuted, setAmbientePreferencia, setArcadeAmbienceMuffled, setMuted, startArcadeAmbience, stopAmbient, stopArcadeAmbience, stopMusic, subscribeMuted, type AmbientePreferencia } from '@/lib/devo/audio'
 import { promptInstall, requestNotifications, sendTestPush, usePwa } from '@/lib/devo/pwa'
 import { ALL_RARITIES, CARDS, getCard, getCardArquetipo, getCardMeta, getCardPeso, getCardRadius, getCollections, PESO_TEXTO, RARITY_META } from '@/lib/devo/cards'
 import { stackInventory } from '@/components/devo/shared/deck-panel'
@@ -628,6 +628,11 @@ function Palco() {
   })
   // na partida, quem sai é o X do jogo, que pede confirmação: o voltar do aparelho não derruba ninguém
   useBackHandler(!!partida, () => {})
+  // e o teclado e o leitor de tela entram nela junto com quem joga
+  const caixaPartida = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (partida && (document.activeElement === document.body || document.activeElement?.tagName === 'IFRAME')) caixaPartida.current?.focus({ preventScroll: true })
+  }, [partida])
   // fechou uma tela da versão atual: a do quadro confere de novo o que ela pode ter mudado (boneco, moldura, itens)
   const haviaCima = useRef(false)
   useEffect(() => {
@@ -712,7 +717,23 @@ function Palco() {
     return { ...p, owner: !!p.owner }
   }, [dispatch])
   /* ---- a Sala de Jogos: o painel, as apostas e o registro; o Tempo que o servidor guardou entra no pulso ---- */
-  const sala = useRef<{ settings: Record<string, string>; roomId: string | null; pronta: MatchStart | null; premio: Dashboard['claim'] }>({ settings: {}, roomId: null, pronta: null, premio: null })
+  const sala = useRef<{ settings: Record<string, string>; roomId: string | null; pronta: MatchStart | null; premio: Dashboard['claim']; som?: boolean }>({ settings: {}, roomId: null, pronta: null, premio: null })
+  /** O fundo sonoro da Sala: só com a tela aberta, à vista e com o som ligado. */
+  const musicaDaSala = useCallback(() => {
+    if (sala.current.som && !document.hidden && !isMuted() && ambientePreferencia() !== 'desligado') {
+      startArcadeAmbience()
+      if (partidaRef.current) setArcadeAmbienceMuffled(true)
+    } else stopArcadeAmbience()
+  }, [])
+  useEffect(() => {
+    document.addEventListener('visibilitychange', musicaDaSala)
+    const solta = subscribeMuted(musicaDaSala)
+    return () => {
+      document.removeEventListener('visibilitychange', musicaDaSala)
+      solta()
+      stopArcadeAmbience()
+    }
+  }, [musicaDaSala])
   const leSala = useCallback(
     async <T,>(url: string) => {
       const { r, j } = await comPrazo(url, { cache: 'no-store' })
@@ -1140,8 +1161,8 @@ function Palco() {
             void TRAZ_JOGO[String(c.jogo)]?.().catch(() => {})
             return { ok: true }
           case 'som':
-            if (c.on && ambientePreferencia() !== 'desligado') startArcadeAmbience()
-            else stopArcadeAmbience()
+            sala.current.som = !!c.on
+            musicaDaSala()
             return { ok: true }
           case 'javali':
             dispatch({ type: 'JAVALI_MET' })
@@ -1185,7 +1206,7 @@ function Palco() {
           }
           case 'apostar': {
             const min = Number(c.minutos) || 0
-            const vai = () => manda({ action: 'bet', duelId: c.duelo, pick: c.em, amount: min })
+            const vai = () => manda({ action: 'bet', duelId: c.duelo, pick: c.em, amount: min, odds: Number(c.odd) || 0 })
             let repetiu = false
             try {
               const j = await vai().catch((e: Error) => {
@@ -1271,7 +1292,10 @@ function Palco() {
             sala.current.roomId = null
             // o jogo entra já carregado, no lugar da cortina; se demorar demais, abre mesmo assim e mostra o que houver
             await Promise.race([Promise.all([trazPartida(), TRAZ_JOGO[start.gameId]?.()]).catch(() => {}), new Promise((ok) => window.setTimeout(ok, 12_000))])
-            const f = await new Promise<FimDePartida>((fim) => setPartida({ start, fim }))
+            const f = await new Promise<FimDePartida>((fim) => {
+              setPartida({ start, fim })
+              ;(c.abriu as (() => void) | undefined)?.()
+            })
             return { ok: true, ...f }
           }
           default:
@@ -1514,7 +1538,7 @@ function Palco() {
         </div>
       )}
       {partida && (
-        <div className="v3-partida">
+        <div className="v3-partida" ref={caixaPartida} role="region" aria-label={`Partida de ${GAMES[partida.start.gameId].name}`} tabIndex={-1}>
           <NaoAbriu key={partida.start.matchId} onFechar={() => acabaPartida({ tipo: 'falha' })}>
             <V3Partida start={partida.start} settings={sala.current.settings} onTempo={(ms) => dispatch({ type: 'ADD_TIME', ms })} onFim={acabaPartida} />
           </NaoAbriu>
