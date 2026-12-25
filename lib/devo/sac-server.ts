@@ -213,7 +213,8 @@ export async function sacResponder(atorId: string, idRaw: unknown, textoRaw: unk
     const r = await travado(c, id)
     if (r.encerrado_em) throw new RecordError('Este pedido já foi encerrado. Reabra para responder.', 409)
     await grava(c, id, ator.id, true, texto, idem)
-    await run(c, 'UPDATE sac_chamados SET resposta_em = clock_timestamp() WHERE id = $1', [id])
+    // a mesma hora da mensagem: a pessoa lê até a última fala que viu, e uma hora mais nova deixaria o aviso aceso para sempre
+    await run(c, 'UPDATE sac_chamados SET resposta_em = (SELECT max(em) FROM sac_mensagens WHERE chamado_id = $1 AND da_equipe) WHERE id = $1', [id])
     await anota(c, ator.id, 'sac.respondido', r.player_id, { chamado: id, assunto: r.assunto })
     return r
   })
