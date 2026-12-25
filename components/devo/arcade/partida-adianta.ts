@@ -1,6 +1,6 @@
 import { V3_PARTIDAS } from '@/lib/devo/v3-quadro'
 
-/** As folhas com que cada partida abre, com a mesma escolha que a página dela faz (public/v3/partida/<jogo>-palco.js). */
+/** As folhas com que cada partida abre, com a mesma escolha que a página dela faz (public/v3/partida/<jogo>-palco.js, ou o `carrega` de blefe.js). */
 const FOLHAS: Record<string, () => string[]> = {
   'ink-run': () => {
     const leve = matchMedia('(max-width:760px),(max-height:500px)').matches ? '-m' : ''
@@ -11,6 +11,14 @@ const FOLHAS: Record<string, () => string[]> = {
       ...['fu3-onda-abre', 'fu3-ta-pula', 'fu3-em-olha', 'fu-b-sair', 'fu-b-faixa', 'fu-b-tinta', 'fu-b-tatu', 'fu-b-ema', 'fu-b-quadro', 'fu-b-truque', 'fu-e-olhos', 'xi-ajustes', 'xi-chat', 'bq-h-mancha', 'bq-h-placa2'].map((n) => `/v3/img-jogos/${n}.webp`),
     ]
   },
+  // valendo o oponente é sempre a raposa; o Javali só joga no treino, que não espera em fila
+  bluff: () =>
+    [
+      matchMedia('(orientation:portrait) and (max-width:900px)').matches ? 'bf-mesa-m' : 'bf-mesa',
+      ...['calma', 'pisca', 'pensa', 'joga', 'ri', 'pega', 'cheia', 'orgulho'].map((p) => `bf-ra-${p}`),
+      ...['tambor', 'bala', 'bala2', 'placa', 'monte', 'lampada', 'cone', 'poca', 'corrente', 'vela', 'fumaca', 'tinta', 'estouro', 'verso', 'papel-v', 'papel-d', 'aro', 'fumo', 'capsula', 'fig-j', 'fig-q', 'fig-k'].map((n) => `bf-${n}`),
+      ...['bq-h-placa', 'bq-h-placa2', 'bq-h-mancha', 'bq-h-janela', 'bq-h-sair', 'bq-h-aro', 'xz-t-papel', 'xi-ampulheta', 'xi-ajustes', 'xi-chat'],
+    ].map((n) => `/v3/img-jogos/${n}.webp`),
 }
 
 const feito = new Set<string>()

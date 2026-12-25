@@ -10,8 +10,8 @@ type Pair<T> = { a: T; b: T }
 
 /** Do par formado ao começo: dá tempo de ler com quem se joga, da cortina e do jogo carregar antes do 3-2-1. */
 const COUNTDOWN_MS = 6500
-/** Quem precisa de mais tempo entre formar a sala e valer: a Fuga mostra os comandos e ainda conta 3, 2, 1. */
-const LARGADA_MS: Partial<Record<GameId, number>> = { 'ink-run': 10_000 }
+/** Quem precisa de mais tempo entre formar a sala e valer: a Fuga mostra os comandos, o Blefe as regras, e os dois ainda contam 3, 2, 1. */
+const LARGADA_MS: Partial<Record<GameId, number>> = { 'ink-run': 10_000, bluff: 13_000 }
 const ABANDON_MS = 45_000 // celular bloqueado ou outra aba por alguns segundos não vira derrota
 const WAIT_FRESH_MS = 12_000
 /** Relógio total por jogador (10 min). Só corre na vez de quem joga; para quando ele faz o lance. */
@@ -279,9 +279,10 @@ type Action =
   | { type: 'resign' }
   | { type: 'pos'; x: number; y: number; h: number }
   | { type: 'tag' }
-  | { type: 'bplay'; ids: number[] }
-  | { type: 'bcall' }
-  | { type: 'bpass' }
+  /** `seq`: o último lance que o jogador viu. O mesmo pedido mandado de novo não vale para a vez seguinte. */
+  | { type: 'bplay'; ids: number[]; seq?: number }
+  | { type: 'bcall'; seq?: number }
+  | { type: 'bpass'; seq?: number }
 
 function parseAction(raw: unknown): Action {
   const a = (raw ?? {}) as Record<string, unknown>
@@ -302,11 +303,11 @@ function parseAction(raw: unknown): Action {
       return {
         type: 'bplay',
         ids: Array.isArray(a.ids) ? a.ids.filter((x): x is number => Number.isInteger(x) && x >= 0 && x < 52).slice(0, 4) : [],
+        seq: Number.isInteger(a.seq) ? (a.seq as number) : undefined,
       }
     case 'bcall':
-      return { type: 'bcall' }
     case 'bpass':
-      return { type: 'bpass' }
+      return { type: a.type, seq: Number.isInteger(a.seq) ? (a.seq as number) : undefined }
     default:
       throw new ArcadeError('Ação inválida.')
   }
@@ -355,9 +356,11 @@ async function applyAction(c: PoolClient, room: RoomRow, side: Side, action: Act
   }
 
   if (room.game_id === 'bluff') {
+    if (action.type !== 'bplay' && action.type !== 'bcall' && action.type !== 'bpass') return
     const s = room.state as unknown as BluffState
+    if (action.seq !== undefined && action.seq !== s.seq) return
     const ok =
-      action.type === 'bplay' ? bluffPlay(s, side, action.ids, now) : action.type === 'bcall' ? bluffCall(s, side, now) : action.type === 'bpass' ? bluffPass(s, side, now) : false
+      action.type === 'bplay' ? bluffPlay(s, side, action.ids, now) : action.type === 'bcall' ? bluffCall(s, side, now) : bluffPass(s, side, now)
     if (!ok) return
     if (s.winner) return finalize(c, room, s.winner, action.type === 'bcall' ? 'mão vazia' : 'blefe aceito')
     return saveState(c, room)

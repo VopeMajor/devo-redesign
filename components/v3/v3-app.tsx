@@ -91,7 +91,10 @@ const trazPartida = () => import('./v3-partida')
 const TRAZ_JOGO: Record<string, () => Promise<unknown>> = {
   chess: () => import('@/components/devo/arcade/games/quick-chess'),
   'hot-bomb': () => import('@/components/devo/arcade/games/hot-bomb'),
-  bluff: () => import('@/components/devo/arcade/games/bluff'),
+  bluff: () => {
+    adiantaPartida('bluff')
+    return import('@/components/devo/arcade/games/bluff')
+  },
   'ink-run': () => {
     adiantaPartida('ink-run')
     return import('@/components/devo/arcade/games/ink-run')

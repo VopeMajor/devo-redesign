@@ -1,14 +1,11 @@
 import { rng, type Side } from './games'
 
 /**
- * Motor puro do Blefe. O estado completo só existe no servidor (ou no navegador, no treino);
- * cada jogador recebe `bluffView`, que nunca contém a mão adversária nem as cartas da pilha.
+ * Motor puro do Blefe valendo. O estado completo só existe no servidor; cada jogador recebe `bluffView`, que nunca
+ * contém a mão adversária nem as cartas da pilha. A tela e o treino contra a máquina são de public/v3 (partida/blefe.js e
+ * telas/blefe-regras.js, com estas mesmas regras: mudou aqui, muda lá).
  */
 
-export const BLUFF_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
-export const BLUFF_SUITS = ['♠', '♥', '♦', '♣']
-/** Máximo de cartas recolhidas por castigo; o resto da pilha queima. */
-export const BLUFF_CAP = 6
 export const BLUFF_BULLETS = 3
 export const BLUFF_TURN_MS = 25_000
 /** Tolerância de latência antes do servidor jogar no lugar de quem estourou o tempo. */
@@ -29,7 +26,6 @@ export type BluffEvent =
       rank: number
       loser: Side
       taken: number
-      burned: number
       bullet: 'lost' | 'back'
       left: number
     }
@@ -48,6 +44,8 @@ export type BluffState = {
   holdUntil: number
   seq: number
   ev: BluffEvent | null
+  /** Os últimos lances, para quem reabre a partida ou volta de uma queda saber o que perdeu. Falta nas salas antigas. */
+  hist?: BluffEvent[]
   winner: Side | null
   calls: Pair<number>
   hits: Pair<number>
@@ -55,6 +53,11 @@ export type BluffState = {
 }
 
 const other = (s: Side): Side => (s === 'a' ? 'b' : 'a')
+
+function anota(s: BluffState, ev: BluffEvent) {
+  s.ev = ev
+  s.hist = [...(s.hist ?? []), ev].slice(-6)
+}
 
 export function bluffRevealMs(n: number) {
   return Math.round((n * 0.6 + 0.95 + 2.8) * 1000)
@@ -111,7 +114,7 @@ export function bluffPlay(s: BluffState, side: Side, ids: number[], now: number,
   s.hands[side] = hand.filter((c) => !ids.includes(c.id))
   s.pile = s.pile.concat(picked)
   s.last = { side, n: picked.length, rank: s.rk, cards: picked }
-  s.ev = { seq: ++s.seq, t: 'play', side, n: picked.length, rank: s.rk, auto }
+  anota(s, { seq: ++s.seq, t: 'play', side, n: picked.length, rank: s.rk, auto })
   s.rk = (s.rk + 1) % 13
   s.turn = other(side)
   s.turnAt = now
@@ -129,11 +132,11 @@ export function bluffCall(s: BluffState, side: Side, now: number) {
     s.caught[L.side] += 1
   }
   const loser = truth ? side : L.side
-  const taken = s.pile.slice(-BLUFF_CAP)
-  const burned = s.pile.length - taken.length
+  // a mesa inteira vai para quem perdeu a disputa
+  const taken = s.pile
   s.hands[loser] = sortHand(s.hands[loser].concat(taken))
   s.pile = []
-  s.ev = {
+  anota(s, {
     seq: ++s.seq,
     t: 'call',
     caller: side,
@@ -143,10 +146,9 @@ export function bluffCall(s: BluffState, side: Side, now: number) {
     rank: L.rank,
     loser,
     taken: taken.length,
-    burned,
     bullet: truth ? 'lost' : 'back',
     left: s.bul[side],
-  }
+  })
   s.last = null
   s.holdUntil = now + bluffRevealMs(L.cards.length)
   s.turnAt = s.holdUntil
@@ -157,7 +159,7 @@ export function bluffCall(s: BluffState, side: Side, now: number) {
 export function bluffPass(s: BluffState, side: Side, now: number, auto = false) {
   if (!bluffCanAct(s, side, now) || !s.last || !bluffPending(s)) return false
   s.winner = s.last.side
-  s.ev = { seq: ++s.seq, t: 'pass', side, auto }
+  anota(s, { seq: ++s.seq, t: 'pass', side, auto })
   return true
 }
 
@@ -189,6 +191,7 @@ export function bluffView(s: BluffState, side: Side) {
     turnAt: s.turnAt,
     holdUntil: s.holdUntil,
     ev: s.ev,
+    hist: s.hist ?? [],
     winner: s.winner,
     calls: s.calls,
     hits: s.hits,
@@ -210,47 +213,4 @@ export function bluffScore(s: BluffState, side: Side) {
       bulletsLeft: s.bul[side],
     },
   }
-}
-
-/** Bot do treino: a mesma heurística do protótipo, adaptada para mesa de dois. */
-export function bluffBotMove(s: BluffState, side: Side, now: number, rand: () => number = Math.random) {
-  const L = s.last
-  const hand = s.hands[side]
-  const bl = s.bul[side]
-  if (L) {
-    const liarN = s.hands[L.side].length
-    const mine = hand.filter((c) => c.r === L.rank).length
-    const sure = mine + L.n > 4
-    if (bl > 0) {
-      let pr: number
-      if (sure) pr = 1
-      else if (liarN === 0) pr = 0.9
-      else {
-        pr = [0, 0.05, 0.12, 0.25, 0.4][L.n]
-        if (liarN <= 2) pr += 0.2
-        pr += Math.min(s.pile.length, 20) / 200
-        if (hand.length > 14) pr -= 0.1
-        if (bl === 1) pr *= 0.55
-        else if (bl === 2) pr *= 0.85
-      }
-      if (rand() < pr) return bluffCall(s, side, now)
-    }
-    if (liarN === 0) return bluffPass(s, side, now)
-  }
-  const rk = s.rk
-  const own = hand.filter((c) => c.r === rk)
-  let pick: BluffCard[] = []
-  if (own.length) {
-    let k = own.length
-    if (k > 1 && rand() < 0.25) k = 1 + Math.floor(rand() * k)
-    pick = own.slice(0, k)
-  }
-  let extra = 0
-  if (!own.length) extra = 1 + (rand() < 0.5 ? 1 : 0) + (rand() < 0.25 ? 1 : 0)
-  else if (pick.length < 4 && hand.length > pick.length && rand() < 0.22) extra = 1
-  if (extra) {
-    const rest = hand.filter((c) => !pick.includes(c)).sort((x, y) => ((y.r - rk + 13) % 13) - ((x.r - rk + 13) % 13))
-    pick = pick.concat(rest.slice(0, Math.min(extra, 4 - pick.length)))
-  }
-  return bluffPlay(s, side, pick.map((c) => c.id), now)
 }

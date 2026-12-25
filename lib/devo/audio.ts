@@ -18,9 +18,6 @@ export type Sfx =
   | 'chess-tick'
   | 'card'
   | 'card-select'
-  | 'bluff-shot'
-  | 'bluff-true'
-  | 'bluff-lie'
   | 'crush'
   | 'curtain'
   | 'chirp'
@@ -448,20 +445,6 @@ export function playSfx(kind: Sfx) {
     case 'card-select':
       noise(0.03, { gain: 0.05, freq: 3600, q: 4 })
       tone(880, 0.05, { gain: 0.02, type: 'triangle' })
-      break
-    case 'bluff-shot':
-      noise(0.35, { gain: 0.3, freq: 900, q: 0.6, sweepTo: 180 })
-      tone(110, 0.3, { gain: 0.22, type: 'sine', slideTo: 40 })
-      tone(1760, 0.6, { gain: 0.01, delay: 0.05 })
-      break
-    case 'bluff-true':
-      tone(160, 0.5, { gain: 0.1, type: 'sawtooth', slideTo: 70 })
-      tone(233.1, 0.7, { gain: 0.04, type: 'triangle', delay: 0.08 })
-      break
-    case 'bluff-lie':
-      tone(523.3, 0.18, { gain: 0.08 })
-      tone(784, 0.28, { gain: 0.08, delay: 0.12 })
-      tone(1046.5, 0.5, { gain: 0.05, delay: 0.24 })
       break
   }
 }

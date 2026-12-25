@@ -305,6 +305,43 @@ await test('Blefe: a sala enviada a cada jogador tem seed 0 e não contém a mã
   }
 })
 
+await test('Blefe: quem perde a disputa leva a mesa inteira, e o mesmo pedido mandado de novo não joga duas vezes', async () => {
+  const { roomId } = await parear(E, F, 'bluff')
+  try {
+    await iniciadaHa(roomId, 3)
+    // o relógio da primeira vez fica no estado: sem isto as jogadas seriam cedo demais
+    await q(`UPDATE arcade_rooms SET state = state || jsonb_build_object('turnAt', $2::bigint, 'holdUntil', $2::bigint) WHERE id = $1`, [roomId, Date.now() - 2000])
+    const quem = (l) => (l === 'a' ? E : F)
+    let r = await sala(roomId)
+    // oito jogadas de uma carta, sempre a que não é a pedida: a mesa passa de seis cartas e a última é mentira
+    let ultima = null
+    for (let i = 0; i < 8; i++) {
+      const s = r.state
+      const act = { type: 'bplay', ids: [s.hands[s.turn].find((c) => c.r !== s.rk).id], seq: s.seq }
+      ultima = { lado: s.turn, act }
+      const v = await quem(s.turn).arcade('room', { roomId, act })
+      assert(v.status === 200 && v.json.state.ev?.seq === i + 1 && v.json.state.pileN === i + 1, `jogada ${i + 1}: ${v.text.slice(0, 200)}`)
+      assert(v.json.state.hist.length === Math.min(6, i + 1), `histórico curto (${v.json.state.hist.length})`)
+      r = await sala(roomId)
+    }
+    const outra = await quem(ultima.lado).arcade('room', { roomId, act: ultima.act })
+    assert(outra.json.state.ev.seq === 8 && outra.json.state.pileN === 8, 'o pedido repetido não conta')
+    const s = r.state
+    const antes = { ...s.hands }
+    const velho = await quem(s.turn).arcade('room', { roomId, act: { type: 'bcall', seq: 3 } })
+    assert(velho.json.state.ev.seq === 8, 'chamada com lance velho não vale')
+    const c = await quem(s.turn).arcade('room', { roomId, act: { type: 'bcall', seq: 8 } })
+    const ev = c.json.state.ev
+    assert(ev.t === 'call' && !ev.truth && ev.loser === ultima.lado && ev.taken === 8 && !('burned' in ev), `revelação: ${JSON.stringify(ev)}`)
+    const d = (await sala(roomId)).state
+    assert(d.hands[ultima.lado].length === antes[ultima.lado].length + 8 && d.pile.length === 0, `a mesa inteira foi para quem mentiu (${d.hands[ultima.lado].length})`)
+    assert(d.hands.a.length + d.hands.b.length === 52, 'nenhuma carta queima')
+    assert(d.bul[s.turn] === 3, 'quem acertou fica com a bala')
+  } finally {
+    await E.arcade('leave', { roomId })
+  }
+})
+
 /* ------------------------------------------------------------- Fuga da Tinta */
 await test('Fuga da Tinta: o servidor refaz a corrida, quem a tinta pega perde e a corrida do outro não sai', async () => {
   const { roomId, viewB } = await parear(G, H, 'ink-run')
