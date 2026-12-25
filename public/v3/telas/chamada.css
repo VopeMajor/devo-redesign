@@ -26,7 +26,8 @@
 .ml-fig .po::before{content:"";position:absolute;inset:0 0 -100%;background:radial-gradient(circle 1.6px at 12% 20%,#d9eaff 60%,transparent),radial-gradient(circle 1.1px at 28% 62%,#d9eaff 60%,transparent),radial-gradient(circle 1.8px at 44% 8%,#9cc8ff 60%,transparent),radial-gradient(circle 1.2px at 61% 44%,#d9eaff 60%,transparent),radial-gradient(circle 1.6px at 76% 78%,#9cc8ff 60%,transparent),radial-gradient(circle 1.1px at 90% 30%,#d9eaff 60%,transparent);background-size:100% 50%;animation:chPo 7s linear infinite}
 @keyframes chLente{50%{opacity:.7}}@keyframes chFeixe{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}@keyframes chGira{to{rotate:360deg}}@keyframes chPo{to{transform:translateY(-50%)}}
 @media (min-width:761px){.ch-veu .ml-fig{bottom:calc(var(--cxh,248px) + 36px);width:min(620px,55vh)}}
-@media (max-width:760px){.ml-fig .aro{width:74%}.ch-veu .ml-fig{margin-bottom:10px}}
+@media (max-width:760px){.ml-fig .aro{width:74%}}
+@media (max-width:760px) and (orientation:portrait){.ch-veu.ch-veu .ml-fig{bottom:calc(var(--cxh,268px) + 18px)}}
 @keyframes chVarre{0%{transform:translateY(-302%)}70%,100%{transform:translateY(524%)}}
 @keyframes chTreme{0%,61%,65%,100%{opacity:0}62%{opacity:.75;clip-path:inset(38% 0 55% 0);transform:translateX(7px)}63%{opacity:.7;clip-path:inset(63% 0 31% 0);transform:translateX(-9px)}64%{opacity:.6;clip-path:inset(20% 0 76% 0);transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.ch-veu .ml-fig *,.ch-veu .ml-fig ::before,.ch-veu .ml-fig ::after{animation:none}}html.foto .ch-veu .ml-fig *,html.foto .ch-veu .ml-fig ::before,html.foto .ch-veu .ml-fig ::after{animation:none}
