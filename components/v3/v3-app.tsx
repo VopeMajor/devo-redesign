@@ -9,7 +9,7 @@ import type { SubirResposta, TorreEstado, TorresPayload } from '@/lib/devo/torre
 import { CATEGORIA_RESULTADO_LABEL, POCO_LIXO, type PocoPayload, type PocoResultado } from '@/lib/devo/poco'
 import dynamic from 'next/dynamic'
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ambienteEntra, ambientePreferencia, calaSfx, isMuted, setAmbientePreferencia, setArcadeAmbienceMuffled, setMuted, startArcadeAmbience, stopAmbient, stopArcadeAmbience, stopMusic, subscribeMuted, type AmbientePreferencia } from '@/lib/devo/audio'
+import { ambienteEntra, ambientePreferencia, calaSfx, isMuted, playMusic, preloadMusic, setAmbientePreferencia, setArcadeAmbienceMuffled, setMuted, startArcadeAmbience, stopAmbient, stopArcadeAmbience, stopMusic, subscribeMuted, type AmbientePreferencia } from '@/lib/devo/audio'
 import { promptInstall, requestNotifications, sendTestPush, usePwa } from '@/lib/devo/pwa'
 import { ALL_RARITIES, CARDS, getCard, getCardArquetipo, getCardMeta, getCardPeso, getCardRadius, getCollections, PESO_TEXTO, RARITY_META } from '@/lib/devo/cards'
 import { stackInventory } from '@/components/devo/shared/deck-panel'
@@ -415,6 +415,8 @@ function Palco({ capa }: { capa: boolean }) {
     setAmbiente(ambientePreferencia())
     try {
       if (localStorage.getItem(SOM) === '0') setMuted(true)
+      // o círculo do Começar ainda vai aparecer: a trilha chega pronta ao toque
+      if (sessionStorage.getItem('devo-sis-comecou') !== '1') preloadMusic()
     } catch {}
   }, [])
   useEffect(() => {
@@ -1522,6 +1524,8 @@ function Palco({ capa }: { capa: boolean }) {
           localStorage.setItem(SOM, on ? '1' : '0')
         } catch {}
       },
+      // a trilha do Começar: uma vez, do início, no gesto de quem abre o Sistema
+      musica: () => playMusic(),
       ambiente: (v: AmbientePreferencia) => {
         setAmbientePreferencia(v, false)
         setAmbiente(v)

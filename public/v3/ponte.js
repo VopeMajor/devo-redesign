@@ -41,7 +41,7 @@
     checkin: async alvo => { const r = limpa(await P.checkin(alvo)); PONTE.d = limpa(P.estado()); return r }, recarrega: q => P.recarrega(q),
     roteiro: id => limpa(P.roteiro(id)), chama: (id, rever) => P.chama(id, rever), fimChamada: fim => P.fimChamada(fim),
     cerimoniou: ids => { P.cerimoniou(ids) },
-    limpaAvisos: () => P.limpaAvisos(), som: on => P.som(on), ambiente: v => P.ambiente(v),
+    limpaAvisos: () => P.limpaAvisos(), som: on => P.som(on), musica: () => P.musica(), ambiente: v => P.ambiente(v),
     instala: () => P.instala(), notificacoes: () => P.notificacoes(), testa: () => P.testa(),
   };
   const solta = [P.assina(() => { PONTE.d = limpa(P.estado()); document.dispatchEvent(new CustomEvent('ponte')) })];

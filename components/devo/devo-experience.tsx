@@ -180,7 +180,8 @@ function DevoRoot({ v3 }: { v3: boolean }) {
               })
               return
             }
-            playMusic()
+            // no v3 a trilha toca no Começar do Sistema, que é outra página
+            if (!v3 || antigo) playMusic()
             transition('Reconectando', () => dispatch({ type: 'SET_PHASE', phase: 'os' }))
           }}
         />
@@ -206,6 +207,8 @@ function DevoRoot({ v3 }: { v3: boolean }) {
           onProgress={(index) => dispatch({ type: 'STORY', story: { part: 'tutorial', index } })}
           onFinish={() =>
             transition('Inicializando DEVO', () => {
+              // no v3 a cortesia aparece dentro do Sistema (public/v3/telas/oferta.js)
+              if (v3 && !antigo) window.sessionStorage.setItem('devo-oferta', '1')
               dispatch({ type: 'SET_PHASE', phase: 'os' })
               window.setTimeout(() => setOfferPwa(true), 1600)
             })

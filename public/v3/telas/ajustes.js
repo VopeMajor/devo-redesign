@@ -21,7 +21,7 @@
       el.innerHTML = `
 <section class="aj-som sis-janela" id="ajSom" aria-labelledby="ajSomT">${LUZ}
   <header class="cab"><span class="ex">${ICONE.som}</span><h2 id="ajSomT">Som</h2></header>
-  <div class="aj-linha"><div class="txt"><strong>Sons</strong><small>Os sons do Sistema.</small></div>${switchH('ajSons', SOM.ligado, 'Sons')}</div>
+  <div class="aj-linha"><div class="txt"><strong>Trilha e sons</strong><small>A música do Começar e os sons do Sistema.</small></div>${switchH('ajSons', SOM.ligado, 'Trilha e sons')}</div>
   <div class="aj-bloco"><p class="rot" id="ajAmbR">Som ambiente</p>${opcoes('amb', 'Som ambiente', [['auto', '1ª sessão', null, 'Só na primeira sessão'], ['ligado', 'Sempre'], ['desligado', 'Desligado']], amb)}</div>
   <div class="sis-div" aria-hidden="true"></div>
   <header class="cab sub"><span class="ex">${ICONE.lua}</span><h2 id="ajTemaT">Tema</h2></header>
