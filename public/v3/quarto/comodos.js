@@ -145,7 +145,7 @@
         mesinha: { rot: 'Mesinha', n: 'a mesinha do candelabro', marca: false, zona: [298, 194, 332, 214], olha: 3, alvo: [312, 202], caixa: [293, 118, 327, 186], ancora: [310, 112] },
       },
       entradas: {
-        rua: { pos: [52, 176], rota: [[52, 204]], dir: 0, calmo: [52, 204] },
+        rua: { pos: [52, 176], rota: [[52, 216]], dir: 0, calmo: [52, 216] },
         quarto: { pos: [440, 166], rota: [[446, 206]], dir: 0, calmo: [446, 206] },
         oficina: { pos: [482, 170], rota: [[482, 206]], dir: 0, calmo: [482, 206] },
       },

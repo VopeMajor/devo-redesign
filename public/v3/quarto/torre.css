@@ -223,7 +223,7 @@ html .revela-t .bt#rvPula{color:#e9f2ff;background:#0b1730;border-color:#6f9cc4}
   .veu-t .jan.sis-janela>header.cab .x{top:-6px;right:-4px}
   .fa-corpo{grid-template-columns:210px 1fr;gap:20px}
   .fa-k{display:none}
-  .fa-lista{gap:0}.fa-lista li,.fa-lista li[data-st]{min-height:0;height:min(44px,calc((100dvh - 96px)/7))}
+  .fa-lista{gap:0}.fa-lista li,.fa-lista li[data-st]{min-height:0;height:min(44px,calc((100dvh - 82px)/7))}
   .fa-lista .rn{width:26px;height:26px}
   .fa-ficha h2{font-size:22px;margin:2px 0 4px}.fa-npc{margin-bottom:8px}
   .fa-req,.fa-ch li{padding:4px 10px}.fa-ch{margin-top:4px;gap:4px}
@@ -239,3 +239,4 @@ html .revela-t .bt#rvPula{color:#e9f2ff;background:#0b1730;border-color:#6f9cc4}
 }
 #faSobe{transition:opacity .2s}.ficha-and.cedo #faSobe{opacity:.55}
 @media (max-width:380px){body.em-torre .onde .k{font-size:10px;letter-spacing:.04em}body.em-torre .barra-q{column-gap:6px}}
+@media (min-width:600px) and (max-height:560px){.fa-ficha{padding-top:10px}.fa-lista .tt{font-size:13px;letter-spacing:-.01em}.fa-corpo{grid-template-columns:226px 1fr}}

@@ -172,7 +172,9 @@ body.em-igreja:not(.por-tab) #cena:focus-visible{box-shadow:none}
 /* a fachada no celular: sem fio embaixo, o pé dela some no escuro */
 body.em-igreja[data-c=fachada] #cena{box-shadow:none}
 @media (max-width:760px) and (orientation:portrait){body.em-igreja[data-c=fachada] #cena{-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}}
-@media (max-width:760px) and (min-height:561px) and (max-height:700px){.al-pr button{min-height:38px}.al-de{display:none}}
+@media (max-width:760px) and (min-height:561px) and (max-height:700px){.al-pr button{min-height:38px}.al-pr button::before{inset:-3px 0}.al-de{display:none}}
 @media (min-width:600px) and (max-height:560px){.al-pr button{min-height:44px;margin-block:0;align-content:center}.al-pr:has(button){gap:2px}.ig-al .al-c{align-content:start}.al-c .al-vai{min-height:46px;max-height:56px}}
 /* altar no celular deitado: a oferenda, o nome e o texto inteiro cabem sem barra de rolagem */
 @media (min-width:600px) and (max-height:560px){.ig-al .al-c{scrollbar-width:none}.al-c:has(.al-of){grid-template-rows:auto auto minmax(0,1fr)}.al-of button{min-height:52px;height:66px}.al-of img{width:40px;height:40px}.al-c .al-fi h3{margin:4px 0 0;font-size:17px;line-height:1.2}.al-c .al-fi p{font-size:13px;line-height:1.4;min-height:0;align-self:start;margin:2px 0 0}}
+/* altar deitado: as chances ficam ao lado e não esticam a linha do título; o texto usa toda a altura */
+@media (min-width:600px) and (max-height:560px){.al-c:has(.al-of){grid-template-rows:auto auto minmax(0,1fr) auto}.al-c:has(.al-of) .al-fi .al-pr{grid-row:1/4}.al-c:has(.al-of) .al-vai{grid-row:4}.al-c:has(.al-of) .al-fi p{grid-row:3/5}}

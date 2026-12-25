@@ -193,7 +193,7 @@
   function quemPerto() { if (P.auto) return null; let m = null, md = 1e9; for (const [id, o] of Object.entries(OBJ)) if (dentro(o.zona, P.x, P.y) && (!o.exigeOlhar || P.r === o.olha)) { const d = Math.hypot(P.x - o.alvo[0], P.y - o.alvo[1]); if (d < md) { md = d; m = id } } return m }
   const anuncia = t => { const oe = $('#ondeEstou'); oe.textContent = ''; requestAnimationFrame(() => { oe.textContent = t }) };
   // o aviso dourado do Sistema (visível); quem lê a tela ouve o mesmo texto uma vez só, pelo #ondeEstou
-  function aviso(t) { SIS.toast(t); const u = $('#toasts').lastElementChild; if (u) u.setAttribute('aria-hidden', 'true') }
+  function aviso(t) { SIS.toast(t); setTimeout(marcasPos, 350); const u = $('#toasts').lastElementChild; if (u) u.setAttribute('aria-hidden', 'true') }
   const de = o => o.n.replace(/^o /, 'do ').replace(/^a /, 'da ').replace(/^os /, 'dos ').replace(/^as /, 'das ');
   function examina(id = perto) {
     if (!travado && !id) { SOM.tocar('passa', .2); anuncia(C.nada); return }
@@ -320,14 +320,14 @@
     portaFecha: async () => { const n = NPC[QV]; n.ator.olha(3); await espera(250); await galoMostra(false); somCena.fecha(); foco = null },
   };
   /* Simon, o carteiro: a campainha, o olho mágico, a porta; ele pode entrar pela casa (a passagem) e volta à entrada */
-  const olhoM = camada('olho-m'); olhoM.innerHTML = '<img src="/v3/quarto/img/olho-magico.webp" alt="">'; $('#mundo').append(olhoM);
+  const olhoM = camada('olho-m'); olhoM.innerHTML = '<img alt="">'; $('#mundo').append(olhoM);
   const olhoFecha = () => { olhoM.classList.remove('on'); document.body.classList.remove('no-olho') };
   Object.assign(PALCO, {
     toca: () => { olhoFecha(); if (C.entradas) vira(3); somCena.campainha() },
     olho: () => { vira(3); olhoM.classList.add('on'); document.body.classList.add('no-olho') },
-    simonPorta: async () => { olhoFecha(); somCena.porta(); await jogadorVai([[96, 212], [128, 218]], 1); vira(1); foco = null; galoEm(52, 178, 0); await galoMostra(true); await galoVai([[56, 208]], 2) },
+    simonPorta: async () => { olhoFecha(); somCena.porta(); await jogadorVai([[96, 212], [128, 218]], 1); vira(1); foco = null; galoEm(52, 178, 0); await galoMostra(true); await galoVai([[56, 218]], 2) },
     simonEntra: async () => { foco = olhaGalo; await galoVai([[84, 200], [300, 202], [330, 197], [460, 198], [482, 198], [482, 178]], 3); await galoMostra(false); foco = null; vira(2) },
-    simonVolta: async () => { foco = olhaGalo; galoEm(482, 178, 0); await galoMostra(true); await galoVai([[482, 200], [330, 199], [300, 203], [84, 202], [56, 208]], 2); vira(1); foco = null },
+    simonVolta: async () => { foco = olhaGalo; galoEm(482, 178, 0); await galoMostra(true); await galoVai([[482, 200], [330, 199], [300, 203], [84, 212], [56, 218]], 2); vira(1); foco = null },
     simonSai: async () => { await galoVai([[52, 186]], 3); await galoMostra(false); somCena.fecha() },
   });
   const SEM_MONTAR = new Set(['portaAtras', 'tempo', 'revela', 'luzPisca']);   // ao retomar, som e clarão não se repetem (a campainha acende a sala: monta, muda)
@@ -340,10 +340,13 @@
   async function abreVisita(quem = 'galo') {
     const simon = quem === 'simon', V = simon ? window.VISITA_SIMON : window.VISITA_NOITE; if (emCena || !V) return; QV = simon ? 'simon' : 'galo'; document.body.classList.toggle('visita-simon', simon);
     travado = true; segura.clear(); P.rota = null; P.anda = false;
+    if (simon) olhoM.firstChild.src = '/v3/quarto/img/olho-magico.webp';
+    const demora = setTimeout(() => aviso('Abrindo…'), 800), falhou = t => { clearTimeout(demora); if (CID === 'sala') visitas({}); travado = false; aviso(t); anuncia(PONTE.cru(t)) };
     const E = simon ? { ok: true, fim: true } : await PONTE.dialogo({ op: 'ler', cena: V.cena });   // o Simon se conta de uma vez; o servidor só guarda como terminou
-    if (!E.ok) { travado = false; aviso(E.erro); anuncia(PONTE.cru(E.erro)); return }
+    if (!E.ok) return falhou(E.erro);
     if (CID !== 'sala') await entra('sala', null); travado = true;
-    visitas({ [QV]: C.visitante[QV] }); if (!await espera1(() => !NPC[QV] || (NPC[QV].folha && FOLHA)) || !NPC[QV]) { travado = false; aviso('A visita não chegou. Tente de novo.'); return }
+    visitas({ [QV]: C.visitante[QV] }); if (!await espera1(() => !NPC[QV] || (NPC[QV].folha && FOLHA)) || !NPC[QV]) return falhou('A visita não chegou. Tente de novo.');
+    clearTimeout(demora);
     const n = NPC[QV]; n.alfa = n.alfaAlvo = 0; n.oculto = true;
     somPasso.liga(); conversando = true; emCena = true; seguraTempo = false; P.rota = null; P.auto = false;
     document.body.classList.add('em-cena'); campainhaOff();
@@ -382,7 +385,7 @@
         if (completa) {   // a sala volta logo; o servidor anota por trás
           if (simon) fimSimon(ctxCena.saida === 'ignorou' ? 'ignorou' : 'atendeu', disse);
           else { concluindo = true; const cena = V.cena;
-          (async () => { for (const id of [...falta]) await pede(id, 'efeito'); const ok = await PONTE.dialogo({ op: 'concluir', cena }); if (!ok.ok) aviso(ok.erro + ' A visita volta a aparecer quando a conexão voltar.') })().catch(() => {}).finally(() => { concluindo = false; if (CID === 'sala' && !emCena) { porta(); marcasPos(); acaoPinta() } }) }
+          (async () => { for (const id of [...falta]) await pede(id, 'efeito'); const ok = await PONTE.dialogo({ op: 'concluir', cena }); if (!ok.ok) { const t = ok.erro + ' A visita volta a aparecer quando a conexão voltar.'; aviso(t); anuncia(PONTE.cru(t)) } })().catch(() => {}).finally(() => { concluindo = false; if (CID === 'sala' && !emCena) { porta(); marcasPos(); acaoPinta() } }) }
         } else { apaga(1, 150); await new Promise(ok => setTimeout(ok, calmo.matches ? 0 : 170)) }   // saiu no meio: um piscar de escuro e a sala volta a ser como era
         if (completa) acabouDeSair = true;
         visitas({}); escuro(0, 900); apaga(0, 900); pintaTempo(); emCena = false; conversando = false; travado = false; document.body.classList.remove('em-cena'); porta(); marcasPos(); acaoPinta(); ANIMA.acorda(); cv.focus({ preventScroll: true });
@@ -395,7 +398,7 @@
     if (fim === 'atendeu') EU.visita = null;
     const r = await PONTE.visita({ fim, escolhas: disse, guardaChuva: disse.find(x => x === 'ficou' || x === 'deu') });
     if (r.ok) { if (r.guardaChuva) { SOM.tocar('premio', .6); aviso('Guarda-chuva guardado no inventário'); anuncia('Guarda-chuva guardado no inventário') } return }
-    if (fim === 'atendeu') { EU.visita = 'simon'; if (CID === 'sala' && !emCena) { porta(); marcasPos(); acaoPinta() } aviso(r.erro + ' A visita volta a bater quando a conexão voltar.'); anuncia(PONTE.cru(r.erro)) }
+    if (fim === 'atendeu') { EU.visita = 'simon'; acabouDeSair = false; if (CID === 'sala' && !emCena) { porta(); marcasPos(); acaoPinta() } aviso(r.erro + ' A visita volta a bater quando a conexão voltar.'); anuncia(PONTE.cru(r.erro)) }
   }
 
   /* ---------- quem bate à porta: a campainha toca e a porta da rua vira "Atender" ---------- */
@@ -574,7 +577,7 @@
     }
     let ox = P.x; if (emCena && NPC[QV]) { const gx = NPC[QV].ator.x; if (foco) ox = foco(); else if (!NPC[QV].oculto && Math.abs(gx - P.x) < VW - 60) ox = (gx + P.x) / 2 }
     if (emCena && conversando && document.body.classList.contains('conversa-pe')) ox -= 30;   // celular: o retrato fica à esquerda; a cena anda um pouco para o lado, e o boneco não fica embaixo dele
-    camAlvoX = Math.max(0, Math.min(SW - VW, ox - VW / 2 + adiante)); camAlvoY = Math.max(0, Math.min(SH - VH, P.y - (C.camY || 40) - (VH < 200 ? C.camBaixa || 0 : 0) + (conversando && document.body.classList.contains('conversa-pe') ? subida() : 0) - VH / 2));   // celular conversando: a cena sobe e o painel de escolhas não raspa os pés
+    camAlvoX = Math.max(0, Math.min(SW - VW, ox - VW / 2 + adiante)); camAlvoY = Math.max(0, Math.min(SH - VH, P.y - Math.min(C.camY || 40, VH * .3) - (VH < 200 ? C.camBaixa || 0 : 0) + (conversando && document.body.classList.contains('conversa-pe') ? subida() : 0) - VH / 2));   // celular conversando: a cena sobe e o painel de escolhas não raspa os pés
     if (emCena && conversando && innerHeight <= 500) camAlvoY = Math.max(0, Math.min(SH - VH, P.y - 90));   // celular deitado: a caixa ocupa metade; quem conversa fica acima dela
     if (emCena && innerHeight <= 500 && document.querySelector('.cv-painel:not([hidden])')) camAlvoY = 0;   // celular deitado com a janela aberta: na faixa de cima só a parede (nenhuma cabeça solta)
     if (emCena && document.body.classList.contains('conversa-pe') && innerHeight > 500) {   // celular em pé com a janela do Sistema: ela corta os dois na cintura
@@ -672,8 +675,16 @@
       { const m = (a + c) / 2, al = !saida ? '' : m > camX + VW - 6 ? 'd' : m < camX + 6 ? 'e' : ''; if (el.dataset.alem !== al) el.dataset.alem = al }   // o lugar está fora do quadro: a seta diz para que lado
       el.classList.toggle('on', perto === el.dataset.o);
     }
+    // o lugar fora do quadro cede: a etiqueta dele sobe (ou desce) até não encostar em nenhuma outra
+    const vis = [...marcas.children].filter(e => e._r && !e.classList.contains('fora')), bate = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] + 6 && a[3] > b[1] - 6;
+    for (const el of vis) { if (!el.dataset.alem) continue;
+      for (const o of vis) { if (o === el || (o.dataset.alem && vis.indexOf(o) > vis.indexOf(el)) || !bate(el._r, o._r)) continue;
+        const [a, , c] = el._r, h = el.offsetHeight || 28, cima = o._r[1] - 6, y = cima - h > sobHud(a, c) + 4 ? cima : o._r[3] + 6 + h; el._r = [a, y - h, c, y]; el.style.transform = `translate(${Math.round((a + c) / 2)}px,${Math.round(y)}px)` } }
+    // debaixo de um aviso a etiqueta espera a vez
+    const T = [...document.querySelectorAll('#toasts > *')].map(t => t.getBoundingClientRect()), m = mundo.getBoundingClientRect(); for (const el of marcas.children) { const q = el._r; el.classList.toggle('tapa', !!q && T.some(t => t.width && bate([q[0] + m.left, q[1] + m.top, q[2] + m.left, q[3] + m.top], [t.left, t.top, t.right, t.bottom]))) }
     marcasSob();
   }
+  new MutationObserver(() => { if (C) marcasPos() }).observe(document.querySelector('#toasts'), { childList: true });
   // a etiqueta que cai em cima do jogador fica transparente (ele está na cena; a etiqueta não pode parecer colada nele)
   function marcasSob() {
     const a = (P.x - 15 - camX) * ES, b = (P.y - 84 - camY) * ES, c = (P.x + 15 - camX) * ES, d = (P.y - camY) * ES;

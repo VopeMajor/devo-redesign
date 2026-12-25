@@ -534,7 +534,7 @@ ${pu ? `<p class="al-hoje ${u.sim ? 'ok' : 'nao'}"><small>Sua prece de hoje</sma
       const fecha = depois => { if (f) return; f = true; solta(); document.removeEventListener('keydown', tk); SIS.fechar(J, () => { v.remove(); document.body.classList.remove('janela'); ['#palco', '.barra-q', '#ctl'].forEach(q => { $(q).inert = false }); depois() }) };
       const tk = e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return } if (e.key === 'Escape') { e.preventDefault(); fecha(ctx.fecha) } if (e.key === 'Tab') { const bs = [...J.querySelectorAll('button')], k = bs.indexOf(document.activeElement); e.preventDefault(); bs[(k + (e.shiftKey ? -1 : 1) + bs.length) % bs.length].focus() } };
       const solta = SIS.camada(() => fecha(ctx.fecha)); document.addEventListener('keydown', tk); $('.x', J).onclick = () => fecha(ctx.fecha); v.addEventListener('pointerdown', e => { if (e.target === v && performance.now() - tA > 500) fecha(ctx.fecha) });
-      J.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const d = D.find(x => x[0] === b.dataset.k); fecha(() => { som.porta(); QUARTO.linkSai(d[3], d[1]) }) });
+      J.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { if (performance.now() - tA < 350) return; const d = D.find(x => x[0] === b.dataset.k); fecha(() => { som.porta(); QUARTO.linkSai(d[3], d[1]) }) });
       setTimeout(() => $('[data-k]', J).focus({ preventScroll: true }), 80);
     };
   }

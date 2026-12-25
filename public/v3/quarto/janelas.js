@@ -93,7 +93,7 @@ window.JAN = (() => {
       const lado = faixa.matches && lista.dataset.lin, cols = lado ? 1 : Math.max(1, getComputedStyle(lista).gridTemplateColumns.split(' ').length), ao = lado ? +lado : 1;
       const passo = { ArrowDown: cols, ArrowRight: ao, ArrowUp: -cols, ArrowLeft: -ao, Home: -1e3, End: 1e3 }[e.key];
       if (passo) { e.preventDefault(); const n = ops[Math.max(0, Math.min(ops.length - 1, i + passo))]; n.focus(); centra(lista, n, true) }
-      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); escolhe(document.activeElement.dataset.v, true) }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) escolhe(document.activeElement.dataset.v, true) }
     });
   }
 
@@ -195,7 +195,7 @@ window.JAN = (() => {
     const sair = () => { if (gravando || !vivo) return; vivo = false; removeEventListener('keydown', esc); soltaV(); fechaVeu(v, ctx); setTimeout(() => limpa(ctx.atual ? ctx.atual() : ctx.ap), 400) };
     $('#espX', J).onclick = sair;
     let avisou = 0; const segura = () => { SOM.tocar('erro', .4); nega(J); avisa(J, 'Grave ou desfaça antes de sair. O <strong>X</strong>' + (SIS.fino.matches ? ' (ou Esc de novo)' : '') + ' fecha sem gravar.'); avisou = performance.now() };
-    function esc(e) { if (e.key === 'Escape') { e.preventDefault(); if (gravando) return; if (mudou() && performance.now() - avisou > 2500) segura(); else sair() } }
+    function esc(e) { if (e.key === 'Escape') { e.preventDefault(); if (gravando || e.repeat) return; if (mudou() && performance.now() - avisou > 2500) segura(); else sair() } }
     addEventListener('keydown', esc);
     const aberto = performance.now();
     let soltaV = SIS.camada(aoVoltar);
@@ -271,7 +271,7 @@ window.JAN = (() => {
     const sair = () => { if (vestindo || !vivo) return; vivo = false; removeEventListener('keydown', esc); soltaV(); fechaVeu(v, ctx); setTimeout(() => limpa(ctx.atual ? ctx.atual() : ctx.ap), 400) };
     $('#grX', J).onclick = sair;
     let avisou = 0; const segura = () => { SOM.tocar('erro', .4); nega(J); avisa(J, 'Vista ou feche no <strong>X</strong>' + (SIS.fino.matches ? ' (ou Esc de novo)' : '') + ': a roupa em prova não foi vestida.'); avisou = performance.now() };
-    function esc(e) { if (e.key === 'Escape') { e.preventDefault(); if (sel !== ap.roupa && performance.now() - avisou > 2500) segura(); else sair() } }
+    function esc(e) { if (e.key === 'Escape') { e.preventDefault(); if (e.repeat) return; if (sel !== ap.roupa && performance.now() - avisou > 2500) segura(); else sair() } }
     addEventListener('keydown', esc);
     const aberto = performance.now();
     let soltaV = SIS.camada(aoVoltar);

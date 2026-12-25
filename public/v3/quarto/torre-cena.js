@@ -323,12 +323,13 @@ ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini"
 <div class="fa-pe">${bt}</div>`;
       const sobe = $('#faSobe', F); if (sobe) sobe.onclick = async () => {
         if (pagando) return; if (performance.now() - tAbriu < 600) { cedo(); return } pagando = true; const n = sel; sobe.setAttribute('aria-disabled', 'true'); sobe.setAttribute('aria-busy', 'true'); sobe.firstElementChild.textContent = 'Subindo…';
-        const r = await PONTE.torre({ op: 'sobe', torre: tid, andar: n }); pagando = false;
+        const r = await PONTE.torre({ op: 'sobe', torre: tid, andar: n });
         if (!r.ok) {   // nada foi cobrado, ou a resposta não veio: a ficha mostra o motivo e o estado de agora
-          const b = await PONTE.busca('torres'); if (b.ok && b.d.liberado) recebe(b.d.torres.find(t => t.id === tid)); if (fechou) return;
-          if (andar(n).st === 'vencido') { fecha(() => subir(n, ctx, { chaves: 0 })); return }   // as respostas se perderam, mas o andar é seu SOM.tocar('erro', .5); SIS.toast(r.erro); pintaLista(); pintaFicha(); ($('#faSobe', F) || L.querySelector('[tabindex="0"]')).focus({ preventScroll: true }); return
+          const b = await PONTE.busca('torres'); pagando = false; if (b.ok && b.d.liberado) recebe(b.d.torres.find(t => t.id === tid)); if (fechou) return;
+          if (andar(n).st === 'vencido') { fecha(() => subir(n, ctx, { chaves: 0 })); return }   // as respostas se perderam, mas o andar é seu
+          SOM.tocar('erro', .5); SIS.toast(r.erro); pintaLista(); pintaFicha(); ($('#faSobe', F) || L.querySelector('[tabindex="0"]')).focus({ preventScroll: true }); return
         }
-        const antes = T.chave ? T.chave.q : 0; recebe(r.torre); fecha(() => subir(n, ctx, { chaves: Math.max(0, (T.chave ? T.chave.q : 0) - antes) }));
+        pagando = false; const antes = T.chave ? T.chave.q : 0; recebe(r.torre); fecha(() => subir(n, ctx, { chaves: Math.max(0, (T.chave ? T.chave.q : 0) - antes) }));
       };
       const rever = $('#faRever', F); if (rever) rever.onclick = () => fecha(() => cena(sel, true, ctx));
       const nao = $('#faNao', F); if (nao) nao.onclick = () => { SOM.tocar('erro', .5); if (!calmo.matches) { J.animate([{ translate: '0 0' }, { translate: '-4px 0' }, { translate: '4px 0' }, { translate: '0 0' }], { duration: 260, iterations: 2 }); return } J.classList.add('nega-jan'); setTimeout(() => J.classList.remove('nega-jan'), 600) };

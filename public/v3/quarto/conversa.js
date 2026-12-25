@@ -123,17 +123,18 @@ window.CONVERSA = (() => {
       tempo: `<svg class="cv-ico" viewBox="0 0 40 40" aria-hidden="true"><circle class="c1" cx="20" cy="20" r="18"/><circle class="c2" cx="20" cy="20" r="14.5"/><circle class="c3" cx="20" cy="21" r="9"/><path class="c4" d="M20 15v6l4 3"/><path class="c6" d="M17 8h6l-1 3h-4z"/></svg>`,
     };
     // a janela de um sistema novo: um parágrafo por vez (1/3, 2/3, 3/3), para caber inteira em qualquer tela
+    const ALERTA = '<svg class="cv-alerta" viewBox="0 0 20 18" aria-hidden="true"><path d="M10 1 19 17H1Z" fill="currentColor" opacity=".22"/><path d="M10 1 19 17H1Z M10 4.6 15.9 15H4.1Z" fill="currentColor" fill-rule="evenodd"/><path d="M9 7.6h2l-.4 4H9.4ZM9.1 12.6h1.8v1.6H9.1Z" fill="currentColor"/></svg>';
     function painelSis(titulo, pars, i, rot = 'Novo sistema') {
       const novo = painel.dataset.tipo !== 'sis' || painel.hidden || painel.classList.contains('fecha-jan');
       painel.dataset.tipo = 'sis';
-      if (novo) painel.innerHTML = `<span class="q1"></span><span class="q2"></span><div class="cv-p-topo">${ICO.karma}<div><small>${esc(rot)}</small><h2 id="cvPainelT">${esc(titulo)}</h2></div><b class="cv-p-n"></b></div><div class="cv-sis-texto"><p></p></div>`;
+      if (novo) painel.innerHTML = `<span class="q1"></span><span class="q2"></span><div class="cv-p-topo">${ICO.karma}<div><small>${esc(rot).replace(/^⚠️?\s*/, ALERTA)}</small><h2 id="cvPainelT">${esc(titulo)}</h2></div><b class="cv-p-n"></b></div><div class="cv-sis-texto"><p></p></div>`;
       $('.cv-p-n', painel).textContent = pars.length > 1 ? `${i + 1}/${pars.length}` : '';
       const pe = $('.cv-sis-texto p', painel); pe.textContent = tx(pars[i]).replace(/ (\S+)$/, '\u00A0$1');   // a última palavra nunca fica sozinha
       if (!novo && !calmo.matches) { pe.classList.remove('vem'); void pe.offsetWidth; pe.classList.add('vem') }
       if (novo) SIS.abrir(painel, 'aviso');
       caixa.dataset.quem = 'painel'; nome.textContent = 'Sistema'; retratoDe(null); texto.innerHTML = '';   // a caixa fica só com o rodapé
       topoJa();
-      lerAlto(`${i === 0 ? `Sistema. Novo sistema: ${titulo}. ` : ''}Parte ${i + 1} de ${pars.length}. ${tx(pars[i])}`);
+      lerAlto(`${i === 0 ? `${rot.replace(/^[^\p{L}]+/u, '')}: ${titulo}. ` : ''}${pars.length > 1 ? `Parte ${i + 1} de ${pars.length}. ` : ''}${tx(pars[i])}`);
     }
     // no computador a janela do Sistema termina numa linha da arte (a prateleira da lareira), não no meio do fogo
     function topo() {
@@ -267,7 +268,8 @@ window.CONVERSA = (() => {
       lista.innerHTML = ops.map((t, i) => `<li><button type="button" data-i="${i}"><kbd>${i + 1}</kbd><span>${pintaTexto(partes(tx(t)).map(s => [s, s]))}</span></button></li>`).join('');
       lista.setAttribute('aria-label', 'Escolha o que dizer');
       lerAlto((antes ? antes + ' ' : '') + 'Escolha o que dizer.');
-      const i = await new Promise(ok => { lista.onclick = e => { const b = e.target.closest('button'); if (b) ok(+b.dataset.i) }; escolhe = ok; lista.querySelector('button').focus({ preventScroll: true }) });
+      const tLista = performance.now(), i = await new Promise(ok => { lista.onclick = e => { const b = e.target.closest('button'); if (b && performance.now() - tLista > 450) ok(+b.dataset.i) };   // o toque que passou a fala não responde pela pessoa
+        escolhe = ok; lista.querySelector('button').focus({ preventScroll: true }) });
       escolhe = null; desarma(); if (fechada) return;
       segue.hidden = false; segue.focus({ preventScroll: true });   // o foco passa ao "Continuar" ANTES de a lista sumir
       SOM.tocar('confirma', .6); escCaixa.inert = true; caixa.classList.remove('escolhendo');
@@ -288,7 +290,8 @@ window.CONVERSA = (() => {
 
     function tecla(e) {
       if (e.key === 'Escape') { e.preventDefault(); if (!e.repeat) querSair(); return }
-      if (escolhe && /^[1-9]$/.test(e.key)) { const b = lista.querySelector(`[data-i="${+e.key - 1}"]`); if (b) { e.preventDefault(); b.click() } return }
+      if (e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return }   // tecla segurada não corre a cena nem responde
+      if (escolhe && !e.repeat && /^[1-9]$/.test(e.key)) { const b = lista.querySelector(`[data-i="${+e.key - 1}"]`); if (b) { e.preventDefault(); b.click() } return }
       if (!escolhe && !e.repeat && !e.ctrlKey && !e.metaKey && (e.key === 'e' || e.key === 'E')) { e.preventDefault(); aperta() }
       if (e.key === 'Tab') {   // o foco fica dentro da conversa
         const bs = [...caixa.querySelectorAll('button')].filter(b => !b.hidden && !b.closest('[hidden],[inert]'));
