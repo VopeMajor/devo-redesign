@@ -342,7 +342,7 @@ html[data-tema="claro"] .t-poco{--po-f:url(../img-poco/poco-c.webp);--po-r:url(.
   .t-poco .poco-centro.poco-centro{flex:0 0 100%;flex-direction:row;align-items:center;justify-content:center;gap:8px;height:auto;margin-block:0 auto}
   .t-poco .abismo{--pw:min(44vw,calc((100dvh - 196px)*1.44));flex:none;width:calc(var(--pw)*.94);height:calc(var(--pw)*.68)}
   .t-poco .manivela{flex:0 0 324px;width:324px;gap:2px;margin:0}.t-poco .mostrador.mostrador{width:74px;height:74px;margin:0}.t-poco .mostrador .leit small{display:none}
-  .t-poco .manivela .po-mais.po-mais{top:2px}.t-poco .manivela .po-mais.po-mais button{min-height:0;height:76px;padding-block:4px}.t-poco .manivela .po-mais button i{height:30px}
+  .t-poco .manivela .po-mais.po-mais{top:-7px}.t-poco .manivela .po-mais.po-mais button{min-height:0;height:76px;padding-block:4px}.t-poco .manivela .po-mais button i{height:30px}
   .t-poco .manivela .rodadas{display:none}.t-poco .manivela .bt{min-height:44px;height:44px;margin:0}.t-poco .manivela .dica{margin:2px 0 0;font-size:13px;line-height:1.2;min-height:0}
 }
 .t-poco .po-mais small{white-space:nowrap}

@@ -2,7 +2,7 @@
    o Dracma é entregue pelo servidor, uma vez só (apresentacao.concluir), e a fala dele só avança depois que ele chega.
    O palco anda com a história: a rua se aproxima, a moeda cai na água, a figura sai da neblina e volta para ela. */
 (function () {
-  const { SOM, calmo } = SIS, IT = '/images/poco/itens/', esc = t => PONTE.limpa(t);
+  const { SOM, ICONE, calmo } = SIS, IT = '/images/poco/itens/', esc = t => PONTE.limpa(t);
   const ARTE = { rua: 'rua', poco: 'poco', figura: 'figura', mao: 'palma', partiu: 'poco' };
   // o que se joga no poço, por opção da primeira escolha
   const JOGA = { 1: IT + 'dracma-comum-128.webp', 4: IT + 'lixo-tampa-128.webp' }, TAMPA = '4';
@@ -15,7 +15,7 @@
     let n = 0, fila = null, lista = null, tm = 0, inteiro = true, palco = '', atual = null, moeda = '', recebeu = false, saindo = false, nasceu = 0, ult = 0;
     const T = new Set(), depois = (f, ms) => { const id = setTimeout(() => { T.delete(id); f() }, ms); T.add(id) };
     const S = CD.sobre({ cls: 'au-veu co-cham ch-veu nb-veu', trava: true, rotulo: 'A neblina: apresentação do Poço dos Milagres', foco: '#nbS', aoFechar: () => { clearInterval(tm); T.forEach(clearTimeout); ro.disconnect(); aoFim && aoFim(recebeu) },
-      html: `<div class="nb-palco" id="nbP" aria-hidden="true"></div>${NEVOA}<div class="nb-item" id="nbI" aria-hidden="true"></div><button type="button" class="au-pula" id="nbX">${podePular ? 'Pular' : 'Sair'}</button><section class="au-caixa sis-janela">${CD.LUZ}<div class="ch-mi" id="nbM"><p class="au-nome" id="nbN"></p><p class="au-fala" id="nbF" aria-live="polite"></p><p class="ch-erro" id="nbE" role="alert"></p><div class="ml-esc" id="nbO" role="group" aria-label="Sua resposta"></div></div><div class="au-pe"><button type="button" class="bt sim" id="nbS"><span>Continuar</span></button></div></section>` });
+      html: `<div class="nb-palco" id="nbP" aria-hidden="true"></div>${NEVOA}<div class="nb-item" id="nbI" aria-hidden="true"></div><button type="button" class="au-pula nb-som" id="nbV" aria-label="Som"></button><button type="button" class="au-pula" id="nbX">${podePular ? 'Pular' : 'Sair'}</button><section class="au-caixa sis-janela">${CD.LUZ}<div class="ch-mi" id="nbM"><p class="au-nome" id="nbN"></p><p class="au-fala" id="nbF" aria-live="polite"></p><p class="ch-erro" id="nbE" role="alert"></p><div class="ml-esc" id="nbO" role="group" aria-label="Sua resposta"></div></div><div class="au-pe"><button type="button" class="bt sim" id="nbS"><span>Continuar</span></button></div></section>` });
     const Q = s => S.J.querySelector(s), Cx = Q('.au-caixa'), P = Q('#nbP'), ro = new ResizeObserver(() => S.J.style.setProperty('--cxh', Cx.offsetHeight + 'px')); ro.observe(Cx);
     const tx = t => PONTE.cru(PONTE.texto(PONTE.cru(t))), especiais = moedas.filter(m => m.quantidade > 0 && m.key.startsWith('dracma_'));
     const mede = () => { const M = Q('#nbM'); M.scrollHeight > M.clientHeight + 2 ? M.tabIndex = 0 : M.removeAttribute('tabindex') };
@@ -83,6 +83,7 @@
     S.J.addEventListener('click', e => { if (!e.target.closest('button') && fala() && moeda !== 'erro' && Q('#nbS').getAttribute('aria-disabled') !== 'true') Q('#nbS').click() });
     // "Pular" também busca a moeda antes de fechar; "Sair" deixa a cena para a próxima visita
     const sai = async () => { if (!podePular || recebeu) return S.fecha(); if (saindo) return; saindo = true; const X = Q('#nbX'); X.textContent = 'Aguarde…'; const ok = await pede(); saindo = false; if (S.viva()) { if (ok) return S.fecha(); X.textContent = 'Pular' } };
+    const som = () => { Q('#nbV').innerHTML = SOM.ligado ? ICONE.som : ICONE.mudo; Q('#nbV').setAttribute('aria-pressed', !!SOM.ligado) }; Q('#nbV').onclick = () => { document.querySelector('#btSom').click(); som() }; som();
     Q('#nbX').onclick = sai; S.J._esc = () => S.fecha();
     SOM.tocar('ambiente', .5); pinta();
     return S;
