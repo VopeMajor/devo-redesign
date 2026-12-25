@@ -7,6 +7,7 @@ import { nomeSql, termoBusca } from './busca-nome'
 import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
 import { arcanoInfo, isArcano } from './virtudes'
 import { recordIdFor } from './deadly-votes'
+import { flagsLivres } from './progresso-server'
 
 /**
  * Carrega o ator (cargo, supervisor e autorizações ativas). `null` se o jogador não existe.
@@ -228,6 +229,7 @@ export type PlayerSummary = {
     karma: number
     itens: { key: string; quantity: number }[]
     desbloqueios: string[]
+    livres: string[]
     log: { at: number; action: string; data: unknown }[]
   }
 }
@@ -265,15 +267,18 @@ export async function getPlayerSummary(atorId: string, alvoId: string, nivel: 'r
     deadlyVotes: { total: Number(dv?.total ?? 0), sobreviveu: Number(dv?.s ?? 0), eliminado: Number(dv?.e ?? 0) },
   }
   if (nivel === 'completo') {
-    const [itens, flags, log] = await Promise.all([
+    const [itens, flags, log, livres] = await Promise.all([
       run<{ item_key: string; quantity: string }>(pool, 'SELECT item_key, quantity FROM player_items WHERE player_id = $1 AND quantity > 0 ORDER BY item_key', [alvoId]),
       run<{ flag: string }>(pool, 'SELECT flag FROM player_unlocks WHERE player_id = $1 ORDER BY flag', [alvoId]),
       run<{ at: Date; action: string; data: unknown }>(pool, 'SELECT at, action, data FROM admin_log WHERE target_id = $1 ORDER BY at DESC LIMIT 50', [alvoId]),
+      flagsLivres(),
     ])
     out.completo = {
       karma: p.karma,
       itens: itens.map((i) => ({ key: i.item_key, quantity: Number(i.quantity) })),
       desbloqueios: flags.map((f) => f.flag),
+      /** Abertos para todo jogador desde o começo: ligar ou desligar para uma pessoa não muda nada. */
+      livres,
       log: log.map((l) => ({ at: l.at.getTime(), action: l.action, data: l.data })),
     }
   }

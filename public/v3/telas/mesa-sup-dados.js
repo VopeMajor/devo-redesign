@@ -40,7 +40,7 @@
     const novos = d.equipe.map(p => { const j = gente(p.id, p.name); j.cargo = p.cargo; j.sup = p.supervisorId; j.supNome = p.supervisorName || ''; j.casos = p.casos; j.abertos = p.abertos; j.desde = mesDe(p.desde); j.hist = p.historico.map(h => [h.nome || 'Mesa alta', h.ate ? `${mesDe(h.de)} a ${mesDe(h.ate)}` : 'desde ' + mesDe(h.de)]); return j });
     for (const j of Z.EQ) if (!novos.includes(j)) { j.cargo = 'player'; j.sup = null } Z.EQ.splice(0, Z.EQ.length, ...novos);
   });
-  junto('jogador', d => { const j = gente(d.id, d.name); j.cargo = d.cargo; j.desde = mesDe(d.desde); j.ficha = { cartas: d.cartas, frag: d.fragmentos, arcano: d.arcano, e: d.estagio, pp: d.pontosPotencial, dv: [d.deadlyVotes.total, d.deadlyVotes.sobreviveu, d.deadlyVotes.eliminado] }; if (d.completo) { const l = j.livres ||= {}; for (const k in FLAGS) l[k] = d.completo.desbloqueios.includes(k) } });
+  junto('jogador', d => { const j = gente(d.id, d.name); j.cargo = d.cargo; j.desde = mesDe(d.desde); j.ficha = { cartas: d.cartas, frag: d.fragmentos, arcano: d.arcano, e: d.estagio, pp: d.pontosPotencial, dv: [d.deadlyVotes.total, d.deadlyVotes.sobreviveu, d.deadlyVotes.eliminado] }; if (d.completo) { const l = j.livres ||= {}; for (const k in FLAGS) l[k] = d.completo.desbloqueios.includes(k); j.todos = d.completo.livres || [] } });
   junto('virtudes', (d, a) => {
     lista(Z.LV, Z.XV, d.jogadores.map(p => {
       const j = gente(p.id, p.nome); j.teste = p.isTest; j.frag = p.fragmentos; j.gr = p.grandesFragmentos; j.e = p.estagio; j.teto = p.teto; j.pp = { ...zero(), ...p.pp }; j.at = { ...zero(), ...p.nivel };

@@ -430,12 +430,12 @@ export async function salvarEvento(atorId: string, b: Record<string, unknown>) {
     if (id) {
       antigo = (await run<EventoRow>(c, `${EVENTO_SELECT} WHERE e.id = $1 AND e.removido_at IS NULL FOR UPDATE OF e`, [id]))[0] ?? null
       if (!antigo) throw new RecordError('Evento não encontrado.', 404)
-      if (antigo.checkin && !can(ator, 'calendario.recompensas')) throw new RecordError('Este evento tem check-in próprio: só o Owner edita.', 403)
+      if (antigo.checkin && !can(ator, 'calendario.recompensas')) throw new RecordError('Este evento tem check-in próprio: só a Mesa alta edita.', 403)
     }
     // checkin ausente no corpo = mantém o atual.
     const mexeCheckin = Object.prototype.hasOwnProperty.call(b, 'checkin')
     // Permissão antes de validar: quem não pode mexer no check-in recebe 403, não o erro de um campo.
-    if (mexeCheckin && (b.checkin != null || antigo?.checkin)) requireCan(ator, 'calendario.recompensas', undefined, 'Só o Owner define o check-in de um evento.')
+    if (mexeCheckin && (b.checkin != null || antigo?.checkin)) requireCan(ator, 'calendario.recompensas', undefined, 'Só a Mesa alta define o check-in de um evento.')
     const checkin = mexeCheckin ? await checkinValido(c, b.checkin) : antigo ? checkinDe(antigo.checkin) : null
     const params = [titulo, descricao, inicio, fim, anual, enfase, arte, checkin ? JSON.stringify(checkin) : null, ator.id]
     let eventoId: string
@@ -479,7 +479,7 @@ export async function removerEvento(atorId: string, idRaw: unknown) {
     requireCan(ator, 'calendario.editar')
     const [e] = await run<EventoRow>(c, `${EVENTO_SELECT} WHERE e.id = $1 AND e.removido_at IS NULL FOR UPDATE OF e`, [id])
     if (!e) throw new RecordError('Evento não encontrado.', 404)
-    if (e.checkin && !can(ator, 'calendario.recompensas')) throw new RecordError('Este evento tem check-in próprio: só o Owner remove.', 403)
+    if (e.checkin && !can(ator, 'calendario.recompensas')) throw new RecordError('Este evento tem check-in próprio: só a Mesa alta remove.', 403)
     await run(c, 'UPDATE calendario_eventos SET removido_at = now(), atualizado_por = $2, updated_at = now() WHERE id = $1', [id, ator.id])
     await run(c, "INSERT INTO admin_log (actor_id, action, ref, data) VALUES ($1, 'calendario.evento.removido', $2, $3)", [ator.id, id, JSON.stringify({ titulo: e.titulo, inicio: e.inicio })])
     return { id }
