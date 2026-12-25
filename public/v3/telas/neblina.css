@@ -1,7 +1,7 @@
 /* A neblina (neblina.js): o palco da apresentação do Poço. A caixa de fala é a das outras conversas (.au-caixa, .ch-veu). */
 .nb-veu .cd-sobre{background:#0b0b0d}
 .nb-palco{position:absolute;inset:0;overflow:hidden;container-type:size}
-.nb-q{position:absolute;inset:0;opacity:0;transition:opacity 1.3s var(--ease);container-type:size}.nb-q.vem{opacity:1}.nb-q.sai{opacity:0}
+.nb-q{position:absolute;inset:0;opacity:0;transition:opacity 1.3s var(--ease),filter .6s var(--ease);container-type:size}.nb-q.vem{opacity:1}.nb-q.sai{opacity:0}
 /* a arte cobre o palco inteiro e guarda a proporção dela: --r proporção, --x e --y o ponto que fica à vista */
 .nb-arte{--w:max(100cqw,100cqh*var(--r));position:absolute;width:var(--w);aspect-ratio:var(--r);left:calc((100cqw - var(--w))*var(--x));top:calc((100cqh - var(--w)/var(--r))*var(--y));background-size:100% 100%;transform-origin:var(--ox,50%) var(--oy,50%);transition:scale 3.6s cubic-bezier(.35,.1,.25,1)}
 .nb-q.rua .nb-arte{--r:1.3333;--x:.5;--y:.4;--ox:60%;--oy:54%}
@@ -54,5 +54,5 @@
 html.foto .nb-veu *{animation:none!important;transition:none!important}
 .nb-veu .nb-item{animation:none}.nb-veu .nb-item:not(.on){visibility:hidden;transition:opacity .5s var(--ease),visibility 0s .5s}
 /* o presente: a cena recua para a moeda e os raios dela aparecerem */
-.nb-q{transition:opacity 1.3s var(--ease),filter .6s var(--ease)}.nb-veu:has(.nb-item.on) .nb-q{filter:brightness(.36)}.nb-veu .cd-sobre:has(.nb-item.on) .nb-nv i{opacity:.14}
+.nb-veu:has(.nb-item.on) .nb-q{filter:brightness(.36)}.nb-veu .cd-sobre:has(.nb-item.on) .nb-nv i{opacity:.14}
 @media (min-width:761px) and (min-height:521px){.nb-nv{-webkit-mask:linear-gradient(#000 58%,transparent 80%);mask:linear-gradient(#000 58%,transparent 80%)}.nb-q.figura .nb-arte{--w:max(84cqw,100cqh*var(--r));-webkit-mask:linear-gradient(90deg,transparent,#000 14% 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14% 86%,transparent)}}
