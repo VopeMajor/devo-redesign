@@ -347,6 +347,8 @@ async function applyAction(c: PoolClient, room: RoomRow, side: Side, action: Act
     const game = new Chess()
     for (const lan of s.moves) game.move({ from: lan.slice(0, 2), to: lan.slice(2, 4), promotion: lan[4] })
     const turn: Side = game.turn() === 'w' ? 'a' : 'b'
+    // Quem manda `seq` confere o tabuleiro pela resposta: recusar em silêncio devolve a posição certa.
+    if (turn !== side && action.seq !== undefined) return
     if (turn !== side) throw new ArcadeError('Não é a sua vez.')
     const spent = now - s.turnAt
     if (spent >= s.clock[side] + CHESS_GRACE_MS) {
@@ -357,6 +359,7 @@ async function applyAction(c: PoolClient, room: RoomRow, side: Side, action: Act
     try {
       mv = game.move({ from: action.from, to: action.to, promotion: action.promotion })
     } catch {
+      if (action.seq !== undefined) return
       throw new ArcadeError('Lance ilegal.')
     }
     // Relógio de partida: desconta só o tempo gasto neste lance; o do oponente fica como estava.
@@ -394,7 +397,7 @@ async function applyAction(c: PoolClient, room: RoomRow, side: Side, action: Act
   if (action.type === 'tag') {
     if (s.phase !== 'play' || s.holder !== side || now < s.passAt + BOMB_PASS_COOLDOWN_MS || now >= s.explodeAt || !room.a_live || !room.b_live) return
     // Pedido que ficou preso na rede não passa a bomba depois que os dois já se separaram.
-    if (Number.isFinite(action.em) && now - action.em! > 1500) return
+    if (Number.isFinite(action.em) && now - action.em! > 3000) return
     // Tolerância maior que o toque visual (1.1) para absorver a latência do polling.
     const eu = Number.isFinite(action.x) && Number.isFinite(action.y) ? naPlataforma(action.x!, action.y!) : side === 'a' ? room.a_live : room.b_live
     const ele = side === 'a' ? room.b_live : room.a_live

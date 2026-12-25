@@ -360,7 +360,9 @@ await test('Bomba Quente: o começo da rodada não muda quando a bomba passa, e 
     assert(v.json.state.holder === dono, 'longe demais não passa')
     v = await quem(outro).arcade('room', { roomId, act: { type: 'tag', x: 6, y: 0 } })
     assert(v.json.state.holder === dono, 'quem não tem a bomba não passa')
-    v = await quem(dono).arcade('room', { roomId, act: { type: 'tag', x: 1, y: 0 } })
+    v = await quem(dono).arcade('room', { roomId, act: { type: 'tag', x: 1, y: 0, em: Date.now() - 3500 } })
+    assert(v.json.state.holder === dono, 'pedido preso na rede por mais de 3 s não passa')
+    v = await quem(dono).arcade('room', { roomId, act: { type: 'tag', x: 1, y: 0, em: Date.now() - 2000 } })
     assert(v.json.state.holder === outro && v.json.state.passes[dono] === 1, `encostou e passou (${JSON.stringify(v.json.state)})`)
     assert(v.json.state.comeca === t0 && v.json.state.passAt > t0, 'o começo da rodada fica; só a hora do passe muda')
     v = await quem(outro).arcade('room', { roomId, act: { type: 'tag', x: 1, y: 0 } })
@@ -372,6 +374,31 @@ await test('Bomba Quente: o começo da rodada não muda quando a bomba passa, e 
     await q(`UPDATE arcade_rooms SET state = state || jsonb_build_object('boomAt', $2::bigint) WHERE id = $1`, [roomId, Date.now() - 2700])
     v = await E.arcade('room', { roomId })
     assert(v.json.state.round === 2 && v.json.state.comeca === v.json.state.passAt && v.json.state.comeca > Date.now(), 'rodada 2 com o próprio começo')
+  } finally {
+    await E.arcade('leave', { roomId })
+  }
+})
+
+/* ------------------------------------------------------------- Living Chess */
+await test('Living Chess: o mesmo lance mandado de novo não conta duas vezes, e a posição repetida três vezes empata', async () => {
+  const { roomId } = await parear(E, F, 'chess')
+  try {
+    await iniciadaHa(roomId, 5)
+    const lance = async (l, from, to, seq) => (await (l === 'a' ? E : F).arcade('room', { roomId, act: { type: 'move', from, to, seq } })).json
+    let v = await lance('b', 'g8', 'f6', 0)
+    assert(v.state.moves.length === 0, 'as pretas não começam')
+    v = await lance('a', 'g1', 'f3', 0)
+    assert(v.state.moves.join() === 'g1f3', `o lance entra (${v.state.moves})`)
+    v = await lance('b', 'g8', 'f6', 0)
+    assert(v.state.moves.length === 1, 'lance pensado sobre outra posição não vale')
+    v = await lance('b', 'g8', 'f6', 1)
+    v = await lance('a', 'g1', 'f3', 0)
+    assert(v.state.moves.length === 2, 'repetido não conta')
+    const volta = [['a', 'f3', 'g1'], ['b', 'f6', 'g8'], ['a', 'g1', 'f3'], ['b', 'g8', 'f6'], ['a', 'f3', 'g1']]
+    for (const [i, [l, de, para]] of volta.entries()) v = await lance(l, de, para, 2 + i)
+    assert(v.status === 'active' && v.state.moves.length === 7, `ainda não repetiu três vezes (${v.status}, ${v.state.moves})`)
+    v = await lance('b', 'f6', 'g8', 7)
+    assert(v.status === 'finished' && v.result.mine.result === 'draw', `empata por repetição (${JSON.stringify(v.result)})`)
   } finally {
     await E.arcade('leave', { roomId })
   }
