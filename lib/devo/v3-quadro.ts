@@ -29,5 +29,5 @@ export const V3_PARTIDAS: Record<string, ReturnType<typeof partida>> = {
   'ink-run': partida('Fuga da Tinta', ['telas/fuga-regras', 'partida/fuga-atlas', 'partida/fuga-palco', 'partida/fuga'], 'family=Alegreya+Sans:wght@500;700;800&family=Ribeye'),
   bluff: partida('Blefe', ['telas/blefe-regras', 'partida/blefe'], 'family=Alegreya+Sans:wght@500;700;800&family=Ribeye', false),
   chess: partida('Living Chess', ['telas/chess', 'partida/xadrez'], 'family=Alegreya+Sans:wght@500;700;800&family=Ribeye', false),
-  'hot-bomb': partida('Bomba Quente', ['telas/bomba-regras', 'telas/bomba-atlas', 'telas/bomba-palco', 'partida/bomba'], 'family=Alegreya+Sans:wght@500;700;800&family=Ribeye', false),
+  'hot-bomb': partida('Bomba Quente', ['telas/bomba-regras', 'telas/bomba-atlas', 'telas/bomba-gente', 'telas/bomba-palco', 'partida/bomba'], 'family=Alegreya+Sans:wght@500;700;800&family=Ribeye', false),
 }

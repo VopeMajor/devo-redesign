@@ -16,17 +16,18 @@
   function palco(cv, { calma = () => false } = {}) {
     let gl = null, pr, bf, loc, T = {}, W = 1, H = 1, asp = 1, pronto = false, perdido = false; const D = new Float32Array(CAP * VX); let n = 0, tex = null, chamadas = 0;
     function liga() {
-      const o = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', premultipliedAlpha: true }; gl = cv.getContext('webgl2', o) || cv.getContext('webgl', o); if (!gl) { api.motivo = 'webgl'; return false }
+      const o = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', premultipliedAlpha: true }; gl = cv.getContext('webgl2', o) || cv.getContext('webgl', o); if (!gl) { api.motivo = 'webgl'; return false } if (G3) { try { G3.morre() } catch { } G3 = null } if (bf) { gl.deleteBuffer(bf); gl.deleteProgram(pr) }
       const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x }; pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false; gl.useProgram(pr);
-      bf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bf); gl.bufferData(gl.ARRAY_BUFFER, D.byteLength, gl.DYNAMIC_DRAW);[['p', 4, 0], ['u', 2, 4], ['c', 4, 6]].forEach(([a, k, o]) => { const l = gl.getAttribLocation(pr, a); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, VX * 4, o * 4) }); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); return true;
+      bf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bf); gl.bufferData(gl.ARRAY_BUFFER, D.byteLength, gl.DYNAMIC_DRAW);[['p', 4, 0], ['u', 2, 4], ['c', 4, 6]].forEach(([a, k, o]) => { const l = gl.getAttribLocation(pr, a); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, VX * 4, o * 4) }); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); try { G3 = SIS.bombaGente.gente(gl) } catch (e) { G3 = null; gl.bindFramebuffer(gl.FRAMEBUFFER, null); console.warn('bonecos 3D', e) } volta2d(); return true;
     }
+    let G3 = null; const ATR = [['p', 4, 0], ['u', 2, 4], ['c', 4, 6]]; function volta2d() { gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, bf); for (const [a, k, o] of ATR) { const l = gl.getAttribLocation(pr, a); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, VX * 4, o * 4) } }
     async function textura(nome) {
       if (T[nome]) return T[nome]; const im = await folha(nome); if (!im || !gl || perdido) return null; if (T[nome]) return T[nome]; const t = gl.createTexture(), v2 = 'WebGL2RenderingContext' in window && gl instanceof WebGL2RenderingContext; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, nome === 'lado' ? gl.REPEAT : gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); if (v2) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR) } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); tex = null; return T[nome] = t;
     }
     const solta = nome => { if (T[nome]) { gl.deleteTexture(T[nome]); delete T[nome] } };
     /* o quadro inteiro é montado antes e enviado UMA vez, num buffer novo: a placa do celular nunca espera por ele */
-    const TR = []; let ini = 0; function corta1() { if (n > ini) { TR.push(tex, ini, n - ini); ini = n } } function manda() { corta1(); if (n) { gl.bufferData(gl.ARRAY_BUFFER, D.subarray(0, n * VX), gl.DYNAMIC_DRAW); for (let i = 0; i < TR.length; i += 3) { const op = !i && !chamadas && TR[0] && TR[0].startsWith('fundo') && TR[2] === 6; gl[op ? 'disable' : 'enable'](gl.BLEND); gl.bindTexture(gl.TEXTURE_2D, T[TR[i]] || null); gl.drawArrays(gl.TRIANGLES, TR[i + 1], TR[i + 2]); chamadas++ } } n = ini = TR.length = 0 }
+    const TR = []; let ini = 0, passou = false; function corta1() { if (n > ini) { TR.push(tex, ini, n - ini); ini = n } } function manda() { corta1(); if (n) { gl.bufferData(gl.ARRAY_BUFFER, D.subarray(0, n * VX), gl.DYNAMIC_DRAW); { let k = 0; for (const f of TR) if (typeof f === 'function') chamadas += f.antes(k++ % 2); if (k) volta2d() } for (let i = 0; i < TR.length; i += 3) { if (typeof TR[i] === 'function') { chamadas += TR[i](); volta2d(); continue } const op = !i && !passou && TR[0] && TR[0].startsWith('fundo') && TR[2] === 6; gl[op ? 'disable' : 'enable'](gl.BLEND); gl.bindTexture(gl.TEXTURE_2D, T[TR[i]] || null); gl.drawArrays(gl.TRIANGLES, TR[i + 1], TR[i + 2]); chamadas++ } } n = ini = TR.length = 0; passou = true }
     const usa = nome => { if (tex !== nome) { corta1(); if (n > CAP - 900) manda(); tex = nome } return !!T[nome] };
     let cr = 1, cg = 1, cb = 1, ca = 1; const cor = (r = 1, g = 1, b = 1, a = 1) => { cr = r; cg = g; cb = b; ca = a };
     function vt(p, u, v) { let o = n++ * VX; D[o++] = p[0]; D[o++] = p[1]; D[o++] = 0; D[o++] = p[2]; D[o++] = u; D[o++] = v; D[o++] = cr; D[o++] = cg; D[o++] = cb; D[o] = ca }
@@ -117,7 +118,7 @@
       const k = p.lado === 'a' ? 'co' : 'ur', v = hypot(p.vx, p.vz), fim = J.fim, s = vivo(J, p, t); if (fim && fim !== 'x') return [k, fim === p.lado ? 'vence' : 'perde']; if (p.voa) return [k, 'fuligem']; if (p.tombo > 0) return [k, 'tonto']; if (J.fase === 'boom') return [k, 'vence']; if (p.ar) return [k, carrega ? 'b1' : 'pula']; if (v < .6 || J.fase === 'conta') return [k, carrega ? 'bfica' : 'fica']; return [k, carrega ? 'b1' : 'c1'];
     }
     function pinta(J, dt, { cena = 1, t, eu = 'a', fim = 0 }) {
-      if (!gl || perdido) return; rel = t; chamadas = 0; n = 0; const cm = calma(), S = J.tilt;
+      if (!gl || perdido) return; rel = t; chamadas = 0; n = 0; passou = false; const cm = calma(), S = J.tilt;
       /* câmera: mostra o tambor inteiro e chega perto quando os dois se aproximam */
       const [a, b] = J.P, ju = J.fase === 'boom' ? 0 : 1, dist = hypot(a.x - b.x, (a.z - b.z) * 1.3), ch = api.folha, cheio = max(33.6, 43 / (asp * (1 - abs(ch)))), perto = cheio * (ch ? .97 : .87), k = suave(cl((dist - 3) / 11)); mira.d = J.fase === 'conta' ? cheio * .97 : J.fase === 'boom' ? cheio : mist(perto, cheio, k); const pe = cl(1 - (mira.d - perto) / (cheio - perto)); mira.x = (a.x + b.x) / 2 * .62 * pe * ju; mira.z = (a.z + b.z) / 2 * .55 * pe * ju;
       if (fim || cm) mira.d = cheio; mira.d *= 1 + desce * .3; if (cm) mira.x = mira.z = 0; const kc = cm ? 1 : 1 - Math.exp(-dt * 2.6); if (corte) { Object.assign(cam, { x: mira.x, z: mira.z, d: mira.d }); corte = false } cam.x += (mira.x - cam.x) * kc; cam.z += (mira.z - cam.z) * kc; cam.d += (mira.d - cam.d) * kc; cam.el = .6; const dq = cl(topo - api.teto, 0, .42), kd = cm || corteD ? 1 : dt ? 1 - Math.exp(-dt * (dq > desce ? 5 : .9)) : 0; desce += (dq - desce) * kd; DX += (-ch - DX) * (cm || corteD ? 1 : dt ? 1 - Math.exp(-dt * 7) : 0); DY = -.06 - desce;
@@ -181,9 +182,38 @@
     const arco = (o, p, u) => [mist(o.x, p.x, u), mist(o.y, p.y, u) + sin(u * 3.14) * 1.9, mist(o.z, p.z, u)];
     /* a sombra da bomba no passe, atrás dos bonecos */
     function rastro(J, t) { const o = J.P[vooBomba.de === 'a' ? 0 : 1], p = J.P[vooBomba.de === 'a' ? 1 : 0], kv = cl((t - vooBomba.t0) / VOO); for (const [at, al] of [[.3, .16], [.18, .3]]) if (kv > at) { cor(.07, .063, .06, al); dePe('coisas', 'r6', ...arco(o, p, suave(cl(kv - at))), 2.35, { ay: .98, dy: 2.5 }) } cor() }
+    /* ---------- o corpo em 3D: o palco diz o que está acontecendo, bomba-gente.js mexe e desenha ---------- */
+    const ESC = 3.17, TOMBA = .27, ct = cos(TOMBA), st = sin(TOMBA);
+    function visao(x, y, z, e) {
+      const o = mundo(x, y, z), eixos = [[e, 0, 0], [0, e * ct, -e * st], [0, e * st, e * ct]], V = new Float32Array(16), w0 = (o[1] - Cc[1]) * Cf[1] + (o[2] - Cc[2]) * Cf[2], ZK = w0 / 8;
+      const poe = (i, d, um) => { const a = um ? d[0] - Cc[0] : d[0], b = um ? d[1] - Cc[1] : d[1], c = um ? d[2] - Cc[2] : d[2], w = b * Cf[1] + c * Cf[2]; V[i] = F / asp * a + (sx + DX) * w; V[i + 1] = F * (b * Cu[1] + c * Cu[2]) + (sy + DY) * w; V[i + 2] = (um ? w - w0 : w) * ZK; V[i + 3] = w };
+      poe(0, eixos[0]); poe(4, eixos[1]); poe(8, eixos[2]); poe(12, o, 1); return V;
+    }
+    function corpo3(J, p, s, { t, dt, tem, voando, fim, eu }) {
+      const cm = calma(), v = hypot(p.vx, p.vz), ou = J.P[1 - p.i], dx = ou.x - p.x, dz = ou.z - p.z, dist = hypot(dx, dz) || 1, noAr = !!p.ar && !p.voa, passe = vooBomba ? t - vooBomba.t0 : 9, passei = vooBomba && vooBomba.de === p.lado, g = s.g || (s.g = G3.novo(p.lado === 'a' ? 'co' : 'ur', p.i)); if (s.fre == null) s.fre = s.levou = -9;
+      let x = p.x, y = p.y, z = p.z, poses, rosto = 'normal', giro = 0, capota = 0, maior = 1, alvo = g.yaw, vira = 14, ritmo = 24, corre = false;
+      if (v > .8) alvo = Math.atan2(p.vx, p.vz); else if (J.fase !== 'boom' || p.voa) { alvo = cl(Math.atan2(dx, dz), -.85, .85); vira = 8 }
+      if (p.tombo > 0 && !s.caindo) s.levou = t; s.caindo = p.tombo > 0; const caiu = t - s.levou;
+      const dy = ((alvo - g.yaw + Math.PI) % TAU + TAU) % TAU - Math.PI; if (!cm && v > 2.4 && abs(dy) > 1.9 && t - s.fre > .55 && !noAr || !cm && dt && s.vv > 3.4 && (s.vv - v) / dt > 15 && t - s.fre > .55 && !noAr && caiu > .6 && passe > .3) { s.fre = t; for (const q of [-1, 1]) solto('po1', p.x + q * .3, .1, p.z, .8, .4, { quadros: ['po1', 'po2', 'po3'], vx: -p.vx * .25, vz: -p.vz * .25, vy: .7 }) } if (dt) s.vv = v;
+      const fase = s.d * TAU, freia = t - s.fre < .18;
+      if (fim) { const ganhou = J.fim === p.lado; poses = [[ganhou ? 'vence' : 'perde']]; rosto = ganhou ? 'feliz' : 'triste'; alvo = ganhou ? cm ? .2 : sin(t * 1.2) * .5 : .12; vira = 7 }
+      else if (p.voa) { poses = [['voa']]; rosto = 'fuligem'; const e0 = t - luzBoom, kx = p.x > 0 ? 1 : -1; alvo = kx * -.3; if (!cm) { const u = cl(e0 / .55), e = sobe(u), q = max(0, e0 - 1.15); x = mist(p.x, p.x * .35, e); z = mist(p.z, 4.6, e); y = e * 1.1 + (u >= 1 && !q ? sin(t * 9) * .1 : 0) + q * 5 - q * q * 34; capota = u < 1 ? -sobe(u) * TAU * 2 : q * 6; giro = u < 1 ? kx * sobe(u) * TAU : 0; maior = mist(1, 1.4, e); if (y < -14) return null } }
+      else if (J.fase === 'boom') { poses = [['vence']]; rosto = 'feliz'; alvo = cm ? .2 : sin(t * 1.2) * .5; vira = 7 }
+      else if (caiu < .5 && (p.tombo > 0 || v < .8)) { poses = [['tonto']]; rosto = 'tonto'; giro = cm ? 0 : sobe(cl(caiu / .3)) * TAU }
+      else if (J.fase === 'conta') { poses = [[tem ? 'fica' : cm ? 'fica' : 'aquece']]; if (tem) poses.push(['segura', 0]); rosto = tem ? 'susto' : 'normal' }
+      else {
+        corre = v > .8 && !noAr; poses = [noAr ? ['pula', p.jv] : freia ? ['freia'] : corre ? ['corre', v] : ['fica']]; if (freia) { alvo = g.yaw; ritmo = 40 }
+        if (tem && !voando) { poses.push(['segura', noAr ? 5 : v]); const vai = (sin(g.yaw) * dx + cos(g.yaw) * dz) / dist, k = cl((4.6 - dist) / 1.8) * cl(vai * 2); if (k > 0) poses.push(['estica', k]); rosto = k > .5 ? 'garra' : 'susto' }
+        else if (freia) rosto = 'susto'; else if (J.A.dono !== p.lado && dist < 3.4 && passe > .8) rosto = 'susto'; else if (passei && passe < 1.1) rosto = 'feliz';
+        if (passe < .34) poses.push(passei ? ['empurra', passe / .34] : ['pega', passe / .34]);
+      }
+      const e = ESC * maior; G3.mexe(g, { t, dt, x: x / ESC, y: y / ESC, z: z / ESC, alvo, vira, ritmo, giro, capota, poses, rosto, fase, corre, anda: corre || p.voa || noAr, triste: fim && J.fim !== p.lado, preto: p.voa && !fim, calma: cm });
+      corta1(); const V = visao(x, y, z, e); { const f = () => G3.cola(g); f.antes = k => G3.prepara(g, V, .03, k); TR.push(f, 0, 0) } const c = g.topo; return { x, y, z, mx: c[0] * e, my: (c[1] * ct + c[2] * st) * e * Cu[1] + (-c[1] * st + c[2] * ct) * e * Cu[2] };
+    }
     function boneco(J, p, dt, t, eu, fim) {
       const s = vivo(J, p, t), cm = calma(), v = hypot(p.vx, p.vz), tem = J.A.dono === p.lado && J.fase !== 'boom' && !fim, voo = vooBomba && t - vooBomba.t0 < VOO, voando = voo && vooBomba.de !== p.lado; let [k, ps] = pose(J, p, tem && !voando, t); const noAr = !!p.ar && !p.voa, monta = /^[cb][123]$/.test(ps), corre = monta && !noAr, carrega = ps[0] === 'b', d = min(dt, .05);
-      if (J.fase === 'joga' && p.y < .05) { s.d += v * dt * VOLTA[k]; const pisou = floor(s.d * 2); if (v > 3 && pisou !== s.po) { s.po = pisou; solto('po1', p.x - p.vx * .06, .05, p.z - p.vz * .06, .62, .36, { cresce: .6, quadros: ['po1', 'po2', 'po3'], vx: -p.vx * .12, vy: .5 }) } }
+      if (J.fase === 'joga' && p.y < .05) { s.d += v * dt * (G3 ? 1 / 3.6 : VOLTA[k]); const pisou = floor(s.d * 2); if (v > 3 && pisou !== s.po) { s.po = pisou; solto('po1', p.x - p.vx * .06, .05, p.z - p.vz * .06, .62, .36, { cresce: .6, quadros: ['po1', 'po2', 'po3'], vx: -p.vx * .12, vy: .5 }) } }
+      if (G3) { const q = corpo3(J, p, s, { t, dt, tem, voando, fim, eu }); if (!q) return; if (dt && !cm) { if (noAr && !s.ar) s.g.qv += 3.2; if (!noAr && s.ar) s.g.qv -= min(5.6, 1.6 + abs(s.jv) * .36); s.ar = noAr; s.jv = p.jv; mola(s, 'b', 'bv', d, 260, 11) } avisos(J, p, t, eu, fim, tem, voando, q, s); return }
       if (monta) ps = carrega ? 'bcorre' : 'corre'; let x = p.x, y = p.y, z = p.z, f = p.face, gira = 0;
       /* trocou de pose, pulou, caiu, levou: o corpo amassa e volta */
       if (dt && !cm) { if (ps !== s.ps) { if (s.ps) s.qv += ps === 'tonto' ? -3.2 : 1.5; s.ps = ps } if (noAr && !s.ar) s.qv += 3.4; if (!noAr && s.ar) { s.qv -= min(5.2, 1.6 + abs(s.jv) * .34); s.bv -= 5 } s.ar = noAr; s.jv = p.jv; for (let i = 0; i < 2; i++) { mola(s, 'q', 'qv', d / 2, 420, 17); mola(s, 'b', 'bv', d / 2, 260, 11) } const ac = cl((p.vx - s.vx) / max(d, .004) / 60, -1, 1); s.vx = p.vx; s.ax += (ac - s.ax) * min(1, d * 9); const inc = corre ? -p.vx * .014 - s.ax * .1 : noAr ? -p.vx * .02 : 0; s.gira += (inc - s.gira) * min(1, d * 12); s.lado += (f - s.lado) * min(1, d * 22); if (abs(f - s.lado) < .04) s.lado = f } else { s.lado = f; s.ps = ps; s.gira = s.q = s.b = 0 }
@@ -198,6 +228,11 @@
       cor(); if (pecas) { const i = noAr ? (p.jv > 0 ? 14 : 3) : floor((s.d % 1 + 1) % 1 * 16), pe = (j, qx, qy) => { const L = GE.q[k + '-p' + j]; peca(b, k + '-p' + j, qx + L[4], qy + L[5], 1, 1) }; pe((noAr ? (p.jv > 0 ? 6 : 13) : i + 8) % 16, Q[0], Q[1]); peca(b, k + '-' + ps, m[4], m[5], 12, 10); pe(i, Q[2], Q[3]) } else peca(b, k + '-' + ps, m[4], m[5], dobra ? 12 : 1, dobra ? 10 : 1);
       /* pisca de vez em quando, às vezes duas seguidas */
       const Z = GE.q[k + '-' + ps + '-z']; if (Z && !cm) { if (t > s.z || t < s.h) { s.h = t; s.z = t + (Math.random() < .25 ? .3 : 1.6 + Math.random() * 2.6) } if (t - s.h < .11) peca(b, k + '-' + ps + '-z', m[4] + Z[4], m[5] + Z[5], 2, 2) } dobra = null; cor();
+      avisos(J, p, t, eu, fim, tem, voando, { x, y, z }, s);
+    }
+    /* o que fica em volta do boneco: a bomba no passe, estrelas, a seta e o suor */
+    function avisos(J, p, t, eu, fim, tem, voando, q, s) {
+      const { x, y, z } = q, cm = calma(); if (G3 && tem && !voando) bomba(J, x, y, z, t, 1, q.mx, q.my - .06 + s.b * .4, 0);
       if (voando) { const o = J.P[1 - p.i], kv = cl((t - vooBomba.t0) / VOO), onde = u => arco(o, p, u); cor(); const vg = cm ? 0 : -suave(kv) * TAU * p.face; bomba(J, ...onde(suave(kv)), t, 1, sin(vg) * MEIO, 2.5 + MEIO * (1 - cos(vg)), vg); s.bv = -7 }
       if (J.inv > 0 && !fim && J.fase === 'joga') dePe('coisas', 'estrelas', x, y, z, .72, { ay: .5, dy: p.lado === eu ? 3.15 : tem ? 5.5 : 3.8, ex: cos(cm ? 0 : t * 5) });
       if (p.lado === eu && !fim && J.fase !== 'boom') { const dy = (tem ? 5.6 : J.inv > 0 ? 3.7 : 3.3) + (cm ? 0 : sin(t * 6) * .1); cor(.07, .063, .06); dePe('coisas', 'seta', x, y, z, 1.62, { ay: 1, dy: dy - .2, ex: 1.12 }); cor(1, .8, .24); dePe('coisas', 'seta', x, y, z, 1.22, { ay: 1, dy }); cor() }
@@ -218,7 +253,7 @@
       cena: async k => { const r = await Promise.all([textura('cena' + k), textura('fundo' + k)]); return r.every(Boolean) }, larga(menos) { for (let i = 1; i < 6; i++) if (!menos.includes(i)) { solta('cena' + i); solta('fundo' + i) } }, tem: k => !!(T['cena' + k] && T['fundo' + k]),
       mede(w, h, dpr) { W = max(2, Math.round(w * dpr)); H = max(2, Math.round(h * dpr)); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H } asp = w / h }, pinta,
       onde(p, y = 3) { const e = noTambor(p.x, p.y + y, p.z); return [(e[0] / e[2] + 1) / 2, (1 - e[1] / e[2]) / 2] },
-      morre() { try { for (const k in T) gl.deleteTexture(T[k]); gl.deleteBuffer(bf); gl.deleteProgram(pr); const x = gl.getExtension('WEBGL_lose_context'); x && x.loseContext() } catch { } T = {}; gl = null },
+      morre() { try { G3 && G3.morre(); G3 = null; for (const k in T) gl.deleteTexture(T[k]); gl.deleteBuffer(bf); gl.deleteProgram(pr); const x = gl.getExtension('WEBGL_lose_context'); x && x.loseContext() } catch { } T = {}; gl = null },
       perde() { perdido = true; pronto = false; T = {}; tex = null }, async volta() { perdido = false; return api.liga() },
     }; return api;
   }
