@@ -29,6 +29,8 @@
     entra: (c, visita) => PONTE.depois(() => P.entra(c, visita)), fechaCena: k => PONTE.depois(() => P.fechaCena(k)), cenaPronta: erro => P.cenaPronta(erro),
     salao: async c => { const r = limpa(await P.salao(c)); PONTE.d = limpa(P.estado()); return r },
     jogos: async c => { const r = limpa(await P.jogos(c)); PONTE.d = limpa(P.estado()); return r },
+    // a Mesa da equipe monta tudo com o próprio esc(): aqui o texto passa como veio
+    mesa: c => P.mesa(c),
     corp: async c => { const r = limpa(await P.corp(c)); PONTE.d = limpa(P.estado()); return r },
     catedral: async c => limpa(await P.catedral(c)), torre: async c => limpa(await P.torre(c)),
     visita: async c => { const r = limpa(await P.visita(c)); PONTE.d = limpa(P.estado()); return r },

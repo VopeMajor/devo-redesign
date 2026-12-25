@@ -39,6 +39,8 @@
   let selId = null, pag = 0, rascunho = {}, pintado = -1, sigMontada = '';
   const sig = () => PONTE.d.votosEm === pintado ? sigMontada : `${PONTE.d.votosEm}|${PONTE.d.votosErro}`;
 
+  /* o arco e a carta de dificuldade na mesma linha, em cima do título */
+  const linhaArco = c => c.arco || c.dif ? `<p class="arco">${[c.arco, c.dif && `<span class="so-leitor">Dificuldade: </span>${MESA.dif(c.dif)}`].filter(Boolean).join(' · ')}</p>` : '';
   SIS.telas.votos = {
     assina: sig,
     montar(el) {
@@ -108,7 +110,7 @@
         }
         const vivoC = c.st === 'em-progresso'; $('#dvCab').textContent = vivoC ? 'Em sessão' : 'Convocação';
         M.innerHTML = `
-  ${c.arco ? `<p class="arco">${c.arco}</p>` : ''}
+  ${linhaArco(c)}
   <div class="titulo-caso"><h2 id="dvT">${c.tit}</h2>${c.eu === 'aceita' ? `<span class="carimbo selo" aria-hidden="true">${registro(c)}</span><span class="so-leitor">${tx('Você está inscrit{o|a}.')}</span>` : ''}</div>
   ${ciclo(c)}
   <div class="relogio">
@@ -226,7 +228,7 @@
         const tally = placar(c);
         janela(`<header class="cab"><span class="ex" aria-hidden="true">${SIS_ORN.alerta}</span>Dossiê do caso<span class="num">${num(c.n)}</span></header>
 <div class="corpo">
-  ${c.arco ? `<p class="arco">${c.arco}</p>` : ''}<div class="titulo-caso"><h2 id="dsT">${c.tit}</h2>${c.res ? `<span class="carimbo ${c.res === 'eliminado' ? 'morte' : ''}" aria-hidden="true">${registro(c)}</span>` : ''}</div>
+  ${linhaArco(c)}<div class="titulo-caso"><h2 id="dsT">${c.tit}</h2>${c.res ? `<span class="carimbo ${c.res === 'eliminado' ? 'morte' : ''}" aria-hidden="true">${registro(c)}</span>` : ''}</div>
   <p class="st-linha" data-st="${c.st}"><i class="mk">${MARCA[c.st]}</i>${ST[c.st][0]}<span>${ST[c.st][1]}</span></p>
   ${ciclo(c)}
   <dl class="fic dossie-f"><div><dt>Início</dt><dd>${quando(c.ini)}</dd></div><div><dt>Participantes</dt><dd>${c.insc}${c.vagas !== null ? ` / ${c.vagas}` : ''}</dd></div><div><dt>Seu registro</dt><dd class="${c.res === 'eliminado' ? 'morte' : c.res === 'sobreviveu' ? 'ok' : ''}">${registro(c)}</dd></div>${c.dealer ? `<div><dt>Dealer</dt><dd>${c.dealer}</dd></div>` : ''}${c.peso !== null ? `<div><dt>Peso máximo</dt><dd>${c.peso}</dd></div>` : ''}${c.local ? `<div><dt>Local</dt><dd>${c.local}</dd></div>` : ''}${tally ? `<div><dt>Resultado público</dt><dd>${tally}</dd></div>` : ''}</dl>

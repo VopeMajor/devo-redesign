@@ -7,7 +7,7 @@
   /* janela por cima da tela, com foco preso e Esc; foco = seletor do primeiro foco */
   /* como reencontrar um botão depois que a lista foi redesenhada: pelo id ou pelo data-*, dentro do painel dele */
   const chave = n => { if (!n || n === document.body) return ''; if (n.id) return '#' + n.id; const d = [...n.attributes].find(a => /^data-/.test(a.name)), p = n.parentElement && n.parentElement.closest('[id]'); return d ? `${p ? '#' + p.id + ' ' : ''}[${d.name}="${CSS.escape(d.value)}"]${d.name !== 'data-id' && n.dataset.id ? `[data-id="${CSS.escape(n.dataset.id)}"]` : ''}` : '' };
-  function sobre({ cls = '', rotulo, html, foco, aoFechar, trava }) {
+  function sobre({ cls = '', rotulo, html, foco, aoFechar, trava, andares }) {
     const volta = document.activeElement, kv = chave(volta), nasceu = performance.now(), v = document.createElement('div'); v.className = 'veu cd-veu ' + cls;
     v.innerHTML = `<div class="cd-sobre" role="dialog" aria-modal="true" tabindex="-1" hidden>${html}</div>`; document.body.append(v);
     const J = v.firstElementChild; J.setAttribute('aria-label', rotulo); let foi = false;
@@ -22,7 +22,8 @@
       const a = document.activeElement; if (e.shiftKey && (a === f[0] || a === J || a.tabIndex < 0)) { e.preventDefault(); f[f.length - 1].focus() } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus() }
     });
     if (!trava) v.addEventListener('pointerdown', e => { if (e.target === v && performance.now() - nasceu > 350) fecha() });
-    const tira = SIS.camada(() => fecha()); SIS.abrir(J); (foco && J.querySelector(foco) || J).focus({ preventScroll: true });
+    /* andares: o voltar do aparelho sobe um nível por vez, como o Esc */
+    let tira; const aoVoltar = () => { if (andares && J._esc) { J._esc(); if (!foi) tira = SIS.camada(aoVoltar) } else fecha() }; tira = SIS.camada(aoVoltar); SIS.abrir(J); (foco && J.querySelector(foco) || J).focus({ preventScroll: true });
     return { J, v, fecha, viva: () => !foi && v.isConnected };
   }
 

@@ -47,7 +47,7 @@
         const solta = D ? porta('Ainda trancado', D.trancada, 'trancado') : erro ? porta('Sem resposta', erro, 'erro', () => { erro = ''; SIS.refaz(true) }) : porta('Um instante', 'Abrindo as cortinas…', 'carregando');
         if (!erro) busca().then(mudou => { if (viva && mudou) SIS.refaz(true) }); return () => { viva = false; solta() };
       }
-      const equipe = D.avalia || D.owner;
+      const equipe = D.owner || D.avalia && PONTE.d.cargo !== 'player';
       /* um pedido por vez: o botão espera, e a resposta já traz o estado novo */
       async function faz(c, b) {
         if (ocupado) { SOM.tocar('erro', .4); aviso('Ainda esperando a resposta anterior.'); return null } ocupado = true; const n = b && (b.querySelector('span') || b), t = n && n.innerHTML; if (n) { b.setAttribute('aria-busy', 'true'); n.textContent = 'Aguarde…' }
@@ -115,7 +115,7 @@ ${[['leiloes', 'Leilões'], ['mercado', 'Mercado'], ['anuncios', 'Anúncios'], [
       const comFoco = f => { const a = document.activeElement, dentro = el.contains(a), k = dentro ? CD.chave(a) : ''; f(); if (!dentro || (document.activeElement && document.activeElement !== document.body)) return; const n = k && $(k); (n && n.offsetParent ? n : el.querySelector('h1'))?.focus({ preventScroll: true }) };
       function viraJanela() { if (!S0) return ''; const id = S0.id; if (['lance', 'carta', 'comprar', 'equipe'].includes(id)) { S0.fecha(); return id } return '' }
       function abreSalao() {
-        viraJanela(); foco = null; TT.classList.add('aberto'); SOM.tocar('abre'); el.classList.add('chega'); depois(() => el.classList.remove('chega'), 2100); comFoco(tudo); diz(D.extra ? 'O Salão abriu, até segunda ordem.' : `O Salão abriu. Edição ${ED(D.n)}.`);
+        viraJanela(); foco = null; TT.classList.add('aberto'); SOM.tocar('abre'); el.classList.add('chega'); depois(() => el.classList.remove('chega'), 2100); comFoco(tudo); diz(!D.fim ? 'O Salão abriu, até segunda ordem.' : D.extra ? 'O Salão abriu. Edição extra.' : `O Salão abriu. Edição ${ED(D.n)}.`);
       }
       /* o que aconteceu com os lotes de quem estava aqui quando a edição fechou */
       const resultado = era => corrente(era).forEach(a => { const l = D.lotes.find(x => x.id === a.id), n = `<b>${CARTA(a.c).n}</b>`; if (!l || !['vendido', 'devolvido'].includes(l.st)) return; if (l.venci) recados.push(`${n} é sua, por ${T(l.final)}.`); else if (l.meu) recados.push(l.st === 'vendido' ? `${n} vendida. Você recebeu ${T(l.repasse)}.` : `${n} voltou sem lances.`); else if (a.meuLance) recados.push(`${n} saiu por ${T(l.final)}, para outra pessoa.`) });
@@ -286,11 +286,12 @@ ${[['leiloes', 'Leilões'], ['mercado', 'Mercado'], ['anuncios', 'Anúncios'], [
           }; pinta();
         },
         equipe(B, a, S) {
-          const T1 = D.forcado === 'aberto' ? 'Aberto pela equipe, até segunda ordem. Ao fechar, os lotes desta edição encerram agora.' + (D.fim ? '' : ' Fora do horário da edição, “Seguir as datas” também fecha.') : D.forcado === 'fechado' ? 'Fechado pela equipe. Só volta a seguir as datas quando você mandar.' : D.aberto ? 'Ao fechar, os lotes desta edição encerram agora.' : 'O Salão abre agora, até segunda ordem.';
-          B.innerHTML = `${D.avalia ? `<div id="eqC">${conta([['Itens da Bandeja para avaliar', '…'], ['Anúncios para publicar', '…']])}</div>` : ''}${D.owner ? `<p class="co-p">${T1}</p>` : ''}<p class="co-er" id="eqE" role="status"></p><div class="co-bts">${D.avalia ? bt('eqA', 'Painel da equipe') : ''}${D.owner && D.forcado ? bt('eqD', 'Seguir as datas') : ''}${D.owner ? bt('eqS', D.aberto ? 'Fechar agora' : 'Abrir agora', 'sim') : ''}</div>`;
-          if (D.avalia) { PONTE.salao({ action: 'fila' }).then(f => { if (S.viva()) f.ok ? B.querySelector('#eqC').innerHTML = conta([['Itens da Bandeja para avaliar', f.lotes], ['Anúncios para publicar', f.anuncios]]) : B.querySelector('#eqE').textContent = cru(f.erro) }); B.querySelector('#eqA').onclick = () => { S.fecha(); PONTE.antiga('salao') } }
-          const muda = async (forcar, b) => { if (!S.viva()) return; const r = await faz({ action: 'abertura', forcar }, b); if (!r) return; if (!r.ok) return S.viva() ? poeT(B.querySelector('#eqE'), cru(r.erro)) : aviso(r.erro); S.fecha(); if (!forcar) aviso('O Salão voltou a seguir as datas.') };
-          if (D.owner) { const f = D.aberto ? 'fechado' : 'aberto'; B.querySelector('#eqS').onclick = e => muda(f, e.currentTarget); if (D.forcado) B.querySelector('#eqD').onclick = e => muda(null, e.currentTarget) }
+          /* avaliar, abrir e fechar moram na Mesa da equipe; aqui fica a contagem e o caminho */
+          const naMesa = a => { S.fecha(); try { sessionStorage.setItem('devo-v3-mesa', 'salao|' + a) } catch {} location.hash = '#mesa' };
+          B.innerHTML = `<div id="eqC">${conta([['Itens da Bandeja para avaliar', '…'], ['Anúncios para publicar', '…']])}</div>${D.owner && D.forcado === 'fechado' ? '<p class="co-p">Fechado pela equipe. Só volta a seguir as datas quando você mandar.</p>' : ''}<p class="co-er" id="eqE" role="status"></p><div class="co-bts">${D.owner && D.forcado === 'fechado' ? bt('eqD', 'Seguir as datas') : bt('eqR', 'Relógio')}${bt('eqA', 'Avaliar na Mesa', 'sim')}</div>`;
+          PONTE.salao({ action: 'fila' }).then(f => { if (S.viva()) f.ok ? B.querySelector('#eqC').innerHTML = conta([['Itens da Bandeja para avaliar', f.lotes], ['Anúncios para publicar', f.anuncios]]) : B.querySelector('#eqE').textContent = cru(f.erro) });
+          B.querySelector('#eqA').onclick = () => naMesa('ba'); if (B.querySelector('#eqR')) B.querySelector('#eqR').onclick = () => naMesa('re');
+          if (B.querySelector('#eqD')) B.querySelector('#eqD').onclick = async e => { const r = await faz({ action: 'abertura', forcar: null }, e.currentTarget); if (!r) return; if (!r.ok) return S.viva() ? poeT(B.querySelector('#eqE'), cru(r.erro)) : aviso(r.erro); S.fecha(); aviso('O Salão voltou a seguir as datas.') };
         },
       };
       /* a carta sai do inventário: para a Bandeja (leilão) ou para o Mercado (preço fixo) */

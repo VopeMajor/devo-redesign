@@ -310,3 +310,4 @@ html[data-tema="claro"] :is(#ckMarca,#clMarca)[aria-disabled="true"]{opacity:1;f
 html[data-tema="claro"] .tempo-critico .tempo i{background:linear-gradient(90deg,#8e1030,#d61e48);box-shadow:none}
 html[data-tema="claro"] .tempo-critico .tempo-txt :is(span,strong){color:#a3123a}
 @media (max-width:380px){.tempo-critico .tempo-txt>span:first-child{display:block;letter-spacing:.04em;font-size:10px}.tempo-critico .tempo-txt strong{font-size:12px;letter-spacing:.02em}}
+@media (max-width:760px){.eu,.eu>div{min-width:0}.eu .nome{overflow:hidden;text-overflow:ellipsis}}

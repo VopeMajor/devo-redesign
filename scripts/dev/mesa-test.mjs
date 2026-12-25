@@ -139,13 +139,15 @@ await test('dificuldade: nasce com a carta, muda antes da sessão, trava depois'
 })
 
 await test('fotos: só a equipe, e só de quem tem', async () => {
-  eq((await j1.get(`/api/staff?view=fotos&ids=${j2.id}`)).status, 403, 'jogador')
+  eq((await j1.get('/api/staff?view=pessoas')).status, 403, 'jogador')
   eq((await j1.get(`/api/record/avatar?de=${j2.id}`)).status, 404, 'foto de outro')
   const px = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
   await q('UPDATE players SET avatar = $2, avatar_updated_at = now() WHERE id = $1', [j1.id, px])
-  const f = await dealer.get(`/api/staff?view=fotos&ids=${j1.id},${j2.id},x`)
-  ok200(f, 'fotos')
-  eq(Object.keys(f.json.fotos), [j1.id], 'quem tem')
+  const f = await dealer.get('/api/staff?view=pessoas')
+  ok200(f, 'pessoas')
+  eq([f.json.eu, Object.keys(f.json.fotos), f.json.novatos], [dealer.id, [j1.id], 0], 'o Dealer só vê os inscritos dele')
+  const g = await anf.get('/api/staff?view=pessoas')
+  assert(g.json.fotos[j1.id] && g.json.novatos >= 1, 'anfitrião: ' + g.text.slice(0, 200))
   eq((await dealer.get(`/api/record/avatar?de=${j1.id}`)).status, 200, 'a foto')
 })
 

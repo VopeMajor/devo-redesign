@@ -278,7 +278,7 @@ export async function getStaffBoard(playerId: string): Promise<StaffBoard> {
          LEFT JOIN players c ON c.id = v.created_by
         WHERE $1 = 'owner' OR v.created_by = $2 OR ($1 = 'anfitriao' AND c.supervisor_id = $2)
         ORDER BY (v.status IN ('convocado', 'em-progresso') OR (v.status = 'concluido' AND v.results_applied_at IS NULL)) DESC, v.starts_at DESC
-        LIMIT 30`,
+        LIMIT 60`,
       [ator.cargo, ator.id],
     )
   ).rows
@@ -502,13 +502,35 @@ export async function revelarRedCoringa(playerId: string, voteId: string) {
   )
 }
 
-/** Quem tem foto e a versão dela (a Mesa mostra os rostos). Só a equipe. */
-export async function fotosDe(playerId: string, ids: string[]): Promise<Record<string, number>> {
-  await requireStaff(playerId)
-  const limpos = [...new Set(ids)].filter((i) => UUID_RE.test(i)).slice(0, 400)
-  if (!limpos.length) return {}
-  const rows = await run<{ id: string; em: Date }>(pool, 'SELECT id, avatar_updated_at AS em FROM players WHERE id = ANY($1::uuid[]) AND avatar IS NOT NULL AND avatar_updated_at IS NOT NULL', [limpos])
-  return Object.fromEntries(rows.map((r) => [r.id, r.em.getTime()]))
+/**
+ * O que a Mesa precisa saber das pessoas: a foto (versão), quem já tem Arcano e quantos novatos esperam um Tutorial.
+ * O Dealer só recebe quem se inscreveu nos casos dele.
+ */
+export async function pessoasDaMesa(playerId: string) {
+  const ator = await requireStaff(playerId)
+  const dea = ator.cargo === 'dealer'
+  const meus = `($2 OR EXISTS (SELECT 1 FROM deadly_vote_entries e JOIN deadly_votes v ON v.id = e.vote_id WHERE e.player_id = p.id AND v.created_by = $1))`
+  const [eu, fotos, arcanos, novatos] = await Promise.all([
+    run<{ name: string }>(pool, 'SELECT name FROM players WHERE id = $1', [ator.id]),
+    run<{ id: string; em: Date }>(pool, `SELECT p.id, p.avatar_updated_at AS em FROM players p WHERE p.avatar IS NOT NULL AND p.avatar_updated_at IS NOT NULL AND ${meus} LIMIT 2000`, [ator.id, !dea]),
+    run<{ id: string }>(pool, `SELECT p.id FROM players p WHERE (p.arcano IS NOT NULL OR EXISTS (SELECT 1 FROM player_arcanos a WHERE a.player_id = p.id)) AND ${meus} LIMIT 2000`, [ator.id, !dea]).catch(() => []),
+    dea
+      ? []
+      : run<{ n: number }>(
+          pool,
+          `SELECT count(*)::int AS n FROM players p WHERE p.role = 'player' AND NOT coalesce(p.is_test, false)
+              AND NOT EXISTS (SELECT 1 FROM player_unlocks u WHERE u.player_id = p.id AND u.flag = ANY(devo_tutorial_flags()))`,
+        ).catch(() => []),
+  ])
+  return {
+    eu: ator.id,
+    nome: eu[0]?.name ?? '',
+    fotos: Object.fromEntries(fotos.map((r) => [r.id, r.em.getTime()])) as Record<string, number>,
+    comArcano: arcanos.map((r) => r.id),
+    novatos: novatos[0]?.n ?? 0,
+    // as semanas em que este Anfitrião pode aprovar e distribuir (null = todas)
+    semanas: ator.autorizacoes.filter((a) => a.escopo === 'recompensa.semanal').map((a) => a.ref),
+  }
 }
 export async function getAvatarParaEquipe(playerId: string, alvo: string) {
   await requireStaff(playerId)

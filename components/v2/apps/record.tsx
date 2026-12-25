@@ -1,5 +1,6 @@
 'use client'
 
+import { querSecaoMesa } from '@/lib/devo/mesa-aba'
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import useSWR from 'swr'
 import { playSfx } from '@/lib/devo/audio'
@@ -52,7 +53,7 @@ export function RecordV2() {
   const votes = useDeadlyVotes()
   const role = votes.record?.role
   const equipe = role === 'dealer' || role === 'anfitriao' || role === 'owner'
-  const [aba, setAba] = useState<Aba>('ficha')
+  const [aba, setAba] = useState<Aba>(() => (querSecaoMesa() ? 'mesa' : 'ficha'))
   const [caso, setCaso] = useState<string | null>(null)
   const painel = useRef<HTMLDivElement>(null)
   const pendentes = votes.entries.filter((e) => e.status === 'convocado' && !e.vote.joined).length

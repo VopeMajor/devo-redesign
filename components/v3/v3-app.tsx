@@ -2,6 +2,7 @@
 
 import { pedeMesa } from '@/lib/devo/virtudes-aba'
 import { pedePoco } from '@/lib/devo/poco-aba'
+import { pedeSecaoMesa } from '@/lib/devo/mesa-aba'
 import { pedeTorre, SAIU_DA_TORRE } from '@/lib/devo/torres-porta'
 import { CENA_GALO_TORRES } from '@/lib/devo/torres/galo'
 import type { SubirResposta, TorreEstado, TorresPayload } from '@/lib/devo/torres/tipos'
@@ -67,7 +68,7 @@ import './v3.css'
  */
 
 /** Telas que o quadro já tem. As outras abrem a versão atual. */
-const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas', 'poco', 'torres', 'casa', 'oficina', 'corporacoes', 'salao', 'jogos'])
+const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas', 'poco', 'torres', 'casa', 'oficina', 'corporacoes', 'salao', 'jogos', 'mesa'])
 /** Nome da tela no v3 → id do sistema no jogo (os outros são iguais). */
 const PARA_JOGO: Record<string, string> = { status: 'virtudes', votos: 'record', perfil: 'record', igreja: 'casa', oficina: 'casa' }
 const DO_JOGO: Record<string, string> = { virtudes: 'status', record: 'votos', pulso: 'status' }
@@ -86,6 +87,25 @@ const CENAS_V3 = new Set(['galo-casa', 'melissa-corporacoes'])
 const NA_CORP = new Set(['apresentacao.concluir', 'previa', 'entrar', 'pedido.cancelar', 'pedido.decidir', 'sair', 'membro.cargo', 'membro.remover', 'lideranca.passar', 'fundar', 'fundacao.cancelar', 'convite.enviar', 'convite.responder', 'convite.cancelar', 'carta.transferir', 'brasao.editar', 'lema.editar', 'recrutamento.publicar', 'papel.definir', 'chat.listar', 'chat.enviar'])
 /** O que a tela do Salão das Máscaras pode pedir; avaliar a Bandeja e os anúncios continua no painel da equipe. */
 const NO_SALAO = new Set(['apresentacao.concluir', 'aviso.lido', 'bandeja.enviar', 'bandeja.retirar', 'lance', 'mercado.vender', 'mercado.comprar', 'mercado.retirar', 'anuncio.criar', 'anuncio.retirar', 'abertura', 'fila'])
+/** A Mesa da equipe: o que cada parte lê e o que ela pode pedir. Quem decide se o cargo pode é o servidor. */
+const MESA_LE: Record<string, string> = {
+  casos: '/api/record?view=staff',
+  pessoas: '/api/staff?view=pessoas',
+  recompensas: '/api/staff?view=recompensas',
+  itens: '/api/staff?view=itens',
+  planos: '/api/cosmeticos?view=planos',
+  salao: '/api/salao?view=avaliacao',
+  corporacoes: '/api/corporacoes?view=mesa',
+  equipe: '/api/staff?view=equipe',
+  jogadores: '/api/staff?view=jogadores',
+}
+const NA_MESA: Record<string, Set<string>> = {
+  record: new Set(['create', 'edit', 'status', 'group', 'admission', 'decision', 'entryPrizes', 'apply', 'red']),
+  staff: new Set(['recompensa.propor', 'recompensa.aprovar', 'recompensa.rejeitar', 'recompensa.cancelar', 'recompensa.entregar', 'recompensa.desfazer', 'autorizacao.conceder', 'autorizacao.revogar']),
+  cosmeticos: new Set(['plano.criar', 'plano.editar', 'plano.aprovar', 'plano.rejeitar', 'plano.cancelar', 'plano.distribuir']),
+  salao: new Set(['avaliacao.lote', 'avaliacao.anuncio', 'evento.salvar', 'evento.remover', 'relogio.abrir', 'relogio.fechar', 'calendario.salvar', 'lote.editar', 'lote.cancelar']),
+  corporacoes: new Set(['mesa.fundacao']),
+}
 /** Os jogos por dentro: cada um só baixa quando alguém entra na fila dele. */
 const trazPartida = () => import('./v3-partida')
 const TRAZ_JOGO: Record<string, () => Promise<unknown>> = {
@@ -460,6 +480,7 @@ function Palco() {
         vagas: v.maxParticipants,
         insc: v.participants,
         peso: v.pesoMaximo,
+        dif: v.dif,
         cartas: v.minhasCartas.map((c) => c.cardId),
         eu: v.joined || v.entryStatus ? (v.entryStatus ?? 'aceita') : null,
         res: v.outcome,
@@ -815,6 +836,7 @@ function Palco() {
         if (k === 'virtudes') pedeMesa()
         if (k === 'torres') pedeTorre(aba ?? '')
         if (k === 'poco') pedePoco(aba === 'moedas' ? 'moedas' : 'cena')
+        if (k === 'mesa') pedeSecaoMesa(aba ?? 'casos')
         setCima(k)
       },
       busca: async (k: string) => {
@@ -1101,6 +1123,38 @@ function Palco() {
           // as duas respostas se perderam, mas a fundação está lá: foi cobrada
           dispatch({ type: 'ADD_TIME', ms: -p.custo * 60_000 })
           return { ok: true, d }
+        }
+      },
+      /** Mesa da equipe: `le` traz as partes pedidas (a que falhar volta com o erro dela); o resto é um pedido ao servidor, sem repetir. */
+      mesa: async (c: { le?: string[]; q?: string; onde?: string; action?: string; [k: string]: unknown }) => {
+        const msg = (e: unknown) => (e instanceof Error && e.name !== 'TypeError' ? e.message : 'Sem resposta do servidor. Confira a conexão.')
+        if (c.le) {
+          const d: Record<string, unknown> = {}
+          const falhas: Record<string, string> = {}
+          await Promise.all(
+            c.le.map(async (k) => {
+              if (!MESA_LE[k]) return
+              try {
+                d[k] = await pede(MESA_LE[k] + (k === 'jogadores' && c.q ? `&q=${encodeURIComponent(c.q)}` : ''))
+              } catch (e) {
+                falhas[k] = msg(e)
+              }
+            }),
+          )
+          return { ok: true, d, falhas }
+        }
+        const { onde, ...corpo } = c
+        if (!onde || !NA_MESA[onde]?.has(String(corpo.action))) return { ok: false, erro: 'Ação desconhecida.' }
+        try {
+          const { r, j } = await comPrazo(`/api/${onde}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) }, 30_000)
+          if (r.ok && j?.ok) {
+            // a própria equipe também recebe: o Tempo e as cartas chegam sem esperar a próxima volta
+            if (onde === 'staff' || corpo.action === 'apply' || corpo.action === 'plano.distribuir') window.dispatchEvent(new Event(RESGATAR))
+            return { ...j, ok: true }
+          }
+          return { ok: false, erro: j?.error ?? 'A Mesa não respondeu. Tente de novo.' }
+        } catch {
+          return { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' }
         }
       },
       /** Salão das Máscaras: cada pedido volta com o estado novo. O que cobra leva um número: repetir não cobra duas vezes. */

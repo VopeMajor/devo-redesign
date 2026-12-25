@@ -18,7 +18,7 @@ import {
 import { ITEM_KINDS, type ItemKind, type ItemRarity } from '@/lib/devo/progresso'
 import { listConfig, ownerAdjustKarma, ownerSetUnlock, setConfig } from '@/lib/devo/progresso-server'
 import { gravarCalendarioAntigo } from '@/lib/devo/salao-server'
-import { fotosDe } from '@/lib/devo/record-server'
+import { pessoasDaMesa } from '@/lib/devo/record-server'
 import {
   approveReward,
   cancelReward,
@@ -71,8 +71,8 @@ export async function GET(req: Request) {
             destinatarioId: p('destinatario'),
           }),
         })
-      case 'fotos':
-        return Response.json({ fotos: await fotosDe(player.id, (p('ids') ?? '').split(',')) })
+      case 'pessoas':
+        return Response.json(await pessoasDaMesa(player.id))
       case 'recompensa':
         return Response.json({ historico: await rewardHistory(player.id, p('id') ?? '') })
       case 'jogadores':

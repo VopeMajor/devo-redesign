@@ -3,6 +3,7 @@
 import { type CSSProperties, useState } from 'react'
 import { BrassCorners, Reveal, Stagger } from '@/components/devo/kit'
 import type { Cargo } from '@/lib/devo/cargos'
+import { querSecaoMesa } from '@/lib/devo/mesa-aba'
 import { cn } from '@/lib/utils'
 import { DealerBoard, useStaffBoard, voteTodo } from './dealer-board'
 import { InvitePanel } from './invite-panel'
@@ -61,7 +62,7 @@ const ROLE_LINE: Record<Exclude<Cargo, 'player'>, string> = {
  */
 export function StaffDesk({ role }: { role: Exclude<Cargo, 'player'> }) {
   const sections = SECTIONS[role]
-  const [section, setSection] = useState<Section>('casos')
+  const [section, setSection] = useState<Section>(() => sections.find((s) => s === querSecaoMesa()) ?? 'casos')
   const { data: board, error: boardError } = useStaffBoard()
   const { data: rewards, error: rewardsError } = useRewards()
   const { data: fila } = useFilaSalao()

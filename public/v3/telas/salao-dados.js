@@ -40,7 +40,7 @@ function LE(p) {
   const O = o => ({ id: o.id, c: o.cardId, vend: o.vendedor, meu: o.meu, comprei: o.comprei, preco: o.preco, st: o.status, repasse: o.repasse });
   const A = a => ({ id: a.id, tipo: a.tipo, t: a.titulo, x: a.texto, de: a.corporacao || a.autor || 'Alguém', meu: a.meu, st: a.status, custo: a.custo });
   return {
-    aberto: r.aberto, n: r.corrente.n, extra: r.aberto && !r.fechaEm, fim: r.fechaEm, prox: r.proxima.inicio, forcado: r.forcado, dif: p.agora - Date.now(),
+    aberto: r.aberto, n: r.corrente.n, extra: r.aberto && (r.extra || !r.fechaEm), fim: r.fechaEm, prox: r.proxima.inicio, forcado: r.forcado, dif: p.agora - Date.now(),
     apresentado: p.apresentado, avisoLido: p.avisoAnunciar, avalia: p.especialista, owner: p.owner,
     fechados: p.encerrados.map(L), lotes: [...p.leiloes, ...p.proximos, ...p.encerrados, ...p.meusLotes].filter(uma).map(L), meus: p.meusLotes.filter(l => l.status !== 'retirado').map(L),
     ofertas: [...p.mercado, ...p.minhasOfertas].filter(uma).map(O), mural: p.anuncios.map(A), meusAnuncios: p.meusAnuncios.map(A),

@@ -79,7 +79,7 @@
     ['Sistema', [
       ['mensagens', 'Mensagens', () => D().naoLidas ? pl(D().naoLidas, 'nova', 'novas') : 'Conversas', () => D().naoLidas > 0, 'conversa chat canal'],
       ['ajustes', 'Ajustes', () => 'Som, tema e app', 0, 'configurações sair início'],
-      ['mesa', 'Mesa da equipe', () => 'Casos e jogadores', 0, 'dealer anfitrião casos recompensas']]],
+      ['mesa', 'Mesa da equipe', () => window.MESA && MESA.esperam() ? pl(MESA.esperam(), 'decisão espera', 'decisões esperam') : 'Casos e jogadores', () => !!window.MESA && MESA.esperam() > 0, 'dealer anfitrião casos recompensas']]],
   ];
   const DE = {}; TODAS.forEach(([, l]) => l.forEach(x => DE[x[0]] = x));
   const aberta = k => k === 'igreja' ? aberta('casa') : !D().travas[k] && !D().ocultas.includes(k), tenta = (f, v) => { try { return f ? f() : v } catch { return v } };

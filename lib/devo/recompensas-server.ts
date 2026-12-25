@@ -513,7 +513,7 @@ export async function listRewards(atorId: string, filtro: FiltroRecompensas = {}
     `${SELECT}
       WHERE ($1::text IS NULL OR r.status = $1) AND ($2::uuid IS NULL OR r.vote_id = $2) AND ($3::uuid IS NULL OR r.recipient_id = $3)
         AND ($4 = 'owner' OR r.proposed_by = $5 OR ($4 = 'anfitriao' AND (r.supervisor_id = $5 OR p.supervisor_id = $5 OR r.kind = 'semanal')))
-      ORDER BY (r.status = 'pendente') DESC, r.updated_at DESC
+      ORDER BY (r.status IN ('pendente', 'aprovada')) DESC, r.updated_at DESC
       LIMIT $6`,
     [
       filtro.status ?? null,
