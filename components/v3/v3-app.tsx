@@ -51,7 +51,7 @@ import { useDevoEngine } from '@/components/devo/os/use-devo-engine'
 import { AVISO_GALO_TITULO, NarrativaHost, useNarrativa } from '@/components/devo/progressao/narrativa-host'
 import { SISTEMAS } from '@/components/devo/progressao/sistemas'
 import { useAcesso } from '@/components/devo/progressao/use-acesso'
-import { callName, DevoProvider, nextId, useDevo } from '@/components/devo/state/devo-store'
+import { callName, DevoProvider, nextId, useDevo, postSave } from '@/components/devo/state/devo-store'
 import { RESGATAR, ResgateCartas } from '@/components/devo/state/resgate-cartas'
 import { CenasGatilho } from '@/components/devo/torres/gatilho'
 import { BackExitHint, useBackHandler, voltaSilenciosa } from '@/components/devo/use-back-handler'
@@ -414,9 +414,10 @@ function Palco({ capa }: { capa: boolean }) {
   useEffect(() => {
     setAmbiente(ambientePreferencia())
     try {
-      if (localStorage.getItem(SOM) === '0') setMuted(true)
+      const mudo = localStorage.getItem(SOM) === '0'
+      if (mudo) setMuted(true)
       // o círculo do Começar ainda vai aparecer: a trilha chega pronta ao toque
-      if (sessionStorage.getItem('devo-sis-comecou') !== '1') preloadMusic()
+      if (!mudo && sessionStorage.getItem('devo-sis-comecou') !== '1') preloadMusic()
     } catch {}
   }, [])
   useEffect(() => {
@@ -753,10 +754,13 @@ function Palco({ capa }: { capa: boolean }) {
     if (!sobreLugar) quadroLugar.current?.contentWindow?.focus()
   }, [lugarPronto, sobreLugar])
 
+  const noSair = useRef(state)
+  noSair.current = state
   const sair = useCallback(() => {
     stopMusic()
     stopAmbient()
-    window.location.assign(capa ? '/?capa' : '/')
+    // a capa lê o progresso do servidor: o último salvamento chega antes dela (sem resposta em 3 s, sai assim mesmo)
+    void postSave(noSair.current, 3000).then(() => window.location.assign(capa ? '/?capa' : '/'))
   }, [capa])
 
   // virou o dia em Brasília: o check-in de hoje já é outro

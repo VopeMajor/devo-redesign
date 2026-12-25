@@ -1,6 +1,6 @@
 /* Evento de Conflito · a fenda. A cena é gravura em aço (conflito-arte/gravura.py); a tela muda de cor com o lado. */
 .t-conflito{isolation:isolate;overflow:hidden;padding:0;--fr:cubic-bezier(.5,.05,.15,1)}
-:is(.t-conflito[data-lado="companhia"],.cf-veu.companhia){--ld:#8fe3ff;--ld2:#4aa8e8;--jan:radial-gradient(ellipse 85% 70% at 50% 6%,rgba(77,73,69,.72),transparent 74%),rgba(15,15,18,.95);--sim:linear-gradient(90deg,#174a86,#2673bd)}
+:is(.t-conflito[data-lado="companhia"],.cf-veu.companhia){--ld:#8fe3ff;--ld2:#4aa8e8;--jan:radial-gradient(ellipse 85% 70% at 50% 6%,rgba(28,74,130,.72),transparent 74%),rgba(7,15,33,.95);--sim:linear-gradient(90deg,#174a86,#2673bd)}
 :is(.t-conflito[data-lado="ordem"],.cf-veu.ordem){--ld:#ffc26e;--ld2:#e08a34;--jan:radial-gradient(ellipse 85% 70% at 50% 6%,rgba(116,24,42,.66),transparent 74%),rgba(20,8,16,.96);--sim:linear-gradient(90deg,#8e1230,#c4213f)}
 .t-conflito,.cf-veu{--ld:#8fe3ff;--ld2:#4aa8e8;--jan:radial-gradient(ellipse 85% 70% at 50% 6%,rgba(56,55,58,.7),transparent 74%),rgba(14,14,16,.95);--sim:linear-gradient(90deg,#174a86,#2673bd)}
 
@@ -30,7 +30,7 @@ html[data-tema="claro"] :is(.t-conflito,.cf-veu){--ld:#155f96;--ld2:#2a7fc0;--ja
 html[data-tema="claro"] :is(.t-conflito[data-lado="ordem"],.cf-veu.ordem){--ld:#8a3a12;--ld2:#b8622a;--jan:radial-gradient(ellipse 85% 60% at 50% 0,rgba(190,40,60,.14),transparent 72%),rgba(254,251,249,.97)}
 :is(.t-conflito,.cf-veu) .bt{color:var(--texto);letter-spacing:.06em;text-transform:none;font-size:15px;padding:0 10px;min-width:0;line-height:1.15}
 :is(.t-conflito,.cf-veu) .bt:is(.sim,.cia,.ord){border-color:transparent;color:#fff;background:var(--sim);box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.t-conflito .bt.cia,.cf-veu .bt.sim.companhia{background:linear-gradient(90deg,#4d4945,#767065)}.t-conflito .bt.ord,.cf-veu .bt.sim.ordem{background:linear-gradient(90deg,#8e1230,#c4213f)}
+.t-conflito .bt.cia,.cf-veu .bt.sim.companhia{background:linear-gradient(90deg,#174a86,#2673bd)}.t-conflito .bt.ord,.cf-veu .bt.sim.ordem{background:linear-gradient(90deg,#8e1230,#c4213f)}
 .cf-bts{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 10px}.cf-bts.um{grid-template-columns:minmax(0,230px);justify-content:center}
 
 /* ---------- a escolha ---------- */

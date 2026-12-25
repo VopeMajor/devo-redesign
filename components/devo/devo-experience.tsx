@@ -64,15 +64,19 @@ export function DevoExperience({
 
 /** Do fim da entrada para o Sistema v3: grava onde o jogador está e troca de página. */
 function VaiAoV3() {
-  const { state } = useDevo()
+  const { state, dispatch } = useDevo()
   const agora = useRef(state)
   const [falhou, setFalhou] = useState(false)
   const vai = useCallback(async () => {
     setFalhou(false)
-    const r = await postSave({ ...agora.current, story: null })
+    // quem já jogava não mudou nada na capa: gravar a cópia desta página apagaria o que o Sistema salvou depois
+    if (agora.current.welcomed && !agora.current.story) return window.location.replace('/v3')
+    // o fim do tutorial também vale para o salvamento automático de saída, senão ele manda a história aberta por cima
+    dispatch({ type: 'STORY', story: null })
+    const r = await postSave({ ...agora.current, story: null }, 15000)
     if (r?.ok) window.location.replace('/v3')
     else setFalhou(true)
-  }, [])
+  }, [dispatch])
   useEffect(() => void vai(), [vai])
   return (
     <div role="status" className="fixed inset-0 z-[70] grid place-items-center bg-[#08080a] px-6 text-center text-dv-text">

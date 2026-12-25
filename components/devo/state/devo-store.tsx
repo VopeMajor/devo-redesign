@@ -428,12 +428,13 @@ function toSave(state: DevoState): SaveData {
   }
 }
 
-export function postSave(state: DevoState) {
+export function postSave(state: DevoState, prazo?: number) {
   return fetch('/api/save', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(toSave(state)),
     keepalive: true,
+    signal: prazo ? AbortSignal.timeout(prazo) : undefined,
   }).catch(() => null)
 }
 

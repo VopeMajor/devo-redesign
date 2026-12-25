@@ -9,7 +9,7 @@
   const ios = () => PONTE.d.app.ios, droid = /android/i.test(navigator.userAgent);
   const passos = () => ios() ? ['Abra no <b>Safari</b>.', 'Toque em <b>Compartilhar</b> (quadrado com seta).', 'Escolha <b>Adicionar à Tela de Início</b>.']
     : droid ? ['Toque no menu <b>⋮</b> do navegador.', 'Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.']
-    : ['No Chrome ou Edge, clique no ícone de <b>instalar</b> no fim da barra de endereço.', 'Ou abra o menu <b>⋮</b> e escolha <b>Instalar DEVO</b>.', 'O atalho aparece na área de trabalho e no menu Iniciar.'];
+    : ['No Chrome ou Edge, clique no ícone de <b>instalar</b> no fim da barra de endereço.', 'Ou abra o menu <b>⋮</b> e escolha <b>Instalar DEVO</b> (ou <b>Salvar e compartilhar → Criar atalho</b>).', 'O atalho aparece na área de trabalho e no menu Iniciar.'];
   function abre() {
     aberta = true; let ult = '', como = false, ocupado = false;
     const S = CD.sobre({ cls: 'ctz-veu', trava: true, rotulo: 'Uma última cortesia', foco: '.ctz-jan', aoFechar() { aberta = false; feito(); document.removeEventListener('ponte', pinta) },
@@ -27,18 +27,18 @@
       const { instalado, podeInstalar, permissao: p } = PONTE.d.app, as = JSON.stringify([instalado, podeInstalar, p, como]); if (as === ult) return; ult = as; const f = document.activeElement?.id;
       if (instalado) como = false;
       Q('#ctzI').innerHTML = linha(ios() || droid ? CEL : TELA, ios() || droid ? 'Ícone na tela inicial' : 'Atalho na área de trabalho', 'Abre o jogo em tela cheia, como um app.',
-        `<button type="button" class="bt sim" id="ctzIb"${podeInstalar ? '' : ` aria-expanded="${como}" aria-controls="ctzP"`}><span>${podeInstalar ? 'Instalar' : 'Como?'}</span></button>`, instalado && ['Instalado', 'ok']);
+        `<button type="button" class="bt sim" id="ctzIb" aria-label="${podeInstalar ? 'Instalar' : 'Como? Instalar'} o atalho"${podeInstalar ? '' : ` aria-expanded="${como}" aria-controls="ctzP"`}><span>${podeInstalar ? 'Instalar' : 'Como?'}</span></button>`, instalado && ['Instalado', 'ok']);
       Q('#ctzP').hidden = !como; Q('.ctz-jan').classList.toggle('como', como); if (como) Q('#ctzP').innerHTML = passos().map(x => `<li>${x}</li>`).join('');
       Q('#ctzN').innerHTML = linha(ICONE.sino, 'Notificações', p === 'denied' ? 'Bloqueadas. Libere nas permissões do navegador.' : p === 'unsupported' ? (ios() ? 'No iPhone, instale o ícone primeiro e abra por ele.' : 'Este navegador não suporta notificações.') : 'Avisos de mensagens, trocas e do seu tempo.',
-        p === 'default' ? '<button type="button" class="bt sim" id="ctzNb"><span>Ativar</span></button>' : '', p === 'granted' ? ['Ativadas', 'ok'] : p === 'denied' && ['Bloqueadas']);
+        p === 'default' ? '<button type="button" class="bt sim" id="ctzNb" aria-label="Ativar notificações"><span>Ativar</span></button>' : '', p === 'granted' ? ['Ativadas', 'ok'] : p === 'denied' && ['Bloqueadas']);
       Q('#ctzF span').textContent = instalado && p === 'granted' ? 'Continuar' : 'Depois';
       if (f === 'ctzIb' || f === 'ctzNb') (Q('#' + f) || Q('#ctzF')).focus({ preventScroll: true });
-      const faz = async (b, acao, diz) => { if (ocupado) return; ocupado = true; b.setAttribute('aria-disabled', 'true'); SOM.tocar('toque'); let ok; try { ok = await acao() } catch {} ocupado = false; if (!S.viva()) return; b.removeAttribute('aria-disabled'); const t = diz(ok); if (t) { SOM.tocar('confirma', .8); Q('#ctzV').textContent = t } };
+      const faz = async (b, acao, diz) => { if (ocupado) return; ocupado = true; b.setAttribute('aria-disabled', 'true'); SOM.tocar('toque'); let ok; try { ok = await acao() } catch {} ocupado = false; if (!S.viva()) return; b.removeAttribute('aria-disabled'); const t = diz(ok); if (t) SOM.tocar('confirma', .8); Q('#ctzV').textContent = t || (ok === 'denied' ? 'Notificações bloqueadas. Libere nas permissões do navegador.' : '') };
       const i = Q('#ctzIb'), n = Q('#ctzNb');
       if (i) i.onclick = () => { if (podeInstalar) return faz(i, () => PONTE.instala(), ok => ok === true && 'Instalado.'); SOM.tocar('toque'); como = !como; pinta() };
       if (n) n.onclick = () => faz(n, () => PONTE.notificacoes(), r => r === 'granted' && 'Notificações ativadas.');
     }
-    pinta(); document.addEventListener('ponte', pinta); Q('#ctzF').onclick = () => { SOM.tocar('fecha', .7); S.fecha() };
+    pinta(); document.addEventListener('ponte', pinta); Q('#ctzF').onclick = () => S.fecha();
   }
   /* espera a vez: depois do Começar, das portas que abrem, da conversa e da visita */
   function ve() {

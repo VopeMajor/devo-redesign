@@ -53,11 +53,11 @@ html[data-tema="claro"] .of-abas button::after{background:linear-gradient(90deg,
 .g{position:absolute;inset:0;display:block}
 .g.co{background:#0a0a0c}.g.ti{background:linear-gradient(178deg,#fff,#e0dfdd 45%,#a4a099)}
 html[data-tema="claro"] .g.co{background:#232327}
-.pb.co{-webkit-mask:url(../img-casa/prensa-corpo.webp?1) center/100% 100% no-repeat;mask:url(../img-casa/prensa-corpo.webp?1) center/100% 100% no-repeat}
-.pb.ti{-webkit-mask:url(../img-casa/prensa-tinta.webp?1) center/100% 100% no-repeat;mask:url(../img-casa/prensa-tinta.webp?1) center/100% 100% no-repeat}
-.pf.co{-webkit-mask:url(../img-casa/prensa-fuso-corpo.webp?1) center/100% 100% no-repeat;mask:url(../img-casa/prensa-fuso-corpo.webp?1) center/100% 100% no-repeat}
-.pf.ti{-webkit-mask:url(../img-casa/prensa-fuso-tinta.webp?1) center/100% 100% no-repeat;mask:url(../img-casa/prensa-fuso-tinta.webp?1) center/100% 100% no-repeat}
-.barra-g{-webkit-mask:url(../img-casa/barra-tinta.webp?1) center/100% 100% no-repeat;mask:url(../img-casa/barra-tinta.webp?1) center/100% 100% no-repeat}
+.pb.co{-webkit-mask:url(../img-casa/prensa-corpo.webp?2) center/100% 100% no-repeat;mask:url(../img-casa/prensa-corpo.webp?2) center/100% 100% no-repeat}
+.pb.ti{-webkit-mask:url(../img-casa/prensa-tinta.webp?2) center/100% 100% no-repeat;mask:url(../img-casa/prensa-tinta.webp?2) center/100% 100% no-repeat}
+.pf.co{-webkit-mask:url(../img-casa/prensa-fuso-corpo.webp?2) center/100% 100% no-repeat;mask:url(../img-casa/prensa-fuso-corpo.webp?2) center/100% 100% no-repeat}
+.pf.ti{-webkit-mask:url(../img-casa/prensa-fuso-tinta.webp?2) center/100% 100% no-repeat;mask:url(../img-casa/prensa-fuso-tinta.webp?2) center/100% 100% no-repeat}
+.barra-g{-webkit-mask:url(../img-casa/barra-tinta.webp?2) center/100% 100% no-repeat;mask:url(../img-casa/barra-tinta.webp?2) center/100% 100% no-repeat}
 .of-prensa{position:relative;aspect-ratio:2/3;--rc:#8ea2bd}
 .of-prensa .pf{transition:transform .5s cubic-bezier(.3,0,.2,1)}
 .of-prensa.desce .pf{transition:transform .62s cubic-bezier(.6,0,.75,.4);transform:translateY(27%)}
@@ -209,7 +209,7 @@ html[data-tema="claro"] .of-niveis .aqui i{background:linear-gradient(180deg,#63
 .of-livro{position:relative;height:min(100%,calc((100vw - 140px) * .62));aspect-ratio:1400/933;max-width:100%;margin:0 auto}
 .lv{position:absolute;inset:0;display:block}.lv.co{background:linear-gradient(90deg,#151518,#232327 24%,#151518 50%,#232327 76%,#151518)}.lv.ti{background:linear-gradient(178deg,#fff,#e0dfdd 45%,#a4a099)}
 html[data-tema="claro"] .lv.co{background:linear-gradient(90deg,#d5cbb4,#f6f0e0 26%,#cfc4ab 50%,#f6f0e0 74%,#d5cbb4)}html[data-tema="claro"] .lv.ti{background:linear-gradient(178deg,#5e584f,#232327)}
-.lv.co{-webkit-mask:url(../img-casa/livro-corpo.webp?1) center/100% 100% no-repeat;mask:url(../img-casa/livro-corpo.webp?1) center/100% 100% no-repeat}.lv.ti{-webkit-mask:url(../img-casa/livro-tinta.webp?1) center/100% 100% no-repeat;mask:url(../img-casa/livro-tinta.webp?1) center/100% 100% no-repeat}
+.lv.co{-webkit-mask:url(../img-casa/livro-corpo.webp?2) center/100% 100% no-repeat;mask:url(../img-casa/livro-corpo.webp?2) center/100% 100% no-repeat}.lv.ti{-webkit-mask:url(../img-casa/livro-tinta.webp?2) center/100% 100% no-repeat;mask:url(../img-casa/livro-tinta.webp?2) center/100% 100% no-repeat}
 .fl{position:absolute;top:8.6%;bottom:22.5%;display:flex;flex-direction:column}.fl.esq{left:13.6%;width:32.6%}.fl.dir{left:53.8%;width:32.6%}
 .fl header{text-align:center;padding-top:2%}.fl h2{margin:0;font-family:var(--serifa);font-size:23px;color:var(--texto)}.fl header p{margin:2px 0 8px;font-size:13px;color:var(--texto2)}.fl .vz{margin:auto;padding:0 8%;font-family:var(--serifa);font-size:16px;line-height:1.6;color:var(--texto2);text-align:center;text-wrap:balance}
 .ind{list-style:none;margin:0;padding:0;flex:1;display:grid;grid-auto-rows:1fr;min-height:0;touch-action:pan-y}.ind li{display:flex;align-items:center;gap:12px;padding:0 8px;border-bottom:1px solid color-mix(in srgb,var(--texto3) 45%,transparent);cursor:pointer;min-height:44px;outline-offset:-2px}
@@ -223,7 +223,7 @@ html[data-tema="claro"] .lv.co{background:linear-gradient(90deg,#d5cbb4,#f6f0e0 
 .p-historico{display:grid;grid-template-columns:340px minmax(0,1fr);gap:30px}
 .of-gav{display:flex;flex-direction:column;gap:10px;align-self:start}
 .of-gav button{position:relative;aspect-ratio:900/224;width:100%;padding:0;background:#141417;border:0;color:#f6f5f3;font:inherit;cursor:pointer;transition:transform .26s var(--ease),filter .2s;filter:brightness(.74)}
-.of-gav button::before{content:"";position:absolute;inset:0;background:linear-gradient(178deg,#fff,#e0dfdd 45%,#a4a099);-webkit-mask:url(../img-casa/gaveta-tinta.webp?1) center/100% 100% no-repeat;mask:url(../img-casa/gaveta-tinta.webp?1) center/100% 100% no-repeat}
+.of-gav button::before{content:"";position:absolute;inset:0;background:linear-gradient(178deg,#fff,#e0dfdd 45%,#a4a099);-webkit-mask:url(../img-casa/gaveta-tinta.webp?2) center/100% 100% no-repeat;mask:url(../img-casa/gaveta-tinta.webp?2) center/100% 100% no-repeat}
 .of-gav button:hover{filter:brightness(.92)}.of-gav [aria-checked="true"]{transform:translateX(16px);filter:none;box-shadow:-14px 0 24px rgba(0,0,0,.5)}
 .of-gav span{position:absolute;left:11%;top:29%;width:51%;height:42%;display:grid;place-items:center;font-family:var(--serifa);font-size:16px;font-weight:700;line-height:1.05;text-align:center}.of-gav b{position:absolute;right:11.6%;top:50%;transform:translate(50%,-50%);left:auto;width:32px;margin-right:4.4%;height:32px;display:grid;place-items:center;font-size:16px;border-radius:50%;color:#fff;background:#141417}
 .of-fichas{display:flex;flex-direction:column;min-height:0}.of-fichas ul{list-style:none;margin:0;padding:0;flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(172px,190px);gap:12px;align-content:start;overflow:hidden;touch-action:pan-y}
@@ -382,8 +382,8 @@ html[data-tema="claro"] .veu.rv-veu,html[data-tema="claro"] .veu.ab-veu{backgrou
 @media (max-width:760px){.ab-cartas{--gv:12px}.ab-cartas em{font-size:12px}.pc-intro{font-size:11.6px;line-height:1.35}.pc-fila button[aria-checked="true"]{width:min(47%,56cqh)}}
 
 /* ===== rodada 6: críticos. Gravura nova (casa-arte/prepara2.py) e encaixes ===== */
-html[data-tema="escuro"]{--aro:url(../img-casa/aro-e.webp?1);--tampo:url(../img-casa/tampo-e.webp?1);--berco:url(../img-casa/berco-e.webp?1);--nicho:url(../img-casa/nicho-e.webp?1);--cadeado:url(../img-casa/cadeado-e.webp?1);--gavazia:url(../img-casa/gaveta-vazia-e.webp?1)}
-html[data-tema="claro"]{--aro:url(../img-casa/aro-c.webp?1);--tampo:url(../img-casa/tampo-c.webp?1);--berco:url(../img-casa/berco-c.webp?1);--nicho:url(../img-casa/nicho-c.webp?1);--cadeado:url(../img-casa/cadeado-c.webp?1);--gavazia:url(../img-casa/gaveta-vazia-c.webp?1)}
+html[data-tema="escuro"]{--aro:url(../img-casa/aro-e.webp?2);--tampo:url(../img-casa/tampo-e.webp?2);--berco:url(../img-casa/berco-e.webp?2);--nicho:url(../img-casa/nicho-e.webp?2);--cadeado:url(../img-casa/cadeado-e.webp?2);--gavazia:url(../img-casa/gaveta-vazia-e.webp?2)}
+html[data-tema="claro"]{--aro:url(../img-casa/aro-c.webp?2);--tampo:url(../img-casa/tampo-c.webp?2);--berco:url(../img-casa/berco-c.webp?2);--nicho:url(../img-casa/nicho-c.webp?2);--cadeado:url(../img-casa/cadeado-c.webp?2);--gavazia:url(../img-casa/gaveta-vazia-c.webp?2)}
 .of-veu.sai{pointer-events:none}
 .of-fant{position:fixed;z-index:60;pointer-events:none}.of-fant .of-mini{width:100%;height:100%;aspect-ratio:auto}
 .of-saldo{margin:8px 0 0;text-align:center;font-size:14.5px;color:var(--texto2)}.of-saldo b{color:var(--texto);font-variant-numeric:tabular-nums}
@@ -430,9 +430,9 @@ html[data-tema="claro"] .of-niveis i,html[data-tema="claro"] .of-niveis .aqui i{
 @keyframes ofCarvao{to{filter:grayscale(.75) sepia(.35) brightness(.5)}}
 .queimou{clip-path:none;-webkit-mask:var(--q) 0 0/100% 100% no-repeat;mask:var(--q) 0 0/100% 100% no-repeat;margin-top:-28%}.queimou::after{background:var(--br) 0 0/100% 100% no-repeat;mix-blend-mode:normal}.queimou img{filter:grayscale(.75) sepia(.35) brightness(.62)}
 /* envelopes em papel metalizado gravado */
-.env{aspect-ratio:942/1500}.env .tira{height:11.47%;clip-path:none;background:url(../img-casa/env-tira.webp?1) 0 0/100% 100% no-repeat;z-index:3}
+.env{aspect-ratio:942/1500}.env .tira{height:11.47%;clip-path:none;background:url(../img-casa/env-tira.webp?2) 0 0/100% 100% no-repeat;z-index:3}
 .env-c{inset:0;clip-path:none;background:none}.env-c::before{display:none}
-.env-g{position:absolute;inset:0;background:url(../img-casa/env-corpo.webp?1) 0 0/100% 100% no-repeat;pointer-events:none;z-index:2}
+.env-g{position:absolute;inset:0;background:url(../img-casa/env-corpo.webp?2) 0 0/100% 100% no-repeat;pointer-events:none;z-index:2}
 .env-c img{left:8%;top:12.6%;width:84%;height:75%}.env-c::after{inset:12.6% 8% 12.4%}.env-n{left:8%;right:8%;bottom:12.6%;padding:26% 6% 7%}.env-r{top:17%}
 .env.rasga .env-g{animation:ofTreme .5s}
 @keyframes ofRasga{55%{opacity:1}100%{opacity:0;transform:translate(calc(var(--dir,1) * 46%),-120%) rotate(calc(var(--dir,1) * 26deg))}}
@@ -498,7 +498,7 @@ html[data-tema="escuro"] .queimou img{filter:grayscale(.6) sepia(.4) brightness(
 /* ===== rodada 7: críticos (2ª volta) ===== */
 .of-veu.sai{pointer-events:auto}
 /* o baú aberto: tampa atrás, pacotes dentro, frente por cima */
-html[data-tema="escuro"]{--bauT:url(../img-casa/bau-tampa-e.webp?1);--bauF:url(../img-casa/bau-frente-e.webp?1)}html[data-tema="claro"]{--bauT:url(../img-casa/bau-tampa-c.webp?1);--bauF:url(../img-casa/bau-frente-c.webp?1)}
+html[data-tema="escuro"]{--bauT:url(../img-casa/bau-tampa-e.webp?2);--bauF:url(../img-casa/bau-frente-e.webp?2)}html[data-tema="claro"]{--bauT:url(../img-casa/bau-tampa-c.webp?2);--bauF:url(../img-casa/bau-frente-c.webp?2)}
 .pc-bau{flex:1;min-height:0;container-type:size;display:grid;justify-items:center;align-items:end}
 .bau{position:relative;width:min(100cqw,150cqh);height:100cqh;container-type:size}
 .bau-t{position:absolute;left:0;right:0;top:0;bottom:26.4cqw;box-sizing:border-box;border-style:solid;border-width:14.3cqw 10cqw 7.6cqw;border-image:var(--bauT) 157 110 84 110 fill/14.3cqw 10cqw 7.6cqw/0 stretch}
@@ -527,9 +527,9 @@ body:has(.veu) :is(.of-fundo i,.of-mesa .pronta),body:has(.veu) .of-bancada::bef
 .fl.esq,.fl.dir{transition:opacity .2s,visibility 0s}.of-livro:not(.ver) .fl.dir,.of-livro.ver .fl.esq{transition:opacity .2s,visibility 0s .2s}
 @media (prefers-reduced-motion:reduce){.fl{transition:none!important}}
 @media (max-width:760px){
-  html[data-tema="escuro"]{--aro:url(../img-casa/aro-e-m.webp?1);--tampo:url(../img-casa/tampo-e-m.webp?1);--bauT:url(../img-casa/bau-tampa-e-m.webp?1);--bauF:url(../img-casa/bau-frente-e-m.webp?1)}html[data-tema="claro"]{--aro:url(../img-casa/aro-c-m.webp?1);--tampo:url(../img-casa/tampo-c-m.webp?1);--bauT:url(../img-casa/bau-tampa-c-m.webp?1);--bauF:url(../img-casa/bau-frente-c-m.webp?1)}
+  html[data-tema="escuro"]{--aro:url(../img-casa/aro-e-m.webp?2);--tampo:url(../img-casa/tampo-e-m.webp?2);--bauT:url(../img-casa/bau-tampa-e-m.webp?2);--bauF:url(../img-casa/bau-frente-e-m.webp?2)}html[data-tema="claro"]{--aro:url(../img-casa/aro-c-m.webp?2);--tampo:url(../img-casa/tampo-c-m.webp?2);--bauT:url(../img-casa/bau-tampa-c-m.webp?2);--bauF:url(../img-casa/bau-frente-c-m.webp?2)}
   .of-bancada{border-image-slice:65}.bau-t{border-image-slice:103 72 55 72 fill}
-  .pb.ti{-webkit-mask-image:url(../img-casa/prensa-tinta-m.webp?1);mask-image:url(../img-casa/prensa-tinta-m.webp?1)}.pf.ti{-webkit-mask-image:url(../img-casa/prensa-fuso-tinta-m.webp?1);mask-image:url(../img-casa/prensa-fuso-tinta-m.webp?1)}.lv.ti{-webkit-mask-image:url(../img-casa/livro-tinta-m.webp?1);mask-image:url(../img-casa/livro-tinta-m.webp?1)}
+  .pb.ti{-webkit-mask-image:url(../img-casa/prensa-tinta-m.webp?2);mask-image:url(../img-casa/prensa-tinta-m.webp?2)}.pf.ti{-webkit-mask-image:url(../img-casa/prensa-fuso-tinta-m.webp?2);mask-image:url(../img-casa/prensa-fuso-tinta-m.webp?2)}.lv.ti{-webkit-mask-image:url(../img-casa/livro-tinta-m.webp?2);mask-image:url(../img-casa/livro-tinta-m.webp?2)}
   .of-gav button{aspect-ratio:auto;height:max(44px,11.6vw)}.of-gav span{font-size:11.5px;letter-spacing:-.035em}
   .tj.toda .im::after{display:none}.tj .im img{object-position:50% 58%;transform:scale(1.22);transform-origin:50% 62%}
   .pc-bau{margin:0 -8px}.bau .pc-fila{left:9cqw;right:9cqw;gap:3px;bottom:calc(26.4cqw - 5cqh)}
@@ -590,3 +590,6 @@ body:has(.veu) :is(.of-fundo i,.of-mesa .pronta),body:has(.veu) .of-bancada::bef
 .ab-chave .chg{width:100%;height:100%}
 
 #ofTr:focus{outline:none}
+
+/* celular deitado e tablet estreito: a bancada em cima, as cartas embaixo */
+@media (min-width:761px) and (max-width:1000px){.of-topo{gap:6px}.of-volta,.of-como{font-size:0;letter-spacing:0;padding:0;justify-content:center;flex:none}.of-abas button{padding:0 14px}.of-painel:is(.p-confeccao,.p-pacotes,.p-historico){grid-template-columns:minmax(0,1fr);height:auto;min-height:0}.of-painel:is(.p-confeccao,.p-pacotes,.p-historico)>section{height:560px;min-width:0}}

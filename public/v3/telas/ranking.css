@@ -151,3 +151,5 @@ html.foto .t-ranking *{animation:none!important;transition:none!important}
 #rkPg button{flex:none}.fim .nada .rk-nm b{padding-inline:12%}
 /* a ficha não deixa o pódio aparecer por dentro */
 html[data-tema="claro"] .rk-veu .rk-pf{background:radial-gradient(ellipse 85% 60% at 50% 0,rgba(128,121,109,.16),transparent 72%),rgb(253,252,250)!important}html[data-tema="escuro"] .rk-veu .rk-pf{background:radial-gradient(ellipse 85% 60% at 50% 0,rgba(153,145,130,.2),transparent 72%),rgb(20,20,24)!important}
+@media (max-width:760px) and (max-height:520px) and (orientation:landscape){.rk-st{height:330px}}
+@media (max-width:760px) and (max-height:520px) and (orientation:landscape){.t-ranking .rk-tp{top:14px}}

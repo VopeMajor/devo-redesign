@@ -12,10 +12,10 @@ import { V3_CSS, V3_FONTES, V3_JS } from '@/lib/devo/v3-quadro'
 
 /**
  * DEVO v3 (dono, 24/12/2026: "se der certo já publique"): o Sistema aprovado no protótipo
- * (docs/redesign/v3/prova-sistema), sobre o mesmo login, banco e regras do jogo. Fica em /v3 só para Owner e Anfitrião
- * até todas as telas chegarem; os jogadores continuam no site atual. Plano: docs/redesign/v3/PLANO-PASSAGEM.md.
+ * (docs/redesign/v3/prova-sistema), sobre o mesmo login, banco e regras do jogo. Aberto a todos em 25/12/2026
+ * (lib/devo/v3-acesso.ts); o jogo anterior ainda abre em /?antigo. Plano: docs/redesign/v3/PLANO-PASSAGEM.md.
  */
-export const metadata: Metadata = { title: 'DEVO v3', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: 'DEVO', robots: { index: false, follow: false } }
 export const dynamic = 'force-dynamic'
 
 async function loadSave(playerId: string): Promise<SaveData | null> {

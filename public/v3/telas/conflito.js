@@ -60,7 +60,7 @@
         const O = J0 = CD.sobre({ ...o, aoFechar() { if (J0 === O) J0 = null; f && f(); depois(() => bate(), 320) } }), ds = [...O.J.querySelectorAll('.cf-dlg>p,.cf-dlg>dl')]; ds.forEach((n, i) => n.id = 'cfDs' + i); if (ds.length) O.J.setAttribute('aria-describedby', ds.map(n => n.id).join(' ')); return O;
       };
       const LER = '(min-width:761px) and (min-height:521px)';
-      const fala = t => { const f = $('#faf5ed'); f.textContent = ''; depois(() => f.textContent = t, 60) };
+      const fala = t => { const f = $('#cfF'); f.textContent = ''; depois(() => f.textContent = t, 60) };
 
       /* ================= a escolha ================= */
       function escolha(foco) {
@@ -134,7 +134,7 @@
         if (calmo.matches) { SOM.tocar('confirma'); painel(true); avisa(); return }
         const t0 = troca ? 700 : 260; el.classList.add('carimba'); let acabou = false;
         const acaba = () => { if (acabou) return; acabou = true; el.removeEventListener('pointerdown', acaba); S.classList.add('sai'); el.classList.remove('carimba', 'bateu'); painel(true); avisa(); depois(() => S.remove(), 350) };   // um toque pula direto para o painel
-        depois(() => { if (!acabou) { el.append(S); el.addEventListener('pointerdown', acaba) } }, t0); depois(() => { if (acabou) return; el.classList.add('bateu'); SOM.tocar('confirma'); const r = S.getBoundingClientRect(); SIS.estoura(r.left + r.width / 2, r.top + r.height * .4, 40, k === 'ordem' ? '#ffb14a' : '#e1d6c2') }, t0 + 420); depois(acaba, t0 + 1650);
+        depois(() => { if (!acabou) { el.append(S); el.addEventListener('pointerdown', acaba) } }, t0); depois(() => { if (acabou) return; el.classList.add('bateu'); SOM.tocar('confirma'); const r = S.getBoundingClientRect(); SIS.estoura(r.left + r.width / 2, r.top + r.height * .4, 40, k === 'ordem' ? '#ffb14a' : '#8fe3ff') }, t0 + 420); depois(acaba, t0 + 1650);
       }
 
       /* ================= com lado: Marcos, Loja, Conheça ================= */
