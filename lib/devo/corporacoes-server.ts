@@ -257,7 +257,7 @@ async function creditar(c: PoolClient, input: { playerId: string; minutos: numbe
     [input.playerId, min, input.motivo, input.ref, input.idem],
   )
   if (!mov) return false
-  await creditMinutes(input.playerId, min, c)
+  await creditMinutes(input.playerId, min, c, input.motivo.endsWith(':devolucao') ? 0 : min)
   return true
 }
 

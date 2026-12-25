@@ -342,3 +342,4 @@ html:not(.tecla) :is(.t-mesa,.me-veu) :focus-visible:not(input,textarea,select){
 @media (min-width:761px) and (min-height:521px){.me-fic h2{padding-inline:34px}}.me-dlg.me-fic h2{text-wrap:balance}.me-er{text-wrap:balance}
 @media (max-width:380px){.me-dlg.me-fic h2{font-size:20px}}
 @media (max-height:520px) and (orientation:landscape){.me-vale .me-dois{margin-top:9px}}
+.me-ds .por{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;font-weight:500}.me-ds .morreu span{max-width:100%;min-width:0}

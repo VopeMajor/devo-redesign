@@ -1,6 +1,8 @@
 import type { PoolClient } from 'pg'
 import { pool } from '@/lib/db'
 import { publicCargo } from '../cargos'
+import { karmaDaPartida } from '../conflito-server'
+import { anotaTempo } from '../temporada-server'
 import { potencialDaPartida } from '../virtudes-server'
 import { REACTION_IDS } from './reactions'
 import { acertaSalas, closeAbandonedRoom } from './rooms'
@@ -194,15 +196,15 @@ function winProbability(a: number, b: number) {
 export async function settleDuel(c: PoolClient, duelId: string, winner: string) {
   const [d] = await q('UPDATE arcade_duels SET winner_name = $2, resolved_at = now() WHERE id = $1 AND winner_name IS NULL RETURNING id', [duelId, winner], c)
   if (!d) return
-  const payouts = await q<{ player_id: string; payout: number }>(
+  const payouts = await q<{ player_id: string; payout: number; amount: number }>(
     `UPDATE arcade_bets SET status = CASE WHEN pick_name = $2 THEN 'won' ELSE 'lost' END,
        payout = CASE WHEN pick_name = $2 THEN floor(amount * odds)::int ELSE 0 END
-     WHERE duel_id = $1 AND status = 'open' RETURNING player_id, payout`,
+     WHERE duel_id = $1 AND status = 'open' RETURNING player_id, payout, amount`,
     [duelId, winner],
     c,
   )
   for (const p of payouts) {
-    if (p.payout > 0) await creditTime(c, p.player_id, p.payout * MINUTE)
+    if (p.payout > 0) await creditTime(c, p.player_id, p.payout * MINUTE, Math.max(0, p.payout - p.amount) * MINUTE)
   }
 }
 
@@ -280,10 +282,12 @@ const BET_RESERVE_MS = 30 * MINUTE
  * O Tempo do jogador vive no save do cliente (`timerEndsAt`). Créditos do servidor (apostas pagas,
  * recompensas) ficam num livro-caixa e são entregues ao cliente na próxima resposta, que os aplica.
  */
-export async function creditTime(c: PoolClient | undefined, playerId: string, ms: number) {
+/** `ganho`: quanto disso é Tempo ganho de verdade (Ranking). Devolução não é ganho; na aposta, só o lucro. */
+export async function creditTime(c: PoolClient | undefined, playerId: string, ms: number, ganho = Math.max(0, ms)) {
   if (!ms) return
   await q('INSERT INTO arcade_profiles (player_id) VALUES ($1) ON CONFLICT DO NOTHING', [playerId], c)
   await q('UPDATE arcade_profiles SET time_pending_ms = time_pending_ms + $2 WHERE player_id = $1', [playerId, Math.round(ms)], c)
+  await anotaTempo(c ?? pool, playerId, ganho)
 }
 
 export async function drainTime(playerId: string) {
@@ -785,6 +789,7 @@ export async function recordMatchResult(
   )
   // Virtudes: a partida rende Pontos de Potencial (participação; mais na vitória). Nunca derruba o fechamento.
   if (match && !curta) await potencialDaPartida(c, { playerId: r.playerId, gameId: r.gameId, result: r.result, matchRef: String(match.id) })
+  if (match && !curta) await karmaDaPartida(c, { playerId: r.playerId, result: r.result, matchRef: String(match.id) })
   await q(
     `INSERT INTO arcade_week_scores (week_start, player_id, score, wins, games) VALUES ($1,$2,$3,$4,1)
      ON CONFLICT (week_start, player_id) DO UPDATE SET score = arcade_week_scores.score + $3, wins = arcade_week_scores.wins + $4, games = arcade_week_scores.games + 1`,

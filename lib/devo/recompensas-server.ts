@@ -441,7 +441,7 @@ async function passosDesfazer(c: PoolClient, ator: Ator, row: Row): Promise<Pass
     const tira = Math.max(0, Math.min(row.quantity, Math.floor((resta - PISO_PULSO_MIN) / 15) * 15))
     const falta = row.quantity - tira
     return [
-      ...(tira ? [{ t: 'retira' as const, txt: `${horas(tira)} de tempo`, faz: () => creditMinutes(para, -tira, c) }] : []),
+      ...(tira ? [{ t: 'retira' as const, txt: `${horas(tira)} de tempo`, faz: () => creditMinutes(para, -tira, c, -tira) }] : []),
       ...(falta ? [{ t: 'nao' as const, txt: `${horas(falta)} de tempo: o pulso ficaria com menos de ${horas(PISO_PULSO_MIN)}` }] : []),
     ]
   }

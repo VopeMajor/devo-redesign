@@ -24,11 +24,13 @@ import {
 } from './deadly-votes'
 
 import { type Ator, cargoVisivel, normalizeCargo } from './cargos'
+import { karmaDoVoto } from './conflito-server'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs } from './fundacao-db'
 import { umaVez } from './mesa-pedidos'
 import { requireActor, requireCan, requireVotoEditavel } from './permissoes-server'
 import { proposeRewardIn } from './recompensas-server'
+import { temTemporada } from './temporada-server'
 import { potencialDoDeadlyVote } from './virtudes-server'
 import { sendPushToPlayer } from '@/lib/push'
 
@@ -296,8 +298,9 @@ export async function getStaffBoard(playerId: string): Promise<StaffBoard> {
       note: string | null
       joined_at: Date
       cartas: CartaLevada[] | null
+      eliminado_por: string | null
     }>(
-      `SELECT e.vote_id, e.player_id, p.name, e.outcome, e.admission, e.decision, e.note, e.joined_at, e.cartas
+      `SELECT e.vote_id, e.player_id, p.name, e.outcome, e.admission, e.decision, e.note, e.joined_at, e.cartas, to_jsonb(e)->>'eliminado_por' AS eliminado_por
          FROM deadly_vote_entries e
          JOIN players p ON p.id = e.player_id
         WHERE e.vote_id = ANY($1::uuid[])
@@ -338,6 +341,7 @@ export async function getStaffBoard(playerId: string): Promise<StaffBoard> {
       admission: e.admission,
       decision: e.decision,
       note: e.note,
+      eliminadoPor: e.eliminado_por,
       joinedAt: e.joined_at.getTime(),
       prizes: entryPrizesBy.get(`${e.vote_id}:${e.player_id}`) ?? [],
       cartas: Array.isArray(e.cartas) ? e.cartas : [],
@@ -717,6 +721,8 @@ export async function setEntryAdmission(playerId: string, voteId: string, target
       [voteId, targetId, admission],
     )
     if (!rows.length) throw new RecordError('Inscrição não encontrada.', 404)
+    // quem sai do caso não eliminou ninguém, e quem foi recusado não foi eliminado
+    if (admission !== 'aceita' && (await temTemporada(c))) await run(c, 'UPDATE deadly_vote_entries SET eliminado_por = NULL WHERE vote_id = $1 AND (eliminado_por = $2 OR player_id = $2)', [voteId, targetId])
   })
 }
 
@@ -735,11 +741,13 @@ async function lockVoteForResult(c: PoolClient, ator: Ator, voteId: string) {
  * Decide o destino de um participante aceito (ou de todos os ainda sem decisão, com `targetId = '*'`).
  * Só depois de concluir e antes de aplicar. `decision = null` desfaz.
  */
-export async function setEntryDecision(playerId: string, voteId: string, targetId: string, decision: unknown, note?: unknown) {
+export async function setEntryDecision(playerId: string, voteId: string, targetId: string, decision: unknown, note?: unknown, eliminadoPor?: unknown) {
   const d = decision === null ? null : (DECISIONS as unknown[]).includes(decision) ? (decision as EntryDecision) : undefined
   const all = targetId === '*'
   if (!UUID_RE.test(voteId) || (!all && !UUID_RE.test(targetId)) || d === undefined || (all && d === null)) throw new RecordError('Dados inválidos.')
   const nota = text(note, 200) || null
+  const autor = typeof eliminadoPor === 'string' && eliminadoPor ? eliminadoPor : null
+  if (autor && (d !== 'morreu' || all || !UUID_RE.test(autor) || autor === targetId)) throw new RecordError('Dados inválidos.')
   if (d === 'outro' && !all && !nota) throw new RecordError('Explique o resultado na nota.')
   await txAs(playerId, async (c) => {
     const ator = await requireStaff(playerId, c)
@@ -760,10 +768,15 @@ export async function setEntryDecision(playerId: string, voteId: string, targetI
           [voteId, targetId, d, d ? nota : null, ator.id],
         )
     if (!all && !rows.length) throw new RecordError('Participante não encontrado entre os aceitos.', 404)
+    // quem eliminou acompanha a decisão: some se o destino deixar de ser "Morreu"
+    if (!all && (autor || (await temTemporada(c)))) {
+      if (autor && !(await run(c, "SELECT 1 FROM deadly_vote_entries WHERE vote_id = $1 AND player_id = $2 AND admission = 'aceita'", [voteId, autor])).length) throw new RecordError('Quem eliminou precisa ser um participante aceito neste caso.', 409)
+      await run(c, 'UPDATE deadly_vote_entries SET eliminado_por = $3 WHERE vote_id = $1 AND player_id = $2', [voteId, targetId, autor])
+    }
   })
 }
 
-async function mesmoResultado(c: PoolClient, voteId: string, v: Record<string, unknown>, entries: { player_id: string; decision: string | null; note: string | null }[]) {
+async function mesmoResultado(c: PoolClient, voteId: string, v: Record<string, unknown>, entries: { player_id: string; decision: string | null; note: string | null; por: string | null }[]) {
   const [gerais, individuais, espera] = await Promise.all([
     run<{ resource: string; resource_key: string | null; quantity: number; label: string | null }>(c, 'SELECT resource, resource_key, quantity, label FROM deadly_vote_prizes WHERE vote_id = $1 ORDER BY position, created_at', [voteId]),
     run<{ player_id: string; resource: string; resource_key: string | null; quantity: number; label: string | null }>(
@@ -773,12 +786,12 @@ async function mesmoResultado(c: PoolClient, voteId: string, v: Record<string, u
     ),
     run<{ player_id: string }>(c, "SELECT player_id FROM deadly_vote_entries WHERE vote_id = $1 AND admission = 'pendente'", [voteId]),
   ])
-  const pessoas = (Array.isArray(v.pessoas) ? v.pessoas : []) as { id?: unknown; d?: unknown; nota?: unknown; premios?: unknown }[]
+  const pessoas = (Array.isArray(v.pessoas) ? v.pessoas : []) as { id?: unknown; d?: unknown; nota?: unknown; premios?: unknown; por?: unknown }[]
   const ordena = (l: unknown[][]) => l.sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1))
-  const tela = [premiosVistos(v.premios), ordena(pessoas.map((p) => [p.id, p.d, frase(p.nota), premiosVistos(p.premios)])), (Array.isArray(v.espera) ? v.espera.map(String) : []).sort()]
+  const tela = [premiosVistos(v.premios), ordena(pessoas.map((p) => [p.id, p.d, frase(p.nota), premiosVistos(p.premios), p.por || null])), (Array.isArray(v.espera) ? v.espera.map(String) : []).sort()]
   const banco = [
     premiosDe(gerais),
-    ordena(entries.map((e) => [e.player_id, e.decision, frase(e.note), premiosDe(individuais.filter((x) => x.player_id === e.player_id))])),
+    ordena(entries.map((e) => [e.player_id, e.decision, frase(e.note), premiosDe(individuais.filter((x) => x.player_id === e.player_id)), e.por])),
     espera.map((e) => e.player_id).sort(),
   ]
   if (JSON.stringify(tela) !== JSON.stringify(banco)) throw new RecordError('Este caso mudou agora há pouco. Confira de novo antes de aplicar.', 409)
@@ -801,9 +814,9 @@ export async function applyVoteResults(playerId: string, voteId: string, visto?:
     const v = await lockVoteForResult(c, ator, voteId)
     if (v.results_applied_at) return { aplicou: false, participantes: 0, propostas: 0, entregues: 0, pendentes: 0 }
     if (v.status !== 'concluido') throw new RecordError('Conclua o Deadly Vote antes de aplicar o resultado.', 409)
-    const entries = await run<{ player_id: string; decision: EntryDecision | null; note: string | null }>(
+    const entries = await run<{ player_id: string; decision: EntryDecision | null; note: string | null; por: string | null }>(
       c,
-      "SELECT player_id, decision, note FROM deadly_vote_entries WHERE vote_id = $1 AND admission = 'aceita' ORDER BY joined_at",
+      "SELECT player_id, decision, note, to_jsonb(deadly_vote_entries)->>'eliminado_por' AS por FROM deadly_vote_entries WHERE vote_id = $1 AND admission = 'aceita' ORDER BY joined_at",
       [voteId],
     )
     if (!entries.length) throw new RecordError('Nenhum participante aceito neste Deadly Vote.', 409)
@@ -878,8 +891,10 @@ export async function applyVoteResults(playerId: string, voteId: string, visto?:
       }
     }
     // Virtudes: participar (e sobreviver) rende Pontos de Potencial. Idempotente e nunca derruba a aplicação.
-    await potencialDoDeadlyVote(c, voteId, entries)
     await run(c, 'UPDATE deadly_votes SET results_applied_at = now(), results_applied_by = $2, updated_at = now() WHERE id = $1', [voteId, ator.id])
+    // depois de marcar como aplicado: a missão da semana conta só casos com resultado
+    await potencialDoDeadlyVote(c, voteId, entries)
+    await karmaDoVoto(c, voteId, entries)
     await run(c, "INSERT INTO admin_log (actor_id, action, ref, data) VALUES ($1, 'deadly_vote.resultado', $2, $3)", [
       ator.id,
       voteId,

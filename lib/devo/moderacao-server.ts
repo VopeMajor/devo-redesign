@@ -86,7 +86,7 @@ async function devolverTempo(playerId: string) {
       ms += Math.max(0, r[1] - Math.max(r[0], fim))
       fim = Math.max(fim, r[1])
     }
-    await creditTime(c, playerId, ms)
+    await creditTime(c, playerId, ms, 0)
     await c.query('COMMIT')
   } catch (err) {
     await c.query('ROLLBACK').catch(() => {})

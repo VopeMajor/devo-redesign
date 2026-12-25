@@ -250,7 +250,7 @@ export async function tirarAnuncio(atorId: string, idRaw: unknown, rev: unknown)
 /** Assunto → começos de ação em `admin_log`. */
 const ASSUNTO: Record<string, string[]> = {
   rec: ['recompensa.', 'item.'], car: ['cargo.', 'autorizacao.'], mod: ['conta.'], vin: ['dealer.'], lib: ['desbloqueio.'], dv: ['deadly_vote.', 'karma.'], sal: ['salao.'], cos: ['cosmetico.'],
-  poc: ['poco.'], cfg: ['config.', 'catalogo.'], vir: ['virtudes.'], cal: ['calendario.'], cor: ['corporacao.'], con: ['convite.'],
+  poc: ['poco.'], cfg: ['config.', 'catalogo.'], vir: ['virtudes.'], cal: ['calendario.'], cor: ['corporacao.'], con: ['convite.'], tem: ['temporada.'],
 }
 const TITULO: Record<string, string> = {
   'recompensa.entregue': 'Recompensa entregue', 'recompensa.desfeita': 'Recompensa desfeita', 'item.conceder': 'Item entregue', 'item.retirar': 'Item retirado',
@@ -263,6 +263,7 @@ const TITULO: Record<string, string> = {
   'virtudes.arcano': 'Arcano definido', 'virtudes.potencial': 'P.P. ajustados', 'virtudes.evolucao': 'Virtudes evoluídas', 'virtudes.arcano_despertado': 'Arcano despertado', 'virtudes.arcano_escolhido': 'Arcano escolhido', 'virtudes.arcano_texto': 'Texto de Arcano editado',
   'calendario.evento.criado': 'Evento criado', 'calendario.evento.editado': 'Evento alterado', 'calendario.evento.removido': 'Evento removido', 'calendario.regras': 'Regras do check-in alteradas',
   'corporacao.aprovada': 'Corporação aprovada', 'corporacao.recusada': 'Corporação recusada', 'corporacao.classificada': 'Corporação classificada', 'convite.gerado': 'Convite gerado', 'convite.revogado': 'Convite revogado',
+  'temporada.salva': 'Temporada salva', 'temporada.apagada': 'Temporada desmarcada',
 }
 const CHAVE: Record<string, string> = {
   'virtudes.afinidades': 'Afinidades dos Arcanos', 'virtudes.estagios': 'Limites por Estágio', 'virtudes.arcanos': 'Textos dos Arcanos', 'salao.calendario': 'Calendário do Salão', 'calendario.checkin.regras': 'Regras do check-in',
@@ -359,6 +360,10 @@ export async function lerRegistro(atorId: string, assunto: string | null) {
       case 'calendario.regras': return ['', `${d.falta === 'reinicia' ? 'Faltar recomeça a sequência' : 'Faltar só pausa a sequência'}. P.P. ${d.pp_virtude === 'arcano' ? 'na Virtude do Arcano' : `em ${VIRT[f('pp_virtude')] ?? 'Virtude'}`}.`]
       case 'corporacao.aprovada': case 'corporacao.recusada': case 'corporacao.classificada': return [f('nome'), frase([r.action.endsWith('classificada') ? { oficial: 'Oficial', necro: 'Necro-Corporação' }[f('classificacao')] ?? f('classificacao') : '', r.action.endsWith('recusada') && d.devolvido ? 'O Tempo pago voltou' : '', f('nota') ? `Parecer: ${f('nota')}` : '', quem ? `Fundada por ${quem}` : ''].filter(Boolean))]
       case 'convite.gerado': case 'convite.revogado': return [f('nota'), frase([`Para ${cargo(d.papel)}`, d.teste ? 'Conta de teste' : ''].filter(Boolean))]
+      case 'temporada.salva': case 'temporada.apagada': {
+        const era = d.antes as { inicio: string; fim: string } | null | undefined
+        return [`Temporada ${Number(d.numero ?? 0)}`, `${dataBr(f('inicio'))} a ${dataBr(f('fim'))}.${era ? ` Antes: ${dataBr(era.inicio)} a ${dataBr(era.fim)}.` : ''}`]
+      }
       default: return [quem, motivo]
     }
   }

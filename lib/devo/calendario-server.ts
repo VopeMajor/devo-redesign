@@ -25,6 +25,7 @@ import {
 } from './calendario'
 import { can } from './cargos'
 import { RARITIES, randomCardOfRarity } from './cards'
+import { karmaDaPresenca } from './conflito-server'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
 import { creditMinutes, deliverCard, grantItem, pendingCardCount } from './inventario-server'
@@ -347,6 +348,7 @@ export async function resgatar(playerId: string, alvo: { tipo?: unknown; eventoI
     const idem = `calendario:${playerId}:${hoje}:${tipo}:${posicao}`
     const aplicado = await aplicar(c, playerId, recompensa, regras, idem, `${tipo}:${hoje}`)
     await run(c, 'UPDATE calendario_checkins SET aplicado = $4 WHERE player_id = $1 AND dia = $2 AND tipo = $3', [playerId, hoje, tipo, JSON.stringify(aplicado)])
+    if (!evento) await karmaDaPresenca(c, playerId)
     return { posicao, recompensa, aplicado }
   })
   const timeDeltaMs = out.recompensa.tipo === 'tempo' ? await drainTime(playerId).catch(() => 0) : 0

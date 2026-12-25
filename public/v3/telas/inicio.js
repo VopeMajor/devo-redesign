@@ -52,10 +52,10 @@
   let votou = -1, votouSig = null;   // a inscrição feita aqui mesmo: a festa termina antes de o check-in voltar
   let pintei = -1;   // o dia marcado aqui mesmo: a tela já se repintou e não precisa se refazer
   SIS.telas.inicio = {
-    assina() { const d = PONTE.d, c = ciclo(); return JSON.stringify([d.nome, d.cartas, d.arcano, d.fragmentos, d.naoLidas, d.galo, d.travas, d.anuncios, c && [c.CK, c.HOJE, c.marcado && pintei !== c.HOJE], !c && d.calErro, votou === d.votosEm ? votouSig : (v => v && [v.id, v.insc, v.ini])(SIS.VOTO.aberto())]) },
+    assina() { const d = PONTE.d, c = ciclo(); return JSON.stringify([d.nome, d.cartas, d.arcano, d.fragmentos, d.naoLidas, d.galo, d.travas, d.temporada, d.anuncios, c && [c.CK, c.HOJE, c.marcado && pintei !== c.HOJE], !c && d.calErro, votou === d.votosEm ? votouSig : (v => v && [v.id, v.insc, v.ini])(SIS.VOTO.aberto())]) },
     montar(el) {
       const D = PONTE.d, C = ciclo(), CK = C ? C.CK : [], HOJE = C ? C.HOJE : 0, N = CK.length, msgs = D.naoLidas, pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
-      const marcado = !!C && C.marcado;
+      const marcado = !!C && C.marcado, TP = D.temporada, LADO = TP && TP.lado, cfT = LADO ? { companhia: 'Companhia', ordem: 'Ordem' }[LADO] : TP && !TP.encerrada ? 'Escolha um lado' : TP ? 'Encerrada' : 'Em breve';
       const TELAS = [
         ['status', 'Status', 'Virtudes e potencial'],
         ['cartas', 'Cartas', D.cartas ? `${D.cartas} na coleção` : 'Nenhuma ainda'],
@@ -105,7 +105,7 @@
   <nav class="nav" id="pgNav" aria-labelledby="navT" data-aba="abaNav">
     <h2 id="navT" class="sel nav-t"><span>Navegação</span><i>${TELAS.length} telas${(n => n ? ` · ${pl(n, 'aviso', 'avisos')}` : '')(TELAS.filter(x => x[3]).length)}</i></h2>
     <ul>${TELAS.map(x => `<li class="${x[3] === 'q' ? 'quente' : ''}"><a href="#${x[0]}" data-som-passa aria-label="${x[1]}: ${x[2]}"><span class="medw">${an}<span class="med">${ICONE[x[0]] || ''}</span>${x[3] ? '<b class="ponto" aria-hidden="true"></b>' : ''}</span><span class="rot" aria-hidden="true">${x[1]}</span><small aria-hidden="true">${x[2]}</small></a></li>`).join('')}</ul>
-    <div class="nav-evs uma"><button type="button" class="nav-ev" id="inTudo" data-som-passa aria-haspopup="dialog">${ICONE.grade}<span>Todas as telas</span></button></div>
+    <div class="nav-evs com"><a class="nav-ev${LADO ? ' ' + LADO : ''}" href="#conflito" data-som-passa aria-label="Conflito: ${cfT}"><img src="/v3/img-conflito/brasao-${LADO || 'companhia'}.webp" alt=""><span>Conflito<small>${cfT}</small></span>${LADO ? '' : '<img src="/v3/img-conflito/brasao-ordem.webp" alt="">'}</a><a class="nav-ev rk" href="#ranking" data-som-passa><svg class="ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M16 2.6l7.4 4.2v8.4L16 19.4l-7.4-4.2V6.8z"/><path d="M16 2.6l7.4 4.2v8.4L16 19.4l-7.4-4.2V6.8z"/><path class="o" d="M16 5.6l4.8 2.7v5.4L16 16.4l-4.8-2.7V8.3z"/><path class="g" d="M16 7.8l1.9 3.2L16 14.2 14.1 11z"/><path d="M5.4 9c-2 5.6.4 11.6 6.2 14.2M26.6 9c2 5.6-.4 11.6-6.2 14.2"/><path class="o" d="M4.9 13.2l-2.7-1.6M5.7 17l-3.1-.5M8 20.4l-2.9 1M27.1 13.2l2.7-1.6M26.3 17l3.1-.5M24 20.4l2.9 1"/><path class="f" d="M11.4 25h9.2l1.8 4.4H9.6z"/><path d="M16 19.6V25M11.4 25h9.2l1.8 4.4H9.6z"/></svg><span>Ranking<small>da Temporada</small></span></a><button type="button" class="nav-ev" id="inTudo" data-som-passa aria-haspopup="dialog" aria-label="Todas as telas">${ICONE.grade}</button></div>
   </nav>
   </div>
   <div class="pontos" aria-hidden="true"><i></i><i></i></div>

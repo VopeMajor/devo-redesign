@@ -480,3 +480,12 @@ html[data-tema="claro"] .t-inicio .cartaz{background:linear-gradient(180deg,#fff
   .t-inicio .lado-e.devo .ver-caso:only-of-type{grid-column:1/-1}
   .t-inicio .lado-e.devo .ver-caso.pres span{display:none}
 }
+
+/* o jogo: Conflito, Ranking e o atalho para todas as telas (este só onde não há a barra do computador) */
+.t-inicio .nav .nav-evs.com{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.t-inicio .nav .com button.nav-ev{display:none;width:46px;padding:0}
+@media (max-width:760px),(min-width:561px) and (max-height:520px) and (orientation:landscape),(max-width:900px) and (orientation:portrait){.t-inicio .nav .nav-evs.com{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px}.t-inicio .nav .com button.nav-ev{display:flex}}
+/* com o atalho ao lado sobra pouco: antes de escolher, o azul e o carmim da faixa bastam; com lado, fica o brasão dele */
+@media (max-width:760px),(min-width:561px) and (max-height:520px) and (orientation:landscape),(max-width:900px) and (orientation:portrait){.t-inicio .nav .com a.nav-ev:not(.rk,.companhia,.ordem) img{display:none}}
+.t-inicio .nav a.nav-ev.companhia{background:linear-gradient(90deg,rgba(38,115,189,.42),transparent 85%)}.t-inicio .nav a.nav-ev.ordem{background:linear-gradient(90deg,rgba(196,33,63,.42),transparent 85%)}
+/* computador baixo: com as faixas do Conflito e do Ranking, a janela encolhe para caber inteira com o anúncio */
+@media (min-width:1181px) and (max-height:840px){.t-inicio .holo{zoom:.94}.t-inicio .holo.com-anu{zoom:.87}}

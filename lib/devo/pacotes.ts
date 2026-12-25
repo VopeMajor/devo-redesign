@@ -105,6 +105,31 @@ export const PACOTES: Pacote[] = [
       { tipo: 'carta_aleatoria', rotulo: 'Carta aleatória de qualquer coleção', chance: 40 },
     ],
   },
+  ...(
+    [
+      ['companhia', 'Pacote da Companhia'],
+      ['reliquias', 'Pacote de Relíquias'],
+    ] as const
+  ).map(
+    ([id, nome]): Pacote => ({
+      // Loja de Karma (Rup): as cartas exclusivas do evento ainda não existem; o sorteio é PROVISÓRIO, igual ao Intermediário.
+      id,
+      nome,
+      colecao: '',
+      selo: 'Pacote · Conflito',
+      raro: true,
+      descricao: 'Contém cartas pertencentes a diferentes coleções. Algumas são exclusivas do Evento de Conflito.',
+      provisorio: true,
+      premios: [],
+      cartas: [
+        { rotulo: '5 cartas comuns', opcoes: [{ raridade: 'comum', qtd: 5, chance: 100 }] },
+        { rotulo: '3 cartas incomuns', opcoes: [{ raridade: 'incomum', qtd: 3, chance: 100 }] },
+        { rotulo: '1 carta rara', opcoes: [{ raridade: 'rara', qtd: 1, chance: 100 }] },
+        { rotulo: '+1 carta rara (15%) ou +2 cartas raras (10%)', opcoes: [{ raridade: 'rara', qtd: 1, chance: 15 }, { raridade: 'rara', qtd: 2, chance: 10 }] },
+        { rotulo: '+1 carta ultra-rara (0,5%)', opcoes: [{ raridade: 'ultra_rara', qtd: 1, chance: 0.5 }] },
+      ],
+    }),
+  ),
 ]
 
 /** Sorteia as linhas de um pacote de cartas (`r` devolve [0,1)): lista de (raridade, quantidade) que saíram. */

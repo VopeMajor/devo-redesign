@@ -68,7 +68,7 @@ import './v3.css'
  */
 
 /** Telas que o quadro já tem. As outras abrem a versão atual. */
-const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas', 'poco', 'torres', 'casa', 'oficina', 'corporacoes', 'salao', 'jogos', 'mesa'])
+const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas', 'poco', 'torres', 'casa', 'oficina', 'corporacoes', 'salao', 'jogos', 'conflito', 'ranking', 'mesa'])
 /** Nome da tela no v3 → id do sistema no jogo (os outros são iguais). */
 const PARA_JOGO: Record<string, string> = { status: 'virtudes', votos: 'record', perfil: 'record', igreja: 'casa', oficina: 'casa' }
 const DO_JOGO: Record<string, string> = { virtudes: 'status', record: 'votos', pulso: 'status' }
@@ -87,6 +87,8 @@ const CENAS_V3 = new Set(['galo-casa', 'melissa-corporacoes'])
 const NA_CORP = new Set(['apresentacao.concluir', 'previa', 'entrar', 'pedido.cancelar', 'pedido.decidir', 'sair', 'membro.cargo', 'membro.remover', 'lideranca.passar', 'fundar', 'fundacao.cancelar', 'convite.enviar', 'convite.responder', 'convite.cancelar', 'carta.transferir', 'brasao.editar', 'lema.editar', 'recrutamento.publicar', 'papel.definir', 'chat.listar', 'chat.enviar'])
 /** O que a tela do Salão das Máscaras pode pedir; avaliar a Bandeja e os anúncios continua no painel da equipe. */
 const NO_SALAO = new Set(['apresentacao.concluir', 'aviso.lido', 'bandeja.enviar', 'bandeja.retirar', 'lance', 'mercado.vender', 'mercado.comprar', 'mercado.retirar', 'anuncio.criar', 'anuncio.retirar', 'abertura', 'fila'])
+/** O que a tela do Conflito pode pedir; a temporada e os valores são da Mesa. */
+const NO_CONFLITO = new Set(['lado', 'comprar', 'resgatar'])
 /** A Mesa da equipe: o que cada parte lê e o que ela pode pedir. Quem decide se o cargo pode é o servidor. */
 const MESA_LE: Record<string, string> = {
   casos: '/api/record?view=staff',
@@ -107,6 +109,7 @@ const MESA_LE: Record<string, string> = {
   posse: '/api/cosmeticos?view=posse',
   poco: '/api/poco?view=premios',
   casa: '/api/casa-inteira',
+  temporadas: '/api/conflito?view=mesa',
   registro: '/api/casa-inteira?view=registro',
 }
 const NA_MESA: Record<string, Set<string>> = {
@@ -120,6 +123,7 @@ const NA_MESA: Record<string, Set<string>> = {
   virtudes: new Set(['evoluir', 'arcano', 'potencial', 'afinidades', 'estagios', 'arcano-texto']),
   calendario: new Set(['evento.salvar', 'evento.remover', 'regras']),
   invites: new Set(['create', 'revoke']),
+  conflito: new Set(['temporada.salvar', 'temporada.apagar']),
 }
 /** Os jogos por dentro: cada um só baixa quando alguém entra na fila dele. */
 const trazPartida = () => import('./v3-partida')
@@ -185,6 +189,8 @@ function erroDaSala(j: unknown) {
 }
 /** A arte ilustrada de cada item (as chaves são desenhadas no quadro; sem arte = null). */
 function arteDoItem(i: Pick<InventoryItem, 'key' | 'kind' | 'meta'>): string | null {
+  // peça com figura própria (Loja de Karma): só do que já está no v3
+  if (typeof i.meta.arte === 'string' && /^\/v3\/img-conflito\/[a-z0-9-]+\.webp$/.test(i.meta.arte)) return i.meta.arte
   if (i.kind === 'pacote') return `/images/pacotes/${i.key.replace(/^pacote:/, '')}/arte-384.webp`
   if (i.kind === 'essencia') return arteEssencia(i.key, 64)?.src ?? null
   if (i.kind === 'cosmetico') {
@@ -336,6 +342,8 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
   },
   catedral: () => pede<CatedralPayload>('/api/catedral'),
   corporacoes: () => pede<CorpPayload>('/api/corporacoes'),
+  conflito: () => pede('/api/conflito'),
+  ranking: () => pede('/api/ranking'),
   salao: () => pede<SalaoPayload>('/api/salao'),
   jogos: async () => ({ jogos: (await pede<{ games: number }>(arcadeKey('stats'))).games }),
 }
@@ -518,6 +526,8 @@ function Palco() {
   const estado = {
     nome: callName(state) ?? 'Record',
     cargo: eu?.cargo ?? 'player',
+    id: eu?.id ?? '',
+    temporada: eu?.temporada ?? null,
     fim: state.timerEndsAt,
     critico: PULSE_CRITICAL_MS,
     conta: state.characterName && state.playerName && state.characterName !== state.playerName ? state.playerName : null,
@@ -891,6 +901,20 @@ function Palco() {
         }
         void guarda('/api/eu')
         return { ok: true, d: await BUSCAS.virtudes().catch(() => null) }
+      },
+      /** O Conflito: escolher o lado, comprar e receber. O servidor confere tudo e volta o estado novo; o Tempo ganho vai para o pulso. */
+      conflito: async (c: { action: string; [k: string]: unknown }) => {
+        if (!NO_CONFLITO.has(c.action)) return { ok: false, erro: 'Ação desconhecida.' }
+        const manda = () => comPrazo('/api/conflito', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(c) })
+        const fresco = () => BUSCAS.conflito().catch(() => null)
+        // a resposta pode se perder no caminho: o mesmo pedido de novo não compra nem entrega duas vezes
+        const p = await manda().catch(() => manda().catch(() => null))
+        if (!p) return { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' }
+        const { r, j } = p
+        if (!r.ok || !j?.ok) return { ok: false, rede: r.status >= 500, erro: j?.error ?? 'Não foi possível concluir. Tente de novo.', d: r.status < 500 ? await fresco() : null }
+        if (j.timeDeltaMs) dispatch({ type: 'ADD_TIME', ms: j.timeDeltaMs })
+        const [d] = await Promise.all([fresco(), guarda('/api/eu')])
+        return { ...j, ok: true, d }
       },
       /** "Anfitrião de quê?": a resposta vai para o servidor, que só guarda a primeira. */
       reflexao: (escolha: number) => void comPrazo('/api/torres', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'reflexao', escolha }) }).catch(() => {}),

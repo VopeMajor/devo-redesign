@@ -88,7 +88,7 @@ export async function POST(req: Request) {
         await setEntryAdmission(player.id, voteId, String(body.playerId ?? ''), body.admission)
         break
       case 'decision':
-        await setEntryDecision(player.id, voteId, String(body.playerId ?? ''), body.decision ?? null, body.note)
+        await setEntryDecision(player.id, voteId, String(body.playerId ?? ''), body.decision ?? null, body.note, body.eliminadoPor)
         break
       case 'entryPrizes':
         await setEntryPrizes(player.id, voteId, String(body.playerId ?? ''), body.prizes ?? [])

@@ -6,6 +6,7 @@
  * Um ajuste pode ser um pedaço de uma chave (`confeccao.regras` vira quatro) ou juntar duas chaves (a visita do Galo).
  */
 import { lerRegras } from './confeccao'
+import { gravaValores, KARMA_MAX, lerValores } from './conflito'
 import { RARIDADE_PADRAO } from './cosmeticos'
 import { FLAGS_LIVRES_PADRAO, ITEM_RARITY_LABEL, type ItemRarity, isUnlockFlag, UNLOCK_FLAGS, UNLOCK_LABEL } from './progresso'
 
@@ -19,7 +20,7 @@ export type Campo =
 type Vals = Record<string, unknown>
 export type AjusteDef = {
   k: string
-  area: 'confeccao' | 'poco' | 'calendario' | 'virtudes' | 'salao' | 'corporacoes' | 'historias' | 'entrada' | 'cosmeticos'
+  area: 'confeccao' | 'poco' | 'calendario' | 'virtudes' | 'salao' | 'corporacoes' | 'historias' | 'entrada' | 'cosmeticos' | 'conflito'
   chaves: string[]
   n: string
   nota: string
@@ -261,6 +262,27 @@ export const AJUSTES: AjusteDef[] = [
     k: 'desbloqueio.livres', area: 'entrada', chaves: ['desbloqueio.livres'], n: 'Abertos desde o começo', nota: 'Sem marca, o aplicativo só abre depois do tutorial ou da história dele.',
     ler: (v) => { const l = v['desbloqueio.livres'] === undefined ? FLAGS_LIVRES_PADRAO : Array.isArray(v['desbloqueio.livres']) ? (v['desbloqueio.livres'] as unknown[]) : []; return UNLOCK_FLAGS.map((k) => sim(k === 'galo_casa' ? 'Casa (visita do Galo)' : UNLOCK_LABEL[k], l.includes(k))) },
     grava: (v, x) => ({ 'desbloqueio.livres': [...UNLOCK_FLAGS.filter((_k, i) => x[i]), ...(Array.isArray(v['desbloqueio.livres']) ? (v['desbloqueio.livres'] as unknown[]).filter((k) => !isUnlockFlag(k)) : [])] }),
+  },
+  /* ---------------------------------------------------------------- Conflito */
+  {
+    k: 'conflito.karma.dv', area: 'conflito', chaves: ['conflito.karma'], n: 'Karma no Deadly Vote', nota: 'Quem sobrevive ganha os dois. Vale para os resultados aplicados daqui em diante.',
+    ler: (v) => { const { dv } = lerValores(v['conflito.karma']); return [num('Participar', dv.participar, 0, KARMA_MAX), num('Sobreviver', dv.sobreviver, 0, KARMA_MAX)] },
+    grava: (v, x) => ({ 'conflito.karma': gravaValores({ ...lerValores(v['conflito.karma']), dv: { participar: x[0] as number, sobreviver: x[1] as number } }) }),
+  },
+  {
+    k: 'conflito.karma.jogos', area: 'conflito', chaves: ['conflito.karma'], n: 'Karma por partida', nota: 'Só partidas contra outras pessoas. O limite soma todos os jogos do dia.',
+    ler: (v) => { const { jogo } = lerValores(v['conflito.karma']); return [num('Vitória', jogo.vitoria, 0, 1000), num('Empate', jogo.empate, 0, 1000), num('Derrota', jogo.derrota, 0, 1000), num('Limite por dia', jogo.limite, 0, KARMA_MAX)] },
+    grava: (v, x) => ({ 'conflito.karma': gravaValores({ ...lerValores(v['conflito.karma']), jogo: { vitoria: x[0] as number, empate: x[1] as number, derrota: x[2] as number, limite: x[3] as number } }) }),
+  },
+  {
+    k: 'conflito.karma.missoes', area: 'conflito', chaves: ['conflito.karma'], n: 'Missões da semana', nota: 'Contam de segunda a domingo. Com Karma zero, a missão some da tela.',
+    ler: (v) => { const { missoes: m } = lerValores(v['conflito.karma']); return [num('Partidas', m.partidas.alvo, 1, 100), num('Karma pelas partidas', m.partidas.karma, 0, KARMA_MAX), num('Dias de presença', m.presenca.alvo, 1, 7), num('Karma pela presença', m.presenca.karma, 0, KARMA_MAX), num('Deadly Votes', m.voto.alvo, 1, 7), num('Karma pelos votos', m.voto.karma, 0, KARMA_MAX)] },
+    grava: (v, x) => { const n = x as number[]; return { 'conflito.karma': gravaValores({ ...lerValores(v['conflito.karma']), missoes: { partidas: { alvo: n[0], karma: n[1] }, presenca: { alvo: n[2], karma: n[3] }, voto: { alvo: n[4], karma: n[5] } } }) } },
+  },
+  {
+    k: 'conflito.karma.campeao', area: 'conflito', chaves: ['conflito.karma'], n: 'Moldura de Campeão', nota: 'Quanto tempo a moldura do último Marco fica com quem venceu.',
+    ler: (v) => [num('Validade', lerValores(v['conflito.karma']).campeaoDias, 1, 366, { un: 'dias' })],
+    grava: (v, x) => ({ 'conflito.karma': gravaValores({ ...lerValores(v['conflito.karma']), campeaoDias: x[0] as number }) }),
   },
   /* ---------------------------------------------------------------- Cosméticos */
   {

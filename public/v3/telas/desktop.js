@@ -67,7 +67,9 @@
     ['Companhia', [
       ['votos', 'Deadly Votes', () => 'Casos e inscrições', 0, 'record caso inscrição tribunal'],
       ['calendario', 'Calendário', () => !SIS.ciclo() ? 'Eventos e presença' : marcou() ? 'Presença marcada' : 'Marcar presença', () => !!SIS.ciclo() && !marcou(), 'check-in eventos presença'],
-      ['corporacoes', 'Corporações', () => 'Grupos de jogadores', 0, 'clã grupo guilda companhia']]],
+      ['corporacoes', 'Corporações', () => 'Grupos de jogadores', 0, 'clã grupo guilda companhia'],
+      ['ranking', 'Ranking', () => D().temporada ? 'Da temporada' : 'Fora de temporada', 0, 'temporada posição'],
+      ['conflito', 'Conflito', () => { const t = D().temporada; return !t ? 'Fora de temporada' : t.lado ? { companhia: 'Companhia', ordem: 'Ordem' }[t.lado] : t.encerrada ? 'Temporada encerrada' : 'Escolha um lado' }, () => !!D().temporada && !D().temporada.lado && !D().temporada.encerrada, 'evento karma companhia ordem']]],
     ['Lugares', [
       ['casa', 'Casa', () => D().galo ? 'O Galo na porta' : 'Confecção e Pacotes', () => D().galo, 'quarto oficina sala confecção'],
       ['igreja', 'Igreja', () => 'Catedral de Damasco', 0, 'catedral damasco prece oferenda altar'],

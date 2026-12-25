@@ -2,6 +2,7 @@ import 'server-only'
 import { pool } from '@/lib/db'
 import { RecordError } from './errors'
 import { type Queryable, run, UUID_RE } from './fundacao-db'
+import { anotaTempo } from './temporada-server'
 import type { CardDelivery, InventoryItem, ItemKind, ItemRarity } from './progresso'
 
 /**
@@ -141,10 +142,14 @@ export async function uidsRevogados(playerId: string, q: Queryable = pool): Prom
   return new Set(rows.map((r) => `dlv-${r.id}`))
 }
 
-/** Crédito de Tempo (minutos) pelo mesmo livro-caixa da Sala de Jogos (arcade_profiles.time_pending_ms). */
-export async function creditMinutes(playerId: string, minutes: number, q: Queryable = pool) {
+/**
+ * Crédito de Tempo (minutos) pelo mesmo livro-caixa da Sala de Jogos (arcade_profiles.time_pending_ms).
+ * `ganho`: quantos desses minutos são ganho de verdade, para o Ranking (devolução = 0; prêmio desfeito = negativo).
+ */
+export async function creditMinutes(playerId: string, minutes: number, q: Queryable = pool, ganho = Math.max(0, minutes)) {
   const ms = Math.round(minutes * 60_000)
   if (!ms) return
   await run(q, 'INSERT INTO arcade_profiles (player_id) VALUES ($1) ON CONFLICT DO NOTHING', [playerId])
   await run(q, 'UPDATE arcade_profiles SET time_pending_ms = time_pending_ms + $2 WHERE player_id = $1', [playerId, ms])
+  await anotaTempo(q, playerId, ganho * 60_000)
 }

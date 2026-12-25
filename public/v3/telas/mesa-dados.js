@@ -65,7 +65,7 @@
     corpoCaso: g => ({ title: g.tit, location: g.local || null, arc: g.arco || null, briefing: g.desc || null, startsAt: +new Date(`${g.dt}T${g.hr}`), maxParticipants: g.vagas || null, pesoMaximo: g.peso || null, admission: g.adm, prizes: g.premios.map(pedePremio), ...(g.dif && !M.semCarta ? { dif: g.dif.v === 'C' ? { v: 'C', n: null } : { v: g.dif.v, n: g.dif.n } } : {}) }),
     pedePremio, anfId: n => anfId[n],
     /* o que está na tela na hora de aplicar: vai junto, para o servidor recusar se outra pessoa mudou alguma coisa */
-    visto: c => ({ premios: c.premios.map(pedePremio), pessoas: M.aceitos(c).map(x => ({ id: UID[x.id], d: x.d, nota: x.nota, premios: x.premios.map(pedePremio) })), espera: c.ins.filter(x => x.a === 'pendente').map(x => UID[x.id]) }),
+    visto: c => ({ premios: c.premios.map(pedePremio), pessoas: M.aceitos(c).map(x => ({ id: UID[x.id], d: x.d, nota: x.nota, por: x.por || null, premios: x.premios.map(pedePremio) })), espera: c.ins.filter(x => x.a === 'pendente').map(x => UID[x.id]) }),
   };
 
   /* ---------- do servidor para as telas ---------- */
@@ -79,7 +79,7 @@
       M.semCarta = !!d.semCarta; const de = new Map(CASOS.map(c => [c.id, c.ins]));
       const novos = d.votes.map(v => {
         const [dt, hr] = iso(v.startsAt), ins = de.get(v.id) || [];
-        junta(ins, v.entries.map(e => { const lev = e.cartas.map(c => c.cardId); return { id: pid(e.playerId, e.name), nome: e.name, foto: G[pid(e.playerId)][1], a: e.admission, d: e.decision, nota: e.note || '', lev, peso: lev.reduce((s, k) => s + (CT[k]?.peso ?? 1), 0), premios: e.prizes.map(premio) } }));
+        junta(ins, v.entries.map(e => { const lev = e.cartas.map(c => c.cardId); return { id: pid(e.playerId, e.name), nome: e.name, foto: G[pid(e.playerId)][1], a: e.admission, d: e.decision, nota: e.note || '', por: e.eliminadoPor || '', lev, peso: lev.reduce((s, k) => s + (CT[k]?.peso ?? 1), 0), premios: e.prizes.map(premio) } }));
         return { id: v.id, n: v.number, tit: v.title || '', arco: v.arc || '', quando: data(v.startsAt), dt, hr, local: v.location || '', st: v.status, premios: v.prizes.map(premio), dealer: v.creator || ALTA, vagas: v.maxParticipants, peso: v.pesoMaximo, adm: v.admission, dif: v.dif, grupo: v.groupUrl || '', desc: v.briefing || '', tutorial: v.isTutorial, aplicado: v.appliedAt ? `${dia(v.appliedAt)}, ${hora(v.appliedAt)}` : '', entregues: v.rewards.entregue, aguardam: v.rewards.pendente + v.rewards.aprovada, rejeitadas: v.rewards.rejeitada, desfeitas: v.rewards.desfeita, ins };
       }), olhava = M.olha && M.olha(); junta(CASOS, novos); if (olhava) M.olha(olhava);   // a ordem muda quando um caso fecha: a mesa continua no mesmo caso
     },
@@ -99,7 +99,7 @@
     },
     corporacoes(d) { junta(FUND, d.pendentes.map(p => ({ id: p.id, nome: p.nome, quem: pid(p.fundadorId, p.fundador), pago: min(p.custo), req: p.requisitos.length ? `Requisitos cumpridos: ${p.requisitos.filter(x => x.ok).length} de ${p.requisitos.length}` : '', st: 'pendente' }))) },
   };
-  const ORDEM = ['pessoas', 'itens', 'jogadores', 'equipe', 'casos', 'planos', 'recompensas', 'salao', 'corporacoes', 'virtudes', 'calendario', 'convites', 'jogador', 'catalogo', 'historico', 'posse', 'poco', 'casa', 'registro'], NOME = { catalogo: 'Cosméticos', historico: 'Histórico', posse: 'Cosméticos da pessoa', poco: 'Poço', casa: 'Casa inteira', registro: 'Registro', virtudes: 'Virtudes', calendario: 'Calendário', convites: 'Convites', jogador: 'Jogador', pessoas: 'Pessoas', itens: 'Itens', jogadores: 'Jogadores', equipe: 'Equipe', casos: 'Casos', planos: 'Semanais', recompensas: 'Recompensas', salao: 'Salão', corporacoes: 'Corporações' };
+  const ORDEM = ['pessoas', 'itens', 'jogadores', 'equipe', 'casos', 'planos', 'recompensas', 'salao', 'corporacoes', 'virtudes', 'calendario', 'convites', 'jogador', 'catalogo', 'historico', 'posse', 'poco', 'casa', 'temporadas', 'registro'], NOME = { temporadas: 'Temporadas', catalogo: 'Cosméticos', historico: 'Histórico', posse: 'Cosméticos da pessoa', poco: 'Poço', casa: 'Casa inteira', registro: 'Registro', virtudes: 'Virtudes', calendario: 'Calendário', convites: 'Convites', jogador: 'Jogador', pessoas: 'Pessoas', itens: 'Itens', jogadores: 'Jogadores', equipe: 'Equipe', casos: 'Casos', planos: 'Semanais', recompensas: 'Recompensas', salao: 'Salão', corporacoes: 'Corporações' };
   M.POE = POE; const poe = (r, a = {}) => { for (const k of ORDEM) if (r.d[k]) POE[k](r.d[k], a); TEM_ARCANO.splice(0, TEM_ARCANO.length, ...UID.flatMap((id, i) => id && comArcano.has(id) ? [i] : [])) };
 
   /* ---------- ler e pedir: uma leitura nunca apaga um pedido que ainda está a caminho ---------- */
@@ -107,7 +107,7 @@
   const viva = () => ['casos', 'pessoas', 'planos', 'recompensas', 'salao', ...(M.CARGO === 'dealer' ? [] : ['corporacoes'])];
   /* FALTA: partes que não vieram na última leitura. A Mesa avisa, e toda leitura as pede de novo.
      `aceita`: se quem olha abriu uma janela ou pôs o dedo num botão enquanto a leitura vinha, ela é jogada fora e nada muda */
-  const FALTA = M.FALTA = new Set(), SO = ['virtudes', 'calendario', 'convites', 'jogador', 'catalogo', 'historico', 'posse', 'poco', 'casa', 'registro'], leu =   /* SO: partes lidas só com a seção aberta; se falharem, quem avisa é a seção */
+  const FALTA = M.FALTA = new Set(), SO = ['virtudes', 'calendario', 'convites', 'jogador', 'catalogo', 'historico', 'posse', 'poco', 'casa', 'temporadas', 'registro'], leu =   /* SO: partes lidas só com a seção aberta; se falharem, quem avisa é a seção */
  (l, partes) => l.ok && partes.every(k => k in l.d); M.NOME = NOME;
   M.le = async (partes = viva(), aceita, alvo = M.alvo) => { for (let i = 0; i < 4; i++) { await calmou(); const v = vers, a = { q: M.q.jogadores || '', qv: M.q.virtudes || '', idv: M.alvoV || '', id: alvo, assunto: M.assunto || '' }, r = await PONTE.mesa({ le: [...new Set([...partes, ...FALTA])], ...a, tudo: M.CARGO === 'owner' }); if (v !== vers) continue; if (aceita && !aceita()) return { ok: false, adiada: true, d: {}, falhas: {} }; poe(r, a); Object.keys(r.d).forEach(k => FALTA.delete(k)); Object.keys(r.falhas).forEach(k => SO.includes(k) || FALTA.add(k)); return r } return { ok: false, d: {}, falhas: {} } };
   M.abre = async () => {
@@ -118,7 +118,7 @@
   };
   M.busca = async q => { const r = await PONTE.mesa({ le: ['jogadores'], q }); if (r.d.jogadores) POE.jogadores(r.d.jogadores, { q }); return !r.falhas.jogadores };
   /* pede e espera a resposta. Se ela se perder, `confere` olha a Mesa relida para saber se o pedido entrou */
-  const RELE = { record: ['casos', 'recompensas'], staff: ['recompensas', 'casos', 'pessoas', 'planos'], cosmeticos: ['planos', 'recompensas'], salao: ['salao'], corporacoes: ['corporacoes'], virtudes: ['virtudes'], calendario: ['calendario'], invites: ['convites'], 'cargo.definir': ['equipe', 'jogadores'], 'dealer.transferir': ['equipe', 'jogadores'], 'desbloqueio.definir': ['jogador'], 'medida.aplicar': ['jogador', 'jogadores'], 'medida.encerrar': ['jogador', 'jogadores'], poco: ['poco'], 'secao.item': ['catalogo', 'poco'], 'casa-inteira': ['casa'], 'admin.salvar': ['itens', 'catalogo'], 'admin.conceder': ['catalogo', 'historico', 'posse'], 'admin.revogar': ['catalogo', 'historico', 'posse'] }, rele = (onde, c) => { const l = RELE[c.action] || RELE[onde]; return M.alvo && c.action === 'cargo.definir' ? [...l, 'jogador'] : l };
+  const RELE = { conflito: ['temporadas'], record: ['casos', 'recompensas'], staff: ['recompensas', 'casos', 'pessoas', 'planos'], cosmeticos: ['planos', 'recompensas'], salao: ['salao'], corporacoes: ['corporacoes'], virtudes: ['virtudes'], calendario: ['calendario'], invites: ['convites'], 'cargo.definir': ['equipe', 'jogadores'], 'dealer.transferir': ['equipe', 'jogadores'], 'desbloqueio.definir': ['jogador'], 'medida.aplicar': ['jogador', 'jogadores'], 'medida.encerrar': ['jogador', 'jogadores'], poco: ['poco'], 'secao.item': ['catalogo', 'poco'], 'casa-inteira': ['casa'], 'admin.salvar': ['itens', 'catalogo'], 'admin.conceder': ['catalogo', 'historico', 'posse'], 'admin.revogar': ['catalogo', 'historico', 'posse'] }, rele = (onde, c) => { const l = RELE[c.action] || RELE[onde]; return M.alvo && c.action === 'cargo.definir' ? [...l, 'jogador'] : l };
   M.faz = async (onde, corpo, confere) => {
     await fila; entra(); let r; try { r = await PONTE.mesa({ onde, ...corpo }) } catch { r = { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' } } finally { sai() }
     const pt = rele(onde, corpo), lido = leu(await M.le(pt), pt);

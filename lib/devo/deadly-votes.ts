@@ -86,6 +86,8 @@ export type StaffEntry = {
   admission: EntryAdmission
   decision: EntryDecision | null
   note: string | null
+  /** Quem eliminou, quando o Dealer registrou (conta no Ranking). */
+  eliminadoPor: string | null
   joinedAt: number
   /** Recompensas individuais deste participante (além da geral do caso). PRIVADAS: só a equipe vê. */
   prizes: DvPrize[]
