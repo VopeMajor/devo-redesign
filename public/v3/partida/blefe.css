@@ -118,4 +118,4 @@
 @media(orientation:portrait) and (min-width:600px){.bf.pe{--bfir:190px}}@media(max-height:820px){.bf.pc{--bfir:23vh}}
 @media(max-width:380px){.bf .bffim dt{white-space:normal;max-width:9ch;text-align:center}.bffim .bfgr dt{max-width:none}.pe .bf-fala{left:auto;right:var(--sd)}}
 .raso .bffim .bf-folha{width:min(51%,360px)}
-.raso:not(.mini) .bffim dt{font-size:14px}.raso:not(.mini) .bf-msg{padding-top:12px;padding-bottom:0}.curto .bf-op{height:56px;padding-top:12px;padding-bottom:6px}.raso .bfcs{zoom:.93}.pc .bf-msg{padding-top:6px}@media(max-width:350px){.bf .bf-op{padding-right:14px}}
+.raso:not(.mini) .bffim dt{font-size:14px}.raso:not(.mini) .bf-msg{padding-top:12px;padding-bottom:0}.curto .bf-op{height:56px;padding-top:12px;padding-bottom:6px}.raso .bfcs{zoom:.93}.pc .bf-msg{padding-top:4px;font-size:19px;line-height:1.05}@media(max-width:350px){.bf .bf-op{padding-right:14px}}
