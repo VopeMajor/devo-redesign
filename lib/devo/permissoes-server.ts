@@ -234,7 +234,7 @@ export async function getPlayerSummary(atorId: string, alvoId: string, nivel: 'r
   if (!p) throw new RecordError('Jogador não encontrado.', 404)
   const [dv] = await run<{ total: string; s: string; e: string }>(
     pool,
-    `SELECT count(*) AS total, count(*) FILTER (WHERE outcome = 'sobreviveu') AS s, count(*) FILTER (WHERE outcome = 'eliminado') AS e
+    `SELECT count(*) FILTER (WHERE admission = 'aceita') AS total, count(*) FILTER (WHERE outcome = 'sobreviveu') AS s, count(*) FILTER (WHERE outcome = 'eliminado') AS e
        FROM deadly_vote_entries WHERE player_id = $1`,
     [alvoId],
   )
@@ -295,7 +295,8 @@ export async function listJogadores(atorId: string, busca?: string | null): Prom
     id: r.id,
     name: r.name,
     cargo: cargoVisivel(ator, r.role),
-    supervisorId: cargoVisivel(ator, r.role) === 'dealer' ? r.supervisor_id : null,
+    // o número de outro supervisor (o Owner, por exemplo) não sai daqui
+    supervisorId: cargoVisivel(ator, r.role) === 'dealer' && (ator.cargo === 'owner' || r.supervisor_id === ator.id) ? r.supervisor_id : null,
     deadlyVotes: Number(r.dv),
     isTest: !!r.is_test,
     record: recordIdFor(r.name),

@@ -136,6 +136,6 @@
         toque(d, b, V) { const f = F(); if (d.tv) { f.tipo = d.tv; SOM.tocar('toque', .5); V.pinta(`[data-tv="${d.tv}"]`) } else if ('ir' in d) { if (f.tit.trim().length < 3) return V.erro('Dê um título ao evento.', 'tit'); const i = Date.parse(f.ini); if (!i) return V.erro('Coloque quando o evento começa.', 'ini'); const z = f.fim ? Date.parse(f.fim) : i + 3 * M.H; if (!(z > i)) return V.erro('O fim precisa ser depois do início.', 'fim'); if (z < Date.now()) return V.erro('Este evento já teria acabado. Confira as datas.', 'ini'); const t = f.tit.trim(); pede(V, 'salao', { action: 'evento.salvar', tipo: f.tipo.toLowerCase(), titulo: t, descricao: '', inicio: i, fim: z, destaques: f.dest.split(',').map(x => x.trim().slice(0, 50)).filter(Boolean).slice(0, 6), provisorio: false }, () => M.EVS.some(e => e.tit === t && e.ini === i), () => { this.ok = true; SOM.tocar('confirma', .6); V.sobe('[data-ne]'); recibo('Evento adicionado') }, f.ped ??= M.novo(), t) } } }));
       return sala(raiz, X.mudou);
     }
-    return { casos, semanais, salao, K: { sala, comRasc, bt, dl, abas, vazio, passa, parecer, leP, FECHA, VOLTA, RAR } };
+    return { casos, semanais, salao, K: { sala, comRasc, pede, bt, dl, abas, vazio, passa, parecer, leP, FECHA, VOLTA, RAR } };
   };
 })();

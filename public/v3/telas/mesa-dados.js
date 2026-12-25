@@ -27,6 +27,8 @@
     CARGO: 'dealer', G, UID, CARTAS, CT, ITENS, ARCANOS, TEM_ARCANO, JOGOS, AUT, ANFS, REL, EVS, RECS, LOTES, ANUN, FUND, SEM, NOVATOS: 0, H, D, PARECER: {}, semCarta: false, pronta: false,
     CRIT: { top1: '1º lugar', top3: 'Top 3', top10: 'Top 10', participacao: '5 partidas ou mais' },
     pessoa: i => ({ nome: G[i][0], foto: G[i][1] }), casos: () => CASOS,
+    /* o que a Supervisão acrescenta (mesa-sup-dados.js): a busca de cada lista e a pessoa que está aberta */
+    pid, junta, q: {}, alvo: '', get UIDEU() { return eu }, temArc: (id, sim) => sim ? comArcano.add(id) : comArcano.delete(id),
     get TITULO() { return { dealer: ['Dealer', 'Operação · seus Deadly Votes e propostas'], anfitriao: ['Anfitrião', 'Supervisão · Dealers, eventos e aprovações'], owner: ['Sigilo', 'Mesa alta · casa inteira'] }[M.CARGO] },
     get SECOES() {
       return [['Operação', [['casos', 'Casos', 'mesa/ic-duelo'], ['recompensas', 'Recompensas', 'mesa/loja-pacote-reliquias'], ['semanais', 'Semanais', 'mesa/ic-agenda'], ['salao', 'Salão', 'mesa/fig-mascara']]],
@@ -97,28 +99,29 @@
     },
     corporacoes(d) { junta(FUND, d.pendentes.map(p => ({ id: p.id, nome: p.nome, quem: pid(p.fundadorId, p.fundador), pago: min(p.custo), req: p.requisitos.length ? `Requisitos cumpridos: ${p.requisitos.filter(x => x.ok).length} de ${p.requisitos.length}` : '', st: 'pendente' }))) },
   };
-  const ORDEM = ['pessoas', 'itens', 'jogadores', 'equipe', 'casos', 'planos', 'recompensas', 'salao', 'corporacoes'], NOME = { pessoas: 'Pessoas', itens: 'Itens', jogadores: 'Jogadores', equipe: 'Equipe', casos: 'Casos', planos: 'Semanais', recompensas: 'Recompensas', salao: 'Salão', corporacoes: 'Corporações' };
-  const poe = r => { for (const k of ORDEM) if (r.d[k]) POE[k](r.d[k]); TEM_ARCANO.splice(0, TEM_ARCANO.length, ...UID.flatMap((id, i) => id && comArcano.has(id) ? [i] : [])) };
+  const ORDEM = ['pessoas', 'itens', 'jogadores', 'equipe', 'casos', 'planos', 'recompensas', 'salao', 'corporacoes', 'virtudes', 'calendario', 'convites', 'jogador'], NOME = { virtudes: 'Virtudes', calendario: 'Calendário', convites: 'Convites', jogador: 'Jogador', pessoas: 'Pessoas', itens: 'Itens', jogadores: 'Jogadores', equipe: 'Equipe', casos: 'Casos', planos: 'Semanais', recompensas: 'Recompensas', salao: 'Salão', corporacoes: 'Corporações' };
+  M.POE = POE; const poe = (r, a = {}) => { for (const k of ORDEM) if (r.d[k]) POE[k](r.d[k], a); TEM_ARCANO.splice(0, TEM_ARCANO.length, ...UID.flatMap((id, i) => id && comArcano.has(id) ? [i] : [])) };
 
   /* ---------- ler e pedir: uma leitura nunca apaga um pedido que ainda está a caminho ---------- */
   let vers = 0, pend = 0, fila = Promise.resolve(); const quietos = [], calmou = () => new Promise(r => pend ? quietos.push(r) : r()), entra = () => { vers++; pend++ }, sai = () => { vers++; if (!--pend) quietos.splice(0).forEach(f => f()) };
   const viva = () => ['casos', 'pessoas', 'planos', 'recompensas', 'salao', ...(M.CARGO === 'dealer' ? [] : ['corporacoes'])];
   /* FALTA: partes que não vieram na última leitura. A Mesa avisa, e toda leitura as pede de novo.
      `aceita`: se quem olha abriu uma janela ou pôs o dedo num botão enquanto a leitura vinha, ela é jogada fora e nada muda */
-  const FALTA = M.FALTA = new Set(), leu = (l, partes) => l.ok && partes.every(k => k in l.d); M.NOME = NOME;
-  M.le = async (partes = viva(), aceita) => { for (let i = 0; i < 4; i++) { await calmou(); const v = vers, r = await PONTE.mesa({ le: [...new Set([...partes, ...FALTA])] }); if (v !== vers) continue; if (aceita && !aceita()) return { ok: false, adiada: true, d: {}, falhas: {} }; poe(r); Object.keys(r.d).forEach(k => FALTA.delete(k)); Object.keys(r.falhas).forEach(k => FALTA.add(k)); return r } return { ok: false, d: {}, falhas: {} } };
+  const FALTA = M.FALTA = new Set(), SO = ['virtudes', 'calendario', 'convites', 'jogador'], leu =   /* SO: partes lidas só com a seção aberta; se falharem, quem avisa é a seção */
+ (l, partes) => l.ok && partes.every(k => k in l.d); M.NOME = NOME;
+  M.le = async (partes = viva(), aceita) => { for (let i = 0; i < 4; i++) { await calmou(); const v = vers, a = { q: M.q.jogadores || '', qv: M.q.virtudes || '', id: M.alvo }, r = await PONTE.mesa({ le: [...new Set([...partes, ...FALTA])], ...a, tudo: M.CARGO === 'owner' }); if (v !== vers) continue; if (aceita && !aceita()) return { ok: false, adiada: true, d: {}, falhas: {} }; poe(r, a); Object.keys(r.d).forEach(k => FALTA.delete(k)); Object.keys(r.falhas).forEach(k => SO.includes(k) || FALTA.add(k)); return r } return { ok: false, d: {}, falhas: {} } };
   M.abre = async () => {
-    const cargo = PONTE.d.cargo; if (!['dealer', 'anfitriao', 'owner'].includes(cargo)) return { ok: false, erro: 'Esta tela é da equipe.' }; if (cargo !== M.CARGO) M.pronta = false; M.CARGO = cargo;
+    const cargo = PONTE.d.cargo; if (!['dealer', 'anfitriao', 'owner'].includes(cargo)) return { ok: false, erro: 'Esta tela é da equipe.' }; if (cargo !== M.CARGO) { M.pronta = false; M.larga?.() } M.CARGO = cargo;
     const r = await M.le([...viva(), 'itens', ...(cargo === 'dealer' ? [] : ['jogadores']), ...(cargo === 'owner' ? ['equipe'] : [])]), f = Object.keys(r.falhas || {});
     if (!r.ok || r.falhas.casos || r.falhas.pessoas || r.falhas.planos) return { ok: false, erro: r.falhas?.casos || r.falhas?.pessoas || r.falhas?.planos || 'Sem resposta do servidor. Confira a conexão.' };
     M.pronta = true; return { ok: true, faltou: f.map(k => NOME[k]) };
   };
-  M.busca = async q => { const r = await PONTE.mesa({ le: ['jogadores'], q }); if (r.d.jogadores) POE.jogadores(r.d.jogadores); return !r.falhas.jogadores };
+  M.busca = async q => { const r = await PONTE.mesa({ le: ['jogadores'], q }); if (r.d.jogadores) POE.jogadores(r.d.jogadores, { q }); return !r.falhas.jogadores };
   /* pede e espera a resposta. Se ela se perder, `confere` olha a Mesa relida para saber se o pedido entrou */
-  const RELE = { record: ['casos', 'recompensas'], staff: ['recompensas', 'casos', 'pessoas', 'planos'], cosmeticos: ['planos', 'recompensas'], salao: ['salao'], corporacoes: ['corporacoes'] };
+  const RELE = { record: ['casos', 'recompensas'], staff: ['recompensas', 'casos', 'pessoas', 'planos'], cosmeticos: ['planos', 'recompensas'], salao: ['salao'], corporacoes: ['corporacoes'], virtudes: ['virtudes'], calendario: ['calendario'], invites: ['convites'], 'cargo.definir': ['equipe', 'jogadores'], 'dealer.transferir': ['equipe', 'jogadores'], 'desbloqueio.definir': ['jogador'] }, rele = (onde, c) => { const l = RELE[c.action] || RELE[onde]; return M.alvo && c.action === 'cargo.definir' ? [...l, 'jogador'] : l };
   M.faz = async (onde, corpo, confere) => {
     await fila; entra(); let r; try { r = await PONTE.mesa({ onde, ...corpo }) } catch { r = { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' } } finally { sai() }
-    const lido = leu(await M.le(RELE[onde]), RELE[onde]);
+    const pt = rele(onde, corpo), lido = leu(await M.le(pt), pt);
     const achou = r.rede && lido && confere?.(); if (r.rede) r = achou ? { ok: true, ja: true, achou } : { ...r, erro: lido && confere ? 'A resposta se perdeu e nada mudou. Tente de novo.' : r.erro }; else if (r.ok && !lido) r.velho = true;   // entrou, mas a Mesa ainda mostra o de antes
     return r;
   };
@@ -130,7 +133,7 @@
     return async (onde, corpo, confere, diz) => {
       const txt = JSON.stringify([onde, corpo]);
       if (duvidas.length) {
-        if (!leu(await M.le(RELE[onde]), RELE[onde])) return { ok: false, rede: true, erro: 'Ainda não deu para conferir se o pedido anterior entrou. Espere a conexão voltar e tente de novo.' };
+        if (!leu(await M.le(rele(onde, corpo)), rele(onde, corpo))) return { ok: false, rede: true, erro: 'Ainda não deu para conferir se o pedido anterior entrou. Espere a conexão voltar e tente de novo.' };
         for (const d of duvidas) { const achou = d.confere(); if (!achou) continue; if (d.txt === txt) return { ok: true, ja: true, achou }; outro(); return { ok: false, erro: `O pedido anterior já entrou: ${d.diz}. Para enviar este também, confirme de novo.` } }
       }
       const r = await M.faz(onde, { ...corpo, idem }, confere); if (r.rede) duvidas.push({ txt, confere, diz }); else if (!r.ok && r.erro.startsWith('O pedido anterior já entrou')) outro(); return r;
@@ -143,11 +146,11 @@
     entra(); return fila = fila.then(async () => {
       let r; try { r = await PONTE.mesa({ onde, ...corpo }) } catch { r = { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' } }
       for (const x of alvos) { const s = CERTO.get(x); if (r.ok) Object.assign(s.v, novo); if (!--s.n) { Object.assign(x, s.v); CERTO.delete(x) } }   // no fim, fica o último valor que o servidor confirmou
-      sai(); if (!r.ok) perdeu(onde, r, () => alvos.every(x => Object.keys(novo).every(k => igual(x[k], novo[k]))), o); return r;
+      sai(); if (!r.ok) perdeu(rele(onde, corpo), r, () => alvos.every(x => Object.keys(novo).every(k => igual(x[k], novo[k]))), o); return r;
     }).catch(() => ({ ok: false }));
   };
   /* recusou ou se perdeu: a Mesa se relê, para mostrar o que vale de verdade, e diz o que não foi gravado */
-  const perdeu = async (onde, r, chegou, o) => { const diz = () => { o.perdeu?.(); M.falhou?.([o.quem, r.erro].filter(Boolean).join(' ')) }; if (!r.rede) diz(); const l = await M.le(RELE[onde]); if (r.rede && !(leu(l, RELE[onde]) && chegou())) diz(); M.refez?.() };
+  const perdeu = async (partes, r, chegou, o) => { const diz = () => { o.perdeu?.(); M.falhou?.([o.quem, r.erro].filter(Boolean).join(' ')) }; if (!r.rede) diz(); const l = await M.le(partes); if (r.rede && !(leu(l, partes) && chegou())) diz(); M.refez?.() };
   M.assenta = () => fila;
   M.simula = async r => { const x = await PONTE.mesa({ onde: 'staff', action: 'recompensa.desfazer', id: r.id, simular: true }); return x.ok ? { ok: true, l: linhas(x.linhas) } : x };
   const linhas = l => l.map(x => ({ t: x.t, txt: x.txt, q: x.q || '', div: x.t === 'vira' ? 1 : 0 }));
