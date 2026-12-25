@@ -110,7 +110,7 @@
       if (!P.ok || !J) return; const agora = performance.now(); let dt = Math.min(.1, (agora - ult) / 1000 || .016); if (so === true) dt = 0; else { if (!ult) dt = .016; const real = agora - ult; if (ult && real < 200) { passos.push(real); if (passos.length > 150) ajusta() } ult = agora } if (parado && corre) dt = 0; t += dt;
       if (treino) { if (corre && dt) { sobra += dt * 120; for (; sobra >= 1 && !J.fim; sobra--) J.passo(X.PASSO); borbulha(dt) } }
       else if (refeito && !acabou && rede && passoAgora() > 0) { if (!corre) vai(); /* a corrida anda no relógio do servidor: quem ficou fora alcança de uma vez, sem comando nenhum */
-        let n = passoAgora() - J.n; if (n > 90) { const ja = J.fase === 'corre'; quieto = true; for (; n > 1 && !J.P[minhas].pega; n--) J.passo(X.PASSO); quieto = false; if (!acabou) { truque(); if (ja || J.t > 1) msg('A corrida seguiu sem você', 'faixa ruim', 1600) } } for (; n > 0 && !J.P[minhas].pega; n--) J.passo(X.PASSO); if (dt && !acabou) { retrato(dt); borbulha(dt) } }
+        let n = passoAgora() - J.n; if (n > 90) { const ja = J.fase === 'corre'; quieto = true; for (; n > 1 && !J.P[minhas].pega; n--) J.passo(X.PASSO); quieto = false; if (!acabou) { truque(); if (ja || J.t > 1) { msg('A corrida seguiu sem você', 'faixa ruim', 1600); alerta('A corrida seguiu sem você') } } } for (; n > 0 && !J.P[minhas].pega; n--) J.passo(X.PASSO); if (dt && !acabou) { retrato(dt); borbulha(dt) } }
       P.pinta(J, dt, { t, eu: minhas }); faixa(); dicas(); if (voos.length) segue();
     }
     /* quanto mais perto, mais alto ela borbulha */

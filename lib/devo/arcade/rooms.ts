@@ -210,7 +210,10 @@ export async function closeAbandonedRoom(c: PoolClient, id: string) {
 /** Acerta as partidas casuais que o jogador deixou para trás: se o oponente também sumiu, ninguém mais roda o relógio delas. */
 export async function acertaSalas(playerId: string) {
   const abertas = await q<{ id: string }>("SELECT id FROM arcade_rooms WHERE (a_id = $1 OR b_id = $1) AND status = 'active' AND mode = 'casual' AND started_at < now()", [playerId])
-  for (const r of abertas) await tx((c) => closeAbandonedRoom(c, r.id))
+  for (const r of abertas) {
+    // uma sala estragada não pode derrubar o painel do jogador
+    await tx((c) => closeAbandonedRoom(c, r.id)).catch((e) => console.error('[arcade] sala não acertada', r.id, e))
+  }
 }
 
 async function tick(c: PoolClient, room: RoomRow, now: number) {

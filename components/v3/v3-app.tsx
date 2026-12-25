@@ -332,7 +332,7 @@ function Palco() {
   // a cena em pixel da Casa, entre o Sistema e o que abre por cima
   const [lugar, setLugar] = useState<{ n: number; src: string; nome: string; estado: 'abre' | 'pronto' | string } | null>(null)
   // a partida da Sala de Jogos, por cima de tudo; quem a abriu recebe o resultado
-  const [partida, setPartida] = useState<{ start: MatchStart; fim: (f: FimDePartida) => void } | null>(null)
+  const [partida, setPartida] = useState<{ start: MatchStart; fim: (f: FimDePartida) => void; fechou?: () => void } | null>(null)
   const sobreLugar = !!cima || cena || state.arcadeReveal || !!partida
   const coberto = sobreLugar || !!lugar
   const quadro = useRef<HTMLIFrameElement>(null)
@@ -537,6 +537,8 @@ function Palco() {
     if (!p) return
     const tinha = (window.history.state as { v3Cima?: boolean } | null)?.v3Cima
     partidaRef.current = null
+    // a cortina esvazia enquanto o jogo ainda cobre a tela: a chamada do começo não pisca no fim
+    p.fechou?.()
     setPartida(null)
     // o quadro volta a responder antes de contar o resultado
     const conta = () => window.setTimeout(() => p.fim(f), 60)
@@ -1297,7 +1299,7 @@ function Palco() {
             // o jogo entra já carregado, no lugar da cortina; se demorar demais, abre mesmo assim e mostra o que houver
             await Promise.race([Promise.all([trazPartida(), TRAZ_JOGO[start.gameId]?.()]).catch(() => {}), new Promise((ok) => window.setTimeout(ok, 12_000))])
             const f = await new Promise<FimDePartida>((fim) => {
-              setPartida({ start, fim })
+              setPartida({ start, fim, fechou: c.fechou as (() => void) | undefined })
               ;(c.abriu as (() => void) | undefined)?.()
             })
             return { ok: true, ...f }
