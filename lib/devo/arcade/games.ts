@@ -84,7 +84,7 @@ export const GAMES: Record<GameId, GameMeta> = {
     tagline: 'Quem mente melhor sobrevive.',
     description: 'Cartas viradas, um valor por vez e três balas para desmascarar o oponente. Minta, duvide e esvazie a mão primeiro.',
     players: 2,
-    durationSec: 300,
+    durationSec: 480,
     minDurationSec: 20,
     maxScore: 4000,
     rules: [
