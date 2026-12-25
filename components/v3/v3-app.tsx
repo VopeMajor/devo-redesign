@@ -26,6 +26,7 @@ import { mutate as guarda } from 'swr'
 import { arcadeKey } from '@/lib/devo/arcade/client'
 import type { CasaMapaPayload } from '@/lib/devo/casa-aparencia'
 import type { CatedralPayload } from '@/lib/devo/catedral'
+import type { CorpChat, CorpPayload } from '@/lib/devo/corporacoes'
 import { type Boneco, bonecoInicial, ESPELHO_MINUTOS } from '@/lib/devo/casa-boneco'
 import { formatTempo, type EfeitoAplicado } from '@/lib/devo/dialogo/formato'
 import { lerCena, salvarPasso } from '@/components/devo/dialogo/cliente'
@@ -61,7 +62,7 @@ import './v3.css'
  */
 
 /** Telas que o quadro já tem. As outras abrem a versão atual. */
-const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas', 'poco', 'torres', 'casa', 'oficina'])
+const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas', 'poco', 'torres', 'casa', 'oficina', 'corporacoes'])
 /** Nome da tela no v3 → id do sistema no jogo (os outros são iguais). */
 const PARA_JOGO: Record<string, string> = { status: 'virtudes', votos: 'record', perfil: 'record', igreja: 'casa', oficina: 'casa' }
 const DO_JOGO: Record<string, string> = { virtudes: 'status', record: 'votos', pulso: 'status' }
@@ -74,12 +75,16 @@ const CHECKIN_MS = 15000
 const PEDIDO_MS = 15000
 /** Os cômodos da Casa na cena em pixel. */
 const COMODOS = ['sala', 'oficina', 'quarto', 'igreja', 'torre']
+/** As cenas da história que as telas do quadro encenam (as outras seguem na versão atual). */
+const CENAS_V3 = new Set(['galo-casa', 'melissa-corporacoes'])
+/** O que a tela das Corporações pode pedir; o que é da equipe fica na Mesa. */
+const NA_CORP = new Set(['apresentacao.concluir', 'previa', 'entrar', 'pedido.cancelar', 'pedido.decidir', 'sair', 'membro.cargo', 'membro.remover', 'lideranca.passar', 'fundar', 'fundacao.cancelar', 'convite.enviar', 'convite.responder', 'convite.cancelar', 'carta.transferir', 'brasao.editar', 'lema.editar', 'recrutamento.publicar', 'papel.definir', 'chat.listar', 'chat.enviar'])
 const NO_DIALOGO: Record<string, string> = { escolher: 'escolha', efeito: 'efeito', concluir: 'concluir' }
 /** As fases da mesa de trocas, no nome que o quadro usa. */
 const FASE_TROCA: Record<TradeSession['stage'], string> = { placing: 'escolhe', waiting: 'espera', negotiating: 'negocia', revealing: 'revela', done: 'feita', abandoned: 'vazia' }
-async function comPrazo(url: string, init?: RequestInit) {
+async function comPrazo(url: string, init?: RequestInit, ms = PEDIDO_MS) {
   const c = new AbortController()
-  const t = window.setTimeout(() => c.abort(), PEDIDO_MS)
+  const t = window.setTimeout(() => c.abort(), ms)
   try {
     const r = await fetch(url, { ...init, signal: c.signal })
     return { r, j: await r.json().catch((e) => { if (c.signal.aborted) throw e; return null }) }
@@ -261,6 +266,7 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
     return { liberado: true, ap: m.boneco ?? bonecoInicial(m.aparencia, null), novo: !m.boneco && !m.aparencia, espelhoUsado: m.espelhoUsado, custo: ESPELHO_MINUTOS, reserva: m.reserva, etapa: m.equipe ? 3 : m.etapa, visita: m.simon?.resultado === 'atendeu' ? null : ('simon' as const), timeDeltaMs: m.timeDeltaMs }
   },
   catedral: () => pede<CatedralPayload>('/api/catedral'),
+  corporacoes: () => pede<CorpPayload>('/api/corporacoes'),
   jogos: async () => ({ jogos: (await pede<{ games: number }>(arcadeKey('stats'))).games }),
 }
 
@@ -639,8 +645,22 @@ function Palco() {
   const avisaQuadro = useRef<((a: Aviso) => void) | null>(null)
   const [ouve, setOuve] = useState(false)
   const [pronto, setPronto] = useState(false)
-  const agora = useRef({ abre, sair, checkin: cal.checkin, recarregaCal, recarregaVotos: votes.refresh, recarregaCenas: cenas.recarregar, saiLugar, marcaVisto, travaDe, narrativa })
-  agora.current = { abre, sair, checkin: cal.checkin, recarregaCal, recarregaVotos: votes.refresh, recarregaCenas: cenas.recarregar, saiLugar, marcaVisto, travaDe, narrativa }
+  const agora = useRef({ abre, sair, checkin: cal.checkin, recarregaCal, recarregaVotos: votes.refresh, recarregaCenas: cenas.recarregar, cenaVista: cenas.vista, saiLugar, marcaVisto, travaDe, narrativa })
+  agora.current = { abre, sair, checkin: cal.checkin, recarregaCal, recarregaVotos: votes.refresh, recarregaCenas: cenas.recarregar, cenaVista: cenas.vista, saiLugar, marcaVisto, travaDe, narrativa }
+  /** As Corporações como a tela as recebe: o que o servidor manda, se a chamada já foi vista e as cartas presas no Salão. */
+  const lerCorp = useCallback(async () => {
+    const p = (await BUSCAS.corporacoes()) as CorpPayload
+    if (!p.liberado) return p
+    if (p.timeDeltaMs) dispatch({ type: 'ADD_TIME', ms: p.timeDeltaMs })
+    if (p.cartasPendentes) window.dispatchEvent(new Event(RESGATAR))
+    const presas: Record<string, number> = {}
+    if (p.minha) {
+      const l = await pede<{ presas: string[] }>('/api/trocas').catch(() => null)
+      if (l) presasRef.current = new Set(l.presas)
+      for (const c of saveRef.current.inventory) if (presasRef.current.has(c.uid)) presas[c.cardId] = (presas[c.cardId] ?? 0) + 1
+    }
+    return { ...p, cenaVista: agora.current.cenaVista('melissa-corporacoes'), presas }
+  }, [dispatch])
   const ponte = useMemo(
     () => ({
       estado: () => JSON.parse(fotoRef.current),
@@ -694,6 +714,7 @@ function Palco() {
             if (m.timeDeltaMs) dispatch({ type: 'ADD_TIME', ms: m.timeDeltaMs })
             return { ok: true, d: m.novo ? { ...m, ap: bonecoInicial(null, saveRef.current.profile.gender) } : m }
           }
+          if (k === 'corporacoes') return { ok: true, d: await lerCorp() }
           return { ok: true, d: await BUSCAS[k]() }
         } catch (e) {
           return { ok: false, erro: e instanceof Error && e.name !== 'TypeError' ? e.message : 'Sem resposta do servidor. Confira a conexão.' }
@@ -892,6 +913,73 @@ function Palco() {
           return { ok: false, erro: 'Sem resposta do servidor. Confira a conexão.' }
         }
       },
+      /** Corporações: cada pedido volta com o estado novo da tela (o chat, só com as mensagens). */
+      corp: async (c: { action: string; [k: string]: unknown }) => {
+        if (!NA_CORP.has(c.action)) return { ok: false, erro: 'Ação desconhecida.' }
+        const semRede = { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' }
+        const falha = (j: { error?: string } | null) => ({ ok: false, erro: j?.error ?? 'A Companhia não respondeu. Tente de novo.' })
+        const conversa = () => comPrazo('/api/corporacoes?view=chat', { cache: 'no-store' })
+        if (c.action === 'previa' || c.action === 'chat.listar') {
+          try {
+            const { r, j } = await (c.action === 'previa' ? comPrazo(`/api/corporacoes?codigo=${encodeURIComponent(String(c.codigo ?? ''))}`, { cache: 'no-store' }) : conversa())
+            return r.ok && j ? { ok: true, ...(j as object) } : falha(j)
+          } catch {
+            return semRede
+          }
+        }
+        const { action, carta, ...campos } = c
+        const copia = action === 'carta.transferir' ? saveRef.current.inventory.find((x) => x.cardId === carta && !presasRef.current.has(x.uid)) : null
+        if (action === 'carta.transferir' && !copia) return { ok: false, erro: 'Essa carta não está mais no seu inventário.' }
+        const corpo = JSON.stringify({ action, ...campos, ...(copia ? { uid: copia.uid } : {}), ...(action === 'fundar' ? { idem: crypto.randomUUID() } : {}) })
+        const manda = () => comPrazo('/api/corporacoes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: corpo }, action === 'papel.definir' ? 60_000 : PEDIDO_MS)
+        if (action === 'chat.enviar') {
+          const desde = Date.now()
+          try {
+            const { r, j } = await manda()
+            return r.ok && j?.ok ? { ok: true, mensagem: j.mensagem } : falha(j)
+          } catch {
+            // a mensagem pode ter chegado e só a resposta se perdido: não se manda duas vezes
+            const l = (await conversa().catch(() => null))?.j as CorpChat | null
+            const minha = l?.mensagens?.findLast((m) => m.eu && m.texto === String(c.texto ?? '').trim() && m.em > desde - 30_000)
+            return minha ? { ok: true, mensagem: minha } : semRede
+          }
+        }
+        const estado = () => lerCorp().catch(() => null)
+        let repetiu = false
+        try {
+          const { r, j } = await manda().catch(() => {
+            repetiu = true
+            return manda()
+          })
+          if (action === 'apresentacao.concluir') return { ok: r.ok }
+          let feito = r.ok && !!j?.ok
+          const ms = feito ? j.timeDeltaMs || (repetiu && j.repetido ? j.cobradoMs : 0) : 0
+          if (ms) dispatch({ type: 'ADD_TIME', ms })
+          const d = await estado()
+          const m = d?.liberado ? d.minha : null
+          // a 1ª resposta se perdeu e a 2ª diz que já não dá: se o estado mostra o que foi pedido, está feito
+          if (!feito && repetiu && d?.liberado) {
+            const id = String(c.id ?? c.playerId ?? '')
+            const some = (l?: { id: string }[]) => !l?.some((x) => x.id === id)
+            feito =
+              (action === 'entrar' && d.pedido?.corporacao.codigo === c.codigo) ||
+              ((action === 'pedido.cancelar' && !d.pedido) || (action === 'fundacao.cancelar' && !d.criacao.pendente) || (action === 'sair' && !m)) ||
+              (action === 'convite.responder' && some(d.convites) && (!c.aceitar || !!d.pedido || !!m)) ||
+              (!!m && ((action === 'pedido.decidir' && some(m.pedidos)) || (action === 'convite.cancelar' && some(m.convitesEnviados)) || (action === 'membro.remover' && some(m.membrosLista)) || (action === 'recrutamento.publicar' && m.anunciouHoje))) ||
+              (action === 'carta.transferir' && r.status === 404)
+          }
+          if (feito && copia) dispatch({ type: 'CARDS_REMOVE', uids: [copia.uid] })
+          await new Promise((ok) => window.setTimeout(ok, 60))
+          return { ...(feito ? { ok: true } : falha(j)), d }
+        } catch {
+          const d = await estado()
+          const p = d?.liberado && action === 'fundar' ? d.criacao.pendente : null
+          if (!p || p.nome !== String(c.nome).trim()) return { ...semRede, d }
+          // as duas respostas se perderam, mas a fundação está lá: foi cobrada
+          dispatch({ type: 'ADD_TIME', ms: -p.custo * 60_000 })
+          return { ok: true, d }
+        }
+      },
       boneco: async (ap: Boneco) => {
         const idem = crypto.randomUUID()
         const manda = () => comPrazo('/api/casa/mapa', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'boneco.salvar', boneco: ap, idem, genero: saveRef.current.profile.gender }) })
@@ -906,7 +994,7 @@ function Palco() {
       },
       /** Uma cena da história encenada na Casa: o servidor guarda o passo e as escolhas e entrega o que elas valem. */
       dialogo: async (c: { op: string; cena: string; id?: string; opcao?: number; passo?: number }) => {
-        if (c.cena !== 'galo-casa') return { ok: false, erro: 'Cena desconhecida.' }
+        if (!CENAS_V3.has(c.cena)) return { ok: false, erro: 'Cena desconhecida.' }
         if (c.op === 'passo') return (await salvarPasso(c.cena, Number(c.passo) || 0)) ? { ok: true } : { ok: false, erro: '' }
         try {
           if (c.op === 'ler') {
@@ -923,7 +1011,7 @@ function Palco() {
           if (e.aplicados.some((x) => x.tipo === 'flag')) window.dispatchEvent(new Event('devo:acesso'))
           if (c.op === 'concluir') await agora.current.recarregaCenas()
           await new Promise((ok) => window.setTimeout(ok, 60))
-          return { ok: true, opcao: e.opcao, ganhou: e.aplicados.some((x) => x.tipo === 'tempo' && x.minutos > 0) }
+          return { ok: true, opcao: e.opcao, ms: e.timeDeltaMs || 0, ganhou: e.aplicados.some((x) => x.tipo === 'tempo' && x.minutos > 0) }
         } catch (e) {
           return { ok: false, erro: e instanceof Error && e.name !== 'TypeError' ? e.message : 'Sem resposta do servidor. Confira a conexão.' }
         }

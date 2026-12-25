@@ -198,8 +198,10 @@ export type CriacaoInfo = {
   requisitos: Requisito[]
   atende: boolean
   provisorio: boolean
+  /** O Tempo volta se a Companhia recusar. */
+  devolve: boolean
   /** Fundação em análise pela Companhia (ou a última recusada, com o parecer). */
-  pendente: { id: string; nome: string; brasao: Brasao; createdAt: number; custo: number } | null
+  pendente: { id: string; nome: string; lema: string | null; brasao: Brasao; createdAt: number; custo: number } | null
   recusada: { nome: string; nota: string | null; devolvido: boolean } | null
 }
 
@@ -237,7 +239,9 @@ export type MinhaCorp = CorpResumo & {
   transferencias: CorpTransferencia[]
   transferenciasHoje: number
   transferenciasPorDia: number
-  rivais: { nome: string; brasao: Brasao; provisorio: boolean }[]
+  rivais: { nome: string; brasao: Brasao; classificacao: CorpClassificacao; provisorio: boolean }[]
+  /** A Corporação já publicou o anúncio de recrutamento de hoje (um por dia). */
+  anunciouHoje: boolean
   maxMembros: number
 }
 
@@ -252,6 +256,8 @@ export type CorpPayload =
       pedido: { id: string; corporacao: CorpResumo; origem: 'codigo' | 'convite'; createdAt: number } | null
       convites: CorpConviteRecebido[]
       criacao: CriacaoInfo
+      /** O que o líder e o vice-líder enxergam de quem pede entrada (devo_config['corporacoes.perfil_visivel']). */
+      perfilVisivel: string[]
       regras: { titulo: string; artigos: string[]; provisorio: boolean }
       jogos: { lista: JogoColetivo[]; provisorio: boolean }
       timeDeltaMs: number

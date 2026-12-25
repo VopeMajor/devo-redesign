@@ -362,7 +362,8 @@ export async function getCorporacoes(playerId: string): Promise<CorpPayload> {
     requisitos: reqs,
     atende: reqs.every((r) => r.ok),
     provisorio: c.provisorio,
-    pendente: pend ? { id: pend.id, nome: pend.nome, brasao: brasaoDe(pend), createdAt: pend.created_at.getTime(), custo: pend.custo_pago } : null,
+    devolve: c.devolver,
+    pendente: pend ? { id: pend.id, nome: pend.nome, lema: pend.lema, brasao: brasaoDe(pend), createdAt: pend.created_at.getTime(), custo: pend.custo_pago } : null,
     recusada: recusada && !eu ? { nome: recusada.nome, nota: recusada.decisao_nota, devolvido: recusada.devolvido } : null,
   }
 
@@ -375,6 +376,7 @@ export async function getCorporacoes(playerId: string): Promise<CorpPayload> {
     pedido: pedidoRow ? { id: pedidoRow.pedido_id, corporacao: resumo(pedidoRow), origem: pedidoRow.origem, createdAt: pedidoRow.pedido_at.getTime() } : null,
     convites,
     criacao,
+    perfilVisivel: [...c.perfil],
     regras: { ...c.regras, provisorio: c.provisorio },
     jogos: { lista: c.jogos, provisorio: c.provisorio },
     timeDeltaMs,
@@ -386,7 +388,7 @@ async function minhaCorp(playerId: string, eu: Membro, c: Cfg): Promise<MinhaCor
   const corp = await corpPorId(pool, eu.corporacao_id)
   if (!corp) return null
   const decide = podeDecidir(eu.cargo)
-  const [membros, pedidos, convites, transf, hoje, rivais] = await Promise.all([
+  const [membros, pedidos, convites, transf, hoje, rivais, anunciou] = await Promise.all([
     run<{ id: string; nome: string; cargo: CorpCargo; entrou_at: Date }>(
       pool,
       `SELECT m.player_id AS id, ${NOME} AS nome, m.cargo, m.entrou_at FROM corporacao_membros m JOIN players p ON p.id = m.player_id
@@ -421,6 +423,7 @@ async function minhaCorp(playerId: string, eu: Membro, c: Cfg): Promise<MinhaCor
         WHERE (r.a_id = $1 OR r.b_id = $1) AND c.status = 'ativa' LIMIT 8`,
       [corp.id],
     ),
+    decide ? recrutouHoje(corp.id) : Promise.resolve(false),
   ])
   const perfis = await Promise.all(pedidos.map((d) => perfilRow(pool, d.player_id)))
   return {
@@ -436,7 +439,8 @@ async function minhaCorp(playerId: string, eu: Membro, c: Cfg): Promise<MinhaCor
     transferencias: transf.map((t) => ({ id: t.id, de: t.de, para: t.para, cardId: t.card_id, createdAt: t.created_at.getTime(), minha: t.de_id === playerId || t.para_id === playerId })),
     transferenciasHoje: hoje,
     transferenciasPorDia: c.porDia,
-    rivais: rivais.map((r) => ({ nome: r.nome, brasao: brasaoDe(r), provisorio: r.provisorio })),
+    rivais: rivais.map((r) => ({ nome: r.nome, brasao: brasaoDe(r), classificacao: r.classificacao, provisorio: r.provisorio })),
+    anunciouHoje: anunciou,
     maxMembros: c.maxMembros,
   }
 }
@@ -628,8 +632,9 @@ export async function fundar(
     await travarJogador(c, playerId)
     // Repetição do mesmo envio (toque duplo, rede instável): devolve a fundação já registrada, sem cobrar de novo.
     if (idem) {
-      const [ja] = await run<{ id: string }>(c, 'SELECT id FROM corporacoes WHERE fundador_id = $1 AND envio_idem = $2', [playerId, idem])
-      if (ja) return { corporacaoId: ja.id, timeDeltaMs: 0, repetido: true }
+      const [ja] = await run<{ id: string; custo_pago: number }>(c, 'SELECT id, custo_pago FROM corporacoes WHERE fundador_id = $1 AND envio_idem = $2', [playerId, idem])
+      // `cobradoMs`: quem perdeu a primeira resposta ainda não desceu o relógio na tela
+      if (ja) return { corporacaoId: ja.id, timeDeltaMs: 0, repetido: true, cobradoMs: -ja.custo_pago * MIN }
     }
     await semVinculo(c, playerId)
     const reqs = requisitos(c0, await perfilRow(c, playerId))
@@ -801,6 +806,13 @@ export async function uidsTransferidos(playerId: string, q: Queryable = pool): P
 
 /* ------------------------------------------------------------------ Recrutamento no Salão das Máscaras */
 
+const refRecrutamento = (corpId: string) => `corp:${corpId}:${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })}`
+/** O anúncio de hoje ainda está no Salão (um por dia, por Corporação). Sem o Salão no banco: ainda não publicou. */
+async function recrutouHoje(corpId: string) {
+  const rows = await run(pool, "SELECT 1 FROM salao_anuncios WHERE tipo = 'recrutamento' AND nota = $1 AND status = 'publicado' LIMIT 1", [`ref:${refRecrutamento(corpId)}`]).catch(() => [])
+  return rows.length > 0
+}
+
 export async function recrutar(playerId: string, input: { titulo: unknown; texto: unknown }) {
   await requireUnlock(playerId, 'corporacoes')
   const titulo = texto(input.titulo, 3, 80, 'O título')!
@@ -809,13 +821,13 @@ export async function recrutar(playerId: string, input: { titulo: unknown; texto
   if (!eu || !podeDecidir(eu.cargo)) throw new RecordError('Só o líder ou o vice-líder publica o recrutamento.', 403)
   const corp = await corpPorId(pool, eu.corporacao_id)
   if (!corp || corp.status !== 'ativa' || !corp.codigo) throw new RecordError('A Corporação não está ativa.', 409)
-  const dia = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
+  if (await recrutouHoje(corp.id)) throw new RecordError('A Corporação já publicou o anúncio de hoje. Amanhã dá para publicar outro.', 409)
   const id = await publicarRecrutamento({
     corporacao: corp.nome,
     titulo,
     texto: `${corpo}\nCódigo de identificação: ${corp.codigo}`,
     autorId: playerId,
-    ref: `corp:${corp.id}:${dia}`,
+    ref: refRecrutamento(corp.id),
   })
   return { anuncioId: id }
 }
