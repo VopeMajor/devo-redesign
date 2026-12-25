@@ -138,6 +138,81 @@ await test('dificuldade: nasce com a carta, muda antes da sessão, trava depois'
   eq((await j1.get('/api/record')).json.votes.find((v) => v.id === voto).dif, { v: '7', n: 'copas', red: true }, 'o jogador vê')
 })
 
+/* ---------- repetir um pedido e aprovar o que mudou ---------- */
+await test('o mesmo número de pedido nunca cria duas vezes', async () => {
+  const saldo = async () => (await q("SELECT coalesce(sum(quantity), 0)::int AS n FROM reward_proposals WHERE recipient_id = $1 AND justification = $2 AND status = 'entregue'", [j2.id, `idem ${sfx}`]))[0].n
+  const idem = `teste-${sfx}`
+  const b = { action: 'recompensa.propor', tipo: 'externa', origem: 'Teste', destinatarioId: j2.id, recurso: 'tempo', chave: null, quantidade: 5, justificativa: `idem ${sfx}`, aprovar: true, entregar: true, idem }
+  const rs = await Promise.all([staff(owner, b), staff(owner, b), staff(owner, b)]) // três ao mesmo tempo
+  rs.forEach((r) => ok200(r, 'conceder'))
+  eq(new Set(rs.map((r) => r.json.id)).size, 1, 'a mesma recompensa')
+  eq((await staff(owner, b)).json.id, rs[0].json.id, 'e depois também')
+  eq(await saldo(), 5, 'entregue uma vez')
+  ok200(await staff(anf, { ...b, tipo: 'evento', aprovar: false, entregar: false }), 'o número é de cada pessoa')
+  const c = { action: 'create', title: `Idem ${sfx}`, startsAt: Date.now() + H, admission: 'livre', prizes: [], idem: `caso-${sfx}` }
+  eq((await dealer.record(c)).json.id, (await dealer.record(c)).json.id, 'um caso só')
+  const e = { action: 'evento.salvar', tipo: 'especial', titulo: `Idem ${sfx}`, descricao: '', inicio: Date.now() + DIA, destaques: [], idem: `evento-${sfx}` }
+  const [e1, e2] = [await owner.post('/api/salao', e), await owner.post('/api/salao', e)]
+  ok200(e1, 'evento')
+  eq(e1.json.id, e2.json.id, 'um evento só')
+  await owner.post('/api/salao', { action: 'evento.remover', id: e1.json.id })
+  // o mesmo número com outro conteúdo não finge que entrou
+  const troca = await staff(owner, { ...b, destinatarioId: j1.id })
+  eq(troca.status, 409, 'outra pessoa, mesmo número')
+  assert(/O pedido anterior já entrou/.test(troca.json.error), 'diz o porquê: ' + troca.json.error)
+  eq((await staff(owner, { ...b, entregar: false })).status, 409, 'outra forma de entregar')
+  // um pedido que falhou não gasta o número: corrigir e enviar de novo funciona
+  const ruim = `ruim-${sfx}`
+  eq((await dealer.record({ ...c, title: '', idem: ruim })).status, 400, 'sem título')
+  ok200(await dealer.record({ ...c, title: `Idem2 ${sfx}`, idem: ruim }), 'corrigido')
+})
+
+await test('aprovar uma versão que mudou é recusado', async () => {
+  const seg = new Date(Date.now() - 3 * H); seg.setUTCDate(seg.getUTCDate() - ((seg.getUTCDay() + 6) % 7))
+  const plano = { action: 'plano.criar', semana: seg.toISOString().slice(0, 10), jogo: 'chess', criterio: 'top1', recurso: 'tempo', chave: null, quantidade: 5, nota: '', idem: `plano-${sfx}` }
+  const [p1, p2] = [await anf.post('/api/cosmeticos', plano), await anf.post('/api/cosmeticos', plano)]
+  ok200(p1, 'plano')
+  eq(p1.json.id, p2.json.id, 'um plano só')
+  const id = p1.json.id
+  ok200(await anf.post('/api/cosmeticos', { ...plano, action: 'plano.editar', id, quantidade: 9 }), 'editar')
+  eq((await owner.post('/api/cosmeticos', { action: 'plano.aprovar', id, rev: 0 })).status, 409, 'plano mudou')
+  ok200(await owner.post('/api/cosmeticos', { action: 'plano.aprovar', id, rev: 1 }), 'com a versão certa')
+  ok200(await owner.post('/api/cosmeticos', { action: 'plano.cancelar', id }), 'cancelar')
+  const r = await staff(anf, { action: 'recompensa.propor', tipo: 'externa', origem: 'Teste', destinatarioId: j2.id, recurso: 'tempo', chave: null, quantidade: 5, justificativa: 'versão' })
+  ok200(await staff(anf, { action: 'recompensa.editar', id: r.json.id, quantidade: 50 }), 'editar recompensa')
+  eq((await staff(owner, { action: 'recompensa.aprovar', id: r.json.id, rev: 1, entregar: true })).status, 409, 'recompensa mudou')
+  eq((await staff(owner, { action: 'recompensa.rejeitar', id: r.json.id, rev: 1 })).status, 409, 'recusar também confere')
+  ok200(await staff(owner, { action: 'recompensa.rejeitar', id: r.json.id, rev: 2 }), 'com a versão certa')
+})
+
+await test('salvar a ficha e aplicar o resultado conferem o que a pessoa estava vendo', async () => {
+  const ficha = { title: `Visto ${sfx}`, location: null, arc: null, briefing: null, startsAt: Date.now() + H, maxParticipants: null, pesoMaximo: null, admission: 'livre', prizes: [{ recurso: 'tempo', chave: null, quantidade: 30, label: null }] }
+  const id = (await dealer.record({ action: 'create', ...ficha })).json.id
+  ok200(await dealer.record({ action: 'edit', voteId: id, ...ficha, location: 'Salão', visto: ficha }), 'nada mudou')
+  eq((await owner.record({ action: 'edit', voteId: id, ...ficha, visto: ficha })).status, 409, 'o local mudou')
+  ok200(await owner.record({ action: 'edit', voteId: id, ...ficha, location: 'Salão', visto: { ...ficha, location: ' Salão ' } }), 'com a ficha certa')
+  const local = { ...ficha, location: 'Salão' }
+  ok200(await owner.record({ action: 'edit', voteId: id, ...local, dif: { v: '7', n: 'copas' }, visto: { ...local, dif: null } }), 'põe a carta')
+  eq((await dealer.record({ action: 'edit', voteId: id, ...local, dif: { v: '2', n: 'paus' }, visto: { ...local, dif: null } })).status, 409, 'a carta mudou')
+  for (const j of [j1, j2]) ok200(await j.record({ action: 'join', voteId: id, cartas: [] }), 'entrar')
+  ok200(await dealer.record({ action: 'status', voteId: id, status: 'concluido' }), 'encerrar')
+  ok200(await dealer.record({ action: 'decision', voteId: id, playerId: '*', decision: 'morreu' }), 'todos')
+  ok200(await dealer.record({ action: 'decision', voteId: id, playerId: j1.id, decision: 'outro', note: 'fugiu  pela   janela' }), 'nota')
+  ok200(await dealer.record({ action: 'entryPrizes', voteId: id, playerId: j1.id, prizes: [{ recurso: 'tempo', chave: null, quantidade: 5, label: 'extra' }] }), 'individual')
+  const extra = [{ recurso: 'tempo', chave: null, quantidade: 5, label: 'extra' }]
+  const visto = { premios: ficha.prizes, espera: [], pessoas: [{ id: j2.id, d: 'morreu', nota: '', premios: [] }, { id: j1.id, d: 'outro', nota: 'fugiu pela janela', premios: extra }] }
+  const ap = (v) => dealer.record({ action: 'apply', voteId: id, visto: v })
+  const com = (i, x) => ({ ...visto, pessoas: visto.pessoas.map((p, k) => (k === i ? { ...p, ...x } : p)) })
+  eq((await ap(com(0, { d: 'premio' }))).status, 409, 'outra decisão')
+  eq((await ap(com(1, { premios: [] }))).status, 409, 'sem o individual')
+  eq((await ap({ ...visto, premios: [] })).status, 409, 'sem o prêmio do caso')
+  eq((await ap({ ...visto, espera: [j2.id] })).status, 409, 'alguém em análise')
+  eq((await caso(dealer, id)).appliedAt, null, 'nada foi aplicado')
+  const r = await ap(visto)
+  ok200(r, 'aplicar')
+  eq(r.json.aplicou, true, 'aplicou')
+})
+
 await test('fotos: só a equipe, e só de quem tem', async () => {
   eq((await j1.get('/api/staff?view=pessoas')).status, 403, 'jogador')
   eq((await j1.get(`/api/record/avatar?de=${j2.id}`)).status, 404, 'foto de outro')
@@ -362,6 +437,54 @@ try {
   for (const o of outros) await q('UPDATE salao_lotes SET edicao = $2 WHERE id = $1', [o.id, o.edicao])
   if (guardado) await poe(guardado.value)
 }
+
+/* ---------- Supervisão: Virtudes, Calendário, Convites e equipe ---------- */
+await test('evolução de Estágio: diz o Arcano, recusa a tela velha, e o Potencial não entra em dobro', async () => {
+  const vir = (s, b) => s.post('/api/virtudes', b)
+  const ver = async () => (await owner.get('/api/virtudes?view=mesa&q=' + encodeURIComponent(j2.name))).json.jogadores.find((p) => p.id === j2.id)
+  ok200(await vir(owner, { action: 'arcano', playerId: j2.id, arcano: 'forca' }), 'arcano')
+  const b = { action: 'potencial', playerId: j2.id, virtude: 'copas', quantidade: 400, motivo: 'teste', idem: `pp-${sfx}` }
+  const [r1, r2] = await Promise.all([vir(owner, b), vir(owner, b)])
+  ok200(r1, 'potencial'); ok200(r2, 'repetido')
+  eq((await ver()).pp.copas, r1.json.aplicado, 'uma vez só')
+  eq((await vir(owner, { ...b, quantidade: 3 })).status, 409, 'mesmo número, outra quantia')
+  const v = await ver(), de = v.arcanos.find((x) => x.key === 'forca').estagio
+  if (v.total >= v.minimo) {
+    ok200(await vir(anf, { action: 'evoluir', playerId: j2.id, arcano: 'forca', de }), 'evoluir')
+    const n = await ver()
+    eq([n.evolucoes[0].arcano, n.evolucoes[0].de, n.evolucoes[0].para], ['forca', de, de + 1], 'o histórico diz qual Arcano')
+  }
+  eq((await vir(anf, { action: 'evoluir', playerId: j2.id, arcano: 'forca', de: de + 5 })).status, 409, 'tela velha')
+})
+
+await test('Calendário e convites: um de cada, e o nome do Owner não aparece a quem não é Owner', async () => {
+  const cal = (s, b) => s.post('/api/calendario', b), ver = async (s) => (await s.get('/api/calendario?view=mesa')).json.eventos
+  const e = { action: 'evento.salvar', titulo: `Sup ${sfx}`, descricao: '', inicio: '2031-02-03', fim: '2031-02-03', anual: false, enfase: 'folga', arte: null, idem: `cal-${sfx}` }
+  const [e1, e2] = await Promise.all([cal(owner, e), cal(owner, e)])
+  ok200(e1, 'evento'); eq(e1.json.id, e2.json.id, 'um evento só')
+  eq((await ver(owner)).find((x) => x.id === e1.json.id).autor, owner.name, 'o Owner vê')
+  eq((await ver(anf)).find((x) => x.id === e1.json.id).autor, null, 'o Anfitrião não')
+  ok200(await cal(owner, { action: 'evento.remover', id: e1.json.id }), 'remover')
+  const c = { action: 'create', role: 'dealer', note: `sup ${sfx}`, supervisorId: anf.id, idem: `conv-${sfx}` }
+  const [c1, c2] = await Promise.all([owner.post('/api/invites', c), owner.post('/api/invites', c)])
+  ok200(c1, 'convite'); eq(c1.json.code, c2.json.code, 'um código só')
+  const l = (await owner.get('/api/invites')).json.invites.filter((i) => i.note === `sup ${sfx}`)
+  eq([l.length, l[0].supervisor], [1, anf.name], 'com quem vai supervisionar')
+  ok200(await owner.post('/api/invites', { action: 'revoke', code: c1.json.code }), 'cancelar')
+})
+
+await test('equipe: contagens, tempo de supervisão, busca pelo Record e troca de cargo', async () => {
+  const eqp = (await owner.get('/api/staff?view=equipe')).json.equipe, d = eqp.find((p) => p.id === dealer.id)
+  const [n] = await q("SELECT count(*)::int AS casos, (count(*) FILTER (WHERE results_applied_at IS NULL AND status NOT IN ('cancelado', 'falha')))::int AS abertos FROM deadly_votes WHERE created_by = $1", [dealer.id])
+  eq([d.casos, d.abertos], [n.casos, n.abertos], 'casos do Dealer')
+  eq([d.supervisorId, d.historico.at(-1).nome, d.historico.at(-1).ate], [anf.id, anf.name, null], 'supervisão de hoje')
+  assert((await anf.get('/api/staff?view=equipe')).json.equipe.every((p) => p.supervisorId === anf.id), 'o Anfitrião só vê os seus')
+  const eu = (await owner.get('/api/staff?view=jogadores&q=' + encodeURIComponent(j1.name))).json.jogadores.find((p) => p.id === j1.id)
+  assert((await owner.get('/api/staff?view=jogadores&q=' + encodeURIComponent(eu.record))).json.jogadores.some((p) => p.id === j1.id), 'pelo Record ' + eu.record)
+  const r = await staff(owner, { action: 'cargo.definir', playerId: anf.id, cargo: 'player' })
+  eq(r.status, 409, 'Anfitrião com Dealers')
+  assert(/transfira os Dealers/.test(r.json.error), r.json.error)
+})
 
 await db.end()
 console.log(`\nMesa: ${passed} ok, ${failures.length} falha(s)${failures.length ? ': ' + failures.join(' | ') : ''}`)

@@ -8,6 +8,7 @@ import { txAs, UUID_RE } from './fundacao-db'
 import { consumeItem, grantItem } from './inventario-server'
 import { loadPessoa, requireActor } from './permissoes-server'
 import { ensureInviteQuota, inviteQuota } from './progresso-server'
+import { umaVez } from './mesa-pedidos'
 
 export type Invite = {
   code: string
@@ -17,6 +18,8 @@ export type Invite = {
   createdBy: string | null
   usedAt: string | null
   usedBy: string | null
+  /** Convite de Dealer: quem vai supervisionar. */
+  supervisor: string | null
   /** Convite de conta de teste (fora de ranking, apostas e prêmios). */
   isTest: boolean
 }
@@ -48,6 +51,7 @@ type Row = {
   creator: string | null
   used_at: Date | null
   used_name: string | null
+  sup_name: string | null
   is_test: boolean
 }
 
@@ -57,10 +61,11 @@ export async function listInvites(playerId: string): Promise<InvitesPayload> {
   if (isPlayer) await ensureInviteQuota(ator.id).catch(() => {})
   const quota = isPlayer ? await inviteQuota(ator.id) : null
   const { rows } = await pool.query<Row>(
-    `SELECT i.code, i.role, i.note, i.created_at, c.name AS creator, i.used_at, u.name AS used_name, i.is_test
+    `SELECT i.code, i.role, i.note, i.created_at, c.name AS creator, i.used_at, u.name AS used_name, s.name AS sup_name, i.is_test
        FROM invite_codes i
        LEFT JOIN players c ON c.id = i.created_by
        LEFT JOIN players u ON u.user_id = i.used_by_user
+       LEFT JOIN players s ON s.id = i.supervisor_id
       WHERE $2 = 'owner' OR i.created_by = $1
       ORDER BY i.used_at IS NOT NULL, i.created_at DESC
       LIMIT 200`,
@@ -78,6 +83,7 @@ export async function listInvites(playerId: string): Promise<InvitesPayload> {
       createdBy: r.creator,
       usedAt: r.used_at?.toISOString() ?? null,
       usedBy: r.used_name,
+      supervisor: r.sup_name,
       isTest: !!r.is_test,
     })),
   }
@@ -109,6 +115,7 @@ export async function createInvite(playerId: string, input: Record<string, unkno
     const note = typeof input.note === 'string' ? input.note.trim().slice(0, 60) || null : null
     // Só o Owner marca convites de teste.
     const isTest = can(ator, 'convite.teste') && input.test === true
+    return umaVez(c, playerId, input.idem, input, async () => {
     for (let attempt = 0; attempt < 5; attempt++) {
       const code = newCode()
       const { rowCount } = await c.query(
@@ -121,6 +128,7 @@ export async function createInvite(playerId: string, input: Record<string, unkno
       }
     }
     throw new RecordError('Não foi possível gerar um código. Tente de novo.', 500)
+    })
   })
 }
 

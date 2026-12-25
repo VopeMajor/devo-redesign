@@ -44,6 +44,7 @@ import {
   type VirtudesMesa,
   type VirtudesPayload,
 } from './virtudes'
+import { umaVez } from './mesa-pedidos'
 
 /**
  * Virtudes no servidor (contrato: docs/redesign/FUNDACAO.md §13). Os números (P.P., teto, multiplicadores,
@@ -404,9 +405,9 @@ export async function mesaVirtudes(atorId: string, busca?: string | null): Promi
     ppDe(ids, pool),
     ids.length ? run<{ player_id: string; virtude: VirtudeKey; valor: string }>(pool, 'SELECT player_id, virtude, valor FROM virtude_nivel WHERE player_id = ANY($1)', [ids]) : [],
     ids.length
-      ? run<{ player_id: string; at: Date; de_estagio: number; para_estagio: number; total: string; ganhos: Record<VirtudeKey, number>; por: string | null; por_role: string | null }>(
+      ? run<{ player_id: string; at: Date; arcano: string; de_estagio: number; para_estagio: number; total: string; ganhos: Record<VirtudeKey, number>; por: string | null; por_role: string | null }>(
           pool,
-          `SELECT e.player_id, e.at, e.de_estagio, e.para_estagio, e.total, e.ganhos, a.name AS por, a.role AS por_role
+          `SELECT e.player_id, e.at, e.arcano, e.de_estagio, e.para_estagio, e.total, e.ganhos, a.name AS por, a.role AS por_role
              FROM virtude_evolucoes e LEFT JOIN players a ON a.id = e.actor_id WHERE e.player_id = ANY($1) ORDER BY e.at DESC, e.id DESC`,
           [ids],
         )
@@ -442,6 +443,7 @@ export async function mesaVirtudes(atorId: string, busca?: string | null): Promi
         .slice(0, 6)
         .map((e) => ({
           at: e.at.getTime(),
+          arcano: e.arcano,
           de: e.de_estagio,
           para: e.para_estagio,
           total: Number(e.total),
@@ -552,20 +554,23 @@ export async function concederArcano(c: PoolClient, playerId: string, arcano: Ar
 }
 
 /** Lançamento manual de P.P. (Owner), com log. Respeita o teto como qualquer outra fonte. */
-export async function ajustarPotencial(atorId: string, playerIdRaw: unknown, virtudeRaw: unknown, qtdRaw: unknown, motivoRaw: unknown) {
+export async function ajustarPotencial(atorId: string, playerIdRaw: unknown, virtudeRaw: unknown, qtdRaw: unknown, motivoRaw: unknown, idem?: unknown) {
   const playerId = exigirJogador(playerIdRaw)
   if (!isVirtude(virtudeRaw)) throw new RecordError('Virtude desconhecida.')
   const motivo = typeof motivoRaw === 'string' && motivoRaw.trim() ? motivoRaw.trim().slice(0, 60) : 'ajuste_owner'
   return txAs(atorId, async (c) => {
     const ator = await requireActor(atorId, c)
     requireCan(ator, 'virtudes.ajustar')
-    const aplicado = await addPotencial(playerId, virtudeRaw, Number(qtdRaw), motivo, { atorId: ator.id, ref: 'mesa' }, c)
-    await run(c, "INSERT INTO admin_log (actor_id, action, target_id, data) VALUES ($1, 'virtudes.potencial', $2, $3)", [
-      ator.id,
-      playerId,
-      JSON.stringify({ virtude: virtudeRaw, pedido: Number(qtdRaw), aplicado, motivo }),
-    ])
-    return { aplicado }
+    const feito = await umaVez(c, ator.id, idem, [playerId, virtudeRaw, qtdRaw, motivo], async () => {
+      const aplicado = await addPotencial(playerId, virtudeRaw, Number(qtdRaw), motivo, { atorId: ator.id, ref: 'mesa' }, c)
+      await run(c, "INSERT INTO admin_log (actor_id, action, target_id, data) VALUES ($1, 'virtudes.potencial', $2, $3)", [
+        ator.id,
+        playerId,
+        JSON.stringify({ virtude: virtudeRaw, pedido: Number(qtdRaw), aplicado, motivo }),
+      ])
+      return String(aplicado)
+    })
+    return { aplicado: Number(feito) }
   })
 }
 
@@ -644,9 +649,11 @@ async function aplicarEvolucao(
 /**
  * Evolução pela Mesa (Owner/Anfitrião): sobe um Arcano do jogador (o original, se `arcano` não vier) sem exigir
  * mínimo de P.P. Cobra `virtudes.evolucao.fragmentos` (0 = de graça; o padrão).
+ * `de` (opcional) = Estágio que a tela mostrava: um pedido repetido não sobe duas vezes.
  */
-export async function evoluirEstagio(atorId: string, playerIdRaw: unknown, arcanoRaw?: unknown): Promise<EvolucaoResultado> {
+export async function evoluirEstagio(atorId: string, playerIdRaw: unknown, arcanoRaw?: unknown, deRaw?: unknown): Promise<EvolucaoResultado> {
   const playerId = exigirJogador(playerIdRaw)
+  const vista = typeof deRaw === 'number' && Number.isInteger(deRaw) ? deRaw : null
   if (arcanoRaw != null && arcanoRaw !== '' && !isArcano(arcanoRaw)) throw new RecordError('Arcano desconhecido.')
   return txAs(atorId, async (c) => {
     const ator = await requireActor(atorId, c)
@@ -657,7 +664,7 @@ export async function evoluirEstagio(atorId: string, playerIdRaw: unknown, arcan
     if (!alvo) throw new RecordError('Defina o Arcano do jogador antes da Evolução de Estágio.', 409)
     const cfg = await lerConfigs(c)
     const frag = Math.max(0, Math.floor(Number(cfg.evolucao.fragmentos) || 0))
-    const r = await aplicarEvolucao(c, { playerId, arcano: alvo, atorId: ator.id, cobrar: () => frag, quem: 'equipe' })
+    const r = await aplicarEvolucao(c, { playerId, arcano: alvo, atorId: ator.id, de: vista, cobrar: () => frag, quem: 'equipe' })
     return { ok: true, arcano: r.arcano, de: r.de, para: r.para, original: r.original, ...(r.ganhos ? { total: r.total, ganhos: r.ganhos } : {}) }
   })
 }

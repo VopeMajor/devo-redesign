@@ -33,6 +33,7 @@ import { getConfig, hasUnlock } from './progresso-server'
 import type { Rarity } from './types'
 import { isArcano, isVirtude, ordemValida, VIRTUDE_KEYS, type VirtudeKey } from './virtudes'
 import { addPotencialSeguro, lerConfigs } from './virtudes-server'
+import { umaVez } from './mesa-pedidos'
 
 /**
  * Grandioso Calendário Devo — servidor. Contrato: docs/redesign/FUNDACAO.md §15.
@@ -148,11 +149,12 @@ type EventoRow = {
   arte: string | null
   checkin: unknown
   autor: string | null
+  da_alta: boolean | null
   updated_at: Date
 }
 
 const EVENTO_SELECT = `SELECT e.id, e.titulo, e.descricao, to_char(e.inicio, 'YYYY-MM-DD') AS inicio, to_char(e.fim, 'YYYY-MM-DD') AS fim,
-    e.anual, e.enfase, e.arte, e.checkin, e.updated_at, coalesce(nullif(p.character_name, ''), p.name) AS autor
+    e.anual, e.enfase, e.arte, e.checkin, e.updated_at, coalesce(nullif(p.character_name, ''), p.name) AS autor, p.role = 'owner' AS da_alta
   FROM calendario_eventos e LEFT JOIN players p ON p.id = e.criado_por`
 
 function checkinDe(v: unknown): CheckinEvento | null {
@@ -175,9 +177,9 @@ const eventoDe = (r: EventoRow): EventoBase => ({
   checkin: checkinDe(r.checkin),
 })
 
-async function lerEventos(q: Queryable): Promise<(EventoBase & { autor: string | null; atualizadoEm: number })[]> {
+async function lerEventos(q: Queryable): Promise<(EventoBase & { autor: string | null; daAlta: boolean; atualizadoEm: number })[]> {
   const rows = await run<EventoRow>(q, `${EVENTO_SELECT} WHERE e.removido_at IS NULL ORDER BY e.inicio, e.titulo`)
-  return rows.map((r) => ({ ...eventoDe(r), autor: r.autor, atualizadoEm: r.updated_at.getTime() }))
+  return rows.map((r) => ({ ...eventoDe(r), autor: r.autor, daAlta: !!r.da_alta, atualizadoEm: r.updated_at.getTime() }))
 }
 
 /* ------------------------------------------------------------------ Estado do jogador */
@@ -358,7 +360,8 @@ export async function mesaCalendario(atorId: string): Promise<CalendarioMesa> {
   const [eventos, ciclo, regras, nomes, hoje] = await Promise.all([lerEventos(pool), lerCiclo(pool), lerRegras(pool), nomesItens(pool), hojeDb(pool)])
   const [{ n }] = await run<{ n: number }>(pool, "SELECT count(*)::int AS n FROM calendario_checkins WHERE dia = $1 AND tipo = 'diario'", [hoje])
   return {
-    eventos,
+    // o nome do Owner não é revelado a quem não é Owner
+    eventos: eventos.map(({ daAlta, ...e }) => ({ ...e, autor: daAlta && ator.cargo !== 'owner' ? null : e.autor })),
     ciclo: ciclo.map((r) => verRecompensa(r, nomes)),
     regras: { falta: regras.falta, ppVirtude: regras.ppVirtude, ppVirtudePadrao: regras.ppVirtudePadrao, provisorio: regras.provisorio },
     podeRecompensas: can(ator, 'calendario.recompensas'),
@@ -443,13 +446,18 @@ export async function salvarEvento(atorId: string, b: Record<string, unknown>) {
       )
       eventoId = id
     } else {
-      const [r] = await run<{ id: string }>(
-        c,
-        `INSERT INTO calendario_eventos (titulo, descricao, inicio, fim, anual, enfase, arte, checkin, criado_por, atualizado_por)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9) RETURNING id`,
-        params,
-      )
-      eventoId = r.id
+      let novo = false
+      eventoId = await umaVez(c, ator.id, b.idem, b, async () => {
+        novo = true
+        const [r] = await run<{ id: string }>(
+          c,
+          `INSERT INTO calendario_eventos (titulo, descricao, inicio, fim, anual, enfase, arte, checkin, criado_por, atualizado_por)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9) RETURNING id`,
+          params,
+        )
+        return r.id
+      })
+      if (!novo) return { id: eventoId }
     }
     await run(c, 'INSERT INTO admin_log (actor_id, action, ref, data) VALUES ($1, $2, $3, $4)', [
       ator.id,

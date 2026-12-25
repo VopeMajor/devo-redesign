@@ -279,7 +279,7 @@ export type MesaJogador = {
   teto: number
   ultimoEstagio: boolean
   nivel: Record<VirtudeKey, number>
-  evolucoes: { at: number; de: number; para: number; total: number; ganhos: Record<VirtudeKey, number>; por: string | null }[]
+  evolucoes: { at: number; arcano: string; de: number; para: number; total: number; ganhos: Record<VirtudeKey, number>; por: string | null }[]
   isTest: boolean
 }
 

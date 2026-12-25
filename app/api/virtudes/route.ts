@@ -57,11 +57,11 @@ export async function POST(req: Request) {
       case 'arcano.despertar':
         return Response.json(await despertarArcano(player.id, body.arcano))
       case 'evoluir':
-        return Response.json(await evoluirEstagio(player.id, body.playerId, body.arcano))
+        return Response.json(await evoluirEstagio(player.id, body.playerId, body.arcano, body.de))
       case 'arcano':
         return Response.json({ ok: true, ...(await definirArcano(player.id, body.playerId, body.arcano ?? null)) })
       case 'potencial':
-        return Response.json({ ok: true, ...(await ajustarPotencial(player.id, body.playerId, body.virtude, body.quantidade, body.motivo)) })
+        return Response.json({ ok: true, ...(await ajustarPotencial(player.id, body.playerId, body.virtude, body.quantidade, body.motivo, body.idem)) })
       case 'afinidades':
         return Response.json(await definirAfinidades(player.id, body.value, body.provisorio !== false))
       case 'estagios':

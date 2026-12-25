@@ -4,6 +4,7 @@ import { type Acao, type Alvos, type Ator, can, type Cargo, cargoVisivel, normal
 import { RecordError } from './errors'
 import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
 import { arcanoInfo, isArcano } from './virtudes'
+import { recordIdFor } from './deadly-votes'
 
 /**
  * Carrega o ator (cargo, supervisor e autorizações ativas). `null` se o jogador não existe.
@@ -86,6 +87,10 @@ export async function setCargo(atorId: string, alvoId: string, novoCargoRaw: unk
       if (!supervisorId && ator.cargo === 'owner') supervisorId = ator.id
     }
     requireCan(ator, 'cargo.gerenciar', { pessoa, novoCargo, novoSupervisorId: supervisorId })
+    if (pessoa.cargo === 'anfitriao' && novoCargo !== 'anfitriao' && novoCargo !== 'owner') {
+      const [d] = await run<{ n: number }>(c, "SELECT count(*)::int AS n FROM players WHERE role = 'dealer' AND supervisor_id = $1", [alvoId])
+      if (d.n) throw new RecordError('Antes, transfira os Dealers que este Anfitrião supervisiona.', 409)
+    }
     await run(c, 'UPDATE players SET role = $2, supervisor_id = $3 WHERE id = $1', [alvoId, novoCargo, supervisorId])
     return { id: alvoId, cargo: novoCargo, supervisorId }
   })
@@ -103,22 +108,35 @@ export async function transferDealer(atorId: string, dealerId: string, novoSuper
   })
 }
 
-export type EquipeMembro = { id: string; name: string; cargo: Cargo; supervisorId: string | null; supervisorName: string | null; since: number | null }
+export type EquipeMembro = { id: string; name: string; cargo: Cargo; supervisorId: string | null; supervisorName: string | null; since: number | null; desde: number; casos: number; abertos: number; historico: { nome: string | null; de: number; ate: number | null }[] }
 
 /** Mesa de equipe: Owner vê todos os Anfitriões e Dealers; Anfitrião vê os próprios Dealers. */
 export async function listEquipe(atorId: string): Promise<EquipeMembro[]> {
   const ator = await requireActor(atorId)
   requireCan(ator, 'equipe.ver')
-  const rows = await run<{ id: string; name: string; role: string; supervisor_id: string | null; sup_name: string | null; since: Date | null }>(
+  const rows = await run<{ id: string; name: string; role: string; supervisor_id: string | null; sup_name: string | null; since: Date | null; desde: Date; casos: number; abertos: number }>(
     pool,
-    `SELECT p.id, p.name, p.role, p.supervisor_id, s.name AS sup_name,
+    `SELECT p.id, p.name, p.role, p.supervisor_id, s.name AS sup_name, p.created_at AS desde,
+            (SELECT count(*)::int FROM deadly_votes v WHERE v.created_by = p.id) AS casos,
+            (SELECT count(*)::int FROM deadly_votes v WHERE v.created_by = p.id AND v.results_applied_at IS NULL AND v.status NOT IN ('cancelado', 'falha')) AS abertos,
             (SELECT max(d.started_at) FROM dealer_supervisions d WHERE d.dealer_id = p.id AND d.ended_at IS NULL) AS since
        FROM players p LEFT JOIN players s ON s.id = p.supervisor_id
       WHERE ($2 AND p.role IN ('owner', 'anfitriao', 'dealer')) OR (p.role = 'dealer' AND p.supervisor_id = $1)
       ORDER BY p.role, p.name`,
     [ator.id, ator.cargo === 'owner'],
   )
+  const hist = await run<{ dealer_id: string; name: string | null; role: string | null; started_at: Date; ended_at: Date | null }>(
+    pool,
+    `SELECT d.dealer_id, s.name, s.role, d.started_at, d.ended_at FROM dealer_supervisions d
+       LEFT JOIN players s ON s.id = d.supervisor_id WHERE d.dealer_id = ANY($1) ORDER BY d.started_at`,
+    [rows.filter((r) => r.role === 'dealer').map((r) => r.id)],
+  )
   return rows.map((r) => ({
+    desde: r.desde.getTime(),
+    casos: r.casos,
+    abertos: r.abertos,
+    // sem nome = Mesa alta (o nome do Owner não é revelado a quem não é Owner)
+    historico: hist.filter((h) => h.dealer_id === r.id).slice(-3).map((h) => ({ nome: h.role === 'owner' && ator.cargo !== 'owner' ? null : h.name, de: h.started_at.getTime(), ate: h.ended_at?.getTime() ?? null })),
     id: r.id,
     name: r.name,
     cargo: cargoVisivel(ator, r.role),
@@ -184,6 +202,7 @@ export type PlayerSummary = {
   id: string
   name: string
   cargo: Cargo
+  desde: number
   cartas: number
   fragmentos: number
   /** Arcano (título, ex. "Arcano da Morte") e Estágio; null = sem registro. */
@@ -204,9 +223,9 @@ export type PlayerSummary = {
 export async function getPlayerSummary(atorId: string, alvoId: string, nivel: 'resumido' | 'completo' = 'resumido'): Promise<PlayerSummary> {
   const ator = await requireActor(atorId)
   requireCan(ator, nivel === 'completo' ? 'dados.completos' : 'dados.resumidos', { pessoaId: alvoId })
-  const [p] = await run<{ id: string; name: string; role: string; karma: number; arcano: string | null; arcano_estagio: number; cartas: string | null; fragmentos: string | null }>(
+  const [p] = await run<{ id: string; name: string; role: string; karma: number; created_at: Date; arcano: string | null; arcano_estagio: number; cartas: string | null; fragmentos: string | null }>(
     pool,
-    `SELECT p.id, p.name, p.role, p.karma, p.arcano, p.arcano_estagio,
+    `SELECT p.id, p.name, p.role, p.karma, p.created_at, p.arcano, p.arcano_estagio,
             (SELECT jsonb_array_length(s.data->'inventory') FROM player_saves s WHERE s.player_id = p.id) AS cartas,
             (SELECT quantity FROM player_items i WHERE i.player_id = p.id AND i.item_key = 'fragmento_arcano') AS fragmentos
        FROM players p WHERE p.id = $1`,
@@ -223,6 +242,7 @@ export async function getPlayerSummary(atorId: string, alvoId: string, nivel: 'r
     id: p.id,
     name: p.name,
     cargo: cargoVisivel(ator, p.role),
+    desde: p.created_at.getTime(),
     cartas: Number(p.cartas ?? 0),
     fragmentos: Number(p.fragmentos ?? 0),
     arcano: isArcano(p.arcano) ? arcanoInfo(p.arcano).titulo : null,
@@ -248,7 +268,7 @@ export async function getPlayerSummary(atorId: string, alvoId: string, nivel: 'r
   return out
 }
 
-export type JogadorLinha = { id: string; name: string; cargo: Cargo; supervisorId: string | null; deadlyVotes: number; isTest: boolean }
+export type JogadorLinha = { id: string; name: string; cargo: Cargo; supervisorId: string | null; deadlyVotes: number; isTest: boolean; record: string }
 
 /**
  * Lista de pessoas para os painéis de equipe (Owner, Anfitrião): nome, cargo visível ao ator (Owner só para
@@ -258,15 +278,18 @@ export async function listJogadores(atorId: string, busca?: string | null): Prom
   const ator = await requireActor(atorId)
   requireCan(ator, 'equipe.ver')
   const termo = typeof busca === 'string' ? busca.trim().slice(0, 40) : ''
+  // "DV-A123-B" é o Record da pessoa: sai do nome, então quem confere é o servidor, não o banco
+  const rec = /^dv-?[a-z]?\d*/i.test(termo) ? termo.toUpperCase() : null
+  const doRecord = rec ? (await run<{ id: string; name: string }>(pool, 'SELECT id, name FROM players')).filter((p) => recordIdFor(p.name).startsWith(rec)).slice(0, 60).map((p) => p.id) : []
   const rows = await run<{ id: string; name: string; role: string; supervisor_id: string | null; dv: string; is_test: boolean | null }>(
     pool,
     `SELECT p.id, p.name, p.role, p.supervisor_id, p.is_test,
             (SELECT count(*) FROM deadly_vote_entries e WHERE e.player_id = p.id AND e.admission = 'aceita') AS dv
        FROM players p
-      WHERE ($1 = '' OR p.name ILIKE '%' || $1 || '%')
+      WHERE ($1 = '' OR p.name ILIKE '%' || $1 || '%' OR p.id = ANY($2))
       ORDER BY p.is_test, lower(p.name)
       LIMIT 60`,
-    [termo.replace(/[%_\\]/g, '')],
+    [termo.replace(/[%_\\]/g, ''), doRecord],
   )
   return rows.map((r) => ({
     id: r.id,
@@ -275,6 +298,7 @@ export async function listJogadores(atorId: string, busca?: string | null): Prom
     supervisorId: cargoVisivel(ator, r.role) === 'dealer' ? r.supervisor_id : null,
     deadlyVotes: Number(r.dv),
     isTest: !!r.is_test,
+    record: recordIdFor(r.name),
   }))
 }
 
