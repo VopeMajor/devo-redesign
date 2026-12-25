@@ -513,7 +513,7 @@ await test('o nome do Owner não chega ao Dealer nem ao Anfitrião pelas recompe
   for (const s of [dealer, anf]) for (const v of ['/api/staff?view=recompensas', '/api/cosmeticos?view=planos', '/api/record?view=staff']) {
     const t = await s.get(v); eq(t.status, 200, v)
     assert(!t.text.includes(owner.name), `${s.name} vê o nome do Owner em ${v}`)
-    if (v.includes('cosmeticos')) assert(!t.text.includes(owner.id), 'nem o número dele')
+    if (!v.includes('record')) assert(!t.text.includes(owner.id), `nem o número dele em ${v}`)
   }
   const vi = async (s) => (await s.get('/api/staff?view=recompensas')).json.recompensas.find((x) => x.id === p.json.id)
   eq([(await vi(dealer)).autorizadoPorNome, (await vi(owner)).autorizadoPorNome], ['Mesa alta', owner.name], 'quem autorizou')

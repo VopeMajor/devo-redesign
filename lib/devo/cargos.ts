@@ -45,7 +45,7 @@ export type Ator = {
   cargo: Cargo
   /** Só Dealer tem: o Anfitrião (ou Owner) que o supervisiona hoje. */
   supervisorId: string | null
-  /** Autorizações pontuais dadas pelo Owner (ex.: { escopo: 'recompensa.semanal', ref: '2026-10-12' }). */
+  /** Autorizações pontuais dadas pelo Owner (ex.: { escopo: 'recompensa.semanal', ref: 'Semana 2026-10-12' }). */
   autorizacoes: Autorizacao[]
 }
 

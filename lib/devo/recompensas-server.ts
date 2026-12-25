@@ -124,7 +124,8 @@ function toRecompensa(ator: Ator, r: Row): Recompensa {
     status: r.status,
     propostoPor: propos.id,
     propostoPorNome: propos.nome,
-    supervisorOriginal: r.supervisor_id,
+    // o número de outro supervisor (o Owner, por exemplo) não sai daqui
+    supervisorOriginal: ator.cargo === 'owner' || r.supervisor_id === ator.id ? r.supervisor_id : null,
     autorizadoPor: autoriza.id,
     autorizadoPorNome: autoriza.nome,
     autorizadoEm: r.authorized_at?.getTime() ?? null,

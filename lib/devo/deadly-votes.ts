@@ -92,7 +92,7 @@ export type StaffEntry = {
   /** Cartas que o participante escolheu levar (o Dealer confere o peso). */
   cartas: CartaLevada[]
 }
-export type StaffRewardTally = { pendente: number; aprovada: number; entregue: number; rejeitada: number }
+export type StaffRewardTally = { pendente: number; aprovada: number; entregue: number; rejeitada: number; desfeita: number }
 export type StaffVote = DeadlyVote & {
   entries: StaffEntry[]
   isTutorial: boolean

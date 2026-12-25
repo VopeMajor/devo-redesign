@@ -78,7 +78,7 @@
       const novos = d.votes.map(v => {
         const [dt, hr] = iso(v.startsAt), ins = de.get(v.id) || [];
         junta(ins, v.entries.map(e => { const lev = e.cartas.map(c => c.cardId); return { id: pid(e.playerId, e.name), nome: e.name, foto: G[pid(e.playerId)][1], a: e.admission, d: e.decision, nota: e.note || '', lev, peso: lev.reduce((s, k) => s + (CT[k]?.peso ?? 1), 0), premios: e.prizes.map(premio) } }));
-        return { id: v.id, n: v.number, tit: v.title || '', arco: v.arc || '', quando: data(v.startsAt), dt, hr, local: v.location || '', st: v.status, premios: v.prizes.map(premio), dealer: v.creator || ALTA, vagas: v.maxParticipants, peso: v.pesoMaximo, adm: v.admission, dif: v.dif, grupo: v.groupUrl || '', desc: v.briefing || '', tutorial: v.isTutorial, aplicado: v.appliedAt ? `${dia(v.appliedAt)}, ${hora(v.appliedAt)}` : '', entregues: v.rewards.entregue, aguardam: v.rewards.pendente + v.rewards.aprovada, rejeitadas: v.rewards.rejeitada, ins };
+        return { id: v.id, n: v.number, tit: v.title || '', arco: v.arc || '', quando: data(v.startsAt), dt, hr, local: v.location || '', st: v.status, premios: v.prizes.map(premio), dealer: v.creator || ALTA, vagas: v.maxParticipants, peso: v.pesoMaximo, adm: v.admission, dif: v.dif, grupo: v.groupUrl || '', desc: v.briefing || '', tutorial: v.isTutorial, aplicado: v.appliedAt ? `${dia(v.appliedAt)}, ${hora(v.appliedAt)}` : '', entregues: v.rewards.entregue, aguardam: v.rewards.pendente + v.rewards.aprovada, rejeitadas: v.rewards.rejeitada, desfeitas: v.rewards.desfeita, ins };
       }), olhava = M.olha && M.olha(); junta(CASOS, novos); if (olhava) M.olha(olhava);   // a ordem muda quando um caso fecha: a mesa continua no mesmo caso
     },
     recompensas(d) {

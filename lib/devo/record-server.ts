@@ -352,7 +352,7 @@ export async function getStaffBoard(playerId: string): Promise<StaffBoard> {
   }
   const tallyBy = new Map<string, StaffRewardTally>()
   for (const t of tallies.rows) {
-    const tally = tallyBy.get(t.vote_id) ?? { pendente: 0, aprovada: 0, entregue: 0, rejeitada: 0 }
+    const tally = tallyBy.get(t.vote_id) ?? { pendente: 0, aprovada: 0, entregue: 0, rejeitada: 0, desfeita: 0 }
     if (t.status in tally) tally[t.status as keyof StaffRewardTally] = Number(t.n)
     tallyBy.set(t.vote_id, tally)
   }
@@ -368,7 +368,7 @@ export async function getStaffBoard(playerId: string): Promise<StaffBoard> {
       creatorId: cargoVisivel(ator, r.creator_role) === 'player' && normalizeCargo(r.creator_role) === 'owner' ? null : r.creator_id,
       prizes: prizesBy.get(r.id) ?? [],
       appliedAt: r.results_applied_at?.getTime() ?? null,
-      rewards: tallyBy.get(r.id) ?? { pendente: 0, aprovada: 0, entregue: 0, rejeitada: 0 },
+      rewards: tallyBy.get(r.id) ?? { pendente: 0, aprovada: 0, entregue: 0, rejeitada: 0, desfeita: 0 },
     })),
   }
 }
