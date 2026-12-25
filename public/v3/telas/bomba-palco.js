@@ -26,7 +26,7 @@
     }
     const solta = nome => { if (T[nome]) { gl.deleteTexture(T[nome]); delete T[nome] } };
     /* o quadro inteiro é montado antes e enviado UMA vez, num buffer novo: a placa do celular nunca espera por ele */
-    const TR = []; let ini = 0; function corta1() { if (n > ini) { TR.push(tex, ini, n - ini); ini = n } } function manda() { corta1(); if (n) { gl.bufferData(gl.ARRAY_BUFFER, D.subarray(0, n * VX), gl.DYNAMIC_DRAW); for (let i = 0; i < TR.length; i += 3) { gl.bindTexture(gl.TEXTURE_2D, T[TR[i]] || null); gl.drawArrays(gl.TRIANGLES, TR[i + 1], TR[i + 2]); chamadas++ } } n = ini = TR.length = 0 }
+    const TR = []; let ini = 0; function corta1() { if (n > ini) { TR.push(tex, ini, n - ini); ini = n } } function manda() { corta1(); if (n) { gl.bufferData(gl.ARRAY_BUFFER, D.subarray(0, n * VX), gl.DYNAMIC_DRAW); for (let i = 0; i < TR.length; i += 3) { const op = !i && !chamadas && TR[0] && TR[0].startsWith('fundo') && TR[2] === 6; gl[op ? 'disable' : 'enable'](gl.BLEND); gl.bindTexture(gl.TEXTURE_2D, T[TR[i]] || null); gl.drawArrays(gl.TRIANGLES, TR[i + 1], TR[i + 2]); chamadas++ } } n = ini = TR.length = 0 }
     const usa = nome => { if (tex !== nome) { corta1(); if (n > CAP - 900) manda(); tex = nome } return !!T[nome] };
     let cr = 1, cg = 1, cb = 1, ca = 1; const cor = (r = 1, g = 1, b = 1, a = 1) => { cr = r; cg = g; cb = b; ca = a };
     function vt(p, u, v) { let o = n++ * VX; D[o++] = p[0]; D[o++] = p[1]; D[o++] = 0; D[o++] = p[2]; D[o++] = u; D[o++] = v; D[o++] = cr; D[o++] = cg; D[o++] = cb; D[o] = ca }
