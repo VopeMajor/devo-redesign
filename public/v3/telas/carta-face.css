@@ -15,4 +15,6 @@
 .cp-mini .m{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cp-mini .a{position:absolute;left:12.35%;top:18%;width:75.3%;height:73.5%;object-fit:cover;object-position:50% 40%}
 .cp-mini.costas .m{height:auto}
+/* a mesma proporção da carta do palco do Salão, com a borda de baixo */
+.cp-mini.fechada{aspect-ratio:850/1445}.cp-mini.fechada .a{top:16.2%;height:66.2%}
 .of-face{aspect-ratio:850/1850!important}

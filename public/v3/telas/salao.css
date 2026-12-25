@@ -113,7 +113,7 @@ html[data-tema="claro"] .sa-sl.lid{color:#fff;background:#1c62a3}
 .sa-lt+.sa-lt{border-top:1px solid var(--fio-fraco)}.sa-lt[aria-pressed="true"]{background:linear-gradient(90deg,var(--fio-fraco),transparent 95%);box-shadow:inset 3px 0 0 var(--fio)}
 @media (hover:hover){.sa-lt:hover{background:var(--fio-fraco)}}
 .t-salao .sa-lt:focus-visible{outline-offset:-2px}
-.mc{display:block;width:50px;flex:none}
+.mc{display:block;width:46px;flex:none}
 :is(.sa-lt,.sa-of) .tx{min-width:0;display:grid;gap:1px}:is(.sa-lt,.sa-of) .tx small{font-size:13px;color:var(--texto2)}:is(.sa-lt,.sa-of) .tx b{font-family:var(--serifa);font-size:16px;line-height:1.25;color:var(--texto)}:is(.sa-lt,.sa-of) .tx em{font-style:normal;font-size:14px;line-height:1.35;color:var(--texto2)}
 .sa-lt .vl{display:grid;justify-items:end;gap:1px;text-align:right}.sa-lt .vl>b{font-size:17px;font-variant-numeric:tabular-nums}.sa-lt .vl small{font-size:13px;color:var(--texto2)}
 button.sa-fm{min-height:44px;transition:background .18s}@media (hover:hover){button.sa-fm:hover{background:var(--fio-fraco)}}.sa-fm{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;width:100%;text-align:left;align-items:center;min-height:40px;font-size:15px;color:var(--texto2)}.sa-fm>span{font-size:13px}.sa-fm b{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;font-weight:600;color:var(--texto)}.sa-fm em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
@@ -190,7 +190,7 @@ button.sa-fm{min-height:44px;transition:background .18s}@media (hover:hover){but
   .sa-fila button{position:relative;flex:0 0 50px;height:77px;transition:transform .18s}.sa-fila [aria-pressed="true"]{box-shadow:0 0 0 2px var(--fundo0),0 0 0 4px var(--fio)}
   .sa-fila [data-lt] i{position:absolute;right:-3px;top:-4px;width:20px;height:20px;background:linear-gradient(135deg,#eaf7ff,#8fdcff 60%,#2b79ad);clip-path:polygon(0 25%,25% 60%,50% 5%,75% 60%,100% 25%,90% 100%,10% 100%);filter:none}.sa-fila i.sup{background:linear-gradient(135deg,#ffd0d8,var(--carmim) 55%,#a31232)!important;clip-path:polygon(30% 0,70% 0,70% 48%,100% 48%,50% 100%,0 48%,30% 48%)!important}.sa-fila i.seu{background:linear-gradient(135deg,#fff,#a9b7ca 60%,#7d8da4)!important;clip-path:polygon(evenodd,50% 0,100% 50%,50% 100%,0 50%,50% 0,50% 28%,28% 50%,50% 72%,72% 50%,50% 28%)!important}
   .sa-fila .ou{display:grid;align-content:center;justify-items:center;gap:2px;flex-basis:56px;font-size:12.5px;font-weight:600;line-height:1.15;color:var(--texto);background:var(--vidro2);box-shadow:inset 0 0 0 1px var(--vidro-borda)}.sa-fila .ou img{width:32px;height:32px}
-  .t-salao .co-pe{padding:0 6px}.t-salao .sa-ofs,.t-salao .sa-ans,.t-salao .sa-ls{padding-right:0}.sa-of{grid-template-columns:44px minmax(0,1fr) auto;gap:10px;padding:7px 0}.sa-of .mc{width:44px}.sa-of .tx b{font-size:15px}.sa-of .bt{min-width:84px;padding:0 6px}.sa-av{min-height:48px;padding:2px 10px 2px 4px;gap:8px;font-size:14.5px}.sa-av img{width:36px;height:36px}
+  .t-salao .co-pe{padding:0 6px}.t-salao .sa-ofs,.t-salao .sa-ans,.t-salao .sa-ls{padding-right:0}.sa-of{grid-template-columns:40px minmax(0,1fr) auto;gap:10px;padding:7px 0}.sa-of .mc{width:40px}.sa-of .tx b{font-size:15px}.sa-of .bt{min-width:84px;padding:0 6px}.sa-av{min-height:48px;padding:2px 10px 2px 4px;gap:8px;font-size:14.5px}.sa-av img{width:36px;height:36px}
   .sa-veu .co-jn{width:96vw;max-height:94dvh}.sa-du{grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start}.sa-veu .sa-du h3{font-size:20px}
   .j-outros{height:min(560px,90dvh)}.sa-ca{grid-template-columns:1fr;gap:6px}.ca-g button{height:44px}.ca-d{min-height:150px}.ca-d li{padding-top:8px}.ca-l{margin-top:6px!important}
   .sa-face{width:min(200px,21dvh)}
@@ -274,3 +274,4 @@ html[data-tema="claro"] .t-salao .sa-pn{background:radial-gradient(ellipse 80% 6
 @media (min-width:761px) and (max-width:960px) and (min-height:481px){.t-salao:has(.sa-teatro.aberto) .sa-lb:not(.sa-ord){position:absolute;opacity:0}.t-salao:has(.sa-teatro.aberto) .sa-num b{font-size:27px}}
 /* celular baixo e fechado: o próximo evento fica numa linha só, sem encostar nos lotes */
 @media (max-width:760px) and (max-height:680px) and (min-height:601px){.t-salao:has(.sa-teatro:not(.aberto)) .sa-num b{font-size:44px}.t-salao .sa-ev{font-size:13px;gap:8px;padding-inline:12px;min-height:44px}.t-salao .sa-ev b{white-space:nowrap}}
+.co-ct .cp-mini.fechada,.sa-fila .cp-mini.fechada{width:90%!important;margin-inline:auto}

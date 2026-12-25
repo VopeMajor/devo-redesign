@@ -13,7 +13,7 @@
   const quando = ms => { const d = br(ms); return `${SEM[d.getUTCDay()].toLowerCase()}, ${d.getUTCDate()} de ${MES[d.getUTCMonth()]}, ${D2(d.getUTCHours())}h${D2(d.getUTCMinutes())}` };
   const partes = ms => { const s = Math.max(0, Math.ceil(ms / 1e3)); return [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60] };
   const emDias = ms => { const n = Math.round((Math.floor((ms - 3 * H) / DIA)) - Math.floor((AG() - 3 * H) / DIA)); return n <= 0 ? 'Hoje' : n === 1 ? 'Amanhã' : `Em ${n} dias` };
-    const mini = id => CARTA_MINI(CARTA(id), ARTE(CARTA(id)));
+    const mini = id => CARTA_FECHADA(CARTA(id), ARTE(CARTA(id)));
   const nCopias = n => n === 1 ? '1 cópia' : n + ' cópias';
   let presas = {};   // cópias já comprometidas numa troca
   const lePresas = async () => { const r = await PONTE.busca('trocas'); if (r.ok) presas = r.d.presas || {} };
