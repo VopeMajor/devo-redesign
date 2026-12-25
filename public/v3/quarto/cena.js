@@ -437,7 +437,8 @@
   const TRANCADO = ['[Ainda não é uma boa ideia entrar aqui.]', 'O andar dos quartos abre depois da sua primeira fabricação na mesa.'], avisaTranca = () => { SOM.tocar('erro', .5); aviso(`<span class="fala-t"><em>${TRANCADO[0]}</em><small>${TRANCADO[1]}</small></span>`); anuncia(TRANCADO.join(' ')) };
   function atravessa(id) {
     if (atravessando) return; const o = OBJ[id];
-    if (o.vai === 'quarto' && EU.etapa < 3) { segura.clear(); P.rota = null; if (performance.now() - tranca < 2500) return; tranca = performance.now(); avisaTranca(); return }
+    if (o.vai === 'quarto' && EU.etapa < 3) { segura.clear(); P.rota = null; if (travado || performance.now() - tranca < 2500) return; tranca = performance.now();
+      travado = true; traz().catch(() => {}).then(() => { travado = false; ANIMA.acorda(); if (EU.etapa >= 3) atravessa(id); else avisaTranca() }); return }   // a primeira fabricação pode ter acabado de começar: pergunta antes de recusar
     if (o.sai && C.sair) { C.sair(); return }   // o lugar tem a sua despedida
     atravessando = true; travado = true; segura.clear(); vinha = [P.x, P.y];
     P.rota = o.saida ? o.saida(P) : [[o.alvo[0], o.alvo[1]]]; P.depois = null; P.auto = true;
