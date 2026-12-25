@@ -46,8 +46,8 @@ function current(): Conn {
     let conn = perRequest.get(cf.ctx)
     if (!conn) {
       const connectionString = cf.env.HYPERDRIVE?.connectionString ?? cf.env.DATABASE_URL ?? process.env.DATABASE_URL
-      // o Worker aceita 6 conexões por requisição: 5 deixam folga, e quem não responde em 8 s vira erro (e nova tentativa)
-      const pool = new Pool({ connectionString, max: 5, connectionTimeoutMillis: 8000 })
+      // o Worker aceita 6 conexões por requisição: 5 deixam folga, e quem não responde em 4 s vira erro (e nova tentativa)
+      const pool = new Pool({ connectionString, max: 5, connectionTimeoutMillis: 4000 })
       pool.on('error', aviso)
       conn = { pool, db: drizzle(pool, { schema }) }
       perRequest.set(cf.ctx, conn)
