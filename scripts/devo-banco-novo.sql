@@ -2218,9 +2218,12 @@ CREATE INDEX IF NOT EXISTS dialog_events_scene_idx ON dialog_events (scene_id, a
 -- Valores do dono ainda não definidos ("X quantidade de tempo"): PROVISÓRIOS, editáveis pelo Owner.
 INSERT INTO devo_config (key, value, provisional, note) VALUES
   ('narrativa.galo_casa.tempo_min', '60'::jsonb, true, 'PROVISÓRIO: minutos que o Galo transfere na opção "Galo…?" (texto do dono: "X quantidade de tempo").'),
-  ('narrativa.melissa_corporacoes.multa_min', '-30'::jsonb, true, 'PROVISÓRIO: minutos retirados do Shuffler na opção da Necro-Corporação (negativo = tira).'),
+  ('narrativa.melissa_corporacoes.multa_min', '-90'::jsonb, false, 'Minutos retirados do Shuffler na opção da Necro-Corporação (negativo = tira). Regra do dono: 1 hora e 30.'),
   ('narrativa.galo_casa.explorar_min', '2'::jsonb, true, 'PROVISÓRIO: quantos sistemas novos o jogador abre antes da visita do Galo ficar disponível.')
 ON CONFLICT (key) DO NOTHING;
+-- A regra do dono é 1h30: troca o valor provisório antigo (30 min) em quem nunca o editou.
+UPDATE devo_config SET value = '-90'::jsonb, provisional = false, note = 'Minutos retirados do Shuffler na opção da Necro-Corporação (negativo = tira). Regra do dono: 1 hora e 30.'
+ WHERE key = 'narrativa.melissa_corporacoes.multa_min' AND value = '-30'::jsonb AND updated_by IS NULL;
 
 
 -- =============================================================================================

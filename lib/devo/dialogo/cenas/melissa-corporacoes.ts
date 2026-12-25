@@ -40,7 +40,7 @@ export const CENA_MELISSA_CORPORACOES: Cena = {
       opcao(
         'Parece interessante. Onde encontro uma Necro-Corporação?',
         [mel('Record... Que coisa horrível.', 'surpreso'), narra('Uma determinada quantidade de tempo é retirada do seu Shuffler.', { som: 'tempo' }), mel('Como você ainda é iniciante, vou deixar passar desta vez.', 'triste')],
-        { efeitos: [{ tipo: 'tempo', minutos: -30, config: 'narrativa.melissa_corporacoes.multa_min' }] },
+        { efeitos: [{ tipo: 'tempo', minutos: -90, config: 'narrativa.melissa_corporacoes.multa_min' }] },
       ),
       opcao('Eu quero mais é ficar na minha.', [
         mel('É uma opção, embora bastante irresponsável. Poucos Records alcançam o sucesso trabalhando sozinhos. E, entre aqueles que conseguem, a maioria já participou de alguma *Corporação* em determinado momento. Além disso, existem muito mais vantagens em fazer parte de uma equipe do que em enfrentar tudo por conta própria.', 'pensativo'),
