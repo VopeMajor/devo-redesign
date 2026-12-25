@@ -83,9 +83,9 @@ dizer nas Torres que o custo dobra e como conseguir essências; buscar o Tempo g
 - A trilha do COMEÇAR só toca na capa do jogo atual: decidir como ela entra no v3 (Ajustes diz só "Sons" até lá).
 - Prêmio do check-in: a carta ganha aparece com nome, função e arte; a carta desenhada inteira vem com a etapa das Cartas.
 - Testar o botão voltar no app instalado (o voltar se rearma 1,5 s depois da saída).
-- Tirar do layout do site as fontes que o v3 não usa (445 KB na abertura).
+- Feito (25/12): as fontes que a página não usa não são mais pré-carregadas (26 arquivos viraram 6).
 - Conferir com leitor de tela (NVDA, TalkBack, VoiceOver) e com o botão voltar num Android de verdade.
-- Refazer as conversas com NPCs no visual do Sistema, com imagem antes para o dono aprovar.
-- Calendário: a apresentação da Melissa (`melissa-calendario`, com o exemplo do Natal projetado) está desligada no v3. O dono
-  apontou (24/12) que a arte atual dela está sem pescoço (`public/images/npc/melissa/*`: a cabeça foi colada sobre a gola).
-  Refazer as expressões com a Melissa aprovada, mostrar antes, e só então religar a cena. A mesma arte aparece em Corporações.
+- Pronto, esperando o OK do dono pelas imagens (25/12): conversas da Melissa (Calendário e Corporações) e da figura sem nome no
+  visual do Sistema (`telas/chamada.js`), com a Melissa aprovada, traço limpo e botão para rever.
+- Pronto (25/12): a chave que abre o v3 para todos fica em `lib/devo/v3-acesso.ts` (`ABERTO`), desligada. Só ligar com OK novo do dono.
+- Esperando decisão do dono: manter capa, login, prólogo e tutorial atuais; trilha do COMEÇAR no v3; oferta de instalar o app.
