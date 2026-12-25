@@ -2,6 +2,8 @@ import 'server-only'
 import { pool } from '@/lib/db'
 import { type Acao, type Alvos, type Ator, can, type Cargo, cargoVisivel, normalizeCargo, type PessoaAlvo, type VotoAlvo } from './cargos'
 import { RecordError } from './errors'
+import { mudou } from './config-rev'
+import { nomeSql, termoBusca } from './busca-nome'
 import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
 import { arcanoInfo, isArcano } from './virtudes'
 import { recordIdFor } from './deadly-votes'
@@ -45,9 +47,9 @@ export function requireCan<A extends Acao>(ator: Ator | null, acao: A, alvo?: Al
 }
 
 /** Pessoa-alvo para regras de cargo. */
-export async function loadPessoa(id: string, q: Queryable = pool): Promise<PessoaAlvo | null> {
+export async function loadPessoa(id: string, q: Queryable = pool, trava = false): Promise<PessoaAlvo | null> {
   if (!UUID_RE.test(id)) return null
-  const [p] = await run<{ id: string; role: string; supervisor_id: string | null }>(q, 'SELECT id, role, supervisor_id FROM players WHERE id = $1', [id])
+  const [p] = await run<{ id: string; role: string; supervisor_id: string | null }>(q, `SELECT id, role, supervisor_id FROM players WHERE id = $1${trava ? ' FOR UPDATE' : ''}`, [id])
   return p ? { id: p.id, cargo: normalizeCargo(p.role), supervisorId: p.supervisor_id } : null
 }
 
@@ -70,17 +72,26 @@ export async function requireVotoEditavel(ator: Ator, voteId: string, q: Queryab
   return voto
 }
 
+/** A tela manda o cargo e a supervisão que mostrava: se outra pessoa mudou antes, nada é gravado. Sem `visto` (painel antigo), segue. */
+function confereVisto(ator: Ator, p: PessoaAlvo, visto: unknown) {
+  const v = visto as { cargo?: unknown; sup?: unknown } | null | undefined
+  if (!v || typeof v !== 'object') return
+  const cargo = cargoVisivel(ator, p.cargo)
+  if ((typeof v.cargo === 'string' && v.cargo !== cargo) || (typeof v.sup === 'string' && cargo === 'dealer' && v.sup !== p.supervisorId)) throw mudou('O cargo ou a supervisão desta pessoa mudou agora há pouco. Confira antes de decidir.')
+}
+
 /**
  * Muda o cargo de alguém. Dealer exige supervisor (Anfitrião ou Owner); Anfitrião só promove Jogador a
  * Dealer sob si ou rebaixa um Dealer seu. Tudo vai para admin_log pelo gatilho.
  */
-export async function setCargo(atorId: string, alvoId: string, novoCargoRaw: unknown, supervisorRaw?: unknown) {
+export async function setCargo(atorId: string, alvoId: string, novoCargoRaw: unknown, supervisorRaw?: unknown, visto?: unknown) {
   const novoCargo = normalizeCargo(novoCargoRaw)
   if (novoCargoRaw !== novoCargo) throw new RecordError('Cargo inválido.')
   return txAs(atorId, async (c) => {
     const ator = await requireActor(atorId, c)
-    const pessoa = await loadPessoa(alvoId, c)
+    const pessoa = await loadPessoa(alvoId, c, true)
     if (!pessoa) throw new RecordError('Jogador não encontrado.', 404)
+    confereVisto(ator, pessoa, visto)
     let supervisorId: string | null = null
     if (novoCargo === 'dealer') {
       supervisorId = typeof supervisorRaw === 'string' && UUID_RE.test(supervisorRaw) ? supervisorRaw : ator.cargo === 'anfitriao' ? ator.id : null
@@ -97,10 +108,11 @@ export async function setCargo(atorId: string, alvoId: string, novoCargoRaw: unk
 }
 
 /** Owner transfere um Dealer para outro Anfitrião. O histórico fica em dealer_supervisions e nas propostas antigas. */
-export async function transferDealer(atorId: string, dealerId: string, novoSupervisorId: string) {
+export async function transferDealer(atorId: string, dealerId: string, novoSupervisorId: string, visto?: unknown) {
   return txAs(atorId, async (c) => {
     const ator = await requireActor(atorId, c)
-    const pessoa = await loadPessoa(dealerId, c)
+    const pessoa = await loadPessoa(dealerId, c, true)
+    if (pessoa) confereVisto(ator, pessoa, visto)
     if (!pessoa || pessoa.cargo !== 'dealer') throw new RecordError('Dealer não encontrado.', 404)
     requireCan(ator, 'dealer.transferir', { pessoa })
     if (!UUID_RE.test(novoSupervisorId)) throw new RecordError('Supervisor inválido.')
@@ -286,10 +298,10 @@ export async function listJogadores(atorId: string, busca?: string | null): Prom
     `SELECT p.id, p.name, p.role, p.supervisor_id, p.is_test,
             (SELECT count(*) FROM deadly_vote_entries e WHERE e.player_id = p.id AND e.admission = 'aceita') AS dv
        FROM players p
-      WHERE ($1 = '' OR p.name ILIKE '%' || $1 || '%' OR p.id = ANY($2))
+      WHERE ($1 = '' OR ${nomeSql('p.name')} LIKE '%' || $1 || '%' OR p.id = ANY($2))
       ORDER BY p.is_test, lower(p.name)
       LIMIT 60`,
-    [termo.replace(/[%_\\]/g, ''), doRecord],
+    [termoBusca(termo), doRecord],
   )
   return rows.map((r) => ({
     id: r.id,

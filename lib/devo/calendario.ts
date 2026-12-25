@@ -221,7 +221,7 @@ export type ResgateResultado = {
 export type CalendarioMesa = {
   eventos: (EventoBase & { autor: string | null; atualizadoEm: number })[]
   ciclo: RecompensaVista[]
-  regras: { falta: 'pausa' | 'reinicia'; ppVirtude: string; ppVirtudePadrao: string; provisorio: boolean }
+  regras: { falta: 'pausa' | 'reinicia'; ppVirtude: string; ppVirtudePadrao: string; provisorio: boolean; rev?: string }
   podeRecompensas: boolean
   hoje: Dia
   /** Check-ins de hoje (contagem) para o resumo. */

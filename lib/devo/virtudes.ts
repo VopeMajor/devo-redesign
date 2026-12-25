@@ -296,6 +296,8 @@ export type VirtudesMesa = {
     evolucao: EvolucaoConfig
     /** Textos dos Arcanos em vigor (rascunho do código ou editado). Só vem para o Owner. */
     arcanos?: Record<string, ArcanoTextoCfg & { editado: boolean }>
+    /** Marca do que está gravado, para recusar quem grava por cima do que não viu. Só vem para o Owner. */
+    revs?: { afinidades: string; estagios: string; arcanos: Record<string, string> }
   }
 }
 

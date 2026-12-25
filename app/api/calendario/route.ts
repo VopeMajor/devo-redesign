@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic'
  */
 
 function fail(err: unknown) {
-  if (err instanceof RecordError) return Response.json({ ok: false, error: err.message }, { status: err.status })
+  if (err instanceof RecordError) return Response.json({ ok: false, error: err.message, ...(err.code ? { code: err.code } : {}) }, { status: err.status })
   console.error('[calendario]', err)
   return Response.json({ ok: false, error: 'O Calendário não respondeu. Tente de novo.' }, { status: 500 })
 }

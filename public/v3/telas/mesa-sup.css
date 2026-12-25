@@ -117,3 +117,15 @@
 @media (max-width:760px) and (max-height:700px){.me-veu .su-ed.e textarea:not(.su-ln){flex:none!important;height:84px!important;min-height:0!important}}
 @media (min-width:761px) and (min-height:521px){.su-ck{gap:4px}.su-ck li:nth-child(5),.su-ck li:nth-child(6){flex-grow:1.35}.su-ck li:is(:nth-child(1),:nth-child(2),:nth-child(4)){flex-grow:.85}}
 @media (max-width:760px) and (max-height:700px){.me-veu .su-ed.e textarea:not(.su-ln){padding-block:7px}}
+/* ajustes da crítica: prêmios do ciclo em 4 + 3, a imagem escolhida de fora aparece, trancado apagado, respiro em 360 */
+.su-ck b i{display:block;font-style:normal;font-weight:500;color:var(--texto2)}
+.su-oa{display:grid;grid-template-columns:minmax(0,1fr);gap:0 12px;align-items:end}.su-oa>img{display:none}
+.su-oa.on{grid-template-columns:76px minmax(0,1fr)}.su-oa.on>img{display:block;width:76px;height:46px;object-fit:cover;box-shadow:0 0 0 2px #0a1a38,0 0 0 4px #ffc05a;background:linear-gradient(160deg,#1c4078,#0f2750)}
+.su-oa.ruim>img{box-shadow:0 0 0 1px #ff8fa0}
+.su-sw [aria-checked=false]:not([aria-disabled=true]){background:none;box-shadow:inset 0 0 0 1px var(--fio-fraco)}.su-sw [aria-checked=false] span{color:var(--texto2)}
+.su-dif>div{display:block!important;padding:5px 0}.su-dif dt{text-align:left}.su-dif dd{margin:1px 0 0;text-align:left;font-weight:500}
+.fr-rl~.fr-mais[data-rebusca]{margin-top:8px}
+@media (min-width:761px) and (min-height:521px){.su-ck.su-ck{display:grid;grid-template-columns:repeat(8,1fr);gap:10px 8px!important}.su-ck.su-ck li{width:auto;grid-column:span 2}.su-ck li:nth-child(5){grid-column:2/span 2}.su-ck.su-ck b{font-size:12.5px;letter-spacing:0}[data-v=cargo] .fr-sg{grid-auto-rows:1fr}}
+@media (max-width:760px) and (max-height:700px){.su-ev.su-ev{padding-top:16px}.su-vt{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.su-tt .su-br{margin-bottom:6px}.su-oa.on>img{height:44px}}
+@media (max-width:400px){.su-f.f-ev .fr-sg.tres button{padding-inline:4px}.su-f.f-ev .fr-sg.tres b{font-size:13px;white-space:nowrap;letter-spacing:-.01em}}
+@media (max-height:520px) and (orientation:landscape){.su-nd{display:none}.su-ed textarea.su-ln.su-ln{font-size:16px;line-height:1.2}.su-dif>div{padding:3px 0}.su-ck b i{display:inline}}

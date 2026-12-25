@@ -34,6 +34,7 @@ import type { Rarity } from './types'
 import { isArcano, isVirtude, ordemValida, VIRTUDE_KEYS, type VirtudeKey } from './virtudes'
 import { addPotencialSeguro, lerConfigs } from './virtudes-server'
 import { umaVez } from './mesa-pedidos'
+import { confereRev, revsDe } from './config-rev'
 
 /**
  * Grandioso Calendário Devo — servidor. Contrato: docs/redesign/FUNDACAO.md §15.
@@ -357,13 +358,14 @@ export async function resgatar(playerId: string, alvo: { tipo?: unknown; eventoI
 export async function mesaCalendario(atorId: string): Promise<CalendarioMesa> {
   const ator = await requireActor(atorId)
   requireCan(ator, 'calendario.editar')
+  const revs = await revsDe(['calendario.checkin.regras'])
   const [eventos, ciclo, regras, nomes, hoje] = await Promise.all([lerEventos(pool), lerCiclo(pool), lerRegras(pool), nomesItens(pool), hojeDb(pool)])
   const [{ n }] = await run<{ n: number }>(pool, "SELECT count(*)::int AS n FROM calendario_checkins WHERE dia = $1 AND tipo = 'diario'", [hoje])
   return {
     // o nome do Owner não é revelado a quem não é Owner
     eventos: eventos.map(({ daAlta, ...e }) => ({ ...e, autor: daAlta && ator.cargo !== 'owner' ? null : e.autor })),
     ciclo: ciclo.map((r) => verRecompensa(r, nomes)),
-    regras: { falta: regras.falta, ppVirtude: regras.ppVirtude, ppVirtudePadrao: regras.ppVirtudePadrao, provisorio: regras.provisorio },
+    regras: { falta: regras.falta, ppVirtude: regras.ppVirtude, ppVirtudePadrao: regras.ppVirtudePadrao, provisorio: regras.provisorio, rev: revs['calendario.checkin.regras'] },
     podeRecompensas: can(ator, 'calendario.recompensas'),
     hoje,
     checkinsHoje: n,
@@ -489,6 +491,7 @@ export async function definirRegras(atorId: string, b: Record<string, unknown>) 
   return txAs(atorId, async (c) => {
     const ator = await requireActor(atorId, c)
     requireCan(ator, 'calendario.recompensas')
+    await confereRev(c, 'calendario.checkin.regras', b.rev)
     const falta = b.falta === 'reinicia' ? 'reinicia' : b.falta === 'pausa' ? 'pausa' : null
     if (!falta) throw new RecordError('Regra de falta inválida.')
     const ppVirtude = b.ppVirtude === 'arcano' || isVirtude(b.ppVirtude) ? b.ppVirtude : null

@@ -107,6 +107,8 @@ await test('migração é idempotente (roda de novo sem erro)', async () => {
   const sql = readFileSync(join(here, '..', 'fundacao-migration.sql'), 'utf8')
   await db.query(sql)
   await db.query(sql)
+  // a da Mesa vem depois e refaz uma função daqui (desfazer recompensa): sem ela, o banco ficaria com a versão antiga
+  await db.query(readFileSync(join(here, '..', 'mesa-migration.sql'), 'utf8'))
 })
 
 const [tmp] = await q("INSERT INTO players (name, role, is_test) VALUES ($1, 'player', true) RETURNING id", [`fund-tmp-${sfx}`])

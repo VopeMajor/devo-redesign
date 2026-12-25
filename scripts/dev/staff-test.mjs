@@ -284,6 +284,16 @@ await test('Owner nunca aparece na Mesa de outro cargo nem no Record público', 
   assert(resumo.json.deadlyVotes.sobreviveu >= 1 && !('completo' in resumo.json) && !('karma' in resumo.json), 'resumo sem dados completos')
 })
 
+await test('Mudar cargo com a tela velha: o servidor recusa e nada muda', async () => {
+  const [{ role }] = await q('SELECT role FROM players WHERE id = $1', [j1.id])
+  const r = await owner.post('/api/staff', { action: 'cargo.definir', playerId: j1.id, cargo: 'anfitriao', visto: { cargo: role === 'dealer' ? 'player' : 'dealer' } })
+  assert(r.status === 409 && r.json.code === 'mudou', `cargo: ${r.status} ${r.text}`)
+  const t = await owner.post('/api/staff', { action: 'dealer.transferir', dealerId: dealer.id, supervisorId: owner.id, visto: { cargo: 'dealer', sup: j1.id } })
+  assert(t.status === 409 && t.json.code === 'mudou', `transferir: ${t.status} ${t.text}`)
+  const [p] = await q('SELECT role FROM players WHERE id = $1', [j1.id])
+  assert(p.role === role, 'o cargo ficou como estava')
+})
+
 await db.end()
 console.log(`\nStaff: ${passed} ok, ${failures.length} falha(s)${failures.length ? ': ' + failures.join(' | ') : ''}`)
 process.exit(failures.length ? 1 : 0)

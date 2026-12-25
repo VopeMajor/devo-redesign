@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'
 /**
  * Virtudes. Contrato: docs/redesign/FUNDACAO.md §12.
  * GET  /api/virtudes                                   → VirtudesPayload (qualitativo; trancado com motivo)
- * GET  /api/virtudes?view=mesa[&q=]                    → VirtudesMesa (Owner/Anfitrião; com números)
+ * GET  /api/virtudes?view=mesa[&q=|&id=]                  → VirtudesMesa (Owner/Anfitrião; com números)
  * POST /api/virtudes { action: 'arcano.evoluir', arcano, de? }   → ArcanoAcaoResultado (o jogador paga os Fragmentos Arcanos)
  * POST /api/virtudes { action: 'arcano.despertar', arcano }      → ArcanoAcaoResultado (gasta 1 Grande Fragmento Arcano)
  * POST /api/virtudes { action: 'evoluir', playerId, arcano? }     → EvolucaoResultado (Owner/Anfitrião, pela Mesa)
@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic'
  */
 
 function fail(err: unknown) {
-  if (err instanceof RecordError) return Response.json({ ok: false, error: err.message }, { status: err.status })
+  if (err instanceof RecordError) return Response.json({ ok: false, error: err.message, ...(err.code ? { code: err.code } : {}) }, { status: err.status })
   console.error('[virtudes]', err)
   // Banco desatualizado (coluna/tabela/função ausente, ex.: player_arcanos): diz a causa em vez de um erro genérico.
   const code = (err as { code?: string } | null)?.code
@@ -37,7 +37,7 @@ export async function GET(req: Request) {
   if (!player) return Response.json({ ok: false, error: 'Sessão ausente.' }, { status: 401 })
   const url = new URL(req.url)
   try {
-    if (url.searchParams.get('view') === 'mesa') return Response.json(await mesaVirtudes(player.id, url.searchParams.get('q')))
+    if (url.searchParams.get('view') === 'mesa') return Response.json(await mesaVirtudes(player.id, url.searchParams.get('q'), url.searchParams.get('id')))
     return Response.json(await estadoVirtudes(player.id))
   } catch (err) {
     return fail(err)
@@ -63,11 +63,11 @@ export async function POST(req: Request) {
       case 'potencial':
         return Response.json({ ok: true, ...(await ajustarPotencial(player.id, body.playerId, body.virtude, body.quantidade, body.motivo, body.idem)) })
       case 'afinidades':
-        return Response.json(await definirAfinidades(player.id, body.value, body.provisorio !== false))
+        return Response.json(await definirAfinidades(player.id, body.value, body.provisorio !== false, body.rev))
       case 'estagios':
-        return Response.json(await definirEstagios(player.id, body.value, body.provisorio !== false))
+        return Response.json(await definirEstagios(player.id, body.value, body.provisorio !== false, body.rev))
       case 'arcano-texto':
-        return Response.json(await definirTextoArcano(player.id, body.arcano, body.value ?? null, body.provisorio !== false))
+        return Response.json(await definirTextoArcano(player.id, body.arcano, body.value ?? null, body.provisorio !== false, body.rev))
       default:
         return Response.json({ ok: false, error: 'Ação desconhecida.' }, { status: 400 })
     }

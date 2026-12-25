@@ -41,7 +41,7 @@ export const dynamic = 'force-dynamic'
  */
 
 function fail(err: unknown) {
-  if (err instanceof RecordError) return Response.json({ ok: false, error: err.message }, { status: err.status })
+  if (err instanceof RecordError) return Response.json({ ok: false, error: err.message, ...(err.code ? { code: err.code } : {}) }, { status: err.status })
   console.error('[staff]', err)
   const code = (err as { code?: string } | null)?.code
   if (code === '42703' || code === '42P01' || code === '42883') {
@@ -119,9 +119,9 @@ export async function POST(req: Request) {
   try {
     switch (b.action) {
       case 'cargo.definir':
-        return Response.json({ ok: true, ...(await setCargo(me, str(b.playerId), b.cargo, b.supervisorId)) })
+        return Response.json({ ok: true, ...(await setCargo(me, str(b.playerId), b.cargo, b.supervisorId, b.visto)) })
       case 'dealer.transferir':
-        await transferDealer(me, str(b.dealerId), str(b.supervisorId))
+        await transferDealer(me, str(b.dealerId), str(b.supervisorId), b.visto)
         break
       case 'recompensa.propor':
         return Response.json({

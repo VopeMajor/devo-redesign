@@ -28,7 +28,7 @@ export type Invite = {
  * `quota`: convites que o Jogador ainda pode gerar (cota de 1, não renova; mais só como recompensa).
  * null para a equipe (Owner e Anfitrião não usam cota; Dealer não gera convites).
  */
-export type InvitesPayload = { role: PlayerRole; canGrant: PlayerRole[]; invites: Invite[]; quota: number | null }
+export type InvitesPayload = { role: PlayerRole; canGrant: PlayerRole[]; invites: Invite[]; quota: number | null; /** há mais usados do que os que vieram */ corte?: boolean }
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
@@ -68,14 +68,15 @@ export async function listInvites(playerId: string): Promise<InvitesPayload> {
        LEFT JOIN players s ON s.id = i.supervisor_id
       WHERE $2 = 'owner' OR i.created_by = $1
       ORDER BY i.used_at IS NOT NULL, i.created_at DESC
-      LIMIT 200`,
+      LIMIT 201`,
     [playerId, ator.cargo],
   )
   return {
     role: ator.cargo,
     canGrant: grantable(ator, quota ?? 0),
     quota,
-    invites: rows.map((r) => ({
+    corte: rows.length > 200,
+    invites: rows.slice(0, 200).map((r) => ({
       code: r.code,
       role: normalizeCargo(r.role),
       note: r.note,

@@ -45,6 +45,8 @@ import {
   type VirtudesPayload,
 } from './virtudes'
 import { umaVez } from './mesa-pedidos'
+import { confereRev, revsDasPartes, revsDe } from './config-rev'
+import { nomeSql, termoBusca } from './busca-nome'
 
 /**
  * Virtudes no servidor (contrato: docs/redesign/FUNDACAO.md §13). Os números (P.P., teto, multiplicadores,
@@ -386,20 +388,23 @@ export async function estadoVirtudes(playerId: string): Promise<VirtudesPayload>
   }
 }
 
-/** Mesa › Virtudes (Owner/Anfitrião): números de verdade, por jogador. Owner só aparece para Owner. */
-export async function mesaVirtudes(atorId: string, busca?: string | null): Promise<VirtudesMesa> {
+/** Mesa › Virtudes (Owner/Anfitrião): números de verdade, por jogador (`so` = uma pessoa, pelo id). Owner só aparece para Owner. */
+export async function mesaVirtudes(atorId: string, busca?: string | null, so?: string | null): Promise<VirtudesMesa> {
   const ator = await requireActor(atorId)
   requireCan(ator, 'virtudes.ver')
-  const termo = typeof busca === 'string' ? busca.trim().slice(0, 40).replace(/[%_\\]/g, '') : ''
+  const termo = termoBusca(busca)
+  const uma = typeof so === 'string' && UUID_RE.test(so) ? so : null
   const rows = await run<Linha>(
     pool,
     `SELECT id, name, role, is_test, arcano, arcano_estagio FROM players
-      WHERE ($1 = '' OR name ILIKE '%' || $1 || '%') AND ($2 OR role <> 'owner')
+      WHERE ($3::uuid IS NULL OR id = $3) AND ($1 = '' OR ${nomeSql('name')} LIKE '%' || $1 || '%') AND ($2 OR role <> 'owner')
       ORDER BY (arcano IS NULL), is_test, lower(name) LIMIT 60`,
-    [termo, ator.cargo === 'owner'],
+    [uma ? '' : termo, ator.cargo === 'owner', uma],
   )
   const ids = rows.map((r) => r.id)
   const owner = ator.cargo === 'owner'
+  // as marcas vêm antes: se alguém gravar no meio, a tela recebe marca velha e o pedido é recusado, nunca o contrário
+  const [revs, revsTx] = owner ? await Promise.all([revsDe(['virtudes.afinidades', 'virtudes.estagios']), revsDasPartes('virtudes.arcanos', ARCANO_KEYS)]) : [null, null]
   const [cfg, textos] = await Promise.all([lerConfigs(), owner ? lerTextosArcanos() : null])
   const [pp, niveis, evol, posses, saldo] = await Promise.all([
     ppDe(ids, pool),
@@ -408,7 +413,8 @@ export async function mesaVirtudes(atorId: string, busca?: string | null): Promi
       ? run<{ player_id: string; at: Date; arcano: string; de_estagio: number; para_estagio: number; total: string; ganhos: Record<VirtudeKey, number>; por: string | null; por_role: string | null }>(
           pool,
           `SELECT e.player_id, e.at, e.arcano, e.de_estagio, e.para_estagio, e.total, e.ganhos, a.name AS por, a.role AS por_role
-             FROM virtude_evolucoes e LEFT JOIN players a ON a.id = e.actor_id WHERE e.player_id = ANY($1) ORDER BY e.at DESC, e.id DESC`,
+             FROM (SELECT x.*, row_number() OVER (PARTITION BY x.player_id ORDER BY x.at DESC, x.id DESC) AS n FROM virtude_evolucoes x WHERE x.player_id = ANY($1)) e
+             LEFT JOIN players a ON a.id = e.actor_id WHERE e.n <= 6 ORDER BY e.at DESC, e.id DESC`,
           [ids],
         )
       : [],
@@ -465,6 +471,7 @@ export async function mesaVirtudes(atorId: string, busca?: string | null): Promi
       estagiosProvisorio: cfg.estagiosProvisorio,
       evolucao: cfg.evolucao,
       ...(textos ? { arcanos: textos } : {}),
+      ...(revs && revsTx ? { revs: { afinidades: revs['virtudes.afinidades'], estagios: revs['virtudes.estagios'], arcanos: revsTx } } : {}),
     },
   }
 }
@@ -775,7 +782,7 @@ export async function escolherArcano(playerId: string, escolhaIdRaw: unknown, ar
 /* ------------------------------------------------------------------ Configuração (Owner) */
 
 /** Owner grava a tabela de afinidade (cada linha precisa ser uma permutação de 1..6). Marca provisório. */
-export async function definirAfinidades(atorId: string, valor: unknown, provisorio = true) {
+export async function definirAfinidades(atorId: string, valor: unknown, provisorio = true, rev?: unknown) {
   const a = valor as AfinidadesConfig
   if (!afinidadesValidas(a)) throw new RecordError('Tabela de afinidade inválida.')
   for (const [k, o] of Object.entries(a.ordem)) {
@@ -792,18 +799,19 @@ export async function definirAfinidades(atorId: string, valor: unknown, provisor
         .map(([k, d]) => [k, { confirmar: !!d.confirmar, nota: String(d.nota ?? '').slice(0, 600), confirmado: !!d.confirmado }]),
     ),
   }
-  return gravarConfig(atorId, 'virtudes.afinidades', limpo, provisorio)
+  return gravarConfig(atorId, 'virtudes.afinidades', limpo, provisorio, rev)
 }
 
-export async function definirEstagios(atorId: string, valor: unknown, provisorio = true) {
+export async function definirEstagios(atorId: string, valor: unknown, provisorio = true, rev?: unknown) {
   if (!estagiosValidos(valor)) throw new RecordError('Limites de Estágio inválidos (estágio de 0 em diante, teto > 0, mínimo ≤ teto).')
-  return gravarConfig(atorId, 'virtudes.estagios', { padrao: valor.padrao, porArcano: valor.porArcano ?? {} }, provisorio)
+  return gravarConfig(atorId, 'virtudes.estagios', { padrao: valor.padrao, porArcano: valor.porArcano ?? {} }, provisorio, rev)
 }
 
-async function gravarConfig(atorId: string, key: string, value: unknown, provisorio: boolean) {
+async function gravarConfig(atorId: string, key: string, value: unknown, provisorio: boolean, rev?: unknown) {
   return txAs(atorId, async (c) => {
     const ator = await requireActor(atorId, c)
     requireCan(ator, 'config.editar')
+    await confereRev(c, key, rev)
     await run(
       c,
       `INSERT INTO devo_config (key, value, provisional, updated_by, updated_at) VALUES ($1, $2, $3, $4, now())
@@ -820,7 +828,7 @@ async function gravarConfig(atorId: string, key: string, value: unknown, proviso
  * fisiologia e Estágios. Uma instrução só (jsonb || / -), então duas edições de Arcanos diferentes não se
  * atropelam. Registra no admin_log.
  */
-export async function definirTextoArcano(atorId: string, arcanoRaw: unknown, valor: unknown, provisorio = true) {
+export async function definirTextoArcano(atorId: string, arcanoRaw: unknown, valor: unknown, provisorio = true, rev?: unknown) {
   if (!isArcano(arcanoRaw)) throw new RecordError('Arcano desconhecido.')
   const arcano = arcanoRaw
   const limpo = valor === null ? null : limparTexto(valor)
@@ -828,6 +836,7 @@ export async function definirTextoArcano(atorId: string, arcanoRaw: unknown, val
   return txAs(atorId, async (c) => {
     const ator = await requireActor(atorId, c)
     requireCan(ator, 'config.editar')
+    await confereRev(c, 'virtudes.arcanos', rev, arcano)
     if (limpo) {
       await run(
         c,

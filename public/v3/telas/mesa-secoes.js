@@ -14,7 +14,9 @@
     /* pede ao servidor com a janela à espera; se ele recusar, a frase dele aparece na própria janela */
     const pede = async (V, onde, corpo, confere, feito, ped, diz) => { const at = document.activeElement, k = V.J.contains(at) ? CD.chave(at) : '', r = await trava(V.J, () => (ped || M.faz)(onde, corpo, confere, diz)); if (!V.O.viva()) return; if (!r.ok) { if (r.erro) { if (V.topo().vivo) V.pinta(k || undefined); V.erro(r.erro) } return } feito(r); if (r.velho) recibo('Gravado. Atualizando a Mesa…') }, semL = s => s ? 'Semana de ' + M.semTxt(s) : 'Qualquer semana';
     /* rascunho de uma vista: guarda o que foi digitado quando a pessoa sai sem salvar */
-    const comRasc = (ch, zero, faz) => { const veio = !!RASC[ch]; let f = RASC[ch] || zero(); delete RASC[ch]; const v = faz(() => f); return Object.assign(v, { veio, zera() { f = zero(); v.veio = false }, sai() { if (v.ok || JSON.stringify(f) === JSON.stringify(zero())) return false; RASC[ch] = f; return true } }) };
+    /* a comparação é com o que a pessoa viu ao abrir, não com o que a Mesa leu depois; um envio sem resposta guarda o rascunho
+       mesmo sem mudança, porque é nele que está o número que impede o pedido de entrar duas vezes */
+    const BASE = new WeakMap(), comRasc = (ch, zero, faz) => { const veio = !!RASC[ch], novo = () => { const x = zero(); BASE.set(x, JSON.stringify(x)); return x }; let f = RASC[ch] || novo(); if (!BASE.has(f)) BASE.set(f, JSON.stringify(zero())); delete RASC[ch]; const v = faz(() => f); return Object.assign(v, { veio, zera() { f = novo(); v.veio = false }, sai() { if (v.ok || !f.ped?.duvida?.() && JSON.stringify(f) === BASE.get(f)) return false; RASC[ch] = f; return true } }) };
     /* iguala: as abas de uma janela têm a mesma altura, a da mais alta (deitado, a altura já é fixa).
        uma janela com andares: cada vista tem título, corpo, rodapé e o que fazer com toque, texto e segurar */
     function sala(raiz, volta) {
@@ -33,7 +35,7 @@
       V.pinta(); J._t = 0; return V;
     }
 
-    const parecer = x => `${cp('Parecer', `<textarea data-pa data-dica="frC" aria-describedby="frC" rows="${innerHeight < 480 ? 2 : 3}" maxlength="240" placeholder="Acompanha a sua decisão.">${esc(M.PARECER[x.id] || '')}</textarea>`, 'opcional')}<small class="fr-ct" id="frC">${(M.PARECER[x.id] || '').length} / 240</small>`, leP = (x, n) => { if ('pa' in n.dataset) { M.PARECER[x.id] = n.value; n.closest('.me-fc').querySelector('.fr-ct').textContent = `${n.value.length} / 240` } };
+    const parecer = x => `${cp('Parecer', `<textarea data-pa data-c="pa" data-dica="frC" aria-describedby="frC" rows="${innerHeight < 480 ? 2 : 3}" maxlength="240" placeholder="Acompanha a sua decisão.">${esc(M.PARECER[x.id] || '')}</textarea>`, 'opcional')}<small class="fr-ct" id="frC">${(M.PARECER[x.id] || '').length} / 240</small>`, leP = (x, n) => { if ('pa' in n.dataset) { M.PARECER[x.id] = n.value; n.closest('.me-fc').querySelector('.fr-ct').textContent = `${n.value.length} / 240` } };
 
     /* ---------- Casos: a lista inteira; tocar leva o caso para a mesa ---------- */
     function casos() {

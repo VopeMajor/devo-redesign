@@ -515,6 +515,37 @@ await test('prêmio Arcano: três opções do narrador; aprovado, quem não tem 
   assert(g2.json.escolha === null && g2.json.arcano?.key === 'lua', 'sem escolha pendente e com o Arcano escolhido')
 })
 
+await test('Mesa: quem grava por cima do que não viu é recusado; nome com símbolo e sem acento é achado', async () => {
+  const cfg = async () => (await own.get('/api/virtudes?view=mesa')).json.config
+  const antes = await cfg()
+  assert(antes.revs?.afinidades && antes.revs?.estagios && antes.revs?.arcanos?.louco, `marcas: ${JSON.stringify(antes.revs)?.slice(0, 120)}`)
+  const lim = (rev) => own.virt({ action: 'estagios', value: antes.estagios, provisorio: antes.estagiosProvisorio, ...(rev ? { rev } : {}) })
+  const velha = await lim('000000000000')
+  assert(velha.status === 409 && velha.json.code === 'mudou', `limites com marca velha: ${velha.status} ${velha.text}`)
+  assert((await lim(antes.revs.estagios)).status === 200, 'limites com a marca certa')
+  const t = antes.arcanos.louco
+  const texto = (rev, breve) => own.virt({ action: 'arcano-texto', arcano: 'louco', value: { breve, descricao: t.descricao, fisiologia: t.fisiologia, estagios: t.estagios }, rev })
+  assert((await texto(antes.revs.arcanos.louco, 'Primeira pessoa.')).status === 200, 'primeira grava')
+  const seg = await texto(antes.revs.arcanos.louco, 'Segunda pessoa.')
+  assert(seg.status === 409 && seg.json.code === 'mudou', `a segunda é recusada: ${seg.status}`)
+  const meio = await cfg()
+  assert(meio.arcanos.louco.breve === 'Primeira pessoa.' && meio.revs.arcanos.mago === antes.revs.arcanos.mago, 'o texto da primeira fica, e a marca dos outros Arcanos não muda')
+  await own.virt({ action: 'arcano-texto', arcano: 'louco', value: t.editado ? { breve: t.breve, descricao: t.descricao, fisiologia: t.fisiologia, estagios: t.estagios } : null, provisorio: t.provisorio })
+  await q('UPDATE players SET name = $2 WHERE id = $1', [jog.id, `Zé_%${sfx}`])
+  try {
+    for (const termo of [`ze_%${sfx}`, `ZÉ_%${sfx}`]) {
+      const m = await own.get('/api/virtudes?view=mesa&q=' + encodeURIComponent(termo))
+      assert(m.json.jogadores.length === 1 && m.json.jogadores[0].id === jog.id, `busca "${termo}": ${m.json.jogadores.length}`)
+      const l = await own.get('/api/staff?view=jogadores&q=' + encodeURIComponent(termo))
+      assert(l.json.jogadores.some((x) => x.id === jog.id), `jogadores "${termo}"`)
+    }
+    const um = await own.get('/api/virtudes?view=mesa&id=' + jog.id)
+    assert(um.json.jogadores.length === 1 && um.json.jogadores[0].id === jog.id, 'uma pessoa pelo id')
+  } finally {
+    await q('UPDATE players SET name = $2 WHERE id = $1', [jog.id, `VirtJ${sfx}`])
+  }
+})
+
 await db.end()
 console.log(`\n${passed} ok, ${failures.length} falha(s)`)
 if (failures.length) {

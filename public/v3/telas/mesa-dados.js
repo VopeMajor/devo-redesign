@@ -109,7 +109,7 @@
      `aceita`: se quem olha abriu uma janela ou pôs o dedo num botão enquanto a leitura vinha, ela é jogada fora e nada muda */
   const FALTA = M.FALTA = new Set(), SO = ['virtudes', 'calendario', 'convites', 'jogador'], leu =   /* SO: partes lidas só com a seção aberta; se falharem, quem avisa é a seção */
  (l, partes) => l.ok && partes.every(k => k in l.d); M.NOME = NOME;
-  M.le = async (partes = viva(), aceita) => { for (let i = 0; i < 4; i++) { await calmou(); const v = vers, a = { q: M.q.jogadores || '', qv: M.q.virtudes || '', id: M.alvo }, r = await PONTE.mesa({ le: [...new Set([...partes, ...FALTA])], ...a, tudo: M.CARGO === 'owner' }); if (v !== vers) continue; if (aceita && !aceita()) return { ok: false, adiada: true, d: {}, falhas: {} }; poe(r, a); Object.keys(r.d).forEach(k => FALTA.delete(k)); Object.keys(r.falhas).forEach(k => SO.includes(k) || FALTA.add(k)); return r } return { ok: false, d: {}, falhas: {} } };
+  M.le = async (partes = viva(), aceita, alvo = M.alvo) => { for (let i = 0; i < 4; i++) { await calmou(); const v = vers, a = { q: M.q.jogadores || '', qv: M.q.virtudes || '', idv: M.alvoV || '', id: alvo }, r = await PONTE.mesa({ le: [...new Set([...partes, ...FALTA])], ...a, tudo: M.CARGO === 'owner' }); if (v !== vers) continue; if (aceita && !aceita()) return { ok: false, adiada: true, d: {}, falhas: {} }; poe(r, a); Object.keys(r.d).forEach(k => FALTA.delete(k)); Object.keys(r.falhas).forEach(k => SO.includes(k) || FALTA.add(k)); return r } return { ok: false, d: {}, falhas: {} } };
   M.abre = async () => {
     const cargo = PONTE.d.cargo; if (!['dealer', 'anfitriao', 'owner'].includes(cargo)) return { ok: false, erro: 'Esta tela é da equipe.' }; if (cargo !== M.CARGO) { M.pronta = false; M.larga?.() } M.CARGO = cargo;
     const r = await M.le([...viva(), 'itens', ...(cargo === 'dealer' ? [] : ['jogadores']), ...(cargo === 'owner' ? ['equipe'] : [])]), f = Object.keys(r.falhas || {});
@@ -130,14 +130,20 @@
      Se o formulário mudou nesse meio-tempo e o pedido antigo entrou, diz qual foi (`diz`) e espera a pessoa confirmar o novo */
   M.novo = () => {
     let idem = crypto.randomUUID(), duvidas = []; const outro = () => { idem = crypto.randomUUID(); duvidas = [] };
-    return async (onde, corpo, confere, diz) => {
+    return Object.assign(async (onde, corpo, confere, diz) => {
       const txt = JSON.stringify([onde, corpo]);
       if (duvidas.length) {
         if (!leu(await M.le(rele(onde, corpo)), rele(onde, corpo))) return { ok: false, rede: true, erro: 'Ainda não deu para conferir se o pedido anterior entrou. Espere a conexão voltar e tente de novo.' };
         for (const d of duvidas) { const achou = d.confere(); if (!achou) continue; if (d.txt === txt) return { ok: true, ja: true, achou }; outro(); return { ok: false, erro: `O pedido anterior já entrou: ${d.diz}. Para enviar este também, confirme de novo.` } }
       }
       const r = await M.faz(onde, { ...corpo, idem }, confere); if (r.rede) duvidas.push({ txt, confere, diz }); else if (!r.ok && r.erro.startsWith('O pedido anterior já entrou')) outro(); return r;
-    };
+    }, { duvida: () => duvidas.length > 0 });
+  };
+  /* gravar por cima de uma regra: vai junto a marca do que a pessoa viu (`f.rev`). Se outra gravou antes, o servidor recusa;
+     a tela diz isso, passa a valer a marca nova, e gravar de novo é uma escolha. Se o que está lá já é o que se pediu, entrou */
+  M.comRev = (f, agora, frase = 'Outra pessoa mudou isto enquanto você editava. Se gravar de novo, vale o que está aqui.') => async (onde, corpo, confere) => {
+    const r = await M.faz(onde, { ...corpo, rev: f.rev }, confere); if (r.ok || !r.mudou) return r;
+    f.rev = agora(); return confere?.() ? { ok: true, ja: true } : { ok: false, erro: frase };
   };
   /* o que se desfaz com outro toque (cadeiras, estado): a tela muda na hora e volta atrás se o servidor recusar */
   const CERTO = new WeakMap(), igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -146,11 +152,11 @@
     entra(); return fila = fila.then(async () => {
       let r; try { r = await PONTE.mesa({ onde, ...corpo }) } catch { r = { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' } }
       for (const x of alvos) { const s = CERTO.get(x); if (r.ok) Object.assign(s.v, novo); if (!--s.n) { Object.assign(x, s.v); CERTO.delete(x) } }   // no fim, fica o último valor que o servidor confirmou
-      sai(); if (!r.ok) perdeu(rele(onde, corpo), r, () => alvos.every(x => Object.keys(novo).every(k => igual(x[k], novo[k]))), o); return r;
+      sai(); if (!r.ok) perdeu(rele(onde, corpo), r, () => alvos.every(x => Object.keys(novo).every(k => igual(x[k], novo[k]))), corpo.action === 'desbloqueio.definir' ? { ...o, alvo: corpo.playerId } : o); return r;
     }).catch(() => ({ ok: false }));
   };
   /* recusou ou se perdeu: a Mesa se relê, para mostrar o que vale de verdade, e diz o que não foi gravado */
-  const perdeu = async (partes, r, chegou, o) => { const diz = () => { o.perdeu?.(); M.falhou?.([o.quem, r.erro].filter(Boolean).join(' ')) }; if (!r.rede) diz(); const l = await M.le(partes); if (r.rede && !(leu(l, partes) && chegou())) diz(); M.refez?.() };
+  const perdeu = async (partes, r, chegou, o) => { const diz = () => { o.perdeu?.(); M.falhou?.([o.quem, r.erro].filter(Boolean).join(' ')) }; if (!r.rede) diz(); const l = await M.le(partes, undefined, o.alvo); if (r.rede && !(leu(l, partes) && chegou())) diz(); M.refez?.() };
   M.assenta = () => fila;
   M.simula = async r => { const x = await PONTE.mesa({ onde: 'staff', action: 'recompensa.desfazer', id: r.id, simular: true }); return x.ok ? { ok: true, l: linhas(x.linhas) } : x };
   const linhas = l => l.map(x => ({ t: x.t, txt: x.txt, q: x.q || '', div: x.t === 'vira' ? 1 : 0 }));

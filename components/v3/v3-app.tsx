@@ -1133,7 +1133,7 @@ function Palco() {
         }
       },
       /** Mesa da equipe: `le` traz as partes pedidas (a que falhar volta com o erro dela); o resto é um pedido ao servidor, sem repetir. */
-      mesa: async (c: { le?: string[]; q?: string; qv?: string; id?: string; tudo?: boolean; onde?: string; action?: string; [k: string]: unknown }) => {
+      mesa: async (c: { le?: string[]; q?: string; qv?: string; idv?: string; id?: string; tudo?: boolean; onde?: string; action?: string; [k: string]: unknown }) => {
         const msg = (e: unknown) => (e instanceof Error && e.name !== 'TypeError' ? e.message : 'Sem resposta do servidor. Confira a conexão.')
         if (c.le) {
           const d: Record<string, unknown> = {}
@@ -1142,7 +1142,7 @@ function Palco() {
             c.le.map(async (k) => {
               if (!MESA_LE[k] || (k === 'jogador' && !c.id)) return
               const busca = k === 'jogadores' ? c.q : k === 'virtudes' ? c.qv : ''
-              const mais = k === 'jogador' ? `&id=${encodeURIComponent(c.id!)}&nivel=${c.tudo ? 'completo' : 'resumido'}` : busca ? `&q=${encodeURIComponent(busca)}` : ''
+              const mais = k === 'virtudes' && c.idv ? `&id=${encodeURIComponent(c.idv)}` : k === 'jogador' ? `&id=${encodeURIComponent(c.id!)}&nivel=${c.tudo ? 'completo' : 'resumido'}` : busca ? `&q=${encodeURIComponent(busca)}` : ''
               try {
                 d[k] = await pede(MESA_LE[k] + mais)
               } catch (e) {
@@ -1161,7 +1161,7 @@ function Palco() {
             if (onde === 'staff' || corpo.action === 'apply' || corpo.action === 'plano.distribuir') window.dispatchEvent(new Event(RESGATAR))
             return { ...j, ok: true }
           }
-          return { ok: false, erro: j?.error ?? 'A Mesa não respondeu. Tente de novo.' }
+          return { ok: false, erro: j?.error ?? 'A Mesa não respondeu. Tente de novo.', ...(j?.code === 'mudou' ? { mudou: true } : {}) }
         } catch {
           return { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' }
         }
