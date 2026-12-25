@@ -768,7 +768,7 @@ body.no-olho .marcas{visibility:hidden}
 /* a fila de abas termina com folga: a última também se lê inteira, fora do esmaecido */
 @media (max-width:760px){.camadas::after{content:"";flex:0 0 18%}}
 @media (min-width:600px) and (max-height:560px){.camadas::after{content:"";flex:0 0 10%}}
-@media (max-width:380px){.onde .k{font-size:10px;letter-spacing:.04em}.dica-desl{margin-bottom:6px}}
+@media (max-width:380px){.onde .k{font-size:10px;letter-spacing:.04em}.onde .n{font-size:13px}.barra-q{column-gap:6px}.barra-q .acoes{gap:4px}.dica-desl{margin-bottom:6px}}
 .marca.tapa{visibility:hidden}
 .cv-alerta{width:15px;height:13.5px;margin-right:6px;vertical-align:-1.5px;color:var(--ouro)}
 html[data-tema="claro"] .cv-alerta{color:#8a5a00}
