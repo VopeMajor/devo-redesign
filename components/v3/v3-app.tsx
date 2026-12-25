@@ -27,6 +27,7 @@ import { arcadeKey } from '@/lib/devo/arcade/client'
 import type { CasaMapaPayload } from '@/lib/devo/casa-aparencia'
 import type { CatedralPayload } from '@/lib/devo/catedral'
 import type { CorpChat, CorpPayload } from '@/lib/devo/corporacoes'
+import type { SalaoAvaliacao, SalaoPayload } from '@/lib/devo/salao'
 import { type Boneco, bonecoInicial, ESPELHO_MINUTOS } from '@/lib/devo/casa-boneco'
 import { formatTempo, type EfeitoAplicado } from '@/lib/devo/dialogo/formato'
 import { lerCena, salvarPasso } from '@/components/devo/dialogo/cliente'
@@ -62,7 +63,7 @@ import './v3.css'
  */
 
 /** Telas que o quadro já tem. As outras abrem a versão atual. */
-const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas', 'poco', 'torres', 'casa', 'oficina', 'corporacoes'])
+const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas', 'poco', 'torres', 'casa', 'oficina', 'corporacoes', 'salao'])
 /** Nome da tela no v3 → id do sistema no jogo (os outros são iguais). */
 const PARA_JOGO: Record<string, string> = { status: 'virtudes', votos: 'record', perfil: 'record', igreja: 'casa', oficina: 'casa' }
 const DO_JOGO: Record<string, string> = { virtudes: 'status', record: 'votos', pulso: 'status' }
@@ -79,6 +80,8 @@ const COMODOS = ['sala', 'oficina', 'quarto', 'igreja', 'torre']
 const CENAS_V3 = new Set(['galo-casa', 'melissa-corporacoes'])
 /** O que a tela das Corporações pode pedir; o que é da equipe fica na Mesa. */
 const NA_CORP = new Set(['apresentacao.concluir', 'previa', 'entrar', 'pedido.cancelar', 'pedido.decidir', 'sair', 'membro.cargo', 'membro.remover', 'lideranca.passar', 'fundar', 'fundacao.cancelar', 'convite.enviar', 'convite.responder', 'convite.cancelar', 'carta.transferir', 'brasao.editar', 'lema.editar', 'recrutamento.publicar', 'papel.definir', 'chat.listar', 'chat.enviar'])
+/** O que a tela do Salão das Máscaras pode pedir; avaliar a Bandeja e os anúncios continua no painel da equipe. */
+const NO_SALAO = new Set(['apresentacao.concluir', 'aviso.lido', 'bandeja.enviar', 'bandeja.retirar', 'lance', 'mercado.vender', 'mercado.comprar', 'mercado.retirar', 'anuncio.criar', 'anuncio.retirar', 'abertura', 'fila'])
 const NO_DIALOGO: Record<string, string> = { escolher: 'escolha', efeito: 'efeito', concluir: 'concluir' }
 /** As fases da mesa de trocas, no nome que o quadro usa. */
 const FASE_TROCA: Record<TradeSession['stage'], string> = { placing: 'escolhe', waiting: 'espera', negotiating: 'negocia', revealing: 'revela', done: 'feita', abandoned: 'vazia' }
@@ -267,6 +270,7 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
   },
   catedral: () => pede<CatedralPayload>('/api/catedral'),
   corporacoes: () => pede<CorpPayload>('/api/corporacoes'),
+  salao: () => pede<SalaoPayload>('/api/salao'),
   jogos: async () => ({ jogos: (await pede<{ games: number }>(arcadeKey('stats'))).games }),
 }
 
@@ -661,6 +665,16 @@ function Palco() {
     }
     return { ...p, cenaVista: agora.current.cenaVista('melissa-corporacoes'), presas }
   }, [dispatch])
+  /** O Salão: soma ao pulso o que o servidor creditou (vendas, lances devolvidos) e busca as cartas que chegaram. */
+  const calendarioSalao = useRef<object | null>(null)
+  const lerSalao = useCallback(async () => {
+    const p = (await BUSCAS.salao()) as SalaoPayload
+    if (!p.liberado) return p
+    if (p.timeDeltaMs) dispatch({ type: 'ADD_TIME', ms: p.timeDeltaMs })
+    if (p.cartasPendentes) window.dispatchEvent(new Event(RESGATAR))
+    calendarioSalao.current = p.owner?.calendario ?? null
+    return { ...p, owner: !!p.owner }
+  }, [dispatch])
   const ponte = useMemo(
     () => ({
       estado: () => JSON.parse(fotoRef.current),
@@ -715,6 +729,7 @@ function Palco() {
             return { ok: true, d: m.novo ? { ...m, ap: bonecoInicial(null, saveRef.current.profile.gender) } : m }
           }
           if (k === 'corporacoes') return { ok: true, d: await lerCorp() }
+          if (k === 'salao') return { ok: true, d: await lerSalao() }
           return { ok: true, d: await BUSCAS[k]() }
         } catch (e) {
           return { ok: false, erro: e instanceof Error && e.name !== 'TypeError' ? e.message : 'Sem resposta do servidor. Confira a conexão.' }
@@ -978,6 +993,55 @@ function Palco() {
           // as duas respostas se perderam, mas a fundação está lá: foi cobrada
           dispatch({ type: 'ADD_TIME', ms: -p.custo * 60_000 })
           return { ok: true, d }
+        }
+      },
+      /** Salão das Máscaras: cada pedido volta com o estado novo. O que cobra leva um número: repetir não cobra duas vezes. */
+      salao: async (c: { action: string; [k: string]: unknown }) => {
+        if (!NO_SALAO.has(c.action)) return { ok: false, erro: 'Ação desconhecida.' }
+        const { action, carta, ...campos } = c
+        const semRede = { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' }
+        if (action === 'fila') {
+          try {
+            const f = await pede<SalaoAvaliacao>('/api/salao?view=avaliacao')
+            return { ok: true, lotes: f.lotes.length, anuncios: f.anuncios.length }
+          } catch {
+            return semRede
+          }
+        }
+        const sai = action === 'bandeja.enviar' || action === 'mercado.vender'
+        const copia = sai ? saveRef.current.inventory.find((x) => x.cardId === carta && !presasRef.current.has(x.uid)) : null
+        if (sai && !copia) return { ok: false, erro: 'Essa carta não está mais no seu inventário.' }
+        if (action === 'abertura' && !calendarioSalao.current) return { ok: false, erro: 'Só o Owner abre e fecha o Salão.' }
+        const [url, corpo] =
+          action === 'abertura'
+            ? ['/api/staff', { action: 'config.definir', key: 'salao.calendario', value: { ...calendarioSalao.current, forcar: c.forcar ?? null }, provisional: true }]
+            : ['/api/salao', { action, ...campos, ...(copia ? { uid: copia.uid } : {}), idem: crypto.randomUUID() }]
+        const manda = () => comPrazo(url as string, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) })
+        const estado = () => lerSalao().catch(() => null)
+        let repetiu = false
+        const denovo = () => {
+          repetiu = true
+          return manda()
+        }
+        try {
+          const { r, j } = await manda().catch(denovo).catch(denovo)
+          if (action === 'apresentacao.concluir' || action === 'aviso.lido') return { ok: r.ok }
+          const id = String(c.loteId ?? c.ofertaId ?? c.id ?? '')
+          let feito = r.ok && !!j?.ok
+          const ms = feito ? j.timeDeltaMs || (repetiu && j.repetido ? j.cobradoMs : 0) : 0
+          if (ms) dispatch({ type: 'ADD_TIME', ms })
+          const d = await estado()
+          // retirar duas vezes: a 2ª diz que já foi encerrado
+          if (!feito && repetiu && d?.liberado) {
+            if (action === 'bandeja.retirar') feito = d.meusLotes.some((x) => x.id === id && x.status === 'retirado')
+            if (action === 'mercado.retirar') feito = d.minhasOfertas.some((x) => x.id === id && x.status === 'retirada')
+            if (action === 'anuncio.retirar') feito = d.meusAnuncios.some((x) => x.id === id && x.status === 'retirado')
+          }
+          if (feito && copia) dispatch({ type: 'CARDS_REMOVE', uids: [copia.uid] })
+          await new Promise((ok) => window.setTimeout(ok, 60))
+          return feito ? { ok: true, ms, d } : { ok: false, erro: j?.error ?? 'O Salão não respondeu. Tente de novo.', d }
+        } catch {
+          return { ...semRede, d: await estado() }
         }
       },
       boneco: async (ap: Boneco) => {

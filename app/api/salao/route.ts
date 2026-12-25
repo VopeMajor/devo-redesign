@@ -25,6 +25,7 @@ export const dynamic = 'force-dynamic'
 /**
  * Salão das Máscaras (contrato: docs/redesign/FUNDACAO.md §12). Tudo decidido no servidor; o cliente só mostra.
  * GET  /api/salao                 → SalaoPayload ({ liberado: false, motivo } quando trancado)
+ * Repetir um pedido que cria algo (`idem` = uuid de quem pede) devolve o que já foi feito: { repetido, cobradoMs }.
  * GET  /api/salao?view=avaliacao  → SalaoAvaliacao (equipe: fila do especialista)
  * POST /api/salao { action }:
  *   'apresentacao.concluir' · 'aviso.lido'
@@ -71,19 +72,19 @@ export async function POST(req: Request) {
       case 'aviso.lido':
         return ok(await lerAvisoAnunciar(player.id))
       case 'bandeja.enviar':
-        return ok(await enviarBandeja(player.id, { uid: b.uid, lanceMinimo: b.lanceMinimo }))
+        return ok(await enviarBandeja(player.id, { uid: b.uid, lanceMinimo: b.lanceMinimo, idem: b.idem }))
       case 'bandeja.retirar':
         return ok(await retirarLote(player.id, b.loteId))
       case 'lance':
-        return ok(await darLance(player.id, { loteId: b.loteId, valor: b.valor }))
+        return ok(await darLance(player.id, { loteId: b.loteId, valor: b.valor, idem: b.idem }))
       case 'mercado.vender':
-        return ok(await venderMercado(player.id, { uid: b.uid, preco: b.preco }))
+        return ok(await venderMercado(player.id, { uid: b.uid, preco: b.preco, idem: b.idem }))
       case 'mercado.comprar':
         return ok(await comprarMercado(player.id, b.ofertaId))
       case 'mercado.retirar':
         return ok(await retirarOferta(player.id, b.ofertaId))
       case 'anuncio.criar':
-        return ok(await criarAnuncio(player.id, { tipo: b.tipo, titulo: b.titulo, texto: b.texto }))
+        return ok(await criarAnuncio(player.id, { tipo: b.tipo, titulo: b.titulo, texto: b.texto, idem: b.idem }))
       case 'anuncio.retirar':
         return ok(await retirarAnuncio(player.id, b.id))
       case 'avaliacao.lote':

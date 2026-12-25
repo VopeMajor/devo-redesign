@@ -138,6 +138,20 @@ async function creditar(c: PoolClient, input: { playerId: string; minutos: numbe
   return true
 }
 
+/**
+ * Pedido repetido porque a resposta se perdeu: quem pede manda o número dele (`idem`), que vira o id do que foi
+ * criado. A trava faz o segundo pedido esperar o primeiro terminar; quem já existe volta com o que foi cobrado.
+ */
+async function pedidoUnico(q: PoolClient, idem: unknown): Promise<string> {
+  const id = typeof idem === 'string' && UUID_RE.test(idem) ? idem.toLowerCase() : randomUUID()
+  await run(q, 'SELECT pg_advisory_xact_lock(hashtext($1))', [`salao:${id}`])
+  return id
+}
+const jaCobrado = async (q: PoolClient, chave: string) => {
+  const [m] = await run<{ minutos: number }>(q, 'SELECT minutos FROM salao_movimentos WHERE idem_key = $1', [chave])
+  return (m?.minutos ?? 0) * MIN
+}
+
 /* ------------------------------------------------------------------ Cartas do save */
 
 type CartaSave = { uid: string; cardId: string; rarity: Rarity }
@@ -488,7 +502,7 @@ const inteiro = (v: unknown) => {
  * Envia uma carta à Bandeja (pelo Shuffler): a carta sai do save, a taxa de divulgação do contrato é paga e o lote
  * fica "em avaliação de especialista". Raridade mínima, limite por jogador e lance mínimo vêm da configuração.
  */
-export async function enviarBandeja(playerId: string, input: { uid: unknown; lanceMinimo?: unknown }) {
+export async function enviarBandeja(playerId: string, input: { uid: unknown; lanceMinimo?: unknown; idem?: unknown }) {
   await requireUnlock(playerId, 'salao_mascaras')
   const c = await cfg()
   const pedido = input.lanceMinimo === undefined || input.lanceMinimo === null || input.lanceMinimo === '' ? c.bandeja.lance_minimo : inteiro(input.lanceMinimo)
@@ -496,6 +510,9 @@ export async function enviarBandeja(playerId: string, input: { uid: unknown; lan
     throw new RecordError(`O lance mínimo precisa ficar entre ${c.bandeja.lance_minimo} e ${SALAO_MAX_MIN} minutos.`)
   }
   return txAs(playerId, async (q) => {
+    const id = await pedidoUnico(q, input.idem)
+    const [ja] = await run<{ numero: number; card_uid: string }>(q, 'SELECT numero, card_uid FROM salao_lotes WHERE id = $1 AND seller_id = $2', [id, playerId])
+    if (ja) return { loteId: id, numero: ja.numero, uid: ja.card_uid, timeDeltaMs: 0, repetido: true, cobradoMs: await jaCobrado(q, `salao:lote:${id}:divulgacao`) }
     const contrato = await contratoDe(playerId, c, q)
     const [ativos] = await run<{ n: string }>(q, "SELECT count(*) AS n FROM salao_lotes WHERE seller_id = $1 AND status IN ('avaliacao', 'aprovado')", [playerId])
     if (Number(ativos?.n ?? 0) >= c.bandeja.max_por_jogador) {
@@ -505,7 +522,6 @@ export async function enviarBandeja(playerId: string, input: { uid: unknown; lan
     if (!atendeRaridade(carta.rarity, c.bandeja.raridade_minima)) {
       throw new RecordError(`O Salão só aceita cartas a partir da raridade ${RARIDADE_ROTULO[c.bandeja.raridade_minima]}.`, 400)
     }
-    const id = randomUUID()
     const timeDeltaMs = await debitar(q, { playerId, minutos: contrato.divulgacao, motivo: 'salao.divulgacao', ref: id, idem: `salao:lote:${id}:divulgacao`, reserva: c.bandeja.reserva_min })
     const [l] = await run<{ numero: number }>(
       q,
@@ -543,7 +559,7 @@ export async function retirarLote(playerId: string, loteId: unknown) {
  * ≥ maior lance + incremento (ou ≥ lance mínimo). O valor sai do pulso na hora; quem foi superado recebe o seu de
  * volta (livro-caixa). Quem cobre o próprio lance paga só a diferença.
  */
-export async function darLance(playerId: string, input: { loteId: unknown; valor: unknown }) {
+export async function darLance(playerId: string, input: { loteId: unknown; valor: unknown; idem?: unknown }) {
   await requireUnlock(playerId, 'salao_mascaras')
   const loteId = input.loteId
   if (typeof loteId !== 'string' || !UUID_RE.test(loteId)) throw new RecordError('Lote inválido.')
@@ -553,6 +569,9 @@ export async function darLance(playerId: string, input: { loteId: unknown; valor
   await liquidar().catch(() => 0)
   const { c, rel } = await relogio()
   return txAs(playerId, async (q) => {
+    const lanceId = await pedidoUnico(q, input.idem)
+    const [ja] = await run<{ valor: number }>(q, 'SELECT valor FROM salao_lances WHERE id = $1 AND player_id = $2', [lanceId, playerId])
+    if (ja) return { lanceId, valor: ja.valor, timeDeltaMs: 0, repetido: true, cobradoMs: await jaCobrado(q, `salao:lance:${lanceId}`) }
     const [l] = await run<{ seller_id: string; status: string; edicao: number | null; lance_minimo: number; incremento: number }>(
       q,
       'SELECT seller_id, status, edicao, lance_minimo, incremento FROM salao_lotes WHERE id = $1 FOR UPDATE',
@@ -570,7 +589,6 @@ export async function darLance(playerId: string, input: { loteId: unknown; valor
     )
     const minimo = top ? top.valor + l.incremento : l.lance_minimo
     if (valor < minimo) throw new RecordError(`O lance precisa ser de pelo menos ${minimo} minutos.`, 409)
-    const lanceId = randomUUID()
     const meu = top?.player_id === playerId
     const custo = meu ? valor - top.valor : valor
     const timeDeltaMs = await debitar(q, { playerId, minutos: custo, motivo: 'salao.lance', ref: loteId, idem: `salao:lance:${lanceId}`, reserva: c.bandeja.reserva_min })
@@ -586,17 +604,19 @@ export async function darLance(playerId: string, input: { loteId: unknown; valor
 
 /* ------------------------------------------------------------------ Mercado */
 
-export async function venderMercado(playerId: string, input: { uid: unknown; preco: unknown }) {
+export async function venderMercado(playerId: string, input: { uid: unknown; preco: unknown; idem?: unknown }) {
   await requireUnlock(playerId, 'salao_mascaras')
   const preco = inteiro(input.preco)
   if (!Number.isFinite(preco) || preco <= 0 || preco > SALAO_MAX_MIN) throw new RecordError(`O preço precisa ficar entre 1 e ${SALAO_MAX_MIN} minutos.`)
   const c = await cfg()
   return txAs(playerId, async (q) => {
+    const id = await pedidoUnico(q, input.idem)
+    const [ja] = await run<{ card_uid: string }>(q, 'SELECT card_uid FROM salao_mercado WHERE id = $1 AND seller_id = $2', [id, playerId])
+    if (ja) return { ofertaId: id, uid: ja.card_uid, repetido: true }
     const [ativas] = await run<{ n: string }>(q, "SELECT count(*) AS n FROM salao_mercado WHERE seller_id = $1 AND status = 'ativa'", [playerId])
     if (Number(ativas?.n ?? 0) >= c.bandeja.max_por_jogador) throw new RecordError(`Você já tem ${c.bandeja.max_por_jogador} cartas à venda no Mercado.`, 409)
     const contrato = await contratoDe(playerId, c, q)
     const carta = await retirarDoSave(q, playerId, input.uid)
-    const id = randomUUID()
     await run(
       q,
       'INSERT INTO salao_mercado (id, seller_id, card_uid, card_id, card_rarity, preco, comissao_pct) VALUES ($1, $2, $3, $4, $5, $6, $7)',
@@ -613,12 +633,14 @@ export async function comprarMercado(playerId: string, ofertaId: unknown) {
   const { c, rel } = await relogio()
   if (!rel.aberto) throw new RecordError('O Mercado só negocia durante a abertura do Salão.', 409)
   return txAs(playerId, async (q) => {
-    const [o] = await run<{ seller_id: string; status: string; card_id: string; preco: number; comissao_pct: string }>(
+    const [o] = await run<{ seller_id: string; status: string; card_id: string; preco: number; comissao_pct: string; comprador_id: string | null }>(
       q,
-      'SELECT seller_id, status, card_id, preco, comissao_pct FROM salao_mercado WHERE id = $1 FOR UPDATE',
+      'SELECT seller_id, status, card_id, preco, comissao_pct, comprador_id FROM salao_mercado WHERE id = $1 FOR UPDATE',
       [ofertaId],
     )
     if (!o) throw new RecordError('Oferta não encontrada.', 404)
+    // a própria compra, pedida de novo porque a resposta se perdeu
+    if (o.status === 'vendida' && o.comprador_id === playerId) return { carta: cartaNome(o.card_id), timeDeltaMs: 0, repetido: true, cobradoMs: await jaCobrado(q, `salao:oferta:${ofertaId}:pagamento`) }
     if (o.status !== 'ativa') throw new RecordError('Essa carta já foi vendida ou retirada.', 409)
     if (o.seller_id === playerId) throw new RecordError('Você não pode comprar a própria carta.', 403)
     const timeDeltaMs = await debitar(q, { playerId, minutos: o.preco, motivo: 'salao.compra', ref: ofertaId, idem: `salao:oferta:${ofertaId}:pagamento`, reserva: c.bandeja.reserva_min })
@@ -652,7 +674,7 @@ function textoAnuncio(v: unknown, min: number, max: number, campo: string) {
 }
 
 /** Proposta (sem custo) ou propaganda (custo em Tempo). Vai para a avaliação da equipe antes de aparecer. */
-export async function criarAnuncio(playerId: string, input: { tipo: unknown; titulo: unknown; texto: unknown }) {
+export async function criarAnuncio(playerId: string, input: { tipo: unknown; titulo: unknown; texto: unknown; idem?: unknown }) {
   await requireUnlock(playerId, 'salao_mascaras')
   const tipo = input.tipo === 'propaganda' ? 'propaganda' : input.tipo === 'proposta' ? 'proposta' : null
   if (!tipo) throw new RecordError('Tipo de anúncio inválido.')
@@ -660,9 +682,11 @@ export async function criarAnuncio(playerId: string, input: { tipo: unknown; tit
   const texto = textoAnuncio(input.texto, 3, 600, 'O texto')
   const c = await cfg()
   return txAs(playerId, async (q) => {
+    const id = await pedidoUnico(q, input.idem)
+    const [ja] = await run(q, 'SELECT 1 FROM salao_anuncios WHERE id = $1 AND autor_id = $2', [id, playerId])
+    if (ja) return { anuncioId: id, timeDeltaMs: 0, repetido: true, cobradoMs: await jaCobrado(q, `salao:anuncio:${id}:custo`) }
     const [pend] = await run<{ n: string }>(q, "SELECT count(*) AS n FROM salao_anuncios WHERE autor_id = $1 AND status = 'pendente'", [playerId])
     if (Number(pend?.n ?? 0) >= 3) throw new RecordError('Você já tem 3 anúncios aguardando avaliação.', 409)
-    const id = randomUUID()
     const custo = tipo === 'propaganda' ? c.anuncios.custo_propaganda : 0
     const timeDeltaMs = custo ? await debitar(q, { playerId, minutos: custo, motivo: 'salao.propaganda', ref: id, idem: `salao:anuncio:${id}:custo`, reserva: c.bandeja.reserva_min }) : 0
     await run(q, 'INSERT INTO salao_anuncios (id, autor_id, tipo, titulo, texto, custo) VALUES ($1, $2, $3, $4, $5, $6)', [id, playerId, tipo, titulo, texto, custo])
