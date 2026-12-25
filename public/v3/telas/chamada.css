@@ -5,13 +5,13 @@
 .ch-veu .ml-fig{-webkit-mask:none;mask:none}.ch-veu .ml-fig img{box-sizing:content-box;padding:0 40px;margin:0 -40px;max-width:none;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
 .ch-veu .ml-fig img{-webkit-mask:linear-gradient(#000 68%,transparent 97%);mask:linear-gradient(#000 68%,transparent 97%);opacity:.82;filter:saturate(.58) brightness(1.14) contrast(.96) drop-shadow(0 0 1px rgba(214,233,255,.95)) drop-shadow(0 0 20px rgba(96,156,245,.6))}
 .ch-veu .ml-fig>:is(i,b){position:absolute;inset:8% auto 0 6%;width:88%;height:92%;mix-blend-mode:normal;pointer-events:none}.ch-veu .ml-fig.larga>:is(i,b){width:123.2%}
-.ch-veu .ml-fig>i{background:linear-gradient(transparent 0 44%,rgba(190,220,255,.75) 50%,transparent 56%) 0 -120%/100% 260% no-repeat,repeating-linear-gradient(0deg,rgba(14,14,18,.5) 0 1px,transparent 1px 4px);-webkit-mask:var(--fig) 50% 100%/contain no-repeat,linear-gradient(transparent 34%,#000 74%,transparent 98%);mask:var(--fig) 50% 100%/contain no-repeat,linear-gradient(transparent 34%,#000 74%,transparent 98%);-webkit-mask-composite:source-in;mask-composite:intersect;animation:chVarre 5.2s linear infinite}
+.ch-veu .ml-fig>i{overflow:hidden;background:repeating-linear-gradient(0deg,rgba(14,14,18,.5) 0 1px,transparent 1px 4px);-webkit-mask:var(--fig) 50% 100%/contain no-repeat,linear-gradient(transparent 34%,#000 74%,transparent 98%);mask:var(--fig) 50% 100%/contain no-repeat,linear-gradient(transparent 34%,#000 74%,transparent 98%);-webkit-mask-composite:source-in;mask-composite:intersect}.ch-veu .ml-fig>i::before{content:"";position:absolute;inset:0 0 auto;height:31%;background:linear-gradient(transparent,rgba(190,220,255,.75) 50%,transparent);transform:translateY(-302%);animation:chVarre 5.2s linear infinite}
 .ch-veu .ml-fig>b{background:var(--fig) 50% 100%/contain no-repeat;filter:brightness(1.8) saturate(.3);opacity:0;animation:chTreme 6.4s steps(1) infinite}
 /* o projetor: peça em aço gravado (img-corp/projetor), a luz sai da lente; a borda da frente passa por cima do vestido */
 .ch-veu .ml-fig>em{position:absolute;left:6%;width:88%;pointer-events:none}.ch-veu .ml-fig.larga>em{width:123.2%}
 .ch-veu .ml-fig img,.ch-veu .ml-fig>:is(i,b,em){top:-6%;bottom:auto;height:92%}
 /* o azul do holograma: tinge a cor sem mexer no traço, mais forte embaixo, onde ela vira luz */
-.ch-veu .ml-fig>em{mix-blend-mode:color;background:linear-gradient(rgba(92,146,232,.24),rgba(78,136,236,.34) 50%,rgba(60,124,242,.8));-webkit-mask:var(--fig) 50% 100%/contain no-repeat,linear-gradient(#000 72%,transparent 97%);mask:var(--fig) 50% 100%/contain no-repeat,linear-gradient(#000 72%,transparent 97%);-webkit-mask-composite:source-in;mask-composite:intersect}
+.ch-veu .ml-fig>em{mix-blend-mode:color;background:linear-gradient(rgba(92,146,232,.15),rgba(78,136,236,.22) 50%,rgba(60,124,242,.66));-webkit-mask:var(--fig) 50% 100%/contain no-repeat,linear-gradient(#000 72%,transparent 97%);mask:var(--fig) 50% 100%/contain no-repeat,linear-gradient(#000 72%,transparent 97%);-webkit-mask-composite:source-in;mask-composite:intersect}
 .ml-fig>u{position:absolute;left:50%;translate:-50% 0;pointer-events:none;text-decoration:none}
 .ml-fig .base{bottom:0;width:76%;aspect-ratio:871/443;background:url(../img-corp/projetor.webp) 50%/100% 100% no-repeat}.ml-fig .base.f{background-image:url(../img-corp/projetor-f.webp)}
 .ml-fig .base:not(.f)::before{content:"";position:absolute;z-index:-1;inset:58% -9% -12%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent)}
@@ -25,8 +25,9 @@
 .ml-fig .po{bottom:28%;width:46%;height:56%;overflow:hidden;-webkit-mask:linear-gradient(0deg,transparent,#000 14% 40%,transparent 92%);mask:linear-gradient(0deg,transparent,#000 14% 40%,transparent 92%)}
 .ml-fig .po::before{content:"";position:absolute;inset:0 0 -100%;background:radial-gradient(circle 1.6px at 12% 20%,#d9eaff 60%,transparent),radial-gradient(circle 1.1px at 28% 62%,#d9eaff 60%,transparent),radial-gradient(circle 1.8px at 44% 8%,#9cc8ff 60%,transparent),radial-gradient(circle 1.2px at 61% 44%,#d9eaff 60%,transparent),radial-gradient(circle 1.6px at 76% 78%,#9cc8ff 60%,transparent),radial-gradient(circle 1.1px at 90% 30%,#d9eaff 60%,transparent);background-size:100% 50%;animation:chPo 7s linear infinite}
 @keyframes chLente{50%{opacity:.7}}@keyframes chFeixe{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}@keyframes chGira{to{rotate:360deg}}@keyframes chPo{to{transform:translateY(-50%)}}
-@media (min-width:761px){.ch-veu .ml-fig{bottom:calc(var(--cxh,248px) + 26px);width:min(620px,57vh)}}
-@keyframes chVarre{0%{background-position:0 130%,0 0}70%,100%{background-position:0 -30%,0 0}}
+@media (min-width:761px){.ch-veu .ml-fig{bottom:calc(var(--cxh,248px) + 36px);width:min(620px,55vh)}}
+@media (max-width:760px){.ml-fig .aro{width:74%}.ch-veu .ml-fig{margin-bottom:10px}}
+@keyframes chVarre{0%{transform:translateY(-302%)}70%,100%{transform:translateY(524%)}}
 @keyframes chTreme{0%,61%,65%,100%{opacity:0}62%{opacity:.75;clip-path:inset(38% 0 55% 0);transform:translateX(7px)}63%{opacity:.7;clip-path:inset(63% 0 31% 0);transform:translateX(-9px)}64%{opacity:.6;clip-path:inset(20% 0 76% 0);transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.ch-veu .ml-fig *,.ch-veu .ml-fig ::before,.ch-veu .ml-fig ::after{animation:none}}html.foto .ch-veu .ml-fig *,html.foto .ch-veu .ml-fig ::before,html.foto .ch-veu .ml-fig ::after{animation:none}
 .ch-veu .ml-fig.liga{animation-fill-mode:backwards}
@@ -87,3 +88,12 @@
   .ch-veu .au-fala{font-size:15px;line-height:1.4}.ch-noite{right:auto;bottom:0;width:41vw;-webkit-mask:linear-gradient(90deg,#000 86%,transparent);mask:linear-gradient(90deg,#000 86%,transparent)}.ch-cel{left:70%}.ch-moedas{left:50%}.ch-jan{left:26%}.ch-jan{top:52px;height:calc(76cqh - 52px)}.ch-veu .ml-esc button{min-height:44px}
 }
 @media (prefers-reduced-motion:reduce){.ch-ev article,.ch-cel u,.ch-moedas li,.pisca .ch-breu{animation:none!important}.ch-cel,.ch-cel .tela,.ch-moedas,.ch-breu{transition:none}}
+
+/* a base é matéria e já está lá: é a Melissa que sobe da lente ao ligar e volta para ela ao desligar */
+.ch-veu .ml-fig:is(.liga,.desliga){animation:none;opacity:1}
+.ch-veu .ml-fig.liga .base{animation:chSurge .3s var(--ease) backwards}
+.ch-veu .ml-fig.liga>:is(img,em,.cone){animation:chErgue .75s var(--ease) .25s backwards}
+.ch-veu .ml-fig.liga>:is(i,.po,.aro){animation:chSurge .5s ease-out .55s backwards}
+.ch-veu .ml-fig.desliga>:not(.base){animation:chRecolhe .42s ease-in forwards}.ch-veu .ml-fig.desliga .base{animation:chSome .3s ease-in .38s forwards}
+@keyframes chErgue{from{clip-path:inset(100% -20% 0);filter:brightness(3)}}@keyframes chRecolhe{to{clip-path:inset(100% -20% 0);opacity:0}}@keyframes chSurge{from{opacity:0}}@keyframes chSome{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ch-veu .ml-fig.desliga{opacity:0}}

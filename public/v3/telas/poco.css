@@ -271,10 +271,10 @@ html[data-tema="claro"] :is(.t-poco,.po-veu){--r-comum:#53647b;--r-incomum:#0b6b
 .t-poco .abismo{--u:calc(var(--pw)/2048);--rc:#ffe2a6;position:relative;isolation:isolate;width:100%;height:calc(var(--pw)*.6);margin:0}
 .t-poco .poco-arte{position:absolute;left:50%;top:50%;width:var(--pw);aspect-ratio:4/3;translate:-50.7% -48.5%;pointer-events:none}
 .t-poco .poco-arte>*{position:absolute}
-.t-poco .poco-arte .grav{inset:0;background:var(--po-f) 50%/100% 100% no-repeat}
+.t-poco .poco-arte .grav{inset:0;-webkit-mask:radial-gradient(closest-side,#000 60%,transparent 99%);mask:radial-gradient(closest-side,#000 60%,transparent 99%);background:var(--po-f) 50%/100% 100% no-repeat}
 .t-poco{--po-f:url(../img-poco/poco-e.webp);--po-r:url(../img-poco/roda-e.webp);--po-m:url(../img-poco/manivela-e.webp);--po-c:url(../img-poco/corrente-e.webp);--po-luz:255,238,204}
 html[data-tema="claro"] .t-poco{--po-f:url(../img-poco/poco-c.webp);--po-r:url(../img-poco/roda-c.webp);--po-m:url(../img-poco/manivela-c.webp);--po-c:url(../img-poco/corrente-c.webp);--po-luz:196,160,92}
-@media (max-width:760px){.t-poco{--po-f:url(../img-poco/poco-e-m.webp)}html[data-tema="claro"] .t-poco{--po-f:url(../img-poco/poco-c-m.webp)}}
+@media (max-width:760px),(max-height:520px){.t-poco{--po-f:url(../img-poco/poco-e-m.webp)}html[data-tema="claro"] .t-poco{--po-f:url(../img-poco/poco-c-m.webp)}}
 /* a roldana: o desenho desentortado gira em círculo e volta à perspectiva; os braços da manivela ficam parados por cima */
 .t-poco .poco-arte .roda{left:calc(1253.7*var(--u));top:calc(599.1*var(--u));width:calc(122.6*var(--u));height:calc(150*var(--u));container-type:size}
 .t-poco .roda i{position:absolute;left:0;top:0;width:100cqw;height:100cqw;transform-origin:0 0;transform:scaleY(1.2236)}
@@ -292,13 +292,16 @@ html[data-tema="claro"] .t-poco{--po-f:url(../img-poco/poco-c.webp);--po-r:url(.
 @keyframes poFagulha{to{transform:translateY(-50%)}}
 /* a boca: o que desce some atrás da borda de pedra */
 .t-poco .corda{left:calc(712*var(--u));top:calc(566*var(--u));width:calc(656*var(--u));height:calc(482*var(--u));overflow:hidden;border-radius:0 0 50% 50%/0 0 9.4% 9.4%}
-.t-poco .corda .vai{position:absolute;left:50%;top:0;width:calc(214*var(--u));margin-left:calc(-107*var(--u));transform-origin:50% 0}
+.t-poco .corda .vai{transition:translate .9s var(--ease);position:absolute;left:50%;top:0;width:calc(214*var(--u));margin-left:calc(-107*var(--u));transform-origin:50% 0}
 .t-poco .corda .cadeia{position:absolute;left:50%;top:calc(-612*var(--u));width:calc(39*var(--u));height:calc(780*var(--u));translate:-50% 0;background:var(--po-c) 50% 100%/100% auto no-repeat}
-.t-poco .corda .balde{position:absolute;left:0;top:calc(150*var(--u));width:100%;overflow:visible}
+.t-poco .corda .balde{position:absolute;left:0;top:calc(150*var(--u));width:100%;aspect-ratio:48/58;background:var(--po-b,url(../img-poco/balde-madeira.webp)) 50%/100% 100% no-repeat}
+.t-poco .corda .balde svg{display:block;width:100%;overflow:visible}.t-poco .raio .nev{filter:blur(1.6px)}
+.t-poco .abismo[data-balde="ferro"]{--po-b:url(../img-poco/balde-ferro.webp)}.t-poco .abismo[data-balde="cobre"]{--po-b:url(../img-poco/balde-cobre.webp)}.t-poco .abismo[data-balde="prata"]{--po-b:url(../img-poco/balde-prata.webp)}
 .t-poco .corda .pende{animation:poBalanca 5.2s ease-in-out infinite;transform-origin:50% 0}
 @keyframes poBalanca{0%,100%{rotate:-1.1deg}50%{rotate:1.1deg}}
 .t-poco .abismo.desce .pende,.t-poco .abismo.subindo .pende{animation:none}
 .t-poco .abismo.desce .vai{translate:0 calc(400*var(--u));transition:translate 1.1s cubic-bezier(.45,0,.7,.4)}
+.t-poco .abismo.cheio .vai{translate:0 calc(400*var(--u))}
 .t-poco .abismo.subindo .vai{transition:translate 1.3s cubic-bezier(.2,.65,.25,1)}
 .t-poco .corda :is(.raio,.boca-luz,.boca-agua,.pingos){opacity:0}
 .t-poco .abismo.cheio .boca-luz{opacity:.55}
@@ -326,7 +329,7 @@ html[data-tema="claro"] .t-poco{--po-f:url(../img-poco/poco-c.webp);--po-r:url(.
 @media (max-width:1300px) and (min-width:761px){.t-poco .abismo{--pw:min(680px,calc((100vh - 300px)*1.28))}}
 @media (max-width:760px){.t-poco .abismo{--pw:min(118vw,calc((100dvh - 500px)*1.72));height:calc(var(--pw)*.60)}.t-poco .poco-centro{overflow:visible}}
 .t-poco .poco-centro .mostrador{margin-top:0}
-@media (prefers-reduced-motion:reduce){.t-poco .abismo :is(.brilho,.fagulhas,.pende,.on,.re,b,.raio,.pingos circle),.t-poco .fagulhas::before,.t-poco .roda i::before{animation:none!important;transition:none!important}.t-poco .tona .on:first-child{opacity:.4}.t-poco .abismo:is(.desce,.subindo) .vai{transition:none}.t-poco .fagulhas{display:none}}
+@media (prefers-reduced-motion:reduce){.t-poco .abismo :is(.brilho,.fagulhas,.pende,.on,.re,b,.raio,.pingos circle),.t-poco .fagulhas::before,.t-poco .roda i::before{animation:none!important;transition:none!important}.t-poco .tona .on:first-child{opacity:.4}.t-poco .abismo .vai.vai{transition:none}.t-poco .fagulhas{display:none}}
 /* celular deitado: o poço de um lado, a manivela do outro; a sonda vem embaixo */
 @media (max-height:520px) and (orientation:landscape) and (min-width:761px){
   .t-poco .po-mais span small{white-space:nowrap}
@@ -336,9 +339,15 @@ html[data-tema="claro"] .t-poco{--po-f:url(../img-poco/poco-c.webp);--po-r:url(.
   .t-poco .manivela{flex:0 1 250px;gap:6px;margin:0}.t-poco .mostrador.mostrador{width:104px;height:104px;margin:0}
 }
 @media (max-height:520px) and (orientation:landscape) and (max-width:760px){
-  .t-poco .pg{justify-content:flex-start;align-content:start}.t-poco .poco-centro.poco-centro{margin-block:0 auto;height:auto;flex:0 0 100%}
-  .t-poco .poco-centro{flex-direction:row;align-items:flex-start;justify-content:center;gap:8px}
-  .t-poco .abismo{--pw:min(48vw,330px);flex:none;width:calc(var(--pw)*.94);height:calc(var(--pw)*.72)}
-  .t-poco .abismo{--pw:min(44vw,320px)}.t-poco .manivela{flex:0 0 324px;width:324px;gap:6px;margin:0}.t-poco .mostrador.mostrador{width:92px;height:92px;margin:0}
+  .t-poco .poco-centro.poco-centro{flex:0 0 100%;flex-direction:row;align-items:center;justify-content:center;gap:8px;height:auto;margin-block:0 auto}
+  .t-poco .abismo{--pw:min(44vw,calc((100dvh - 196px)*1.44));flex:none;width:calc(var(--pw)*.94);height:calc(var(--pw)*.68)}
+  .t-poco .manivela{flex:0 0 324px;width:324px;gap:2px;margin:0}.t-poco .mostrador.mostrador{width:74px;height:74px;margin:0}.t-poco .mostrador .leit small{display:none}
+  .t-poco .manivela .rodadas{margin:0}.t-poco .manivela .bt{min-height:44px;height:44px;margin:0}.t-poco .manivela .dica{margin:2px 0 0;font-size:13px;line-height:1.2;min-height:0}
 }
 .t-poco .po-mais small{white-space:nowrap}
+.t-poco .dica{text-wrap:balance}
+/* o mostrador ganha a moldura gravada e um fundo que o separa do chão de pedra */
+.t-poco .mostrador::before{content:"";position:absolute;inset:-9%;background:var(--m2,#e4dac8);-webkit-mask:url(../gravura/aro-tinta.webp) 50%/100% no-repeat;mask:url(../gravura/aro-tinta.webp) 50%/100% no-repeat}
+.t-poco .mostrador::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:50%;background:radial-gradient(closest-side,#121215 92%,transparent)}html[data-tema="claro"] .t-poco .mostrador::after{background:radial-gradient(closest-side,#f4f2ee 92%,transparent)}
+/* com uma janela por cima ou em outra página, o poço descansa */
+[inert] .t-poco .abismo :is(.brilho,.pende,.on),[inert] .t-poco .fagulhas::before,.t-poco .poco-centro[inert] :is(.brilho,.pende,.on),.t-poco .poco-centro[inert] .fagulhas::before{animation-play-state:paused!important}

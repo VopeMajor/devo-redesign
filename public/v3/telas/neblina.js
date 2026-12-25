@@ -3,10 +3,10 @@
    O palco anda com a história: a rua se aproxima, a moeda cai na água, a figura sai da neblina e volta para ela. */
 (function () {
   const { SOM, calmo } = SIS, IT = '/images/poco/itens/', esc = t => PONTE.limpa(t);
-  const ARTE = { rua: 'rua', poco: 'poco', figura: 'vulto', mao: 'mao', partiu: 'poco' };
+  const ARTE = { rua: 'rua', poco: 'poco', figura: 'figura', mao: 'palma', partiu: 'poco' };
   // o que se joga no poço, por opção da primeira escolha
   const JOGA = { 1: IT + 'dracma-comum-128.webp', 4: IT + 'lixo-tampa-128.webp' }, TAMPA = '4';
-  const img = n => `/v3/img-poco/neb-${n}${matchMedia('(max-width:760px)').matches ? '-m' : ''}.webp`;
+  const img = n => `/v3/img-poco/neb-${n}${matchMedia('(max-width:760px),(max-height:520px)').matches ? '-m' : ''}.webp`;
   const NEVOA = '<div class="nb-nv" aria-hidden="true"><i></i><i></i><i></i></div>';
 
   /** abre a cena; `aoFim(recebeu)` diz se a moeda chegou. */
@@ -26,7 +26,7 @@
       const q = document.createElement('div'), velho = atual; q.className = `nb-q ${arte}`;
       q.innerHTML = `<div class="nb-arte" style="background-image:url(${img(arte)})">${arte === 'poco' ? '<span class="brilho"></span><span class="ondas"><i></i><i></i><i></i></span>' : ''}</div>`; atual = q;
       // a arte entra pronta: enquanto baixa, a neblina cobre
-      const im = new Image(); S.J.classList.add('densa'); let foi = false; const entra = () => { if (foi || atual !== q) return; foi = true; P.append(q); void q.offsetWidth; q.classList.add('vem'); S.J.classList.remove('densa'); if (velho) { velho.classList.add('sai'); depois(() => velho.remove(), quieto ? 0 : 1500) } };
+      const im = new Image(); S.J.classList.add('densa'); let foi = false; const entra = () => { if (foi || atual !== q) return; foi = true; P.append(q); void q.offsetWidth; q.classList.add('vem'); S.J.classList.remove('densa'); P.querySelectorAll('.nb-q').forEach(v => { if (v !== q) { v.classList.add('sai'); depois(() => v.remove(), quieto ? 0 : 1500) } }) };
       im.onload = im.onerror = () => velho && !quieto ? depois(entra, 420) : entra(); im.src = img(arte); depois(entra, 4000);
       const px = NOS.slice(n + 1).find(x => x.palco && ARTE[x.palco] !== arte); if (px) new Image().src = img(ARTE[px.palco]);
     }
@@ -62,21 +62,25 @@
       const b = e.target.closest('button'); if (!b || performance.now() - nasceu < 400) return;
       if (b.getAttribute('aria-disabled') === 'true') { SOM.tocar('erro', .5); return }
       SOM.tocar('seleciona', .7); if ('volta' in b.dataset) { lista = null; return pinta() }
-      if (b.dataset.m) { const o = lista; cai(especiais[+b.dataset.m].img); return segue(o.ir) }
+      if (b.dataset.m) { const o = lista; nasceu = Infinity; cai(especiais[+b.dataset.m].img); return depois(() => segue(o.ir), quieto ? 0 : 1300) }
       const o = no().opcoes[+b.dataset.i]; if (o.mostrarMoedas) { lista = o; return pinta() }
       if (no().id === 'moeda-escolha' && JOGA[o.id]) cai(JOGA[o.id], o.id === TAMPA);
       if (o.resposta && o.resposta.length) { fila = { falas: [...o.resposta], ir: o.ir }; return pinta() } segue(o.ir);
     };
     Q('#nbS').onclick = () => {
-      if (performance.now() - ult < 120 || !fala()) return; ult = performance.now(); if (!inteiro) return escreve.tudo();
+      if (performance.now() - ult < 120 || !fala()) return; ult = performance.now(); if (!inteiro) { escreve.tudo(); if (moeda !== 'erro') return }
       if (no().tipo === 'moeda' && moeda !== 'ok') { if (moeda === 'erro') pede(); return } SOM.tocar('passa', .4);
       if (fila) { fila.falas.shift(); return fila.falas.length ? pinta() : segue(fila.ir) } segue();
     };
-    async function pede() {
-      if (moeda === 'pedindo') return moeda === 'ok'; moeda = 'pedindo'; Q('#nbE').textContent = ''; bt('Aguarde…', false); const r = await PONTE.poco({ action: 'apresentacao.concluir' }); if (!S.viva()) { recebeu = recebeu || r.ok; return r.ok }
-      moeda = r.ok ? 'ok' : 'erro'; if (!r.ok) { Q('#nbE').textContent = 'A moeda não chegou. Verifique a conexão.'; bt('Tentar de novo'); SOM.tocar('erro', .5); return false }
-      recebeu = true; bt('Continuar'); if (no().tipo === 'moeda') { Q('#nbI').innerHTML = `<i></i><img src="${IT}dracma-incomum-256.webp" alt="">`; Q('#nbI').classList.add('on'); SOM.tocar('premio', .8) } return true;
+    // um pedido por vez; o botão da conversa só fala da moeda quando a fala é a dela
+    let indo = null; const naMoeda = () => no().tipo === 'moeda', pede = () => { if (naMoeda()) bt('Aguarde…', false); return indo || (indo = busca().finally(() => { indo = null })) };
+    async function busca() {
+      moeda = 'pedindo'; Q('#nbE').textContent = ''; const r = await PONTE.poco({ action: 'apresentacao.concluir' }); if (!S.viva()) { recebeu = recebeu || r.ok; return r.ok }
+      moeda = r.ok ? 'ok' : 'erro'; if (!r.ok) { Q('#nbE').textContent = 'A moeda não chegou. Verifique a conexão.'; if (naMoeda()) bt('Tentar de novo'); SOM.tocar('erro', .5); return false }
+      recebeu = true; if (naMoeda()) { bt('Continuar'); Q('#nbI').innerHTML = `<i></i><img src="${IT}dracma-incomum-256.webp" alt="">`; Q('#nbI').classList.add('on'); SOM.tocar('premio', .8) } return true;
     }
+    // tocar em qualquer ponto da cena também avança, como sempre foi
+    S.J.addEventListener('click', e => { if (!e.target.closest('button') && fala() && moeda !== 'erro' && Q('#nbS').getAttribute('aria-disabled') !== 'true') Q('#nbS').click() });
     // "Pular" também busca a moeda antes de fechar; "Sair" deixa a cena para a próxima visita
     const sai = async () => { if (!podePular || recebeu) return S.fecha(); if (saindo) return; saindo = true; const X = Q('#nbX'); X.textContent = 'Aguarde…'; const ok = await pede(); saindo = false; if (S.viva()) { if (ok) return S.fecha(); X.textContent = 'Pular' } };
     Q('#nbX').onclick = sai; S.J._esc = () => S.fecha();
