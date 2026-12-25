@@ -202,6 +202,13 @@ await test('prêmios do check-in', async () => {
   assert((await reg('cfg'))[0].x.includes('45 min de Tempo'), 'registro'); ok200(await sv(ciclo.premios, r2), 'volta')
 })
 
+await test('Registro das regras do check-in diz a escolha', async () => {
+  const [antes] = await q("SELECT value, provisional FROM devo_config WHERE key = 'calendario.checkin.regras'")
+  const manda = (b) => owner.post('/api/calendario', { action: 'regras', ppVirtudePadrao: 'paus', ...b })
+  ok200(await manda({ falta: 'pausa', ppVirtude: 'arcano' }), 'regras'); eq((await reg('cal'))[0].x, 'Faltar só pausa a sequência. P.P. na Virtude do Arcano.', 'arcano')
+  ok200(await manda({ falta: 'reinicia', ppVirtude: 'ouros' }), 'regras'); eq((await reg('cal'))[0].x, 'Faltar recomeça a sequência. P.P. em Ouros.', 'ouros')
+  if (antes) await q("UPDATE devo_config SET value = $1, provisional = $2 WHERE key = 'calendario.checkin.regras'", [JSON.stringify(antes.value), antes.provisional])
+})
 await test('receitas: criar uma vez só, sem combinação repetida, marca e apagar', async () => {
   const id = randomUUID(), r = { action: 'receita.salvar', id, novo: true, materiais: ['rei-copas', 'rei-copas'], resultado: '', minutos: 60, espera: 120, ativa: true }
   const cs = (await owner.get('/api/poco?view=premios')).json.cartas; r.materiais = [cs[0].id, cs[1].id, cs[1].id]; r.resultado = cs[2].id

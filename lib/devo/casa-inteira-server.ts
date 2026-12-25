@@ -353,7 +353,7 @@ export async function lerRegistro(atorId: string, assunto: string | null) {
       case 'virtudes.arcano_escolhido': return [quem, `${arcano(d.arcano)}. ${f('origem').replace('Deadly Vote #', 'Deadly Vote № ')}${f('origem') ? '.' : ''}`]
       case 'virtudes.arcano_texto': return [arcano(r.ref), d.restaurado ? 'O texto original voltou.' : '']
       case 'calendario.evento.criado': case 'calendario.evento.editado': case 'calendario.evento.removido': return [f('titulo'), f('inicio') ? `${dataBr(f('inicio'))}${f('fim') && f('fim') !== f('inicio') ? ` a ${dataBr(f('fim'))}` : ''}.` : '']
-      case 'calendario.regras': return ['', `${d.falta === 'reinicia' ? 'Faltar recomeça a sequência' : 'Faltar só pausa a sequência'}. P.P. ${d.ppVirtude === 'arcano' ? 'na Virtude do Arcano' : `em ${VIRT[f('ppVirtude')] ?? 'Virtude'}`}.`]
+      case 'calendario.regras': return ['', `${d.falta === 'reinicia' ? 'Faltar recomeça a sequência' : 'Faltar só pausa a sequência'}. P.P. ${d.pp_virtude === 'arcano' ? 'na Virtude do Arcano' : `em ${VIRT[f('pp_virtude')] ?? 'Virtude'}`}.`]
       case 'corporacao.aprovada': case 'corporacao.recusada': case 'corporacao.classificada': return [f('nome'), frase([r.action.endsWith('classificada') ? { oficial: 'Oficial', necro: 'Necro-Corporação' }[f('classificacao')] ?? f('classificacao') : '', r.action.endsWith('recusada') && d.devolvido ? 'O Tempo pago voltou' : '', f('nota') ? `Parecer: ${f('nota')}` : '', quem ? `Fundada por ${quem}` : ''].filter(Boolean))]
       case 'convite.gerado': case 'convite.revogado': return [f('nota'), frase([`Para ${cargo(d.papel)}`, d.teste ? 'Conta de teste' : ''].filter(Boolean))]
       default: return [quem, motivo]
