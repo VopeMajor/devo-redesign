@@ -2,12 +2,13 @@
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
   /* quem lê .matches durante o resize faz o navegador engolir o aviso de mudança (ao girar o aparelho, a tela ficava com o desenho da medida antiga): aqui o aviso que faltou é dado no quadro seguinte */
-  const mede = window.matchMedia.bind(window), VIVAS = new Set();
+  const mede = window.matchMedia.bind(window), VIVAS = new Set(), FEITAS = new Map();
   window.matchMedia = q => {
+    if (FEITAS.has(q)) return FEITAS.get(q);
     const m = mede(q), L = new Set(), poe = m.addEventListener.bind(m), tira = m.removeEventListener.bind(m), dado = { m, foi: m.matches }; m.addEventListener('change', () => dado.foi = m.matches);
     m.addEventListener = (t, f, o) => { if (t === 'change') { L.add(f); VIVAS.add(dado) } poe(t, f, o) };
     m.removeEventListener = (t, f, o) => { if (t === 'change') { L.delete(f); if (!L.size) VIVAS.delete(dado) } tira(t, f, o) };
-    return m;
+    FEITAS.set(q, m); return m;
   };
   let qM = 0; addEventListener('resize', () => { cancelAnimationFrame(qM); qM = requestAnimationFrame(() => [...VIVAS].forEach(d => { if (d.m.matches !== d.foi) { d.foi = d.m.matches; d.m.dispatchEvent(new MediaQueryListEvent('change', { matches: d.foi, media: d.m.media })) } })) });
   const calmo = matchMedia('(prefers-reduced-motion: reduce)');

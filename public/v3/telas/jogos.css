@@ -335,7 +335,7 @@ html[data-tema="claro"] .jo-vt small{color:#4a607c}
   .t-jogos .jo-mesa{overflow:clip}
   .jo-faixa:has(.fx-p){display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px}.fx-s.so{padding:0;justify-content:center;display:grid;place-items:center}.fx-s.so img{margin:0}
 }
-@media (max-width:374px){.jo-faixa .fx-p small{display:none}.jo-faixa:has(.fx-p){grid-template-columns:minmax(0,1fr) 44px}}
+@media (max-width:374px){.jo-faixa .fx-p small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.jo-faixa:has(.fx-p){grid-template-columns:minmax(0,1fr) 44px}}
 
 /* ================= a banca do Javali: sala, corrimão, feltro e cartelas (medidas em geo() e mede()) ================= */
 .jo-cena{background:#110e0f;--sala:url(../img-jogos/nt-sala.webp);--mesa:url(../img-jogos/nt-bj-mesa.webp)}
@@ -343,7 +343,7 @@ html[data-tema="claro"] .jo-cena{background:#110e0f;--sala:url(../img-jogos/nt-s
 .t-jogos.baixa .cn-nv{z-index:1}
 .jo-cena>div{position:absolute;background-size:100% 100%}
 .cn-sala{left:var(--sl);top:var(--st);width:var(--sw);height:var(--sh);background-image:var(--sala)}
-.cn-mesa{left:var(--ml);top:var(--mt);width:var(--mw);height:var(--mh);background-image:var(--mesa)}
+.cn-mesa{left:var(--ml);top:var(--mt);width:var(--mw);height:var(--mh);background-image:var(--mesa);isolation:isolate}
 /* telas largas: a sala e a mesa continuam espelhadas para os lados */
 :is(.cn-sala,.cn-mesa)::before,:is(.cn-sala,.cn-mesa)::after{content:"";position:absolute;inset:0;z-index:-1;background:inherit;transform:translateX(calc(4px - 100%)) scaleX(-1)}
 :is(.cn-sala,.cn-mesa)::after{transform:translateX(calc(100% - 4px)) scaleX(-1)}
@@ -420,3 +420,12 @@ html[data-tema="claro"] .cn-nv{background:linear-gradient(rgba(236,243,250,.97),
 .jo-rp u span{margin-right:8px}.fx-e em u{text-decoration:none}
 .jo-pts img{filter:saturate(.35) brightness(.72)}
 @media (max-width:374px){.fx-e em u,.barra .nome small{display:none}}
+.jo-pr p u{text-decoration:none}.t-jogos.baixa .jo-pr{grid-template-columns:minmax(0,1fr);padding:8px 14px 10px}.t-jogos.baixa .jo-pr :is(img,u){display:none}.t-jogos.baixa .jo-pr p{font-size:13.5px;line-height:1.35}
+/* a setinha de "tem mais" tem a sua faixa, sem cair em cima do texto */
+.jo-pn .corpo.mais>.jo-rola{margin-bottom:16px}.jo-pn .corpo.mais::after{bottom:9px}
+@media (min-width:761px) and (max-width:1000px) and (orientation:portrait){.jo-o:not(.centro) b{left:4%;right:4%}.jo-o.centro b{left:3%;right:3%}}
+@media (max-width:760px){.p-ranking .jo-rp p>u>span{margin-left:0}.p-ranking .jo-rp.jo-rp p{font-size:13.5px}.jo-pod{--pod:27.96cqw}
+  .p-agenda .jo-cs{padding-inline:10px}}
+@media (max-width:760px) and (max-height:730px){.p-ranking .co-vz::before{display:none}.p-ranking .co-vz.co-vz{min-height:0;padding:6px}}
+/* a última linha não pisa no enfeite dos cantos */
+@media (max-width:760px){.jo-pts+.co-p,.jo-veu .sa-nt:last-child,.p-apostas .sa-nt:last-child,.p-agenda .jo-cs{padding-inline:16px;margin-bottom:6px}}

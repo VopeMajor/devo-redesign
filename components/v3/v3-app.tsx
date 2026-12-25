@@ -112,7 +112,7 @@ async function comPrazo(url: string, init?: RequestInit, ms = PEDIDO_MS) {
 // as telas da versão atual só vêm quando uma delas abre (ou com a página parada, logo depois de entrar)
 const trazTelas = () => import('@/components/v2/v2-app')
 // sem aviso próprio: a cortina da Sala fica na tela até o jogo estar carregado
-const V3Partida = dynamic(trazPartida, { ssr: false, loading: () => null })
+const V3Partida = dynamic(trazPartida, { ssr: false, loading: () => <p className="v3-espera" data-carregando="" role="status">Abrindo a partida…</p> })
 const V2TelaUnica = dynamic(() => trazTelas().then((m) => m.V2TelaUnica), {
   ssr: false,
   loading: () => (
