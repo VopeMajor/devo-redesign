@@ -760,3 +760,8 @@ body.no-olho .marcas{visibility:hidden}
   /* celular deitado: quem passa por baixo do direcional continua visível */
   .cruz button{transition:background .2s,opacity .2s}body.sob-cruz .cruz button{background:rgba(9,18,40,.18);opacity:.8}}
 @media (min-width:600px) and (max-height:560px){.camadas{padding:0}}
+/* o Simon fica junto à porta, à esquerda: os retratos vão para a direita e não cobrem ninguém */
+@media (min-width:600px){body.visita-simon .conversa .cv-retrato{left:auto;right:18px}}
+@media (min-width:600px) and (max-height:560px){.olho-m img{inset:0 0 auto 0;height:calc(100% - 206px)}
+  /* com as respostas abertas sobra pouca altura: o retrato encolhe em vez de perder o rosto */
+  .conversa.escolhendo .cv-retrato{scale:.56;transform-origin:0 100%}body.visita-simon .conversa.escolhendo .cv-retrato{transform-origin:100% 100%}}

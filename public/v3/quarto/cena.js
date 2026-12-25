@@ -338,7 +338,7 @@
   function atende() { abreVisita(naPorta()) }
   const espera1 = f => new Promise(ok => { const v = (k = 0) => f() || k > 80 ? ok(!!f()) : setTimeout(v, 100, k + 1); v() });
   async function abreVisita(quem = 'galo') {
-    const simon = quem === 'simon', V = simon ? window.VISITA_SIMON : window.VISITA_NOITE; if (emCena || !V) return; QV = simon ? 'simon' : 'galo';
+    const simon = quem === 'simon', V = simon ? window.VISITA_SIMON : window.VISITA_NOITE; if (emCena || !V) return; QV = simon ? 'simon' : 'galo'; document.body.classList.toggle('visita-simon', simon);
     travado = true; segura.clear(); P.rota = null; P.anda = false;
     const E = simon ? { ok: true, fim: true } : await PONTE.dialogo({ op: 'ler', cena: V.cena });   // o Simon se conta de uma vez; o servidor só guarda como terminou
     if (!E.ok) { travado = false; aviso(E.erro); anuncia(PONTE.cru(E.erro)); return }
@@ -575,6 +575,7 @@
     let ox = P.x; if (emCena && NPC[QV]) { const gx = NPC[QV].ator.x; if (foco) ox = foco(); else if (!NPC[QV].oculto && Math.abs(gx - P.x) < VW - 60) ox = (gx + P.x) / 2 }
     if (emCena && conversando && document.body.classList.contains('conversa-pe')) ox -= 30;   // celular: o retrato fica à esquerda; a cena anda um pouco para o lado, e o boneco não fica embaixo dele
     camAlvoX = Math.max(0, Math.min(SW - VW, ox - VW / 2 + adiante)); camAlvoY = Math.max(0, Math.min(SH - VH, P.y - (C.camY || 40) - (VH < 200 ? C.camBaixa || 0 : 0) + (conversando && document.body.classList.contains('conversa-pe') ? subida() : 0) - VH / 2));   // celular conversando: a cena sobe e o painel de escolhas não raspa os pés
+    if (emCena && conversando && innerHeight <= 500) camAlvoY = Math.max(0, Math.min(SH - VH, P.y - 90));   // celular deitado: a caixa ocupa metade; quem conversa fica acima dela
     if (emCena && innerHeight <= 500 && document.querySelector('.cv-painel:not([hidden])')) camAlvoY = 0;   // celular deitado com a janela aberta: na faixa de cima só a parede (nenhuma cabeça solta)
     if (emCena && document.body.classList.contains('conversa-pe') && innerHeight > 500) {   // celular em pé com a janela do Sistema: ela corta os dois na cintura
       const pn = document.querySelector('.cv-painel:not([hidden])');
