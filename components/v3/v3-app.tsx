@@ -90,7 +90,10 @@ const NO_SALAO = new Set(['apresentacao.concluir', 'aviso.lido', 'bandeja.enviar
 const trazPartida = () => import('./v3-partida')
 const TRAZ_JOGO: Record<string, () => Promise<unknown>> = {
   chess: () => import('@/components/devo/arcade/games/quick-chess'),
-  'hot-bomb': () => import('@/components/devo/arcade/games/hot-bomb'),
+  'hot-bomb': () => {
+    adiantaPartida('hot-bomb')
+    return import('@/components/devo/arcade/games/hot-bomb')
+  },
   bluff: () => {
     adiantaPartida('bluff')
     return import('@/components/devo/arcade/games/bluff')

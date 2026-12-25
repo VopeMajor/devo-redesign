@@ -19,6 +19,15 @@ const FOLHAS: Record<string, () => string[]> = {
       ...['tambor', 'bala', 'bala2', 'placa', 'monte', 'lampada', 'cone', 'poca', 'corrente', 'vela', 'fumaca', 'tinta', 'estouro', 'verso', 'papel-v', 'papel-d', 'aro', 'fumo', 'capsula', 'fig-j', 'fig-q', 'fig-k'].map((n) => `bf-${n}`),
       ...['bq-h-placa', 'bq-h-placa2', 'bq-h-mancha', 'bq-h-janela', 'bq-h-sair', 'bq-h-aro', 'xz-t-papel', 'xi-ampulheta', 'xi-ajustes', 'xi-chat'],
     ].map((n) => `/v3/img-jogos/${n}.webp`),
+  'hot-bomb': () => {
+    const leve = matchMedia('(max-width:760px),(max-height:500px)').matches ? '-m' : ''
+    return [
+      ...['gente', 'coisas', 'tampo', 'cena1', 'fundo1'].map((n) => n + leve),
+      ...['lado', 'cortina', 'gente-m', 'base', 'base-inv', 'bola', 'pulo', 'pulo2', 'h-co', 'h-ur', 'h-bomba', 'h-bomba5', 'h-bomba4', 'h-luz0', 'h-luz2', 'h-nivel', 'h-sair', 'h-placa', 'h-placa2', 'h-mancha', 'h-janela', 'h-aro', 'h-traco', 'espia-co', 'espia-ur'],
+    ]
+      .map((n) => `/v3/img-jogos/bq-${n}.webp`)
+      .concat(['xi-ajustes', 'xi-chat', 'xi-ampulheta'].map((n) => `/v3/img-jogos/${n}.webp`))
+  },
 }
 
 const feito = new Set<string>()

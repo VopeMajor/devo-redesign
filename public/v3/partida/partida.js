@@ -26,16 +26,17 @@
   /* ---------- a sala: uma consulta a cada `ms`, com o que o jogo tiver para contar; `ja()` manda na hora ----------
      `bate()` devolve a ação do momento; `chega(sala)` recebe só a resposta mais nova; `cai(on)` avisa que a conexão foi ou voltou; `some()`, que a sala não existe mais. */
   function sala({ ms = 500, bate, chega, cai, some }) {
-    let vez = 0, valeu = 0, fim = false, fora = false, desvio = D.desvio, preso = false, t = 0, sumiu = 0;
+    let vez = 0, valeu = 0, fim = false, fora = false, desvio = D.desvio, preso = false, t = 0, sumiu = 0, hora = 0, tc = 0;
     const base = Date.now() - performance.now(), agora = () => performance.now() + base + desvio;
-    const caiu = on => { if (on !== fora) { fora = on; cai(on) } };
+    /* um tropeço só não é queda: avisa depois de 0,8 s sem resposta boa */
+    const caiu = on => { if (on) { if (!fora && !tc) tc = setTimeout(() => { tc = 0; if (!fim) { fora = true; cai(true) } }, navigator.onLine === false ? 0 : 800) } else { clearTimeout(tc); tc = 0; if (fora) { fora = false; cai(false) } } };
     async function manda() {
       const n = ++vez; let act; try { act = bate() } catch (e) { console.error(e) }
       try {
         const r = await pede('/api/arcade', { action: 'room', roomId: D.sala, act }); if (r.finish && r.finish.timeDeltaMs) FORA.credita(r.finish.timeDeltaMs); if (fim) return; sumiu = 0;
         /* o relógio: antes da largada vale a resposta que chegou mais depressa; depois só anda para a frente, se o aparelho dormiu. Resposta lenta o faria voltar */
         const d = r.serverNow - (performance.now() + base); if (preso ? d - desvio > 1500 : d > desvio) desvio = d;
-        caiu(navigator.onLine === false); if (n < valeu) return; valeu = n; if (r.status === 'finished' || r.status === 'cancelled') { fim = true; clearTimeout(t) } if (r.status === 'cancelled') return some(); chega(r);
+        caiu(navigator.onLine === false); /* dois pedidos podem se cruzar no caminho: vale a ordem em que o servidor respondeu */ if (r.serverNow < hora) return; hora = r.serverNow; valeu = Math.max(valeu, n); if (r.status === 'finished' || r.status === 'cancelled') { fim = true; clearTimeout(t) } if (r.status === 'cancelled') return some(); chega(r);
       } catch (e) { if (fim) return; if (e.status === 404 || e.status === 403 || e.status === 401) { if (++sumiu > 2) { fim = true; clearTimeout(t); return some() } } if (n >= valeu) caiu(true) }
     }
     const gira = () => { if (fim) return; const q = performance.now(); manda().finally(() => { if (!fim) t = setTimeout(gira, Math.max(60, ms - (performance.now() - q))) }) };
@@ -60,7 +61,7 @@
 
   /* ---------- abre o jogo na mesa ---------- */
   function comeca(jogo) {
-    if (!D) return; const J = document.getElementById('mesa'), S = { J, viva: () => true, filha: null }; J.innerHTML = jogo.html({ treino: D.treino, op: NOME }); let fora = false; const sai = f => (...a) => { if (fora) return; fora = true; f(...a) };
+    if (!D) return; const J = document.getElementById('mesa'), S = { J, viva: () => true, filha: null }; J.innerHTML = jogo.html({ treino: D.treino, op: NOME, lado: D.lado }); let fora = false; const sai = f => (...a) => { if (fora) return; fora = true; f(...a) };
     const P = jogo.monta(S, { treino: D.treino, op: NOME, pid: D.pid, lado: D.lado, semente: D.semente, largada: D.largada, aoSair: sai(g => FORA.sai(g === true || g === 'fechada' ? g : false)), aoFim: sai((r, t) => FORA.acaba(r, t)) });
     FORA.volta = () => P.volta(); addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); P.volta() } }); addEventListener('pagehide', () => P.limpa()); SIS.partida = P; FORA.pronto(); J.focus({ preventScroll: true });
   }

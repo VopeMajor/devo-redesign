@@ -342,6 +342,41 @@ await test('Blefe: quem perde a disputa leva a mesa inteira, e o mesmo pedido ma
   }
 })
 
+/* ------------------------------------------------------------- Bomba Quente */
+await test('Bomba Quente: o começo da rodada não muda quando a bomba passa, e o encosto vale pela posição de quem o fez', async () => {
+  const { roomId } = await parear(E, F, 'hot-bomb')
+  try {
+    await iniciadaHa(roomId, 5)
+    const t0 = Date.now() - 5000
+    const antes = (await sala(roomId)).state
+    assert(antes.comeca === antes.passAt && antes.comeca > Date.now(), `a sala nasce com o começo da rodada (${JSON.stringify(antes)})`)
+    await q(`UPDATE arcade_rooms SET state = state || jsonb_build_object('passAt', $2::bigint, 'comeca', $2::bigint, 'explodeAt', $3::bigint) WHERE id = $1`, [roomId, t0, Date.now() + 60_000])
+    const quem = (l) => (l === 'a' ? E : F)
+    const dono = antes.holder
+    const outro = dono === 'a' ? 'b' : 'a'
+    await quem(dono).arcade('room', { roomId, act: { type: 'pos', x: 6, y: 0, h: 0 } })
+    await quem(outro).arcade('room', { roomId, act: { type: 'pos', x: 0, y: 0, h: 0 } })
+    let v = await quem(dono).arcade('room', { roomId, act: { type: 'tag', x: 6, y: 0 } })
+    assert(v.json.state.holder === dono, 'longe demais não passa')
+    v = await quem(outro).arcade('room', { roomId, act: { type: 'tag', x: 6, y: 0 } })
+    assert(v.json.state.holder === dono, 'quem não tem a bomba não passa')
+    v = await quem(dono).arcade('room', { roomId, act: { type: 'tag', x: 1, y: 0 } })
+    assert(v.json.state.holder === outro && v.json.state.passes[dono] === 1, `encostou e passou (${JSON.stringify(v.json.state)})`)
+    assert(v.json.state.comeca === t0 && v.json.state.passAt > t0, 'o começo da rodada fica; só a hora do passe muda')
+    v = await quem(outro).arcade('room', { roomId, act: { type: 'tag', x: 1, y: 0 } })
+    assert(v.json.state.holder === outro, 'não devolve na mesma hora')
+    // o pavio acaba: o ponto é de quem não estava com ela, e a rodada seguinte nasce com o começo dela
+    await q(`UPDATE arcade_rooms SET state = state || jsonb_build_object('explodeAt', $2::bigint) WHERE id = $1`, [roomId, Date.now() - 10])
+    v = await E.arcade('room', { roomId })
+    assert(v.json.state.phase === 'boom' && v.json.state.wins[dono] === 1, 'explodiu na mão do outro')
+    await q(`UPDATE arcade_rooms SET state = state || jsonb_build_object('boomAt', $2::bigint) WHERE id = $1`, [roomId, Date.now() - 2700])
+    v = await E.arcade('room', { roomId })
+    assert(v.json.state.round === 2 && v.json.state.comeca === v.json.state.passAt && v.json.state.comeca > Date.now(), 'rodada 2 com o próprio começo')
+  } finally {
+    await E.arcade('leave', { roomId })
+  }
+})
+
 /* ------------------------------------------------------------- Fuga da Tinta */
 await test('Fuga da Tinta: o servidor refaz a corrida, quem a tinta pega perde e a corrida do outro não sai', async () => {
   const { roomId, viewB } = await parear(G, H, 'ink-run')

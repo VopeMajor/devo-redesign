@@ -72,7 +72,7 @@ export const GAMES: Record<GameId, GameMeta> = {
     durationSec: 120,
     minDurationSec: 14,
     maxScore: 2500,
-    rules: ['Vence quem fizer 3 pontos.', 'Encoste no oponente para passar a bomba.', 'Quem estiver com ela quando estourar perde o ponto.', 'Pule, desvie das barras e aguente os eventos caóticos.'],
+    rules: ['Vence quem fizer 3 pontos.', 'Encoste no oponente para passar a bomba.', 'Quem estiver com ela quando estourar perde o ponto.', 'Pule, desvie das barras e aguente os eventos caóticos.', 'Uma vez por rodada, os controles se invertem por 4 segundos, para os dois.'],
     scoring: ['Rodada vencida: +300', 'Passe: +20', 'Passe nos últimos 2s: CLUTCH +100'],
     accent: '#e0672a',
     thumbnail: '/images/arcade/banner-hot-bomb.png',

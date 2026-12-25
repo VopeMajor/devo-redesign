@@ -11,7 +11,7 @@ type Pair<T> = { a: T; b: T }
 /** Do par formado ao começo: dá tempo de ler com quem se joga, da cortina e do jogo carregar antes do 3-2-1. */
 const COUNTDOWN_MS = 6500
 /** Quem precisa de mais tempo entre formar a sala e valer: a Fuga mostra os comandos, o Blefe as regras, e os dois ainda contam 3, 2, 1. */
-const LARGADA_MS: Partial<Record<GameId, number>> = { 'ink-run': 10_000, bluff: 13_000 }
+const LARGADA_MS: Partial<Record<GameId, number>> = { 'ink-run': 10_000, bluff: 13_000, 'hot-bomb': 12_000 }
 const ABANDON_MS = 45_000 // celular bloqueado ou outra aba por alguns segundos não vira derrota
 const WAIT_FRESH_MS = 12_000
 /** Relógio total por jogador (10 min). Só corre na vez de quem joga; para quando ele faz o lance. */
@@ -35,6 +35,8 @@ export type BombState = {
   phase: 'play' | 'boom'
   boomAt: number
   passAt: number
+  /** início da rodada: as barras e os eventos saem dele nos dois aparelhos (sala de antes desta versão não tem) */
+  comeca?: number
   wins: Pair<number>
   score: Pair<number>
   passes: Pair<number>
@@ -85,6 +87,7 @@ function initialState(gameId: GameId, seed: number, startAt: number): Record<str
     phase: 'play',
     boomAt: 0,
     passAt: startAt,
+    comeca: startAt,
     wins: zero(),
     score: zero(),
     passes: zero(),
@@ -99,6 +102,13 @@ function bombFuse(seed: number, round: number) {
 
 function bombFirst(seed: number, round: number): Side {
   return rng(seed + round * 71)() < 0.5 ? 'a' : 'b'
+}
+
+/** A plataforma tem raio 9: posição de fora dela volta para a beira. */
+function naPlataforma(x: number, y: number) {
+  const len = Math.hypot(x, y)
+  const k = len > 9 ? 9 / len : 1
+  return { x: x * k, y: y * k }
 }
 
 export const BOMB_FUSE_MIN = 14
@@ -264,6 +274,7 @@ async function tick(c: PoolClient, room: RoomRow, now: number) {
     s.holder = bombFirst(room.seed, s.round)
     s.phase = 'play'
     s.passAt = now + BOMB_COUNTDOWN_MS
+    s.comeca = s.passAt
     s.explodeAt = s.passAt + bombFuse(room.seed, s.round)
     room.a_live = null
     room.b_live = null
@@ -275,10 +286,12 @@ async function tick(c: PoolClient, room: RoomRow, now: number) {
 
 type Action =
   | FugaAct
-  | { type: 'move'; from: string; to: string; promotion?: string }
+  /** `seq`: quantos lances o jogador via ao jogar. Mandado de novo, o mesmo lance não conta duas vezes. */
+  | { type: 'move'; from: string; to: string; promotion?: string; seq?: number }
   | { type: 'resign' }
   | { type: 'pos'; x: number; y: number; h: number }
-  | { type: 'tag' }
+  /** `x`, `y`: onde eu estava ao encostar (`em`: quando); a posição guardada pode ser de antes do último passo. */
+  | { type: 'tag'; x?: number; y?: number; em?: number }
   /** `seq`: o último lance que o jogador viu. O mesmo pedido mandado de novo não vale para a vez seguinte. */
   | { type: 'bplay'; ids: number[]; seq?: number }
   | { type: 'bcall'; seq?: number }
@@ -292,13 +305,13 @@ function parseAction(raw: unknown): Action {
     case 'fuga':
       return parseFuga(a)
     case 'move':
-      return { type: 'move', from: sq(a.from), to: sq(a.to), promotion: typeof a.promotion === 'string' && /^[qrbn]$/.test(a.promotion) ? a.promotion : 'q' }
+      return { type: 'move', from: sq(a.from), to: sq(a.to), promotion: typeof a.promotion === 'string' && /^[qrbn]$/.test(a.promotion) ? a.promotion : 'q', seq: Number.isInteger(a.seq) ? (a.seq as number) : undefined }
     case 'resign':
       return { type: 'resign' }
     case 'pos':
       return { type: 'pos', x: num(a.x), y: num(a.y), h: num(a.h) }
     case 'tag':
-      return { type: 'tag' }
+      return { type: 'tag', x: num(a.x), y: num(a.y), em: num(a.em) }
     case 'bplay':
       return {
         type: 'bplay',
@@ -329,7 +342,10 @@ async function applyAction(c: PoolClient, room: RoomRow, side: Side, action: Act
   if (room.game_id === 'chess') {
     if (action.type !== 'move' || !action.from || !action.to) return
     const s = room.state as ChessState
-    const game = new Chess(s.fen)
+    if (action.seq !== undefined && action.seq !== s.moves.length) return
+    // Refeito lance por lance: só com a partida inteira o xadrez sabe da posição repetida três vezes.
+    const game = new Chess()
+    for (const lan of s.moves) game.move({ from: lan.slice(0, 2), to: lan.slice(2, 4), promotion: lan[4] })
     const turn: Side = game.turn() === 'w' ? 'a' : 'b'
     if (turn !== side) throw new ArcadeError('Não é a sua vez.')
     const spent = now - s.turnAt
@@ -369,10 +385,7 @@ async function applyAction(c: PoolClient, room: RoomRow, side: Side, action: Act
   const s = room.state as BombState
   if (action.type === 'pos') {
     if (!Number.isFinite(action.x) || !Number.isFinite(action.y)) return
-    const len = Math.hypot(action.x, action.y)
-    const k = len > 9 ? 9 / len : 1
-    const h = Number.isFinite(action.h) ? Math.min(6, Math.max(0, action.h)) : 0
-    const live = { x: action.x * k, y: action.y * k, h, t: now }
+    const live = { ...naPlataforma(action.x, action.y), h: Number.isFinite(action.h) ? Math.min(6, Math.max(0, action.h)) : 0, t: now }
     if (side === 'a') room.a_live = live
     else room.b_live = live
     await q(`UPDATE arcade_rooms SET ${side}_live = $2 WHERE id = $1`, [room.id, live], c)
@@ -380,8 +393,12 @@ async function applyAction(c: PoolClient, room: RoomRow, side: Side, action: Act
   }
   if (action.type === 'tag') {
     if (s.phase !== 'play' || s.holder !== side || now < s.passAt + BOMB_PASS_COOLDOWN_MS || now >= s.explodeAt || !room.a_live || !room.b_live) return
+    // Pedido que ficou preso na rede não passa a bomba depois que os dois já se separaram.
+    if (Number.isFinite(action.em) && now - action.em! > 1500) return
     // Tolerância maior que o toque visual (1.1) para absorver a latência do polling.
-    const d = Math.hypot(room.a_live.x - room.b_live.x, room.a_live.y - room.b_live.y)
+    const eu = Number.isFinite(action.x) && Number.isFinite(action.y) ? naPlataforma(action.x!, action.y!) : side === 'a' ? room.a_live : room.b_live
+    const ele = side === 'a' ? room.b_live : room.a_live
+    const d = Math.hypot(eu.x - ele.x, eu.y - ele.y)
     if (d > 2.8) return
     s.holder = other(side)
     s.passAt = now
