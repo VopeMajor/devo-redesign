@@ -1,6 +1,6 @@
 'use client'
 
-import { Crown, Droplets, Eye, Flame, HandMetal, Heart, MessageSquare, Rat, Skull, X, Zap, type LucideIcon } from 'lucide-react'
+import { Crown, Droplets, Eye, Flame, Heart, MessageSquare, PartyPopper, Rat, Skull, X, Zap, type LucideIcon } from 'lucide-react'
 import { createContext, memo, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { playSfx } from '@/lib/devo/audio'
@@ -18,7 +18,7 @@ const REACTIONS: Record<ReactionId, { label: string; icon?: LucideIcon; text?: s
   coracao: { label: 'Coração', icon: Heart, color: 'var(--dv-amethyst-text)' },
   f: { label: 'F', text: 'F', color: 'var(--dv-amethyst-text)' },
   rato: { label: 'Rato', icon: Rat, color: '#8a90a0' },
-  palmas: { label: 'Palmas', icon: HandMetal, color: '#ece5d8' },
+  palmas: { label: 'Palmas', icon: PartyPopper, color: '#ece5d8' },
   olhos: { label: 'De olho', icon: Eye, color: '#e8e8ee' },
   choro: { label: 'Choro', icon: Droplets, color: 'var(--dv-amethyst-text)' },
   coroa: { label: 'Coroa', icon: Crown, color: '#bab09f' },

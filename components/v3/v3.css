@@ -20,7 +20,7 @@
 /* a partida da Sala de Jogos: por cima de tudo, no lugar da cortina */
 .v3-partida { position: fixed; inset: 0; z-index: 50; background: #04070f; }
 /* enquanto o jogo não montou, a cortina da Sala continua à vista por baixo; só uma espera longa mostra o aviso */
-.v3-partida:has([data-carregando]) { background: transparent; }
+.v3-partida:has([data-carregando]), .v3-partida .partida-abrindo { background: transparent; }
 .v3-partida [data-carregando] { opacity: 0; animation: v3-tarda 0.3s 4s forwards; }
 @keyframes v3-tarda { to { opacity: 1; } }
 .v3-partida:focus { outline: none; }

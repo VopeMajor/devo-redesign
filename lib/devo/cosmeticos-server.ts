@@ -1,5 +1,6 @@
 import 'server-only'
 import { pool } from '@/lib/db'
+import { GAMES, type GameId } from './arcade/games'
 import { MIN_WEEK_GAMES, weekKey, weekStartMs } from './arcade/server'
 import { type Ator, can, publicCargo } from './cargos'
 import {
@@ -345,7 +346,7 @@ function toPlano(ator: Ator, r: PlanoRow): PlanoSemanal {
   return {
     id: r.id,
     semana: semanaStr(r.week_start),
-    jogo: r.game,
+    jogo: jogoDoPlano(r.game),
     criterio: r.criterion,
     recurso: r.resource,
     chave: r.resource_key,
@@ -442,7 +443,7 @@ export async function editarPlano(atorId: string, id: string, raw: Record<string
     const ator = await requireActor(atorId, c)
     const r = await lockPlano(c, id)
     if (!(ator.cargo === 'owner' || (r.proposed_by === ator.id && ator.cargo !== 'player'))) throw new RecordError('Você não pode editar este plano.', 403)
-    const v = await validarPlano(c, { semana: semanaStr(r.week_start), jogo: r.game, criterio: r.criterion, recurso: r.resource, chave: r.resource_key, quantidade: r.quantity, nota: r.note, ...raw })
+    const v = await validarPlano(c, { semana: semanaStr(r.week_start), jogo: jogoDoPlano(r.game), criterio: r.criterion, recurso: r.resource, chave: r.resource_key, quantidade: r.quantity, nota: r.note, ...raw })
     await run(c, 'UPDATE weekly_reward_plans SET week_start = $2, game = $3, criterion = $4, resource = $5, resource_key = $6, quantity = $7, note = $8 WHERE id = $1', [
       id,
       v.semana,
@@ -482,6 +483,9 @@ export async function decidirPlano(atorId: string, id: string, acao: 'rejeitar' 
   })
 }
 
+/** Plano de Memory Rush, que saiu da casa, vale para a Fuga da Tinta. Traduzido na leitura: mexer no jogo de um plano aprovado tiraria a aprovação. */
+const jogoDoPlano = (g: string) => (g === 'memory-rush' ? 'ink-run' : g)
+
 /** Quem leva o plano: ranking geral (arcade_week_scores) ou por jogo (arcade_matches), contas de teste fora. */
 async function vencedores(c: Queryable, semana: string, jogo: string, criterio: PlanoCriterio): Promise<string[]> {
   const ini = new Date(`${semana}T03:00:00.000Z`) // segunda 00:00 em Brasília
@@ -497,9 +501,10 @@ async function vencedores(c: Queryable, semana: string, jogo: string, criterio: 
       : await run<{ player_id: string; pts: number; jogos: number }>(
           c,
           `SELECT m.player_id, sum(m.points)::int AS pts, count(*)::int AS jogos FROM arcade_matches m JOIN players p ON p.id = m.player_id
-            WHERE m.game_id = $1 AND m.finished_at >= $2 AND m.finished_at < $3 AND m.mode <> 'treino' AND NOT p.is_test
+            WHERE m.game_id = ANY($1) AND m.finished_at >= $2 AND m.finished_at < $3 AND m.mode <> 'treino' AND NOT p.is_test
             GROUP BY m.player_id HAVING sum(m.points) > 0 ORDER BY pts DESC`,
-          [jogo, ini, fim],
+          // na semana da troca, e nas anteriores, o que se jogou de Memory Rush conta para a Fuga, que ficou no lugar dele
+          [jogo === 'ink-run' ? ['ink-run', 'memory-rush'] : [jogo], ini, fim],
         )
   if (criterio === 'participacao') return rows.filter((r) => r.jogos >= MIN_WEEK_GAMES).map((r) => r.player_id)
   const n = criterio === 'top1' ? 1 : criterio === 'top3' ? 3 : 10
@@ -518,7 +523,7 @@ export async function distribuirPlano(atorId: string, id: string) {
     if (r.status === 'distribuida') return { distribuidos: r.distributed_count, ja: true }
     if (r.status !== 'aprovada') throw new RecordError('Aprove o plano antes de distribuir.', 409)
     const semana = semanaStr(r.week_start)
-    const ids = await vencedores(c, semana, r.game, r.criterion)
+    const ids = await vencedores(c, semana, jogoDoPlano(r.game), r.criterion)
     let n = 0
     for (const pid of ids) {
       const pid2 = await proposeRewardIn(
@@ -531,7 +536,7 @@ export async function distribuirPlano(atorId: string, id: string) {
           recurso: r.resource,
           chave: r.resource_key,
           quantidade: r.quantity,
-          justificativa: `Recompensa semanal · ${r.game === 'geral' ? 'ranking geral' : r.game} · ${CRITERIO_LABEL[r.criterion]}`,
+          justificativa: `Recompensa semanal · ${r.game === 'geral' ? 'ranking geral' : (GAMES[jogoDoPlano(r.game) as GameId]?.name ?? r.game)} · ${CRITERIO_LABEL[r.criterion]}`,
         },
         { aprovar: 'se-puder', entregar: true },
       )

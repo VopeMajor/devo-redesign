@@ -344,6 +344,42 @@ await test('semanais: Anfitrião propõe; só aprova com autorização; editar v
   assert(fechado.status === 409, `plano distribuído é imutável: ${fechado.status}`)
 })
 
+await test('semanais: plano aprovado de Memory Rush segue aprovado depois do banco novo e premia o que se jogou dele e da Fuga', async () => {
+  const [{ s: semana }] = await q("SELECT to_char(date_trunc('week', now() AT TIME ZONE 'America/Sao_Paulo') - interval '7 days', 'YYYY-MM-DD') AS s")
+  const [p] = await q(
+    `INSERT INTO weekly_reward_plans (week_start, game, criterion, resource, resource_key, quantity, status, proposed_by, approved_by, approved_at)
+     VALUES ($1, 'memory-rush', 'top1', 'item', 'cosmetico:emblema-coroa-partida', 1, 'aprovada', $2, $2, now()) RETURNING id`,
+    [semana, owner.id],
+  )
+  // j1 só passa de j2 se os dois jogos contarem
+  const joga = (id, jogo, pts) =>
+    q(
+      `INSERT INTO arcade_matches (player_id, game_id, mode, opponent_name, opponent_rating, seed, started_at, finished_at, result, score, points)
+       VALUES ($1, $2, 'casual', 'teste', 1000, 1, $3::date + interval '2 days', $3::date + interval '2 days', 'win', 1, $4)`,
+      [id, jogo, semana, pts],
+    )
+  // conta de teste não entra em ranking: por um instante elas são comuns
+  await q('UPDATE players SET is_test = false WHERE id = ANY($1)', [[j1.id, j2.id]])
+  await joga(j1.id, 'memory-rush', 600_000)
+  await joga(j1.id, 'ink-run', 600_000)
+  await joga(j2.id, 'ink-run', 900_000)
+  try {
+    const sql = (await import('node:fs')).readFileSync(new URL('../fuga-migration.sql', import.meta.url), 'utf8')
+    await db.query(sql)
+    const [d] = await q('SELECT status FROM weekly_reward_plans WHERE id = $1', [p.id])
+    assert(d.status === 'aprovada', `continua aprovado (${d.status})`)
+    const lista = (await owner.get('/api/cosmeticos?view=planos')).json.planos
+    assert(lista.find((x) => x.id === p.id)?.jogo === 'ink-run', 'a equipe o vê como Fuga')
+    const r = await owner.cos({ action: 'plano.distribuir', id: p.id })
+    ok200(r, 'distribui')
+    const quem = await q("SELECT recipient_id AS player_id FROM reward_proposals WHERE kind = 'semanal' AND origin = $1 AND status = 'entregue'", [`Semana ${semana}`])
+    assert(r.json.distribuidos === 1 && quem.some((x) => x.player_id === j1.id) && !quem.some((x) => x.player_id === j2.id), `leva quem somou mais nos dois: ${JSON.stringify(quem)}`)
+  } finally {
+    await q('UPDATE players SET is_test = true WHERE id = ANY($1)', [[j1.id, j2.id]])
+    await q('DELETE FROM arcade_matches WHERE player_id = ANY($1) AND opponent_name = $2', [[j1.id, j2.id], 'teste'])
+  }
+})
+
 await db.end()
 console.log(`\nCosméticos: ${passed} ok, ${failures.length} falha(s)${failures.length ? ': ' + failures.join(' | ') : ''}`)
 process.exit(failures.length ? 1 : 0)

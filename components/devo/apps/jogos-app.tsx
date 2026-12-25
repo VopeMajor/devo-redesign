@@ -35,6 +35,7 @@ import { liveChannelFor } from '@/lib/devo/arcade/reactions'
 import { playSfx, setArcadeAmbienceMuffled, startArcadeAmbience, stopArcadeAmbience } from '@/lib/devo/audio'
 import { cn } from '@/lib/utils'
 import { GAME_COMPONENTS } from '../arcade/game-loader'
+import { adiantaPartida } from '../arcade/partida-adianta'
 import { markStartReceived } from '../arcade/use-room'
 import { useNow } from '../hooks'
 import { useDevo } from '../state/devo-store'
@@ -99,6 +100,10 @@ export function JogosApp() {
   }
 
   const [queue, setQueue] = useState<{ roomId: string; gameId: GameId; duel: boolean } | null>(null)
+  // a espera na fila serve para baixar o jogo
+  useEffect(() => {
+    if (queue) adiantaPartida(queue.gameId)
+  }, [queue])
   useSWR<RoomPoll>(queue ? ['arcade-queue', queue.roomId] : null, () => pollRoom(queue!.roomId), {
     refreshInterval: 1500,
     dedupingInterval: 0,
@@ -137,9 +142,9 @@ export function JogosApp() {
   const runningRef = useRef(running)
   runningRef.current = running
 
-  const quit = () => {
+  const quit = (guardado?: boolean) => {
     const roomId = running?.start.roomId
-    if (roomId && !running?.finish) leaveRoom(roomId).catch(() => {})
+    if (roomId && !running?.finish && guardado !== true) leaveRoom(roomId).catch(() => {})
     runningRef.current = null
     setRunning(null)
     mutate()
@@ -304,7 +309,7 @@ export function JogosApp() {
                   <div className="flex max-w-sm flex-col items-center gap-5">
                     <p className="dv-label text-[11px] text-dv-blood-text">A partida não pôde ser registrada</p>
                     <p className="font-body text-[16px] text-dv-text-2">{running.error}</p>
-                    <Button variant="secondary" onClick={quit} sfx="close">
+                    <Button variant="secondary" onClick={() => quit()} sfx="close">
                       Voltar
                     </Button>
                   </div>

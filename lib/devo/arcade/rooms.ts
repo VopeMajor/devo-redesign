@@ -566,7 +566,10 @@ export async function leaveRoom(player: Player, roomId: string, soEspera = false
       else await q('UPDATE arcade_rooms SET a_seen = to_timestamp(0) WHERE id = $1', [room.id], c)
       room.status = room.mode === 'casual' ? 'cancelled' : room.status
     } else if (room.status === 'active' && !soEspera) {
-      await finalize(c, room, other(side), 'desistência')
+      // na Fuga, quem a tinta já pegou não desiste mais: o resultado sai quando se souber do outro
+      if (room.game_id === 'ink-run') await tick(c, room, Date.now())
+      const espera = room.game_id === 'ink-run' && (room.state as FugaState).pega[side] > 0
+      if (room.status === 'active' && !espera) await finalize(c, room, other(side), 'desistência')
     }
     return { room, side, now: Date.now() }
   })

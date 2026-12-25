@@ -58,9 +58,10 @@ export default function V3Partida({ start, settings, onTempo, onFim }: { start: 
     }
   }
 
-  const sai = () => {
+  const sai = (guardado?: boolean) => {
     if (acabou.current) return
     acabou.current = true
+    if (guardado === true) return onFim({ tipo: 'saiu', guardado })
     // o que estava para receber vem junto com a resposta de quem sai
     if (start.roomId) leaveRoom(start.roomId).then((r: RoomPoll) => r.finish?.timeDeltaMs && tempo.current(r.finish.timeDeltaMs)).catch(() => {})
     onFim({ tipo: 'saiu' })

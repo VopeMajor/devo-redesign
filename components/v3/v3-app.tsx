@@ -55,6 +55,7 @@ import { CenasGatilho } from '@/components/devo/torres/gatilho'
 import { BackExitHint, useBackHandler, voltaSilenciosa } from '@/components/devo/use-back-handler'
 import { useMarcaVisto, useTravaDe } from '@/components/v2/acesso'
 import { voltarJanela } from '@/components/v2/voltar'
+import { adiantaPartida } from '@/components/devo/arcade/partida-adianta'
 import { contaFim, type FimDePartida } from './partida-fim'
 import './v3.css'
 
@@ -91,7 +92,10 @@ const TRAZ_JOGO: Record<string, () => Promise<unknown>> = {
   chess: () => import('@/components/devo/arcade/games/quick-chess'),
   'hot-bomb': () => import('@/components/devo/arcade/games/hot-bomb'),
   bluff: () => import('@/components/devo/arcade/games/bluff'),
-  'ink-run': () => import('@/components/devo/arcade/games/ink-run'),
+  'ink-run': () => {
+    adiantaPartida('ink-run')
+    return import('@/components/devo/arcade/games/ink-run')
+  },
 }
 const NO_DIALOGO: Record<string, string> = { escolher: 'escolha', efeito: 'efeito', concluir: 'concluir' }
 /** As fases da mesa de trocas, no nome que o quadro usa. */

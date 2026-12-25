@@ -681,7 +681,7 @@ export async function getBetBoard(player: Player) {
       payout: h.payout,
       at: h.created_at.getTime(),
       gameId: h.game_id,
-      label: `${GAMES[h.game_id]?.name ?? 'Jogo antigo'} #${String(h.number).padStart(3, '0')}-${h.slot}`,
+      label: `${GAMES[(h.status === 'open' ? jogoDaAgenda(h.game_id) : h.game_id) as GameId]?.name ?? 'Jogo antigo'} #${String(h.number).padStart(3, '0')}-${h.slot}`,
     })),
   }
 }

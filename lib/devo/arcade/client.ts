@@ -24,7 +24,8 @@ export type GameProps = {
   start: MatchStart
   settings: Record<string, string>
   onFinish: (o: GameOutcome) => void
-  onQuit: () => void
+  /** `guardado`: a corrida de quem sai já acabou e o resultado ainda vai sair no servidor; não é desistência. */
+  onQuit: (guardado?: boolean) => void
 }
 
 /** Texto do erro para o jogador: o 503 de banco desatualizado traz instrução para a equipe, não para quem joga. */

@@ -113,6 +113,8 @@
   function refaz({ semente, lado, fita, ate }) {
     const usados = [], J = jogo({ semente, eu: lado, robo: false, rede: true, so: lado, emite: (n, d) => { if (n === 'truque') usados.push([J.n, d.q]) } }), p = J.P[lado]; let i = 0;
     while (J.n < ate && !p.pega) { while (i < fita.length && fita[i][0] <= J.n) { const f = CMD[fita[i][1]]; f && f(J, lado); i++ } J.passo(PASSO) }
+    /* os comandos dados neste mesmo passo já valem: é assim que o truque chega ao outro na hora */
+    if (!p.pega) for (; i < fita.length && fita[i][0] <= J.n; i++) { const f = CMD[fita[i][1]]; f && f(J, lado) }
     return { n: J.n, pega: p.pega, L: p.L, usados, pontos: J.pontos(lado), stats: { limpos: p.limpos, frascos: p.frascos, truques: p.truques, tropecos: p.tropecos } };
   }
   raiz.fugaRegras = { jogo, refaz, CMD, PASSO, vel, folga, LMAX, FRASCOS, MAX, PTS, LUGARES, CHAO, ALTOS, MUROS, PULO, ALTO, TOMBO, BORRAO, AVISO, TROCA, CONTA, MUDA, ARRANCA };

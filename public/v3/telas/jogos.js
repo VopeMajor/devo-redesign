@@ -317,7 +317,7 @@ ${conta([['Seu Tempo agora', T(EST.tempoMin)], ['Depois da aposta', T(Math.max(0
         if (r.ok && r.tipo === 'fim' && !treino) { const era = D; await Promise.race([busca().then(m => m && viva && chega(era, true)), new Promise(r => setTimeout(r, 1500))]) }
         jogando = SIS.segura = false; solta && solta(); depois(confere, r.tipo === 'saiu' ? 1200 : 60); SIS.inerte(false); f.classList.add('sai'); setTimeout(() => f.remove(), 320); if (!viva) return; if (F && F.isConnected) F.focus({ preventScroll: true }); focaMesa();
         if (!r.ok) { SOM.tocar('erro', .7); return aviso(r.erro) }
-        if (r.tipo === 'saiu') { if (!treino) { cara('desdem'); aviso('Você desistiu da partida. Conta como derrota.') } return }
+        if (r.tipo === 'saiu') { if (r.guardado) aviso('O resultado entra quando a corrida terminar.'); else if (!treino) { cara('desdem'); aviso('Você desistiu da partida. Conta como derrota.') } return }
         if (r.tipo === 'fim' && demo) return fimDemo(g); resultado(g, modo, op || 'Javali', r);
       }
 

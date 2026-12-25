@@ -18,7 +18,7 @@ const pagina = (jogo: (typeof V3_PARTIDAS)[string]) => `<!doctype html>
 <script>if(parent===window)location.replace('/')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="${jogo.fontes.replace(/&/g, '&amp;')}">
+<link rel="stylesheet" href="${jogo.fontes.replace(/&/g, '&amp;')}" media="print" onload="this.media='all'">
 ${jogo.css.map((f) => `<link rel="stylesheet" href="${f}">`).join('\n')}
 </head>
 <body>

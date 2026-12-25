@@ -44,3 +44,11 @@
 .ft:has(.bq-cai:not(:empty)) .ft-tec{visibility:hidden}
 /* no celular baixo o aviso desce o bastante para não cobrir as plaquinhas da faixa */
 .ft.empe .bq-msg:is(.num,.vai){top:max(20%,calc(var(--st) + 172px))}
+.empe .bq-cai{bottom:calc(var(--sb) + 116px)}.empe.compad .bq-cai{bottom:calc(var(--sb) + 200px)}.bq-seg.erro{color:#8f2a0b;font-weight:800}
+/* quem falou, no balão e no chat */
+.ft .bq-av b{color:#d3e06a}.pc .bq-av{inset:calc(var(--st) + 82px) auto auto calc(var(--se) + 6px)}.pc .bq-av p{max-width:340px;padding:10px 26px 13px;font-size:20px}
+/* perfil: os mesmos números do resultado */
+.ft .perfil .ft-gr dd{font:400 27px/1.1 var(--tit);font-variant-numeric:lining-nums}.ft-pf .ft-foto[src*="fu-b-"]{border:0;box-shadow:none;border-radius:0;object-fit:contain}
+.ft .abre .bq-dois{column-gap:14px}
+/* computador baixo: a dica fica acima da cabeça de quem corre, com a seta ao lado */
+@media(max-height:820px){.ft.pc .ft-dica{top:104px;grid-auto-flow:column;align-items:center;gap:18px}.ft.pc .ft-dica b{font-size:54px;-webkit-text-stroke-width:9px}.ft.pc .ft-dica svg{width:76px;height:52px}}

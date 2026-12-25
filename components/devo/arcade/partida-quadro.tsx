@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { GameProps, RoomPoll } from '@/lib/devo/arcade/client'
 import { isMuted } from '@/lib/devo/audio'
+import { GAMES } from '@/lib/devo/arcade/games'
 import { liveChannelFor } from '@/lib/devo/arcade/reactions'
 import { useDevo } from '../state/devo-store'
 import { useBackHandler } from '../use-back-handler'
@@ -13,10 +14,11 @@ type Ponte = {
   partida: { jogo: string; treino: boolean; oponente: string; pid?: string; lado: 'a' | 'b'; semente: number; largada: number; desvio: number; sala?: string; canal: string; som: boolean }
   /** a página ficou de pé */
   pronto: () => void
-  /** o servidor fechou a sala: o Tempo entra já, sem esperar o jogador ler o placar */
-  fechou: (r: RoomPoll) => void
+  /** o servidor entregou Tempo nesta resposta: entra já. Ele zera o pendente ao entregar, então toda resposta conta, até a atrasada */
+  credita: (ms: number) => void
   acaba: (r: RoomPoll | null, treino?: { result: 'win' | 'loss' | 'draw'; score: number; oppScore: number; stats: Record<string, number> }) => void
-  sai: () => void
+  /** `guardado`: não é desistência, o resultado ainda vai sair */
+  sai: (guardado?: boolean) => void
   /** a página põe aqui o que fazer quando o voltar do aparelho é apertado */
   volta?: () => void
 }
@@ -33,18 +35,13 @@ export function PartidaQuadro({ start, onFinish, onQuit }: GameProps) {
   const ponte = useRef<Ponte | null>(null)
   const [estado, setEstado] = useState<'abre' | 'pronto' | 'falhou'>('abre')
   const [vez, setVez] = useState(0)
+  const [demora, setDemora] = useState(false)
   const fora = useRef({ onFinish, onQuit })
   fora.current = { onFinish, onQuit }
-  const pago = useRef(false)
 
   // a ponte existe antes de a página carregar: o `src` só entra no efeito
   const [src, setSrc] = useState<string>()
   useEffect(() => {
-    const credita = (r: RoomPoll) => {
-      if (pago.current || !r.finish) return
-      pago.current = true
-      if (r.finish.timeDeltaMs) dispatch({ type: 'ADD_TIME', ms: r.finish.timeDeltaMs })
-    }
     const p: Ponte = {
       partida: {
         jogo: start.gameId,
@@ -63,14 +60,13 @@ export function PartidaQuadro({ start, onFinish, onQuit }: GameProps) {
         setEstado('pronto')
         quadro.current?.contentWindow?.focus()
       },
-      fechou: credita,
+      credita: (ms) => dispatch({ type: 'ADD_TIME', ms }),
       acaba: (r, treino) => {
         if (!r) return fora.current.onFinish({ ...treino!, bonus: 0, bonusLabel: '' })
-        credita(r)
         const o = roomOutcome(r)
         fora.current.onFinish({ ...o, finish: o.finish && { ...o.finish, timeDeltaMs: 0 } })
       },
-      sai: () => fora.current.onQuit(),
+      sai: (guardado) => fora.current.onQuit(guardado),
     }
     ponte.current = p
     ;(window as unknown as { DEVO_PARTIDA?: Ponte }).DEVO_PARTIDA = p
@@ -84,7 +80,12 @@ export function PartidaQuadro({ start, onFinish, onQuit }: GameProps) {
   useEffect(() => {
     if (estado !== 'abre') return
     const t = window.setTimeout(() => setEstado('falhou'), ESPERA_MS)
-    return () => window.clearTimeout(t)
+    const d = window.setTimeout(() => setDemora(true), 5000)
+    return () => {
+      window.clearTimeout(t)
+      window.clearTimeout(d)
+      setDemora(false)
+    }
   }, [estado, vez])
 
   useBackHandler(true, () => ponte.current?.volta?.())
@@ -93,32 +94,39 @@ export function PartidaQuadro({ start, onFinish, onQuit }: GameProps) {
     setEstado('abre')
   }, [])
 
+  // no v3 a cortina da Sala continua à vista enquanto a página abre (components/v3/v3.css)
+  const fundo = estado === 'abre' ? 'partida-abrindo bg-[#100f0d]' : 'bg-[#100f0d]'
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#100f0d]">
+    <div className={`relative h-full w-full overflow-hidden ${fundo}`}>
       {src && estado !== 'falhou' && (
         <iframe
           key={vez}
           ref={quadro}
           src={src}
-          title="Partida"
+          title={`Partida de ${GAMES[start.gameId]?.name ?? start.gameId}`}
           allow="autoplay"
           className="absolute inset-0 h-full w-full border-0"
           style={{ visibility: estado === 'pronto' ? 'visible' : 'hidden' }}
         />
       )}
       {estado === 'abre' && (
-        <p data-carregando="" role="status" className="absolute inset-0 grid place-items-center text-[17px] font-semibold text-[#f6ecce]">
-          Abrindo a partida…
-        </p>
+        <div data-carregando="" className="absolute inset-0 grid place-content-center justify-items-center gap-5 text-[17px] font-semibold text-[#f6ecce]">
+          <p role="status">Abrindo a partida…</p>
+          {demora && (
+            <button type="button" onClick={() => onQuit()} className="min-h-12 rounded-md border-2 border-[#f6ecce] bg-[#100f0d] px-6 text-[16px] font-bold">
+              {start.roomId ? 'Desistir da partida' : 'Sair'}
+            </button>
+          )}
+        </div>
       )}
       {estado === 'falhou' && (
         <div role="alertdialog" aria-label="A partida não abriu" className="absolute inset-0 grid place-content-center justify-items-center gap-5 p-6 text-center text-[#f6ecce]">
-          <p className="text-[19px] font-semibold">A partida não abriu. Verifique a conexão.</p>
+          <p className="text-[19px] font-semibold">A partida não abriu. Verifique a conexão.{start.roomId && ' Desistir agora conta como derrota.'}</p>
           <div className="flex flex-wrap justify-center gap-3">
             <button type="button" autoFocus onClick={denovo} className="min-h-12 rounded-md bg-[#f6ecce] px-6 text-[16px] font-bold text-[#100f0d]">
               Tentar de novo
             </button>
-            <button type="button" onClick={onQuit} className="min-h-12 rounded-md border-2 border-[#f6ecce] px-6 text-[16px] font-bold">
+            <button type="button" onClick={() => onQuit()} className="min-h-12 rounded-md border-2 border-[#f6ecce] px-6 text-[16px] font-bold">
               {start.roomId ? 'Desistir' : 'Sair'}
             </button>
           </div>

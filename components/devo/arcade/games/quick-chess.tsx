@@ -843,7 +843,7 @@ export default function QuickChess({ start, settings, onFinish, onQuit }: GamePr
                 <h2 className="-skew-x-[8deg] font-impact text-[44px] font-semibold uppercase leading-none tracking-[0.04em] text-white">Demonstração concluída</h2>
                 <p className="font-body text-[16px] leading-relaxed text-dv-text-2">Na mesa de verdade você enfrenta outro jogador, com dez minutos de relógio para cada um. Toque em “Jogar” no cartaz do Living Chess para entrar na fila.</p>
                 <div className="flex w-full flex-col gap-2">
-                  <Button variant="primary" block onClick={onQuit}>
+                  <Button variant="primary" block onClick={() => onQuit()}>
                     Voltar à mesa
                   </Button>
                   <Button variant="secondary" block onClick={replayDemo}>
@@ -912,7 +912,7 @@ export default function QuickChess({ start, settings, onFinish, onQuit }: GamePr
           ))}
         </div>
         {demo ? (
-          <Button variant="secondary" size="sm" className="ml-auto" onClick={onQuit}>
+          <Button variant="secondary" size="sm" className="ml-auto" onClick={() => onQuit()}>
             Sair
           </Button>
         ) : (

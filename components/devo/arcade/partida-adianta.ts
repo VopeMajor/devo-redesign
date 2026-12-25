@@ -1,0 +1,29 @@
+import { V3_PARTIDAS } from '@/lib/devo/v3-quadro'
+
+/** As folhas com que cada partida abre, com a mesma escolha que a página dela faz (public/v3/partida/<jogo>-palco.js). */
+const FOLHAS: Record<string, () => string[]> = {
+  'ink-run': () => {
+    const leve = matchMedia('(max-width:760px),(max-height:500px)').matches ? '-m' : ''
+    const onda = innerWidth / innerHeight > 0.9 ? 'onda-pc' : 'onda'
+    return ['gente', 'coisas', onda, 'chao-estudio', 'parede-estudio', 'teto-estudio'].map((n) => `/v3/img-jogos/fu3-${n}${leve}.webp?v=${process.env.V3_VERSAO ?? '1'}`)
+  },
+}
+
+const feito = new Set<string>()
+
+/**
+ * Baixa a partida enquanto o jogador espera na fila: valendo, o relógio corre no servidor desde que o par se forma,
+ * e quem baixasse tudo só então perderia o começo. É só adiantamento: se falhar, a página baixa sozinha.
+ */
+export function adiantaPartida(jogo: string) {
+  const p = Object.hasOwn(V3_PARTIDAS, jogo) ? V3_PARTIDAS[jogo] : null
+  if (!p || feito.has(jogo)) return
+  feito.add(jogo)
+  const falhou = () => feito.delete(jogo)
+  for (const u of [...p.css, ...p.js]) fetch(u).catch(falhou)
+  for (const u of FOLHAS[jogo]?.() ?? []) {
+    const i = new Image()
+    i.onerror = falhou
+    i.src = u
+  }
+}

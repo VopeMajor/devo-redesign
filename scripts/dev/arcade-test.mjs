@@ -94,10 +94,11 @@ async function signUp(name, invite) {
 /* ------------------------------------------------------------- Fuga da Tinta: as mesmas regras do aparelho e do servidor */
 await import('../../public/v3/telas/fuga-regras.js')
 const FUGA = globalThis.fugaRegras
-/** Uma corrida bem jogada até o passo `ate` (sem frascos nem truques): troca de trilha, pula e desliza na hora certa. */
-function corrida(semente, lado, ate) {
+/** Uma corrida bem jogada até o passo `ate` (sem truques): troca de trilha, pula e desliza na hora certa. Com `frascos`, vai atrás deles e para no passo em que usa Borrão ou Casca. */
+function corrida(semente, lado, ate, frascos = false) {
   const fita = []
-  const J = FUGA.jogo({ semente, eu: lado, robo: false, rede: true, so: lado })
+  let truque = null
+  const J = FUGA.jogo({ semente, eu: lado, robo: false, rede: true, so: lado, emite: (n, d) => n === 'truque' && (truque = d.q) })
   const p = J.P[lado]
   const faz = (c) => (fita.push([J.n, c]), FUGA.CMD[c](J, lado))
   while (J.n < ate && !p.pega) {
@@ -108,6 +109,15 @@ function corrida(semente, lado, ate) {
       const em = (t) => fila.find((o) => o.tr === t)
       const falta = fila.length ? (fila[0].x - x) / J.v : 9
       if (em(p.tr)?.tipo === 'm' && falta < 0.55 && Math.abs(p.px - p.tr) < 0.1) faz([1, -1].find((d) => Math.abs(p.tr + d) < 2 && em(p.tr + d)?.tipo !== 'm') === 1 ? 'r' : 'l')
+      const fr = frascos && J.FR.filter((f) => !f.q[lado] && f.x > x + 2 && f.x - x < 12).sort((m, n) => m.x - n.x)[0]
+      if (fr && fr.tr !== p.tr && Math.abs(p.px - p.tr) < 0.1 && falta > 0.7) {
+        const d = Math.sign(fr.tr - p.tr)
+        if (!J.OB.some((o) => o.tipo === 'm' && o.tr === p.tr + d && o.x > x - 1 && o.x - x < 6)) faz(d > 0 ? 'r' : 'l')
+      }
+      if (frascos && p.truque) {
+        faz('t')
+        if (truque === 'borrao' || truque === 'casca') return { fita, n: J.n, p, pega: p.pega, truque }
+      }
       const o = em(p.tr)
       if (o && o.tipo !== 'm' && !o.feito && falta < (o.alto ? 0.16 : 0.3)) {
         o.feito = true
@@ -117,7 +127,7 @@ function corrida(semente, lado, ate) {
     }
     J.passo(FUGA.PASSO)
   }
-  return { fita, n: J.n, p, pega: p.pega }
+  return { fita, n: J.n, p, pega: p.pega, truque }
 }
 
 /* ------------------------------------------------------------- utilidades de banco */
@@ -358,6 +368,45 @@ await test('Fuga da Tinta: quem some corre sem comandos e perde; os dois sumidos
   const espera = Math.abs(a2 - b2) <= 2 ? null : a2 > b2 ? 'a' : 'b'
   assert(fim.status === 'finished', `terminou (veio ${fim.status})`)
   assert(fim.result.reason === 'abandono' || (fim.result.winner ?? null) === espera, `vencedor ${fim.result.winner} por ${fim.result.reason} (esperado ${espera})`)
+})
+
+await test('Fuga da Tinta: o truque chega ao outro na consulta seguinte, mesmo mandado no próprio passo', async () => {
+  for (let vez = 0; vez < 12; vez++) {
+    const { roomId } = await parear(G, H, 'ink-run')
+    try {
+      const { seed } = await sala(roomId)
+      const c = corrida(seed, 'a', 40 * 120, true)
+      // só serve a pista em que saiu Borrão ou Casca antes de alguém cair
+      const parado = FUGA.refaz({ semente: seed, lado: 'b', fita: [], ate: 200 * 120 })
+      if (c.pega || !['borrao', 'casca'].includes(c.truque) || c.n > parado.n - 120) continue
+      assert(c.fita.at(-1)[0] === c.n && c.fita.at(-1)[1] === 't', 'o truque é o último comando, no último passo')
+      await iniciadaHa(roomId, Math.ceil((c.n - 360) / 120) + 1)
+      const g = await G.arcade('room', { roomId, act: { type: 'fuga', de: 0, n: c.n, fita: c.fita, vivo: [12, 0, 0], pega: false } })
+      assert(g.status === 200 && g.json.state.tem === c.fita.length, `fita aceita: ${g.status} ${g.text.slice(0, 200)}`)
+      const h = await H.arcade('room', { roomId })
+      assert(h.json.state.chega.at(-1) === c.truque, `chegou ${JSON.stringify(h.json.state.chega)}, esperado ${c.truque}`)
+      return
+    } finally {
+      await G.arcade('leave', { roomId })
+    }
+  }
+  throw new Error('nenhuma das 12 pistas deu Borrão ou Casca a tempo')
+})
+
+await test('Fuga da Tinta: sair depois de ser pego não é desistência; o resultado sai quando se souber do outro', async () => {
+  const { roomId } = await parear(G, H, 'ink-run')
+  const { seed } = await sala(roomId)
+  const parado = FUGA.refaz({ semente: seed, lado: 'b', fita: [], ate: 200 * 120 })
+  await iniciadaHa(roomId, Math.ceil((parado.n - 360) / 120) + 1)
+  await H.arcade('room', { roomId, act: { type: 'fuga', de: 0, n: parado.n, fita: [], vivo: [0, 0, 3], pega: true } })
+  const antes = await sala(roomId)
+  assert(antes.status === 'active' && antes.state.pega.b > 0, `H foi pego e a sala espera G: ${antes.status} ${JSON.stringify(antes.state.pega)}`)
+  const sai = await H.arcade('leave', { roomId })
+  assert(sai.status === 200 && sai.json.status === 'active', `H saiu e a sala segue aberta (${sai.json?.status})`)
+  const boa = corrida(seed, 'a', parado.n + 60)
+  await iniciadaHa(roomId, Math.ceil((boa.n - 360) / 120) + 1)
+  const g = await G.arcade('room', { roomId, act: { type: 'fuga', de: 0, n: boa.n, fita: boa.fita, vivo: [boa.p.L, boa.p.tr, 0], pega: false } })
+  assert(g.json.status === 'finished' && g.json.finish?.result === 'win' && g.json.result?.reason === 'tinta', `fim: ${JSON.stringify({ s: g.json.status, f: g.json.finish?.result, r: g.json.result?.reason })}`)
 })
 
 await test('Memory Rush saiu da casa: a API não abre fila nem treino dele', async () => {

@@ -12,6 +12,7 @@
     const pega = k => { const a = ctx(); return a ? indo[k] ||= fetch(`${BASE}${k}.wav`).then(r => r.arrayBuffer()).then(b => a.decodeAudioData(b)).then(b => { buf[k] = b }).catch(() => { delete indo[k] }) : Promise.resolve() };
     const acorda = () => { if (S.ligado) { ctx(); ARQ.forEach(pega) } };
     ['pointerdown', 'keydown'].forEach(n => addEventListener(n, acorda, { once: true, capture: true }));
+    document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : S.ligado && ac.resume() });
     const S = { ligado: !!(D && D.som), ctx, tocar(nome, vol = 1, taxa = 1) { if (!S.ligado) return; const a = ctx(); if (!a) return; const b = buf[nome]; if (!b) { const t = performance.now(); pega(nome).then(() => { if (buf[nome] && performance.now() - t < 500) S.tocar(nome, vol, taxa) }); return } const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.playbackRate.value = taxa; g.gain.value = vol * (calmo.matches ? .6 : 1) * .8; s.connect(g).connect(a.destination); s.start() } };
     return S;
   })();
@@ -31,9 +32,9 @@
     async function manda() {
       const n = ++vez; let act; try { act = bate() } catch (e) { console.error(e) }
       try {
-        const r = await pede('/api/arcade', { action: 'room', roomId: D.sala, act }); if (fim) return; sumiu = 0;
-        /* o relógio: antes da largada vale a resposta que chegou mais depressa; depois só se acerta se o aparelho dormiu */
-        const d = r.serverNow - (performance.now() + base); if (preso ? Math.abs(d - desvio) > 1500 : d > desvio) desvio = d;
+        const r = await pede('/api/arcade', { action: 'room', roomId: D.sala, act }); if (r.finish && r.finish.timeDeltaMs) FORA.credita(r.finish.timeDeltaMs); if (fim) return; sumiu = 0;
+        /* o relógio: antes da largada vale a resposta que chegou mais depressa; depois só anda para a frente, se o aparelho dormiu. Resposta lenta o faria voltar */
+        const d = r.serverNow - (performance.now() + base); if (preso ? d - desvio > 1500 : d > desvio) desvio = d;
         caiu(navigator.onLine === false); if (n < valeu) return; valeu = n; if (r.status === 'finished' || r.status === 'cancelled') { fim = true; clearTimeout(t) } if (r.status === 'cancelled') return some(); chega(r);
       } catch (e) { if (fim) return; if (e.status === 404 || e.status === 403 || e.status === 401) { if (++sumiu > 2) { fim = true; clearTimeout(t); return some() } } if (n >= valeu) caiu(true) }
     }
@@ -60,7 +61,7 @@
   /* ---------- abre o jogo na mesa ---------- */
   function comeca(jogo) {
     if (!D) return; const J = document.getElementById('mesa'), S = { J, viva: () => true, filha: null }; J.innerHTML = jogo.html({ treino: D.treino, op: NOME }); let fora = false; const sai = f => (...a) => { if (fora) return; fora = true; f(...a) };
-    const P = jogo.monta(S, { treino: D.treino, op: NOME, pid: D.pid, lado: D.lado, semente: D.semente, largada: D.largada, aoFechar: r => FORA.fechou(r), aoSair: sai(() => FORA.sai()), aoFim: sai((r, t) => FORA.acaba(r, t)) });
+    const P = jogo.monta(S, { treino: D.treino, op: NOME, pid: D.pid, lado: D.lado, semente: D.semente, largada: D.largada, aoSair: sai(g => FORA.sai(g === true)), aoFim: sai((r, t) => FORA.acaba(r, t)) });
     FORA.volta = () => P.volta(); addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); P.volta() } }); addEventListener('pagehide', () => P.limpa()); SIS.partida = P; FORA.pronto(); J.focus({ preventScroll: true });
   }
   window.CD = { esc }; window.SIS = { SOM, calmo, fino, sala, conversa, perfil, comeca };
