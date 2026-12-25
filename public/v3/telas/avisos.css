@@ -146,6 +146,7 @@ html[data-tema="escuro"] .painel-sis{background:linear-gradient(#0b2048,#061430)
 @media (max-width:760px){
   .painel-sis{--osc:58px;padding:24px 18px 24px;max-height:calc(100dvh - var(--barra) - 96px)}
   .toasts{top:calc(var(--barra) + 48px)}
+  body:has(.veu) .toasts{top:8px}   /* com janela aberta, pousa na faixa da barra: não tampa o título nem o X */
   @keyframes notifEntra{from{opacity:0;transform:translateY(-10px);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
 }
 /* r2b: a lista fica dentro dos cantos de aço */

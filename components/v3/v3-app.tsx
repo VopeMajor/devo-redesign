@@ -1024,7 +1024,14 @@ function Palco() {
           return manda()
         }
         try {
-          const { r, j } = await manda().catch(denovo).catch(denovo)
+          // três respostas perdidas, mas o estado chegou: a rede voltou, e o mesmo número diz se o pedido entrou
+          const { r, j } = await manda()
+            .catch(denovo)
+            .catch(denovo)
+            .catch(async (e) => {
+              if (!(await estado())) throw e
+              return denovo()
+            })
           if (action === 'apresentacao.concluir' || action === 'aviso.lido') return { ok: r.ok }
           const id = String(c.loteId ?? c.ofertaId ?? c.id ?? '')
           let feito = r.ok && !!j?.ok

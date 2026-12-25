@@ -70,7 +70,7 @@
 <section class="au-caixa sis-janela">${LUZ}<p class="au-nome">Coruja</p><p class="au-fala" id="auF" aria-live="polite"></p><div class="au-esc" id="auE"></div><div class="au-pe"><button type="button" class="bt" id="auVolta"><span>Voltar</span></button><button type="button" class="bt sim" id="auSegue"><span>Continuar</span></button></div></section>`
     }), J = O.J, $ = s => J.querySelector(s);
     const pedra = (r, nome, dica) => `<li style="--rc:var(--r-${r})"><i class="gema"></i><span><b>${nome}</b><small>${dica}</small></span></li>`;
-    const NIVEIS = ['comum', 'incomum', 'rara', 'ultra_rara', 'lendaria'], mao = () => { const C = CARTAS_DADOS, S = CARTAS_ART; return ['escudo', 'xadrez_rainha', 'xadrez_cavalo'].map(id => { const c = C.find(x => x.id === id); return CARTA_MINI(c, S(id)) }).join('') };
+    const NIVEIS = ['comum', 'incomum', 'rara', 'ultra_rara', 'lendaria'], mao = () => { const C = CARTAS_DADOS, S = CARTAS_ART; return ['escudo', 'xadrez_rainha', 'xadrez_cavalo'].map(id => { const c = C.find(x => x.id === id); return CARTA_FECHADA(c, S(id)) }).join('') };
     const VIS = {
       cards: () => `<div class="au-mao">${mao()}</div>`,
       rarities: () => `<ul class="au-pedras">${NIVEIS.map(r => pedra(r, RN[r], A.dicas[r])).join('')}</ul>`,

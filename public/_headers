@@ -28,3 +28,11 @@
   Cache-Control: public,max-age=86400
 /v3/img-poco/*
   Cache-Control: public,max-age=86400
+/v3/img-salao/*
+  Cache-Control: public,max-age=86400
+/v3/img-corp/*
+  Cache-Control: public,max-age=86400
+/v3/herdeiro/*
+  Cache-Control: public,max-age=86400
+/v3/melissa/*
+  Cache-Control: public,max-age=86400
