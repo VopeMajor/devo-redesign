@@ -254,10 +254,11 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
       torres: p.torres.map(torreV3),
     }
   },
+  // no v3 o boneco já nasce pronto: o Simon bate mesmo para quem ainda não passou pelo espelho
   mapa: async () => {
     const m = await pede<CasaMapaPayload>('/api/casa/mapa')
     if (!m.liberado) return m
-    return { liberado: true, ap: m.boneco ?? bonecoInicial(m.aparencia, null), novo: !m.boneco && !m.aparencia, espelhoUsado: m.espelhoUsado, custo: ESPELHO_MINUTOS, reserva: m.reserva, etapa: m.equipe ? 3 : m.etapa, visita: m.visita, timeDeltaMs: m.timeDeltaMs }
+    return { liberado: true, ap: m.boneco ?? bonecoInicial(m.aparencia, null), novo: !m.boneco && !m.aparencia, espelhoUsado: m.espelhoUsado, custo: ESPELHO_MINUTOS, reserva: m.reserva, etapa: m.equipe ? 3 : m.etapa, visita: m.simon?.resultado === 'atendeu' ? null : ('simon' as const), timeDeltaMs: m.timeDeltaMs }
   },
   catedral: () => pede<CatedralPayload>('/api/catedral'),
   jogos: async () => ({ jogos: (await pede<{ games: number }>(arcadeKey('stats'))).games }),
