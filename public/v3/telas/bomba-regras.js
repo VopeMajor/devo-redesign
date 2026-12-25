@@ -26,7 +26,7 @@
 
     function rodada() {
       ag = agenda(semente, A.rodada); ia = 0; inv = turbo = cd = conta = 0; instavel = 0; avisou = false; tarde.length = bolas.length = turbos.length = 0; net.tem = false; dirBase = rng(semente + A.rodada * 131)() * 6.28;
-      for (const p of P) Object.assign(p, { x: p.i ? 4 : -4, z: 3, y: 0, vx: 0, vz: 0, kx: 0, kz: 0, jv: 0, quer: 0, voa: false, tombo: 0, face: p.i ? -1 : 1 }); /* dono, 23/12: as barras só derrubam depois do VAI!; na contagem ficam paradas, longe dos dois */ barras[0].a = barras[0].a0 = .96; barras[1].a = barras[1].a0 = 2.18; fase = 'conta'; emite('rodada', { n: A.rodada });
+      for (const p of P) Object.assign(p, { ar: false, x: p.i ? 4 : -4, z: 3, y: 0, vx: 0, vz: 0, kx: 0, kz: 0, jv: 0, quer: 0, voa: false, tombo: 0, face: p.i ? -1 : 1 }); /* dono, 23/12: as barras só derrubam depois do VAI!; na contagem ficam paradas, longe dos dois */ barras[0].a = barras[0].a0 = .96; barras[1].a = barras[1].a0 = 2.18; fase = 'conta'; emite('rodada', { n: A.rodada });
     }
     const faz = {
       terremoto(r) { for (const p of P) { if (rede && p === OP) { r(); r(); continue } p.kx += (r() - .5) * 20; p.kz += (r() - .5) * 20 } },
@@ -39,7 +39,7 @@
     /* quanto as barras já giraram: sai do relógio da rodada, para ficarem no mesmo lugar nos dois aparelhos */
     const giro = i => { if (i <= 0) return 0; let g = i < .6 ? i * i / 1.2 : i - .3; for (const s of turbos) g += 1.6 * cl(i - s, 0, 5); return g };
     /* o oponente de verdade: vai para onde o servidor disse, um pouco adiantado pela velocidade que vinha */
-    function segue(dt) { if (OP.tombo > 0) OP.tombo -= dt; if (net.tem) { const a = .3 * (1 - Math.exp(-cl((t - net.t) / 1000, 0, 2) / .3)), k = Math.min(1, dt * 14), px = OP.x, pz = OP.z, py = OP.y; OP.x += (net.x + net.vx * a - OP.x) * k; OP.z += (net.z + net.vz * a - OP.z) * k; OP.y += (net.h - OP.y) * Math.min(1, dt * 18); const k2 = Math.min(1, dt * 8), d = Math.max(dt, .001); OP.vx += ((OP.x - px) / d - OP.vx) * k2; OP.vz += ((OP.z - pz) / d - OP.vz) * k2; OP.jv = OP.y > .1 ? (OP.y - py) / d : 0; if (Math.abs(OP.vx) > .5) OP.face = Math.sign(OP.vx) } else OP.vx = OP.vz = 0 }
+    function segue(dt) { if (OP.tombo > 0) OP.tombo -= dt; if (net.tem) { const a = .3 * (1 - Math.exp(-cl((t - net.t) / 1000, 0, 2) / .3)), k = Math.min(1, dt * 14), px = OP.x, pz = OP.z, py = OP.y; OP.x += (net.x + net.vx * a - OP.x) * k; OP.z += (net.z + net.vz * a - OP.z) * k; OP.y += (net.h - OP.y) * Math.min(1, dt * 18); const k2 = Math.min(1, dt * 8), d = Math.max(dt, .001); OP.vx += ((OP.x - px) / d - OP.vx) * k2; OP.vz += ((OP.z - pz) / d - OP.vz) * k2; { let ch = 0; for (const o of OB) if (Math.hypot(OP.x - o.x, OP.z - o.z) < o.r + .3 && OP.y >= o.h - .3) ch = Math.max(ch, o.h); OP.ar = OP.y > ch + .12 } OP.jv = OP.ar ? (OP.y - py) / d : 0; if (Math.abs(OP.vx) > .5) OP.face = Math.sign(OP.vx) } else OP.vx = OP.vz = 0 }
     /* a posição que o servidor guarda do oponente, com a hora em que chegou lá */
     function vive(l) { if (!l || typeof l.x !== 'number' || typeof l.y !== 'number' || fase === 'conta' && !(l.t >= A.passe - CONTA)) return; if (l.t === net.t && net.tem) return; const d = (l.t - net.t) / 1000; if (net.tem && d > .02 && d < .6) { const v = (a, b) => cl((a - b) / d, -9, 9); net.vx = v(l.x, net.x); net.vz = v(l.y, net.z) } else net.vx = net.vz = 0; net.x = l.x; net.z = l.y; net.h = l.h || 0; net.t = l.t; if (!net.tem) { net.tem = true; if (Math.hypot(OP.x - l.x, OP.z - l.y) > 5) { OP.x = l.x; OP.z = l.y } } }
     const estoura = quem => { const v = outro(quem); fase = 'boom'; inv = 0; const p = P[quem === 'a' ? 0 : 1]; p.voa = true; emite('boom', { p, vence: v }) };
@@ -57,7 +57,7 @@
       let ch = 0; for (const o of OB) if (Math.hypot(p.x - o.x, p.z - o.z) < o.r + .15 && p.y >= o.h - .3) ch = Math.max(ch, o.h);
       if (p.quer > 0) p.quer -= dt; if (p.tombo > 0) p.tombo -= dt;
       if (anda && !p.voa && p.y <= ch + .02 && p.quer > 0) { p.jv = 11.5; p.quer = 0; emite('pulo', p) }
-      if (!p.voa) { p.jv -= 32 * dt; p.y += p.jv * dt; if (p.y <= ch) { if (p.jv < -7) emite('pouso', p); p.y = ch; p.jv = 0 } }
+      if (!p.voa) { p.jv -= 32 * dt; p.y += p.jv * dt; if (p.y <= ch) { if (p.jv < -7) emite('pouso', p); p.y = ch; p.jv = 0 } p.ar = p.y > ch + .05 }
       const sobe = Math.max(0, -(ix * tilt.x + iz * tilt.z)), sp = (A.dono === p.lado ? 5.9 : 5.2) * (1 - sobe * tilt.m * 1.2), k = Math.min(1, 10 * dt);
       p.vx += (ix * sp - p.vx) * k; p.vz += (iz * sp - p.vz) * k; if (!p.voa && p.y <= ch + .05) { p.kx += tl[0] * 42 * dt; p.kz += tl[1] * 42 * dt }
       const q = Math.exp(-4.5 * dt); p.kx *= q; p.kz *= q; p.x += (p.vx + p.kx) * dt; p.z += (p.vz + p.kz) * dt; if (Math.abs(p.vx) > .5) p.face = Math.sign(p.vx);

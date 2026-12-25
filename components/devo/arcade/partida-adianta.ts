@@ -38,8 +38,8 @@ const FOLHAS: Record<string, () => string[]> = {
   'hot-bomb': () => {
     const leve = matchMedia('(max-width:760px),(max-height:500px)').matches ? '-m' : ''
     return [
-      ...['gente', 'coisas', 'tampo', 'cena1', 'fundo1'].map((n) => n + leve),
-      ...['lado', 'cortina', 'gente-m', 'base', 'base-inv', 'bola', 'pulo', 'pulo2', 'h-co', 'h-ur', 'h-bomba', 'h-bomba5', 'h-bomba4', 'h-luz0', 'h-luz2', 'h-nivel', 'h-sair', 'h-placa', 'h-placa2', 'h-mancha', 'h-janela', 'h-aro', 'h-traco', 'espia-co', 'espia-ur'],
+      ...['gente2', 'coisas', 'tampo', 'cena1', 'fundo1'].map((n) => n + leve),
+      ...['lado', 'cortina', 'abre', 'base', 'base-inv', 'bola', 'pulo', 'pulo2', 'h-co', 'h-ur', 'h-bomba', 'h-bomba5', 'h-bomba4', 'h-luz0', 'h-luz2', 'h-nivel', 'h-sair', 'h-placa', 'h-placa2', 'h-mancha', 'h-janela', 'h-aro', 'h-traco', 'espia-co', 'espia-ur'],
     ]
       .map((n) => `/v3/img-jogos/bq-${n}.webp`)
       .concat(['xi-ajustes', 'xi-chat', 'xi-ampulheta'].map((n) => `/v3/img-jogos/${n}.webp`))

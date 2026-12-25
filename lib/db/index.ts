@@ -37,13 +37,18 @@ function cloudflareRequest(): { env: DevoEnv; ctx: object } | null {
   }
 }
 
+/** Conexão parada que o banco fechou: sem ouvinte, o erro derrubaria a requisição inteira. */
+const aviso = (e: Error) => console.error('[db] conexão parada caiu:', e.message)
+
 function current(): Conn {
   const cf = cloudflareRequest()
   if (cf) {
     let conn = perRequest.get(cf.ctx)
     if (!conn) {
       const connectionString = cf.env.HYPERDRIVE?.connectionString ?? cf.env.DATABASE_URL ?? process.env.DATABASE_URL
-      const pool = new Pool({ connectionString })
+      // o Worker aceita 6 conexões por requisição: 5 deixam folga, e quem não responde em 8 s vira erro (e nova tentativa)
+      const pool = new Pool({ connectionString, max: 5, connectionTimeoutMillis: 8000 })
+      pool.on('error', aviso)
       conn = { pool, db: drizzle(pool, { schema }) }
       perRequest.set(cf.ctx, conn)
     }
@@ -51,6 +56,7 @@ function current(): Conn {
   }
   if (!nodeConn) {
     const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+    pool.on('error', aviso)
     nodeConn = { pool, db: drizzle(pool, { schema }) }
   }
   return nodeConn

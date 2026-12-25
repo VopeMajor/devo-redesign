@@ -123,7 +123,7 @@ ${demo ? `<section class="xz-jav" aria-live="polite"><i id="xzJ" aria-hidden="tr
       const d = Math.min(.05, t - c.t); if (t - c.t > .25) { c.u = o.u; c.z = o.z; c.p = o.pose; c.f = o.f; c.vx = c.vg = 0 } c.t = t; if (d <= 0) { o.sx *= 2 - c.x; o.sy *= c.x; o.g = c.g; return }
       if (o.pose !== c.p) { c.vx += o.pose === 'bate' ? -3.4 : o.pose === 'apanha' ? 2.6 : 1.7; c.p = o.pose } const vu = (o.u - c.u) / d, vz = (o.z - c.z) / d; c.u = o.u; c.z = o.z;
       const n = 3, h = d / n, alvo = cl(vu * .035, -.2, .2); for (let i = 0; i < n; i++) { c.vx += (-380 * (c.x - 1) - 15 * c.vx) * h; c.x += c.vx * h; c.vg += (-210 * (c.g - alvo) - 11 * c.vg) * h; c.g += c.vg * h }
-      c.x = cl(c.x, .72, 1.3); const e = cl(vz * .012, -.05, .07); o.sy *= c.x + e; o.sx *= 2 - c.x - e; o.g = c.g; if (Math.abs(c.x - 1) > .004 || Math.abs(c.vx) > .06 || Math.abs(c.g) > .004 || Math.abs(c.vg) > .05) mexeu = t;
+      c.x = cl(c.x, .72, 1.3); const e = cl(vz * .012, -.05, .07); o.sy *= c.x + e; o.sx *= 2 - c.x - e; o.g = c.g; if (Math.abs(o.f) === 1) { const dv = o.f - c.f; c.f = Math.abs(dv) < .06 ? o.f : c.f + dv * Math.min(1, d * 22); o.f = Math.abs(c.f) < .3 ? .3 * (Math.sign(c.f) || 1) : c.f } else c.f = o.f; if (c.f !== o.f || Math.abs(c.x - 1) > .004 || Math.abs(c.vx) > .06 || Math.abs(c.g) > .004 || Math.abs(c.vg) > .05) mexeu = t;
     }
     let lupa = 1, enquadra = null, perto = false; const custo = [], passos = []; let ultQ = 0, teto = aparelho(), xeque = j.inCheck(), tremeAte = 0;
 
@@ -329,7 +329,7 @@ ${demo ? `<section class="xz-jav" aria-live="polite"><i id="xzJ" aria-hidden="tr
     const ro = new ResizeObserver(() => { mede(); pintaLances(); if (enquadra) return enquadra(false); pintaBase(); poeCasas(); pede() }); ro.observe(palco);
     for (const n of ['xz-t-rubro', 'xz-t-campo', 'xz-t-botao', 'xz-rubro', 'xz-tinta', 'xi-x', 'xi-seta']) new Image().src = IMG(n); // os papéis já abrem com a arte pronta
     monteUn(); mede(); fazCasas(); pintaLances(); pintaChat(); if (demo) fala(-1); else rede = SIS.sala({ ms: 800, bate, chega: daSala, cai: queda, some: semSala }); const pronto = veste();
-    const tm = setInterval(() => { placas(); if (!an && !sel && !fx.length && !xeque && !painel && corre && !calma() && aj.graf !== 'low' && document.visibilityState === 'visible' && Math.random() < .16) { const L = un.filter(u => u.c === j.turn()); pule = { id: L[Math.floor(Math.random() * L.length)].id, t0: agora() / 1000, g: Math.floor(Math.random() * 4) }; pule.dur = [.45, .7, 1.2, .6][pule.g]; zona = area([un.find(u => u.id === pule.id).s]); segueQuadro() } }, 250);
+    const tm = setInterval(() => { placas(); if (!pule && !an && !sel && !fx.length && !xeque && !painel && corre && !calma() && aj.graf !== 'low' && document.visibilityState === 'visible' && Math.random() < .16) { const L = un.filter(u => u.c === j.turn()); pule = { id: L[Math.floor(Math.random() * L.length)].id, t0: agora() / 1000, g: Math.floor(Math.random() * 4) }; pule.dur = [.45, .7, 1.2, .6][pule.g]; zona = area([un.find(u => u.id === pule.id).s]); segueQuadro() } }, 250);
     /* 3, 2, 1, JÁ: os dois aparelhos contam pelo relógio do servidor; quem chega depois da largada entra direto */
     function conta() {
       if (demo) { inicio = 1; placas(); return $('#xzM').focus({ preventScroll: true }) } if (acabou) return; if (!daqui) { diz('Arrumando a mesa…'); return depois(conta, 100) } /* sem a primeira resposta não há relógio nem posição para mostrar */ sinc(); if (acabou || selado) return;
