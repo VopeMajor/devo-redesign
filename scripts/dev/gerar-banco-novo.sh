@@ -44,6 +44,7 @@ FILES=(
   scripts/catedral-prece-migration.sql
   scripts/corporacoes-chat-migration.sql
   scripts/fuga-migration.sql
+  scripts/mesa-migration.sql
 )
 {
   echo "-- DEVO — banco novo de produção (gerado; NÃO editar à mão)."

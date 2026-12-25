@@ -5,7 +5,8 @@ import { pool } from '@/lib/db'
 import { type Ator, can, type PropostaAlvo, type RecompensaTipo } from './cargos'
 import { RecordError } from './errors'
 import { run, txAs, UUID_RE } from './fundacao-db'
-import { creditMinutes, deliverCard, grantItem } from './inventario-server'
+import { getCard } from './cards'
+import { consumeItem, creditMinutes, deliverCard, grantItem, itemBalance } from './inventario-server'
 import { loadVotoAlvo, requireActor, requireCan } from './permissoes-server'
 import { grantUnlock } from './progresso-server'
 
@@ -18,7 +19,7 @@ import { grantUnlock } from './progresso-server'
  */
 
 export type RecursoTipo = 'item' | 'tempo' | 'carta' | 'convite' | 'arcano'
-export type RecompensaStatus = 'pendente' | 'aprovada' | 'rejeitada' | 'entregue' | 'cancelada'
+export type RecompensaStatus = 'pendente' | 'aprovada' | 'rejeitada' | 'entregue' | 'cancelada' | 'desfeita'
 
 export type Recompensa = {
   id: string
@@ -43,6 +44,7 @@ export type Recompensa = {
   revisao: number
   criadaEm: number
   atualizadaEm: number
+  desfeita: { por: string | null; em: number; motivo: string; relatorio: string[] } | null
 }
 
 export type PropostaInput = {
@@ -85,9 +87,16 @@ type Row = {
   revision: number
   created_at: Date
   updated_at: Date
+  /** Só depois da migração da Mesa (scripts/mesa-migration.sql). */
+  undone_by?: string | null
+  undone_at?: Date | null
+  undo_note?: string | null
+  undo_report?: string[] | null
+  undoer?: string | null
 }
 
-const SELECT = `SELECT r.*, d.name AS recipient, p.name AS proposer, p.supervisor_id AS current_supervisor, a.name AS authorizer
+const SELECT = `SELECT r.*, d.name AS recipient, p.name AS proposer, p.supervisor_id AS current_supervisor, a.name AS authorizer,
+       (SELECT u.name FROM players u WHERE u.id::text = to_jsonb(r)->>'undone_by') AS undoer
   FROM reward_proposals r
   LEFT JOIN players d ON d.id = r.recipient_id
   LEFT JOIN players p ON p.id = r.proposed_by
@@ -117,6 +126,7 @@ function toRecompensa(r: Row): Recompensa {
     revisao: r.revision,
     criadaEm: r.created_at.getTime(),
     atualizadaEm: r.updated_at.getTime(),
+    desfeita: r.undone_at ? { por: r.undoer ?? null, em: r.undone_at.getTime(), motivo: r.undo_note ?? '', relatorio: r.undo_report ?? [] } : null,
   }
 }
 
@@ -227,7 +237,7 @@ export async function editReward(atorId: string, id: string, patch: Partial<Prop
     const ator = await requireActor(atorId, c)
     const row = await lockRow(c, id)
     requireCan(ator, 'recompensa.editar', alvoDe(row), 'Você não pode editar esta recompensa.')
-    if (row.status === 'entregue' || row.status === 'cancelada') throw new RecordError('Esta recompensa já foi encerrada.', 409)
+    if (row.status === 'entregue' || row.status === 'cancelada' || row.status === 'desfeita') throw new RecordError('Esta recompensa já foi encerrada.', 409)
     const merged: PropostaInput = {
       tipo: patch.tipo ?? row.kind,
       voteId: patch.voteId !== undefined ? patch.voteId : row.vote_id,
@@ -287,7 +297,7 @@ export async function cancelReward(atorId: string, id: string) {
     const ator = await requireActor(atorId, c)
     const row = await lockRow(c, id)
     requireCan(ator, 'recompensa.editar', alvoDe(row), 'Você não pode cancelar esta recompensa.')
-    if (row.status === 'entregue') throw new RecordError('Esta recompensa já foi entregue.', 409)
+    if (row.status === 'entregue' || row.status === 'desfeita') throw new RecordError('Esta recompensa já foi entregue.', 409)
     if (row.status === 'cancelada') return
     await run(c, "UPDATE reward_proposals SET status = 'cancelada' WHERE id = $1", [id])
   })
@@ -348,6 +358,145 @@ async function deliverIn(c: PoolClient, ator: Ator | null, id: string): Promise<
 
 export async function deliverReward(atorId: string, id: string) {
   return txAs(atorId, async (c) => deliverIn(c, await requireActor(atorId, c), id))
+}
+
+/* ------------------------------------------------------------------ Desfazer (só Owner) */
+
+/** `retira`: sai do jogador · `vira`: já foi usado (vira dívida ou fica como está) · `nao`: não dá para tirar. */
+export type LinhaDesfazer = { t: 'retira' | 'vira' | 'nao'; txt: string; q?: string }
+type Passo = LinhaDesfazer & { faz?: () => Promise<unknown>; divida?: () => Promise<unknown> }
+
+/** O pulso nunca fica com menos do que isto depois de uma recompensa desfeita. */
+const PISO_PULSO_MIN = 60
+const horas = (min: number) => {
+  const h = Math.floor(min / 60)
+  return [h ? `${h}h` : '', min % 60 || !h ? `${min % 60}min` : ''].filter(Boolean).join(' ')
+}
+const nomeCarta = (id: string) => {
+  try {
+    return getCard(id).name
+  } catch {
+    return id
+  }
+}
+
+/** O que acontece com cada parte da entrega se ela for desfeita agora. Lê com as linhas travadas; quem executa é `undoReward`. */
+async function passosDesfazer(c: PoolClient, ator: Ator, row: Row): Promise<Passo[]> {
+  const idem = `recompensa:${row.id}`
+  const para = row.recipient_id
+  if (row.resource === 'item' || row.resource === 'convite') {
+    const item = row.resource === 'convite' ? 'convite' : row.resource_key!
+    const [d] = await run<{ name: string }>(c, 'SELECT name FROM item_defs WHERE key = $1', [item])
+    const nome = row.resource === 'convite' ? 'Convite' : (d?.name ?? item)
+    // o que a entrega somou de verdade: peça única que o jogador já tinha não somou nada
+    const [l] = await run<{ delta: string }>(c, 'SELECT delta FROM item_ledger WHERE idem_key = $1', [idem])
+    const veio = Number(l?.delta ?? 0)
+    if (!veio) return [{ t: 'nao', txt: `${nome}: já era do jogador antes desta recompensa` }]
+    await run(c, 'SELECT 1 FROM player_items WHERE player_id = $1 AND item_key = $2 FOR UPDATE', [para, item])
+    const tira = Math.min(await itemBalance(para, item, c), veio)
+    const falta = veio - tira
+    const n = (q: number) => `${q.toLocaleString('pt-BR')} × ${nome}`
+    return [
+      ...(tira
+        ? [{ t: 'retira' as const, txt: falta ? `${tira.toLocaleString('pt-BR')} de ${n(veio)}` : n(tira), faz: () => consumeItem({ playerId: para, item, quantidade: tira, motivo: 'recompensa_desfeita', ref: row.id, atorId: ator.id, idem: `${idem}:desfazer` }, c) }]
+        : []),
+      ...(falta
+        ? [
+            {
+              t: 'vira' as const,
+              txt: `${n(falta)}: já ${falta === 1 ? 'foi usado' : 'foram usados'}`,
+              q: n(falta),
+              divida: () => run(c, 'INSERT INTO player_dividas (player_id, item_key, quantidade, restante, reward_id) VALUES ($1, $2, $3, $3, $4)', [para, item, falta, row.id]),
+            },
+          ]
+        : []),
+    ]
+  }
+  if (row.resource === 'tempo') {
+    const [p] = await run<{ pend: string }>(c, 'SELECT time_pending_ms AS pend FROM arcade_profiles WHERE player_id = $1 FOR UPDATE', [para])
+    const [s] = await run<{ fim: string | null }>(c, "SELECT data->>'timerEndsAt' AS fim FROM player_saves WHERE player_id = $1", [para])
+    const resta = Math.floor(((s?.fim ? Number(s.fim) - Date.now() : 0) + Number(p?.pend ?? 0)) / 60_000)
+    // de 15 em 15: o relógio corre entre ler a simulação e confirmar
+    const tira = Math.max(0, Math.min(row.quantity, Math.floor((resta - PISO_PULSO_MIN) / 15) * 15))
+    const falta = row.quantity - tira
+    return [
+      ...(tira ? [{ t: 'retira' as const, txt: `${horas(tira)} de tempo`, faz: () => creditMinutes(para, -tira, c) }] : []),
+      ...(falta ? [{ t: 'nao' as const, txt: `${horas(falta)} de tempo: o pulso ficaria com menos de ${horas(PISO_PULSO_MIN)}` }] : []),
+    ]
+  }
+  if (row.resource === 'carta') {
+    const nome = nomeCarta(row.resource_key!)
+    const entregas = await run<{ id: string; claimed_at: Date | null; revoked_at: Date | null }>(
+      c,
+      "SELECT id, claimed_at, revoked_at FROM card_deliveries WHERE ref = $1 AND idem_key LIKE $2 AND player_id = $3 ORDER BY idem_key FOR UPDATE",
+      [row.id, `${idem}:%`, para],
+    )
+    const [s] = await run<{ inv: { uid?: string }[] | null }>(c, "SELECT data->'inventory' AS inv FROM player_saves WHERE player_id = $1 FOR UPDATE", [para])
+    const tem = new Set((Array.isArray(s?.inv) ? s.inv : []).map((x) => x?.uid))
+    // resgatada há instantes, o save do jogador ainda pode não ter chegado
+    const alcanca = entregas.filter((e) => !e.revoked_at && (!e.claimed_at || tem.has(`dlv-${e.id}`) || Date.now() - e.claimed_at.getTime() < 120_000))
+    const fora = row.quantity - alcanca.length
+    const n = (q: number) => `${q > 1 ? `${q} × ` : ''}Carta ${nome}`
+    return [
+      ...(alcanca.length
+        ? [
+            {
+              t: 'retira' as const,
+              txt: n(alcanca.length),
+              faz: async () => {
+                await run(c, 'UPDATE card_deliveries SET revoked_at = now() WHERE id = ANY($1::uuid[])', [alcanca.map((e) => e.id)])
+                await run(
+                  c,
+                  `UPDATE player_saves SET data = jsonb_set(data, '{inventory}', coalesce((SELECT jsonb_agg(x ORDER BY o) FROM jsonb_array_elements(data->'inventory') WITH ORDINALITY AS t(x, o)
+                      WHERE NOT (x->>'uid' = ANY($2::text[]))), '[]'::jsonb)) WHERE player_id = $1 AND jsonb_typeof(data->'inventory') = 'array'`,
+                  [para, alcanca.map((e) => `dlv-${e.id}`)],
+                )
+              },
+            },
+          ]
+        : []),
+      ...(fora > 0 ? [{ t: 'nao' as const, txt: `${n(fora)}: não está mais com o jogador` }] : []),
+    ]
+  }
+  const [e] = await run<{ id: string; escolhido: string | null }>(c, 'SELECT id, escolhido FROM arcano_escolhas WHERE reward_id = $1 FOR UPDATE', [row.id])
+  if (!e) return [{ t: 'nao', txt: 'O jogador já tinha um Arcano: esta entrega não deu nada' }]
+  if (e.escolhido) return [{ t: 'nao', txt: 'O Arcano já foi escolhido' }]
+  return [{ t: 'retira', txt: 'A escolha do Arcano, ainda não feita', faz: () => run(c, 'DELETE FROM arcano_escolhas WHERE id = $1', [e.id]) }]
+}
+
+/**
+ * Desfaz uma recompensa entregue (só Owner, com motivo). `simular` só mostra o que aconteceria. Ao confirmar, `conferido`
+ * traz os textos que a pessoa leu: se algo mudou nesse meio tempo, nada é feito e as linhas novas voltam.
+ * `dividas` diz, linha a linha, se o que já foi usado vira dívida (sai dos próximos ganhos do mesmo item).
+ */
+export async function undoReward(atorId: string, id: string, o: { nota?: unknown; simular?: boolean; conferido?: unknown; dividas?: unknown }): Promise<{ linhas: LinhaDesfazer[]; mudou?: boolean; recompensa?: Recompensa }> {
+  return txAs(atorId, async (c) => {
+    const ator = await requireActor(atorId, c)
+    requireCan(ator, 'recompensa.desfazer', undefined, 'Só a Mesa alta desfaz uma recompensa entregue.')
+    const row = await lockRow(c, id)
+    if (row.status === 'desfeita') throw new RecordError('Esta recompensa já foi desfeita.', 409)
+    if (row.status !== 'entregue') throw new RecordError('Só uma recompensa entregue pode ser desfeita.', 409)
+    const passos = await passosDesfazer(c, ator, row)
+    const linhas = passos.map(({ t, txt, q }) => ({ t, txt, ...(q ? { q } : {}) }))
+    if (o.simular) return { linhas }
+    const nota = clean(o.nota, 300)
+    if (nota.length < 3) throw new RecordError('Escreva por que este envio está sendo desfeito.')
+    if (JSON.stringify(o.conferido) !== JSON.stringify(linhas.map((l) => l.txt))) return { linhas, mudou: true }
+    const dividas = Array.isArray(o.dividas) ? o.dividas : []
+    const relatorio: string[] = []
+    for (const [i, p] of passos.entries()) {
+      if (p.t === 'retira') {
+        await p.faz?.()
+        relatorio.push(`${p.txt}: retirado`)
+      } else if (p.t === 'vira' && dividas[i] === true) {
+        await p.divida?.()
+        relatorio.push(`${p.q}: dívida`)
+      } else relatorio.push(p.t === 'vira' ? `${p.q}: não voltou` : p.txt)
+    }
+    await run(c, "UPDATE reward_proposals SET status = 'desfeita', undone_by = $2, undo_note = $3, undo_report = $4 WHERE id = $1", [id, ator.id, nota, JSON.stringify(relatorio)])
+    const [after] = await run<Row>(c, `${SELECT} WHERE r.id = $1`, [id])
+    return { linhas, recompensa: toRecompensa(after) }
+  })
 }
 
 export type FiltroRecompensas = { status?: RecompensaStatus | null; voteId?: string | null; destinatarioId?: string | null; limit?: number }

@@ -119,7 +119,7 @@ export async function deliverCard(
 }
 
 export async function pendingCardCount(playerId: string, q: Queryable = pool) {
-  const [r] = await run<{ n: string }>(q, 'SELECT count(*) AS n FROM card_deliveries WHERE player_id = $1 AND claimed_at IS NULL', [playerId])
+  const [r] = await run<{ n: string }>(q, "SELECT count(*) AS n FROM card_deliveries d WHERE player_id = $1 AND claimed_at IS NULL AND to_jsonb(d)->>'revoked_at' IS NULL", [playerId])
   return Number(r?.n ?? 0)
 }
 
@@ -128,11 +128,17 @@ export async function claimCards(playerId: string, q: Queryable = pool): Promise
   const rows = await run<{ id: string; card_id: string; origin: string; created_at: Date }>(
     q,
     `UPDATE card_deliveries SET claimed_at = now()
-      WHERE id IN (SELECT id FROM card_deliveries WHERE player_id = $1 AND claimed_at IS NULL ORDER BY created_at LIMIT 50 FOR UPDATE SKIP LOCKED)
+      WHERE id IN (SELECT id FROM card_deliveries d WHERE player_id = $1 AND claimed_at IS NULL AND to_jsonb(d)->>'revoked_at' IS NULL ORDER BY created_at LIMIT 50 FOR UPDATE SKIP LOCKED)
       RETURNING id, card_id, origin, created_at`,
     [playerId],
   )
   return rows.map((r) => ({ id: r.id, cardId: r.card_id, origin: r.origin, createdAt: r.created_at.getTime() }))
+}
+
+/** Cartas de recompensas desfeitas: o save não aceita de volta (o uid no save é `dlv-<entrega>`). Banco antigo: nenhuma. */
+export async function uidsRevogados(playerId: string, q: Queryable = pool): Promise<Set<string>> {
+  const rows = await run<{ id: string }>(q, 'SELECT id FROM card_deliveries WHERE player_id = $1 AND revoked_at IS NOT NULL', [playerId]).catch(() => [])
+  return new Set(rows.map((r) => `dlv-${r.id}`))
 }
 
 /** Crédito de Tempo (minutos) pelo mesmo livro-caixa da Sala de Jogos (arcade_profiles.time_pending_ms). */

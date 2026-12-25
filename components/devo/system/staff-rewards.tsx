@@ -19,7 +19,7 @@ export const REWARDS_KEY = `${STAFF_KEY}?view=recompensas`
 type Linha = Recompensa & { podeAprovar: boolean; podeEditar: boolean }
 
 const TIPO_LABEL: Record<RecompensaTipo, string> = { evento: 'Evento', externa: 'Externa', semanal: 'Semanal' }
-const STATUS_LABEL: Record<RecompensaStatus, string> = { pendente: 'Pendente', aprovada: 'Aprovada', rejeitada: 'Rejeitada', entregue: 'Entregue', cancelada: 'Cancelada' }
+const STATUS_LABEL: Record<RecompensaStatus, string> = { pendente: 'Pendente', aprovada: 'Aprovada', rejeitada: 'Rejeitada', entregue: 'Entregue', cancelada: 'Cancelada', desfeita: 'Desfeita' }
 
 export function useRewards() {
   return useSWR<{ recompensas: Linha[] }>(REWARDS_KEY, staffGet, { refreshInterval: 30_000 })

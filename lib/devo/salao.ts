@@ -17,6 +17,14 @@ export type SalaoCalendarioCfg = {
   duracao_horas: number
   /** Manual do Owner: 'aberto' abre agora (edição corrente), 'fechado' encerra agora; null = calendário. */
   forcar: 'aberto' | 'fechado' | null
+  /** A data que a equipe escreveu como primeira abertura (a âncora anda para as edições nunca se repetirem). */
+  primeira?: string | null
+  /** A edição `n` fechou antes da hora. */
+  fimAntecipado?: { n: number; em: number } | null
+  /** Abertura fora do calendário, sem os lotes da fila. */
+  extra?: { inicio: number; fim: number } | null
+  /** Com `forcar: 'aberto'`: o calendário espera parado na edição `n` até alguém fechar. */
+  pausa?: { n: number; em: number } | null
 }
 
 export const CALENDARIO_PADRAO: SalaoCalendarioCfg = {
@@ -35,7 +43,20 @@ export function lerCalendario(raw: unknown): SalaoCalendarioCfg {
   const maxDur = intervalo_dias * 24
   const duracao_horas = Number.isFinite(duracao) && duracao >= 1 ? Math.min(duracao, maxDur) : Math.min(CALENDARIO_PADRAO.duracao_horas, maxDur)
   const forcar = v.forcar === 'aberto' || v.forcar === 'fechado' ? v.forcar : null
-  return { ancora, intervalo_dias, duracao_horas, forcar }
+  const par = (x: unknown, a: string, b: string) => {
+    const o = (x && typeof x === 'object' ? x : null) as Record<string, unknown> | null
+    return o && Number.isFinite(o[a]) && Number.isFinite(o[b]) ? o : null
+  }
+  return {
+    ancora,
+    intervalo_dias,
+    duracao_horas,
+    forcar,
+    primeira: typeof v.primeira === 'string' && Number.isFinite(Date.parse(v.primeira)) ? v.primeira : null,
+    fimAntecipado: par(v.fimAntecipado, 'n', 'em') as SalaoCalendarioCfg['fimAntecipado'],
+    extra: par(v.extra, 'inicio', 'fim') as SalaoCalendarioCfg['extra'],
+    pausa: forcar === 'aberto' ? (par(v.pausa, 'n', 'em') as SalaoCalendarioCfg['pausa']) : null,
+  }
 }
 
 export type Edicao = { n: number; inicio: number; fim: number }
@@ -50,8 +71,16 @@ export function edicaoN(cfg: SalaoCalendarioCfg, n: number): Edicao {
 
 /** Índice da edição cujo início é o mais recente (pode ser negativo antes da âncora). */
 export function edicaoCorrente(cfg: SalaoCalendarioCfg, now: number) {
-  return Math.floor((now - Date.parse(cfg.ancora)) / (cfg.intervalo_dias * DAY))
+  const n = Math.floor((now - Date.parse(cfg.ancora)) / (cfg.intervalo_dias * DAY))
+  // calendário que só começa daqui a semanas: a última edição que fechou continua sendo a de antes
+  return Math.max(n, cfg.fimAntecipado?.n ?? n)
 }
+
+/** A próxima data do calendário depois de `now` (com o número que ela teria sem pausa). */
+export const proximaData = (cfg: SalaoCalendarioCfg, now: number) => edicaoN(cfg, edicaoCorrente(cfg, now) + 1)
+
+/** Leva o calendário para que a edição `n` comece em `inicio` (ms): os números nunca se repetem nem pulam. */
+export const ancoraPara = (intervaloDias: number, n: number, inicio: number) => new Date(inicio - n * intervaloDias * DAY).toISOString()
 
 export type SalaoRelogio = {
   aberto: boolean
@@ -63,15 +92,23 @@ export type SalaoRelogio = {
   fechaEm: number | null
   /** Owner forçou o estado. */
   forcado: 'aberto' | 'fechado' | null
+  /** Aberto fora do calendário: os lotes da fila esperam a edição deles. */
+  extra: boolean
 }
 
 export function relogioSalao(cfg: SalaoCalendarioCfg, now: number): SalaoRelogio {
+  // sem hora para fechar: o calendário fica parado na edição de quando abriu
+  if (cfg.pausa) {
+    return { aberto: true, corrente: edicaoN(cfg, cfg.pausa.n), proxima: { ...proximaData(cfg, now), n: cfg.pausa.n + 1 }, fechaEm: null, forcado: 'aberto', extra: true }
+  }
   const n = edicaoCorrente(cfg, now)
   const corrente = edicaoN(cfg, n)
+  if (cfg.fimAntecipado?.n === n) corrente.fim = Math.min(corrente.fim, cfg.fimAntecipado.em)
   const natural = now >= corrente.inicio && now < corrente.fim
-  const aberto = cfg.forcar === 'aberto' ? true : cfg.forcar === 'fechado' ? false : natural
+  const extra = !natural && !cfg.forcar && !!cfg.extra && now >= cfg.extra.inicio && now < cfg.extra.fim
+  const aberto = cfg.forcar === 'aberto' ? true : cfg.forcar === 'fechado' ? false : natural || extra
   const proxima = edicaoN(cfg, n + 1)
-  return { aberto, corrente, proxima, fechaEm: aberto ? (natural ? corrente.fim : null) : null, forcado: cfg.forcar }
+  return { aberto, corrente, proxima, fechaEm: aberto ? (natural ? corrente.fim : extra ? cfg.extra!.fim : null) : null, forcado: cfg.forcar, extra }
 }
 
 /**
@@ -81,7 +118,7 @@ export function relogioSalao(cfg: SalaoCalendarioCfg, now: number): SalaoRelogio
 export function edicaoEncerrada(e: number, relogio: SalaoRelogio, now: number) {
   if (e < relogio.corrente.n) return true
   if (e > relogio.corrente.n) return false
-  return !relogio.aberto && now >= relogio.corrente.inicio
+  return (!relogio.aberto || relogio.extra) && now >= relogio.corrente.inicio
 }
 
 /* ------------------------------------------------------------------ Raridade mínima */
@@ -271,6 +308,13 @@ export type SalaoAvaliacao = {
   anuncios: (SalaoAnuncio & { autorId: string | null })[]
   bandeja: SalaoBandejaCfg
   vagas: { edicao: number; usadas: number; total: number }
+  /** Lotes aprovados que esperam a edição deles. */
+  aprovados: (SalaoLote & { vendedorId: string; contrato: string })[]
+  /** Vagas ocupadas por edição futura (inclui os já citados em `aprovados`). */
+  usadas: Record<number, number>
+  relogio: SalaoRelogio
+  calendario: SalaoCalendarioCfg
+  eventos: SalaoEvento[]
 }
 
 /* ------------------------------------------------------------------ Formatação */

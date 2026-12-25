@@ -7,6 +7,9 @@ import {
   type DeadlyVote,
   type DeadlyVoteStatus,
   DECISIONS,
+  DIF_NAIPES,
+  DIF_VALORES,
+  type Dificuldade,
   type DvPrize,
   type EntryAdmission,
   type EntryDecision,
@@ -22,10 +25,11 @@ import {
 
 import { type Ator, cargoVisivel, normalizeCargo } from './cargos'
 import { RecordError } from './errors'
-import { run, txAs } from './fundacao-db'
+import { type Queryable, run, txAs } from './fundacao-db'
 import { requireActor, requireCan, requireVotoEditavel } from './permissoes-server'
 import { proposeRewardIn } from './recompensas-server'
 import { potencialDoDeadlyVote } from './virtudes-server'
+import { sendPushToPlayer } from '@/lib/push'
 
 export { RecordError }
 
@@ -57,6 +61,9 @@ type VoteRow = {
   admission: VoteAdmission
   entry_admission: EntryAdmission | null
   entry_cartas?: CartaLevada[] | null
+  dif_valor?: string | null
+  dif_naipe?: string | null
+  red_em?: string | null
 }
 
 function toVote(r: VoteRow): DeadlyVote {
@@ -82,6 +89,7 @@ function toVote(r: VoteRow): DeadlyVote {
     location: r.location ?? null,
     admission: r.admission === 'aprovacao' ? 'aprovacao' : 'livre',
     entryStatus: r.joined_at !== null ? (r.entry_admission ?? 'aceita') : null,
+    dif: r.dif_valor ? ({ v: r.dif_valor, n: r.dif_naipe ?? null, red: !!r.red_em } as Dificuldade) : null,
     minhasCartas: Array.isArray(r.entry_cartas) ? r.entry_cartas : [],
   }
 }
@@ -92,7 +100,8 @@ const VOTE_COUNTS = `(SELECT count(*) FROM deadly_vote_entries c WHERE c.vote_id
               (SELECT count(*) FROM deadly_vote_entries c WHERE c.vote_id = v.id AND c.outcome = 'sobreviveu') AS survivors,
               (SELECT count(*) FROM deadly_vote_entries c WHERE c.vote_id = v.id AND c.outcome = 'eliminado') AS eliminated,
               (SELECT CASE WHEN h.role = 'owner' THEN NULL ELSE h.name END FROM players h WHERE h.id = v.created_by) AS host,
-              (v.whatsapp_url IS NOT NULL) AS has_group, v.location, v.admission`
+              (v.whatsapp_url IS NOT NULL) AS has_group, v.location, v.admission,
+              to_jsonb(v)->>'dif_valor' AS dif_valor, to_jsonb(v)->>'dif_naipe' AS dif_naipe, to_jsonb(v)->>'red_coringa_em' AS red_em`
 
 export async function getRecord(playerId: string): Promise<RecordPayload> {
   const [me] = (
@@ -258,6 +267,7 @@ async function requireStaff(playerId: string, q?: PoolClient) {
  */
 export async function getStaffBoard(playerId: string): Promise<StaffBoard> {
   const ator = await requireStaff(playerId)
+  const semCarta = !(await temDificuldade())
   const votes = (
     await pool.query<VoteRow & { is_tutorial: boolean; creator: string | null; creator_id: string | null; creator_role: string | null; results_applied_at: Date | null }>(
       `SELECT v.id, v.number, v.title, v.arc, v.briefing, v.status, v.starts_at, v.ends_at, v.max_participants, v.peso_maximo,
@@ -272,7 +282,7 @@ export async function getStaffBoard(playerId: string): Promise<StaffBoard> {
       [ator.cargo, ator.id],
     )
   ).rows
-  if (!votes.length) return { votes: [] }
+  if (!votes.length) return { votes: [], semCarta }
   const ids = votes.map((v) => v.id)
   const [entries, prizes, tallies] = await Promise.all([
     pool.query<{
@@ -346,6 +356,7 @@ export async function getStaffBoard(playerId: string): Promise<StaffBoard> {
     tallyBy.set(t.vote_id, tally)
   }
   return {
+    semCarta,
     votes: votes.map((r) => ({
       ...toVote(r),
       entryStatus: null,
@@ -435,6 +446,75 @@ async function writePrizes(c: PoolClient, voteId: string, prizes: PrizeInput[]) 
   }
 }
 
+let difPronta = false
+/** O banco já tem a carta de dificuldade? (scripts/mesa-migration.sql; sem ela, o caso segue sem carta.) */
+async function temDificuldade(q: Queryable = pool) {
+  if (difPronta) return true
+  const [r] = await run<{ tem: boolean }>(
+    q,
+    "SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'deadly_votes'::regclass AND attname = 'red_coringa_em' AND NOT attisdropped) AS tem",
+  )
+  return (difPronta = !!r?.tem)
+}
+
+function lerDificuldade(raw: unknown): { v: string; n: string | null } | null {
+  if (raw === null) return null
+  const d = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+  if (d.v === 'C') return { v: 'C', n: null }
+  if ((DIF_VALORES as readonly unknown[]).includes(d.v) && (DIF_NAIPES as readonly unknown[]).includes(d.n)) return { v: d.v as string, n: d.n as string }
+  throw new RecordError('Carta de dificuldade inválida.')
+}
+
+/** Grava a carta do caso. Depois que a sessão começa ela não muda mais (só pelo Red Coringa). */
+async function gravaDificuldade(c: PoolClient, voteId: string, raw: unknown) {
+  if (raw === undefined) return
+  const d = lerDificuldade(raw)
+  if (!(await temDificuldade(c))) return
+  const [v] = await run<{ status: string; dif_valor: string | null; dif_naipe: string | null }>(c, 'SELECT status, dif_valor, dif_naipe FROM deadly_votes WHERE id = $1 FOR UPDATE', [voteId])
+  if (!v || (v.dif_valor === (d?.v ?? null) && v.dif_naipe === (d?.n ?? null))) return
+  if (v.status !== 'convocado') throw new RecordError('A sessão já começou: a carta não muda mais.', 409)
+  await run(c, 'UPDATE deadly_votes SET dif_valor = $2, dif_naipe = $3 WHERE id = $1', [voteId, d?.v ?? null, d?.n ?? null])
+}
+
+/** Revela o Red Coringa no meio da sessão: a dificuldade vira ele, sem volta, e os aceitos recebem um aviso. */
+export async function revelarRedCoringa(playerId: string, voteId: string) {
+  if (!UUID_RE.test(voteId)) throw new RecordError('ID inválido.')
+  const aviso = await txAs(playerId, async (c) => {
+    const ator = await requireStaff(playerId, c)
+    await requireVotoEditavel(ator, voteId, c)
+    if (!(await temDificuldade(c))) throw new RecordError('O banco de dados está desatualizado. Peça ao dono para rodar scripts/devo-banco-novo.sql.', 503)
+    const [v] = await run<{ status: string; dif_valor: string | null; red_coringa_em: Date | null; number: number }>(
+      c,
+      'SELECT status, dif_valor, red_coringa_em, number FROM deadly_votes WHERE id = $1 FOR UPDATE',
+      [voteId],
+    )
+    if (v?.red_coringa_em) return null
+    if (v?.status !== 'em-progresso') throw new RecordError('O Red Coringa só aparece com a sessão em andamento.', 409)
+    if (!v.dif_valor || v.dif_valor === 'C') throw new RecordError('Este caso não tem uma carta que possa virar Red Coringa.', 409)
+    await run(c, 'UPDATE deadly_votes SET red_coringa_em = now(), updated_at = now() WHERE id = $1', [voteId])
+    await run(c, "INSERT INTO admin_log (actor_id, action, ref, data) VALUES ($1, 'deadly_vote.red_coringa', $2, $3)", [ator.id, voteId, JSON.stringify({ numero: v.number, era: v.dif_valor })])
+    const aceitos = await run<{ player_id: string }>(c, "SELECT player_id FROM deadly_vote_entries WHERE vote_id = $1 AND admission = 'aceita'", [voteId])
+    return { numero: v.number, para: aceitos.map((a) => a.player_id) }
+  })
+  if (!aviso) return
+  await Promise.all(
+    aviso.para.map((id) => sendPushToPlayer(id, { title: `Deadly Vote № ${aviso.numero}`, body: 'A dificuldade mudou: Red Coringa.', tag: `red-${voteId}`, url: '/' }).catch(() => 0)),
+  )
+}
+
+/** Quem tem foto e a versão dela (a Mesa mostra os rostos). Só a equipe. */
+export async function fotosDe(playerId: string, ids: string[]): Promise<Record<string, number>> {
+  await requireStaff(playerId)
+  const limpos = [...new Set(ids)].filter((i) => UUID_RE.test(i)).slice(0, 400)
+  if (!limpos.length) return {}
+  const rows = await run<{ id: string; em: Date }>(pool, 'SELECT id, avatar_updated_at AS em FROM players WHERE id = ANY($1::uuid[]) AND avatar IS NOT NULL AND avatar_updated_at IS NOT NULL', [limpos])
+  return Object.fromEntries(rows.map((r) => [r.id, r.em.getTime()]))
+}
+export async function getAvatarParaEquipe(playerId: string, alvo: string) {
+  await requireStaff(playerId)
+  return UUID_RE.test(alvo) ? getAvatar(alvo) : null
+}
+
 function voteFields(input: Record<string, unknown>) {
   const title = text(input.title, 60)
   const startsAt = Number(input.startsAt)
@@ -477,6 +557,7 @@ export async function createVote(playerId: string, input: Record<string, unknown
       [f.title, f.arc, f.briefing, f.startsAt, f.max, playerId, f.group, tutorial, f.location, f.admission, f.peso],
     )
     await writePrizes(c, row.id, prizes)
+    await gravaDificuldade(c, row.id, input.dif)
     return row.id
   })
 }
@@ -497,6 +578,7 @@ export async function updateVote(playerId: string, voteId: string, input: Record
       [voteId, f.title, f.arc, f.briefing, f.startsAt, f.max, f.location, f.admission, f.peso],
     )
     if (input.prizes !== undefined) await writePrizes(c, voteId, await cleanPrizes(c, input.prizes))
+    await gravaDificuldade(c, voteId, input.dif)
   })
 }
 

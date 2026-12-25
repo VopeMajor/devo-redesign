@@ -6,6 +6,7 @@ import { MAX_SAVE_BYTES, sanitizeSave } from '@/lib/devo/save'
 import { uidsTransferidos } from '@/lib/devo/corporacoes-server'
 import { uidsNoSalao } from '@/lib/devo/salao-server'
 import { uidsNaConfeccao } from '@/lib/devo/casa-server'
+import { uidsRevogados } from '@/lib/devo/inventario-server'
 
 export async function POST(req: Request) {
   const player = await getCurrentPlayer()
@@ -32,6 +33,10 @@ export async function POST(req: Request) {
   // E para cartas sacrificadas na Confecção de Cartas (Casa).
   const naConfeccao = await uidsNaConfeccao(player.id)
   if (naConfeccao.size) data.inventory = data.inventory.filter((c) => !naConfeccao.has(c.uid))
+
+  // E para cartas de uma recompensa que a Mesa alta desfez
+  const revogadas = await uidsRevogados(player.id)
+  if (revogadas.size) data.inventory = data.inventory.filter((c) => !revogadas.has(c.uid))
 
   await db
     .insert(playerSaves)

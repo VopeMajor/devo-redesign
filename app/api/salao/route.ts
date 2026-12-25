@@ -1,6 +1,9 @@
 import { getCurrentPlayer } from '@/app/actions/player'
 import { RecordError } from '@/lib/devo/errors'
+import { sendPushToPlayer } from '@/lib/push'
 import {
+  abrirSalao,
+  cancelarLote,
   comprarMercado,
   concluirApresentacao,
   criarAnuncio,
@@ -8,7 +11,9 @@ import {
   decidirAnuncio,
   decidirLote,
   definirContrato,
+  editarLote,
   enviarBandeja,
+  fecharSalao,
   filaAvaliacao,
   getSalao,
   lerAvisoAnunciar,
@@ -16,6 +21,7 @@ import {
   retirarAnuncio,
   retirarLote,
   retirarOferta,
+  salvarCalendario,
   salvarEvento,
   venderMercado,
 } from '@/lib/devo/salao-server'
@@ -38,7 +44,8 @@ export const dynamic = 'force-dynamic'
  *   'anuncio.criar' { tipo, titulo, texto }  → { anuncioId, timeDeltaMs }            (proposta | propaganda)
  *   'anuncio.retirar' { id }                 → { ok }
  *   equipe: 'avaliacao.lote' { loteId, decisao: 'aprovar'|'recusar', nota?, lanceMinimo? } · 'avaliacao.anuncio' { id, decisao: 'publicar'|'recusar', nota? }
- *   Owner:  'evento.salvar' { id?, tipo, titulo, descricao, inicio, fim, destaques[] } · 'evento.remover' { id } · 'contrato.definir' { playerId, contrato }
+ *   Owner e Anfitrião: 'relogio.abrir' { modo: 'prox'|'extra' (e 'ordem', só Owner) } · 'relogio.fechar' · 'lote.editar' { loteId, lanceMinimo, edicao } · 'lote.cancelar' { loteId, nota? }
+ *   Owner:  'calendario.salvar' { primeira (ms), intervalo (dias), duracao (horas) } · 'evento.salvar' { id?, tipo, titulo, descricao, inicio, fim, destaques[] } · 'evento.remover' { id } · 'contrato.definir' { playerId, contrato }
  *   (calendário, bandeja, contratos e anúncios: POST /api/staff {action:'config.definir', key:'salao.*'})
  */
 
@@ -91,6 +98,22 @@ export async function POST(req: Request) {
         return ok(await decidirLote(player.id, { loteId: b.loteId, decisao: b.decisao, nota: b.nota, lanceMinimo: b.lanceMinimo }))
       case 'avaliacao.anuncio':
         return ok(await decidirAnuncio(player.id, { id: b.id, decisao: b.decisao, nota: b.nota }))
+      case 'relogio.abrir': {
+        const v = await abrirSalao(player.id, b.modo)
+        // quem tem lote na edição antecipada fica sabendo (sem travar a resposta se o aviso falhar)
+        await Promise.all(
+          v.vendedores.map((id) => sendPushToPlayer(id, { title: 'Salão das Máscaras', body: `A Edição ${String(v.edicao).padStart(3, '0')} abriu antes da hora, com o seu lote.`, tag: 'salao-aberto', url: '/' }).catch(() => 0)),
+        )
+        return ok({ modo: v.modo, edicao: v.edicao })
+      }
+      case 'relogio.fechar':
+        return ok(await fecharSalao(player.id))
+      case 'calendario.salvar':
+        return ok(await salvarCalendario(player.id, { primeira: b.primeira, intervalo: b.intervalo, duracao: b.duracao }))
+      case 'lote.editar':
+        return ok(await editarLote(player.id, { loteId: b.loteId, lanceMinimo: b.lanceMinimo, edicao: b.edicao }))
+      case 'lote.cancelar':
+        return ok(await cancelarLote(player.id, { loteId: b.loteId, nota: b.nota }))
       case 'evento.salvar':
         return ok(await salvarEvento(player.id, b))
       case 'evento.remover':

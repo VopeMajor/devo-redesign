@@ -41,9 +41,16 @@ export type DeadlyVote = {
   location: string | null
   /** 'livre': a inscrição entra direto; 'aprovacao': o dono do Deadly Vote aceita cada inscrito. */
   admission: VoteAdmission
+  /** A carta que diz o tamanho do risco (null = caso sem carta). Com `red`, virou Red Coringa durante a sessão. */
+  dif: Dificuldade | null
   /** Situação da inscrição de quem pede o Record (null = não inscrito). */
   entryStatus: EntryAdmission | null
 }
+
+export const DIF_VALORES = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'] as const
+export const DIF_NAIPES = ['espadas', 'copas', 'ouros', 'paus'] as const
+/** `v: 'C'` é o Coringa, que não tem naipe. */
+export type Dificuldade = { v: (typeof DIF_VALORES)[number] | 'C'; n: (typeof DIF_NAIPES)[number] | null; red: boolean }
 
 export type VoteAdmission = 'livre' | 'aprovacao'
 export type EntryAdmission = 'pendente' | 'aceita' | 'recusada'
@@ -97,7 +104,8 @@ export type StaffVote = DeadlyVote & {
   appliedAt: number | null
   rewards: StaffRewardTally
 }
-export type StaffBoard = { votes: StaffVote[] }
+/** `semCarta`: o banco ainda não tem a carta de dificuldade (falta rodar a atualização). */
+export type StaffBoard = { votes: StaffVote[]; semCarta?: boolean }
 
 export type RecordPayload = { role: PlayerRole; avatarVersion: number | null; votes: DeadlyVote[] }
 

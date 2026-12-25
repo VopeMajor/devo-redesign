@@ -7,6 +7,7 @@ import {
   getStaffBoard,
   joinVote,
   leaveVote,
+  revelarRedCoringa,
   RecordError,
   setAvatar,
   setEntryAdmission,
@@ -79,6 +80,9 @@ export async function POST(req: Request) {
       // Staff / Deadly Vote (DIRECAO-3 §4): ficha, inscrições, resultado por participante e aplicação única.
       case 'edit':
         await updateVote(player.id, voteId, body)
+        break
+      case 'red':
+        await revelarRedCoringa(player.id, voteId)
         break
       case 'admission':
         await setEntryAdmission(player.id, voteId, String(body.playerId ?? ''), body.admission)

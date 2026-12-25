@@ -11,12 +11,15 @@ import { creditMinutes, deliverCard, pendingCardCount } from './inventario-serve
 import { requireActor, requireCan } from './permissoes-server'
 import { getConfig, hasUnlock, requireUnlock } from './progresso-server'
 import {
+  ancoraPara,
   atendeRaridade,
+  edicaoCorrente,
   edicaoEncerrada,
   isRarity,
   lerBandeja,
   lerCalendario,
   lerContratos,
+  proximaData,
   RARIDADE_ROTULO,
   relogioSalao,
   repasse,
@@ -25,6 +28,7 @@ import {
   type SalaoAnuncioTipo,
   type SalaoAvaliacao,
   type SalaoBandejaCfg,
+  type SalaoCalendarioCfg,
   type SalaoContrato,
   type SalaoEvento,
   type SalaoLote,
@@ -454,7 +458,7 @@ export async function getSalao(playerId: string): Promise<SalaoPayload> {
     bandeja: c.bandeja,
     vagas: vag,
     // Edição corrente: lotes em leilão só enquanto o Salão está aberto (fechado, já foram liquidados).
-    leiloes: corrente.map((r) => lote(r, playerId)),
+    leiloes: rel.extra ? [] : corrente.map((r) => lote(r, playerId)),
     proximos: proximos.map((r) => lote(r, playerId)),
     encerrados: encerrados.map((r) => lote(r, playerId)),
     meusLotes: meus.map((r) => lote(r, playerId)),
@@ -578,7 +582,7 @@ export async function darLance(playerId: string, input: { loteId: unknown; valor
       [loteId],
     )
     if (!l) throw new RecordError('Lote não encontrado.', 404)
-    if (!rel.aberto || l.status !== 'aprovado' || l.edicao !== rel.corrente.n) {
+    if (!rel.aberto || rel.extra || l.status !== 'aprovado' || l.edicao !== rel.corrente.n) {
       throw new RecordError('Os lances só valem durante a abertura do Salão, nos lotes desta edição.', 409)
     }
     if (l.seller_id === playerId) throw new RecordError('Você não pode dar lance no próprio lote.', 403)
@@ -737,14 +741,23 @@ export async function publicarRecrutamento(input: { corporacao: string; titulo: 
 export async function filaAvaliacao(atorId: string): Promise<SalaoAvaliacao> {
   const ator = await requireActor(atorId)
   requireCan(ator, 'salao.avaliar')
+  await liquidar().catch((e) => console.error('[salao] liquidar', e))
   const { c, rel } = await relogio()
-  const [lotes, anuncios, vag] = await Promise.all([
+  const [aprovados, ocupadas, evs, lotes, anuncios, vag] = await Promise.all([
+    run<LoteRow>(pool, `${LOTE_SELECT} WHERE l.status = 'aprovado' AND l.edicao > $2 ORDER BY l.edicao, l.numero LIMIT 200`, [atorId, rel.corrente.n]),
+    run<{ edicao: number; n: string }>(pool, "SELECT edicao, count(*) AS n FROM salao_lotes WHERE edicao > $1 AND status IN ('aprovado', 'vendido', 'devolvido') GROUP BY edicao", [rel.corrente.n]),
+    eventos(pool),
     run<LoteRow>(pool, `${LOTE_SELECT} WHERE l.status = 'avaliacao' ORDER BY l.created_at LIMIT 50`, [atorId]),
     run<AnuncioRow>(pool, `${ANUNCIO_SELECT} WHERE a.status = 'pendente' ORDER BY a.created_at LIMIT 50`),
     vagas(c, rel.corrente.n + 1, pool),
   ])
   return {
     lotes: lotes.map((r) => ({ ...lote(r, atorId), vendedorId: r.seller_id, contrato: r.contrato, nota: r.nota })),
+    aprovados: aprovados.map((r) => ({ ...lote(r, atorId), vendedorId: r.seller_id, contrato: r.contrato })),
+    usadas: Object.fromEntries(ocupadas.map((o) => [o.edicao, Number(o.n)])),
+    relogio: rel,
+    calendario: c.calendario,
+    eventos: evs,
     anuncios: anuncios.map((r) => ({ ...anuncio(r, atorId), autorId: r.autor_id, autor: r.autor })),
     bandeja: c.bandeja,
     vagas: vag,
@@ -831,6 +844,169 @@ export async function decidirAnuncio(atorId: string, input: { id: unknown; decis
       if (a.autor_id) await creditar(q, { playerId: a.autor_id, minutos: a.custo, motivo: 'salao.propaganda.devolvida', ref: id, idem: `salao:anuncio:${id}:custo:devolvido` })
     }
     return { ok: true }
+  })
+}
+
+/* ------------------------------------------------------------------ Relógio e lotes aprovados (Owner e Anfitrião) */
+
+/** Lote já aprovado, com a edição dele ainda por abrir. Trava a fila de vagas e a linha. */
+async function loteNaFila(q: PoolClient, loteId: unknown) {
+  if (typeof loteId !== 'string' || !UUID_RE.test(loteId)) throw new RecordError('Lote inválido.')
+  await run(q, "SELECT pg_advisory_xact_lock(hashtext('salao:vagas'))")
+  const [l] = await run<{ id: string; seller_id: string; status: string; card_id: string; taxa_divulgacao: number; numero: number; edicao: number; lance_minimo: number }>(
+    q,
+    'SELECT id, seller_id, status, card_id, taxa_divulgacao, numero, edicao, lance_minimo FROM salao_lotes WHERE id = $1 FOR UPDATE',
+    [loteId],
+  )
+  if (!l) throw new RecordError('Lote não encontrado.', 404)
+  const { c, rel } = await relogio(q)
+  if (l.status !== 'aprovado') throw new RecordError('Esse lote não está mais na fila.', 409)
+  if (l.edicao <= rel.corrente.n) throw new RecordError('A edição desse lote já abriu. Não dá mais para mudar.', 409)
+  return { l, c, rel }
+}
+
+export async function editarLote(atorId: string, input: { loteId: unknown; lanceMinimo?: unknown; edicao?: unknown }) {
+  return txAs(atorId, async (q) => {
+    const ator = await requireActor(atorId, q)
+    requireCan(ator, 'salao.relogio')
+    const { l, c, rel } = await loteNaFila(q, input.loteId)
+    const minimo = input.lanceMinimo === undefined ? l.lance_minimo : inteiro(input.lanceMinimo)
+    if (!Number.isFinite(minimo) || minimo < c.bandeja.lance_minimo || minimo > SALAO_MAX_MIN) {
+      throw new RecordError(`O lance mínimo precisa ficar entre ${c.bandeja.lance_minimo} e ${SALAO_MAX_MIN} minutos.`)
+    }
+    const edicao = input.edicao === undefined ? l.edicao : inteiro(input.edicao)
+    if (!Number.isFinite(edicao) || edicao <= rel.corrente.n || (edicao !== l.edicao && edicao > rel.corrente.n + 5)) throw new RecordError('Escolha uma das próximas edições.')
+    if (edicao !== l.edicao) {
+      const v = await vagas(c, edicao, q)
+      if (v.usadas >= v.total) throw new RecordError('Esta edição já lotou. Escolha outra.', 409)
+    }
+    await run(q, 'UPDATE salao_lotes SET lance_minimo = $2, edicao = $3 WHERE id = $1', [l.id, minimo, edicao])
+    await run(q, "INSERT INTO admin_log (actor_id, action, target_id, ref, data) VALUES ($1, 'salao.lote.editado', $2, $3, $4)", [
+      ator.id,
+      l.seller_id,
+      l.id,
+      JSON.stringify({ de: { edicao: l.edicao, lanceMinimo: l.lance_minimo }, para: { edicao, lanceMinimo: minimo } }),
+    ])
+    return { edicao, lanceMinimo: minimo }
+  })
+}
+
+/** Cancela um lote aprovado antes de a edição abrir: a carta e a taxa voltam ao dono. */
+export async function cancelarLote(atorId: string, input: { loteId: unknown; nota?: unknown }) {
+  const nota = typeof input.nota === 'string' ? input.nota.trim().slice(0, 240) || null : null
+  return txAs(atorId, async (q) => {
+    const ator = await requireActor(atorId, q)
+    requireCan(ator, 'salao.relogio')
+    const { l } = await loteNaFila(q, input.loteId)
+    await run(q, "UPDATE salao_lotes SET status = 'retirado', nota = coalesce($2, nota), encerrado_at = now() WHERE id = $1", [l.id, nota])
+    await deliverCard({ playerId: l.seller_id, cardId: l.card_id, origem: `Bandeja · lote ${l.numero} cancelado`, ref: l.id, idem: `salao:lote:${l.id}:devolucao` }, q)
+    await creditar(q, { playerId: l.seller_id, minutos: l.taxa_divulgacao, motivo: 'salao.divulgacao.devolvida', ref: l.id, idem: `salao:lote:${l.id}:divulgacao:devolvida` })
+    await run(q, "INSERT INTO admin_log (actor_id, action, target_id, ref, data) VALUES ($1, 'salao.lote.cancelado', $2, $3, $4)", [
+      ator.id,
+      l.seller_id,
+      l.id,
+      JSON.stringify({ edicao: l.edicao, numero: l.numero }),
+    ])
+    return { ok: true }
+  })
+}
+
+/** Lê o calendário sob trava, deixa `muda` decidir o novo e grava com registro. Uma mudança por vez. */
+async function mudaCalendario<T>(atorId: string, acao: string, muda: (c: SalaoCalendarioCfg, now: number, rel: SalaoRelogio, q: PoolClient, ator: Awaited<ReturnType<typeof requireActor>>) => Promise<{ cfg: SalaoCalendarioCfg; volta: T }>) {
+  return txAs(atorId, async (q) => {
+    const ator = await requireActor(atorId, q)
+    requireCan(ator, 'salao.relogio')
+    await run(q, "SELECT pg_advisory_xact_lock(hashtext('salao:calendario'))")
+    const atual = await getConfig('salao.calendario', q)
+    const antes = lerCalendario(atual?.value)
+    const now = Date.now()
+    const { cfg: depois, volta } = await muda(antes, now, relogioSalao(antes, now), q, ator)
+    await run(
+      q,
+      `INSERT INTO devo_config (key, value, provisional, updated_by, updated_at) VALUES ('salao.calendario', $1, false, $2, now())
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = now()`,
+      [JSON.stringify(depois), ator.id],
+    )
+    await run(q, 'INSERT INTO admin_log (actor_id, action, ref, data) VALUES ($1, $2, $3, $4)', [ator.id, acao, 'salao.calendario', JSON.stringify({ antes, depois })])
+    return volta
+  })
+}
+
+/** Fecha o que está aberto e volta ao calendário (a mesma conta serve ao painel antigo). */
+function fechado(c: SalaoCalendarioCfg, now: number, rel: SalaoRelogio): SalaoCalendarioCfg {
+  const solto = { ...c, forcar: null, extra: null }
+  // o calendário ficou parado: a próxima edição cai na próxima data dele, com o número seguinte
+  if (c.pausa) return { ...solto, pausa: null, ancora: ancoraPara(c.intervalo_dias, c.pausa.n + 1, proximaData(c, now).inicio), fimAntecipado: { n: c.pausa.n, em: now } }
+  return rel.extra ? solto : { ...solto, fimAntecipado: { n: rel.corrente.n, em: now } }
+}
+
+/**
+ * Abre fora de hora. 'prox': a próxima edição começa agora, com os lotes dela, e as seguintes contam a partir de hoje.
+ * 'extra': aberto pelo tempo de uma edição (ou até a próxima), sem mexer no calendário. 'ordem' (Owner): sem hora
+ * para fechar, com o calendário parado.
+ */
+export async function abrirSalao(atorId: string, modoRaw: unknown) {
+  const modo = modoRaw === 'prox' || modoRaw === 'extra' || modoRaw === 'ordem' ? modoRaw : null
+  if (!modo) throw new RecordError('Escolha como abrir o Salão.')
+  // o que a edição passada devia já foi pago antes de começar outra
+  await liquidar()
+  return mudaCalendario(atorId, 'salao.aberto', async (c, now, rel, q, ator) => {
+    if (rel.aberto) throw new RecordError('O Salão já está aberto.', 409)
+    if (modo === 'ordem') requireCan(ator, 'config.editar', undefined, 'Só a Mesa alta abre sem hora para fechar.')
+    const base = { ...c, forcar: null, extra: null, pausa: null }
+    const n = rel.corrente.n
+    if (modo === 'extra') return { cfg: { ...base, extra: { inicio: now, fim: Math.min(now + c.duracao_horas * 3_600_000, rel.proxima.inicio) } }, volta: { modo, edicao: null as number | null, vendedores: [] as string[] } }
+    if (modo === 'ordem') return { cfg: { ...base, forcar: 'aberto', pausa: { n, em: now } }, volta: { modo, edicao: null, vendedores: [] } }
+    const donos = await run<{ seller_id: string }>(q, "SELECT DISTINCT seller_id FROM salao_lotes WHERE status = 'aprovado' AND edicao = $1", [n + 1])
+    return { cfg: { ...base, ancora: ancoraPara(c.intervalo_dias, n + 1, now), primeira: null, fimAntecipado: null }, volta: { modo, edicao: n + 1, vendedores: donos.map((d) => d.seller_id) } }
+  })
+}
+
+export async function fecharSalao(atorId: string) {
+  const volta = await mudaCalendario(atorId, 'salao.fechado', async (c, now, rel) => {
+    if (!rel.aberto) throw new RecordError('O Salão já está fechado.', 409)
+    return { cfg: fechado(c, now, rel), volta: { ok: true } }
+  })
+  // com lance, o lote vai para quem lidera; sem lance, volta (a leitura seguinte termina se algo falhar aqui)
+  await liquidar().catch((e) => console.error('[salao] liquidar', e))
+  return volta
+}
+
+/** Muda as datas do calendário (Owner). A próxima abertura fica com o número seguinte, então os lotes a acompanham. */
+export async function salvarCalendario(atorId: string, input: { primeira: unknown; intervalo: unknown; duracao: unknown }) {
+  const primeira = typeof input.primeira === 'number' ? input.primeira : Date.parse(String(input.primeira ?? ''))
+  const intervalo = Number(input.intervalo)
+  const duracao = Number(input.duracao)
+  if (!Number.isFinite(primeira) || Math.abs(primeira - Date.now()) > 3650 * 86_400_000) throw new RecordError('Confira a primeira abertura.')
+  if (!Number.isInteger(intervalo) || intervalo < 1 || intervalo > 60) throw new RecordError('O intervalo vai de 1 a 60 dias.')
+  const teto = Math.min(720, intervalo * 24)
+  if (!Number.isInteger(duracao) || duracao < 1 || duracao > teto) throw new RecordError(`Com este intervalo, o Salão fica aberto de 1 a ${teto} horas.`)
+  await liquidar()
+  return mudaCalendario(atorId, 'salao.calendario', async (c, now, rel, _q, ator) => {
+    requireCan(ator, 'config.editar', undefined, 'Só a Mesa alta muda o calendário do Salão.')
+    if (rel.aberto) throw new RecordError('Feche o Salão antes de mudar o calendário.', 409)
+    const novo = { ...c, ancora: new Date(primeira).toISOString(), intervalo_dias: intervalo, duracao_horas: duracao, fimAntecipado: null }
+    // a primeira abertura pode ser hoje ou daqui a semanas: antes dela não há edição nenhuma
+    const inicio = now < primeira ? primeira : proximaData(novo, now).inicio
+    const n = rel.corrente.n + 1
+    const cfg: SalaoCalendarioCfg = { ...novo, ancora: ancoraPara(intervalo, n, inicio), primeira: new Date(primeira).toISOString(), forcar: null, extra: null, pausa: null, fimAntecipado: { n: n - 1, em: now } }
+    return { cfg, volta: { proxima: inicio, edicao: n } }
+  })
+}
+
+/** O painel antigo grava o calendário inteiro: passa pelas mesmas regras, sem perder o que ele não conhece. */
+export async function gravarCalendarioAntigo(atorId: string, raw: unknown) {
+  const novo = lerCalendario(raw)
+  return mudaCalendario(atorId, 'config.alterada', async (c, now, rel, _q, ator) => {
+    requireCan(ator, 'config.editar')
+    const datas = novo.ancora !== c.ancora || novo.intervalo_dias !== c.intervalo_dias || novo.duracao_horas !== c.duracao_horas
+    let cfg: SalaoCalendarioCfg = datas ? { ...novo, primeira: null, fimAntecipado: null, extra: null, pausa: null } : c
+    if (novo.forcar !== c.forcar) {
+      if (novo.forcar === 'aberto') cfg = { ...cfg, forcar: 'aberto', extra: null, pausa: relogioSalao({ ...cfg, forcar: null, pausa: null }, now).aberto ? null : { n: edicaoCorrente(cfg, now), em: now } }
+      else if (novo.forcar === null && c.pausa && !datas) cfg = fechado(c, now, rel)
+      else cfg = { ...cfg, forcar: novo.forcar, extra: null, pausa: null }
+    }
+    return { cfg, volta: { ok: true } }
   })
 }
 

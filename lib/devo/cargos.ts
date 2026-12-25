@@ -91,6 +91,8 @@ export type Alvos = {
   'recompensa.editar': PropostaAlvo
   'recompensa.aprovar': PropostaAlvo
   'recompensa.distribuir': PropostaAlvo
+  /** Desfazer uma recompensa já entregue (só Owner; fica o registro de quem, quando e por quê). */
+  'recompensa.desfazer': undefined
   /** Gerar código de convite do cargo pedido. `cota` = convites disponíveis do Jogador. */
   'convite.gerar': { cargo: Cargo; cota: number }
   /** Marcar convite como conta de teste. */
@@ -120,6 +122,8 @@ export type Alvos = {
   'equipe.ver': undefined
   /** Especialista do Salão das Máscaras: aprovar/recusar itens da Bandeja e anúncios (toda a equipe). */
   'salao.avaliar': undefined
+  /** Abrir o Salão fora de hora e fechá-lo; mudar ou cancelar um lote já aprovado (Owner, Anfitrião). */
+  'salao.relogio': undefined
   /** Virtudes: ver P.P., Estágio e atributos dos jogadores na Mesa (Owner, Anfitrião). */
   'virtudes.ver': undefined
   /** Virtudes: disparar Evolução de Estágio e definir o Arcano de um jogador (Owner, Anfitrião). */
@@ -140,9 +144,9 @@ export type Acao = keyof Alvos
 
 export const ACOES = [
   'admin.global', 'cargo.gerenciar', 'dealer.transferir', 'dv.criar', 'dv.editar', 'dv.tutorial', 'recompensa.propor',
-  'recompensa.editar', 'recompensa.aprovar', 'recompensa.distribuir', 'convite.gerar', 'convite.teste', 'dados.resumidos',
+  'recompensa.editar', 'recompensa.aprovar', 'recompensa.distribuir', 'recompensa.desfazer', 'convite.gerar', 'convite.teste', 'dados.resumidos',
   'dados.completos', 'jogar', 'desbloqueio.override', 'karma.ajustar', 'item.conceder', 'cargo.ver_owner',
-  'cosmetico.equipar_qualquer', 'catalogo.editar', 'config.editar', 'autorizacao.gerenciar', 'equipe.ver', 'salao.avaliar',
+  'cosmetico.equipar_qualquer', 'catalogo.editar', 'config.editar', 'autorizacao.gerenciar', 'equipe.ver', 'salao.avaliar', 'salao.relogio',
   'virtudes.ver', 'virtudes.evoluir', 'virtudes.ajustar',
   'corporacao.aprovar', 'corporacao.classificar',
   'calendario.editar', 'calendario.recompensas',
@@ -189,6 +193,7 @@ export function can<A extends Acao>(ator: Ator | null | undefined, acao: A, alvo
     case 'catalogo.editar':
     case 'config.editar':
     case 'autorizacao.gerenciar':
+    case 'recompensa.desfazer':
     case 'convite.teste':
     case 'virtudes.ajustar':
     case 'calendario.recompensas':
@@ -198,6 +203,7 @@ export function can<A extends Acao>(ator: Ator | null | undefined, acao: A, alvo
       return isStaff(c)
     case 'dv.tutorial':
     case 'equipe.ver':
+    case 'salao.relogio':
     case 'virtudes.ver':
     case 'virtudes.evoluir':
     case 'corporacao.aprovar':

@@ -17,6 +17,8 @@ import {
 } from '@/lib/devo/permissoes-server'
 import { ITEM_KINDS, type ItemKind, type ItemRarity } from '@/lib/devo/progresso'
 import { listConfig, ownerAdjustKarma, ownerSetUnlock, setConfig } from '@/lib/devo/progresso-server'
+import { gravarCalendarioAntigo } from '@/lib/devo/salao-server'
+import { fotosDe } from '@/lib/devo/record-server'
 import {
   approveReward,
   cancelReward,
@@ -28,6 +30,7 @@ import {
   type RecompensaStatus,
   rejectReward,
   rewardHistory,
+  undoReward,
 } from '@/lib/devo/recompensas-server'
 
 export const dynamic = 'force-dynamic'
@@ -68,6 +71,8 @@ export async function GET(req: Request) {
             destinatarioId: p('destinatario'),
           }),
         })
+      case 'fotos':
+        return Response.json({ fotos: await fotosDe(player.id, (p('ids') ?? '').split(',')) })
       case 'recompensa':
         return Response.json({ historico: await rewardHistory(player.id, p('id') ?? '') })
       case 'jogadores':
@@ -134,6 +139,8 @@ export async function POST(req: Request) {
       case 'recompensa.cancelar':
         await cancelReward(me, str(b.id))
         break
+      case 'recompensa.desfazer':
+        return Response.json({ ok: true, ...(await undoReward(me, str(b.id), { nota: b.nota, simular: b.simular === true, conferido: b.conferido, dividas: b.dividas })) })
       case 'recompensa.entregar':
         return Response.json({ ok: true, entregou: await deliverReward(me, str(b.id)) })
       case 'desbloqueio.definir':
@@ -182,7 +189,9 @@ export async function POST(req: Request) {
         break
       }
       case 'config.definir':
-        await setConfig(me, str(b.key), b.value, b.provisional !== false, str(b.note) || null)
+        // o calendário do Salão tem regras próprias (edições que não se repetem, lotes que acompanham)
+        if (b.key === 'salao.calendario') await gravarCalendarioAntigo(me, b.value)
+        else await setConfig(me, str(b.key), b.value, b.provisional !== false, str(b.note) || null)
         break
       case 'autorizacao.conceder':
         return Response.json({

@@ -39,12 +39,15 @@ const DB_ERRORS: [RegExp, string, number][] = [
   [/APROVACAO_SO_DE_PENDENTE/, 'Só propostas pendentes podem ser aprovadas.', 409],
   [/APROVACAO_NAO_PERMITIDA/, 'Você não pode aprovar esta recompensa.', 403],
   [/ENTREGA_SEM_APROVACAO/, 'A recompensa precisa estar aprovada para ser entregue.', 409],
+  [/DESFAZER_NAO_PERMITIDO/, 'Só a Mesa alta desfaz uma recompensa entregue.', 403],
   // Staff / Deadly Vote (scripts/staff-migration.sql)
   [/RESULTADO_APLICADO/, 'O resultado deste Deadly Vote já foi aplicado aos perfis.', 409],
   [/APLICAR_SO_CONCLUIDO/, 'Conclua o Deadly Vote antes de aplicar o resultado.', 409],
   // Cosméticos / recompensas semanais (scripts/cosmeticos-migration.sql)
   [/PLANO_FECHADO/, 'Este plano já foi encerrado.', 409],
   [/PLANO_SEM_APROVACAO/, 'Aprove o plano antes de distribuir.', 409],
+  // Mesa da equipe (scripts/mesa-migration.sql)
+  [/deadly_votes_dif_chk/, 'Carta de dificuldade inválida.', 400],
   // Virtudes (scripts/virtudes-migration.sql)
   [/VIRTUDE_DESCONHECIDA/, 'Virtude desconhecida.', 400],
   // Corporações (scripts/corporacoes-migration.sql)
