@@ -198,7 +198,7 @@
         if (t) SOM.tocar('desce'); abismo.classList.remove('subindo', 'lixo', 'cheio'); abismo.classList.add('desce');
         const comecou = performance.now(); let abre; const portao = new Promise(ok => { abre = ok }); const idMin = depois(() => abre(), !t ? 300 : calmo() ? 450 : 1500); let tocou = !t; const idToca = depois(() => toca(), calmo() ? 150 : 1100);   // sem toques, o balde já está no fundo: só sobe
         const toca = () => { if (tocou || !vivo) return; tocou = true; abismo.classList.add('toca'); SOM.tocar('toque', .5, .7); depois(() => abismo.classList.remove('toca'), 800) };
-        pular = () => { if (performance.now() - comecou > 600) { clearTimeout(idMin); abre() } }; depois(() => { if (fase === 'descendo' && pular) { rot.textContent = 'Puxar o balde'; btn.removeAttribute('aria-disabled') } }, 600);
+        pular = () => { if (performance.now() - comecou > 600) { clearTimeout(idMin); abre() } }; depois(() => { if (t && fase === 'descendo' && pular) { rot.textContent = 'Puxar o balde'; btn.removeAttribute('aria-disabled') } }, 600);
         // girar entrega os instantes; inspecionar mostra o que o servidor já sorteou e guardou
         const L = await (async () => { if (t) { const meu = guardado; if (meu) meu.foi = true; const g = await faz({ action: 'manivela.girar', toques: t, giro: D.aberto.id }); if (g.ok || !g.rede) guardado = null; else if (meu) meu.foi = false; if (!g.ok) return g; if (vivo && man) { acertos = g.acertos; conta() } } return recolhe() })();
         if (!vivo) { SIS.segura = false; if (L.ok) avisa(L); return }
