@@ -4,7 +4,7 @@ import { normalizeCargo, seesAllSystems } from './cargos'
  * Quem vê o DEVO v3. É o único lugar que decide isso: a página /v3, o quadro, a cena em pixel e a página inicial perguntam aqui.
  * Abrir para todos os jogadores = trocar `false` por `true` (só com o OK do dono). `DEVO_V3_ABERTO=1` liga só no teste local.
  */
-const ABERTO = false
+const ABERTO = true
 export const v3Aberto = () => ABERTO || process.env.DEVO_V3_ABERTO === '1'
 export const podeVerV3 = (cargo: unknown) => v3Aberto() || seesAllSystems(normalizeCargo(cargo))
 

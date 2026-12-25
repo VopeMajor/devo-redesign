@@ -75,7 +75,7 @@ function VaiAoV3() {
   }, [])
   useEffect(() => void vai(), [vai])
   return (
-    <div role="status" className="fixed inset-0 z-[70] grid place-items-center bg-[#050a16] px-6 text-center text-dv-text">
+    <div role="status" className="fixed inset-0 z-[70] grid place-items-center bg-[#08080a] px-6 text-center text-dv-text">
       {falhou ? (
         <div>
           <p>Sem resposta do servidor. Confira a conexão.</p>

@@ -1,8 +1,8 @@
 /* Evento de Conflito · a fenda. A cena é gravura em aço (conflito-arte/gravura.py); a tela muda de cor com o lado. */
 .t-conflito{isolation:isolate;overflow:hidden;padding:0;--fr:cubic-bezier(.5,.05,.15,1)}
-:is(.t-conflito[data-lado="companhia"],.cf-veu.companhia){--ld:#8fe3ff;--ld2:#4aa8e8;--jan:radial-gradient(ellipse 85% 70% at 50% 6%,rgba(77,73,69,.72),transparent 74%),rgba(15,15,18,.95);--sim:linear-gradient(90deg,#4d4945,#767065)}
+:is(.t-conflito[data-lado="companhia"],.cf-veu.companhia){--ld:#8fe3ff;--ld2:#4aa8e8;--jan:radial-gradient(ellipse 85% 70% at 50% 6%,rgba(77,73,69,.72),transparent 74%),rgba(15,15,18,.95);--sim:linear-gradient(90deg,#174a86,#2673bd)}
 :is(.t-conflito[data-lado="ordem"],.cf-veu.ordem){--ld:#ffc26e;--ld2:#e08a34;--jan:radial-gradient(ellipse 85% 70% at 50% 6%,rgba(116,24,42,.66),transparent 74%),rgba(20,8,16,.96);--sim:linear-gradient(90deg,#8e1230,#c4213f)}
-.t-conflito,.cf-veu{--ld:#8fe3ff;--ld2:#4aa8e8;--jan:radial-gradient(ellipse 85% 70% at 50% 6%,rgba(56,55,58,.7),transparent 74%),rgba(14,14,16,.95);--sim:linear-gradient(90deg,#4d4945,#767065)}
+.t-conflito,.cf-veu{--ld:#8fe3ff;--ld2:#4aa8e8;--jan:radial-gradient(ellipse 85% 70% at 50% 6%,rgba(56,55,58,.7),transparent 74%),rgba(14,14,16,.95);--sim:linear-gradient(90deg,#174a86,#2673bd)}
 
 /* ---------- a cena ---------- */
 .cf-cena{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#070709}

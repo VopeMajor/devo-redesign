@@ -616,7 +616,7 @@
     const vivo = !calmo.matches && !FOTO;
     if (C.atras) C.atras(g, t, vivo, DT);
     // marca do clique no chão
-    if (marcaChao) { const k = Math.min(1, marcaChao.t / .35), a = 1 - marcaChao.t / .6; if (a > 0) { g.strokeStyle = `rgba(143,227,255,${a.toFixed(2)})`; g.lineWidth = 1; g.beginPath(); g.ellipse(Math.round(marcaChao.x) + .5, Math.round(marcaChao.y) + .5, 3 + 5 * k, 1 + 2 * k, 0, 0, 6.283); g.stroke() } }
+    if (marcaChao) { const k = Math.min(1, marcaChao.t / .35), a = 1 - marcaChao.t / .6; if (a > 0) { g.strokeStyle = `rgba(225,214,194,${a.toFixed(2)})`; g.lineWidth = 1; g.beginPath(); g.ellipse(Math.round(marcaChao.x) + .5, Math.round(marcaChao.y) + .5, 3 + 5 * k, 1 + 2 * k, 0, 0, 6.283); g.stroke() } }
     // os personagens, de trás para a frente (quem está mais embaixo na tela passa na frente)
     const fila = [];
     if (FOLHA) fila.push({ y: P.y, f: () => pinta(J, FOLHA, PES, P.x, P.y, brilho > 0 ? () => { tg.fillStyle = `rgba(255,236,200,${(brilho * .55).toFixed(2)})`; tg.fillRect(0, 0, 80, 96) } : null) });
@@ -633,7 +633,7 @@
     const d = conversando || (C.limpo && C.limpo()) ? null : perto || sobre;   // conversando, a cena é palco: sem cantoneiras
     if (d && OBJ[d]) {
       const o = OBJ[d], [a, b, c, e] = o.caixa, k = vivo ? (Math.sin(t / 260) + 1) / 2 : 1, m = 2 + Math.round(k);
-      g.globalCompositeOperation = 'source-over'; g.fillStyle = perto ? 'rgba(143,227,255,.9)' : 'rgba(143,227,255,.55)';
+      g.globalCompositeOperation = 'source-over'; g.fillStyle = perto ? 'rgba(225,214,194,.9)' : 'rgba(225,214,194,.55)';
       const L = 6; [[a - m, b - m, 1, 1], [c + m, b - m, -1, 1], [a - m, e + m, 1, -1], [c + m, e + m, -1, -1]].forEach(([x, y, sx_, sy_]) => { g.fillRect(sx_ > 0 ? x : x - L + 1, y, L, 1); g.fillRect(x, sy_ > 0 ? y : y - L + 1, 1, L) });
     }
     g.globalCompositeOperation = 'source-over'; g.setTransform(1, 0, 0, 1, 0, 0);

@@ -86,7 +86,7 @@ dizer nas Torres que o custo dobra e como conseguir essências; buscar o Tempo g
 - Conferir com leitor de tela (NVDA, TalkBack, VoiceOver) e com o botão voltar num Android de verdade.
 - No ar (25/12): conversas da Melissa (Calendário e Corporações) e da figura sem nome no
   visual do Sistema (`telas/chamada.js`), com a Melissa aprovada, traço limpo e botão para rever.
-- Pronto (25/12): a chave que abre o v3 para todos fica em `lib/devo/v3-acesso.ts` (`ABERTO`), desligada. Só ligar com OK novo do dono.
+- Pronto (25/12): a chave que abre o v3 para todos fica em `lib/devo/v3-acesso.ts` (`ABERTO`). Ligada em 25/12 com o OK do dono ("É pra publicar pra todos").
 - Decidido pelo dono (25/12): capa, login, prólogo e tutorial ficam como estão, e o Sistema troca o azul pela paleta da abertura
   (grafite, porcelana e champanhe). Raridades, lados do Conflito, brasões, partidas e personagens guardam as cores deles.
 - Pronto no computador de testes (25/12): a trilha toca no Começar do v3 e a cortesia do Anfitrião (instalar o app e notificações)
