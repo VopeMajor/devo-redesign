@@ -432,10 +432,12 @@
   }
 
   /* ---------- passagens: escada, porta, vão. Andar até sumir e trocar de cômodo (ou sair para o Sistema) ---------- */
-  let atravessando = false, vinha = null, tranca = -1e4; const TRANCADO = 'O andar dos quartos abre depois da sua primeira fabricação na mesa.';
+  let atravessando = false, vinha = null, tranca = -1e4;
+  // a fala do personagem diante da porta trancada (texto do Rup), e o motivo
+  const TRANCADO = ['[Ainda não é uma boa ideia entrar aqui.]', 'O andar dos quartos abre depois da sua primeira fabricação na mesa.'], avisaTranca = () => { SOM.tocar('erro', .5); aviso(`<span class="fala-t"><em>${TRANCADO[0]}</em><small>${TRANCADO[1]}</small></span>`); anuncia(TRANCADO.join(' ')) };
   function atravessa(id) {
     if (atravessando) return; const o = OBJ[id];
-    if (o.vai === 'quarto' && EU.etapa < 3) { segura.clear(); P.rota = null; if (performance.now() - tranca < 2500) return; tranca = performance.now(); SOM.tocar('erro', .5); aviso(TRANCADO); anuncia(TRANCADO); return }
+    if (o.vai === 'quarto' && EU.etapa < 3) { segura.clear(); P.rota = null; if (performance.now() - tranca < 2500) return; tranca = performance.now(); avisaTranca(); return }
     if (o.sai && C.sair) { C.sair(); return }   // o lugar tem a sua despedida
     atravessando = true; travado = true; segura.clear(); vinha = [P.x, P.y];
     P.rota = o.saida ? o.saida(P) : [[o.alvo[0], o.alvo[1]]]; P.depois = null; P.auto = true;
@@ -723,7 +725,7 @@
   let inicial = COMODOS[qs.get('c')] ? qs.get('c') : 'sala'; if (qs.has('visita')) inicial = 'sala'; const naIgreja = inicial === 'igreja', naTorre = qs.get('c') === 'torre';
   // na torre, quem ainda não tem a Casa anda com o boneco de fábrica
   if (!naTorre && !naIgreja) arte(inicial).catch(() => {});   // a arte vem junto com os dados
-  Promise.all([naTorre ? traz().catch(() => {}) : traz(), naIgreja && IGREJA.traz(), naTorre && TORRE.traz(qs.get('t'), qs.has('galo'))]).then(() => { if (naTorre) inicial = 'torre'; if (inicial === 'quarto' && EU.etapa < 3) inicial = 'sala'; if (naIgreja) inicial = IGREJA.comeco(); return Promise.all([arte(inicial), vestir()]) }).then(async () => {
+  Promise.all([naTorre ? traz().catch(() => {}) : traz(), naIgreja && IGREJA.traz(), naTorre && TORRE.traz(qs.get('t'), qs.has('galo'))]).then(() => { if (naTorre) inicial = 'torre'; if (inicial === 'quarto' && EU.etapa < 3) { inicial = 'sala'; setTimeout(avisaTranca, 1600) } if (naIgreja) inicial = IGREJA.comeco(); return Promise.all([arte(inicial), vestir()]) }).then(async () => {
     medir();
     await entra(inicial, null);
     PONTE.cenaPronta(); if (!naIgreja && !naTorre) { CASA.carrega(); IGREJA.traz().catch(() => {}) }   // a oficina, a mesa trabalhando e o que há lá fora

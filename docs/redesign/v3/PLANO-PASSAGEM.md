@@ -41,8 +41,8 @@ dizer nas Torres que o custo dobra e como conseguir essências; buscar o Tempo g
 ## Etapa 4: Casa, Catedral e interior das Torres
 
 - **Casa:** planta com a rosa dos ventos e oficina no Sistema; sala, quarto e oficina para andar, espelho (boneco novo), guarda-roupa
-  e a Visita da noite. As roupas de exemplo trancadas do protótipo saíram (não existem no jogo). A visita do Simon e a edição das
-  receitas ainda abrem na versão atual (a segunda vem com a Mesa da equipe, etapa 7).
+  e a Visita da noite. As roupas de exemplo trancadas do protótipo saíram (não existem no jogo). A visita do Simon acontece
+  na sala nova. A edição das receitas ainda abre na versão atual (vem com a Mesa da equipe, etapa 7).
 - **Catedral:** primeira visita com o texto do Rup, prece diária (40% de chance; +1h, 2 Dracmas ou 1 Essência; uma por dia) e as
   oferendas. **Banco:** `scripts/catedral-prece-migration.sql` (tabela `catedral_preces`); sem ela as preces aparecem como "Em breve".
 - **Torres por dentro:** patamar, ficha dos andares, subida, recompensa e a apresentação do Galo (texto literal de

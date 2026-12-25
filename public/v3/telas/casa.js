@@ -60,13 +60,16 @@
     for (const [id, c] of Object.entries(COM)) { const [x, y, w, h] = c.r; s += `<rect class="comodo" data-c="${id}" x="${x}" y="${y}" width="${w}" height="${h}" tabindex="0" role="button" data-som-passa aria-label="${c.n}, ${c.k.toLowerCase()}"/>` }
     s += '<g aria-hidden="true"><text class="rotulo-k" x="50" y="258">TÉRREO</text><text class="rotulo" x="50" y="277">A sala</text>';
     s += '<text class="rotulo-k" x="418" y="272">TÉRREO</text><text class="rotulo" x="418" y="291">A oficina</text>';
-    s += '<text class="rotulo-k" x="276" y="142">ANDAR DE CIMA</text><text class="rotulo" x="276" y="161">O quarto</text>';
+    s += '<text class="rotulo-k" x="276" y="142">ANDAR DE CIMA</text><text class="rotulo" x="276" y="161">O quarto</text>' + TRANCA;
     // marcas: a visita (Galo) e você
     if (PONTE.d.galo) s += '<g class="visita"><ellipse cx="64" cy="397" rx="9" ry="2.6" fill="var(--carmim)" opacity=".3"/><path d="M64 396 v-11" stroke="var(--carmim)" stroke-width="1.4"/><circle cx="64" cy="380" r="5" fill="var(--carmim)"/><rect class="placa" x="71" y="359" width="54" height="15" rx="1"/><text class="marca-t" x="76" y="370" fill="var(--carmim-txt)">VISITA</text></g>';
     { const [mx, my] = MARCA[ONDE]; s += `<g class="voce"><ellipse cx="${mx}" cy="${my - 1}" rx="10" ry="3" fill="var(--fio)" opacity=".35"/><path d="M${mx} ${my - 4} l6 -9 -6 -9 -6 9z" fill="var(--fio)" stroke="var(--fundo0)" stroke-width="1"/><text class="marca-t" x="${mx}" y="${my - 28}" text-anchor="middle" fill="var(--fio)">VOCÊ</text></g></g>` }
     return `<svg class="planta" viewBox="0 -44 640 484" role="group" aria-label="A planta da Casa">${s}</svg>`;
   }
 
+  // o andar dos quartos abre depois da primeira fabricação: quem sabe é o servidor (null = ainda perguntando)
+  let preso = null; const FALA = '[Ainda não é uma boa ideia entrar aqui.]', MOTIVO = 'O andar dos quartos abre depois da sua primeira fabricação na mesa.';
+  const TRANCA = '<g class="tranca" aria-hidden="true" transform="translate(-91 -37)"><path d="M371 148v-5a6 6 0 0 1 12 0v5" fill="none" stroke="var(--ouro)" stroke-width="2"/><path d="M367 148h20v11l-10 6-10-6z" fill="var(--fundo0)" stroke="var(--ouro)" stroke-width="1.5"/><path d="M377 152v5" stroke="var(--ouro)" stroke-width="2"/></g>';
   SIS.telas.casa = {
     assina: () => JSON.stringify([PONTE.d.galo, !!PONTE.d.travas.casa]),
     montar(el) {
@@ -76,8 +79,10 @@
       const voltou = () => { CASA.carrega(); SIS.refaz(true) }; document.addEventListener('ponte-volta', voltou);   // saiu da cena: o "VOCÊ" muda de cômodo
       el.innerHTML = `<div class="planta-caixa"><div class="folha-rola"><div class="folha">${planta()}<i class="onda" aria-hidden="true"></i></div></div><div class="legenda"><span aria-hidden="true"><i class="e"></i>Você</span>${PONTE.d.galo ? '<span aria-hidden="true"><i class="v"></i>Visita</span>' : ''}<span id="legDica"><i></i>Toque num cômodo</span><button class="deslize" id="deslize" type="button" aria-label="Deslize a planta para o lado">Deslize ›</button></div></div><section class="jan painel ficha-comodo cascata" id="fc" aria-labelledby="fcT"></section>`;
       let retrato = null;
+      let vivo = true; PONTE.busca('mapa').then(r => { if (!vivo || !r.ok || !r.d.liberado) return; const era = preso; preso = r.d.etapa < 3; if (preso === era) return; marca(); if (sel === 'quarto' && !!era !== preso) pinta() });
+      const marca = () => { el.querySelector('.planta').classList.toggle('preso', !!preso); el.querySelector('.comodo[data-c=quarto]').setAttribute('aria-label', `${COM.quarto.n}, ${COM.quarto.k.toLowerCase()}${preso ? ', trancado' : ''}`) };
       function pinta() {
-        const c = COM[sel];
+        const c = COM[sel], fechado = preso && sel === 'quarto';
         el.querySelectorAll('.comodo').forEach(r => { r.classList.toggle('sel', r.dataset.c === sel); r.setAttribute('aria-pressed', r.dataset.c === sel) });
         const folha = { sala: '01', oficina: '02', quarto: '03' }[sel];
         const F = el.querySelector('#fc');
@@ -85,8 +90,8 @@
 <div class="corpo"><div class="carimbo"><div><small>Pavimento</small><b>${c.k}</b></div><div><small>Escala</small><b>1:50</b></div><div><small>Cômodo</small><b>${{ sala: 'Sala', oficina: 'Oficina', quarto: 'Quarto' }[sel]}</b></div><div><small>Ocupante</small><b>${visita(sel) ? 'O Galo' : sel === ONDE ? 'Você' : '—'}</b></div></div>
 <h2 id="fcT">${c.n}</h2>
 ${visita(sel) ? '<div class="quem"><div class="hex" aria-hidden="true"><div></div></div><div><b>O Galo</b> está na porta, esperando.</div></div>' : ''}${sel === ONDE ? '<div class="quem eu">Você está aqui.</div>' : ''}
-${c.leva ? `<h3 class="filete-t">Abrir direto</h3><div class="direto">${c.leva.map(([k, n, o]) => `<a href="#oficina" data-aba="${k}"><b>${n}</b><small>${o}</small></a>`).join('')}</div>` : `<h3 class="filete-t">Aqui dentro</h3><ul>${c.obj.map(o => `<li>${o}</li>`).join('')}</ul>`}
-<div class="botoes"><button class="bt sim" id="entrar"><span>Entrar ${c.n.replace(/^(A|O) (seu )?/, m => m.startsWith('A') ? 'na ' : 'no ')}</span></button></div></div>`;
+${fechado ? `<p class="fala-porta">${FALA}</p><p class="fala-motivo">${MOTIVO}</p>` : c.leva ? `<h3 class="filete-t">Abrir direto</h3><div class="direto">${c.leva.map(([k, n, o]) => `<a href="#oficina" data-aba="${k}"><b>${n}</b><small>${o}</small></a>`).join('')}</div>` : `<h3 class="filete-t">Aqui dentro</h3><ul>${c.obj.map(o => `<li>${o}</li>`).join('')}</ul>${sel === 'sala' ? '<p class="origem">Oferecida pela Melissa, da Companhia de Despertados. Já pertenceu a outros Records no passado.</p>' : ''}`}
+<div class="botoes"><button class="bt sim" id="entrar"${fechado ? ' aria-disabled="true"' : ''}><span>${fechado ? 'Trancado' : `Entrar ${c.n.replace(/^(A|O) (seu )?/, m => m.startsWith('A') ? 'na ' : 'no ')}`}</span></button></div></div>`;
         F.classList.remove('cascata'); void F.offsetWidth; F.classList.add('cascata');
         F.querySelector('#entrar').onclick = entrar;
         F.querySelectorAll('.direto a').forEach(a => a.addEventListener('click', () => OFICINA.pede({ aba: a.dataset.aba })));
@@ -96,7 +101,7 @@ ${c.leva ? `<h3 class="filete-t">Abrir direto</h3><div class="direto">${c.leva.m
       // o primeiro toque escolhe; tocar de novo no cômodo já escolhido (sem ser clique duplo) entra
       let escolhidoEm = 0;
       function escolhe(id) { if (id === sel) { if (performance.now() - escolhidoEm > 500) entrar(); return } sel = id; escolhidoEm = performance.now(); SOM.tocar('seleciona', .8); pinta(); mostra(); dica() }
-      function dica() { const lugar = COM[sel].n.replace(/^(A|O) (seu )?/, m => m.startsWith('A') ? 'na ' : 'no '); el.querySelector('#legDica').innerHTML = escolhidoEm ? `<i></i>Toque de novo (ou Enter, depois Entrar) para entrar ${lugar}` : `<i></i>Toque ${lugar} para entrar` }
+      function dica() { const lugar = COM[sel].n.replace(/^(A|O) (seu )?/, m => m.startsWith('A') ? 'na ' : 'no '); el.querySelector('#legDica').innerHTML = preso && sel === 'quarto' ? '<i></i>O quarto está trancado' : escolhidoEm ? `<i></i>Toque de novo (ou Enter, depois Entrar) para entrar ${lugar}` : `<i></i>Toque ${lugar} para entrar` }
       el.querySelectorAll('.comodo').forEach(r => { r.addEventListener('click', () => escolhe(r.dataset.c)); r.setAttribute('aria-describedby', 'legDica'); r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (r.dataset.c === sel) el.querySelector('#entrar').focus(); else escolhe(r.dataset.c) } }) });
       // celular: a planta fica maior e rola de lado até o cômodo escolhido
       const caixa = el.querySelector('.folha-rola');
@@ -107,14 +112,15 @@ ${c.leva ? `<h3 class="filete-t">Abrir direto</h3><div class="direto">${c.leva.m
       function mostra(liso = true) { if (!caixa || caixa.scrollWidth <= caixa.clientWidth) return; const [x, , w] = COM[sel].r, k = caixa.scrollWidth / 640; caixa.scrollTo({ left: (x + w / 2) * k - caixa.clientWidth / 2, behavior: liso && !SIS.calmo.matches ? 'smooth' : 'auto' }) }
       function entrar() {
         if (document.querySelector('.link')) return;
+        if (preso && sel === 'quarto') { SOM.tocar('erro', .5); SIS.toast(MOTIVO); return }
         const abre = () => PONTE.entra(sel); if (PONTE.d.galo && PONTE.convite && PONTE.convite(abre)) return;   // com o Galo na porta, pergunta antes
         SOM.tocar('link'); if (SIS.naJanela || SIS.calmo.matches) { abre(); return }
         const L = document.createElement('div'); L.className = 'link'; L.setAttribute('role', 'status');
         L.innerHTML = [520, 400, 300, 210, 140, 80].map((d, i) => `<i style="--d:${d}vmin;--t:${i * .06}s"></i>`).join('') + `<b>Entrando · ${COM[sel].n}</b>`;
         document.body.append(L); setTimeout(abre, 1250); setTimeout(() => L.remove(), 2200);
       }
-      pinta(); dica(); requestAnimationFrame(() => { mostra(false); borda() });
-      return () => { document.removeEventListener('ponte-volta', voltou); if (retrato) retrato.palco.solta() };
+      marca(); pinta(); dica(); requestAnimationFrame(() => { mostra(false); borda() });
+      return () => { vivo = false; document.removeEventListener('ponte-volta', voltou); if (retrato) retrato.palco.solta() };
     }
   };
 })();

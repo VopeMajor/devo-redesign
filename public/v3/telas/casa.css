@@ -148,3 +148,11 @@ html:not([data-tema="claro"]) .link{animation-name:link-fundo-esc}
 @media (min-width:600px) and (max-height:560px){.ficha-comodo>header{white-space:nowrap;letter-spacing:.14em;font-size:11px}.ficha-comodo>header .num{letter-spacing:.1em}.legenda{display:none}.t-casa:has(.planta-caixa) .folha{width:min(100%,calc((100dvh - var(--barra) - 34px)*1.322))}}
 @media (min-width:600px) and (max-width:760px) and (max-height:560px){.t-casa:has(.planta-caixa){padding-bottom:90px;grid-template-columns:minmax(0,1fr) 262px;gap:12px}.t-casa:has(.planta-caixa) .folha{width:min(100%,calc((100dvh - var(--barra) - 112px)*1.322))}.ficha-comodo:has(ul) .quem.eu{display:none}.ficha-comodo .corpo{padding-top:4px;padding-bottom:10px}.ficha-comodo h2{font-size:22px}}
 @media (min-width:600px) and (max-width:760px) and (max-height:560px){.ficha-comodo:has(.direto)>header{padding-top:1px;padding-bottom:1px}.ficha-comodo:has(.direto) .corpo{gap:4px;padding-top:2px;padding-bottom:8px}.ficha-comodo:has(.direto) h2{font-size:19px;line-height:1.1}.ficha-comodo .direto{margin:0;gap:4px}.ficha-comodo:has(.direto) .bt{margin-top:0}}
+/* o quarto trancado: o cadeado na planta, a fala do personagem e o motivo na ficha */
+.planta .tranca{display:none}.planta.preso .tranca{display:inline}
+.fala-porta{margin:14px 0 6px;font:italic 600 18px/1.4 var(--serifa);color:var(--texto)}.fala-motivo{margin:0 0 14px;font-size:14px;line-height:1.5;color:var(--texto2)}
+.ficha-comodo .origem{display:none;margin:12px 0 0;font:italic 400 13px/1.45 var(--serifa);color:var(--texto2)}
+@media (min-width:761px) and (min-height:820px){.ficha-comodo .origem{display:block}}
+@media (max-width:760px){.fala-porta{margin:4px 0 2px;font-size:15px}.fala-motivo{margin:0 0 6px;font-size:13px;line-height:1.4}}
+/* pouca altura: a fala e o motivo já dizem tudo, o botão apagado sai */
+@media (max-width:760px) and (max-height:700px){.ficha-comodo .botoes:has([aria-disabled="true"]){display:none}.fala-porta{font-size:14px}}
