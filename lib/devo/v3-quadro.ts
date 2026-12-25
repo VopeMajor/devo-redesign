@@ -1,7 +1,7 @@
 /** Os arquivos do quadro do Sistema v3 (public/v3), na ordem do protótipo. A versão vem do conteúdo deles (next.config.mjs). */
 const V = process.env.V3_VERSAO ?? '1'
-const css = ['base', 'telas/inicio', 'telas/moldura', 'telas/ornamentos', 'telas/calendario', 'telas/ajustes', 'telas/avisos', 'telas/anuncios', 'telas/carta-face', 'telas/cartas', 'telas/status', 'telas/mensagens', 'telas/votos', 'telas/trocas', 'telas/chave-g', 'telas/inventario', 'telas/arcanos', 'telas/poco', 'telas/casa', 'telas/torres', 'telas/oficina', 'telas/corporacoes', 'telas/salao', 'telas/jogos', 'telas/mesa', 'telas/mesa-sup', 'telas/mesa-casa', 'telas/desktop', 'telas/cerimonia']
-const js = ['ponte', 'base', 'telas/inicio', 'orn', 'anima', 'boneco', 'retratos', 'telas/carta-face', 'telas/compendio', 'telas/aula-coruja', 'telas/votos', 'telas/trocas', 'telas/status', 'telas/mensagens', 'telas/cartas', 'telas/arcanos', 'telas/poco', 'telas/torres-dados', 'telas/torres', 'telas/casa-dados', 'telas/oficina', 'telas/casa', 'telas/inventario', 'telas/calendario', 'telas/ajustes', 'telas/avisos', 'telas/anuncios', 'telas/corp-dados', 'telas/brasao-meta', 'telas/brasao', 'telas/corporacoes', 'telas/salao-dados', 'telas/salao', 'telas/jogos-dados', 'telas/jogos', 'telas/mesa-dados', 'telas/mesa-sup-dados', 'telas/mesa-casa-dados', 'telas/mesa-fichas', 'telas/mesa-secoes', 'telas/mesa-supervisao', 'telas/mesa-casa', 'telas/mesa', 'telas/desktop', 'telas/cerimonia']
+const css = ['base', 'telas/inicio', 'telas/moldura', 'telas/ornamentos', 'telas/calendario', 'telas/ajustes', 'telas/avisos', 'telas/anuncios', 'telas/carta-face', 'telas/cartas', 'telas/status', 'telas/mensagens', 'telas/votos', 'telas/trocas', 'telas/chave-g', 'telas/inventario', 'telas/arcanos', 'telas/poco', 'telas/casa', 'telas/torres', 'telas/oficina', 'telas/corporacoes', 'telas/salao', 'telas/jogos', 'telas/mesa', 'telas/mesa-sup', 'telas/sancao', 'telas/mesa-casa', 'telas/desktop', 'telas/cerimonia']
+const js = ['ponte', 'base', 'telas/inicio', 'orn', 'anima', 'boneco', 'retratos', 'telas/carta-face', 'telas/compendio', 'telas/aula-coruja', 'telas/votos', 'telas/trocas', 'telas/status', 'telas/mensagens', 'telas/cartas', 'telas/arcanos', 'telas/poco', 'telas/torres-dados', 'telas/torres', 'telas/casa-dados', 'telas/oficina', 'telas/casa', 'telas/inventario', 'telas/calendario', 'telas/ajustes', 'telas/avisos', 'telas/anuncios', 'telas/corp-dados', 'telas/brasao-meta', 'telas/brasao', 'telas/corporacoes', 'telas/salao-dados', 'telas/salao', 'telas/jogos-dados', 'telas/jogos', 'telas/mesa-dados', 'telas/mesa-sup-dados', 'telas/mesa-casa-dados', 'telas/mesa-fichas', 'telas/mesa-secoes', 'telas/sancao', 'telas/mesa-supervisao', 'telas/mesa-casa', 'telas/mesa', 'telas/desktop', 'telas/cerimonia']
 
 /** A cena em pixel (app/v3/cena): os cômodos da Casa, a Catedral e o interior das torres, para andar. */
 const cenaCss = ['base', 'quarto/quarto', 'telas/moldura', 'quarto/torre', 'telas/chave-g', 'quarto/igreja', 'telas/oficina', 'telas/carta-face']
@@ -13,6 +13,9 @@ export const V3_CSS = css.map(noCss)
 export const V3_JS = js.map(noJs)
 export const V3_CENA_CSS = cenaCss.map(noCss)
 export const V3_CENA_JS = cenaJs.map(noJs)
+/** O aviso de advertência, suspensão ou banimento (app/conta): só a janela, sem o Sistema. */
+export const V3_CONTA_CSS = ['base', 'telas/moldura', 'telas/ornamentos', 'telas/cartas', 'telas/mesa', 'telas/sancao'].map(noCss)
+export const V3_CONTA_JS = ['telas/sancao'].map(noJs)
 export const V3_FONTES = 'https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Noto+Serif:ital,wght@0,500;0,700;1,500;1,700&family=Ribeye&family=Galindo&display=swap'
 
 /** As partidas da Sala de Jogos (app/v3/partida): cada jogo baixa só o que é dele. `papel`: usa os papéis, o chat e os ajustes comuns. */

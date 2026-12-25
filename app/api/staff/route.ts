@@ -15,6 +15,7 @@ import {
   supervisionHistory,
   transferDealer,
 } from '@/lib/devo/permissoes-server'
+import { aplicarMedida, encerrarMedida, medidasDe, situacoes } from '@/lib/devo/moderacao-server'
 import { ITEM_KINDS, type ItemKind, type ItemRarity } from '@/lib/devo/progresso'
 import { listConfig, ownerAdjustKarma, ownerSetUnlock, setConfig } from '@/lib/devo/progresso-server'
 import { gravarCalendarioAntigo } from '@/lib/devo/salao-server'
@@ -76,9 +77,16 @@ export async function GET(req: Request) {
       case 'recompensa':
         return Response.json({ historico: await rewardHistory(player.id, p('id') ?? '') })
       case 'jogadores':
-        return Response.json({ jogadores: await listJogadores(player.id, p('q')) })
+{
+        const jogadores = await listJogadores(player.id, p('q'))
+        const s = await situacoes(jogadores.map((j) => j.id))
+        return Response.json({ jogadores: jogadores.map((j) => ({ ...j, medida: s[j.id] ?? null })) })
+      }
       case 'jogador':
-        return Response.json(await getPlayerSummary(player.id, p('id') ?? '', p('nivel') === 'completo' ? 'completo' : 'resumido'))
+{
+        const ficha = await getPlayerSummary(player.id, p('id') ?? '', p('nivel') === 'completo' ? 'completo' : 'resumido')
+        return Response.json({ ...ficha, ...(await medidasDe(player.id, ficha.id)) })
+      }
       case 'log':
         return Response.json({ log: await listAdminLog(player.id, { action: p('acao'), targetId: p('alvo'), limit: Number(p('limit') ?? 100) }) })
       case 'config':
@@ -120,6 +128,11 @@ export async function POST(req: Request) {
     switch (b.action) {
       case 'cargo.definir':
         return Response.json({ ok: true, ...(await setCargo(me, str(b.playerId), b.cargo, b.supervisorId, b.visto)) })
+      case 'medida.aplicar':
+        return Response.json({ ok: true, id: await aplicarMedida(me, b) })
+      case 'medida.encerrar':
+        await encerrarMedida(me, b.id)
+        break
       case 'dealer.transferir':
         await transferDealer(me, str(b.dealerId), str(b.supervisorId), b.visto)
         break

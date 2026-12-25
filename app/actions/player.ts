@@ -3,19 +3,15 @@
 import { headers } from 'next/headers'
 import { auth, normalizeInvite } from '@/lib/auth'
 import { pool } from '@/lib/db'
+import { contaDaSessao, foraDoJogo } from '@/lib/devo/moderacao-server'
 
 export type Player = { id: string; name: string; role: string }
 export type InviteCheck = { ok: true } | { ok: false; error: string }
 
+/** Quem está jogando. Conta suspensa ou banida não passa daqui: para o jogo inteiro, é como se não houvesse sessão. */
 export async function getCurrentPlayer(): Promise<Player | null> {
-  try {
-    const session = await auth.api.getSession({ headers: await headers() })
-    if (!session?.user) return null
-    const { rows } = await pool.query<Player>('SELECT id, name, role FROM players WHERE user_id = $1 LIMIT 1', [session.user.id])
-    return rows[0] ?? null
-  } catch {
-    return null
-  }
+  const conta = await contaDaSessao()
+  return conta && !foraDoJogo(conta) ? conta.player : null
 }
 
 /** Pre-check only, for UX. The code is actually claimed atomically inside the sign-up hook. */

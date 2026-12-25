@@ -1,12 +1,12 @@
 import { eq } from 'drizzle-orm'
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
-import { getCurrentPlayer } from '@/app/actions/player'
 import { V3App } from '@/components/v3/v3-app'
 import { db } from '@/lib/db'
 import { playerSaves } from '@/lib/db/schema'
 import { normalizeCargo, seesAllSystems } from '@/lib/devo/cargos'
 import { getCharacterName } from '@/lib/devo/character-server'
+import { contaDaSessao } from '@/lib/devo/moderacao-server'
 import { sanitizeSave, type SaveData } from '@/lib/devo/save'
 import { V3_CSS, V3_FONTES, V3_JS } from '@/lib/devo/v3-quadro'
 
@@ -28,7 +28,9 @@ async function loadSave(playerId: string): Promise<SaveData | null> {
 }
 
 export default async function V3Page() {
-  const player = await getCurrentPlayer()
+  const conta = await contaDaSessao()
+  if (conta?.medida) redirect('/conta?v=3')
+  const player = conta?.player
   if (!player || !seesAllSystems(normalizeCargo(player.role))) redirect('/')
   const [save, characterName] = await Promise.all([loadSave(player.id), getCharacterName(player.id)])
   return (

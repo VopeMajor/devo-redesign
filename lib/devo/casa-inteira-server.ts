@@ -249,12 +249,12 @@ export async function tirarAnuncio(atorId: string, idRaw: unknown, rev: unknown)
 
 /** Assunto → começos de ação em `admin_log`. */
 const ASSUNTO: Record<string, string[]> = {
-  rec: ['recompensa.', 'item.'], car: ['cargo.', 'autorizacao.'], vin: ['dealer.'], lib: ['desbloqueio.'], dv: ['deadly_vote.', 'karma.'], sal: ['salao.'], cos: ['cosmetico.'],
+  rec: ['recompensa.', 'item.'], car: ['cargo.', 'autorizacao.'], mod: ['conta.'], vin: ['dealer.'], lib: ['desbloqueio.'], dv: ['deadly_vote.', 'karma.'], sal: ['salao.'], cos: ['cosmetico.'],
   poc: ['poco.'], cfg: ['config.', 'catalogo.'], vir: ['virtudes.'], cal: ['calendario.'], cor: ['corporacao.'], con: ['convite.'],
 }
 const TITULO: Record<string, string> = {
   'recompensa.entregue': 'Recompensa entregue', 'recompensa.desfeita': 'Recompensa desfeita', 'item.conceder': 'Item entregue', 'item.retirar': 'Item retirado',
-  'cargo.alterado': 'Cargo alterado', 'autorizacao.concedida': 'Autorização concedida', 'autorizacao.revogada': 'Autorização retirada', 'dealer.supervisor': 'Dealer transferido',
+  'conta.medida': 'Medida aplicada', 'conta.encerrada': 'Medida encerrada', 'cargo.alterado': 'Cargo alterado', 'autorizacao.concedida': 'Autorização concedida', 'autorizacao.revogada': 'Autorização retirada', 'dealer.supervisor': 'Dealer transferido',
   'desbloqueio.liberado': 'Sistema liberado', 'desbloqueio.revogado': 'Sistema trancado', 'deadly_vote.resultado': 'Resultado aplicado', 'deadly_vote.red_coringa': 'Red Coringa', 'karma.ajustado': 'Karma ajustado',
   'salao.lote.aprovado': 'Lote aprovado', 'salao.lote.editado': 'Lote alterado', 'salao.lote.cancelado': 'Lote cancelado', 'salao.aberto': 'Salão aberto', 'salao.fechado': 'Salão fechado', 'salao.calendario': 'Calendário do Salão alterado', 'salao.relogio': 'Relógio do Salão alterado',
   'cosmetico.concedido': 'Cosmético concedido', 'cosmetico.revogado': 'Cosmético revogado', 'cosmetico.item': 'Cosmético salvo', 'cosmetico.asset': 'Arte enviada', 'cosmetico.removido': 'Cosmético retirado', 'cosmetico.item_removido': 'Cosmético fora do catálogo',
@@ -268,6 +268,7 @@ const CHAVE: Record<string, string> = {
   'virtudes.afinidades': 'Afinidades dos Arcanos', 'virtudes.estagios': 'Limites por Estágio', 'virtudes.arcanos': 'Textos dos Arcanos', 'salao.calendario': 'Calendário do Salão', 'calendario.checkin.regras': 'Regras do check-in',
   'poco.probabilidades': 'Pesos do Poço', 'poco.manivela': 'Manivela', 'confeccao.regras': 'Regras da Confecção', 'virtudes.fontes': 'Fontes de P.P.', [CICLO]: 'Prêmios do check-in', [RECEITAS]: 'Receitas', [ANUNCIOS]: 'Anúncios do Início',
 }
+const MEDIDA: Record<string, string> = { adv: 'Advertência', susp: 'Suspensão', ban: 'Banimento' }
 const VIRT: Record<string, string> = { paus: 'Paus', copas: 'Copas', ouros: 'Ouros', espadas: 'Espadas', tacas: 'Taças', escudos: 'Escudos' }
 const MOEDA: Record<string, string> = { dracma_comum: 'Dracma Comum', dracma_incomum: 'Dracma Incomum', dracma_rara: 'Dracma Rara' }
 const SECAO: Record<string, string> = { lixo: 'Nada de valor', capsula: 'Cápsula do tempo', fragmento: 'Fragmento Arcano', essencia: 'Essência de afinidade', cosmetico: 'Item estético' }
@@ -353,6 +354,8 @@ export async function lerRegistro(atorId: string, assunto: string | null) {
       case 'virtudes.arcano_escolhido': return [quem, `${arcano(d.arcano)}. ${f('origem').replace('Deadly Vote #', 'Deadly Vote № ')}${f('origem') ? '.' : ''}`]
       case 'virtudes.arcano_texto': return [arcano(r.ref), d.restaurado ? 'O texto original voltou.' : '']
       case 'calendario.evento.criado': case 'calendario.evento.editado': case 'calendario.evento.removido': return [f('titulo'), f('inicio') ? `${dataBr(f('inicio'))}${f('fim') && f('fim') !== f('inicio') ? ` a ${dataBr(f('fim'))}` : ''}.` : '']
+      case 'conta.medida': return [quem, `${MEDIDA[f('tipo')] ?? 'Medida'}${f('ate') ? ` até ${dataBr(f('ate'))}` : d.tipo === 'adv' ? '' : ' por tempo indeterminado'}. ${f('motivo')}${/[.!?…]$/.test(f('motivo')) ? '' : '.'}`]
+      case 'conta.encerrada': return [quem, `${MEDIDA[f('tipo')] ?? 'Medida'}.`]
       case 'calendario.regras': return ['', `${d.falta === 'reinicia' ? 'Faltar recomeça a sequência' : 'Faltar só pausa a sequência'}. P.P. ${d.pp_virtude === 'arcano' ? 'na Virtude do Arcano' : `em ${VIRT[f('pp_virtude')] ?? 'Virtude'}`}.`]
       case 'corporacao.aprovada': case 'corporacao.recusada': case 'corporacao.classificada': return [f('nome'), frase([r.action.endsWith('classificada') ? { oficial: 'Oficial', necro: 'Necro-Corporação' }[f('classificacao')] ?? f('classificacao') : '', r.action.endsWith('recusada') && d.devolvido ? 'O Tempo pago voltou' : '', f('nota') ? `Parecer: ${f('nota')}` : '', quem ? `Fundada por ${quem}` : ''].filter(Boolean))]
       case 'convite.gerado': case 'convite.revogado': return [f('nota'), frase([`Para ${cargo(d.papel)}`, d.teste ? 'Conta de teste' : ''].filter(Boolean))]

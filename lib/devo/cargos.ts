@@ -78,6 +78,8 @@ export type Alvos = {
   'admin.global': undefined
   /** Mudar o cargo de alguém. Anfitrião: só Jogador → Dealer sob ele, ou seu Dealer → Jogador. */
   'cargo.gerenciar': { pessoa: PessoaAlvo; novoCargo: Cargo; novoSupervisorId?: string | null }
+  /** Advertir, suspender ou banir. Anfitrião: Jogadores e os Dealers dele. Ninguém modera a própria conta. */
+  'conta.moderar': { pessoa: PessoaAlvo }
   /** Transferir um Dealer para outro supervisor (só Owner). */
   'dealer.transferir': { pessoa: PessoaAlvo }
   'dv.criar': undefined
@@ -143,7 +145,7 @@ export type Alvos = {
 export type Acao = keyof Alvos
 
 export const ACOES = [
-  'admin.global', 'cargo.gerenciar', 'dealer.transferir', 'dv.criar', 'dv.editar', 'dv.tutorial', 'recompensa.propor',
+  'admin.global', 'cargo.gerenciar', 'conta.moderar', 'dealer.transferir', 'dv.criar', 'dv.editar', 'dv.tutorial', 'recompensa.propor',
   'recompensa.editar', 'recompensa.aprovar', 'recompensa.distribuir', 'recompensa.desfazer', 'convite.gerar', 'convite.teste', 'dados.resumidos',
   'dados.completos', 'jogar', 'desbloqueio.override', 'karma.ajustar', 'item.conceder', 'cargo.ver_owner',
   'cosmetico.equipar_qualquer', 'catalogo.editar', 'config.editar', 'autorizacao.gerenciar', 'equipe.ver', 'salao.avaliar', 'salao.relogio',
@@ -223,6 +225,12 @@ export function can<A extends Acao>(ator: Ator | null | undefined, acao: A, alvo
       if (a.pessoa.cargo === 'player' && a.novoCargo === 'dealer') return (a.novoSupervisorId ?? ator.id) === ator.id
       if (a.pessoa.cargo === 'dealer' && a.pessoa.supervisorId === ator.id && a.novoCargo === 'player') return true
       return false
+    }
+    case 'conta.moderar': {
+      const a = x as Alvos['conta.moderar'] | undefined
+      if (!a || a.pessoa.id === ator.id) return false
+      if (owner) return true
+      return c === 'anfitriao' && (a.pessoa.cargo === 'player' || (a.pessoa.cargo === 'dealer' && a.pessoa.supervisorId === ator.id))
     }
     case 'recompensa.propor': {
       const a = x as Alvos['recompensa.propor'] | undefined

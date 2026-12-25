@@ -3,6 +3,7 @@ import 'server-only'
 import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { pushConfig, pushSubscriptions } from '@/lib/db/schema'
+import { situacoes } from '@/lib/devo/moderacao-server'
 import { generateVAPIDKeys, sendNotification } from '@/lib/webpush'
 
 export type PushPayload = { title: string; body: string; tag?: string; url?: string }
@@ -27,6 +28,9 @@ export async function getVapidKeys() {
 export async function sendPushToPlayer(playerId: string, payload: PushPayload) {
   const subs = await db.select().from(pushSubscriptions).where(eq(pushSubscriptions.playerId, playerId))
   if (!subs.length) return 0
+  // suspensa ou banida: nenhum convite do jogo chega a quem não pode entrar
+  const fora = (await situacoes([playerId]).catch(() => ({}) as Awaited<ReturnType<typeof situacoes>>))[playerId]
+  if (fora && fora.t !== 'adv') return 0
   const { publicKey, privateKey } = await getVapidKeys()
   let sent = 0
   await Promise.all(

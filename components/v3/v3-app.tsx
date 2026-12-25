@@ -111,7 +111,7 @@ const MESA_LE: Record<string, string> = {
 }
 const NA_MESA: Record<string, Set<string>> = {
   record: new Set(['create', 'edit', 'status', 'group', 'admission', 'decision', 'entryPrizes', 'apply', 'red']),
-  staff: new Set(['recompensa.propor', 'recompensa.aprovar', 'recompensa.rejeitar', 'recompensa.cancelar', 'recompensa.entregar', 'recompensa.desfazer', 'autorizacao.conceder', 'autorizacao.revogar', 'cargo.definir', 'dealer.transferir', 'desbloqueio.definir']),
+  staff: new Set(['recompensa.propor', 'recompensa.aprovar', 'recompensa.rejeitar', 'recompensa.cancelar', 'recompensa.entregar', 'recompensa.desfazer', 'autorizacao.conceder', 'autorizacao.revogar', 'cargo.definir', 'medida.aplicar', 'medida.encerrar', 'dealer.transferir', 'desbloqueio.definir']),
   cosmeticos: new Set(['plano.criar', 'plano.editar', 'plano.aprovar', 'plano.rejeitar', 'plano.cancelar', 'plano.distribuir', 'admin.salvar', 'admin.asset', 'admin.conceder', 'admin.revogar']),
   poco: new Set(['premio.salvar', 'premio.ativar', 'premio.remover', 'pesos.salvar', 'secao.item']),
   'casa-inteira': new Set(['ajuste.salvar', 'ciclo.salvar', 'receita.salvar', 'receita.apagar', 'anuncio.salvar', 'anuncio.tirar']),

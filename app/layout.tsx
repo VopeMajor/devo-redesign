@@ -1,3 +1,4 @@
+import { GuardaConta } from '@/components/devo/moderacao/guarda-conta'
 import type { Metadata, Viewport } from 'next'
 import {
   Almendra,
@@ -95,6 +96,7 @@ export default function RootLayout({
       </head>
       <body className="font-serif antialiased">
         {children}
+        <GuardaConta />
         {process.env.NODE_ENV === 'production' && cfBeaconToken && (
           <script
             defer
