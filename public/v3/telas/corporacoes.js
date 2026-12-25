@@ -91,7 +91,7 @@
       const pgAtual = () => cel.matches ? Math.max(0, [...el.querySelectorAll('.pg-abas button')].findIndex(x => x.getAttribute('aria-selected') === 'true')) : 0;
       function tudo(o = {}) {
         limpaPartes(); const pag = o.pag ?? 0; el.classList.remove('com-paginas', 'dentro', 'fora'); el.innerHTML = H1;
-        D.minha ? dentro() : fora(); parede(o.novo); if (pag) PG.vai(pag, false); if (o.foco) { const f = el.querySelector(o.foco); if (f) { const g = f.offsetParent || !f.dataset.g ? f : el.querySelector('#coCv2') || f; if (!g.matches('button,input,a,textarea,[tabindex]')) g.tabIndex = -1; g.focus({ preventScroll: true }) } }
+        D.minha ? dentro() : fora(); parede(o.novo); if (pag || cel.matches) PG.vai(pag, false); if (o.foco) { const f = el.querySelector(o.foco); if (f) { const g = f.offsetParent || !f.dataset.g ? f : el.querySelector('#coCv2') || f; if (!g.matches('button,input,a,textarea,[tabindex]')) g.tabIndex = -1; g.focus({ preventScroll: true }) } }
       }
 
       /* ================= sem Corporação ================= */
