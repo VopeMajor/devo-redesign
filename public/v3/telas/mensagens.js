@@ -51,7 +51,7 @@
       /* bolas e medalhão do celular: o rosto ilustrado; palco do computador: o sprite em pixel de corpo inteiro (3x) */
       function rosto(caixa, n, grande) {
         if ((!grande || celular()) && ilustrado(caixa, n.id)) return null;
-        if (grande && SPRITES.includes(n.id) && window.SIS_RETRATO) { const r = SIS_RETRATO(caixa, n.id, 3); if (r) return r }
+        if (grande && SPRITES.includes(n.id) && window.SIS_RETRATO) { const r = SIS_RETRATO(caixa, n.id, innerWidth > 1000 ? 3 : 2); if (r) return r }
         if (grande && n.id === 'herdeiro') { caixa.innerHTML = QUADRO; return null }   // sem boneco em pixel: o retrato dele, na parede
         caixa.innerHTML = n.sinal ? '<span class="sinal">?</span>' : '<span class="silhueta"></span>'; return null;
       }
