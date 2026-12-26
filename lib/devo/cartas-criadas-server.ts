@@ -148,6 +148,7 @@ export async function salvarCarta(atorId: string, b: Record<string, unknown>) {
     await anota(c, ator.id, entra ? 'carta.no_jogo' : a ? 'carta.alterada' : 'carta.criada', id, { nome: x.nome, mudou: [...muda.map((k) => NOMES[k]), ...(mudouFoto ? ['Foto'] : [])] })
     return { id, mudou: 1 }
   })
+  naoAntes = 0 // gravou: a tabela existe
   if (r.mudou) await carregaCartas(true)
   return r
 }

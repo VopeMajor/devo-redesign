@@ -534,6 +534,7 @@ teste `scripts/dev/calendario-test.mjs` (CI → `calendario-test.log`). Texto do
 - **Check-in de evento** ("em datas comemorativas…"): `calendario_eventos.checkin = { titulo, recompensas[] }`. Cada evento
   ativo hoje vira um cartão extra; um resgate por dia (`tipo = 'evento:<id>'`), o n-ésimo resgate da edição entrega a n-ésima
   recompensa; acabou a lista → completo (409). Evento anual conta por edição (`ocorrencia`).
+- **`can()`:** `carta.criar` (Owner, Anfitrião): criar, mudar e pôr no jogo cartas feitas na Mesa (`scripts/cartas-migration.sql`, `/api/cartas`).
 - **`can()`:** `calendario.editar` (Owner, Anfitrião): criar/editar/remover eventos sem check-in. `calendario.recompensas`
   (Owner): check-in de evento, eventos que já têm check-in e regras do diário. Tudo no `admin_log`
   (`calendario.evento.criado|editado|removido`, `calendario.regras`). Remoção é suave (`removido_at`).

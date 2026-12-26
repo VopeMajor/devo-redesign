@@ -140,9 +140,11 @@ await test('apagar rascunho', async () => {
   const r = await salva(anf, { ...carta({ nome: 'Some' }), foto: JPG2, novo: true, idem: randomUUID() }), k = r.json.id; eq((await j1.post('/api/cartas', { action: 'carta.apagar', id: k, rev: '1' })).status, 403, 'jogador'); eq((await owner.post('/api/cartas', { action: 'carta.apagar', id: k, rev: '9' })).status, 409, 'marca errada'); ok200(await owner.post('/api/cartas', { action: 'carta.apagar', id: k, rev: '1' }), 'apagar'); eq(await mesa(owner, k), undefined, 'sumiu'); eq((await img(anf, id)).status, 200, 'a foto usada por outra carta fica')
 })
 
-await test('banco sem a tabela: o jogo segue e a Mesa avisa', async () => {
+await test('banco sem a tabela: o jogo segue, a Mesa avisa e a carta seguinte aparece na hora', async () => {
   await q('ALTER TABLE cartas_criadas RENAME TO cartas_criadas_fora')
   try { ok200(await j1.get('/api/eu'), 'dados da pessoa'); ok200(await j1.get('/api/cartas'), 'cartas'); const r = await owner.get('/api/cartas?view=mesa'); eq([r.status, r.json?.code], [503, 'banco_desatualizado'], 'aviso') } finally { await q('ALTER TABLE cartas_criadas_fora RENAME TO cartas_criadas') }
+  const r = await salva(owner, { ...carta({ nome: 'Depois do aviso' }), foto: JPG, publicar: true, novo: true, idem: randomUUID() }); ok200(r, 'criar depois do aviso'); eq((await jogo(j1, r.json.id))?.nome, 'Depois do aviso', 'aparece na hora')
+  await q('DELETE FROM cartas_criadas WHERE id = $1', [r.json.id])
 })
 
 await q('DELETE FROM cartas_criadas WHERE id = $1', [id])
