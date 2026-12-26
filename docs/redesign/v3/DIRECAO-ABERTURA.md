@@ -1,7 +1,9 @@
-# Direção da abertura nova (DEVO v3)
+# Direção da abertura nova (DEVO v3) — ARQUIVADA
 
-Estado: PROPOSTA, esperando o OK do dono. O teatro de papel publicado antes foi reprovado por ele
-("não gostei mt da abertura não. se dedique mais. quero críticos artísticos e diretor de cenas").
+Estado: em 26/12/2026 o dono viu as três primeiras cenas novas e preferiu a abertura antiga ("eu gosto de como estava
+antes de te pedir. mas queria que a animação do chão após a tesoura fosse melhor. faça isso somente"). O jogo usa a
+abertura antiga com o chão refeito (`components/devo/intro/theater-fall.tsx`). O código das cenas novas está guardado em
+`docs/redesign/v3/abertura-guardada/`. Não retomar sem o dono pedir.
 
 ## Regras do dono
 
@@ -13,32 +15,33 @@ Estado: PROPOSTA, esperando o OK do dono. O teatro de papel publicado antes foi 
 
 ## A ideia
 
-Um fio vermelho liga os dois irmãos. A tesoura corta o fio. A Morte recolhe as duas pontas. No fim, só uma puxa de
-volta, e vemos pelos olhos de quem voltou, sem saber quem é. O fio não está no texto do dono: precisa do OK dele.
+O elo entre os irmãos são as mãos dadas. O mundo deles é de papel, e a tesoura corta esse mundo: o corte vira a fenda.
+Caem os dois; sobram dois recortes vazios de mãos dadas. No fim vemos pelos olhos de quem voltou, sem saber quem é.
+Nada de fio, corda ou laço ligando os dois.
 
 ## Cenas
 
 | # | Trecho | Plano |
 |---|---|---|
-| 1 | escuro | só o fio aceso, vibrando |
-| 2 | boato | cortina franzida pelo fio; a câmera atravessa o pano e entra na floresta |
-| 3 | irmãos | plano aberto andando com eles, fio frouxo entre os dois |
-| 4 | menino | plano médio de baixo; o fio o segura |
-| 5 | menina | detalhe da mão com o fio, depois o rosto |
+| 1 | escuro | uma fresta de luz na cortina fechada |
+| 2 | boato | a cortina abre; a câmera atravessa o pano e entra na floresta |
+| 3 | irmãos | plano aberto andando com eles, de mãos dadas |
+| 4 | menino | plano médio de baixo; ele puxa a mão para a frente |
+| 5 | menina | detalhe da mão que segura firme, depois o rosto |
 | 6 | mãos dadas | contra um sol enorme; o muro e as espadas ficam apagados pela luz |
 | 7 | presságio 1 | close das mãos; a sombra das lâminas cruza; silêncio |
 | 8 | presságio 2 | a câmera recua: era um teatrinho, e a mão gigante entra com a tesoura |
-| 9 | tropeço | detalhe em três cortes; o fio se parte; 0,4 s de silêncio; o papel rasga |
+| 9 | tropeço | três cortes: lâmina no papel do chão, o corte corre até os pés, as mãos escapam; 0,4 s de silêncio |
 | 10 | queda | de cima: ficam dois recortes vazios; os dois giram, trocam de lado e viram pontos iguais |
-| 11 | abismo 1 | escuro; o baque só no som; o fio cai em voltas |
+| 11 | abismo 1 | escuro; o baque só no som; aparas de papel caem devagar |
 | 12 | abismo 2 | duas mãos idênticas, sem manga, quase se tocando |
 | 13 | Morte 1 | de baixo: a silhueta tapa a luz; só a fita vermelha acesa |
-| 14 | Morte 2 | a luz a alcança: rosto, relógio e a mão oferecida; as duas pontas do fio sobem até ela |
+| 14 | Morte 2 | a luz a alcança: rosto, relógio e a mão oferecida |
 | 15 | Morte 3 | o relógio: dois ponteiros viram um, dois reflexos se juntam |
-| 16 | fogo | as duas pontas queimam, trançam três vezes, e só uma brasa sai |
-| 17 | volta 1 | dois fios na beira; um estica; a mão com fuligem agarra |
-| 18 | volta 2 | pelos olhos de quem voltou: as duas mãos com o fio nos dedos e os dois recortes vazios em chamas |
-| 19 | escuro | o fio puxa; as pálpebras fecham |
+| 16 | fogo | duas chamas iguais se trançam três vezes, e só uma brasa sai |
+| 17 | volta 1 | a beira da fenda; uma mão com fuligem agarra o papel |
+| 18 | volta 2 | pelos olhos de quem voltou: as duas mãos vazias e os dois recortes em chamas |
+| 19 | escuro | as pálpebras fecham |
 
 ## Movimento
 
@@ -54,7 +57,7 @@ Linha marrom `#2E1C14`, hachura, papel velho. Uma fonte de luz visível por cena
 
 ## Ordem de construção
 
-1. Motor com cortes e o fio.
+1. Motor com cortes.
 2. Cenas 8, 9 e 18 em rascunho animado, para o dono ver.
 3. As demais cenas, som e versão de movimento reduzido.
 4. Críticos (nota 9,5 ou mais), celular e computador, testes e pedido de publicação.

@@ -62,7 +62,7 @@ export const PROLOGUE: Beat[] = [
   n('hands', 'Em momentos raros como o daquele passeio, aqueles dois conseguiam esquecer da vida enganadora entre os tijolos e as espadas.'),
   n('omen', 'Mas tudo mudaria…'),
   n('omen', 'Com um simples acidente.'),
-  n('trip', '', { auto: 1700, sfx: 'crush' }),
+  n('trip', '', { auto: 2450, sfx: 'crush' }),
   n('fall', 'A fenda que se abriu logo abaixo dos pés os engoliu.'),
   n('abyss', 'Os dois pequenos caíram para dentro de uma escuridão soberana. Seus ferimentos, graves.'),
   n('abyss', 'Naquele lugar, ambos encontrariam a morte.'),

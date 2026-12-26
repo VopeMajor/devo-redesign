@@ -1,0 +1,92 @@
+/* Ferramentas da abertura em cortes: tempo, curvas, papel e o fogo a nanquim (WebGL, com uma chama parada de reserva). */
+export type Ctx = CanvasRenderingContext2D
+export type Quadro = { W: number; H: number; ret: boolean; d: number }
+export const medir = (W: number, H: number, d = 1): Quadro => ({ W, H, ret: W < H * 0.9, d })
+
+export const RAD = Math.PI / 180
+export const lim = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v)
+export const seg = (t: number, ini: number, dur: number) => lim((t - ini) / dur)
+export const mix = (a: number, b: number, k: number) => a + (b - a) * k
+export const sai = (k: number) => 1 - (1 - k) ** 3
+export const entra = (k: number) => k * k * k
+export const vai = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2)
+/** Passa um pouco do ponto e volta. */
+export const mola = (k: number, f = 1.7) => (k <= 0 ? 0 : k >= 1 ? 1 : 1 + (f + 1) * (k - 1) ** 3 + f * (k - 1) ** 2)
+/** Bonecos e mãos andam a 12 quadros por segundo; a câmera, solta. */
+export const doze = (t: number) => Math.floor(t * 12 + 1e-6) / 12
+export const acaso = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s) }
+/** Ruído liso de uma dimensão, de -1 a 1. */
+export const onda = (t: number, s = 0) => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f); return mix(acaso(i + s * 57), acaso(i + 1 + s * 57), u) * 2 - 1 }
+
+/** Folha com grão e fibra, para o papel nunca ficar liso. */
+export function grao() {
+  const c = document.createElement('canvas'); c.width = c.height = 256
+  const x = c.getContext('2d')!, d = x.createImageData(256, 256)
+  for (let i = 0; i < d.data.length; i += 4) { const v = acaso(i * 0.731) > 0.5 ? 255 : 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = acaso(i * 1.37 + 9) * 20 }
+  x.putImageData(d, 0, 0)
+  return c
+}
+
+export function papel(x: Ctx, q: Quadro, tile: HTMLCanvasElement, t: number, borda = 0.55, cx = 0.5, cy = 0.42) {
+  const f = Math.floor(t * 12), ox = -acaso(f) * 128, oy = -acaso(f + 5) * 128
+  x.save(); x.globalCompositeOperation = 'overlay'; x.globalAlpha = 0.8
+  for (let a = oy; a < q.H; a += 256) for (let b = ox; b < q.W; b += 256) x.drawImage(tile, b, a)
+  x.restore()
+  const r = Math.hypot(q.W, q.H) * 0.62, g = x.createRadialGradient(q.W * cx, q.H * cy, r * 0.34, q.W * cx, q.H * cy, r)
+  g.addColorStop(0, 'rgba(14,8,8,0)'); g.addColorStop(1, `rgba(14,8,8,${borda})`)
+  x.fillStyle = g; x.fillRect(0, 0, q.W, q.H)
+}
+
+const FRAG = `precision highp float;
+uniform vec2 R; uniform vec4 G; uniform vec4 M; uniform float T; uniform float K;
+float h(vec2 p){p=mod(p,289.);p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13+p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float H(vec2 p){
+  float mb=step((G.x+M.z+G.y-M.w)*.5,p.x), cx=mix(G.x,G.y,mb), al=mix(M.x,M.y,mb), me=mix(M.z,M.w,mb);
+  float dx=abs(p.x-cx); float longe=dx/me; p.x=600.*K+(p.x-cx)*mix(1.,M.z/M.w*.8,mb); p.y=G.z-(G.z-p.y)*M.x/al;
+  float u=(G.z-p.y)/M.x, U=clamp(u,0.,1.7); vec2 q=p/K; float t=T;
+  float a1=n(vec2(q.x/92.,q.y/118.+t*1.35)+3.)-.5, a2=n(vec2(q.x/40.,q.y/46.+t*2.7)+17.)-.5, a3=n(vec2(q.x/44.,q.y/50.+t*2.2)+41.)-.5;
+  vec2 w=vec2(a1*70.*U+a2*34.*(U+.12), a3*46.*(U+.1)); vec2 r=q+w;
+  float v=.58*n(vec2(r.x/44.,r.y/300.+t*.95)+7.)+.30*n(vec2(r.x/21.,r.y/150.+t*1.7)+29.)+.14*n(vec2(r.x/13.,r.y/62.+t*4.4)+53.);
+  v=(v-.51)/.15;
+  float fora=smoothstep(1.25,1.7,longe)+smoothstep(1.02,1.22,u); fora=min(fora,1.);
+  float dentro=1.06-u/1.02+v*.33*clamp(u*1.9+.35,0.,1.15);
+  float solto=.36+v*.27;
+  return mix(dentro,solto,fora);
+}
+vec3 c(float r,float g,float b){return vec3(r,g,b)/255.;}
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y); float e=1.2*K, a=H(p), m=length(vec2(H(p+vec2(e,0.))-a,H(p+vec2(0.,e))-a))/e+1e-5;
+  float fum=n(p/K/vec2(120.,84.)+vec2(0.,T*.5));
+  vec3 o=mix(c(43.,22.,20.),c(92.,34.,20.),fum);
+  vec3 tin=c(58.,8.,18.);
+  float l[5]; l[0]=.16;l[1]=.40;l[2]=.60;l[3]=.80;l[4]=.98;
+  vec3 k0=c(158.,15.,42.),k1=c(255.,79.,18.),k2=c(255.,132.,32.),k3=c(255.,181.,46.),k4=c(255.,224.,102.);
+  float px=1.; 
+  #define F(L,C,W,I) {float d=(a-L)/m; o=mix(o,C,clamp(d/px+.5,0.,1.)); float g=(W)*K; o=mix(o,I,clamp(g*.5-abs(d-g*.5)+.5,0.,1.)*step(-.5,d));}
+  F(l[0],k0,2.2,tin) F(l[1],k1,1.9,tin) F(l[2],k2,.9,c(200.,60.,14.)) F(l[3],k3,1.2,c(214.,84.,16.)) F(l[4],k4,.9,c(236.,140.,30.))
+  float mb=step((G.x+M.z+G.y-M.w)*.5,p.x), longe=abs(p.x-mix(G.x,G.y,mb))/mix(M.z,M.w,mb), alto=(G.z-p.y)/M.x;
+  o*=mix(1.,.36,max(smoothstep(1.3,1.7,longe),smoothstep(1.03,1.10,alto)));
+  gl_FragColor=vec4(o,1.);
+}`
+export type Fogo = { tela: HTMLCanvasElement; pinta: (w: number, h: number, cx: [number, number], base: number, alt: [number, number], meia: [number, number], k: number, t: number) => void; solta: () => void }
+/** O fogo do DEVO (vinho, laranja, âmbar, creme) com contorno de tinta. Sem WebGL, devolve null e a cena usa a chama parada. */
+export function fogo(): Fogo | null {
+  const tela = document.createElement('canvas'), g = tela.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: true })
+  if (!g) return null
+  const faz = (tipo: number, s: string) => { const o = g.createShader(tipo)!; g.shaderSource(o, s); g.compileShader(o); return o }
+  const p = g.createProgram()!
+  g.attachShader(p, faz(g.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); g.attachShader(p, faz(g.FRAGMENT_SHADER, FRAG)); g.linkProgram(p)
+  if (!g.getProgramParameter(p, g.LINK_STATUS)) return null
+  g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW)
+  const a = g.getAttribLocation(p, 'a'); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0)
+  const u = (n: string) => g.getUniformLocation(p, n), R = u('R'), P = u('G'), M = u('M'), T = u('T'), K = u('K')
+  return {
+    tela,
+    pinta(w, h, cx, base, alt, meia, k, t) {
+      if (tela.width !== w || tela.height !== h) { tela.width = w; tela.height = h }
+      g.viewport(0, 0, w, h); g.uniform2f(R, w, h); g.uniform4f(P, cx[0], cx[1], base, 0); g.uniform4f(M, alt[0], alt[1], meia[0], meia[1]); g.uniform1f(T, t); g.uniform1f(K, k); g.drawArrays(g.TRIANGLES, 0, 3)
+    },
+    solta() { g.getExtension('WEBGL_lose_context')?.loseContext() },
+  }
+}

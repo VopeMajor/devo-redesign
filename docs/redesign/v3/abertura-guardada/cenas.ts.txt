@@ -1,0 +1,264 @@
+/* As cenas da abertura nova. Cada uma é uma função pura do tempo: desenha o plano inteiro, com seus cortes. */
+import { acaso, doze, entra, lim, mix, mola, onda, papel, RAD, sai, seg, vai, type Ctx, type Fogo, type Quadro } from './base'
+
+export const PECAS = ['mesa', 'palco', 'par', 'mao-gigante', 'lamina-d', 'lamina-e', 'mao-gigante-sombra', 'lamina-d-sombra', 'lamina-e-sombra', 'lamina-d-corte', 'lamina-e-corte', 'mao-gigante-corte', 'corte-chao', 'pes-chao', 'crianca-a', 'crianca-b', 'par-susto1', 'par-susto2', 'grande-d', 'grande-e', 'grande-d-sombra', 'eloa0', 'eloa1', 'eloa2', 'eloa3', 'elob0', 'elob1', 'elob2', 'elob3', 'fim-cel', 'fim-luz-cel', 'fim-pc', 'fim-luz-pc', 'mao0', 'mao1', 'mao2', 'mao3', 'mao4'] as const
+export type Peca = (typeof PECAS)[number]
+export type Arte = { p: Record<Peca, CanvasImageSource & { width: number; height: number }>; grao: HTMLCanvasElement; fogo: Fogo | null; quente: HTMLCanvasElement[]; chave?: string }
+const TINTA = '#2E1C14', NOITE = '#120c0d'
+/** Pino da tesoura em cada peça (px da peça) e o tamanho dela no mundo da mesa. */
+const PINO: Record<string, [number, number]> = { 'lamina-d': [33.6, 51.2], 'lamina-e': [115.2, 64], 'mao-gigante': [248, 1054.4] }
+
+/* ---------- a mão com a tesoura ---------- */
+function tesoura(x: Ctx, A: Arte, px: number, py: number, e: number, giro: number, ab: number, sombra = false, soLaminas = false) {
+  x.save(); x.translate(px, py); x.rotate(giro * RAD); x.scale(e, e)
+  for (const [n, g] of [['lamina-d', 15 - ab], ['lamina-e', ab - 15], ['mao-gigante', 0]] as const) {
+    const [a, b] = PINO[n]; x.save(); x.rotate(g * RAD)
+    if (soLaminas) { const s = A.p[`${n}-corte`]; x.drawImage(s, -a - 60, -b - 60, s.width * 2, s.height * 2) } else if (sombra) { const s = A.p[`${n}-sombra`]; x.drawImage(s, -a - 120, -b - 120, s.width * 4, s.height * 4) } else x.drawImage(A.p[n], -a, -b)
+    x.restore()
+  }
+  x.restore()
+}
+
+/* ---------- presságio 2: era um teatrinho ---------- */
+const PALCO = { x: 340, y: 773.2, w: 720, h: 387.4 }
+export function teatrinho(x: Ctx, A: Arte, t0: number, q: Quadro, calmo = false) {
+  const { W, H, ret } = q, t = calmo ? 4.5 : t0
+  // câmera: nasce nos dois de mãos dadas, recua de um puxão e deixa ver o quarto vazio antes da mão
+  const k = vai(seg(t, 0.35, 1.4)), fimz = ret ? W / 802 : Math.max(Math.min(W / 1152, H / 890), W / 1390)
+  const z0 = ret ? W / 154 : H / 92, z = Math.exp(mix(Math.log(z0), Math.log(fimz), k)) * (1 + 0.012 * sai(seg(t, 1.8, 6))) * (1 + (ret ? 0.25 : 0.1) * vai(seg(t, 2.9, 2.2)))
+  const fx = mix(ret ? 699 : 703, 700, k), fy = mix(ret ? 1003 : 1011, 1130, k), ax = 0.5 * W, ay = mix(0.44, ret ? 0.665 : 0.71, k) * H
+  const td = doze(t), desce = seg(td, 1.75, 0.9), pousa = vai(desce) + 0.03 * Math.sin(Math.PI * seg(td, 2.65, 0.35)), bate = t > 2.65 ? Math.exp(-(t - 2.65) * 6) * Math.sin((t - 2.65) * 40) : 0
+  x.fillStyle = NOITE; x.fillRect(0, 0, W, H)
+  x.save(); x.translate(ax, ay + bate * 0.8); x.scale(z, z); x.translate(-fx, -fy)
+  x.drawImage(A.p.mesa, 0, 0, 1400, 8, 0, -160, 1400, 162); x.drawImage(A.p.mesa, 0, 0)
+  const P = PALCO
+  x.save(); x.translate(700, 1160); x.rotate(bate * 0.0018); x.translate(-700, -1160)
+  x.drawImage(A.p.palco, P.x, P.y, P.w, P.h)
+  x.restore()
+  const alvo = ret ? { x: 721, y: 596, e: 1.0, g: 8 } : { x: 822, y: 668, e: 0.7, g: 36 }
+  const alto = fy - ay / z - 420, py = mix(alto, alvo.y, pousa) + Math.sin(td * 1.7) * 3 * seg(t, 2.8, 0.8), px = alvo.x + (1 - pousa) * 60 + Math.sin(td * 1.1) * 2.2
+  // abre e espera. O primeiro corte só se ouve na cena seguinte
+  const ab = mix(9, 26, vai(seg(td, 2.05, 0.6))) + 1.4 * seg(t, 2.8, 5) + Math.sin(td * 2.3) * 0.5 - (td > 4 && !calmo ? 3 * Math.sin(Math.PI * seg((td - 4) % 3.2, 0, 0.25)) : 0), g = alvo.g + (1 - pousa) * 9 + Math.sin(td * 0.9) * 0.8
+  if (desce > 0) {
+    x.save(); x.globalAlpha = 0.5 * lim(desce * 1.6); tesoura(x, A, px + 122, py + 104, alvo.e * 1.04, g, ab, true); x.restore()
+    x.save(); x.beginPath(); x.rect(P.x, P.y, P.w, P.h); x.clip(); x.globalAlpha = 0.34 * lim(desce * 1.6); tesoura(x, A, px + 58, py + 20, alvo.e, g, ab, true); x.restore()
+  }
+  // luz quente nos dois; o resto do palco recua um tom
+  if (k > 0.5) { const f = 0.2 * lim(k * 2 - 1) * sai(seg(t, 2.2, 1)), l = x.createRadialGradient(698, 1010, 60, 698, 1010, 300); l.addColorStop(0, 'rgba(20,10,8,0)'); l.addColorStop(1, `rgba(20,10,8,${f})`); x.save(); x.beginPath(); x.rect(P.x, P.y, P.w, P.h); x.clip(); x.fillStyle = l; x.fillRect(P.x, P.y, P.w, P.h); x.globalCompositeOperation = 'lighter'; const c = x.createRadialGradient(698, 1005, 10, 698, 1005, 150); c.addColorStop(0, `rgba(255,196,120,${f * 1.1})`); c.addColorStop(1, 'rgba(255,196,120,0)'); x.fillStyle = c; x.fillRect(P.x, P.y, P.w, P.h); x.restore() }
+  x.save(); x.translate(700, 1160); x.rotate(bate * 0.0018); x.translate(-700, -1160)
+  // ele percebe primeiro; ela abre os olhos depois. Os dois se encolhem um contra o outro
+  const susto = t < 2.45 ? 'par' : t < 2.8 ? 'par-susto1' : 'par-susto2', medo = sai(seg(td, 2.45, 0.5)), tre = medo * (acaso(Math.floor(t * 12)) - 0.5) * 1.7, resp = Math.sin(td * 2.1) * 0.004 * (1 - medo)
+  const kh = 194, kw = (kh * A.p.par.width) / A.p.par.height
+  x.save(); x.translate(698 + tre, 1100); x.fillStyle = 'rgba(20,10,8,.42)'; x.beginPath(); x.ellipse(4, 1, kw * 0.44, 6, 0, 0, 7); x.fill()
+  x.scale(1 - medo * 0.02, 1 + resp - medo * 0.065); x.drawImage(A.p[susto], -kw / 2, -kh, kw, kh); x.restore()
+  // a sombra das lâminas já passa pelas mãos dadas enquanto tudo ainda é doce
+  if (k < 1 && !calmo) { const d = sai(seg(t, 0, 1.1)); x.save(); x.beginPath(); x.rect(P.x, P.y, P.w, P.h); x.clip(); x.globalAlpha = 0.52 * (1 - k); tesoura(x, A, 703, mix(886, 926, d), 0.3, 2, mix(26, 21, d), true, true); x.restore() }
+  x.restore()
+  if (desce > 0) tesoura(x, A, px, py, alvo.e, g, ab)
+  // o ar que a mão empurra levanta um pouco de pó
+  if (t > 2.55 && !calmo) for (let i = 0; i < 10; i++) {
+    const v = t - 2.55, a = acaso(i), s = 0.5 + acaso(i + 40), X = 700 + (a - 0.5) * 760 + (a - 0.5) * 260 * sai(lim(v / 2.4)), Y = 1150 + acaso(i + 9) * 40 - 46 * s * Math.sin(lim(v / (2 * s + 0.8)) * Math.PI)
+    x.globalAlpha = 0.45 * lim(1 - v / (2.2 * s + 0.8)); x.fillStyle = '#d9b98a'; x.beginPath(); x.ellipse(X, Y, 2.4 * s, 1.5 * s, a * 6, 0, 7); x.fill()
+  }
+  x.globalAlpha = 1; x.restore()
+  papel(x, q, A.grao, t, mix(0.35, 0.62, k), ax / W, 0.5)
+}
+
+/* ---------- tropeço: três cortes ---------- */
+export const CORTES = { b: 0.86, c: 1.72, solta: 2.84, rasga: 3.5, fim: 4.02 }
+function lamina(x: Ctx, A: Arte, n: 'grande-d' | 'grande-e', g: number) { const o = n === 'grande-d' ? [88, 134] : [302, 168]; x.save(); x.rotate(g * RAD); x.drawImage(A.p[n], -o[0], -o[1]); x.restore() }
+function planoA(x: Ctx, A: Arte, t: number, q: Quadro) {
+  // colada no chão do palco, a tesoura fecha. Depois recua, e o rasgo segue sozinho à frente dela
+  const { W, H, ret } = q, e = (ret ? H / 1300 : H / 880), f = Math.max(W, H) / 1300 * 1.5, td = doze(t), prep = Math.sin(Math.PI * seg(td, 0, 0.2)), fecha = entra(seg(td, 0.16, 0.34)), recua = sai(seg(td, 0.5, 0.25)), corre = entra(seg(t, 0.5, 0.36)), av = sai(seg(t, 0, 0.86))
+  const tre = t > 0.5 ? (acaso(Math.floor(t * 24)) - 0.5) * 6 * (1 - seg(t, 0.5, 0.36)) : 0
+  x.save(); x.translate(W / 2 + tre, H * 0.42 - tre); x.scale(1 + av * 0.05, 1 + av * 0.05); x.translate(-W / 2, -H * 0.42)
+  x.save(); x.translate(W * 0.5, H * 0.45); x.rotate(-0.42); x.drawImage(A.p['corte-chao'], -650 * f, -650 * f, 1300 * f, 1300 * f); x.restore()
+  // o eixo do corte: do canto de baixo, à direita, para o alto, à esquerda
+  const ang = ret ? 2.9 : 2.18, px = W * (ret ? 0.86 : 0.97), py = H * (ret ? 0.95 : 1.03), vert = mix(430, 860, fecha) * e, ponta = vert + corre * Math.hypot(W, H) * 1.15, ini = -700 * e
+  const u = [-Math.sin(ang), Math.cos(ang)], v = [-u[1], u[0]], em = (a: number, b: number) => [px + u[0] * a + v[0] * b, py + u[1] * a + v[1] * b] as const
+  // o rasgo ondula um pouco: é papel, não régua
+  const N = 26, larg = (a: number) => Math.max(0, (ponta - a)) ** 0.62 * (1.5 + 0.1 * fecha + 0.35 * corre) * e ** 0.38, des = (a: number) => (a > vert ? (onda(a / (90 * e), 5) * 16 + (acaso(Math.round(a / e)) - 0.5) * 7) * e * lim((a - vert) / (60 * e)) * lim((ponta - a) / (80 * e)) : 0)
+  const L = (s: number, extra: number) => Array.from({ length: N + 1 }, (_, i) => { const a = mix(ini, ponta, i / N), w = larg(a); return em(a, des(a) + s * (w + (i < N ? extra * (0.45 + 1.1 * acaso(i * 3 + s + 7)) * lim(w / (12 * e)) : 0))) })
+  const forma = (extra: number) => { x.beginPath(); L(1, extra).forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); L(-1, extra).reverse().forEach(([a, b]) => x.lineTo(a, b)); x.closePath() }
+  x.fillStyle = 'rgba(24,10,8,.20)'; for (const g of [26, 18, 12]) { x.save(); x.translate(5 * e, 7 * e); forma(g * e); x.fill(); x.restore() }
+  forma(8 * e); x.fillStyle = '#ecd7ab'; x.fill(); x.strokeStyle = TINTA; x.lineWidth = 2.2 * e; x.stroke()
+  forma(0); x.fillStyle = '#0d0708'; x.fill(); x.lineWidth = 1.4 * e; x.stroke()
+  const ab = mix(ret ? 13 : 17, 1, fecha) + 4 * prep, z = e * 1.05, tras = (30 * prep + 520 * recua) * e
+  // o fio encosta no vértice do corte: a lâmina gira em torno desse ponto
+  const lam = (n: 'grande-d' | 'grande-e' | 'sombra', g: number, base: number) => { const [cx, cy] = em(vert, 0); x.save(); x.translate(cx - u[0] * tras, cy - u[1] * tras); x.rotate(ang); x.scale(z, z); x.rotate(g * RAD); x.translate(0, -vert / z); if (n === 'sombra') { x.rotate(base * RAD); const S = A.p['grande-d-sombra']; x.drawImage(S, -88 - 120, -134 - 120, S.width * 4, S.height * 4) } else lamina(x, A, n, base); x.restore() }
+  // a de baixo corre sob o papel: só aparece dentro do corte
+  x.save(); forma(0); x.clip(); x.globalAlpha = 0.6; lam('grande-e', ab, -14.5); x.restore()
+  const alt = 1 - fecha * 0.6 + recua * 0.5
+  x.save(); x.translate(20 * alt, 30 * alt); x.globalAlpha = 0.62; lam('sombra', -ab, 16.9); x.restore()
+  lam('grande-d', -ab, 16.9)
+  x.restore()
+  aparas(x, q, t - 0.42, em(vert * 0.96, 0)[0], em(vert * 0.96, 0)[1], 14, 1.2)
+}
+function aparas(x: Ctx, q: Quadro, t: number, cx: number, cy: number, n: number, f: number) {
+  if (t <= 0) return
+  const u = Math.min(q.W, q.H) / 390, cores = ['#ecd7ab', '#c79a6a', '#8a9a90', '#a8503f']
+  for (let i = 0; i < n; i++) {
+    const a = acaso(i + 3) * 6.28, v = (90 + 260 * acaso(i + 31)) * u * f, r = (3 + 8 * acaso(i + 71)) * u, k = 1 - Math.exp(-t * 3), X = cx + Math.cos(a) * v * k, Y = cy + Math.sin(a) * v * k * 0.8 - 60 * u * k + 240 * u * t * t
+    x.save(); x.translate(X, Y); x.rotate(a + t * (6 + 9 * acaso(i))); x.scale(1, Math.cos(t * 9 + i)); x.fillStyle = cores[i % 4]; x.strokeStyle = TINTA; x.lineWidth = 1.2 * u; x.beginPath(); x.moveTo(-r, -r * 0.3); x.quadraticCurveTo(0, -r * 0.9, r, -r * 0.1); x.quadraticCurveTo(0.1 * r, r * 0.1, -r, r * 0.45); x.closePath(); x.fill(); x.stroke(); x.restore()
+  }
+}
+function planoB(x: Ctx, A: Arte, t: number, q: Quadro) {
+  // rente ao chão: o corte passa entre os quatro pés. Eles escorregam, pendem das mãos dadas e caem
+  const { W, H, ret } = q, td = doze(t), hor = H * 0.17, corre = sai(seg(t, 0, 0.28)), abre = entra(seg(t, 0.24, 0.6)), tre = (acaso(Math.floor(t * 24)) - 0.5) * 7 * seg(t, 0.1, 0.1)
+  const f = Math.max(W / 1500, (H - hor) / 900) * (ret ? 1.02 : 1.05), cxp = W * 0.5, pw = Math.min(H * (ret ? 0.44 : 0.575), W * 0.94), ez = pw / 1305, base = H * (ret ? 0.605 : 0.79)
+  x.save(); x.translate(W / 2 + tre, H / 2 + tre * 0.6); const longe = vai(seg(t, 0.1, 0.36)), zo = 1.02 + 0.04 * t; x.scale(zo, zo); x.translate(-W / 2, -H / 2)
+  // nasce colada nos sapatos e recua até os rostos
+  const perto = mix(ret ? 1.7 : 2.1, 1, longe), pcy = base - H * 0.05; x.translate(cxp, mix(H * 0.62, pcy, longe)); x.scale(perto, perto); x.translate(-cxp, -pcy)
+  const g = x.createLinearGradient(0, 0, 0, hor * 1.2); g.addColorStop(0, '#4b3a2e'); g.addColorStop(1, '#2b1b16'); x.fillStyle = g; x.fillRect(-W * 0.2, -H * 0.2, W * 1.4, H * 0.2 + hor * 1.3)
+  const topo = hor + 6, y0 = H * 1.08, yk = mix(y0, topo, corre), rel = (y: number) => (y - hor) / (y0 - hor)
+  // embaixo do palco: vigas e escuro
+  x.fillStyle = '#0E0A0B'; x.fillRect(-W * 0.2, hor, W * 1.4, H * 1.2)
+  for (const [i, r] of [0.2, 0.36, 0.62].entries()) {
+    const y = mix(hor, y0, r) + 40 * r + abre * 14, h = 58 * r * (H / 800) + 5, x0 = cxp - W * r * 1.1, x1 = cxp + W * r * 1.1
+    x.fillStyle = '#2A1D18'; x.beginPath(); x.moveTo(x0, y); x.lineTo(x1, y - 6 * r); x.lineTo(x1, y + h); x.lineTo(x0, y + h * 1.1); x.closePath(); x.fill(); x.fillStyle = '#3b2a21'; x.fillRect(x0, y, x1 - x0, h * 0.16)
+    x.strokeStyle = '#0E0A0B'; x.lineWidth = 1.6; x.beginPath(); for (let j = 0; j < 34; j++) { const a = mix(x0, x1, (j + acaso(j + i * 9) * 0.7) / 34); x.moveTo(a, y + h * 0.25); x.lineTo(a - h * 0.4, y + h) } x.stroke()
+  }
+  const larg = (y: number) => (Math.max(0, rel(y)) ** 1.15) * (14 + 40 * corre + abre * W * (ret ? 0.5 : 0.4)) * (y < yk ? 0 : lim((y - yk) / 90 + 0.12))
+  // as tábuas quebram em degraus desencontrados, com farpas
+  const borda = (s: number) => {
+    const p: [number, number][] = [], n = 9, quebra = lim(corre * 0.4 + abre * 3)
+    let antes = 0
+    for (let i = 0; i <= n; i++) {
+      const r1 = 1.0 * (1 - i / n) ** 1.7, y = mix(topo, y0, r1), m = (acaso(i * 7 + (s + 1) * 13 + 3) - 0.35) * W * 0.17 * r1 ** 0.8 * quebra, X = (yy: number, mm: number) => cxp + s * Math.max(0, larg(yy) + mm * (yy < yk ? 0 : 1))
+      if (i) { const d = m - antes, hh = 26 * r1 + 3; p.push([X(y + hh, antes + d * 0.1), y + hh]); for (let j = 1; j < 4; j++) p.push([X(y, antes + d * (j / 4) + (j % 2 ? 0 : 0)), y + (j % 2 ? -hh * (0.5 + acaso(i + j)) : hh * 0.4)]) }
+      p.push([X(y, m), y]); antes = m
+    }
+    return p
+  }
+  for (const s of [-1, 1]) {
+    const b = borda(s)
+    x.save(); x.translate(cxp, hor); x.rotate(-s * abre * 0.05); x.translate(-cxp, -hor + abre * 26)
+    x.beginPath(); x.moveTo(b[0][0], b[0][1]); b.forEach(([a, c]) => x.lineTo(a, c)); x.lineTo(cxp + s * W * 1.4, topo - 10); x.lineTo(cxp + s * W * 1.4, y0 + 60); x.closePath(); x.save(); x.clip(); x.drawImage(A.p['pes-chao'], cxp - 750 * f, hor, 1500 * f, 900 * f); x.restore()
+    if (corre > 0.02) {
+      // espessura da tábua, voltada para o vão
+      x.beginPath(); b.forEach(([a, c], i) => (i ? x.lineTo(a, c) : x.moveTo(a, c))); [...b].reverse().forEach(([a, c], i) => x.lineTo(a - s * (3 + 15 * acaso(i + 4)) * Math.max(0, rel(c)) * lim(larg(c) / 14), c + 15 * Math.max(0, rel(c)) * lim(larg(c) / 14))); x.closePath(); x.fillStyle = '#d9bb87'; x.fill(); x.strokeStyle = TINTA; x.lineWidth = 1.7; x.stroke()
+      // duas lascas de tábua ainda penduradas
+      if (abre > 0.03) for (const r of s < 0 ? [0.42, 0.78] : [0.3, 0.6]) { const y = mix(hor, y0, r), a = cxp + s * larg(y), l = W * 0.13 * r + 6, h = 34 * r, c = Math.min(1.25, abre * 4 + 0.15), dx = -s * l * Math.cos(c), dy = l * Math.sin(c); x.fillStyle = '#6d5038'; x.beginPath(); x.moveTo(a + s * 12, y - h * 0.4); x.lineTo(a + dx, y - h * 0.4 + dy); x.lineTo(a + dx * 1.2, y + dy * 1.12); x.lineTo(a + dx * 0.95, y + h * 0.25 + dy); x.lineTo(a + dx * 1.1, y + h * 0.5 + dy * 1.05); x.lineTo(a + s * 12, y + h * 0.6); x.closePath(); x.fill(); x.stroke(); x.beginPath(); x.moveTo(a, y); x.lineTo(a + dx * 0.8, y + dy * 0.8); x.stroke() }
+    }
+    x.restore()
+  }
+  // os dois: giram em torno das mãos dadas, um pouco depois do outro
+  const maoX = 680, maoY = 1000, chao = (tt: number) => 1 - seg(tt, 0.34, 0.16)
+  for (const s of [-1, 1]) {
+    const tt = td - (s > 0 ? 0.083 : 0), susto = Math.sin(Math.PI * seg(tt, 0.12, 0.2)), esc_ = sai(seg(tt, 0.32, 0.3)), cai = entra(seg(td, 0.5, 0.36)), I = A.p[s < 0 ? 'crianca-a' : 'crianca-b'], ox = s < 0 ? 0 : 690, pe = s < 0 ? 380 : 1080
+    if (chao(tt) > 0) { x.fillStyle = `rgba(24,10,8,${0.42 * chao(tt)})`; x.beginPath(); const X = cxp + (pe - 652) * ez, w = 210 * ez; for (let i = 0; i <= 20; i++) { const a = (i / 20) * 6.283, z = 1 + 0.3 * (acaso(i % 20 + s + 5) - 0.5); x.lineTo(X + Math.cos(a) * w * z, base + 4 + Math.sin(a) * w * 0.16 * z) } x.fill() }
+    x.save(); x.translate(cxp + (maoX - 652) * ez, base - (1760 - maoY) * ez + cai * H * 0.5 - susto * 8 + esc_ * H * 0.02); x.rotate(-s * esc_ * 0.06 + s * cai * 0.24 + s * susto * 0.02); x.scale(ez * (1 - 0.03 * cai), ez * (1 + 0.05 * cai)); x.drawImage(I, ox - maoX, -maoY); x.restore()
+  }
+  x.restore()
+  aparas(x, q, t - 0.05, cxp, H * 0.72, 22, 1.5)
+}
+const MEIO = [26, 58, 104, 134]
+function planoC(x: Ctx, A: Arte, t: number, q: Quadro) {
+  // as mãos, contra o sol: prendem, escorregam, soltam. Depois, silêncio
+  const { W, H, ret } = q, u = Math.min(W / 390, H / 700), solta = CORTES.solta - CORTES.c, para = Math.min(t, solta + 0.19), pd = doze(para), cx = W / 2, cy = H * 0.42
+  const apaga = sai(seg(t, solta + 0.05, 0.24)), R = u * (ret ? 0.95 : 1.2)
+  x.fillStyle = '#d29a68'; x.fillRect(0, 0, W, H)
+  // sol pintado: manchas que não fecham em círculo, e raios a nanquim de comprimentos desiguais
+  const f6 = Math.floor(pd * 6), mancha = (r: number, i: number, dx: number, dy: number) => { x.beginPath(); for (let a = 0; a <= 64; a++) { const w = (a / 64) * 6.2832, rr = r * R * (1 + 0.075 * Math.sin(w * 3 + i * 2.1) + 0.05 * Math.sin(w * 7 + i * 4 + f6 * 0.5) + 0.03 * (acaso((a % 64) + i * 64) - 0.5)); x.lineTo(cx + dx * R + Math.cos(w) * rr, cy + dy * R + Math.sin(w) * rr) } x.closePath() }
+  mancha(400, 1, 24, -18); x.fillStyle = '#e0ad76'; x.fill(); mancha(255, 2, -14, 8); x.fillStyle = '#f0ca90'; x.fill(); mancha(150, 3, 6, -5); x.fillStyle = '#fbe4b4'; x.fill(); mancha(96, 4, -3, 2); x.fillStyle = '#fff4d6'; x.fill()
+  x.fillStyle = 'rgba(112,58,30,.42)'
+  for (let i = 0; i < 46; i++) { const a = (i / 46) * 6.2832 + (acaso(i) - 0.5) * 0.1, r0 = (175 + 70 * acaso(i + 50)) * R, l = (50 + 190 * acaso(i + 90) ** 2) * R, w = (1.1 + 1.8 * acaso(i + 7)) * u, c = Math.cos(a), s = Math.sin(a), b = (acaso(i + 20) - 0.5) * 10 * u; x.beginPath(); x.moveTo(cx + c * r0, cy + s * r0); x.quadraticCurveTo(cx + c * (r0 + l * 0.5) - s * (w + b), cy + s * (r0 + l * 0.5) + c * (w + b), cx + c * (r0 + l), cy + s * (r0 + l)); x.quadraticCurveTo(cx + c * (r0 + l * 0.5) + s * (w - b), cy + s * (r0 + l * 0.5) - c * (w - b), cx + c * r0, cy + s * r0); x.fill() }
+  const fase = pd < 0.25 ? 0 : pd < 0.58 ? 1 : pd < solta - 0.01 ? 2 : 3, puxa = seg(pd, 0.05, solta - 0.05), foi = seg(pd, solta, 0.166), e = u * (ret ? 0.7 : 1.0)
+  x.save(); x.translate(cx, cy); x.rotate(ret ? -0.36 : -0.17); x.scale(e, e)
+  for (const s of [1, -1]) { // a de trás primeiro; uma sempre um desenho atrasada, para não parecer espelho
+    const at = s > 0 ? Math.max(0, pd - 0.083) : pd, tr = fase < 3 ? (acaso(Math.floor(at * 12) + s * 5) - 0.5) * 7 : 0, passo = fase === 0 ? 0 : fase === 1 ? seg(at, 0.25, 0.33) * 26 : fase === 2 ? seg(at, 0.58, solta - 0.58) * 25 : (s > 0 ? 8 : 16) * foi + 28 * sai(foi)
+    const im = A.p[`elo${s < 0 ? 'a' : 'b'}${fase}` as Peca]
+    x.save(); x.scale(-s, 1); x.rotate((fase === 3 ? -0.05 : 0.02 * puxa) * (s > 0 ? 0.6 : 1)); x.translate(-MEIO[fase] - passo, tr + (s > 0 ? 6 : -4))
+    x.drawImage(im, 0, 0, 5, im.height, -372 - 1500, -300, 1501, im.height); x.drawImage(im, -372, -300); x.restore()
+  }
+  x.restore()
+  // folhas de papel passam pela luz e param no ar quando as mãos se soltam
+  for (let i = 0; i < 9; i++) { const v = (acaso(i + 3) + para * (0.16 + 0.12 * acaso(i))) % 1.1, X = W * (1.1 - v * 1.2), Y = H * (0.1 + 0.75 * acaso(i + 60)) + Math.sin(para * 2 + i) * 14 * u, r = (5 + 8 * acaso(i + 30)) * u; x.save(); x.translate(X, Y); x.rotate(i + para * 2); x.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(para * 3 + i))); x.fillStyle = i % 3 ? '#8a5232' : '#5d3222'; x.beginPath(); x.moveTo(-r, 0); x.quadraticCurveTo(0, -r * 0.8, r, 0); x.quadraticCurveTo(0, r * 0.7, -r, 0); x.fill(); x.restore() }
+  // o mundo segura a respiração: perde a cor
+  if (apaga > 0) { x.save(); x.globalCompositeOperation = 'saturation'; x.globalAlpha = apaga; x.fillStyle = '#777'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'multiply'; x.globalAlpha = apaga * 0.5; x.fillStyle = '#8c8078'; x.fillRect(0, 0, W, H); x.restore() }
+  // e o papel rasga bem ali
+  const r = seg(t, CORTES.rasga - CORTES.c, 0.44)
+  if (r > 0) {
+    const ab = entra(r) * W * 0.9 + r * 26 * u, alt = sai(lim(r * 4)) * H * (1.3 + 1.3 * r), N = 90
+    const rasgo = (extra: number, dx = 0) => { x.beginPath(); for (const s of [-1, 1]) for (let i = 0; i <= N; i++) { const a = s < 0 ? i / N : 1 - i / N, y = cy + (a - 0.5) * alt, m = Math.sin(a * Math.PI) ** 0.7, fibra = extra * lim(r * 5) * (0.25 + 1.5 * acaso(Math.floor(i / 3) + (s + 1) * 40) * (0.6 + 0.4 * acaso(i + s * 9))) ; x.lineTo(cx + dx + (y - cy) * -0.22 + s * (m * ab + m * fibra + (onda(i * 0.15, s + 3) * 22 + onda(i * 0.55, s + 9) * 8 + (acaso(i + (s + 1) * 70) - 0.5) * 6) * u * Math.min(1, r * 3)), y) } x.closePath() }
+    x.fillStyle = 'rgba(10,4,4,.055)'; for (const g of [2, 5, 8, 11, 14, 17, 20, 23]) { x.save(); x.translate(g * 0.5 * u, g * 0.4 * u); rasgo(9 * u, 0); x.lineWidth = g * u; x.strokeStyle = 'rgba(10,4,4,.055)'; x.lineJoin = 'round'; x.stroke(); x.restore() }
+    rasgo(9 * u); x.fillStyle = '#ecd9b2'; x.fill(); x.strokeStyle = TINTA; x.lineWidth = 1.2 * u; x.stroke(); rasgo(3 * u); x.fillStyle = '#c9ae82'; x.fill(); rasgo(0); x.fillStyle = '#0d0708'; x.fill()
+  }
+}
+export function tropeco(x: Ctx, A: Arte, t: number, q: Quadro, calmo = false) {
+  if (calmo) { // duas imagens paradas: o corte entre os pés, e as mãos separadas
+    planoB(x, A, 0.3, q); const k = seg(t, 1.6, 0.25); if (k > 0) { x.save(); x.globalAlpha = k; planoC(x, A, CORTES.solta - CORTES.c + 0.4, q); x.restore() } papel(x, q, A.grao, 0, 0.6); return
+  }
+  if (t < CORTES.b) planoA(x, A, t, q); else if (t < CORTES.c) planoB(x, A, t - CORTES.b, q); else planoC(x, A, t - CORTES.c, q)
+  papel(x, q, A.grao, t > CORTES.solta + 0.19 ? CORTES.solta : t, 0.6)
+}
+
+/* ---------- pelos olhos de quem voltou ---------- */
+export function olhos(x: Ctx, A: Arte, t: number, q: Quadro, calmo = false) {
+  const { W, H, ret } = q, T = calmo ? 6 : t, td = doze(T)
+  const F = ret ? { im: 'fim-cel', luz: 'fim-luz-cel', w: 780, h: 1688, ox: 40, oy: 50, cx: 430, chao: 1010, alt: 690, k: 2, mh: 520, my: 905 } as const : { im: 'fim-pc', luz: 'fim-luz-pc', w: 1440, h: 900, ox: 80, oy: 55, cx: 640, chao: 615, alt: 430, k: 1.35, mh: 330, my: 520 } as const
+  const s = Math.max(W / F.w, H / F.h), I = A.p[F.im as Peca]
+  // respiração e peso de quem mal se aguenta em pé
+  const cam = calmo ? 0 : 1, bx = onda(T * 0.55, 1) * 7 * cam, by = (Math.sin(T * 1.87) * 4 + onda(T * 0.7, 2) * 4) * cam, zo = 1.0 + 0.018 * sai(seg(T, 0.4, 7)), lev = calmo ? 1 : 0.62 * vai(seg(T, 1.36, 0.75)) + 0.38 * vai(seg(T, 2.25, 0.6)) - 0.1 * Math.sin(Math.PI * seg(T, 2.02, 0.42)), gi = (onda(T * 0.4, 3) * 0.006 + 0.1 * (1 - lev)) * cam
+  const zonzo = calmo ? 0 : (1 - sai(seg(T, 0.5, 1.9)))
+  if (!calmo && t < 1.3) { // primeira piscada: o rosto no chão, tábuas e as próprias mãos; do fogo, só o brilho
+    x.fillStyle = '#120908'; x.fillRect(0, 0, W, H); x.save(); x.translate(W / 2, H * 0.4); x.rotate(9 * RAD); const f = Math.max(W, H) / 900 * 1.25; x.drawImage(A.p['pes-chao'], -750 * f, -120 * f, 1500 * f, 900 * f); x.restore()
+    x.save(); x.globalCompositeOperation = 'multiply'; const g = x.createLinearGradient(0, H * 0.1, 0, H * 0.8); g.addColorStop(0, '#ffc79a'); g.addColorStop(0.45, '#c98262'); g.addColorStop(1, '#2a1512'); x.fillStyle = g; x.fillRect(0, 0, W, H)
+    x.globalCompositeOperation = 'screen'; const b = x.createRadialGradient(W * 0.5, H * 0.08, 0, W * 0.5, H * 0.08, Math.max(W, H) * 0.55); b.addColorStop(0, `rgba(255,110,30,${0.5 + 0.12 * onda(td * 6, 4)})`); b.addColorStop(1, 'rgba(255,79,18,0)'); x.fillStyle = b; x.fillRect(0, 0, W, H); x.restore()
+    const mh = Math.min(H * 0.62, W * 1.05), aperta = td > 0.75 ? 4 : 3
+    for (const L of [-1, 1]) { const m = A.p[`mao${aperta}` as Peca], mw = (mh * m.width) / m.height; x.save(); x.translate(W / 2 + L * mh * 0.21, H * (0.3 + (L > 0 ? 0.05 : 0)) + mh / 2); x.rotate((L * -13 + 9) * RAD); if (L < 0) x.scale(-1, 1); x.drawImage(m, -mw / 2, -mh / 2, mw, mh); x.restore() }
+    papel(x, q, A.grao, T, 0.75); palpebras(x, q, sai(seg(t, 0.25, 0.6)) * 0.42 - entra(seg(t, 1.0, 0.26)) * 0.42); return
+  }
+  // levantar: o horizonte nasce alto (olhar no chão) e desce em dois trancos
+  const hz = H * (F.chao - F.oy) / F.h, sob = (1 - lev) * (hz - H * 0.25), topo = hz - sob
+  const mundo = (dx: number, alfa: number) => {
+    x.save(); x.globalAlpha = alfa; x.translate(W / 2, topo); x.rotate(gi + zonzo * 0.03); x.scale(s * zo, s * zo); x.translate(-(F.w / 2 + F.ox) + bx + dx, -F.chao + by)
+    x.drawImage(I, 0, 0)
+    if (sob > 1) { const e = 1 + (sob / s + 80) / (I.height - F.chao); x.drawImage(I, 0, F.chao + 2, I.width, I.height - F.chao - 2, 0, F.chao + 2, I.width, (I.height - F.chao) * e) }
+    // a luz das duas formas no chão treme junta: a mesma para as duas
+    x.globalCompositeOperation = 'lighter'; x.globalAlpha = alfa * (0.8 + 0.14 * onda(td * 6, 4)); x.drawImage(A.p[F.luz as Peca], 0, F.chao); x.restore()
+  }
+  // o fogo por trás dos buracos
+  const fr = Math.min(1, 900 / Math.max(W, H)) * Math.min(q.d, 1.35)
+  if (A.fogo) {
+    const fw = Math.round(W * fr), fh = Math.round((hz + 12) * fr)
+    // o fogo só muda 12 vezes por segundo: redesenha apenas quando o desenho muda ou o olhar se move
+    const cf = (W / 2 + (F.cx - F.w / 2 - F.ox + bx) * s) * fr, chave = `${fw},${fh},${doze(T)},${topo.toFixed(1)}`
+    if (A.chave !== chave) { A.chave = chave; const es = (F.alt / 1040) * s * fr; A.fogo.pinta(fw, fh, [cf - 180 * es, cf + 232 * es], (topo + 8) * fr, [F.alt * s * fr, F.alt * 0.915 * s * fr], [205 * es, 135 * es], F.k * s * fr * 1.05, doze(T) * 0.8 + 4) }
+    x.drawImage(A.fogo.tela, 0, 0, W, hz + 12)
+  } else { const g = x.createLinearGradient(0, topo, 0, 0); g.addColorStop(0, '#FFE066'); g.addColorStop(0.3, '#FFB52E'); g.addColorStop(0.55, '#FF4F12'); g.addColorStop(1, '#9E0F2A'); x.fillStyle = g; x.fillRect(0, 0, W, topo + 12) }
+  mundo(0, 1); if (zonzo > 0.02) mundo(zonzo * 46, 0.45 * zonzo)
+  // cinza e brasa sobem
+  if (!calmo) for (let i = 0; i < 34; i++) {
+    const v = 0.05 + 0.07 * acaso(i + 8), f = (T * v + acaso(i)) % 1, X = W * (acaso(i + 20) + 0.04 * Math.sin(T * 0.8 + i)), Y = topo * (1.12 - f * 1.2), r = (1.2 + 3 * acaso(i + 50)) * Math.min(W, H) / 390
+    x.save(); x.globalAlpha = Math.sin(f * Math.PI) * 0.95; x.translate(X, Y); x.rotate(i + T * (acaso(i) - 0.5) * 3); x.fillStyle = '#1d0d0a'; x.beginPath(); for (let j = 0; j < 6; j++) { const a = j * 1.047, z = r * (0.5 + 0.9 * acaso(i * 6 + j)); x.lineTo(Math.cos(a) * z, Math.sin(a) * z * 0.7) } x.closePath(); x.fillStyle = i % 3 ? '#8f2a10' : '#1d0d0a'; x.fill(); if (i % 3) { x.strokeStyle = '#FFB52E'; x.lineWidth = r * 0.45; x.lineCap = 'round'; x.beginPath(); x.moveTo(-r * 0.7, r * 0.1); x.quadraticCurveTo(0, r * 0.7, r * 0.8, -r * 0.1); x.stroke() } x.restore()
+  }
+  // as duas mãos: sobem fechadas, abrem, tremem; fecham devagar e tornam a abrir. Iguais, espelhadas
+  // fecham em meio segundo, seguram, abrem: um aperto de quem confere se está vivo
+  const c6 = (T - 5.2) % 6, fecha = T > 5.2 && !calmo ? Math.min(vai(seg(c6, 0, 0.5)), 1 - vai(seg(c6, 1.3, 0.7))) * 3.2 : 0
+  for (const L of [-1, 1]) {
+    const at = L > 0 ? 0.084 : 0, sobe = calmo ? 1 : vai(seg(td, 2.95 + at, 0.95)); if (sobe <= 0) continue
+    const pose = Math.round(lim(calmo ? 0 : Math.max(mix(4, 0, sai(seg(td, 3.5 + at, 0.85))), fecha), 0, 4)), m = A.p[`mao${pose}` as Peca], mh = F.mh * s * 1.3, mw = (mh * m.width) / m.height, tr = calmo ? 0 : (acaso(Math.floor(T * 12) + L * 7) - 0.5) * 2.2 * s * 1.6, r = (11 + onda(td * 0.8, 6 + L) * 1.6 + (1 - sobe) * 14) * RAD * -L
+    const px = W / 2 + (F.cx - F.w / 2 - F.ox) * s + L * F.mh * 0.33 * s + bx * s * 1.7 + tr, py = (F.my - F.oy) * s - (F.h * s - H) * (F.chao - F.oy) / F.h + (1 - sobe) * H * 0.62 + by * s * 1.8 + tr * 0.6
+    // os braços fazem sombra na nossa direção
+    x.save(); x.beginPath(); x.rect(0, topo + 2, W, H); x.clip(); x.lineCap = 'round'; x.strokeStyle = 'rgba(28,16,14,.13)'; for (const g of [1.0, 0.82, 0.64, 0.46]) { x.lineWidth = mw * g; x.beginPath(); x.moveTo(px + L * mw * 0.12, py + mh * 0.12); x.lineTo(px + L * mh * 0.34, H + mw); x.stroke() } x.restore()
+    x.save(); x.translate(px, py + mh / 2); x.rotate(r); if (L < 0) x.scale(-1, 1)
+    x.drawImage(m, 0, m.height * 0.97, m.width, m.height * 0.03, -mw / 2, mh * 0.47, mw, mh * 0.6); x.drawImage(m, -mw / 2, -mh / 2, mw, mh); x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.24 + 0.14 * onda(td * 6, 4); x.drawImage(A.quente[pose], -mw / 2, -mh / 2, mw, mh); x.restore()
+  }
+  papel(x, q, A.grao, T, 0.6, (W / 2 + (F.cx - F.w / 2 - F.ox) * s) / W, 0.45)
+  // pálpebras: abrem pouco, fecham, e abrem de vez; piscam de quando em quando
+  const pisca = T > 5 ? Math.max(0, 1 - Math.abs(((T - 5) % 5.3) - 0.14) / 0.14) : 0
+  const ab = calmo ? 1 : vai(seg(t, 1.36, 0.95)) * (1 - 0.97 * pisca)
+  if (ab < 1) palpebras(x, q, ab)
+}
+export function palpebras(x: Ctx, q: Quadro, ab: number) {
+  // os cantos do olho ficam fora da tela: só se veem as duas curvas
+  const { W, H } = q, m = H * 0.44, u = Math.min(W, H) / 390, L = Math.max(W, H) * 0.42
+  for (const s of [-1, 1]) for (let i = 2; i < 4; i++) {
+    const y = m + s * (H * 0.86 * ab + i * 5 * u - 8 * u), p = m + s * (H * 0.18 * ab + (i === 2 ? 14 : 15) * u - 8 * u), f = s < 0 ? -40 : H + 40
+    x.beginPath(); x.moveTo(-L, p); x.bezierCurveTo(W * (s < 0 ? 0.24 : 0.36), p + (y - p) * (s < 0 ? 1.42 : 1.2), W * (s < 0 ? 0.7 : 0.62), p + (y - p) * (s < 0 ? 1.26 : 1.46), W + L, p); x.lineTo(W + L, f); x.lineTo(-L, f); x.closePath()
+    x.fillStyle = i === 3 ? '#140b0a' : 'rgba(44,16,10,.42)'; x.fill()
+  }
+}
+
+export const CENAS = { 'omen:1': teatrinho, 'trip:0': tropeco, 'rise:1': olhos } as const
