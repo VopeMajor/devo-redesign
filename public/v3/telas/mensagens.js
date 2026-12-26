@@ -10,6 +10,17 @@
   const figura = m => m.fig ? `<img class="fig" src="/v3/figurinhas/${m.fig}.webp" alt="Figurinha" width="120" height="120">` : `<p>${m.t}</p>`;
   const ROSTOS = ['rato', 'galo', 'coruja', 'herdeiro'], SPRITES = ['rato', 'galo', 'coruja'];
 
+  /* o retrato do Herdeiro: a arte normal dele numa moldura oval de aço, em camadas (aro largo, filetes, contas, florões e losangos) */
+  const QUADRO = (() => {
+    const em = (g, rx, ry) => { const a = g * Math.PI / 180; return [(100 + Math.cos(a) * rx).toFixed(1), (124 + Math.sin(a) * ry).toFixed(1)] };
+    const contas = Array.from({ length: 60 }, (_, i) => { const [x, y] = em(i * 6 + 3, 84.5, 107.5); return `<circle cx="${x}" cy="${y}" r="1.35"/>` }).join('');
+    const los = (x, y, w, h) => `<path class="q-l" d="M${x} ${y - h}L${+x + w} ${y}L${x} ${+y + h}L${x - w} ${y}Z"/>`;
+    return `<svg class="quadro" viewBox="0 0 200 250" aria-hidden="true"><defs><linearGradient id="qA" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#f3f1ed"/><stop offset=".28" stop-color="#8d8a85"/><stop offset=".5" stop-color="#dcd9d3"/><stop offset=".74" stop-color="#5d5a56"/><stop offset="1" stop-color="#c9c5be"/></linearGradient><radialGradient id="qF" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#5a4a45"/><stop offset=".6" stop-color="#2b2322"/><stop offset="1" stop-color="#141111"/></radialGradient><radialGradient id="qS" cx=".5" cy=".45" r=".56"><stop offset=".74" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></radialGradient><clipPath id="qC"><ellipse cx="100" cy="124" rx="78" ry="101"/></clipPath></defs>
+<ellipse cx="100" cy="124" rx="78" ry="101" fill="url(#qF)"/><g clip-path="url(#qC)"><image href="/images/npc/herdeiro/neutro.webp" x="-71" y="6" width="342" height="304"/><ellipse cx="100" cy="124" rx="78" ry="101" fill="url(#qS)"/></g>
+<ellipse cx="100" cy="124" rx="84.5" ry="107.5" fill="none" stroke="#1b1918" stroke-width="15"/><ellipse cx="100" cy="124" rx="84.5" ry="107.5" fill="none" stroke="url(#qA)" stroke-width="12"/><ellipse cx="100" cy="124" rx="84.5" ry="107.5" fill="none" stroke="#24211f" stroke-width="5"/><g fill="#e9e6e0">${contas}</g><ellipse cx="100" cy="124" rx="78.4" ry="101.4" fill="none" stroke="#f1eee8" stroke-width=".8"/><ellipse cx="100" cy="124" rx="90.6" ry="113.6" fill="none" stroke="#f1eee8" stroke-width=".7" opacity=".8"/>
+<image class="q-o" href="/v3/ornamentos/divisor-centro.webp" x="48" y="221" width="104" height="26" preserveAspectRatio="xMidYMid meet"/><image class="q-o" href="/v3/ornamentos/divisor-centro.webp" x="62" y="4" width="76" height="19" preserveAspectRatio="xMidYMid meet"/>${los(100, 234, 4.5, 6.5)}${los(100, 13, 3.4, 5)}</svg>`;
+  })();
+
   SIS.telas.mensagens = {
     montar(el) {
       let ativo = null, retratosLista = [], palcoAtivo = null, tira = null, visto = new Map(FIOS().map(f => [f.id, f.msgs.length])), fotoLista = '', cabeLista = () => {};
@@ -41,7 +52,7 @@
       function rosto(caixa, n, grande) {
         if ((!grande || celular()) && ilustrado(caixa, n.id)) return null;
         if (grande && SPRITES.includes(n.id) && window.SIS_RETRATO) { const r = SIS_RETRATO(caixa, n.id, 3); if (r) return r }
-        if (grande && n.id === 'herdeiro') { caixa.innerHTML = '<img class="arte" alt="" draggable="false" decoding="async" src="/images/npc/herdeiro/neutro.webp" width="1080" height="960">'; return null }   // sem boneco em pixel: a arte normal dele
+        if (grande && n.id === 'herdeiro') { caixa.innerHTML = QUADRO; return null }   // sem boneco em pixel: o retrato dele, na parede
         caixa.innerHTML = n.sinal ? '<span class="sinal">?</span>' : '<span class="silhueta"></span>'; return null;
       }
       const solta = r => { if (r && r.palco && r.palco.solta) r.palco.solta() };
