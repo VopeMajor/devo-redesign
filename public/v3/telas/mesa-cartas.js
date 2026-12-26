@@ -55,7 +55,7 @@
       }
 
       /* ==================== A oficina: criar ou editar ==================== */
-      function oficina(c) {
+      function oficina(c) { const volta = c ? 2 : 1;   // de onde veio: da ficha ou do catálogo
         const W = 800, H = 1198, s = { aba: 'fo', p: 0 }, CAMPOS = ['nome', 'raridade', 'tipo', 'natureza', 'arquetipo', 'peso', 'efeito', 'frase', 'detalhe', 'colecao', 'sorteio'];
         const zero = () => ({ ...(c ? Object.fromEntries(CAMPOS.map(k => [k, c[k] ?? ''])) : { nome: '', raridade: 'comum', tipo: 'Ataque', natureza: '', arquetipo: '', peso: 1, efeito: '', frase: '', detalhe: '', colecao: '', sorteio: true }), img: '', x: .5, y: .4, z: 1, ...(c ? { rev: c.rev } : {}) });
         return comRasc('carta-' + (c ? c.id : 'nova'), zero, F => {
@@ -102,7 +102,7 @@
             let nova; if (f.img) { if (!await carrega()) return V.erro('Essa imagem não abriu. Tente outra foto.', ''); nova = pronta(); if (!nova) return V.erro('Essa foto ficou grande demais. Tente outra.', '') }
             const novo = c ? null : f.ped ??= M.novo(), id = c ? c.id : 'criada-' + novo.id().replace(/-/g, ''), ele = () => D.L.find(y => y.id === id);
             grava(V, 'cartas', { action: 'carta.salvar', ...(c ? { id } : { novo: true }), ...x, ...(nova ? { foto: nova, mini: mini() } : {}), ...(publicar ? { publicar: true } : {}) }, () => { const y = ele(); return !!y && igual(y) && (!nova || y.foto !== tinha) && (!publicar || y.noJogo) },
-              () => { v.ok = true; mostra(V, id, c ? 2 : 1, jogo); liga(V, publicar ? `${esc(x.nome)} está no jogo` : c ? 'Carta salva' : 'Rascunho guardado', publicar ? 'premio' : 'confirma') }, c ? M.comRev(f, () => ele()?.rev, undefined, undefined, z => { if (ele()) return; c = null; V.topo().tit = 'Nova carta'; V.pinta('[data-ir]'); return `${z.erro} O que você escreveu continua aqui: guarde de novo para criar outra${f.img ? '' : ', e ponha a foto outra vez'}.` }) : novo, `carta "${x.nome}"`);
+              () => { v.ok = true; mostra(V, id, volta, jogo); liga(V, publicar ? `${esc(x.nome)} está no jogo` : c ? 'Carta salva' : 'Rascunho guardado', publicar ? 'premio' : 'confirma') }, c ? M.comRev(f, () => ele()?.rev, undefined, undefined, z => { if (ele()) return; c = null; V.topo().tit = 'Nova carta'; V.pinta('[data-ir]'); return `${z.erro} O que você escreveu continua aqui: guarde de novo para criar outra${f.img ? '' : ', e ponha a foto outra vez'}.` }) : novo, `carta "${x.nome}"`);
           }
           return v;
         });
