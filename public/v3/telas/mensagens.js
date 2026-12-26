@@ -41,6 +41,7 @@
       function rosto(caixa, n, grande) {
         if ((!grande || celular()) && ilustrado(caixa, n.id)) return null;
         if (grande && SPRITES.includes(n.id) && window.SIS_RETRATO) { const r = SIS_RETRATO(caixa, n.id, 3); if (r) return r }
+        if (grande && n.id === 'herdeiro') { caixa.innerHTML = '<img class="arte" alt="" draggable="false" decoding="async" src="/images/npc/herdeiro/neutro.webp" width="1080" height="960">'; return null }   // sem boneco em pixel: a arte normal dele
         caixa.innerHTML = n.sinal ? '<span class="sinal">?</span>' : '<span class="silhueta"></span>'; return null;
       }
       const solta = r => { if (r && r.palco && r.palco.solta) r.palco.solta() };

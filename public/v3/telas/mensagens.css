@@ -547,3 +547,9 @@ html[data-tema="escuro"] :where(.t-mensagens) .opcoes .arr span,html[data-tema="
 /* título comprido (Anfitrião do Arcano da Fortuna): uma linha só, com as letras mais juntas */
 :where(.t-mensagens) .canais small.lg{letter-spacing:.04em!important;white-space:nowrap}
 @media (min-width:761px){:where(.t-mensagens) .canais small.lg{text-transform:none;letter-spacing:0!important;font-size:11.5px}}
+.t-mensagens .conv .palco:has(img.arte)>.cx{overflow:visible}
+.t-mensagens .conv .palco img.arte{position:absolute;left:50%;bottom:-78px;width:236px;height:262px;max-width:none;object-fit:cover;object-position:50% 100%;transform:translateX(-50%);-webkit-mask:linear-gradient(#000 74%,transparent 99%),linear-gradient(90deg,transparent,#000 12% 88%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(#000 74%,transparent 99%),linear-gradient(90deg,transparent,#000 12% 88%,transparent);mask-composite:intersect}
+.t-mensagens .conv .palco:has(img.arte)::after,.t-mensagens .conv .palco:has(img.arte)::before{display:none}
+@media (min-width:761px) and (max-width:1000px){.t-mensagens .conv .palco img.arte{width:124px;height:150px;bottom:-40px}.t-mensagens .canais small.lg{white-space:normal}}
+/* computador de tela baixa (notebook): o personagem cede altura para as perguntas caberem inteiras na moldura */
+@media (min-width:1001px) and (max-height:830px){.t-mensagens .conv .palco,.t-mensagens .conv .palco>.cx{height:clamp(150px,calc(100dvh - 500px),330px)}.t-mensagens .conv>.ficha{display:none}.t-mensagens .conv{grid-template-rows:auto minmax(0,1fr) auto}}
