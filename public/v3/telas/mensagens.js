@@ -149,15 +149,15 @@
       pintaLista();
       if (!celular()) { const l = FIOS(), f = (ultimo && fioDe(ultimo)) || l.find(x => x.novas) || l.find(x => x.msgs.length) || l[0]; if (f) abre(f.id) }
       document.addEventListener('ponte', chega);
-      // celular sem rolar: a lista se compacta por etapas (sem o cargo, depois o aviso numa linha, depois sem ele) até todos os canais caberem inteiros
+      // celular sem rolar: a lista se compacta por etapas (aviso curto e vãos menores, depois sem o cargo, depois sem o aviso) até todos os canais caberem inteiros
       const ulC = el.querySelector('.canais ul'), cxC = el.querySelector('.canais'), ETAPAS = ['j1', 'j2', 'j3'];
       cabeLista = () => {
-        const lis = [...ulC.children]; ulC.style.removeProperty('--zc'); cxC.classList.remove(...ETAPAS); if (!mq.matches || !ulC.clientHeight || !lis.length) return;
+        const lis = [...ulC.children]; ulC.style.removeProperty('--zc'); cxC.classList.remove(...ETAPAS, 'aperta'); if (!mq.matches || !ulC.clientHeight || !lis.length) return;
         const folga = () => { const cs = getComputedStyle(ulC), vaos = (parseFloat(cs.rowGap) || 0) * (lis.length - 1) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom); return (ulC.clientHeight - vaos - 2) / lis.reduce((n, li) => n + li.offsetHeight, 0) };
         let f = folga(); for (const e of ETAPAS) { if (f >= .88) break; cxC.classList.add(e); f = folga() }
-        if (f < 1) ulC.style.setProperty('--zc', Math.max(.74, f).toFixed(3));
+        if (f < 1) ulC.style.setProperty('--zc', Math.max(.74, f).toFixed(3)); if (f < .74) cxC.classList.add('aperta');   // letra ampliada: só aí a lista se arrasta, para nada ficar inalcançável
       };
-      const roC = new ResizeObserver(() => requestAnimationFrame(cabeLista)); roC.observe(ulC);
+      const roC = new ResizeObserver(() => requestAnimationFrame(cabeLista)); roC.observe(ulC); document.fonts?.ready.then(() => cabeLista());
       return () => {
         roC.disconnect();
         document.removeEventListener('ponte', chega); PONTE.conversa(null); if (tira) { const t = tira; tira = null; t() }
