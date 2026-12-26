@@ -1,0 +1,79 @@
+{
+  "pedido": "herdeiro-novo-b",
+  "titulo": "Herdeiro do Salão das Máscaras, desenho novo (b)",
+  "tipo": "ilustracao",
+  "tamanho_final": 1536,
+  "importado": null,
+  "variacoes": [
+    {
+      "nome": "v01",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 62011,
+      "passos": null,
+      "segundos": 3.1,
+      "neuronios_estimados": 1455,
+      "fundo": "rembg:birefnet-general",
+      "ilhas_removidas": 1,
+      "arquivos": [
+        {
+          "arquivo": "herdeiro-novo-b--v01--1536.png",
+          "bytes": 1390250
+        },
+        {
+          "arquivo": "herdeiro-novo-b--v01--1536.webp",
+          "bytes": 190456
+        }
+      ],
+      "segundos_pos": 32.3,
+      "avisos": [
+        "objeto encosta na borda — o gerador pode ter cortado a peça; peça mais margem"
+      ]
+    },
+    {
+      "nome": "v02",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 62159,
+      "passos": null,
+      "segundos": 3.3,
+      "neuronios_estimados": 1455,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "herdeiro-novo-b--v02--1536.png",
+          "bytes": 1208977
+        },
+        {
+          "arquivo": "herdeiro-novo-b--v02--1536.webp",
+          "bytes": 147262
+        }
+      ],
+      "segundos_pos": 23.1,
+      "avisos": [
+        "objeto encosta na borda — o gerador pode ter cortado a peça; peça mais margem"
+      ]
+    },
+    {
+      "nome": "v03",
+      "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+      "seed": 62304,
+      "passos": null,
+      "segundos": 3.3,
+      "neuronios_estimados": 1455,
+      "fundo": "rembg:birefnet-general",
+      "arquivos": [
+        {
+          "arquivo": "herdeiro-novo-b--v03--1536.png",
+          "bytes": 1264924
+        },
+        {
+          "arquivo": "herdeiro-novo-b--v03--1536.webp",
+          "bytes": 168050
+        }
+      ],
+      "segundos_pos": 22.3,
+      "avisos": [
+        "objeto encosta na borda — o gerador pode ter cortado a peça; peça mais margem"
+      ]
+    }
+  ]
+}
