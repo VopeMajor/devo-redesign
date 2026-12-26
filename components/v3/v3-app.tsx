@@ -571,6 +571,8 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
     naoLidas: state.threads.reduce((n, t) => n + (t.unread || 0), 0),
     fios: state.threads
       .filter((t) => !(getNpc(t.npcId).hidden && !t.messages.length && !t.typing))
+      // o Rato vem depois do Herdeiro, também nas contas que já tinham a ordem antiga guardada
+      .sort((a, b) => Number(b.npcId === 'herdeiro') - Number(a.npcId === 'herdeiro'))
       .map((t) => {
         const n = getNpc(t.npcId)
         return {

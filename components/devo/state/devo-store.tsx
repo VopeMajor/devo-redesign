@@ -115,8 +115,8 @@ function initialRooms(): Room[] {
 
 function initialThreads(): Thread[] {
   return [
-    { id: 't-rato', npcId: 'rato', messages: [], unread: 0, typing: false, answered: [] },
     { id: 't-herdeiro', npcId: 'herdeiro', messages: [], unread: 0, typing: false, answered: [] },
+    { id: 't-rato', npcId: 'rato', messages: [], unread: 0, typing: false, answered: [] },
     { id: 't-desconhecido', npcId: 'desconhecido', messages: [], unread: 0, typing: false, answered: [] },
     { id: 't-coruja', npcId: 'coruja', messages: [], unread: 0, typing: false, answered: [] },
   ]

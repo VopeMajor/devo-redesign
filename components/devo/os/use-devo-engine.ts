@@ -18,9 +18,9 @@ type Welcome = { delay: number; threadId: string; npcId: string; text: string }
 // Depois de o cartão "Tempo restante" terminar de entrar (fronteira noite → papel + entrada da home).
 const WELCOME_PULSE_MS = 4600
 const WELCOME: Welcome[] = [
-  { delay: 8400, threadId: 't-rato', npcId: 'rato', text: '{Bem-vindo|Bem-vinda} ao DEVO, {nome}! Seu pulso marca 72 horas. Gaste com sabedoria. Ou não! Hihihi.' },
-  { delay: 14200, threadId: 't-rato', npcId: 'rato', text: 'Dica do Anfitrião: a Sala de Trocas está aberta. Leve uma carta. Volte com outra. Talvez.' },
-  { delay: 20000, threadId: 't-herdeiro', npcId: 'herdeiro', text: 'Já li o seu perfil, {nome}. Decepcionante. Não me envie mensagens desnecessárias.' },
+  { delay: 8400, threadId: 't-herdeiro', npcId: 'herdeiro', text: 'Já li o seu perfil, {nome}. Decepcionante. Não me envie mensagens desnecessárias.' },
+  { delay: 14200, threadId: 't-rato', npcId: 'rato', text: '{Bem-vindo|Bem-vinda} ao DEVO, {nome}! Seu pulso marca 72 horas. Gaste com sabedoria. Ou não! Hihihi.' },
+  { delay: 20000, threadId: 't-rato', npcId: 'rato', text: 'Dica do Anfitrião: a Sala de Trocas está aberta. Leve uma carta. Volte com outra. Talvez.' },
   { delay: 26000, threadId: 't-desconhecido', npcId: 'desconhecido', text: 'Não confie no Rato.' },
 ]
 
