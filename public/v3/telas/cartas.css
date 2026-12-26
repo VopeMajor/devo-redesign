@@ -1,5 +1,5 @@
 /* Cartas · o compêndio. Janelas de aço dos lados, a carta pintada no meio com a luz da raridade. */
-html[data-tema="escuro"]{--r-comum:#b9c9dc;--r-incomum:#6fdcb6;--r-rara:#7cc6ff;--r-ultra_rara:#ff9d4a;--r-lendaria:#ff5c7a;--r-unica:#a81f45;--r-promo:#d6b8ff}
+html[data-tema="escuro"]{--r-comum:#b9c9dc;--r-incomum:#6fdcb6;--r-rara:#7cc6ff;--r-ultra_rara:#ff9d4a;--r-lendaria:#ff5c7a;--r-unica:#e992a8;--r-promo:#d6b8ff}
 html[data-tema]{--r-promocional:var(--r-promo)}
 html[data-tema="claro"]{--r-comum:#53647b;--r-incomum:#0b6b56;--r-rara:#1a5fa4;--r-ultra_rara:#a14a08;--r-lendaria:#b0143a;--r-unica:#5e0a22;--r-promo:#6b3fb0}
 /* a gema lapidada, na cor --rc */
@@ -125,7 +125,7 @@ html[data-tema="claro"] .cr-leque button{filter:brightness(.93) drop-shadow(0 4p
 .au-mao{display:flex}.au-mao .cp-mini{width:min(200px,13vw);margin:0 -16px;filter:drop-shadow(0 14px 16px rgba(0,0,0,.5))}.au-mao .cp-mini:nth-child(1){rotate:-9deg;translate:0 16px}.au-mao .cp-mini:nth-child(2){z-index:2}.au-mao .cp-mini:nth-child(3){rotate:9deg;translate:0 16px}
 .au-pedras{list-style:none;margin:0;padding:0;display:grid;gap:8px;width:min(400px,100%)}.au-pedras li{display:flex;align-items:center;gap:16px;min-height:62px;padding:8px 20px;border:1px solid color-mix(in srgb,var(--rc,#dcd1bd) 45%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--rc,#dcd1bd) 16%,transparent),transparent 70%),rgba(17,17,20,.88)}.au-pedras .gema{width:22px;height:30px}.au-pedras b{display:block;font-size:17px;font-family:var(--serifa)}.au-pedras small{font-size:14px;color:#d1cec9}
 .au-nums{display:flex;gap:40px;text-align:center}.au-nums p{margin:0}.au-nums b{display:block;font-family:var(--serifa);font-size:52px}.au-nums small{font-size:15px;color:#d1cec9}
-html[data-tema="claro"] .au-veu{--r-comum:#b9c9dc;--r-incomum:#6fdcb6;--r-rara:#7cc6ff;--r-ultra_rara:#ff9d4a;--r-lendaria:#ff5c7a;--r-unica:#a81f45;--r-promo:#d6b8ff}
+html[data-tema="claro"] .au-veu{--r-comum:#b9c9dc;--r-incomum:#6fdcb6;--r-rara:#7cc6ff;--r-ultra_rara:#ff9d4a;--r-lendaria:#ff5c7a;--r-unica:#e992a8;--r-promo:#d6b8ff}
 
 @media (max-width:1180px) and (min-width:761px){.t-cartas{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.cr-palco{grid-column:1;grid-row:1;height:640px}.cr-ficha{grid-column:2;grid-row:1}.cr-col{grid-column:1/-1}}
 @media (max-height:800px) and (min-width:1181px){.t-cartas,.t-arcanos{align-items:start}}
