@@ -181,7 +181,7 @@ export function Retrato({ arcano, tipo, modo, aceso, carregar, translucido, clas
             decoding="async"
             onError={() => setFalhou(true)}
             className={cn(
-              'absolute inset-0 size-full object-cover object-top',
+              'absolute inset-0 size-full object-contain object-center',
               // trancado: estátua — sem cor, escura, contraste alto e desfocada (a forma fica, os detalhes não)
               pedra ? 'brightness-[0.38] contrast-[1.5] blur-[2.5px] grayscale' : 'arc-tom-figura',
             )}

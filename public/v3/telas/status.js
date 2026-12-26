@@ -59,7 +59,7 @@
 <div class="palco" id="palco">
   <div class="feixe" aria-hidden="true"></div>${base()}
   <svg class="guias" id="guias" aria-hidden="true"></svg>
-  ${encaixe('e1', 'cabeca', 'arcanos', chaveArc ? foto(`/images/arcanos/${chaveArc}/retrato-256.webp`) : `<em class="st-ic">${ICONE.arcanos}</em>`, 'Arcano', nomeArc ? `${nomeArc.replace(/^Arcano /, '').replace(/^d([aoe]s?) /, (m, x) => ({ a: 'A ', o: 'O ', as: 'As ', os: 'Os ' }[x] || ''))} · ${num(est)}` : 'Não revelado')}
+  ${encaixe('e1', 'cabeca', 'arcanos', chaveArc ? foto(`/images/arcanos/${chaveArc}/medalha-256.webp`) : `<em class="st-ic">${ICONE.arcanos}</em>`, 'Arcano', nomeArc ? `${nomeArc.replace(/^Arcano /, '').replace(/^d([aoe]s?) /, (m, x) => ({ a: 'A ', o: 'O ', as: 'As ', os: 'Os ' }[x] || ''))} · ${num(est)}` : 'Não revelado')}
   ${encaixe('e2', 'mao', 'cartas', D.cartaAlta && D.cartaAlta.arte ? foto(PONTE.arte(D.cartaAlta.arte, 256)) : `<em class="st-ic">${ICONE.cartas}</em>`, 'Cartas', D.cartaAlta ? D.cartaAlta.nome : 'Nenhuma ainda')}
   ${encaixe('e3', 'peito', 'perfil', cos && cos.arte ? foto(cos.arte, 'inteira') : `<em class="st-ic">${ICONE.status}</em>`, 'Cosmético', cos ? cos.nome : 'Nenhum', 'abrir o Perfil')}
   ${encaixe('e4', 'pulso', 'pulso', mp(), 'Pulso', `<b class="st-tp">${SIS.fmtTempo(EST.tempoMin)}</b>`, 'ver o Pulso')}

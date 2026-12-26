@@ -373,7 +373,7 @@ function Casca({ onExit }: { onExit: () => void }) {
 
   const narrativa = useNarrativa()
   const arcano = eu?.arcano ?? null
-  const retrato = arcano ? `url(/images/arcanos/${arcano.key}/retrato-512.webp)` : 'none'
+  const retrato = arcano ? `url(/images/arcanos/${arcano.key}/simbolo-768.webp)` : 'none'
   const avisos = state.notifications.length
 
   return (
@@ -407,7 +407,7 @@ function Casca({ onExit }: { onExit: () => void }) {
               <strong>{nome}</strong>
               {arcano && (
                 <em className="pf-arc">
-                  <img src={`/images/arcanos/${arcano.key}/sigilo-64.webp`} alt="" />
+                  <img src={`/images/arcanos/${arcano.key}/medalha-128.webp`} alt="" />
                   {arcano.numeral} · {arcano.titulo.replace(/^Arcano d[aoe]s? /, '')} · Estágio {ROMANOS[arcano.estagio] ?? arcano.estagio}
                 </em>
               )}
