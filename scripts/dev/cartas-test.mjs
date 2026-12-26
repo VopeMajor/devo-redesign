@@ -143,6 +143,20 @@ await test('mudar no jogo: vale para todos; não apaga; sair dos sorteios; foto 
   const l = (await owner.get('/api/casa-inteira?view=registro&assunto=cfg')).json.linhas.filter((x) => /Carta/.test(x.a ?? x.titulo ?? JSON.stringify(x))); assert(l.length >= 3, `Registro: ${l.length}`)
 })
 
+await test('Única: só existe uma; ela e a Promocional ficam fora de sorteio, Poço e receita', async () => {
+  const criar = async (x) => { const r = await salva(owner, { ...carta(x), foto: JPG, publicar: true, novo: true, idem: randomUUID() }); ok200(r, 'criar'); return r.json.id }
+  const da = (chave, quantidade = 1, para = j1) => owner.post('/api/staff', { action: 'recompensa.propor', tipo: 'externa', origem: 'Teste', destinatarioId: para.id, justificativa: 'Teste das cartas', aprovar: true, entregar: true, recurso: 'carta', chave, quantidade })
+  const u = await criar({ nome: `Uma ${sfx}`, raridade: 'unica' }), p = await criar({ nome: `Promo ${sfx}`, raridade: 'promocional' }), r = await criar({ nome: `Rara ${sfx}` })
+  eq([(await mesa(owner, u)).sorteio, (await mesa(owner, p)).sorteio, (await mesa(owner, r)).sorteio], [false, false, true], 'sorteio')
+  eq((await da(u, 2)).status, 409, 'duas de uma vez')
+  const par = (await Promise.all([da(u), da(u)])).map((x) => x.status).sort(); eq(par, [200, 409], 'duas entregas ao mesmo tempo')
+  const de = await da(u); eq([de.status, /Única/.test(de.json?.error ?? '')], [409, true], 'já entregue')
+  ok200(await da(p, 2), 'Promocional pode repetir'); ok200(await da(r, 2), 'Rara pode repetir')
+  eq((await owner.post('/api/casa-inteira', { action: 'receita.salvar', novo: true, id: `prova_${sfx}`.toLowerCase().replace(/[^a-z0-9_]/g, ''), materiais: ['escudo', 'escudo'], resultado: p, minutos: 60, espera: 60 })).status !== 200, true, 'receita')
+  let m = await mesa(owner, r); const v = await salva(owner, { ...carta({ nome: `Rara ${sfx}`, raridade: 'unica' }), id: r, rev: m.rev }); eq(v.status, 409, 'entregue duas vezes não vira Única')
+  await q('DELETE FROM card_deliveries WHERE card_id = ANY($1)', [[u, p, r]]); await q('DELETE FROM reward_proposals WHERE resource_key = ANY($1)', [[u, p, r]]); await q('DELETE FROM cartas_criadas WHERE id = ANY($1)', [[u, p, r]])
+})
+
 await test('apagar rascunho', async () => {
   const r = await salva(anf, { ...carta({ nome: 'Some' }), foto: JPG2, novo: true, idem: randomUUID() }), k = r.json.id; eq((await j1.post('/api/cartas', { action: 'carta.apagar', id: k, rev: '1' })).status, 403, 'jogador'); eq((await owner.post('/api/cartas', { action: 'carta.apagar', id: k, rev: '9' })).status, 409, 'marca errada'); ok200(await owner.post('/api/cartas', { action: 'carta.apagar', id: k, rev: '1' }), 'apagar'); eq(await mesa(owner, k), undefined, 'sumiu'); eq((await img(anf, id)).status, 200, 'a foto usada por outra carta fica')
 })

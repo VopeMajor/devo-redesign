@@ -7,7 +7,7 @@ import { RecordError } from './errors'
 import { run, txAs, UUID_RE } from './fundacao-db'
 import { mesmaVersao, umaVez } from './mesa-pedidos'
 import { getCard } from './cards'
-import { consumeItem, creditMinutes, deliverCard, grantItem, itemBalance } from './inventario-server'
+import { consumeItem, creditMinutes, deliverCard, grantItem, impedeUnica, itemBalance } from './inventario-server'
 import { loadVotoAlvo, requireActor, requireCan } from './permissoes-server'
 import { grantUnlock } from './progresso-server'
 
@@ -229,6 +229,9 @@ export async function proposeRewardIn(
   }
   const voto = v.voteId ? await loadVotoAlvo(v.voteId, c) : null
   requireCan(ator, 'recompensa.propor', { tipo: input.tipo, voto }, 'Você não pode propor esta recompensa.')
+  // Carta Única já entregue: a proposta avulsa é recusada na hora; a que vem de um resultado fica aprovada, à espera da equipe.
+  const nao = input.recurso === 'carta' ? await impedeUnica(v.chave!, v.quantidade, c) : null
+  if (nao && opts.aprovar !== 'se-puder') throw new RecordError(nao, 409)
   const [row] = await run<{ id: string }>(
     c,
     `INSERT INTO reward_proposals (kind, vote_id, origin, recipient_id, resource, resource_key, quantity, justification, proposed_by, prize_id)
@@ -243,7 +246,7 @@ export async function proposeRewardIn(
     aprovar = can(ator, 'recompensa.aprovar', alvoDe(r))
   }
   if (aprovar) await approveIn(c, ator, row.id, null)
-  if (aprovar && opts.entregar) await deliverIn(c, ator, row.id)
+  if (aprovar && opts.entregar && !nao) await deliverIn(c, ator, row.id)
   return row.id
 }
 
@@ -364,11 +367,14 @@ async function deliverIn(c: PoolClient, ator: Ator | null, id: string): Promise<
       await grantUnlock(row.recipient_id, 'virtudes', 'sistema', row.id, null, c)
       break
     }
-    case 'carta':
+    case 'carta': {
+      const nao = await impedeUnica(row.resource_key!, row.quantity, c)
+      if (nao) throw new RecordError(nao, 409)
       for (let i = 0; i < row.quantity && i < 50; i++) {
         await deliverCard({ playerId: row.recipient_id, cardId: row.resource_key!, origem: row.origin, ref: row.id, idem: `${idem}:${i}` }, c)
       }
       break
+    }
   }
   await run(c, "UPDATE reward_proposals SET status = 'entregue', delivered_by = $2 WHERE id = $1", [id, ator?.id ?? null])
   return true

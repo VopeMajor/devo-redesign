@@ -7,7 +7,7 @@ import { mudou } from './config-rev'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
 import { CARDS } from './cards'
-import { consumeItem, creditMinutes, deliverCard, grantItem } from './inventario-server'
+import { consumeItem, creditMinutes, deliverCard, grantItem, recusaSoDaEquipe } from './inventario-server'
 import { loadActor, requireActor, requireCan } from './permissoes-server'
 import {
   aplicarManivela,
@@ -868,6 +868,7 @@ export async function salvarPremio(atorId: string, raw: Record<string, unknown>)
     } else if (tipo === 'carta') {
       const carta = CARDS.find((k) => k.id === raw.cardId)
       if (!carta) throw new RecordError('Carta desconhecida.', 400)
+      await recusaSoDaEquipe(carta.id, c)
       cardId = carta.id
       nome = raw.nome ? textoPremioValido(raw.nome, 60) : `Carta: ${carta.name}`
     } else if (tipo === 'tempo') {
@@ -923,9 +924,10 @@ export async function ativarPremio(atorId: string, idRaw: unknown, ativoRaw: unk
     const id = typeof idRaw === 'string' && UUID_RE.test(idRaw) ? idRaw : null
     if (!id) throw new RecordError('Prêmio inválido.', 400)
     const ativo = ativoRaw === true
-    const [era] = await run<{ ativo: boolean; nome: string }>(c, 'SELECT ativo, nome FROM poco_premios WHERE id = $1 FOR UPDATE', [id])
+    const [era] = await run<{ ativo: boolean; nome: string; card_id: string | null }>(c, 'SELECT ativo, nome, card_id FROM poco_premios WHERE id = $1 FOR UPDATE', [id])
     if (!era) throw new RecordError('Prêmio não encontrado.', 404)
     if (era.ativo === ativo) return { id, ativo }
+    if (ativo && era.card_id) await recusaSoDaEquipe(era.card_id, c)
     await run(c, 'UPDATE poco_premios SET ativo = $2, atualizado_at = now() WHERE id = $1', [id, ativo])
     await run(c, 'INSERT INTO admin_log (actor_id, action, ref, data) VALUES ($1, $2, $3, $4)', [ator.id, ativo ? 'poco.premio.ativado' : 'poco.premio.desativado', id, JSON.stringify({ nome: era.nome })])
     return { id, ativo }

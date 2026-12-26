@@ -4,8 +4,8 @@ import type { CardDef, OwnedCard, Rarity } from './types'
 /**
  * Fonte única das raridades. Nomes, cores e ordem usados em qualquer tela (Cartas, Record, Trocas,
  * aula da Coruja, Salão, Calendário) saem daqui. `plural` serve para textos corridos.
- * `secreta` = Única e Promocional: existem como raridade (ordem acima da Lendária), mas não entram nos
- * filtros, na aula de raridades nem nas recompensas configuráveis (nenhum jogo comum as entrega).
+ * `secreta` = Única e Promocional: existem como raridade (ordem acima da Lendária), mas não entram na
+ * aula de raridades nem nos sorteios (só a equipe entrega); o filtro delas aparece para quem tem uma.
  */
 export const RARITY_META: Record<Rarity, { label: string; plural: string; color: string; order: number; secreta?: true }> = {
   // `color` = marca da raridade sobre o negro (mármore → prata → champanhe → champanhe-ametista → ametista).

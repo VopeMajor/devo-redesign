@@ -8,6 +8,7 @@ import { getAnuncios } from './anuncios-server'
 import type { Recompensa } from './calendario'
 import { CICLO_PADRAO, recompensaValida } from './calendario-server'
 import { CARDS } from './cards'
+import { recusaSoDaEquipe } from './inventario-server'
 import { CARGO_LABEL, normalizeCargo } from './cargos'
 import { chaveMateriais, lerReceitas, nomeCarta, type Receita } from './confeccao'
 import { mudou } from './config-rev'
@@ -170,6 +171,7 @@ export async function salvarReceita(atorId: string, b: Record<string, unknown>) 
     const i = lista.findIndex((r) => r.id === id)
     if (i >= 0 && verReceita(lista[i]).rev === verReceita(nova).rev) return { id, mudou: 0 }
     if (b.novo === true ? i >= 0 : i < 0 || b.rev !== verReceita(lista[i]).rev) throw mudou(i < 0 ? 'Outra pessoa apagou esta receita.' : undefined)
+    if (nova.ativa) await recusaSoDaEquipe(nova.resultado, c)
     if (lista.some((r) => r.id !== id && chaveMateriais(r.materiais) === chaveMateriais(materiais))) throw new RecordError('Já existe uma receita com estas cartas.', 409)
     const antes = lista[i]
     if (antes) lista[i] = nova

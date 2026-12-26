@@ -4,10 +4,13 @@ import { pool } from '@/lib/db'
 import { getCollections, registraCartas } from './cards'
 import { can } from './cargos'
 import { CARTA_LIMITES, CARTA_NATUREZAS, CARTA_TIPOS, type CartaCriada, CRIADA_RE } from './cartas-criadas'
+import { lerReceitas } from './confeccao'
 import { mudou } from './config-rev'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
+import { entregasDaCarta } from './inventario-server'
 import { loadActor, requireActor, requireCan } from './permissoes-server'
+import { getConfig } from './progresso-server'
 import type { CardNatureza, CardType, Rarity } from './types'
 
 /**
@@ -84,6 +87,9 @@ function lerFoto(v: unknown, mini: unknown): { id: string; dados: Buffer; mini: 
 }
 const RARIDADES: Rarity[] = ['comum', 'incomum', 'rara', 'ultra_rara', 'lendaria', 'unica', 'promocional']
 
+/** Só a equipe entrega: nunca saem em sorteio, no Poço nem numa receita. */
+const SO_DA_EQUIPE: Rarity[] = ['unica', 'promocional']
+
 function lerCarta(b: Record<string, unknown>): Omit<CartaCriada, 'id'> {
   const nome = campo(b.nome, 'Nome', CARTA_LIMITES.nome)
   if (!nome) throw new RecordError('Escreva o nome da carta.')
@@ -104,7 +110,7 @@ function lerCarta(b: Record<string, unknown>): Omit<CartaCriada, 'id'> {
     efeito: campo(b.efeito, 'Efeito', CARTA_LIMITES.efeito),
     frase: campo(b.frase, 'Frase', CARTA_LIMITES.frase),
     colecao: colecao && colecao !== 'Compêndio' ? colecao : null,
-    sorteio: b.sorteio !== false,
+    sorteio: b.sorteio !== false && !SO_DA_EQUIPE.includes(b.raridade as Rarity),
   }
 }
 
@@ -139,6 +145,7 @@ export async function salvarCarta(atorId: string, b: Record<string, unknown>) {
     if (nova ? !!a : !a) throw mudou(a ? undefined : 'Outra pessoa apagou esta carta.')
     if (a && b.rev !== String(a.rev)) throw mudou()
     if (publicar || a?.publicada_em) falta(x, foto)
+    if (a && a.raridade !== x.raridade && SO_DA_EQUIPE.includes(x.raridade)) await podeSerDaEquipe(c, id, x.raridade)
     if (fotoNova) await run(c, 'INSERT INTO carta_fotos (id, dados, mini, enviada_por) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO UPDATE SET mini = COALESCE(carta_fotos.mini, EXCLUDED.mini)', [fotoNova.id, fotoNova.dados, fotoNova.mini, ator.id])
     const v = [id, x.nome, x.raridade, x.tipo, x.natureza, x.arquetipo, x.peso, x.efeito, x.frase, x.detalhe, x.colecao, x.sorteio, foto]
     if (!a) await run(c, `INSERT INTO cartas_criadas (${CAMPOS}, foto, criada_por, publicada_em) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, CASE WHEN $15 THEN clock_timestamp() END)`, [...v, ator.id, publicar])
@@ -156,6 +163,15 @@ export async function salvarCarta(atorId: string, b: Record<string, unknown>) {
   naoAntes = 0 // gravou: a tabela existe
   if (r.mudou) await carregaCartas(true)
   return r
+}
+
+/** Uma carta que já está no jogo só vira Única ou Promocional se nada mais a der. */
+async function podeSerDaEquipe(c: Queryable, id: string, r: Rarity) {
+  const nome = r === 'unica' ? 'Única' : 'Promocional'
+  const [p] = await run(c, 'SELECT 1 FROM poco_premios WHERE card_id = $1 AND ativo LIMIT 1', [id])
+  if (p) throw new RecordError(`Esta carta é prêmio do Poço. Desligue o prêmio antes de mudar para ${nome}.`, 409)
+  if (lerReceitas((await getConfig('confeccao.receitas', c))?.value).some((x) => x.resultado === id)) throw new RecordError(`Uma receita da Casa faz esta carta. Mude a receita antes de passar para ${nome}.`, 409)
+  if (r === 'unica' && (await entregasDaCarta(id, c)) > 1) throw new RecordError('Esta carta já foi entregue mais de uma vez: não pode virar Única.', 409)
 }
 
 /** Apaga a foto que nenhuma carta usa mais. */

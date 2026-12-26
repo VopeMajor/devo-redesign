@@ -119,6 +119,36 @@ export async function deliverCard(
   return rows.length > 0
 }
 
+/** A raridade de uma carta feita na Mesa, lida do banco (as originais nunca são Únicas nem Promocionais). */
+async function raridadeCriada(cardId: string, q: Queryable) {
+  if (!cardId.startsWith('criada-')) return null
+  const [r] = await run<{ nome: string; raridade: string }>(q, 'SELECT nome, raridade FROM cartas_criadas WHERE id = $1', [cardId])
+  return r ?? null
+}
+
+/** Quantas entregas desta carta valem (as desfeitas não contam). */
+export const entregasDaCarta = async (cardId: string, q: Queryable) =>
+  Number((await run<{ n: string }>(q, "SELECT count(*) AS n FROM card_deliveries d WHERE card_id = $1 AND to_jsonb(d)->>'revoked_at' IS NULL", [cardId]))[0]?.n ?? 0)
+
+/**
+ * De uma carta Única existe só uma: por que ela não pode ser entregue agora (null = pode). Vale para cópias novas; troca, Salão e
+ * Corporação só mudam a carta de mão. A trava é a mesma de quem edita a carta: duas entregas ao mesmo tempo não passam.
+ */
+export async function impedeUnica(cardId: string, quantidade: number, q: Queryable): Promise<string | null> {
+  if (!cardId.startsWith('criada-')) return null
+  await run(q, 'SELECT pg_advisory_xact_lock(hashtext($1))', [`carta:${cardId}`])
+  const c = await raridadeCriada(cardId, q)
+  if (c?.raridade !== 'unica') return null
+  if (quantidade > 1) return `"${c.nome}" é uma carta Única: só existe uma.`
+  return (await entregasDaCarta(cardId, q)) ? `"${c.nome}" é uma carta Única e já foi entregue.` : null
+}
+
+/** Única e Promocional só chegam pela equipe: nem o Poço nem as receitas podem dar. */
+export async function recusaSoDaEquipe(cardId: string, q: Queryable) {
+  const c = await raridadeCriada(cardId, q)
+  if (c?.raridade === 'unica' || c?.raridade === 'promocional') throw new RecordError(`"${c.nome}" é ${c.raridade === 'unica' ? 'Única' : 'Promocional'}: só a equipe entrega, em Recompensas.`)
+}
+
 export async function pendingCardCount(playerId: string, q: Queryable = pool) {
   const [r] = await run<{ n: string }>(q, "SELECT count(*) AS n FROM card_deliveries d WHERE player_id = $1 AND claimed_at IS NULL AND to_jsonb(d)->>'revoked_at' IS NULL", [playerId])
   return Number(r?.n ?? 0)

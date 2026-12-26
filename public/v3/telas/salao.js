@@ -5,7 +5,7 @@
 (function () {
   const { SOM, ICONE, EST, calmo } = SIS, { FALAS, AVISO, CFG, LE, ROT, ST_LOTE, ST_AN } = SALAO, { cru } = PONTE, { bt, vazio, lista, emPaginas, esc, cel } = CD;
   const baixa = matchMedia('(max-width:760px) and (max-height:760px)'), H = 36e5, DIA = 864e5, FOTO = () => document.documentElement.classList.contains('foto');
-  const IMG = n => `/v3/img-salao/${n}.webp`, ARTE = c => `/images/cartas/${c.id}/arte-256.webp`, ARTEG = c => CARTAS_ART(c.id), LAM = r => IMG('carta-' + (['comum', 'incomum', 'rara', 'ultra_rara', 'lendaria'].includes(r) ? r : 'lendaria'));   // Única e Promocional ainda não têm moldura própria
+  const IMG = n => `/v3/img-salao/${n}.webp`, ARTE = c => `/images/cartas/${c.id}/arte-256.webp`, ARTEG = c => CARTAS_ART(c.id), LAM = r => IMG('carta-' + r)
   const CAT = {}, indexa = () => CARTAS_DADOS.forEach(c => CAT[c.id] = c); indexa(); PONTE.aoCat.push(indexa);
   const CARTA = id => CAT[id] || { id, n: 'Carta', r: 'comum', ef: '', fl: '', t: '', peso: 1 }, RN = CARTAS_RN, ORD = ['comum', 'incomum', 'rara', 'ultra_rara', 'lendaria', 'unica', 'promocional'], serve = c => ORD.indexOf(c.r) >= ORD.indexOf(CFG.minima);
   const T = m => { const h = Math.floor(m / 60), r = m % 60; return (h ? `${h}h` : '') + (h && r ? ' ' : '') + (r || !h ? `${r}min` : '') };
