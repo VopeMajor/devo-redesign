@@ -84,19 +84,19 @@ function deitados(q: Quadro, meio: number): Partial<Pose> {
 }
 /** A queda: caem de cabeça para o meio, presos pelas mãos; as mãos escorregam e eles se afastam ainda se procurando. */
 function queda(q: Quadro, t: number, ondula = 1): Partial<Pose> {
-  const { W, H, hb, retrato, chao } = q, meio = W / 2, g = hb / 706, k = vai(seg(t, 0.2, 1.05)), h = retrato ? W * 0.58 : H * 0.5, e = h / hb
-  // no celular eles caem na diagonal, inteiros dentro da tela: ela mais alta, ele mais baixo
-  const dx = retrato ? W * 0.205 : h * 0.45, afx = retrato ? 0 : h * 0.09, dy = retrato ? Math.min(H * 0.042, W * 0.1) : 0, afy = retrato ? H * 0.07 : h * 0.1, gira = retrato ? 7 : 0
+  const { W, H, hb, retrato, chao } = q, meio = W / 2, g = hb / 706, k = vai(seg(t, 0.2, 1.05)), h = retrato ? W * 0.5 : H * 0.5, e = h / hb
+  // as mãos presas ficam entre os dois, à vista; no celular eles só são menores, para caber inteiros
+  const dx = h * 0.45, afx = h * (retrato ? 0.04 : 0.09), afy = h * (retrato ? 0.2 : 0.1)
   const solta = sai(seg(t, 1.7, 1.1)), o = Math.sin(t * 1.5) * ondula * seg(t, 1, 0.8)
   const alto = chao - H * (retrato ? 0.44 : 0.45), cai = seg(t, 0.1, 0.95), mergulho = hb * 0.7 * Math.sin(Math.PI * cai) * cai
-  const ar = mix(0, 50 + gira, k) + 62 * solta + o * 4, br = mix(0, -54 - gira, k) - 66 * solta + o * 3
+  const ar = mix(0, 50, k) + 62 * solta + o * 4, br = mix(0, -54, k) - 66 * solta + o * 3
   const olha = (r: number, s: number) => [s * Math.cos(r * RAD), -s * Math.sin(r * RAD)] as const
   const la = olha(ar, 1), lb = olha(br, -1), f = seg(t, 0.7, 0.3)
   return {
     solto: 1, vento: seg(t, 0.35, 0.7), ae: mix(1, e, k), be: mix(1, e, k),
-    ax: mix(meio - 120 * g, meio - dx, k) - solta * afx, ay: mix(350 * g, alto + dy + o * h * 0.03, k) - mergulho + solta * afy, ar,
-    bx: mix(meio + 154 * g, meio + dx, k) + solta * afx, by: mix(330 * g, alto - h * 0.05 - dy - o * h * 0.03, k) - mergulho - solta * afy * 1.1, br,
-    ac: mix(-9, -10, k) - 8 * solta, bc: 9 + 8 * solta, a1o: mix(-11, -84, k), a1c: mix(6, -30, k), b2o: mix(9, 122, k), b2c: mix(-5, 22, k),
+    ax: mix(meio - 120 * g, meio - dx, k) - solta * afx, ay: mix(350 * g, alto + o * h * 0.03, k) - mergulho + solta * afy, ar,
+    bx: mix(meio + 154 * g, meio + dx, k) + solta * afx, by: mix(330 * g, alto - h * 0.05 - o * h * 0.03, k) - mergulho - solta * afy * 1.1, br,
+    ac: mix(-9, -10, k) - 8 * solta, bc: 9 + 8 * solta, a1o: mix(-11, -84, k), a1c: mix(6, -30, k), b2o: mix(9, 122, k) - 50 * solta, b2c: mix(-5, 22, k) + 16 * solta,
     ap: mix(14, 16, k), aq: mix(-10, -9, k), bp: mix(12, 10, k), bq: mix(-15, -17, k), cinza: 1 - vai(seg(t, 0.4, 0.6)), az: mix(0.3, 0.1, k), bz: mix(0.3, 0.1, k),
     // as mãos: firmes, escorregam aos poucos e se abrem
     sep: 0.022 * vai(seg(t, 1.2, 0.5)) + 0.2 * solta, mqy: mix(0.1, 0.02, k),
@@ -272,13 +272,13 @@ export function cena(stage: StageId, passo: number, t: number, q: Quadro): Pose 
   p.abismo = 0; p.borda = 1; p.solto = 0; p.impacto = 9; p.fogo = 0.34
   const perto = retrato ? 1.4 : 1.8
   const quadros = (l: [number, number, Partial<Pose>][]) => { for (const [ini, dur, alvo] of l) { const k = vai(seg(t, ini, dur)); for (const n in alvo) { const i = n as keyof Pose; p[i] = mix(p[i], alvo[i]!, k) } } }
-  const pendura: Partial<Pose> = { ssx: 1, ssy: 1, shx: 0, shy: -25, sca: 24, h1y: 6, h2y: 6, k1y: -50, f1y: -76, k2y: -50, f2y: -76 }
+  const pendura: Partial<Pose> = { ssx: 1, ssy: 9, shx: 0, shy: -18, sca: 9, h1y: 6, h2y: 6, k1y: -50, f1y: -76, k2y: -50, f2y: -76 }
   if (!passo) {
     p.fogo = mix(1, 0.34, vai(seg(t, 0, 0.9)))
     // a mão bate, escorrega e agarra; vem a segunda; a cabeça aparece no esforço
     p.mao1 = entra(seg(t, 0.3, 0.38)); p.escorr = Math.sin(Math.PI * seg(t, 0.95, 0.42)); p.mao2 = entra(seg(t, 1.28, 0.36))
     p.treme = (t > 0.68 ? 0.45 * Math.exp(-(t - 0.68) * 9) : 0) + (t > 1.64 ? 0.35 * Math.exp(-(t - 1.64) * 9) : 0)
-    quadros([[1.75, 0.6, { ...pendura, ssy: -9, shy: -35 }], [2.4, 0.3, { ssy: -13, sca: 30 }], [2.75, 0.75, pendura]])
+    quadros([[1.75, 0.6, { ...pendura, ssy: -3, shy: -30, sca: 16 }], [2.4, 0.3, { ssy: -7, sca: 22 }], [2.75, 0.75, pendura]])
     p.ssx += Math.sin(t * 2.4) * 0.8 * seg(t, 2, 1); p.zoom = mix(perto, perto * 0.8, vai(seg(t, 1.6, 1.8)))
     return p
   }

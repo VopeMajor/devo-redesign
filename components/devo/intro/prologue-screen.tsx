@@ -41,7 +41,7 @@ const GESTOS: Record<string, [number, Sfx][]> = {
   'rise:1': [[60, 'crackle'], [820, 'thud'], [2950, 'shimmer']],
 }
 /** Cenas em que o gesto termina depois do texto: a seta só convida quando ele acaba (o toque continua livre). */
-const FIM_GESTO: Record<string, number> = { 'fall:0': 2700, 'rise:0': 2300, 'rise:1': 3250 }
+const FIM_GESTO: Record<string, number> = { 'fall:0': 2700, 'rise:0': 3300, 'rise:1': 3250 }
 const FIRE_STAGES: StageId[] = ['fire', 'rise']
 const PAPER_STAGES: StageId[] = ['rumor', 'kids', 'boy', 'girl', 'hands', 'omen', 'trip', 'fall']
 const SPEAKER_NAME = { voice: '???', melissa: 'Melissa', system: 'DEVO · Sistema' } as const

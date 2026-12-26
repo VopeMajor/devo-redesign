@@ -116,6 +116,22 @@ semrosto('par-cabeca-a', [(85, 104, 16, 9), (140, 104, 16, 9), (80, 89.5, 17, 3.
 semrosto('par-cabeca-b', [(47.6, 112, 16, 12), (96.3, 112, 16, 12), (44, 96.5, 15, 5), (99, 95, 14, 5), (72, 141.5, 15, 6), (70.6, 130, 4, 4)])
 semrosto('irma-cabeca', [(119.5, 97, 15, 11), (158.6, 97, 8.6, 11), (161, 84, 10, 6), (144, 123, 7, 4), (150, 111.6, 4, 4)])
 semrosto('cacula-cabeca', [(57, 139, 14.5, 14), (115, 139, 20, 14), (58, 122, 14, 8), (101.5, 120, 16, 7.5), (79, 172.6, 9, 5), (72.6, 157, 4, 4), (45, 128, 5, 5), (133, 129, 5, 6), (120, 150, 16, 6), (54, 150, 12, 5)])
+# na queda o cabelo dela não encosta no vestido pintado: a base termina em pontas de mecha, com contorno
+m_ = META['par-cabeca-a']; bx, by = round(m_['x'] - m_['px']), round(m_['y'] - m_['py']); lar, alt = m_['w'], m_['h'] + 6
+base = k.crop((bx, by, bx + lar, by + alt)); base.alpha_composite(Image.open(D + 'par-cabeca-a.webp').convert('RGBA'), (0, 0))
+def pontas(l):
+    r_ = [l[0]]
+    for i_ in range(1, len(l) - 1, 2):
+        (x0, y0), (x1, y1), (x2, y2) = l[i_ - 1:i_ + 2]
+        for q_, r2 in (((x0, y0), (x1, y1)), ((x1, y1), (x2, y2))):
+            cx_, cy_ = (q_[0] + r2[0]) / 2 - 3, (q_[1] + r2[1]) / 2; r_ += [((1 - t_) ** 2 * q_[0] + 2 * t_ * (1 - t_) * cx_ + t_ * t_ * r2[0], (1 - t_) ** 2 * q_[1] + 2 * t_ * (1 - t_) * cy_ + t_ * t_ * r2[1]) for t_ in np.linspace(.12, 1, 8)]
+    return r_
+esq = pontas([(-2, 150), (9, 174), (19, 157), (33, 178), (43, 160), (57, 175), (68, 160), (80, 167), (95, 156)]); dir_ = [(lar - x, y) for x, y in esq][::-1]
+base.putalpha(Image.fromarray((np.asarray(base.getchannel('A')).astype(float) * np.asarray(masc(base.size, [(-2, -2), *esq, (97, 164), (129, 164), *dir_, (lar + 2, -2)])) / 255).astype('uint8')))
+cont = Image.new('RGBA', base.size); tinta(cont, [(0, 0), (0, 0), (0, 0)], (0, 0, 0), [], borda=[esq, dir_])
+# o contorno só onde há cabelo
+cont.putalpha(Image.fromarray(np.minimum(np.asarray(cont.getchannel('A')), np.asarray(base.getchannel('A').filter(ImageFilter.MaxFilter(3)))))); base.alpha_composite(cont)
+guarda('a-cabeca', base, (m_['px'], m_['py'])); META['a-cabeca'].update(x=m_['x'], y=m_['y'])
 a = np.asarray(k).astype(float).copy()
 mc = np.asarray(masc(k.size, desl([(590, 0), (900, 0), (900, 158), (790, 166), (752, 166), (729, 164), (706, 166), (672, 166), (590, 158)], o), 3)) / 255; a[..., 3] *= 1 - mc
 mc = np.asarray(masc(k.size, desl([(915, 30), (1115, 30), (1115, 204), (1034, 214), (1022, 216), (988, 216), (980, 214), (915, 200)], o))) / 255; a[..., 3] *= 1 - mc

@@ -37,7 +37,7 @@ function pec(x: Ctx, a: Arte, n: Nome, giro: number, z: number, rim: boolean, dx
   const o = a.ouro[n], e = a.escuro[n]
   if (rim && o) { const g = x.globalAlpha, c = Math.cos(-giro * RAD), s = Math.sin(-giro * RAD); x.globalAlpha = g * 0.75; x.drawImage(o, RIM[0] * c - RIM[1] * s, RIM[0] * s + RIM[1] * c); x.globalAlpha = g }
   if (SO_LUZ) { x.restore(); return }
-  if (z < 0.98 || !e) { x.drawImage(a.peca[n], 0, 0); if (f) rosto(x, n as keyof typeof ROSTOS, f, T) }
+  if (z < 0.98 || !e) { x.drawImage(a.peca[n], 0, 0); if (f) rosto(x, (n === 'a-cabeca' ? 'par-cabeca-a' : n) as keyof typeof ROSTOS, f, T) }
   if (z > 0.01 && e) { const g = x.globalAlpha; x.globalAlpha = g * z; x.drawImage(e, 0, 0); x.globalAlpha = g }
   x.restore()
 }
@@ -102,9 +102,13 @@ let GRUPO: [HTMLCanvasElement, HTMLCanvasElement] | null = null
 /** No começo da queda os dois ainda trazem o cinza do golpe; a cor volta enquanto o palco some. */
 function dupla(x: Ctx, a: Arte, p: Pose, q: Quadro, T: number) {
   if (p.solto < 0.02) return
-  if (p.cinza < 0.01) return boneco2(x, a, p, q, T)
+  if (p.cinza < 0.01) { GRUPO = null; return boneco2(x, a, p, q, T) }
   const { width: w, height: h } = x.canvas, [c, g] = (GRUPO ??= [document.createElement('canvas'), document.createElement('canvas')])
-  for (const k of [c, g]) { k.width = w; k.height = h }
+  for (const k of [c, g]) {
+    if (k.width !== w || k.height !== h) { k.width = w; k.height = h; continue }
+    const l = k.getContext('2d')!
+    l.setTransform(1, 0, 0, 1, 0, 0); l.globalAlpha = 1; l.globalCompositeOperation = 'source-over'; l.clearRect(0, 0, w, h)
+  }
   const y = c.getContext('2d')!, z = g.getContext('2d')!
   y.setTransform(x.getTransform()); boneco2(y, a, p, q, T)
   z.drawImage(c, 0, 0); z.globalCompositeOperation = 'saturation'; z.globalAlpha = 0.82; z.fillStyle = '#808080'; z.fillRect(0, 0, w, h)
@@ -129,7 +133,7 @@ function boneco2(x: Ctx, a: Arte, p: Pose, q: Quadro, T: number) {
     pec(x, a, 'par-perna-1', p.ap + Math.sin(T * 7) * 7 * fl, z, l); pec(x, a, 'par-perna-2', p.aq + Math.sin(T * 6 + 1) * 7 * fl, z, l)
     // a saia enche de ar na queda
     x.save(); x.translate(137, 288); x.rotate(Math.sin(T * 6.4) * 2.5 * fl * RAD); x.scale(1 + (0.1 + Math.sin(T * 8) * 0.03) * fl, 1 - 0.03 * fl); x.translate(-137, -288); pec(x, a, 'a-saia', 0, z, l); x.restore()
-    pec(x, a, 'a-corpo', 0, z, l); pec(x, a, 'par-cabeca-a', p.ac, z, l, 0, 0, rostoA(p, T), T)
+    pec(x, a, 'a-corpo', 0, z, l); pec(x, a, 'a-cabeca', p.ac, z, l, 0, 0, rostoA(p, T), T)
   })
   corpo(B, p.bz, () => {
     const z = p.bz, l = SO_LUZ
@@ -318,7 +322,7 @@ function teatro(x: Ctx, a: Arte, p: Pose, q: Quadro, T: number, tx: number, ty: 
   const e = retrato ? 0.62 : 1; x.beginPath(); x.moveTo(-W * 0.2, Y(452)); x.bezierCurveTo(cx - 260 * k * e, Y(396), cx - 130 * k * e, Y(420), cx - 14 * k * e, Y(449)); x.bezierCurveTo(cx + 40 * k * e, Y(436), cx + 60 * k * e, Y(398), cx + 130 * k * e, Y(402)); x.bezierCurveTo(cx + 220 * k * e, Y(410), cx + 260 * k * e, Y(380), W * 1.2, Y(392)); x.lineTo(W * 1.2, Y(560)); x.lineTo(-W * 0.2, Y(560)); x.closePath(); x.fill(); x.stroke()
   const rs = retrato ? W * 0.075 : 38 * k * 0.8, sy = mix(-rs * 3, retrato ? Y(322) : Y(262), p.sol)
   sol(x, cx + (retrato ? W * 0.115 : 60 * k), sy, rs, T)
-  nuvem(x, cx - (retrato ? W * 0.17 : 66 * k) + Math.sin(T * 0.16) * 12, mix(-60, Y(retrato ? 330 : 268), lim(p.sol)), (retrato ? 0.62 : 0.95) * k); nuvem(x, cx + (retrato ? W * 0.2 : 128 * k) + Math.sin(T * 0.13 + 2) * 15, mix(-60, Y(retrato ? 352 : 276), lim(p.sol)), (retrato ? 0.52 : 0.72) * k, -1)
+  nuvem(x, cx - (retrato ? W * 0.17 : 66 * k) + Math.sin(T * 0.16) * 12, mix(-60, Y(retrato ? 330 : 268), lim(p.sol)), (retrato ? 0.62 : 0.95) * k); nuvem(x, cx + (retrato ? W * 0.2 : 146 * k) + Math.sin(T * 0.13 + 2) * 15, mix(-60, Y(retrato ? 352 : 276), lim(p.sol)), (retrato ? 0.52 : 0.72) * k, -1)
   x.restore()
   x.save(); cam(0.8)
   const pc = (n: Nome, ax: number, ay: number, kk = k) => { const m = PECAS[n]; x.drawImage(a.peca[n], ax, ay, m.w * kk, m.h * kk) }

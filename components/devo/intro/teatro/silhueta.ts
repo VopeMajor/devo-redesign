@@ -53,6 +53,8 @@ export function silhueta(x: Ctx, p: Pose, cx: number, yb: number, hm: number, T:
     x.beginPath(); x.moveTo(W[0] - cs * 6.3, W[1] - sn * 6.3 - 1); x.bezierCurveTo(W[0] - 9, W[1] + 5, hx - larg * 0.92, hy - 12, hx - larg + bal * 0.6, hy)
     const n = 15; for (let i = 1; i <= n; i++) { const t = i / n, X = hx - larg + bal * 0.6 + t * larg * 2, fundo = acaso(i) > 0.72 ? 6.5 : 2.6 * acaso(i + 9); x.lineTo(X - larg / n, hy + 1.6 + acaso(i + 4) * 2.6 * (1 - junto)); x.lineTo(X, hy - fundo * (1 - junto * 0.6)) }
     x.bezierCurveTo(hx + larg * 0.92, hy - 12, W[0] + 9, W[1] + 5, W[0] + cs * 6.3, W[1] + sn * 6.3 - 1); x.closePath(); x.fill()
+    // meio corpo para fora: o tronco continua por trás do papel
+    if (p.shy < 0) { x.beginPath(); x.moveTo(W[0] - 6.3, W[1] - 1); x.lineTo(W[0] + 6.3, W[1] - 1); x.lineTo(H[0] + 15, Math.max(8, H[1])); x.lineTo(H[0] - 15, Math.max(8, H[1])); x.closePath(); x.fill() }
     // tiras soltas da barra
     for (const [t, c, f] of [[0.13, 8, 1], [0.55, 6, 2.4], [0.86, 9.5, 4]] as const) if (junto < 0.5) mecha(x, hx - larg + t * larg * 2, hy - 1.5, -2.4 * vento + (t - 0.5) * 5, c, 0.85, 0.9, T, f)
     // braços: do ombro até o pulso, sempre ligados à mão que segura a beira
@@ -68,8 +70,9 @@ export function silhueta(x: Ctx, p: Pose, cx: number, yb: number, hm: number, T:
     x.beginPath(); x.moveTo(2.4, 1); x.quadraticCurveTo(4.6, -0.6, 7.2, -0.9); x.quadraticCurveTo(9.3, -1.2, 9.2, -3); x.quadraticCurveTo(9, -3.9, 9.5, -4.5); x.quadraticCurveTo(9.9, -5.2, 9.1, -5.6); x.quadraticCurveTo(10.1, -6, 9.7, -6.8); x.lineTo(9.6, -7.5); x.quadraticCurveTo(11.5, -7.8, 11.3, -8.7); x.quadraticCurveTo(10.1, -10, 9.8, -11.6); x.quadraticCurveTo(10.8, -13.4, 10.6, -16); x.bezierCurveTo(10.4, -21.5, 4, -24.4, -2, -23.6); x.bezierCurveTo(-9, -22.6, -12.8, -16.6, -12.4, -10); x.bezierCurveTo(-12, -4.6, -8, -0.4, -3, 1.6); x.closePath(); x.fill()
     // franja desfeita
     for (const [a, b, dx, dy, f] of [[8.2, -18.6, 4.4, 5.2, 0], [9.4, -16, 2.6, 4.2, 1.4]] as const) mecha(x, a, b, dx, dy, 1.1, 0.35, T, f)
+    const baixa = lim((8 - p.shy) / 20)
     // os laços da irmã: um de cada lado da cabeça
-    for (const [lx, ly, g0, e0] of [[-12.6, -17, -1.12, 0.86], [3.4, -23.2, 0.12, 0.5]] as const) {
+    for (const [lx, ly, g0, e0] of [[-12.6, -17, -1.12, 0.86], [3.4 - baixa * 5, -23.2 + baixa * 0.8, 0.12 - baixa * 0.5, 0.5 - baixa * 0.13]] as const) {
       x.save(); x.translate(lx, ly); x.rotate(g0); x.scale(e0, e0)
       for (const s of [-1, 1]) { x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(s * 3, -5.6, s * 9.4, -7.2, s * 9.6, -3.4); x.bezierCurveTo(s * 9.8, 0.6, s * 8.6, 3.4, s * 6.6, 3); x.quadraticCurveTo(s * 3, 2.4, 0, 0); x.fill() }
       x.beginPath(); x.ellipse(0, -0.2, 1.7, 1.9, 0, 0, 7); x.fill(); x.restore()
