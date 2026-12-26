@@ -1,0 +1,9 @@
+[herdeiro-novo-a] v01: @cf/black-forest-labs/flux-2-klein-9b seed=51207 1024x1536 passos=None (~1,455 neurônios)
+    ok em 3.3s, 1024x1536
+[herdeiro-novo-a] v02: @cf/black-forest-labs/flux-2-klein-9b seed=51341 1024x1536 passos=None (~1,455 neurônios)
+    ok em 3.6s, 1024x1536
+[herdeiro-novo-a] v03: @cf/black-forest-labs/flux-2-klein-9b seed=51488 1024x1536 passos=None (~1,455 neurônios)
+    ok em 3.9s, 1024x1536
+[herdeiro-novo-a] v01: rembg:birefnet-general; objeto encosta na borda — o gerador pode ter cortado a peça; peça mais margem
+[herdeiro-novo-a] v02: rembg:birefnet-general; objeto encosta na borda — o gerador pode ter cortado a peça; peça mais margem
+[herdeiro-novo-a] v03: rembg:birefnet-general; objeto encosta na borda — o gerador pode ter cortado a peça; peça mais margem
