@@ -44,7 +44,7 @@ export function NarrativaHost({ children, cartaoFlutuante = true, cerimoniaPropr
 
 function Gatilhos({ children, cartaoFlutuante, cerimoniaPropria }: { children: ReactNode; cartaoFlutuante: boolean; cerimoniaPropria: boolean }) {
   const { state, dispatch, notify } = useDevo()
-  const { eu } = useAcesso()
+  const { eu, recarregar: recarregaEu } = useAcesso()
   const cenas = useCenas()
   const total = !!eu?.acesso.total
 
@@ -57,6 +57,21 @@ function Gatilhos({ children, cartaoFlutuante, cerimoniaPropria }: { children: R
     if (a && !cenas.aberta && !cenas.vista(a)) adiadas.current.add(a)
   }, [cenas])
 
+  const [chaves, setChaves] = useState(false)
+  const [conferidas, setConferidas] = useState('')
+  const conferindo = useRef('')
+  /* 0. A carona do Xisto: na saída do tutorial, antes de os sistemas abrirem e da primeira noite em casa (só o v3 a encena). */
+  const xistoPendente = cerimoniaPropria && !!eu && !total && cenas.disponivel('xisto-chegada') && !adiadas.current.has('xisto-chegada')
+  useEffect(() => {
+    if (!xistoPendente || cenas.aberta) return
+    // a carona termina com as chaves da Casa: a cerimônia espera a conta saber disso, para abrir tudo de uma vez
+    const aoFim = () => {
+      setChaves(true)
+      void recarregaEu().catch(() => undefined).finally(() => setChaves(false))
+    }
+    cenas.abrir('xisto-chegada', { seNaoVista: true, aoFim })
+  }, [xistoPendente, cenas, recarregaEu])
+
   /* 1. Cerimônia para flags novas (uma vez por flag; a marca vai no save). Espera a cortina de entrada sair. */
   const [cerimonia, setCerimonia] = useState<SistemaDef[] | null>(null)
   const [pronto, setPronto] = useState(false)
@@ -65,16 +80,25 @@ function Gatilhos({ children, cartaoFlutuante, cerimoniaPropria }: { children: R
     return () => window.clearTimeout(t)
   }, [])
   useEffect(() => {
-    if (!eu || !pronto || cerimonia || cenas.aberta) return
+    if (!eu || !pronto || cerimonia || cenas.aberta || (cerimoniaPropria && !total && (!cenas.carregado || xistoPendente || chaves))) return
     const liberados = SISTEMAS.filter((s) => s.flag && !s.inicial && eu.acesso.sistemas[s.flag])
     const novos = liberados.filter((s) => !state.desbloqueiosVistos.includes(s.id))
     if (!novos.length) return
+    // o tutorial acabou de ser concluído com a pessoa aqui dentro: pergunta antes se há uma cena esperando (a carona vem primeiro)
+    const lista = novos.map((s) => s.id).join()
+    if (cerimoniaPropria && !total && conferidas !== lista) {
+      if (conferindo.current !== lista) {
+        conferindo.current = lista
+        void cenas.recarregar().catch(() => undefined).finally(() => setConferidas(lista))
+      }
+      return
+    }
     if (total) {
       dispatch({ type: 'CELEBRATE_UNLOCKS', flags: novos.map((s) => s.id) })
       return
     }
     setCerimonia(novos)
-  }, [eu, pronto, state.desbloqueiosVistos, cenas.aberta, cerimonia, total, dispatch])
+  }, [eu, pronto, state.desbloqueiosVistos, cenas, conferidas, cerimoniaPropria, xistoPendente, chaves, cerimonia, total, dispatch])
 
   /* 3. Visita do Galo disponível? */
   const exploradosNovos = SISTEMAS.filter((s) => s.flag && s.flag !== 'corporacoes' && !s.inicial && s.id !== 'arcanos' && s.id !== 'casa' && state.sistemasVistos.includes(s.id)).length

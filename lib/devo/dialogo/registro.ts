@@ -8,6 +8,7 @@ import { CENA_GALO_CASA } from './cenas/galo-casa'
 import { CENA_MELISSA_CALENDARIO } from './cenas/melissa-calendario'
 import { CENA_MELISSA_CORPORACOES } from './cenas/melissa-corporacoes'
 import { CENA_REFLEXAO_ANFITRIAO } from './cenas/reflexao-anfitriao'
+import { CENA_XISTO_CHEGADA } from './cenas/xisto-chegada'
 import type { Cena, Passo } from './formato'
 
 const LISTA: Cena[] = [
@@ -16,6 +17,7 @@ const LISTA: Cena[] = [
   CENA_MELISSA_CALENDARIO,
   CENA_MELISSA_CORPORACOES,
   CENA_REFLEXAO_ANFITRIAO,
+  CENA_XISTO_CHEGADA,
 ]
 
 export const CENAS: Record<string, Cena> = Object.fromEntries(LISTA.map((c) => [c.id, c]))

@@ -242,7 +242,7 @@ export const AJUSTES: AjusteDef[] = [
   },
   /* ---------------------------------------------------------------- Casa e histórias */
   {
-    k: 'narrativa.galo_casa', area: 'historias', chaves: ['narrativa.galo_casa.explorar_min', 'narrativa.galo_casa.tempo_min'], n: 'Visita do Galo', nota: 'A visita é a história que abre a Casa.',
+    k: 'narrativa.galo_casa', area: 'historias', chaves: ['narrativa.galo_casa.explorar_min', 'narrativa.galo_casa.tempo_min'], n: 'Visita do Galo', nota: 'A primeira noite na Casa, que abre no fim da carona do Xisto.',
     ler: (v) => [num('Aplicativos abertos antes', inteiro(v['narrativa.galo_casa.explorar_min'], 2, 0, 9), 0, 9), minu('Tempo na resposta "Galo…?"', inteiro(v['narrativa.galo_casa.tempo_min'], 60, 0, 1440), 0, 1440)],
     grava: (_, x) => ({ 'narrativa.galo_casa.explorar_min': x[0], 'narrativa.galo_casa.tempo_min': x[1] }),
   },

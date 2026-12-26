@@ -30,6 +30,19 @@ function cenaOu404(id: unknown): Cena {
  *   concluído (ou com resultado aplicado) em que o jogador não ficou "ausente".
  */
 export async function condicaoCumprida(playerId: string, condicao: CondicaoCena, q: Queryable = pool): Promise<boolean> {
+  if (condicao === 'saiu-do-tutorial') {
+    const [t] = await run<{ ok: boolean }>(
+      q,
+      `SELECT (EXISTS (SELECT 1 FROM deadly_vote_entries e JOIN deadly_votes v ON v.id = e.vote_id
+                         WHERE e.player_id = $1 AND e.outcome = 'sobreviveu' AND v.is_tutorial AND v.status = 'concluido')
+           AND NOT EXISTS (SELECT 1 FROM dialog_progress d WHERE d.player_id = $1 AND d.scene_id = 'galo-casa' AND d.done_at IS NOT NULL)) AS ok`,
+      [playerId],
+    ).catch((err) => {
+      console.error('[dialogo] condição', condicao, err)
+      return [{ ok: false }]
+    })
+    return !!t?.ok
+  }
   if (condicao !== 'devolveu-e-dv') return false
   const [r] = await run<{ ok: boolean }>(
     q,

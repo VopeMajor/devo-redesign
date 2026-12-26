@@ -119,6 +119,26 @@ await test('cena trancada sem a flag (403), cena e escolha inexistentes recusada
   assert(o.status === 400, `opção inexistente: ${o.status}`)
 })
 
+await test('a Casa abre no fim da carona do Xisto, não com o resultado do tutorial', async () => {
+  const flags = async () => (await q('SELECT flag FROM player_unlocks WHERE player_id = $1', [j.id])).map((r) => r.flag)
+  const cedo = await j.post('/api/dialogo', { action: 'concluir', cena: 'xisto-chegada' })
+  assert(cedo.status === 403, `carona antes do tutorial deveria ser 403, veio ${cedo.status}`)
+  const [v] = await q("INSERT INTO deadly_votes (title, starts_at, is_tutorial, created_by) VALUES ('Tutorial da carona', now(), true, $1) RETURNING id, unlocks", [j.id])
+  assert(v.unlocks.includes('poco') && !v.unlocks.includes('galo_casa'), `lista do tutorial: ${v.unlocks}`)
+  await q("INSERT INTO deadly_vote_entries (vote_id, player_id, outcome) VALUES ($1, $2, 'sobreviveu')", [v.id, j.id])
+  await q("INSERT INTO player_unlocks (player_id, flag, source) VALUES ($1, 'poco', 'owner') ON CONFLICT DO NOTHING", [j.id])
+  const aberto = await j.post('/api/dialogo', { action: 'concluir', cena: 'xisto-chegada' })
+  assert(aberto.status === 403, `tutorial ainda aberto (mesmo com tela liberada à mão): veio ${aberto.status}`)
+  await q("UPDATE deadly_votes SET status = 'concluido' WHERE id = $1", [v.id])
+  const depois = await flags()
+  assert(depois.includes('poco') && depois.includes('torres') && !depois.includes('galo_casa'), `depois do tutorial: ${depois}`)
+  assert((await j.get('/api/dialogo?cena=galo-casa')).status === 403, 'a visita do Galo espera a Casa')
+  const fim = await j.post('/api/dialogo', { action: 'concluir', cena: 'xisto-chegada' })
+  assert(fim.status === 200, `fim da carona: ${fim.text}`)
+  assert((await flags()).includes('galo_casa'), 'a Casa deveria abrir no fim da carona')
+  assert((await j.get('/api/dialogo?cena=galo-casa')).status === 200, 'com a Casa, a visita do Galo pode acontecer')
+})
+
 await q("INSERT INTO player_unlocks (player_id, flag, source) VALUES ($1, 'galo_casa', 'sistema') ON CONFLICT DO NOTHING", [j.id])
 
 await test('progresso: guarda o passo e retoma de onde parou', async () => {

@@ -116,7 +116,7 @@ export function portraitFrameProps(npc: string, pose?: string, crop: 'bust' | 'f
 export const ELENCO_INFO: Record<PortraitNpc, { name: string; title: string }> = {
   melissa: { name: 'Melissa', title: 'Companhia de Despertados' },
   galo: { name: 'O Galo', title: 'Anfitrião do Arcano do Imperador' },
-  herdeiro: { name: 'O Herdeiro', title: 'Herdeiro Absoluto' },
+  herdeiro: { name: 'O Herdeiro', title: 'Dealer do Anfitrião da Fortuna' },
   javali: { name: 'Javali', title: 'Anfitrião da Sala de Jogos' },
   rato: { name: 'O Rato', title: 'Anfitrião do Arcano da Fortuna' },
   coruja: { name: 'Coruja', title: 'Guardiã das Cartas' },
@@ -159,7 +159,7 @@ export const NPCS: Record<string, NpcDef> = {
   herdeiro: {
     id: 'herdeiro',
     name: 'O Herdeiro',
-    title: 'Herdeiro Absoluto',
+    title: 'Dealer do Anfitrião da Fortuna',
     portraitStyle: 'cutout',
     choices: [
       {

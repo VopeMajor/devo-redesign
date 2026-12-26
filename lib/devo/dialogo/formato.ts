@@ -50,6 +50,8 @@ export type HoloFase = 'chamada' | 'materializa' | 'ativo' | 'encerra' | null
 export type Palco = {
   /** NPC em cena (id do elenco) ou `null` para ninguém. */
   npc?: string | null
+  /** História vista de dentro: `perto` aproxima sem fala; `some` = ele fica parado, de corpo inteiro, e diminui ao longe. */
+  plano?: 'perto' | 'some'
   /** Expressão do NPC em cena (vocabulário de lib/devo/npcs.ts; cai para a de repouso se não existir). */
   expressao?: string
   /** Troca de cenário no meio da cena. */
@@ -144,12 +146,21 @@ export type CenarioId =
   | 'sobreposto'
   /** Breu. */
   | 'escuro'
+  /** A carona do Xisto (só no v3: public/v3/telas/chamada.js): a saída do teste, a floresta, a rodovia, a limusine e o casarão. */
+  | 'estrada-aberta'
+  | 'hall'
+  | 'saida'
+  | 'floresta'
+  | 'estrada'
+  | 'limusine'
+  | 'casarao'
 
 /**
  * Condições de história (lib/devo/dialogo/dialogo-server.ts → condicaoCumprida):
  * - `devolveu-e-dv`: devolveu as Cartas Iniciais à Melissa no prólogo E já terminou o primeiro Deadly Vote.
+ * - `saiu-do-tutorial`: passou do Deadly Vote tutorial e ainda não recebeu a visita do Galo (a primeira ida para casa).
  */
-export type CondicaoCena = 'devolveu-e-dv'
+export type CondicaoCena = 'devolveu-e-dv' | 'saiu-do-tutorial'
 
 export type MembroElenco = {
   /** Nome na placa. */

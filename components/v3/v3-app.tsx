@@ -85,9 +85,9 @@ const PEDIDO_MS = 15000
 /** Os cômodos da Casa na cena em pixel. */
 const COMODOS = ['sala', 'oficina', 'quarto', 'igreja', 'torre']
 /** As cenas da história que as telas do quadro encenam (as outras seguem na versão atual). */
-const CENAS_V3 = new Set(['galo-casa', 'melissa-corporacoes', 'melissa-calendario', 'figura-devolveu'])
+const CENAS_V3 = new Set(['galo-casa', 'melissa-corporacoes', 'melissa-calendario', 'figura-devolveu', 'xisto-chegada'])
 /** As que chegam por cima de qualquer tela, desenhadas pelo Sistema (public/v3/telas/chamada.js). */
-const CHAMADAS = new Set(['melissa-corporacoes', 'melissa-calendario', 'figura-devolveu'])
+const CHAMADAS = new Set(['melissa-corporacoes', 'melissa-calendario', 'figura-devolveu', 'xisto-chegada'])
 /** O que a tela das Corporações pode pedir; o que é da equipe fica na Mesa. */
 const NA_CORP = new Set(['apresentacao.concluir', 'previa', 'entrar', 'pedido.cancelar', 'pedido.decidir', 'sair', 'membro.cargo', 'membro.remover', 'lideranca.passar', 'fundar', 'fundacao.cancelar', 'convite.enviar', 'convite.responder', 'convite.cancelar', 'carta.transferir', 'brasao.editar', 'lema.editar', 'recrutamento.publicar', 'papel.definir', 'chat.listar', 'chat.enviar'])
 /** O que a tela do Salão das Máscaras pode pedir; avaliar a Bandeja e os anúncios continua no painel da equipe. */

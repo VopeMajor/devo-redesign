@@ -49,10 +49,10 @@
     ], linha(200, 146, 0, 96, 4, 8, 11, .45), gemas);
   }
   const ROM = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-  let votou = -1, votouSig = null;   // a inscrição feita aqui mesmo: a festa termina antes de o check-in voltar
+  let votou = -1, votouSig = null;   // a inscrição feita aqui mesmo: a festa termina antes de a convocação se repintar
   let pintei = -1;   // o dia marcado aqui mesmo: a tela já se repintou e não precisa se refazer
   SIS.telas.inicio = {
-    assina() { const d = PONTE.d, c = ciclo(); return JSON.stringify([d.nome, d.cartas, d.arcano, d.fragmentos, d.naoLidas, d.galo, d.travas, d.temporada, d.anuncios, c && [c.CK, c.HOJE, c.marcado && pintei !== c.HOJE], !c && d.calErro, votou === d.votosEm ? votouSig : (v => v && [v.id, v.insc, v.ini])(SIS.VOTO.aberto())]) },
+    assina() { const d = PONTE.d, c = ciclo(); return JSON.stringify([d.nome, d.cartas, d.arcano, d.fragmentos, d.naoLidas, d.galo, d.travas, d.temporada, d.anuncios, c && [c.CK, c.HOJE, c.marcado && pintei !== c.HOJE], !c && d.calErro, votou === d.votosEm ? votouSig : (v => v && [v.id, v.insc, v.ini, v.st, v.eu, !!v.grupo])(SIS.VOTO.aberto())]) },
     montar(el) {
       const D = PONTE.d, C = ciclo(), CK = C ? C.CK : [], HOJE = C ? C.HOJE : 0, N = CK.length, msgs = D.naoLidas, pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
       const marcado = !!C && C.marcado, TP = D.temporada, LADO = TP && TP.lado, cfT = LADO ? { companhia: 'Companhia', ordem: 'Ordem' }[LADO] : TP && !TP.encerrada ? 'Escolha um lado' : TP ? 'Encerrada' : 'Em breve';
@@ -78,28 +78,28 @@
     <p class="ck-fora" role="status">${D.calendario ? D.calendario.motivo : D.calErro ? 'O Calendário não respondeu.' : 'Abrindo o Calendário…'}</p>
     ${!D.calendario && D.calErro ? '<button class="bt" id="ckDeNovo"><span>Tentar de novo</span></button>' : ''}
   </div>`;
-      // um Deadly Vote aberto, em que o jogador ainda não entrou, ocupa o lugar do check-in; a presença de hoje fica a um toque
-      const VT = SIS.VOTO, DV = VT.aberto(), nSl = DV && DV.vagas !== null ? Math.min(DV.vagas, 24) : 0, onSl = DV && nSl ? (DV.vagas <= 24 ? DV.insc : Math.round(DV.insc / DV.vagas * 24)) : 0;
+      // um Deadly Vote aberto ocupa o lugar do check-in e continua ali depois da inscrição, até terminar; a presença de hoje fica a um toque
+      const VT = SIS.VOTO, DV = VT.aberto(), ja = !!DV && VT.dentro(DV), sessao = !!DV && DV.st === 'em-progresso', SUB = !DV ? '' : sessao ? `${VT.registro(DV)} · em sessão` : ja ? VT.registro(DV) : 'Inscrições abertas', nSl = DV && DV.vagas !== null ? Math.min(DV.vagas, 24) : 0, onSl = DV && nSl ? (DV.vagas <= 24 ? DV.insc : Math.round(DV.insc / DV.vagas * 24)) : 0;
       const dv = DV && `
   <div class="lado-e devo" id="pgLado">
-    <h2 class="sel"><span>Convocação</span><i>Deadly Vote</i></h2>
+    <h2 class="sel"><span>${sessao ? 'Em sessão' : 'Convocação'}</span><i>Deadly Vote</i></h2>
     <div class="cartaz">
       <div class="cod">${VT.num(DV.n)}</div>
       <div class="tit">${DV.tit}</div>
-      <div class="sub">Inscrições abertas</div>
+      <div class="sub">${SUB}</div>
       <div class="cont" role="timer"><span class="so-leitor" id="cF"></span><b id="cH" aria-hidden="true"></b><i aria-hidden="true">:</i><b id="cM" aria-hidden="true"></b><i aria-hidden="true">:</i><b id="cS" aria-hidden="true"></b></div>
       <div class="cont-k" id="cK" aria-hidden="true"></div>
     </div>
     <dl class="fic"><div><dt>Inscritos</dt><dd id="dvN">${DV.insc}${DV.vagas !== null ? `/${DV.vagas}` : ''}</dd></div><div><dt>Peso</dt><dd>${DV.peso ?? 'Livre'}</dd></div><div><dt>Início</dt><dd>${VT.quando(DV.ini, false).split(' ')[1]}</dd></div></dl>
-    ${nSl ? `<div class="vagas" aria-hidden="true"><span>Ocupadas</span><i>${Array.from({ length: nSl }, (_, k) => `<b class="${k < onSl ? 'ok' : ''}"></b>`).join('')}</i><span class="n">${DV.insc}/${DV.vagas}</span></div>` : ''}
-    <button class="bt sim" id="dvInsc"><span>${VT.acaoDe(DV)}</span></button>
-    <a class="ver-caso" href="#votos">Abrir o caso<span aria-hidden="true"> ›</span></a>${C && !marcado ? '<a class="ver-caso pres" href="#calendario">Presença de hoje pendente<span aria-hidden="true"> ›</span></a>' : ''}
+    ${nSl ? `<div class="vagas" aria-hidden="true"><span>Ocupadas</span><i>${Array.from({ length: nSl }, (_, k) => `<b class="${k < onSl ? 'ok' : ''}${DV.eu === 'aceita' && k === onSl - 1 ? ' eu' : ''}"></b>`).join('')}</i><span class="n">${DV.insc}/${DV.vagas}</span></div>` : ''}
+    ${!ja ? `<button class="bt sim" id="dvInsc"><span>${VT.acaoDe(DV)}</span></button>` : sessao && DV.eu === 'aceita' && DV.grupo ? `<a class="bt sim" href="${DV.grupo}" target="_blank" rel="noopener noreferrer"><span>Entrar no grupo</span></a>` : '<a class="bt sim" href="#votos"><span>Abrir o caso</span></a>'}
+    ${!ja || sessao && DV.eu === 'aceita' && DV.grupo ? '<a class="ver-caso" href="#votos">Abrir o caso<span aria-hidden="true"> ›</span></a>' : ''}${C && !marcado ? '<a class="ver-caso pres" href="#calendario">Presença de hoje pendente<span aria-hidden="true"> ›</span></a>' : ''}
   </div>`;
       let limpaCel = null;
       el.innerHTML = `
-<div class="fundo-hud" aria-hidden="true"><div class="chao"></div>${hud()}<ul class="leit l1">${D.galo ? '<li>CASA ▸ VISITA NA PORTA</li>' : ''}${msgs ? `<li>MENSAGENS ▸ ${msgs} ${msgs === 1 ? 'NOVA' : 'NOVAS'}</li>` : ''}${DV ? `<li>DEADLY VOTE ▸ ${VT.num(DV.n)} ABERTO</li>` : ''}${C ? `<li>CHECK-IN ▸ DIA ${HOJE + 1} DE ${N}</li>` : ''}</ul><ul class="leit l2">${D.cartas ? `<li>CARTAS ▸ ${D.cartas}</li>` : ''}${D.arcano ? `<li>ARCANO ▸ ${EST.arcanoNome.toUpperCase()} ${ROM[D.arcano.estagio] || D.arcano.estagio}</li>` : ''}${EST.fragmentos ? `<li>FRAGMENTOS ▸ ${EST.fragmentos}</li>` : ''}</ul><i class="scan"></i></div>
+<div class="fundo-hud" aria-hidden="true"><div class="chao"></div>${hud()}<ul class="leit l1">${D.galo ? '<li>CASA ▸ VISITA NA PORTA</li>' : ''}${msgs ? `<li>MENSAGENS ▸ ${msgs} ${msgs === 1 ? 'NOVA' : 'NOVAS'}</li>` : ''}${DV ? `<li>DEADLY VOTE ▸ ${VT.num(DV.n)} ${sessao ? 'EM SESSÃO' : ja ? VT.registro(DV).toUpperCase() : 'ABERTO'}</li>` : ''}${C ? `<li>CHECK-IN ▸ DIA ${HOJE + 1} DE ${N}</li>` : ''}</ul><ul class="leit l2">${D.cartas ? `<li>CARTAS ▸ ${D.cartas}</li>` : ''}${D.arcano ? `<li>ARCANO ▸ ${EST.arcanoNome.toUpperCase()} ${ROM[D.arcano.estagio] || D.arcano.estagio}</li>` : ''}${EST.fragmentos ? `<li>FRAGMENTOS ▸ ${EST.fragmentos}</li>` : ''}</ul><i class="scan"></i></div>
 <section class="holo sis-janela" aria-label="Painel do Sistema">${F}
-  <div class="abas" role="tablist" aria-label="Páginas do painel"><button role="tab" id="abaNav" aria-controls="pgNav" aria-selected="true">Navegação</button><button role="tab" id="abaLado" aria-controls="pgLado" aria-selected="false" tabindex="-1">${DV ? 'Convocação<b class="ponto-a" aria-hidden="true"></b><span class="so-leitor">, inscrições abertas</span>' : 'Check-in'}${!DV && C && !marcado ? '<b class="ponto-a" aria-hidden="true"></b><span class="so-leitor">, presença pendente</span>' : ''}</button></div>
+  <div class="abas" role="tablist" aria-label="Páginas do painel"><button role="tab" id="abaNav" aria-controls="pgNav" aria-selected="true">Navegação</button><button role="tab" id="abaLado" aria-controls="pgLado" aria-selected="false" tabindex="-1">${DV ? sessao ? 'Em sessão' : ja ? 'Convocação' : 'Convocação<b class="ponto-a" aria-hidden="true"></b><span class="so-leitor">, inscrições abertas</span>' : 'Check-in'}${!DV && C && !marcado ? '<b class="ponto-a" aria-hidden="true"></b><span class="so-leitor">, presença pendente</span>' : ''}</button></div>
   <div class="trilho">
   ${DV ? dv : C ? ck : semCk}
   <nav class="nav" id="pgNav" aria-labelledby="navT" data-aba="abaNav">
@@ -141,11 +141,11 @@
       const limpa = [() => limpaCel && limpaCel(), () => soltaAnu && soltaAnu()];
       // convocação: a contagem até o início e a inscrição (com peso máximo, a escolha das cartas abre na tela do caso)
       const bi = el.querySelector('#dvInsc');
-      if (bi) {
+      if (DV) {
         const $ = s => el.querySelector(s); let falado = '', formaK = '';
-        const passo = () => { const falta = Math.round((DV.ini - Date.now()) / 1000), s = Math.max(0, falta), P = VT.partes(s), t = falta <= 0 ? 'O Dealer já vai abrir' : `Começa em ${VT.fala(s)}`, k = P.map(x => `<span>${x[1]}</span>`).join(''); ['#cH', '#cM', '#cS'].forEach((q, n) => { $(q).textContent = String(P[n][0]).padStart(2, '0') }); if (k !== formaK) { formaK = k; $('#cK').innerHTML = k } if (t !== falado) { falado = t; $('#cF').textContent = t } const sb = falta <= 0 ? 'O Dealer já vai abrir' : 'Inscrições abertas · começa em'; if ($('.cartaz .sub').textContent !== sb) $('.cartaz .sub').textContent = sb };
+        const passo = () => { const falta = Math.round((DV.ini - Date.now()) / 1000), s = Math.max(0, sessao ? -falta : falta), P = VT.partes(s), t = sessao ? `Em sessão há ${VT.fala(s)}` : falta <= 0 ? 'O Dealer já vai abrir' : `Começa em ${VT.fala(s)}`, k = P.map(x => `<span>${x[1]}</span>`).join(''); ['#cH', '#cM', '#cS'].forEach((q, n) => { $(q).textContent = String(P[n][0]).padStart(2, '0') }); if (k !== formaK) { formaK = k; $('#cK').innerHTML = k } if (t !== falado) { falado = t; $('#cF').textContent = t } const sb = sessao ? `${SUB} há` : falta <= 0 ? 'O Dealer já vai abrir' : `${SUB} · começa em`; if ($('.cartaz .sub').textContent !== sb) $('.cartaz .sub').textContent = sb };
         const tic = setInterval(() => { if (!document.hidden) passo() }, 1000); passo(); limpa.push(() => clearInterval(tic));
-        bi.onclick = async () => {
+        if (bi) bi.onclick = async () => {
           if (indo || bi.getAttribute('aria-disabled') === 'true') return;
           if (DV.peso !== null) { SOM.tocar('toque'); SIS.pedeVoto = DV.id; SIS.irFoco(); return SIS.ir('votos') }
           votouSig = [DV.id, DV.insc, DV.ini]; indo = SIS.segura = true; bi.setAttribute('aria-busy', 'true'); bi.querySelector('span').textContent = 'Enviando…';

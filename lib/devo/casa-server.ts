@@ -44,7 +44,7 @@ import type { Rarity } from './types'
  * A chance é a do nível da mesa NO INÍCIO da tentativa (gravada na linha).
  */
 
-const MOTIVO_TRANCADO = 'Vença o Deadly Vote do tutorial para receber as chaves da sua casa.'
+const MOTIVO_TRANCADO = 'Vença o Deadly Vote do tutorial e siga na carona até a sua casa.'
 const MIN = 60_000
 
 /* ------------------------------------------------------------------ Configuração */

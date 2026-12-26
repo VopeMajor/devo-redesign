@@ -100,3 +100,87 @@
 .ch-veu .ml-fig.desliga>:not(.base){animation:chRecolhe .42s ease-in forwards}.ch-veu .ml-fig.desliga .base{animation:chSome .3s ease-in .38s forwards}
 @keyframes chErgue{from{clip-path:inset(100% -20% 0);filter:brightness(3)}}@keyframes chRecolhe{to{clip-path:inset(100% -20% 0);opacity:0}}@keyframes chSurge{from{opacity:0}}@keyframes chSome{to{opacity:0}}
 @media (prefers-reduced-motion:reduce){.ch-veu .ml-fig.desliga{opacity:0}}
+/* a história vista de dentro (a carona do Xisto): o lugar ocupa a tela, a pessoa fica atrás da caixa */
+.ch-v .cd-sobre{background:#08080a!important}
+.ch-vn{position:absolute;inset:0;overflow:hidden;background:#08080a}
+.ch-lugar,.ch-lugar i{position:absolute;inset:0}.ch-lugar i{background-size:cover;background-position:56% 50%;animation:chDeriva 26s ease-in-out infinite alternate}
+.ch-lugar i.vem{animation:chVem 1.2s var(--ease) both,chDeriva 26s ease-in-out infinite alternate}
+.ch-vn::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(8,8,10,.5),transparent 20% 52%,rgba(8,8,10,.78))}
+[data-lugar=floresta] .ch-lugar i{animation-duration:9s}[data-lugar=limusine] .ch-lugar i{animation:chRoda 3.4s ease-in-out infinite}[data-lugar=limusine] .ch-lugar i.vem{animation:chVem 1.2s var(--ease) both,chRoda 3.4s ease-in-out infinite}
+.ch-nevoa{position:absolute;inset:44% -30% 14%;background:radial-gradient(38% 46% at 26% 60%,rgba(208,206,204,.2),transparent),radial-gradient(44% 40% at 72% 48%,rgba(208,206,204,.16),transparent);animation:chNevoa 22s ease-in-out infinite alternate}[data-lugar=limusine] .ch-nevoa,[data-lugar=casa-noite] .ch-nevoa{display:none}
+.ch-pes{position:absolute;z-index:1;left:50%;bottom:calc(var(--cxh,248px) - 30px);height:0;translate:-50% 0;opacity:0;transition:opacity .5s;pointer-events:none}.ch-pes.la{opacity:1}
+.ch-pes img{position:absolute;left:0;bottom:0;translate:-50% 0;max-width:none;transition:filter .3s}
+.ch-pes.inteiro img{height:min(74vh,calc(100dvh - var(--cxh,248px) - 34px));bottom:46px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6)) brightness(.86)}
+.ch-pes.perto img{height:min(66vh,calc(100dvh - var(--cxh,248px) - 40px));filter:drop-shadow(0 0 22px rgba(0,0,0,.55))}.ch-pes.perto.ouve img{filter:drop-shadow(0 0 22px rgba(0,0,0,.55)) brightness(.72)}
+.ch-pes.chega img{animation:chPerto .55s var(--ease)}
+.ch-v .ch-breu{z-index:2;transition:opacity 1s}.ch-vn.breu .ch-breu{opacity:1}
+.ch-v .ml-k{text-shadow:0 1px 6px #000}.ch-v .pensa .au-fala{font-style:italic;color:#e9e4da}.ch-v .pensa .au-fala>span:last-child::before{content:"“"}.ch-v .pensa .au-fala>span:last-child::after{content:"”"}
+/* a carta da Companhia */
+.ch-carta{position:absolute;z-index:1;inset:58px 0 calc(var(--cxh,248px) + 34px);display:grid;place-items:center;padding:0 14px}.ch-carta[hidden]{display:none}
+.ch-carta article{width:min(620px,100%);max-height:100%;padding:26px 40px 30px;color:#26242a;font-family:var(--serifa);font-size:18px;line-height:1.5;background:linear-gradient(100deg,transparent 49.8%,rgba(60,52,40,.13) 50%,transparent 50.6%),radial-gradient(120% 90% at 50% 30%,#f3eee3,#d9d0bf);box-shadow:0 0 0 1px #8f8676,0 0 0 6px #e9e2d3,0 0 0 7px #8f8676,0 26px 50px rgba(0,0,0,.6);animation:chFolha .5s var(--ease) both}
+.ch-carta header{display:flex;align-items:center;gap:12px;padding-bottom:12px;margin-bottom:14px;border-bottom:3px double #6b6355}.ch-carta header b{flex:1;font-size:17px;letter-spacing:.02em}.ch-carta header small{font-size:14px;color:#5a5347}.ch-carta p{margin:0 0 .7em}.ch-carta p:last-child{margin:0}
+.ch-v .lendo .ch-pes{opacity:0}.ch-v .lendo .au-caixa.sis-janela{min-height:0}
+@keyframes chVem{from{opacity:0}}@keyframes chDeriva{from{transform:scale(1.03)}to{transform:scale(1.09) translateX(-1%)}}@keyframes chRoda{0%,100%{transform:scale(1.04)}50%{transform:scale(1.04) translateY(3px)}}@keyframes chNevoa{to{transform:translateX(14%)}}
+@keyframes chPerto{from{opacity:0;transform:translateY(26px) scale(.96)}}@keyframes chFolha{from{opacity:0;transform:translateY(24px) rotate(-1.2deg)}}
+@media (max-width:760px) and (orientation:portrait){.ch-lugar i{background-position:62% 50%}.ch-carta article{padding:18px 20px 20px;font-size:16px;line-height:1.42}.ch-pes.perto img{height:min(56vh,calc(100dvh - var(--cxh,268px) - 40px))}}
+@media (max-height:520px) and (min-width:560px){.ch-pes{left:21vw;bottom:-14px}.ch-pes.perto img{height:86vh}.ch-pes.inteiro img{height:92vh;bottom:20px}.ch-carta{inset:44px 60vw 10px 6px;padding:0}.ch-carta article{padding:10px 14px;font-size:14px;line-height:1.3}}
+@media (prefers-reduced-motion:reduce){.ch-vn *,.ch-carta *{animation:none!important;transition:none!important}}html.foto .ch-vn *,html.foto .ch-carta *{animation:none!important;transition:none!important}
+/* na carona: o capítulo fica no canto, longe do rosto dele; os avisos esperam a cena acabar (continuam guardados na lista) */
+.ch-v .ml-k{left:30px;right:auto;width:auto;translate:none;transform:none;text-align:left}
+body:has(.ch-vn) #toasts .notif:not(.perigo){visibility:hidden}
+/* ---------- a encenação da carona ---------- */
+.ch-lugar i,.ch-lugar i[data-l]{background-position:50% 50%}
+/* a caixa cresce com as respostas, mas a pessoa não encolhe nem sobe */
+.ch-pes{bottom:calc(var(--cxb,var(--cxh,248px)) - 30px)}.ch-pes.perto img{height:min(66vh,calc(100dvh - var(--cxb,248px) - 40px))}
+.ch-pes img{transform-origin:50% 100%}.ch-pes.inteiro img{height:min(68vh,calc((100dvh - var(--cxb,248px) - 34px)*.92))}
+.ch-pes.inteiro img,.ch-pes.perto img,.ch-pes.perto.ouve img{filter:drop-shadow(0 0 1px rgba(214,222,240,.55)) drop-shadow(0 6px 14px rgba(0,0,0,.6)) saturate(.84) brightness(.97)}.ch-pes.perto.ouve img{filter:drop-shadow(0 0 1px rgba(214,222,240,.4)) drop-shadow(0 6px 14px rgba(0,0,0,.6)) saturate(.8) brightness(.86)}
+/* o peso no chão: a sombra debaixo dos sapatos e o reflexo na pedra molhada */
+.ch-pes::before{content:"";position:absolute;left:0;bottom:36px;width:min(26vh,210px);height:22px;translate:-50% 0;background:radial-gradient(closest-side,rgba(0,0,0,.92),rgba(0,0,0,.55) 55%,transparent);opacity:0;transition:opacity .4s}.ch-pes.la.inteiro::before{opacity:1}
+/* correndo dele: a figura fica parada e vai sumindo ao longe */
+.ch-pes.longe{animation:chLonge 3.4s cubic-bezier(.3,.1,.4,1) both;transform-origin:50% -46px}@keyframes chLonge{0%{transform:none;opacity:1}85%{opacity:.75}to{transform:translateY(-27vh) scale(.12);opacity:.4}}.ch-pes.longe img{filter:brightness(.25)!important;transition:filter 1.2s}
+/* entre um lugar e outro, o preto; a porta da limusine abre no mesmo quadro */
+.ch-vn.corte .ch-breu{opacity:1;transition-duration:.42s}.ch-lugar i.abre{animation:chVem 1.8s ease-in-out both}[data-lugar^=estrada] .ch-lugar i{animation-name:none}[data-lugar^=estrada] .ch-lugar i.abre{animation:chVem 1.8s ease-in-out both}
+.ch-farol{position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none;background:radial-gradient(60% 50% at 34% 46%,#fff7e2,rgba(255,236,196,.6) 34%,transparent)}.ch-vn.farol .ch-farol{animation:chFarol 1s .15s ease-out both}@keyframes chFarol{0%{opacity:0}18%{opacity:.95}to{opacity:0}}
+[data-lugar=floresta] .ch-lugar i,[data-lugar=floresta] .ch-lugar i.vem{animation:chVem .5s both,chCorre .92s ease-in-out infinite}@keyframes chCorre{0%,100%{transform:scale(1.1) translate(-.7%,0) rotate(-.25deg)}25%{transform:scale(1.105) translate(-.2%,1%)}50%{transform:scale(1.1) translate(.7%,0) rotate(.25deg)}75%{transform:scale(1.105) translate(.2%,1%)}}
+/* no casarão ele fica ao lado, para a porta acesa aparecer */
+@media (min-aspect-ratio:1/1) and (min-height:521px){.ch-pes{transition:opacity .5s,left .6s var(--ease)}[data-lugar=casarao] .ch-pes{left:30%}}
+/* o envelope que ele entrega */
+.ch-env{position:absolute;z-index:1;left:50%;bottom:calc(var(--cxh,248px) + 5vh);width:min(340px,64vw);aspect-ratio:1.5;translate:-50% 0;opacity:0;visibility:hidden;transform:translateY(60px) rotate(-9deg);transition:opacity .5s,transform .8s var(--ease),visibility 0s .8s;background:linear-gradient(#efe9dc,#d3c8b4);box-shadow:0 24px 40px rgba(0,0,0,.7),0 0 0 1px #8f8676,inset 0 0 0 5px #e9e2d3,inset 0 0 0 6px #b8ab92}
+.ch-env i{position:absolute;inset:0;background:repeating-linear-gradient(118deg,rgba(74,60,40,.34) 0 .7px,transparent .7px 4px) 0 100%/100% 55% no-repeat,linear-gradient(#e6decd,#cfc3ad);clip-path:polygon(0 0,100% 0,50% 62%);filter:drop-shadow(0 2px 1px rgba(60,48,30,.55))}.ch-env::before{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 49.7%,rgba(90,76,54,.4) 50%,transparent 50.4%) 0 100%/50% 50% no-repeat,linear-gradient(to top left,transparent 49.7%,rgba(90,76,54,.4) 50%,transparent 50.4%) 100% 100%/50% 50% no-repeat}
+.ch-env img{position:absolute;left:50%;top:60%;width:24%;translate:-50% -50%;padding:3.4%;border-radius:47% 53% 50% 50%/52% 48% 53% 47%;background:radial-gradient(circle at 36% 30%,#a53a44,#6e1520 58%,#480c14);box-shadow:0 3px 5px rgba(40,10,10,.6),inset 0 0 0 2px rgba(40,4,8,.35);box-sizing:border-box}
+.carta-vem .ch-env{opacity:1;visibility:visible;transform:rotate(-4deg);transition-delay:0s}.ch-v .lendo .ch-env{opacity:0}
+.ch-carta{grid-template-rows:minmax(0,1fr)}
+/* a carta: as dobras do papel são deitadas; o título já está no timbre */
+.ch-carta article{background:linear-gradient(transparent 33%,rgba(60,52,40,.04) 33.3%,rgba(255,255,255,.08) 33.7%,transparent 34.6% 66%,rgba(60,52,40,.04) 66.3%,rgba(255,255,255,.08) 66.7%,transparent 67.6%),radial-gradient(120% 90% at 50% 30%,#f3eee3,#dcd3c2)}
+.ch-v .lendo :is(.au-nome,.au-fala){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ch-v .lendo .au-caixa.sis-janela{padding-block:20px 16px;min-height:0!important}.ch-v .lendo .ml-esc:empty{display:none}
+.ch-volta{min-height:44px;margin:-8px 0;padding:0 12px;background:none;border:0;border-bottom:1px solid #8f8676;font:600 14px var(--serifa);color:#4a3a2c;cursor:pointer}.ch-volta:focus-visible{outline:2px solid #6e1f2b;outline-offset:2px}
+.ch-v .pensa.escreve .au-fala>span:last-child::after{visibility:hidden}
+@media (max-width:760px) and (orientation:portrait){.ch-v .andou .ml-k{opacity:0;transition:opacity .6s}.ch-pes.perto img{height:min(56vh,calc(100dvh - var(--cxb,268px) - 40px))}}
+@media (max-height:520px) and (min-width:560px){.ch-pes{bottom:-14px}.ch-pes.perto img{height:86vh}.ch-pes.inteiro img{height:88vh}.ch-env{left:22vw;bottom:14vh;width:30vw}}
+@media (prefers-reduced-motion:reduce){.ch-pes.longe{animation:none;opacity:0}}
+.ch-carta{grid-template-columns:minmax(0,1fr)}.ch-carta header small{white-space:nowrap}
+@media (max-width:760px) and (orientation:portrait){.ch-v .andou .ml-k{animation:none!important;opacity:0!important;visibility:hidden}.ch-carta header{gap:8px;padding-bottom:8px}.ch-carta header img{width:46px;height:auto}.ch-carta header b{font-size:15px;line-height:1.2}.ch-carta .ch-volta{padding:0 8px;order:3}}
+.ch-pes.longe{animation-duration:4.6s}.ch-pes.longe img{filter:brightness(.5) drop-shadow(0 0 1.5px rgba(236,232,222,.9)) drop-shadow(0 0 7px rgba(236,232,222,.3))!important}
+@keyframes chLonge{0%{transform:none;opacity:1}to{transform:translateY(-25vh) scale(.2);opacity:.85}}
+/* a fuga: ele não some no ar. O lugar recua junto, ele para ao lado do carro, em pé na mesma linha das rodas, e a noite o engole */
+.ch-v{--rodas:51.5dvh}@media (max-width:760px) and (orientation:portrait){.ch-v{--rodas:49.5dvh}}
+[data-lugar=saida] .ch-lugar{transform:scale(1.1);transform-origin:50% 49%;transition:transform 4.6s cubic-bezier(.3,.1,.4,1),filter .7s}[data-lugar=saida]:has(.ch-pes.longe) .ch-lugar{transform:none}
+@keyframes chLonge{0%{transform:none;opacity:1}to{transform:translateY(calc(var(--cxb,var(--cxh,248px)) + 16px - var(--rodas))) scale(.42);opacity:1}}
+.ch-pes.longe img{filter:brightness(.34) drop-shadow(-1px 0 0 rgba(236,214,170,.62))!important;transition:filter 1.6s}
+[data-lugar=saida]:has(.ch-pes.longe) .ch-breu{animation:chEngole 6.4s both}@keyframes chEngole{0%,58%{opacity:0}to{opacity:.62}}
+/* de perto, o pátio escurece atrás do rosto */
+[data-lugar=saida]:has(.ch-pes.perto.la) .ch-lugar{filter:brightness(.6)}
+@media (max-width:760px) and (orientation:portrait){[data-lugar=saida] .ch-lugar i,[data-lugar=saida] .ch-lugar i[data-l]{background-position-x:0%}}
+/* sapatos acima da moldura; o canto da manga se desfaz no escuro do jardim */
+@media (min-aspect-ratio:1/1) and (min-height:521px){.ch-pes.inteiro:not(.longe){bottom:calc(var(--cxb,var(--cxh,248px)) - 16px)}[data-lugar=casarao] .ch-pes.perto img{-webkit-mask-image:linear-gradient(28deg,transparent 4%,#000 21%);mask-image:linear-gradient(28deg,transparent 4%,#000 21%)}.ch-v .lendo .au-caixa.sis-janela{padding-bottom:30px}}
+/* o papel e o envelope na mesma gravura do resto */
+.ch-env{background:repeating-linear-gradient(-28deg,rgba(74,60,40,.2) 0 .7px,transparent .7px 4.4px) 0 100%/100% 34% no-repeat,repeating-linear-gradient(28deg,rgba(74,60,40,.13) 0 .7px,transparent .7px 6px),linear-gradient(#efe9dc,#d3c8b4)}
+@media (prefers-reduced-motion:reduce){[data-lugar=saida] .ch-lugar{transition:none}[data-lugar=saida]:has(.ch-pes.longe) .ch-breu{animation:none;opacity:.5}.ch-pes.longe{opacity:1;transform:translateY(calc(var(--cxb,248px) + 16px - var(--rodas))) scale(.42)}}
+/* o pátio desliza, em vez de pular, quando ele chega perto e quando ele fica para trás */
+[data-lugar=saida] .ch-lugar i{transition:background-position 1.2s ease-in-out}@media (prefers-reduced-motion:reduce){[data-lugar=saida] .ch-lugar i{transition:none}}
+/* o título abre o capítulo e sai: não encosta na lanterna */
+.ch-v .andou .ml-k{opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+/* deitado, a figura parte da base da tela: a conta da linha das rodas é outra */
+@media (max-height:520px) and (min-width:560px){.ch-pes.longe{animation-name:chLongeD}}@keyframes chLongeD{0%{transform:none}to{transform:translate(-7vw,calc(32px - var(--rodas))) scale(.42)}}
+@media (max-width:760px) and (orientation:portrait){.ch-pes.longe{animation-name:chLongeP}}@keyframes chLongeP{0%{transform:none}to{transform:translate(var(--vao,-21vw),calc(var(--cxb,var(--cxh,248px)) + 16px - var(--rodas))) scale(.42)}}
+@media (max-width:760px) and (max-height:700px) and (orientation:portrait){.ch-pes.longe{--vao:-23vw}}

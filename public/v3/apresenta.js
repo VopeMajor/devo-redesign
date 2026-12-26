@@ -11,8 +11,10 @@ window.APRESENTA = (() => {
     rato: { nome: 'O Rato', titulo: 'Anfitrião do Arcano da Fortuna', cor: '#9c3040', busto: true, mao: true, larg: 1.17 },
     coruja: { nome: 'Coruja', titulo: 'Guardiã das Cartas', cor: '#8c5a38', busto: true, larg: 1.11 },
     melissa: { nome: 'Melissa', titulo: 'Companhia de Despertados', cor: '#2457ff', larg: .491 },
-    herdeiro: { nome: 'O Herdeiro', titulo: 'Herdeiro Absoluto', cor: '#94303c', busto: true, larg: 1.13 },
+    xisto: { nome: 'Vico Xisto', titulo: 'Associado da Companhia de Despertados', cor: '#2f4f9a', larg: .247 },
+    herdeiro: { nome: 'O Herdeiro', titulo: 'Dealer do Anfitrião da Fortuna', cor: '#94303c', arq: 'herdeiro-corpo', meio: true, larg: .567 },
   };
+  const arte = q => `/v3/gente/${G[q].arq || q + '-inteiro'}.webp`;
   const calmo = matchMedia('(prefers-reduced-motion:reduce)');
   const CH = 'devo-apresentados', chave = () => CH + ':' + (window.DE_QUEM || '');
   const locais = () => { try { return JSON.parse(localStorage.getItem(chave()) || '[]') } catch { return [] } };
@@ -40,10 +42,10 @@ window.APRESENTA = (() => {
   /* a figura chega antes: a conversa chama isto quando começa. Assim a apresentação entra junto com o fim, nunca atrasada */
   const PRONTAS = {}, INDO = new Set();
   function prepara(quem) { if (!G[quem] || ja(quem)) return; return PRONTAS[quem] ||= figura(quem) }
-  function figura(quem) { const im = new Image(); im.src = `/v3/gente/${quem}-inteiro.webp`; const p = im.decode().then(() => im, () => { delete PRONTAS[quem]; return null }); return p }
+  function figura(quem) { const im = new Image(); im.src = arte(quem); const p = im.decode().then(() => im, () => { delete PRONTAS[quem]; return null }); return p }
   function mostra(quem, op = {}) {
     const g = G[quem]; if (!g || INDO.has(quem) || (!op.sempre && ja(quem))) return Promise.resolve(false);
-    const titulo = op.titulo || g.titulo, nome = op.nome || g.nome, src = `/v3/gente/${quem}-inteiro.webp`;
+    const titulo = op.titulo || g.titulo, nome = op.nome || g.nome, src = arte(quem);
     INDO.add(quem); const t0 = performance.now();
     return Promise.race([PRONTAS[quem] ||= figura(quem), new Promise(ok => setTimeout(() => ok(null), 1200))]).then(tem => {
       INDO.delete(quem);
@@ -55,7 +57,7 @@ window.APRESENTA = (() => {
 
     function abre(ok) {
       const antes = document.activeElement, V = document.createElement('div');
-      V.className = 'apr' + (g.busto ? ' busto' : '') + (g.mao ? ' mao' : '') + (nome.length > 9 ? ' longo' : ''); V.style.setProperty('--c', g.cor); V.style.setProperty('--ar', g.larg); if (g.busto) V.style.setProperty('--rasgo', RASGO);
+      V.className = 'apr' + (g.busto ? ' busto' : '') + (g.meio ? ' meio' : '') + (g.mao ? ' mao' : '') + (nome.length > 9 ? ' longo' : ''); V.style.setProperty('--c', g.cor); V.style.setProperty('--ar', g.larg); if (g.busto || g.meio) V.style.setProperty('--rasgo', RASGO);
       V.setAttribute('role', 'dialog'); V.setAttribute('aria-modal', 'true'); V.setAttribute('aria-label', `${nome}. ${titulo}`);
       const letras = [...nome].map((l, i) => `<i style="--i:${i}">${l === ' ' ? '&nbsp;' : esc(l)}</i>`).join('');
       V.innerHTML = `<div class="apr-ceu" aria-hidden="true"></div>

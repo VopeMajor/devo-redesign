@@ -34,7 +34,7 @@ import { adjustKarma, hasUnlock } from './progresso-server'
  * por dia de Brasília (catedral_preces), atendida em 40% das vezes.
  */
 
-const MOTIVO_TRANCADO = 'Vença o Deadly Vote do tutorial para receber as chaves da sua casa.'
+const MOTIVO_TRANCADO = 'Vença o Deadly Vote do tutorial e siga na carona até a sua casa.'
 const OFERENDA_IDS = OFERENDAS.map((o) => o.id)
 const ehOferenda = (v: unknown): v is OferendaId => typeof v === 'string' && (OFERENDA_IDS as string[]).includes(v)
 

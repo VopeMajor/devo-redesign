@@ -34,7 +34,9 @@
   // a contagem: horas, minutos e segundos; de longe (dois dias ou mais), dias, horas e minutos
   const partes = s => s >= 172800 ? [[Math.floor(s / 86400), 'dias'], [Math.floor(s / 3600) % 24, 'h'], [Math.floor(s / 60) % 60, 'min']] : [[Math.floor(s / 3600), 'h'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 's']];
   const fala = s => { const d = s >= 172800 ? Math.floor(s / 86400) : 0, h = Math.floor(s / 3600) - d * 24, m = Math.floor(s / 60) % 60; return [d ? `${d} dias` : '', h ? `${h} ${h === 1 ? 'hora' : 'horas'}` : '', m && !d ? `${m} ${m === 1 ? 'minuto' : 'minutos'}` : ''].filter(Boolean).join(' e ') || 'menos de 1 minuto' };
-  SIS.VOTO = { partes, fala, num, quando, podeEntrar, acaoDe, lista: () => PONTE.votos(), aberto: () => PONTE.votos().filter(podeEntrar)[0] || null };   // o Início mostra a convocação com as mesmas contas
+  SIS.VOTO = { partes, fala, num, quando, podeEntrar, acaoDe, lista: () => PONTE.votos(), dentro, registro,
+    // o Devo do Início: primeiro o de quem já está dentro (em sessão antes dos que vão abrir), até ele terminar; depois, o que aceita inscrição
+    aberto: () => { const L = PONTE.votos(), meus = L.filter(c => ABERTOS.includes(c.st) && dentro(c)); return meus.find(c => c.st === 'em-progresso') || meus.sort((a, b) => a.ini - b.ini)[0] || L.filter(podeEntrar)[0] || null } };   // o Início mostra a convocação com as mesmas contas
 
   let selId = null, pag = 0, rascunho = {}, pintado = -1, sigMontada = '';
   const sig = () => PONTE.d.votosEm === pintado ? sigMontada : `${PONTE.d.votosEm}|${PONTE.d.votosErro}`;

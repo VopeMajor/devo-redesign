@@ -2,17 +2,17 @@
    Tudo o mais vem do servidor. */
 (function () {
 const HERDEIRO_FALAS=[
-  { id: 'h01', texto: 'Hm? É você?', pose: 'surpreso' },
+  { id: 'h01', texto: 'Hm? É você?', pose: 'neutro' },
   { id: 'h02', texto: 'Pelo visto, sobreviveu tempo o bastante para chegar até aqui...', pose: 'desdem' },
   { id: 'h03', texto: 'Isso é uma surpresa.', pose: 'entediado' },
   { id: 'h04', texto: 'Um ativo de baixo rendimento como você... Foi sorte? Ou será que usou algum método interessante?', pose: 'malicia' },
   { id: 'h05', texto: 'Bem. Sorte ou não, já não importa. Uma vez que chegou até aqui, vou lhe dar alguns conselhos. Só desta vez.', pose: 'confiante' },
-  { id: 'h06', texto: 'Este é o **Salão das Máscaras**.', pose: 'sorriso' },
+  { id: 'h06', texto: 'Este é o **Salão das Máscaras**.', pose: 'malicia' },
   { id: 'h07', texto: 'Diferentemente de todas as outras funcionalidades do Devo que você já conheceu, é aqui que reside o verdadeiro potencial deste lugar!', pose: 'riso' },
   { id: 'h08', texto: 'O salão funciona como uma espécie de ponto de encontro para os diversos mercados do nosso submundo. Isso sem falar no entretenimento, é claro.', pose: 'confiante' },
   { id: 'h09', texto: 'Aqui, você pode comprar cartas de outros jogadores, vender as suas próprias e até descobrir propostas anunciadas por outros pagantes.', pose: 'malicia', foco: 'mercado' },
   { id: 'h10', texto: 'Há de tudo um pouco. Até para mim, é difícil enumerar tantas possibilidades!', pose: 'riso', foco: 'anuncios' },
-  { id: 'h11', texto: 'Em suma... O Salão das Máscaras é uma atração bastante conhecida, disponível uma vez a cada três dias. E aquele número enorme bem ali? Ele representa a contagem até a próxima abertura.', pose: 'sorriso', foco: 'contador' },
+  { id: 'h11', texto: 'Em suma... O Salão das Máscaras é uma atração bastante conhecida, disponível uma vez a cada três dias. E aquele número enorme bem ali? Ele representa a contagem até a próxima abertura.', pose: 'trama', foco: 'contador' },
   { id: 'h12', texto: 'Mas não se deixe enganar.', pose: 'trama' },
   { id: 'h13', texto: 'Embora existam outras atividades, os leilões continuam sendo a principal atração. Os itens que você deseja colocar à venda podem ser enviados para a aba chamada **Bandeja**, por meio do seu Shuffler. Depois disso, ficam à espera da avaliação de um especialista.', pose: 'confiante', foco: 'bandeja' },
   { id: 'h14', texto: 'Naturalmente, as cartas precisam atender a um requisito mínimo de raridade. E, como praticamente tudo por aqui, as transações são realizadas usando Tempo.', pose: 'entediado' },

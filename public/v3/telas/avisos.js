@@ -104,7 +104,7 @@
   // doJogo: o aviso já está na lista do jogo (chega pela ponte); os daqui só aparecem
   function notifica({ id, app = 'inicio', titulo, corpo = '', tom, visita }) {
     app = IR[app] || app; if (tom === 'danger') tom = 'perigo';
-    const a = { id: id || 'n' + Date.now(), app, titulo, corpo, tom, visita }; pintaSino();
+    const a = { id: id || 'n' + Date.now(), app, titulo, corpo, tom, visita }; pintaSino(); if (tom !== 'perigo' && document.querySelector('.ch-vn')) return;   // numa cena, o aviso não cobre o rosto de ninguém: fica na lista do sino
     const box = $('#toasts'); while (box.querySelectorAll('.notif:not(.sai)').length >= 3) box.querySelector('.notif:not(.sai)')._sai();
     // o #toasts já anuncia (aria-live); o aviso de perigo usa alert para furar a fila
     const t = document.createElement('div'); t.className = 'notif' + (tom === 'perigo' ? ' perigo' : ''); if (tom === 'perigo') t.setAttribute('role', 'alert');

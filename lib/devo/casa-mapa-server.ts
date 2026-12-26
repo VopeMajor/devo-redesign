@@ -21,7 +21,7 @@ import { hasUnlock } from './progresso-server'
  * Visitas: o Simon bate até ser atendido; quem fica com o guarda-chuva recebe o item `heranca:guarda_chuva`.
  */
 
-const MOTIVO_TRANCADO = 'Vença o Deadly Vote do tutorial para receber as chaves da sua casa.'
+const MOTIVO_TRANCADO = 'Vença o Deadly Vote do tutorial e siga na carona até a sua casa.'
 const ITEM_GUARDA_CHUVA = 'heranca:guarda_chuva'
 
 async function liberada(playerId: string) {

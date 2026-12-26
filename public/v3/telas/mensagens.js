@@ -62,7 +62,7 @@
         fotoLista = retrata(); el.querySelector('#nCan').textContent = FIOS().length;
         lista.innerHTML = FIOS().map(f => { const n = f, u = f.msgs.at(-1); return `<li><button data-f="${f.id}" ${ativo === f.id ? 'aria-current="true"' : ''}>
   <span class="orbe" aria-hidden="true"><span class="cx"></span></span>
-  <span class="txt">${ativo === f.id ? '<span class="luz" aria-hidden="true"><span class="orn dir"></span><i class="gm pt"></i></span>' : ''}<span class="l1"><b>${n.nome}</b>${u ? `<time datetime="${new Date(u.em).toISOString()}">${hora(u.em)}</time>` : ''}</span><small${n.titulo.length > 24 ? ' class="lg"' : ''}>${n.titulo}</small>
+  <span class="txt">${ativo === f.id ? '<span class="luz" aria-hidden="true"><span class="orn dir"></span><i class="gm pt"></i></span>' : ''}<span class="l1"><b>${n.nome}</b>${u ? `<time datetime="${new Date(u.em).toISOString()}">${hora(u.em)}</time>` : ''}</span>
   <span class="ult">${f.digita ? '<i>digitando…</i>' : u ? (u.de === 'eu' ? 'Você: ' : '') + (u.fig ? 'Figurinha' : u.t) : '<i>Nenhuma mensagem ainda.</i>'}</span></span>${f.novas ? `<span class="novas">${f.novas}<span class="so-leitor"> não lidas</span></span>` : ''}</button></li>` }).join('');
         lista.querySelectorAll('button').forEach(b => {
           const r = rosto(b.querySelector('.orbe>.cx'), fioDe(b.dataset.f)); if (r) retratosLista.push(r);
