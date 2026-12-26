@@ -82,7 +82,7 @@ window.CONVERSA = (() => {
     // as expressões da cena chegam antes de serem precisas
     if (ctx.roteiro) { const l = new Set(), acha = ps => ps.forEach(p => { if (p.g) { const s = arteDe(p.quem || ctx.quem, p.pose); if (s) l.add(s) } if (p.esc) p.esc.forEach(o => o.resp && acha(o.resp)) }); acha(ctx.roteiro); l.forEach(s => { new Image().src = s }) }
     function retratoDe(quem, pose) {
-      const a = !ctx.retratoArte && quem && arteDe(quem, pose); retrato.classList.toggle('ilustrado', !!a);
+      const a = !ctx.retratoArte && quem && arteDe(quem, pose); if (quem) { retrato.classList.toggle('ilustrado', !!a); APRESENTA.prepara(quem) }
       if (a) { if (palco) { palco.solta(); palco = null; rosto = null } quemRet = quem; retrato.dataset.quem = quem; arte(a); return }
       if (quem) arte('');
       if (quem === quemRet) return; quemRet = quem;

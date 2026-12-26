@@ -8,7 +8,7 @@ window.APRESENTA = (() => {
     simon: { nome: 'Simon', titulo: 'O carteiro', cor: '#b48a3e', larg: .281 },
     erick: { nome: 'Erick Zorak', titulo: 'Bispo da Catedral de Damasco', cor: '#8f8796', larg: .35 },
     javali: { nome: 'Javali', titulo: 'Anfitrião da Sala de Jogos', cor: '#c98a22', busto: true, larg: 1.07 },
-    rato: { nome: 'O Rato', titulo: 'Anfitrião', cor: '#9c3040', busto: true, larg: 1.17 },
+    rato: { nome: 'O Rato', titulo: 'Anfitrião do Arcano da Fortuna', cor: '#9c3040', busto: true, mao: true, larg: 1.17 },
     coruja: { nome: 'Coruja', titulo: 'Guardiã das Cartas', cor: '#8c5a38', busto: true, larg: 1.11 },
     melissa: { nome: 'Melissa', titulo: 'Companhia de Despertados', cor: '#2457ff', larg: .491 },
     herdeiro: { nome: 'O Herdeiro', titulo: 'Herdeiro Absoluto', cor: '#94303c', busto: true, larg: 1.13 },
@@ -35,19 +35,27 @@ window.APRESENTA = (() => {
     return `M${w * .03} ${h * .1}${a}${ponta(w * .965, 1)}${b}${ponta(w * .03, -1)}Z${fios}`;
   };
 
+  // a figura de meio corpo termina em pinceladas, não num corte: a mesma borda em cerdas vira o recorte
+  const RASGO = (() => { let z = 2711; const r = () => (z = (z * 16807) % 2147483647) / 2147483647; let d = 'M1000 0V1000H60'; for (let y = 1000; y > 0;) { const h = 5 + r() * 15, l = 14 + r() * r() * 120; d += `L${l | 0} ${(y - h * .3).toFixed(0)}L${(l * .9 + 34) | 0} ${(y - h).toFixed(0)}`; y -= h } return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'><path d='${d}V0Z'/></svg>`)}")` })();
+  /* a figura chega antes: a conversa chama isto quando começa. Assim a apresentação entra junto com o fim, nunca atrasada */
+  const PRONTAS = {}, INDO = new Set();
+  function prepara(quem) { if (!G[quem] || ja(quem)) return; return PRONTAS[quem] ||= figura(quem) }
+  function figura(quem) { const im = new Image(); im.src = `/v3/gente/${quem}-inteiro.webp`; const p = im.decode().then(() => im, () => { delete PRONTAS[quem]; return null }); return p }
   function mostra(quem, op = {}) {
-    const g = G[quem]; if (!g || (!op.sempre && ja(quem))) return Promise.resolve(false);
+    const g = G[quem]; if (!g || INDO.has(quem) || (!op.sempre && ja(quem))) return Promise.resolve(false);
     const titulo = op.titulo || g.titulo, nome = op.nome || g.nome, src = `/v3/gente/${quem}-inteiro.webp`;
-    const im = new Image(); im.src = src;
-    return Promise.race([im.decode().then(() => true, () => false), new Promise(ok => setTimeout(() => ok(false), 4000))]).then(tem => {
-      if (!tem) return false;   // sem a figura não há apresentação; fica para a próxima vez
+    INDO.add(quem); const t0 = performance.now();
+    return Promise.race([PRONTAS[quem] ||= figura(quem), new Promise(ok => setTimeout(() => ok(null), 1200))]).then(tem => {
+      INDO.delete(quem);
+      // sem a figura, ou se a espera foi longa e a pessoa já abriu outra coisa, fica para a próxima vez
+      if (!tem || (performance.now() - t0 > 350 && document.querySelector('.veu,.apr,.conversa,.veu-q'))) return false;
       anota(quem);
       return new Promise(ok => abre(ok));
     });
 
     function abre(ok) {
       const antes = document.activeElement, V = document.createElement('div');
-      V.className = 'apr' + (g.busto ? ' busto' : '') + (nome.length > 9 ? ' longo' : ''); V.style.setProperty('--c', g.cor); V.style.setProperty('--ar', g.larg);
+      V.className = 'apr' + (g.busto ? ' busto' : '') + (g.mao ? ' mao' : '') + (nome.length > 9 ? ' longo' : ''); V.style.setProperty('--c', g.cor); V.style.setProperty('--ar', g.larg); if (g.busto) V.style.setProperty('--rasgo', RASGO);
       V.setAttribute('role', 'dialog'); V.setAttribute('aria-modal', 'true'); V.setAttribute('aria-label', `${nome}. ${titulo}`);
       const letras = [...nome].map((l, i) => `<i style="--i:${i}">${l === ' ' ? '&nbsp;' : esc(l)}</i>`).join('');
       V.innerHTML = `<div class="apr-ceu" aria-hidden="true"></div>
@@ -75,5 +83,5 @@ window.APRESENTA = (() => {
       bt.focus({ preventScroll: true });
     }
   }
-  return { mostra, ja, G };
+  return { mostra, prepara, ja, G };
 })();

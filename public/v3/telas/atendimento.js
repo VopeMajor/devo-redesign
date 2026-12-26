@@ -10,16 +10,16 @@
   /* o que foi escrito fica guardado enquanto o jogo está aberto; o número do envio só muda quando o texto muda ou o pedido entra */
   const FIG = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 6.5h4l1.6-2.3h6.8L17 6.5h4v13H3z" fill="currentColor" fill-opacity=".12"/><circle cx="12" cy="12.8" r="4.1"/><circle cx="12" cy="12.8" r="1.7" fill="currentColor" stroke="none"/><path d="M18 9.2h.9"/></svg>';
   /* a foto é refeita no aparelho antes de sair: fica leve e perde o local onde foi tirada */
-  async function reduz(arq) {
+  async function reduz(arq, lados = [1600, 1200, 900, 640], teto = 530000) {
     const u = URL.createObjectURL(arq);
     try {
       const im = new Image(); im.src = u; await im.decode();
-      for (const lado of [1600, 1200, 900, 640]) { const k = Math.min(1, lado / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k)); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(im, 0, 0, cv.width, cv.height); for (const q of [.86, .74, .6]) { const d = cv.toDataURL('image/jpeg', q); if (d.length < 530000) return d } }
+      for (const lado of lados) { const k = Math.min(1, lado / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k)); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(im, 0, 0, cv.width, cv.height); for (const q of [.86, .74, .6]) { const d = cv.toDataURL('image/jpeg', q); if (d.length < teto) return d } }
     } catch {} finally { URL.revokeObjectURL(u) } return null;
   }
   const img = (src, cls = 'at-im') => `<button type="button" class="${cls}" data-ver aria-label="Ver a foto inteira"><img src="${src}" alt="Foto anexada" loading="lazy" decoding="async"></button>`;
   const FOTO = m => m.foto ? img(m.local || `/api/sac/foto?m=${encodeURIComponent(m.id)}`) : '';
-  const verFoto = b => { SOM.tocar('toque', .5); const V = CD.sobre({ cls: 'at-fv', rotulo: 'Foto', foco: '.at-fx', html: `<figure class="at-fg"><img alt="Foto anexada"><button type="button" class="at-fx" aria-label="Fechar a foto">×</button></figure>` }); V.J.querySelector('img').src = b.querySelector('img').src; V.J.querySelector('.at-fx').onclick = V.fecha };
+  const verFoto = b => { SOM.tocar('toque', .5); const V = CD.sobre({ cls: 'at-fv', rotulo: 'Foto', foco: '.at-fx', html: `<figure class="at-fg"><img alt="Foto anexada"><button type="button" class="at-fx" aria-label="Fechar a foto">×</button></figure>` }); V.J.querySelector('img').src = b.querySelector('img').src; V.J.querySelector('img').alt = b.querySelector('img').alt || 'Foto anexada'; V.J.querySelector('.at-fx').onclick = V.fecha };
   SIS.fotoSac = { html: FOTO, ver: verFoto, reduz };
   const RASC = {}, rasc = (k, zero) => RASC[k] ||= { ...zero, idem: novoN() };
 

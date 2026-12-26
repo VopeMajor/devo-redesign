@@ -52,12 +52,13 @@ window.JAN = (() => {
     return { falta, html: `<span class="k">${nomePeca(p.id)} · fica para sempre</span><b class="carmim">${falta ? `Falta Tempo · ${horas(p.minutos)}` : `−${horas(p.minutos)} de Tempo`}</b><small>Você tem ${fmtTempo(ctx.tempo())}${falta && ctx.reserva ? `; precisam sobrar ${fmtTempo(ctx.reserva)}` : ''}</small>` };
   }
 
+  const poeHtml = (n, h) => { if (n._h !== h) { n._h = h; n.innerHTML = h } };   // o leitor de tela só ouve quando o texto muda
   /* as opções de uma aba, com a miniatura de cada uma sobre o que a pessoa já escolheu. `vale()` diz se a aba ainda é esta */
   async function pintaOpcoes(lista, c, ap, antes, ctx, vale) {
     lista.setAttribute('aria-multiselectable', c.varios ? 'true' : 'false'); lista.dataset.aba = c.id;
     const nomes = NOMES[c.nomes || c.id], vals = c.vals(ap).filter(x => { const p = trancada(ctx, x, antes); return !p || !p.fora });
     lista.style.setProperty('--cols', { 2: 2, 3: 3, 4: 4, 5: 5, 6: 3 }[vals.length] || 4);
-    lista.innerHTML = vals.map(x => { const p = trancada(ctx, x, antes), k = c.cor && c.cor(x); return `<div role="option" tabindex="-1" data-v="${x}" aria-selected="${c.tem(ap, x)}"${p ? ' class="presa"' : ''}><span class="mini"></span><span class="nome">${nomes[x] || 'Igual ao outro'}</span>${p ? `<span class="tr">${CAD}${preco(p)}</span>` : ''}${k ? `<i class="amostra" style="--c:rgb(${k})"></i>` : ''}</div>` }).join('');
+    lista.innerHTML = vals.map(x => { const p = trancada(ctx, x, antes), k = c.cor && c.cor(x); return `<div role="option" tabindex="-1" data-v="${x}" aria-selected="${c.tem(ap, x)}"${p ? ' class="presa"' : ''}><span class="mini"></span><span class="nome">${nomes[x] || 'Igual ao outro'}</span>${p ? `<span class="tr">${CAD}<span class="so-leitor">Trancado: </span>${preco(p)}</span>` : ''}${k ? `<i class="amostra" style="--c:rgb(${k})"></i>` : ''}</div>` }).join('');
     const alvo = () => lista.querySelector('[aria-selected=true]') || lista.firstElementChild; alvo().tabIndex = 0;
     requestAnimationFrame(() => { arruma(lista); centra(lista, alvo(), false) });
     await Promise.all([...lista.children].map(async el => {
@@ -119,7 +120,7 @@ window.JAN = (() => {
   function arruma(lista) {
     const n = lista.children.length, dica = lista.closest('.jan').querySelector('.dica-desl');
     if (faixa.matches) {
-      const lin = n > 4 && lista.clientHeight >= 176 ? 2 : 1; lista.style.setProperty('--lin', lin); lista.dataset.lin = lin; lista.style.maxHeight = '';
+      const lin = n > 6 && lista.clientHeight >= 318 ? 3 : n > 4 && lista.clientHeight >= 176 ? 2 : 1; lista.style.setProperty('--lin', lin); lista.dataset.lin = lin; lista.style.maxHeight = '';
       lista.classList.toggle('cabe', Math.ceil(n / lin) <= 3); if (dica) dica.hidden = lista.scrollWidth <= lista.clientWidth + 4; return;
     }
     lista.classList.remove('cabe'); if (dica) dica.hidden = true;
@@ -168,7 +169,7 @@ window.JAN = (() => {
     <p class="dica-desl" aria-hidden="true">Deslize para o lado</p>
   </div>
 </div>
-<footer><div class="custo" id="espCusto"></div><div class="botoes"><button class="bt" id="espVolta"><span>Desfazer</span></button><button class="bt sim" id="espOk"><span>Gravar</span></button></div></footer>
+<footer><div class="custo" id="espCusto" role="status"></div><div class="botoes"><button class="bt" id="espVolta"><span>Desfazer</span></button><button class="bt sim" id="espOk"><span>Gravar</span></button></div></footer>
 </section>`);
     const J = v.firstElementChild, bon = $('#espBon', J), lista = $('#espOp', J);
     const VISTAS = [0, 2, 3, 1], NV = ['De frente', 'Direita', 'De costas', 'Esquerda'];
@@ -194,9 +195,9 @@ window.JAN = (() => {
     function mudou() { return marca(ap) !== marca(antes) }
     function pintaRodape() {
       const m = mudou(), presa = presaEm(ctx, ap, antes); $('#espVolta', J).disabled = !m; $('#espOk span', J).textContent = presa ? 'Desbloquear' : 'Gravar';
-      if (presa) { const q = custoPeca(ctx, presa); $('#espCusto', J).innerHTML = q.html; $('#espOk', J).disabled = q.falta; return }
+      if (presa) { const q = custoPeca(ctx, presa); poeHtml($('#espCusto', J), q.html); $('#espOk', J).disabled = q.falta; return }
       const falta = custa && ctx.tempo() - custa <= ctx.reserva, tem = `<small>Você tem ${fmtTempo(ctx.tempo())}${falta && ctx.reserva ? `; precisam sobrar ${fmtTempo(ctx.reserva)}` : ''}</small>`;
-      $('#espCusto', J).innerHTML = falta ? `<span class="k">Custo · 1h de Tempo</span><b class="carmim">Falta Tempo</b>${tem}` : custa ? `<span class="k">Custo</span><b class="carmim">−1h de Tempo</b>${tem}` : `<span class="k">Primeira vez</span><b class="ouro">Grátis</b><small>Depois, cada mudança custa 1h de Tempo</small>`;
+      poeHtml($('#espCusto', J), falta ? `<span class="k">Custo · 1h de Tempo</span><b class="carmim">Falta Tempo</b>${tem}` : custa ? `<span class="k">Custo</span><b class="carmim">−1h de Tempo</b>${tem}` : `<span class="k">Primeira vez</span><b class="ouro">Grátis</b><small>Depois, cada mudança custa 1h de Tempo</small>`);
       $('#espOk', J).disabled = !m || falta;
     }
     async function pintaAba(liso) {
@@ -280,7 +281,7 @@ window.JAN = (() => {
     </div>
   </div>
 </div>
-<footer><div class="custo" id="grCusto"></div><div class="botoes"><button class="bt sim" id="grOk"><span>Vestir</span></button></div></footer>
+<footer><div class="custo" id="grCusto" role="status"></div><div class="botoes"><button class="bt sim" id="grOk"><span>Vestir</span></button></div></footer>
 </section>`);
     const J = v.firstElementChild, lista = $('#grOp', J), mais = $('#grMais', J), bon = $('#grBon', J);
     const G = ANIMA.ator({ nome: 'Provador', cintura: 68, sombra: false, x: 40, y: ANIMA.PE, dir: 0 });   // anda no lugar sobre o pedestal
@@ -312,7 +313,7 @@ window.JAN = (() => {
       const m = mudou(), presa = presaEm(ctx, ap, antes);
       lista.querySelectorAll('[role=option]').forEach(o => { const v = o.dataset.v, s = v === ap.roupa; o.setAttribute('aria-selected', s); o.tabIndex = s ? 0 : -1; o.querySelector('.estado').textContent = v === antes.roupa ? 'Vestida' : ''; o.classList.toggle('vestida', v === antes.roupa) });
       $('#grT', J).textContent = NOMES.roupa[ap.roupa]; $('#grEst', J).textContent = m ? 'Provando' : 'Vestindo agora'; $('#grLin', J).textContent = lin();
-      const q = presa && custoPeca(ctx, presa); $('#grCusto', J).innerHTML = q ? q.html : '<span class="k">Roupa, cor e acessórios</span><b class="ouro">Troca grátis</b><small>Um acessório no rosto, um na orelha, um na cabeça</small>';
+      const q = presa && custoPeca(ctx, presa); poeHtml($('#grCusto', J), q ? q.html : '<span class="k">Roupa, cor e acessórios</span><b class="ouro">Troca grátis</b><small>Um acessório no rosto, um na orelha, um na cabeça</small>');
       $('#grOk span', J).textContent = presa ? 'Desbloquear' : 'Vestir'; $('#grOk', J).disabled = !m || !!(q && q.falta);
       prova();
     }
@@ -331,7 +332,7 @@ window.JAN = (() => {
     const sair = () => { if (vestindo || !vivo) return; vivo = false; removeEventListener('keydown', esc); soltaV(); fechaVeu(v, ctx); setTimeout(() => limpa(ctx.atual ? ctx.atual() : ctx.ap), 400) };
     $('#grX', J).onclick = sair;
     let avisou = 0; const segura = () => { SOM.tocar('erro', .4); nega(J); avisa(J, 'Vista ou feche no <strong>X</strong>' + (SIS.fino.matches ? ' (ou Esc de novo)' : '') + ': o que está em prova não foi vestido.'); avisou = performance.now() };
-    function esc(e) { if (e.key === 'Escape') { e.preventDefault(); if (e.repeat) return; if (mudou() && performance.now() - avisou > 2500) segura(); else sair() } }
+    function esc(e) { if (e.key === 'Escape') { e.preventDefault(); if (e.repeat || vestindo) return; if (mudou() && performance.now() - avisou > 2500) segura(); else sair() } }
     addEventListener('keydown', esc);
     const aberto = performance.now();
     let soltaV = SIS.camada(aoVoltar);
@@ -340,10 +341,10 @@ window.JAN = (() => {
     $('#grOk', J).onclick = async () => {
       if (!mudou() || vestindo) return; vestindo = true;
       const presa = presaEm(ctx, ap, antes); if (presa) { await compra(J, ctx, presa, '#grOk'); vestindo = false; pinta(); marcaLivre(mais, presa.id); return }
-      $('#grOk', J).disabled = true; $('#grOk span', J).textContent = 'Trocando…'; J.setAttribute('aria-busy', 'true'); const corpoG = $('.corpo', J); corpoG.inert = true; const nomeVestido = NOMES.roupa[ap.roupa]; SOM.tocar('confirma');
+      $('#grOk', J).disabled = true; $('#grOk span', J).textContent = 'Trocando…'; J.setAttribute('aria-busy', 'true'); const corpoG = $('.corpo', J); corpoG.inert = true; const soVisual = ap.roupa === antes.roupa, nomeVestido = NOMES.roupa[ap.roupa]; SOM.tocar('confirma');
       try { await ctx.aplica(ap) } catch (e) { if (corpoG) corpoG.inert = false; vestindo = false; $('#grOk span', J).textContent = 'Vestir'; J.removeAttribute('aria-busy'); $('#grOk', J).disabled = false; SOM.tocar('erro'); avisa(J, e.message || 'Não deu para vestir agora. Tente de novo.'); $('#grOk', J).focus({ preventScroll: true }); return }
-      J.removeAttribute('aria-busy'); ctx.aviso = `Vestiu: ${nomeVestido}.`;
-      avisa(J, `Vestiu: <strong>${nomeVestido}</strong>`); vestindo = false; sair();
+      J.removeAttribute('aria-busy'); ctx.aviso = soVisual ? 'Visual trocado.' : `Vestiu: ${nomeVestido}.`;
+      avisa(J, soVisual ? '<strong>Visual trocado</strong>' : `Vestiu: <strong>${nomeVestido}</strong>`); vestindo = false; sair();
     };
     pinta(); pintaAba(); requestAnimationFrame(() => centra(lista, lista.querySelector('[aria-selected=true]'), false));
     setTimeout(() => focoInicial(J, lista.querySelector('[aria-selected=true]') || lista.firstElementChild), 60);

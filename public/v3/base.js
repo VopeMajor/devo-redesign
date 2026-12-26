@@ -16,14 +16,16 @@
 
   /* ---------- tema: claro de início; a escolha fica na conta (e neste aparelho, para abrir sem piscar) ---------- */
   const TEMA_K = 'devo-sis-tema';
-  const temaPref = () => { try { const t = localStorage.getItem(TEMA_K); if (t === 'claro' || t === 'escuro' || t === 'aparelho') return t } catch {} return 'claro' };
+  const temaPref = () => { try { const t = localStorage.getItem(TEMA_K); if (t === 'claro' || t === 'escuro' || t === 'aparelho') return t } catch {} return window.TEMA_CONTA || 'claro' };
   const temaDe = p => p === 'aparelho' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro') : p, temaSalvo = () => temaDe(temaPref());
+  const FALTA_K = TEMA_K + '-falta', faltaAqui = () => { try { return localStorage.getItem(FALTA_K) === (window.DE_QUEM || '-') } catch { return false } };   // a escolha que ainda não chegou à conta: vale mais que a da conta e sobe de novo
   let tmTema = 0, faltaTema = null;
-  const mandaTema = () => { clearTimeout(tmTema); if (!faltaTema) return; const t = faltaTema; faltaTema = null; fetch('/api/conta', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'tema', tema: t }) }).catch(() => {}) };
-  function guardaTema(p) { try { localStorage.setItem(TEMA_K, p) } catch {} faltaTema = p; clearTimeout(tmTema); tmTema = setTimeout(mandaTema, 700) }   // várias trocas seguidas viram um pedido só: vale a última
+  const mandaTema = () => { clearTimeout(tmTema); if (!faltaTema) return; const t = faltaTema; faltaTema = null; fetch('/api/conta', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'tema', tema: t }) }).then(r => { if (r.ok && !faltaTema && temaPref() === t) localStorage.removeItem(FALTA_K) }).catch(() => {}) };
+  function guardaTema(p) { try { localStorage.setItem(TEMA_K, p); localStorage.setItem(FALTA_K, window.DE_QUEM || '-') } catch {} faltaTema = p; clearTimeout(tmTema); tmTema = setTimeout(mandaTema, 700) }   // várias trocas seguidas viram um pedido só: vale a última
   addEventListener('pagehide', mandaTema);
   // escolha feita neste aparelho antes de existir na conta: sobe agora
-  if (window.TEMA_CONTA === null) try { const t = localStorage.getItem(TEMA_K); if (t) guardaTema(t) } catch {}
+  addEventListener('online', () => { if (faltaAqui()) { faltaTema = temaPref(); mandaTema() } });
+  if (window.TEMA_CONTA === null || faltaAqui()) try { const t = localStorage.getItem(TEMA_K); if (t) guardaTema(t) } catch {}
   const qs = new URLSearchParams(location.search);
   document.documentElement.dataset.tema = qs.get('tema') === 'claro' || qs.get('tema') === 'escuro' ? qs.get('tema') : temaSalvo();
   function trocaTema(alvo) {
@@ -139,7 +141,7 @@
   /* ---------- abrir uma janela do Sistema (linha de luz) ---------- */
   function inerte(on) { ['.barra', '.menu', '.miolo', '.dk-js', '.dk-d'].forEach(q => { const n = $(q); if (n) n.inert = on }) }
   function abrir(el, som = 'abre', treme = false) { clearTimeout(el._tFecha); if (el.closest('.veu')) inerte(true); el.hidden = false; el.classList.remove('abre', 'treme', 'fecha-jan'); void el.offsetWidth; el.classList.add(treme ? 'treme' : 'abre'); if (som) SOM.tocar(som) }
-  function fechar(el, depois) { SOM.tocar('fecha', .7); el.classList.remove('abre', 'treme'); el.classList.add('fecha-jan'); const veu = el.closest('.veu'); if (veu) { veu.classList.add('sai'); inerte(false) } clearTimeout(el._tFecha); el._tFecha = setTimeout(() => { el.hidden = true; el.classList.remove('fecha-jan'); depois && depois() }, calmo.matches ? 10 : 300) }   // reabrir antes do fim cancela o esconder
+  function fechar(el, depois) { SOM.tocar('fecha', .7); el.classList.remove('abre', 'treme'); el.classList.add('fecha-jan'); const veu = el.closest('.veu'); if (veu) { veu.classList.add('sai'); if (![...document.querySelectorAll('.veu:not(.sai)')].some(n => n !== veu && n.querySelector('.jan:not([hidden])'))) inerte(false) } clearTimeout(el._tFecha); el._tFecha = setTimeout(() => { el.hidden = true; el.classList.remove('fecha-jan'); depois && depois() }, calmo.matches ? 10 : 300) }   // reabrir antes do fim cancela o esconder
 
   /* ---------- o voltar do aparelho fecha primeiro o que está aberto por cima da tela ----------
      Cada painel, janela ou convite ganha uma entrada no histórico. Voltar tira a entrada e fecha; fechar pelo botão tira

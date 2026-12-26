@@ -114,4 +114,4 @@ html[data-tema=claro] .fr-sg.ks-mo [aria-pressed=false]{color:var(--texto);backg
 /* a foto do anúncio: uma linha só no formulário */
 .ks-ft>div{display:flex;align-items:stretch;gap:8px}.ks-ft .fr-mais{flex:1;min-height:48px;margin:0;padding:4px 12px;font-size:14px;gap:10px}.ks-ft .fr-mais i{width:28px;height:28px}
 .ks-ft .fr-mais img{flex:none;width:62px;height:40px;object-fit:cover;box-shadow:0 0 0 1px var(--fio)}.ks-ft [aria-busy=true]{opacity:.55}
-.ks-ft .ks-fx{flex:none;width:48px;margin:0;font-size:24px;line-height:1;color:var(--texto);border:1.5px solid var(--fio2)}
+.ks-ft .ks-ftx{display:grid;place-items:center;min-height:48px;padding:0;background:none;flex:none;width:48px;margin:0;font-size:24px;line-height:1;color:var(--texto);border:1.5px solid var(--fio2)}

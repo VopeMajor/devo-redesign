@@ -1647,7 +1647,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
   useLayoutEffect(() => {
     let t: string | null = tema
     try {
-      t ??= localStorage.getItem('devo-sis-tema')
+      if (t == null || localStorage.getItem('devo-sis-tema-falta')) t = localStorage.getItem('devo-sis-tema') ?? t
     } catch {}
     setClaro(t === 'aparelho' ? !matchMedia('(prefers-color-scheme: dark)').matches : t !== 'escuro')
   }, [tema])

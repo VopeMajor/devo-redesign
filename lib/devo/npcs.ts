@@ -118,7 +118,7 @@ export const ELENCO_INFO: Record<PortraitNpc, { name: string; title: string }> =
   galo: { name: 'O Galo', title: 'Anfitrião do Arcano do Imperador' },
   herdeiro: { name: 'O Herdeiro', title: 'Herdeiro Absoluto' },
   javali: { name: 'Javali', title: 'Anfitrião da Sala de Jogos' },
-  rato: { name: 'O Rato', title: 'Anfitrião' },
+  rato: { name: 'O Rato', title: 'Anfitrião do Arcano da Fortuna' },
   coruja: { name: 'Coruja', title: 'Guardiã das Cartas' },
   corvo: { name: 'O Corvo', title: 'Anfitrião' },
 }
@@ -188,7 +188,7 @@ export const NPCS: Record<string, NpcDef> = {
   rato: {
     id: 'rato',
     name: 'O Rato',
-    title: 'Anfitrião',
+    title: 'Anfitrião do Arcano da Fortuna',
     portraitStyle: 'cutout',
     choices: [
       {

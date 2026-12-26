@@ -307,7 +307,7 @@
       const q = $('#tempoQ'); q.classList.remove('sobe'); void q.offsetWidth; q.classList.add('sobe');
     },
     senta: async () => { await jogadorVai([[368, 246]], 2) },   // perto da poltrona
-    escurece: () => escuro(.82, 1600),
+    escurece: () => escuro(.6, 1600),
     sonho: () => apaga(1, 1600),
     campainha: async () => { apaga(0, 900); somCena.campainha(); await espera(700); vira(1) },
     galoEntra: async () => {

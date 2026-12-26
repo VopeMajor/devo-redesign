@@ -10,12 +10,12 @@ import { run } from './fundacao-db'
 export type Tema = 'claro' | 'escuro' | 'aparelho'
 const TEMAS: readonly unknown[] = ['claro', 'escuro', 'aparelho']
 
-export async function temaDaConta(playerId: string): Promise<Tema | null> {
+export async function temaDaConta(playerId: string): Promise<Tema | null | undefined> {
   try {
     const [r] = await run<{ tema: Tema | null }>(pool, 'SELECT tema FROM player_prefs WHERE player_id = $1', [playerId])
     return r?.tema ?? null
   } catch {
-    return null // sem a atualização do banco, vale o que o aparelho guardou
+    return undefined // não deu para saber: vale o que o aparelho guardou, e nada sobe para a conta
   }
 }
 
@@ -53,7 +53,7 @@ export async function guardarTema(playerId: string, tema: unknown) {
  * O pedaço que roda antes de pintar a página, para o tema não piscar. A conta manda; sem escolha na conta, vale a que este
  * aparelho guardou para a mesma pessoa (ou de antes de existir a escolha na conta), e a base.js a leva para a conta.
  */
-export function scriptDoTema(playerId: string, tema: Tema | null) {
+export function scriptDoTema(playerId: string, tema: Tema | null | undefined) {
   const de = JSON.stringify(playerId.replace(/[^a-zA-Z0-9-]/g, ''))
-  return `try{if(new URLSearchParams(location.search).has('foto'))document.documentElement.classList.add('foto')}catch(e){}(function(){var K='devo-sis-tema',D=K+'-de',de=${de},c=${JSON.stringify(tema)},t=null;try{var q=localStorage.getItem(D);t=c||(!q||q===de?localStorage.getItem(K):null);if(t)localStorage.setItem(K,t);else localStorage.removeItem(K);localStorage.setItem(D,de)}catch(e){t=c}window.TEMA_CONTA=c;if(t==='aparelho')t=matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro';document.documentElement.dataset.tema=t==='escuro'?'escuro':'claro'})()`
+  return `try{if(new URLSearchParams(location.search).has('foto'))document.documentElement.classList.add('foto')}catch(e){}(function(){var K='devo-sis-tema',D=K+'-de',de=${de},c=${JSON.stringify(tema)},t=null;try{var q=localStorage.getItem(D);t=(localStorage.getItem(K+'-falta')===de?localStorage.getItem(K):null)||c||(!q||q===de?localStorage.getItem(K):null);if(t)localStorage.setItem(K,t);else localStorage.removeItem(K);localStorage.setItem(D,de)}catch(e){t=c}window.TEMA_CONTA=c;if(t==='aparelho')t=matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro';document.documentElement.dataset.tema=t==='escuro'?'escuro':'claro'})()`
 }
