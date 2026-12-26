@@ -8,65 +8,12 @@ import { NpcMeio } from '../kit/npc-meio'
 import { SceneBackdrop } from '../kit/scene'
 import { DeadlyVoteSymbol } from '../system/symbol'
 import { Embers } from '../shared/atmosphere'
-import { CelFire } from './cel-fire'
-import { CLIP_BOTTOM, CLIP_TOP, CUT_Y, FallActors, FallCut } from './theater-fall'
-
-const THEATER: StageId[] = ['rumor', 'kids', 'boy', 'girl', 'hands', 'omen', 'trip', 'fall']
-const KIDS: StageId[] = ['kids', 'boy', 'girl', 'hands', 'omen', 'trip', 'fall']
-const TOGETHER: StageId[] = ['hands', 'omen', 'trip', 'fall']
-const TRANSITION = 'left 2.4s cubic-bezier(.3,.7,.3,1), bottom 1.2s ease-in, transform 1s ease, opacity .8s ease, filter .8s ease'
-
-function Puppet({
-  src,
-  w,
-  h,
-  style,
-  swayDelay = '0s',
-  alt = '',
-  priority,
-}: {
-  src: string
-  w: number
-  h: number
-  style: CSSProperties
-  swayDelay?: string
-  alt?: string
-  priority?: boolean
-}) {
-  return (
-    <div className="absolute origin-bottom" style={{ transition: TRANSITION, ...style }}>
-      <div className="h-full origin-bottom animate-[pr-sway_3.2s_ease-in-out_infinite]" style={{ animationDelay: swayDelay }}>
-        <div className="h-full animate-[pr-bob_1.6s_ease-in-out_infinite]" style={{ animationDelay: swayDelay }}>
-          <Image
-            src={src}
-            alt={alt}
-            width={w}
-            height={h}
-            priority={priority}
-            className="h-full w-auto max-w-none drop-shadow-[4px_6px_0_rgba(40,22,18,0.4)]"
-            style={{ filter: RIM_GOLD }}
-          />
-        </div>
-      </div>
-    </div>
-  )
-}
+import { CENAS_TEATRO, TeatroPapel } from './teatro/teatro-papel'
 
 function Layer({ on, children, className }: { on: boolean; children: ReactNode; className?: string }) {
   return (
     <div aria-hidden="true" className={cn('absolute inset-0 transition-opacity duration-[1200ms]', on ? 'opacity-100' : 'opacity-0', className)}>
       {children}
-    </div>
-  )
-}
-
-/** Papel de parede do teatro (camada longe, com parallax). Usado duas vezes na queda: cenário e aba do chão. */
-function Wallpaper() {
-  return (
-    <div className="absolute -inset-[4%]" style={FAR}>
-      <div className="en-cam-far absolute inset-0">
-        <Image src="/images/prologue/wallpaper.webp" alt="" fill priority sizes="100vw" className="object-cover" />
-      </div>
     </div>
   )
 }
@@ -94,25 +41,10 @@ function usePointerParallax() {
   return ref
 }
 
-const FAR: CSSProperties = { transform: 'translate3d(calc(var(--px, 0) * -10px), calc(var(--py, 0) * -6px), 0)', transition: 'transform 600ms var(--dv-ease-out)' }
 const NEAR: CSSProperties = { transform: 'translate3d(calc(var(--px, 0) * 18px), calc(var(--py, 0) * 8px), 0)', transition: 'transform 600ms var(--dv-ease-out)' }
 
 /** Enquadramento por cena: escala e deslocamento (direção de câmera). */
 const CAMERA: Partial<Record<StageId, [number, number, number]>> = {
-  rumor: [1, 0, 0],
-  kids: [1.04, 0, -1],
-  boy: [1.12, -4, -2],
-  girl: [1.12, 4, -2],
-  hands: [1.06, 0, -1],
-  // Presságio e golpe com o chão em quadro (a linha do corte fica visível acima da barra de cinema);
-  // na queda a câmera desce atrás das crianças.
-  omen: [1.1, 0, -7],
-  trip: [1.16, 0, -8],
-  fall: [1.1, 0, -16],
-  abyss: [1.22, 0, 0],
-  death: [1.1, 0, 2],
-  fire: [1.04, 0, 0],
-  rise: [1.14, 0, -3],
   voice: [1.08, 0, 1],
   phone: [1.12, 0, -2],
 }
@@ -120,7 +52,6 @@ function camera(stage: StageId) {
   const [s, x, y] = CAMERA[stage] ?? [1, 0, 0]
   return `scale(${s}) translate3d(${x}%, ${y}%, 0)`
 }
-const LETTERBOX: StageId[] = ['rumor', 'kids', 'boy', 'girl', 'hands', 'omen', 'trip', 'fall', 'abyss', 'death', 'fire', 'rise']
 
 /** Presença da Melissa: fora, silhueta se aproximando, ou em cena. */
 export type MelissaPresence = 'off' | 'approach' | 'on'
@@ -128,14 +59,9 @@ export type MelissaPresence = 'off' | 'approach' | 'on'
 /** Luz de borda comum do elenco (mesma do PortraitFrame do kit): contorno claro + halo. */
 const RIM_GOLD = 'drop-shadow(-1.5px -1px 0 color-mix(in oklab,var(--dv-gold-bright) 50%,transparent)) drop-shadow(0 0 12px color-mix(in oklab,var(--dv-gold-bright) 22%,transparent))'
 
-/** Riscos de poeira subindo no abismo (sensação de queda): [esquerda %, altura %, duração ms, atraso ms]. */
-const ABYSS_STREAKS: [number, number, number, number][] = Array.from({ length: 16 }, (_, i) => {
-  const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1
-  return [4 + r(1) * 92, 8 + r(2) * 16, 700 + r(3) * 900, -r(4) * 1600]
-})
-
 export function PrologueStage({
   stage,
+  passo = 0,
   mood,
   speaking = false,
   melissa = 'off',
@@ -144,6 +70,8 @@ export function PrologueStage({
   solta = false,
 }: {
   stage: StageId
+  /** Quantas falas seguidas já passaram nesta mesma cena (a coreografia muda a cada fala). */
+  passo?: number
   mood: MelissaMood
   speaking?: boolean
   melissa?: MelissaPresence
@@ -168,36 +96,18 @@ export function PrologueStage({
     })
   }, [mood])
 
-  const theater = THEATER.includes(stage)
-  const kids = KIDS.includes(stage)
-  const together = TOGETHER.includes(stage)
-  const fallen = stage === 'fall'
-  const tripped = stage === 'trip'
-  const omen = stage === 'omen' || tripped || fallen
-  // A queda (theater-fall.tsx): golpe da tesoura e corte no `trip`, as crianças escorregam no `fall`.
-  const cut = tripped || fallen
-  const fallPhase = tripped ? 'trip' : fallen ? 'fall' : null
-  const deathOn = stage === 'death' || stage === 'fire'
-  const fireOn = stage === 'fire' || stage === 'rise'
   const melissaOn = stage === 'mine' && melissa !== 'off'
-  const letterbox = LETTERBOX.includes(stage)
+  const letterbox = CENAS_TEATRO.includes(stage)
   const mineOn = stage === 'mine' || stage === 'phone'
   const mirrorOn = stage === 'void'
   // Salão do relógio (cena 3D-chave da Jornada): monta já no vazio (carrega escondido) e aparece com a Voz.
   const hallMounted = stage === 'void' || stage === 'voice'
   const hallOn = stage === 'voice'
 
-  const focus = (who: 'boy' | 'girl') =>
-    stage === 'boy' ? (who === 'boy' ? 1.12 : 0.92) : stage === 'girl' ? (who === 'girl' ? 1.12 : 0.92) : 1
-  const dim = (who: 'boy' | 'girl') => (stage === 'boy' && who === 'girl') || (stage === 'girl' && who === 'boy')
-  const solo = (who: 'boy' | 'girl') => ({
-    opacity: together ? 0 : dim(who) ? 0.45 : 1,
-    filter: dim(who) ? 'grayscale(1) brightness(0.7)' : 'none',
-    transform: `scale(${focus(who)})`,
-  })
-
   return (
     <div ref={root} className="absolute inset-0 overflow-hidden bg-black">
+      {/* O teatro de papel e o abismo: a cena toda é uma animação só (teatro/). Monta já no escuro, para carregar antes. */}
+      {(stage === 'dark' || CENAS_TEATRO.includes(stage)) && <TeatroPapel stage={stage} passo={passo} on={CENAS_TEATRO.includes(stage)} />}
       {/* Câmera: cada cena tem enquadramento próprio (empurra, aproxima, desce), com transição lenta. */}
       <div className="absolute inset-0 transition-transform duration-[2600ms] ease-[cubic-bezier(.33,0,.15,1)] motion-reduce:transition-none" style={{ transform: camera(stage), transformOrigin: '50% 55%' }}>
       {/* Escuridão / vazio: o sigilo acende devagar no fundo, poeira na luz que cai do alto. Luz em
@@ -220,131 +130,6 @@ export function PrologueStage({
           </div>
         </div>
         <Embers className="opacity-70" />
-      </Layer>
-
-      {/* Teatro de papel */}
-      <Layer on={theater}>
-        <div
-          data-theater=""
-          className={cn('absolute inset-0 transition-[filter] duration-1000', tripped && 'en-fall-shake')}
-          style={{ filter: omen ? 'grayscale(0.75) sepia(0.3) contrast(1.15) brightness(0.75)' : 'none' }}
-        >
-          {/* Cenário. Depois do golpe da tesoura, só a parte acima do rasgo fica; a faixa do chão cai (aba). */}
-          <div className="absolute inset-0" style={{ clipPath: cut ? CLIP_TOP : undefined }}>
-            <Wallpaper />
-          </div>
-          {tripped && (
-            <div className="en-fall-flap absolute inset-0 z-[1]" style={{ clipPath: CLIP_BOTTOM, transformOrigin: `50% ${CUT_Y}%` }}>
-              <Wallpaper />
-            </div>
-          )}
-
-          <Puppet
-            src="/images/prologue/girl.webp"
-            w={312}
-            h={706}
-            alt="A irmã, de laços vermelhos e vestido azul"
-            priority
-            style={{ left: kids ? '27%' : '-30%', bottom: '9%', height: 'min(60%, 72vw)', ...solo('girl') }}
-          />
-          <Puppet
-            src="/images/prologue/boy.webp"
-            w={242}
-            h={705}
-            alt="O irmão caçula, de boina e roupa de marinheiro"
-            swayDelay="-1.1s"
-            style={{ left: kids ? '58%' : '115%', bottom: '9%', height: 'min(55%, 66vw)', ...solo('boy') }}
-          />
-          {/* De mãos dadas. No golpe, a marionete dá lugar (sem transição) aos atores da queda, na mesma caixa. */}
-          <Puppet
-            src="/images/prologue/kids-hands.webp"
-            w={514}
-            h={693}
-            alt="Os dois irmãos de mãos dadas"
-            swayDelay="-0.6s"
-            style={{
-              left: '50%',
-              bottom: '9%',
-              height: 'min(60%, 72vw)',
-              opacity: together && !cut ? 1 : 0,
-              transform: 'translateX(-50%)',
-              ...(cut ? { transition: 'none' } : {}),
-            }}
-          />
-
-          {/* A tesoura balança no presságio; no golpe, sai do canto num tranco (quem desce é a dos atores). */}
-          <div
-            className={cn('absolute left-[18%] h-[52%] ease-out', cut ? 'transition-[top,opacity] duration-150' : 'transition-[top] duration-[1600ms]')}
-            style={{ top: cut ? '-70%' : omen ? '-12%' : '-75%', opacity: cut ? 0 : 1 }}
-          >
-            <div className="h-full origin-top animate-[pr-dangle_3s_ease-in-out_infinite]">
-              <Image src="/images/prologue/hand-scissors.png" alt="" width={312} height={718} className="h-full w-auto max-w-none" />
-            </div>
-          </div>
-
-          {fallPhase && <FallActors key={fallPhase} phase={fallPhase} rim={RIM_GOLD} />}
-        </div>
-        {fallPhase && <FallCut key={fallPhase} phase={fallPhase} />}
-        {/* clarão curto e vermelho no impacto (sai junto com o corte) */}
-        {tripped && <div className="en-fall-flash absolute inset-0 bg-[var(--dv-blood-deep)]" />}
-      </Layer>
-
-      {/* O abismo: a fenda de luz encolhe lá em cima, poeira sobe (queda), dois vultos pequenos giram no escuro. */}
-      <Layer on={stage === 'abyss'}>
-        {(stage === 'abyss' || stage === 'death') && (
-        <>
-        <div className="en-rift absolute left-1/2 top-[13%] h-[24%] w-[44%] -translate-x-1/2">
-          <div className="absolute -inset-[60%] bg-[radial-gradient(ellipse_26%_44%_at_50%_34%,color-mix(in_oklab,var(--dv-gold-bright)_20%,transparent),transparent_70%)]" />
-          <div className="absolute inset-0 bg-dv-gold-bright/85 blur-[0.6px] [clip-path:polygon(47%_0,57%_0,53%_20%,62%_38%,52%_60%,58%_100%,47%_72%,40%_47%,50%_27%)]" />
-        </div>
-        {ABYSS_STREAKS.map(([left, h, dur, delay], i) => (
-          <span
-            key={i}
-            className="en-streak absolute bottom-0 w-px bg-[linear-gradient(180deg,transparent,color-mix(in_oklab,var(--dv-text)_32%,transparent),transparent)]"
-            style={{ left: `${left}%`, height: `${h}%`, animationDuration: `${dur}ms`, animationDelay: `${delay}ms` }}
-          />
-        ))}
-        {(
-          [
-            ['/images/prologue/girl.webp', 312, 706, '34%', 'en-fall-a'],
-            ['/images/prologue/boy.webp', 242, 705, '56%', 'en-fall-b'],
-          ] as const
-        ).map(([src, w, h, left, anim]) => (
-          <div key={src} className={cn('absolute top-[34%] h-[15%]', anim)} style={{ left }}>
-            <Image src={src} alt="" width={w} height={h} className="h-full w-auto max-w-none brightness-0" style={{ filter: `brightness(0) ${RIM_GOLD}` }} />
-          </div>
-        ))}
-        </>
-        )}
-      </Layer>
-
-      {/* A morte */}
-      <Layer on={deathOn || stage === 'abyss'}>
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_40%_55%_at_50%_55%,color-mix(in_oklab,var(--dv-gold-bright)_14%,transparent),transparent_70%)]" />
-        <div
-          className="absolute left-1/2 h-[66%] -translate-x-1/2 transition-[bottom,opacity] duration-[1800ms] ease-out"
-          style={{ bottom: deathOn ? '12%' : '-60%', opacity: deathOn ? 1 : 0 }}
-        >
-          <div className="h-full origin-bottom animate-[pr-sway_6s_ease-in-out_infinite]">
-            <Image src="/images/prologue/death.webp" alt="A Morte estendendo a mão" width={469} height={717} className="h-full w-auto max-w-none" style={{ filter: `${RIM_GOLD} drop-shadow(0 0 40px rgba(0,0,0,0.9))` }} />
-          </div>
-        </div>
-      </Layer>
-
-      {/* Quem se reergueu */}
-      <Layer on={stage === 'rise'}>
-        <div
-          className="absolute left-1/2 h-[46%] -translate-x-1/2 transition-[bottom] duration-[3000ms] ease-out"
-          style={{ bottom: stage === 'rise' ? '16%' : '-50%' }}
-        >
-          <Image src="/images/prologue/girl.webp" alt="Uma silhueta pequena se levanta" width={312} height={706} className="h-full w-auto max-w-none brightness-0" />
-        </div>
-      </Layer>
-      <Layer on={fireOn} className="pointer-events-none">
-        <CelFire className={cn('h-[58%] transition-transform duration-[1400ms] ease-out', fireOn ? 'translate-y-0' : 'translate-y-full')} />
-        {/* tremor de luz quente do fogo e brasas: as cores originais (exceção à paleta pedida pelo dono) */}
-        <div className="absolute inset-0 animate-[devo-flicker_0.4s_steps(2)_infinite] bg-[#ff5a1f]/10 mix-blend-screen" />
-        <Embers className="opacity-90" />
       </Layer>
 
       {/* O salão do relógio: a luz que a Voz promete. Entra de longe (câmera recua) com uma badalada. */}
@@ -391,7 +176,7 @@ export function PrologueStage({
 
       {/* Mina */}
       <Layer on={mineOn}>
-        <div className="absolute -inset-[4%]" style={FAR}>
+        <div className="absolute -inset-[4%]">
           <div className="en-cam-far absolute inset-0">
             <Image
               src="/images/prologue/mine.webp"
@@ -474,7 +259,7 @@ export function PrologueStage({
 
       {/* Grade de cor comum a todas as cenas: sombra da noite só como atmosfera discreta (paleta do mármore). */}
       {/* (fora do fogo: as chamas mantêm as cores originais, sem o escurecimento da grade) */}
-      <div aria-hidden="true" className={cn('pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--dv-night)_18%,transparent),color-mix(in_oklab,var(--dv-night)_8%,transparent)_40%,color-mix(in_oklab,var(--dv-ink)_50%,transparent))] mix-blend-multiply transition-opacity duration-[1200ms]', fireOn && 'opacity-0')} />
+      <div aria-hidden="true" className={cn('pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--dv-night)_18%,transparent),color-mix(in_oklab,var(--dv-night)_8%,transparent)_40%,color-mix(in_oklab,var(--dv-ink)_50%,transparent))] mix-blend-multiply transition-opacity duration-[1200ms]', letterbox && 'opacity-0')} />
 
       {/* Abrir os olhos: pálpebras se afastam no primeiro quadro. */}
       {opening && (
@@ -488,7 +273,7 @@ export function PrologueStage({
 
       {/* Grão de papel e vinheta */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-[-10%] animate-[pr-grain_0.5s_steps(3)_infinite] opacity-[0.08] mix-blend-overlay [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:3px_3px]" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 shadow-[inset_0_0_180px_60px_rgba(0,0,0,0.85)]" />
+      {!letterbox && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_46%,transparent_52%,rgba(0,0,0,0.74))]" />}
     </div>
   )
 }

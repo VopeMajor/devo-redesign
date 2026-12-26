@@ -18,10 +18,14 @@ import { useDevo } from '../state/devo-store'
 import { EntradaButton } from '../landing/entrada-button'
 import { GlyphCard, GlyphSpark, toRoman } from '../kit/glyphs'
 import { PrologueStage } from './prologue-stage'
-import { FALL_IMPACT_MS } from './theater-fall'
+import { IMPACTO } from './teatro/cenas'
 import { AdvanceIndicator, ChoiceHeader, ChoiceStrip, DialogueShell, FalaRolo, SpeakerPlate, VnTopBar, useTypewriter } from './vn'
 
 const CHAR_MS = 28
+/** O som da tesoura sai no golpe, não no início do quadro. */
+const FALL_IMPACT_MS = IMPACTO * 1000
+/** Falas seguidas na mesma cena: a coreografia do teatro muda a cada uma. */
+const PASSO = PROLOGUE.map((b, i) => { let n = 0; while (i - n > 0 && PROLOGUE[i - n - 1].stage === b.stage) n++; return n })
 const FIRE_STAGES: StageId[] = ['fire', 'rise']
 const PAPER_STAGES: StageId[] = ['rumor', 'kids', 'boy', 'girl', 'hands', 'omen', 'trip', 'fall']
 const SPEAKER_NAME = { voice: '???', melissa: 'Melissa', system: 'DEVO · Sistema' } as const
@@ -45,7 +49,6 @@ const STAGE_TRACK: Partial<Record<StageId, PrologueTrack>> = {
   phone: 'mine',
 }
 const STAGE_SFX: Partial<Record<StageId, Sfx>> = {
-  rumor: 'curtain',
   kids: 'chirp',
   fall: 'fall',
   abyss: 'rumble',
@@ -58,6 +61,9 @@ const STAGE_SFX: Partial<Record<StageId, Sfx>> = {
 }
 
 const STAGE_SFX_AFTER: Partial<Record<StageId, [Sfx, number]>> = {
+  rumor: ['curtain', 900],
+  abyss: ['thud', 1080],
+  rise: ['thud', 660],
   void: ['shimmer', 420],
   voice: ['whisper', 1400],
   phone: ['tick', 300],
@@ -392,8 +398,10 @@ export function PrologueScreen({
     if (sfx) playSfx(sfx)
     // Segunda camada de som em alguns cortes: o espelho cintila depois de trincar; a Voz sussurra depois da badalada.
     const after = STAGE_SFX_AFTER[stage]
-    if (after) window.setTimeout(() => playSfx(after[0]), after[1])
-  }, [beat.stage, index])
+    const id = after ? window.setTimeout(() => playSfx(after[0]), after[1]) : 0
+    // avançou antes: o som atrasado morre com a cena
+    return () => window.clearTimeout(id)
+  }, [beat.stage]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     // O impacto da queda soa no golpe da tesoura (FALL_IMPACT_MS), não no início do quadro.
@@ -491,8 +499,10 @@ export function PrologueScreen({
   const lastActSfx = useRef(0)
   useEffect(() => {
     // o silvo da tesoura descendo, logo antes do impacto
-    if (slash) window.setTimeout(() => playSfx('slash'), FALL_IMPACT_MS - 150)
     if (glint) playSfx('shimmer')
+    if (!slash) return
+    const id = window.setTimeout(() => playSfx('slash'), FALL_IMPACT_MS - 150)
+    return () => window.clearTimeout(id)
   }, [index]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!actN || lastActSfx.current === actN) return
@@ -504,6 +514,7 @@ export function PrologueScreen({
     <main className="en-root relative h-dvh overflow-hidden bg-black text-dv-text">
       <PrologueStage
         stage={beat.stage}
+        passo={PASSO[index]}
         mood={mood}
         speaking={line?.who === 'melissa'}
         melissa={index >= FIRST_MELISSA ? 'on' : index === FIRST_MELISSA - 1 ? 'approach' : 'off'}
@@ -511,6 +522,9 @@ export function PrologueScreen({
         fala={fala}
         solta={!line}
       />
+
+      {/* A cena inteira aceita o toque para avançar (a caixa de fala continua sendo o botão). */}
+      {line && <div aria-hidden="true" className="absolute inset-0 z-[5]" onClick={advance} />}
 
       {/* Primeiro quadro: onde o jogador está. Entra quando os olhos abrem. */}
       {index === 0 && (
