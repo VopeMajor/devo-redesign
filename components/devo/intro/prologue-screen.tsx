@@ -19,13 +19,27 @@ import { EntradaButton } from '../landing/entrada-button'
 import { GlyphCard, GlyphSpark, toRoman } from '../kit/glyphs'
 import { PrologueStage } from './prologue-stage'
 import { IMPACTO } from './teatro/cenas'
+import { altDaCena } from './teatro/teatro-papel'
 import { AdvanceIndicator, ChoiceHeader, ChoiceStrip, DialogueShell, FalaRolo, SpeakerPlate, VnTopBar, useTypewriter } from './vn'
 
 const CHAR_MS = 28
 /** O som da tesoura sai no golpe, não no início do quadro. */
-const FALL_IMPACT_MS = IMPACTO * 1000
 /** Falas seguidas na mesma cena: a coreografia do teatro muda a cada uma. */
 const PASSO = PROLOGUE.map((b, i) => { let n = 0; while (i - n > 0 && PROLOGUE[i - n - 1].stage === b.stage) n++; return n })
+/** Sons do teatro, no gesto que os causa: [ms, som] por cena e fala. */
+const GESTOS: Record<string, [number, Sfx][]> = {
+  'omen:0': [[500, 'rumble']],
+  'omen:1': [[60, 'whoosh'], [800, 'slash']],
+  'trip:0': [[IMPACTO * 1000 - 150, 'slash'], [IMPACTO * 1000, 'crush']],
+  'fall:0': [[2450, 'whoosh']],
+  'abyss:0': [[1080, 'thud'], [1300, 'rumble']],
+  'death:0': [[150, 'bell']],
+  'death:1': [[450, 'whisper']],
+  'death:2': [[500, 'tick'], [1000, 'tick'], [1500, 'tick'], [2000, 'tick']],
+  'fire:0': [[150, 'ignite'], [900, 'crackle']],
+  'rise:0': [[60, 'crackle'], [680, 'thud'], [1640, 'thud']],
+  'rise:1': [[60, 'crackle'], [1150, 'thud'], [4350, 'shimmer']],
+}
 const FIRE_STAGES: StageId[] = ['fire', 'rise']
 const PAPER_STAGES: StageId[] = ['rumor', 'kids', 'boy', 'girl', 'hands', 'omen', 'trip', 'fall']
 const SPEAKER_NAME = { voice: '???', melissa: 'Melissa', system: 'DEVO · Sistema' } as const
@@ -51,10 +65,6 @@ const STAGE_TRACK: Partial<Record<StageId, PrologueTrack>> = {
 const STAGE_SFX: Partial<Record<StageId, Sfx>> = {
   kids: 'chirp',
   fall: 'fall',
-  abyss: 'rumble',
-  death: 'bell',
-  fire: 'ignite',
-  rise: 'crackle',
   void: 'crack',
   voice: 'toll',
   mine: 'drip',
@@ -62,8 +72,6 @@ const STAGE_SFX: Partial<Record<StageId, Sfx>> = {
 
 const STAGE_SFX_AFTER: Partial<Record<StageId, [Sfx, number]>> = {
   rumor: ['curtain', 900],
-  abyss: ['thud', 1080],
-  rise: ['thud', 660],
   void: ['shimmer', 420],
   voice: ['whisper', 1400],
   phone: ['tick', 300],
@@ -95,9 +103,9 @@ const STAGE_ACT: Partial<Record<StageId, Act>> = {
 }
 
 /** Cartão de ato: faixa diagonal corta a tela, número de impacto, sai na mesma direção. Não bloqueia toques. */
-function ActCard({ act }: { act: Act }) {
+function ActCard({ act, tarde = false }: { act: Act; tarde?: boolean }) {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[9%] z-40 h-36 overflow-hidden">
+    <div aria-hidden="true" className={cn('pointer-events-none absolute inset-x-0 top-[9%] z-40 h-36 overflow-hidden', tarde && 'en-act-tarde')}>
       <span className="en-act-band absolute inset-y-6 -left-[10%] w-[120%] bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--dv-ink)_92%,transparent)_12%,color-mix(in_oklab,var(--dv-ink)_92%,transparent)_88%,transparent)]">
         <span className="absolute inset-x-0 top-0 h-[2px] bg-dv-gold/80" />
         <span className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,#6b6357_20%,#bab09f_50%,#6b6357_80%,transparent)]" />
@@ -295,7 +303,7 @@ const TEAR_LEFT = `polygon(0 0, ${TEAR_LINE.map(([x, y]) => `${x}% ${y}%`).join(
 const TEAR_RIGHT = `polygon(100% 0, ${TEAR_LINE.map(([x, y]) => `${x}% ${y}%`).join(', ')}, 100% 100%)`
 
 /** Caixa do ato I: papel creme pautado, levemente torto, com costura tracejada. */
-function PaperBox({ text, done, live = false }: { text: string; done: boolean; live?: boolean }) {
+function PaperBox({ text, done }: { text: string; done: boolean }) {
   return (
     <span className="relative block -rotate-[0.6deg]">
       <span
@@ -304,7 +312,7 @@ function PaperBox({ text, done, live = false }: { text: string; done: boolean; l
       />
       <span aria-hidden="true" className="pointer-events-none absolute inset-[8px] border border-dashed border-dv-paper-ink/25" />
       <span className="relative block px-6 pb-4 pt-5">
-        <span aria-live={live ? 'polite' : undefined} className="block min-h-[3.25rem] text-pretty font-body text-[18px] leading-relaxed text-dv-paper-ink">
+        <span className="block min-h-[3.25rem] text-pretty font-body text-[18px] leading-relaxed text-dv-paper-ink">
           {text}
         </span>
         <span className="mt-1 flex justify-end">
@@ -404,24 +412,20 @@ export function PrologueScreen({
   }, [beat.stage]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    // O impacto da queda soa no golpe da tesoura (FALL_IMPACT_MS), não no início do quadro.
-    let impact = 0
-    if (beat.kind === 'line' && beat.sfx === 'crush' && replies.length === 0) {
-      const sfx = beat.sfx
-      impact = window.setTimeout(() => playSfx(sfx), FALL_IMPACT_MS)
-    } else if (beat.kind === 'line' && beat.sfx && replies.length === 0) playSfx(beat.sfx)
-    if (beat.kind === 'line' && beat.auto) {
-      const id = window.setTimeout(next, beat.auto)
-      return () => {
-        window.clearTimeout(id)
-        window.clearTimeout(impact)
-      }
-    }
-    return () => window.clearTimeout(impact)
-  }, [beat, next, replies.length])
+    if (beat.kind !== 'line' || replies.length > 0) return
+    if (beat.sfx && beat.sfx !== 'crush') playSfx(beat.sfx)
+    // avançou antes: os sons que faltavam morrem com a cena
+    const ids = (GESTOS[`${beat.stage}:${PASSO[index]}`] ?? []).map(([ms, som]) => window.setTimeout(() => playSfx(som), ms))
+    if (beat.auto) ids.push(window.setTimeout(next, beat.auto))
+    return () => ids.forEach((i) => window.clearTimeout(i))
+  }, [beat, index, next, replies.length])
 
+  // o golpe da tesoura não pode ser pulado por um toque duplo: só depois do impacto
+  const chegou = useRef(0)
+  useEffect(() => { chegou.current = performance.now() }, [index])
   const advance = useCallback(() => {
     if (!line) return
+    if (beat.stage === 'trip' && performance.now() - chegou.current < IMPACTO * 1000 + 250) return
     if (!done) return finish()
     playSfx('click')
     if (replies.length > 0) {
@@ -492,22 +496,18 @@ export function PrologueScreen({
   // Momentos-evento do roteiro (metadado `sfx` das falas): item recebido, revelação, impacto.
   const itemGet = beat.kind === 'line' && beat.sfx === 'card' && replies.length === 0
   const glint = beat.kind === 'line' && beat.sfx === 'reveal' && replies.length === 0
-  const slash = beat.kind === 'line' && beat.sfx === 'crush'
 
   // Momentos fortes da cutscene: golpe da queda (o corte vermelho está no palco), brilho do aparelho, entrada de cada ato.
   const actN = act?.n ?? 0
   const lastActSfx = useRef(0)
   useEffect(() => {
-    // o silvo da tesoura descendo, logo antes do impacto
     if (glint) playSfx('shimmer')
-    if (!slash) return
-    const id = window.setTimeout(() => playSfx('slash'), FALL_IMPACT_MS - 150)
-    return () => window.clearTimeout(id)
   }, [index]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!actN || lastActSfx.current === actN) return
     lastActSfx.current = actN
-    playSfx('thud')
+    // no Ato II a queda continua sem corte: o baque é o dos corpos, e o cartão vem depois
+    if (actN !== 2) playSfx('thud')
   }, [actN])
 
   return (
@@ -523,6 +523,11 @@ export function PrologueScreen({
         solta={!line}
       />
 
+      {/* Leitor de tela: a fala inteira de uma vez (ou o que acontece na cena, quando não há fala). */}
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {text ? `${speaker ? `${SPEAKER_NAME[speaker]}: ` : ''}${text}` : beat.kind === 'line' ? altDaCena(beat.stage, PASSO[index]) : ''}
+      </p>
+
       {/* A cena inteira aceita o toque para avançar (a caixa de fala continua sendo o botão). */}
       {line && <div aria-hidden="true" className="absolute inset-0 z-[5]" onClick={advance} />}
 
@@ -536,8 +541,8 @@ export function PrologueScreen({
       )}
 
       {glint && <div key={`glint-${index}`} aria-hidden="true" className="en-glint pointer-events-none absolute inset-0 z-20 bg-[radial-gradient(circle_at_50%_40%,rgba(241,240,238,0.55),color-mix(in_oklab,var(--dv-amethyst)_22%,transparent)_30%,transparent_60%)]" />}
-      {act && <div key={`cut-${act.n}`} aria-hidden="true" className="en-cut pointer-events-none absolute inset-0 z-[35] bg-black" />}
-      {act && <ActCard key={`act-${act.n}`} act={act} />}
+      {act && act.n !== 2 && <div key={`cut-${act.n}`} aria-hidden="true" className="en-cut pointer-events-none absolute inset-0 z-[35] bg-black" />}
+      {act && <ActCard key={`act-${act.n}`} act={act} tarde={act.n === 2} />}
 
       <VnTopBar
         skipLabel="Pular prólogo"
@@ -556,7 +561,7 @@ export function PrologueScreen({
       {/* (some nos quadros sem fala, como o golpe da queda; no fogo fica leve, para as chamas manterem a cor original) */}
       <div aria-hidden="true" className={cn('pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[46%] bg-gradient-to-t from-black/90 via-black/55 to-transparent transition-opacity duration-300', beat.kind === 'line' && !text ? 'opacity-0' : FIRE_STAGES.includes(beat.stage) && 'opacity-40')} />
 
-      <div className="absolute inset-x-0 bottom-0 z-20 mx-auto flex w-full max-w-3xl flex-col gap-2.5 px-4 pb-[max(env(safe-area-inset-bottom),1.25rem)] lg:pb-10">
+      <div className={cn('absolute inset-x-0 bottom-0 z-20 mx-auto flex w-full max-w-3xl flex-col gap-2.5 px-4 pb-[max(env(safe-area-inset-bottom),1.25rem)] lg:pb-10', beat.stage === 'mine' && index >= FIRST_MELISSA - 1 && 'en-lado')}>
         {itemGet && (
           <div key={`item-${index}`} aria-hidden="true" className="en-item mb-2 flex items-center gap-3 self-start border-l-[3px] border-dv-gold bg-[linear-gradient(90deg,color-mix(in_oklab,var(--dv-gold-deep)_90%,transparent),color-mix(in_oklab,var(--dv-ink-2)_92%,transparent))] py-2 pl-3 pr-5 shadow-[0_10px_24px_rgba(0,0,0,0.6)] [clip-path:polygon(0_0,100%_0,calc(100%-12px)_100%,0_100%)]">
             <GlyphCard className="size-6 text-dv-gold-bright" />
@@ -581,22 +586,21 @@ export function PrologueScreen({
 
         {line && text && (
           <button
-            key={`${index}-${replies.length}`}
             ref={setFala}
             type="button"
             onClick={advance}
             aria-label={done ? 'Continuar' : 'Mostrar texto completo'}
-            className={cn('en-box-in dv-focus relative block w-full text-left', speaker && 'mt-6', index === 0 && 'en-after-eyes', tear && 'en-box-late')}
+            className={cn('dv-focus relative block w-full text-left', speaker && 'mt-6')}
           >
+            <span key={`${index}-${replies.length}`} className={cn('en-box-in block', index === 0 && 'en-after-eyes', tear && 'en-box-late')}>
             {paper ? (
-              <PaperBox text={text.slice(0, shown)} done={done} live />
+              <PaperBox text={text.slice(0, shown)} done={done} />
             ) : (
               <DialogueShell tone={speaker === 'melissa' ? 'cobalt' : 'gold'}>
                 {speaker && <SpeakerPlate key={speaker} name={SPEAKER_NAME[speaker]} tone={SPEAKER_TONE[speaker]} />}
                 <span className={cn('block px-6 pb-3', speaker ? 'pt-7' : 'pt-5 text-center')}>
                   <FalaRolo>
                     <span
-                      aria-live="polite"
                       className={cn(
                         'block min-h-[3.25rem] text-pretty font-body leading-relaxed text-dv-text',
                         speaker ? 'text-[17px]' : 'text-[17px] italic text-dv-text-2',
@@ -617,6 +621,7 @@ export function PrologueScreen({
                 </span>
               </DialogueShell>
             )}
+            </span>
           </button>
         )}
 

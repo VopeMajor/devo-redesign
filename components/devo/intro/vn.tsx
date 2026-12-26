@@ -70,7 +70,7 @@ export function SpeakerPlate({ name, title, tone = 'cobalt', avatar }: { name: s
         <span className="flex min-w-0 skew-x-[14deg] items-center gap-2.5 whitespace-nowrap">
           {tone === 'system' && <span className="size-1.5 shrink-0 rotate-45 bg-dv-amethyst shadow-[0_0_6px_rgb(var(--dv-amethyst-rgb)/0.8)]" />}
           <span className={cn('shrink-0 font-display text-[15px] font-semibold uppercase tracking-[0.18em]', PLATE_NAME[tone])}>{name}</span>
-          {title && <span className="min-w-0 truncate pr-1 font-body text-[13px] italic text-dv-text-3">{title}</span>}
+          {title && <span className="min-w-0 truncate pr-1 font-body text-[13px] italic max-[359px]:hidden text-dv-text-3">{title}</span>}
         </span>
       </span>
     </span>
@@ -227,8 +227,8 @@ export function ChoiceHeader({ children }: { children: ReactNode }) {
 /** Barra superior da encenação: capítulo à esquerda; som e "pular" à direita (discretos, ≥44px). */
 export function VnTopBar({ chapter, skipLabel, onSkip }: { chapter: ReactNode; skipLabel: string; onSkip: () => void }) {
   return (
-    <div className="dv-safe-top pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between bg-gradient-to-b from-black/70 to-transparent px-4 pb-8">
-      <div className="pointer-events-auto min-w-0 flex-1 pr-2 pt-3">{chapter}</div>
+    <div className="dv-safe-top pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between bg-gradient-to-b from-black/70 to-transparent px-4 pb-8 [@media(max-height:520px)]:from-black/90 [@media(max-height:520px)]:via-black/70">
+      <div className="pointer-events-auto min-w-0 flex-1 overflow-hidden pr-2 pt-3">{chapter}</div>
       <div className="pointer-events-auto flex shrink-0 items-center">
         <SoundToggle compact className="min-h-11 min-w-11 justify-center text-dv-text-2 hover:text-dv-text" />
         <button
@@ -237,7 +237,7 @@ export function VnTopBar({ chapter, skipLabel, onSkip }: { chapter: ReactNode; s
             playSfx('whoosh')
             onSkip()
           }}
-          className="dv-focus group flex min-h-11 items-center gap-2 whitespace-nowrap px-2 font-mono text-[11px] uppercase tracking-[0.18em] text-dv-text-2 transition-colors hover:text-dv-text"
+          className="dv-focus group flex min-h-11 items-center gap-2 whitespace-nowrap px-2 font-mono text-[11px] uppercase tracking-[0.18em] text-dv-text-2 transition-colors hover:text-dv-text max-[359px]:px-1 max-[359px]:tracking-[0.04em]"
         >
           {skipLabel}
           <GlyphArrow className="size-4 transition-transform group-hover:translate-x-0.5" />

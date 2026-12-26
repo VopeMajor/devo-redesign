@@ -1,10 +1,12 @@
 /* Desenho do teatro de papel (canvas 2D). As peças saem de scripts/dev/recortar-teatro.py. */
 import PECAS from './pecas.json'
 import type { Pose, Quadro } from './cenas'
+import { alcancar, braco, type Braco } from './membros'
 import { pisca, rosto, type Feicao, type ROSTOS } from './rostos'
+import { silhueta } from './silhueta'
 
 type Nome = keyof typeof PECAS
-export type Arte = { peca: Record<Nome, HTMLImageElement>; escuro: Partial<Record<Nome, HTMLCanvasElement>>; ouro: Partial<Record<Nome, HTMLCanvasElement>> }
+export type Arte = { peca: Record<Nome, HTMLImageElement | HTMLCanvasElement>; escuro: Partial<Record<Nome, HTMLCanvasElement>>; ouro: Partial<Record<Nome, HTMLCanvasElement>> }
 const PASTA = '/images/prologue/t/'
 const RAD = Math.PI / 180
 const TINTA = '#3a2b24'
@@ -15,10 +17,12 @@ const acaso = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.545
 export async function carregar(): Promise<Arte> {
   const nomes = Object.keys(PECAS) as Nome[]
   const peca = {} as Arte['peca']
-  await Promise.all(nomes.map(async (n) => { const i = new Image(); i.src = `${PASTA}${n}.webp`; peca[n] = i; await i.decode().catch(() => {}) }))
-  const chapa = (n: Nome, cor: string) => { const c = document.createElement('canvas'), i = peca[n]; c.width = i.naturalWidth || 1; c.height = i.naturalHeight || 1; const x = c.getContext('2d')!; x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = cor; x.fillRect(0, 0, c.width, c.height); return c }
+  // peça que não carregou (rede ruim): tenta outra vez; se falhar de novo, vira um recorte vazio e a cena segue
+  const uma = async (n: Nome) => { const i = new Image(); i.src = `${PASTA}${n}.webp`; await i.decode(); return i }
+  await Promise.all(nomes.map(async (n) => { peca[n] = await uma(n).catch(() => uma(n)).catch(() => { const c = document.createElement('canvas'); c.width = c.height = 1; return c }) }))
+  const chapa = (n: Nome, cor: string) => { const c = document.createElement('canvas'), i = peca[n]; c.width = i.width || 1; c.height = i.height || 1; const x = c.getContext('2d')!; x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = cor; x.fillRect(0, 0, c.width, c.height); return c }
   const escuro: Arte['escuro'] = {}, ouro: Arte['ouro'] = {}
-  for (const n of nomes) if (/^(irma|cacula|par)-/.test(n)) { escuro[n] = chapa(n, '#0c0b0f'); if (!n.startsWith('par')) ouro[n] = chapa(n, '#e9dcc0') }
+  for (const n of nomes) if (/^(irma|cacula|par|a|b)-/.test(n)) { escuro[n] = chapa(n, '#0c0b0f'); ouro[n] = chapa(n, '#e9dcc0') }
   return { peca, escuro, ouro }
 }
 
@@ -38,6 +42,13 @@ function pec(x: Ctx, a: Arte, n: Nome, giro: number, z: number, rim: boolean, dx
   x.restore()
 }
 
+const OURO = '#e9dcc0'
+/** Braço vivo dentro do boneco, com o mesmo contorno de luz das peças. */
+function membro(x: Ctx, ox: number, oy: number, a1: number, a2: number, b: Braco, z: number) {
+  x.save(); if (SO_LUZ) { x.globalAlpha *= 0.75; x.translate(RIM[0], RIM[1]) }
+  braco(x, ox, oy, a1, a2, b, z, SO_LUZ ? OURO : null); x.restore()
+}
+
 const PE_I = { x: 172, y: 700 }, PE_C = { x: 108, y: 699 }, PE_P = { x: 257, y: 690 }, DESCE = 176
 function irma(x: Ctx, a: Arte, p: Pose, q: Quadro, chao: number, T: number) {
   if (p.iv < 0.02 || p.ia < 0.02) return
@@ -47,8 +58,8 @@ function irma(x: Ctx, a: Arte, p: Pose, q: Quadro, chao: number, T: number) {
   SO_LUZ = luz
   if (d < DESCE * 0.96) { pec(x, a, 'irma-perna-d', p.id, z, luz, 0, d * 0.1); pec(x, a, 'irma-perna-e', p.ie, z, luz, 0, d * 0.1) }
   const r = Math.sin(T * 1.9) * 1.2 * v
-  pec(x, a, 'irma-corpo', 0, z, luz, 0, d - r); pec(x, a, 'irma-braco', p.ib + Math.sin(T * 1.6 - 0.6) * 1.6 * v, z, luz, 0, d - r)
-  pec(x, a, 'irma-cabeca', p.ic + Math.sin(T * 1.3 - 0.5) * 1.3 * v, z, luz, 0, d - r, { abre: p.olho * (1 - pisca(T, 0)), riso: 0, medo: 0, ox: p.lix, oy: p.liy }, T)
+  pec(x, a, 'irma-corpo', 0, z, luz, 0, d - r); membro(x, 107, 184 + d - r, -15 + p.ib + Math.sin(T * 1.6 - 0.6) * 1.6 * v, 9 + p.io + Math.sin(T * 1.6 - 1.2) * 1.4 * v, { c1: 92, c2: 88, larg: 47, mao: p.io > 8 ? 'alcanca' : 'solta', lado: p.io > 8 ? -1 : 1 }, z)
+  pec(x, a, 'irma-cabeca', p.ic + Math.sin(T * 1.3 - 0.5) * 1.3 * v, z, luz, 0, d - r, { abre: p.olho * p.iolho * (1 - pisca(T, 0)), riso: p.iriso, medo: 0, ox: p.lix, oy: p.liy }, T)
   }
   x.restore()
 }
@@ -60,21 +71,51 @@ function cacula(x: Ctx, a: Arte, p: Pose, q: Quadro, chao: number, T: number) {
   SO_LUZ = luz
   pec(x, a, 'cacula-perna-d', p.cd, z, luz, 0, d * 0.1); pec(x, a, 'cacula-perna-e', p.ce, z, luz, 0, d * 0.1)
   const r = Math.sin(T * 2.2 + 1) * 1.3 * v
-  pec(x, a, 'cacula-braco', p.cb + Math.sin(T * 1.8 + 1) * 1.8 * v, z, luz, 0, d - r); pec(x, a, 'cacula-corpo', 0, z, luz, 0, d - r)
+  membro(x, 48, 240 + d - r, -9 + p.cb + Math.sin(T * 1.8 + 1) * 1.8 * v, 6 + p.co, { c1: 78, c2: 78, larg: 42, marinho: true, mao: p.co > 14 ? 'punho' : 'solta', lado: 1 }, z); pec(x, a, 'cacula-corpo', 0, z, luz, 0, d - r)
   pec(x, a, 'cacula-cabeca', p.cc + Math.sin(T * 1.5 + 1.4) * 1.5 * v, z, luz, 0, d - r, { abre: p.olho * (1 - pisca(T, 2)), riso: 0, medo: 0, ox: p.lcx, oy: p.lcy }, T)
   }
   x.restore()
 }
+const rostoA = (p: Pose, T: number): Feicao => ({ abre: p.olho * (1 - pisca(T, 1) * (1 - p.sustoa)), riso: p.riso * (1 - p.sustoa), medo: p.sustoa, ox: p.lax, oy: p.lay })
+const rostoB = (p: Pose, T: number): Feicao => ({ abre: p.olho * (1 - pisca(T, 3) * (1 - Math.max(p.sustob, p.cerra))), riso: p.riso2 * (1 - p.sustob) * (1 - p.cerra), medo: p.sustob, cerra: p.cerra, ox: p.lbx, oy: p.lby })
 function par(x: Ctx, a: Arte, p: Pose, q: Quadro, chao: number, T: number) {
-  if (p.pv < 0.02) return
+  if (p.pv < 0.02 || p.solto > 0.02) return
   const s = (q.hb / 706) * p.ps, z = p.pz, r = Math.sin(T * 1.9) * 1.1
-  const f = (s: number, riso: number): Feicao => ({ abre: 1 - pisca(T, s) * (1 - p.susto), riso: riso * (1 - p.susto), medo: p.susto, ox: p.lpx, oy: p.lpy })
+  const ga = rostoA(p, T), gb = rostoB(p, T)
   x.save(); x.translate(p.px, chao - p.py)
   const h = 380 * s; x.translate(0, -h); x.rotate(p.pr * RAD); x.translate(0, h); x.scale(s * p.pv, s); x.translate(-PE_P.x, -PE_P.y)
   pec(x, a, 'par-perna-1', p.p1, z, false); pec(x, a, 'par-perna-2', p.p2, z, false); pec(x, a, 'par-perna-3', p.p3, z, false); pec(x, a, 'par-perna-4', p.p4, z, false)
   pec(x, a, 'par-corpo', 0, z, false, 0, -r)
-  pec(x, a, 'par-cabeca-a', p.pc + Math.sin(T * 1.2) * 1.1, z, false, 0, -r, f(1, p.riso), T); pec(x, a, 'par-cabeca-b', p.pd + Math.sin(T * 1.4 + 1) * 1.2, z, false, 0, -r, f(3, p.riso2), T)
+  pec(x, a, 'par-cabeca-a', p.pc + Math.sin(T * 1.2) * 1.1, z, false, 0, -r, ga, T); pec(x, a, 'par-cabeca-b', p.pd + Math.sin(T * 1.4 + 1) * 1.2, z, false, 0, -r, gb, T)
   x.restore()
+}
+
+/** Os dois soltos (queda e abismo): cada um gira pelo meio do corpo; os braços de dentro procuram a mão um do outro. */
+const MEIO_A = [137, 340] as const, MEIO_B = [411, 360] as const
+function dupla(x: Ctx, a: Arte, p: Pose, q: Quadro, T: number) {
+  if (p.solto < 0.02) return
+  const h = q.hb / 706, A = { x: p.ax, y: q.chao - p.ay, r: p.ar, s: h * p.ae, m: MEIO_A }, B = { x: p.bx, y: q.chao - p.by, r: p.br, s: h * p.be, m: MEIO_B }
+  const tela = (d: typeof A | typeof B, u: number, v: number) => { const c = Math.cos(d.r * RAD), s = Math.sin(d.r * RAD), a0 = (u - d.m[0]) * d.s, b0 = (v - d.m[1]) * d.s; return [d.x + a0 * c - b0 * s, d.y + a0 * s + b0 * c] }
+  const oa = tela(A, 186, 198), ob = tela(B, 356, 260), n = Math.hypot(ob[0] - oa[0], ob[1] - oa[1]) || 1, ux = (ob[0] - oa[0]) / n, uy = (ob[1] - oa[1]) / n, mx = (oa[0] + ob[0]) / 2, my = (oa[1] + ob[1]) / 2 + p.mqy * q.hb, sp = (p.sep * q.hb) / 2
+  const mira = (d: typeof A | typeof B, o: number[], tx: number, ty: number, dobra: 1 | -1) => { const c = Math.cos(-d.r * RAD), s = Math.sin(-d.r * RAD), a0 = (tx - o[0]) / d.s, b0 = (ty - o[1]) / d.s; return alcancar(a0 * c - b0 * s, a0 * s + b0 * c, 88, 122, dobra) }
+  const na = mira(A, oa, mx - ux * sp, my - uy * sp, 1), nb = mira(B, ob, mx + ux * sp, my + uy * sp, -1), mao = p.sep < 0.012 ? 'punho' : p.vento > 0.2 ? 'alcanca' : 'solta', fl = p.vento
+  const vento = (r: number, min: number, max: number) => { let g = 180 - r; while (g < min - 60) g += 360; while (g > max + 60) g -= 360; return lim(g, min, max) * fl * 0.86 }
+  const corpo = (d: typeof A | typeof B, z: number, f: () => void) => { giraRim(d.r); x.save(); x.translate(d.x, d.y); x.rotate(d.r * RAD); x.scale(d.s, d.s); x.translate(-d.m[0], -d.m[1]); for (const luz of z > 0.45 ? [true, false] : [false]) { SO_LUZ = luz; f() } SO_LUZ = false; x.restore() }
+  corpo(A, p.az, () => {
+    const z = p.az, l = SO_LUZ
+    pec(x, a, 'a-mecha-e', vento(p.ar, 0, 165) + Math.sin(T * 9) * 7 * fl, z, l); pec(x, a, 'a-mecha-d', vento(p.ar, -165, 0) + Math.sin(T * 8.3 + 1) * 7 * fl, z, l)
+    membro(x, 88, 198, p.a1o + Math.sin(T * 7) * 6 * fl, p.a1c + Math.sin(T * 6.2 + 1) * 8 * fl, { c1: 88, c2: 84, larg: 44, mao: fl > 0.2 ? 'aberta' : 'solta', lado: 1 }, z); membro(x, 186, 198, na[0], na[1], { c1: 88, c2: 84, larg: 44, mao, lado: -1 }, z)
+    pec(x, a, 'par-perna-1', p.ap + Math.sin(T * 7) * 7 * fl, z, l); pec(x, a, 'par-perna-2', p.aq + Math.sin(T * 6 + 1) * 7 * fl, z, l)
+    // a saia enche de ar na queda
+    x.save(); x.translate(137, 288); x.rotate(Math.sin(T * 6.4) * 2.5 * fl * RAD); x.scale(1 + (0.13 + Math.sin(T * 8) * 0.03) * fl, 1 - 0.17 * fl); x.translate(-137, -288); pec(x, a, 'a-saia', 0, z, l); x.restore()
+    pec(x, a, 'a-corpo', 0, z, l); pec(x, a, 'par-cabeca-a', p.ac, z, l, 0, 0, rostoA(p, T), T)
+  })
+  corpo(B, p.bz, () => {
+    const z = p.bz, l = SO_LUZ
+    membro(x, 467, 260, p.b2o + Math.sin(T * 7.4 + 2) * 6 * fl, p.b2c + Math.sin(T * 6.8) * 8 * fl, { c1: 84, c2: 82, larg: 42, marinho: true, mao: fl > 0.2 ? 'aberta' : 'solta', lado: -1 }, z); membro(x, 356, 260, nb[0], nb[1], { c1: 88, c2: 84, larg: 42, marinho: true, mao, lado: 1 }, z)
+    pec(x, a, 'par-perna-3', p.bp + Math.sin(T * 7 + 2) * 7 * fl, z, l); pec(x, a, 'par-perna-4', p.bq + Math.sin(T * 6.4) * 7 * fl, z, l)
+    pec(x, a, 'b-corpo', 0, z, l); pec(x, a, 'par-cabeca-b', p.bc, z, l, 0, 0, rostoB(p, T), T)
+  })
 }
 
 const sombraChao = (x: Ctx, cx: number, y: number, w: number, f: number) => { if (f < 0.02) return; x.fillStyle = `rgba(30,18,14,${0.42 * f})`; x.beginPath(); x.ellipse(cx, y + 2, w, w * 0.16, 0, 0, 7); x.fill() }
@@ -97,6 +138,18 @@ function sol(x: Ctx, cx: number, cy: number, r: number, T: number) {
 }
 
 /** O pano: dobras de cima a baixo; aberto, prende na cintura com o cordão dourado. */
+let PANOS: { chave: string; c: [HTMLCanvasElement, HTMLCanvasElement] } | null = null
+/** Cortina aberta e parada: usa a imagem pronta, só com um balanço leve. */
+function cortina(x: Ctx, q: Quadro, p: Pose, T: number, yb: number) {
+  if (p.cortina < 0.999 || p.barra < 0.999) { pano(x, q, -1, p, T, yb); pano(x, q, 1, p, T, yb); return }
+  const chave = `${q.W}x${q.H}x${q.d}`, L = Math.ceil(q.W * (q.retrato ? 0.125 : 0.145) * 1.75 + 40)
+  if (PANOS?.chave !== chave) {
+    const faz = (lado: 1 | -1) => { const c = document.createElement('canvas'); c.width = Math.ceil(L * q.d); c.height = Math.ceil((yb + 40) * q.d); const y = c.getContext('2d')!; y.scale(q.d, q.d); if (lado > 0) y.translate(L - q.W, 0); pano(y, q, lado, p, 0, yb); return c }
+    PANOS = { chave, c: [faz(-1), faz(1)] }
+  }
+  const b = 1 + Math.sin(T * 0.9) * 0.012, b2 = 1 + Math.sin(T * 0.9 + 1.4) * 0.012
+  x.drawImage(PANOS.c[0], 0, 0, L * b, yb + 40); x.drawImage(PANOS.c[1], q.W - L * b2, 0, L * b2, yb + 40)
+}
 function pano(x: Ctx, q: Quadro, lado: 1 | -1, p: Pose, T: number, yb: number) {
   const { W, retrato } = q, cw = W * (retrato ? 0.125 : 0.145), N = retrato ? 8 : 14, base = yb, passo = base / 18
   const borda = (y: number) => {
@@ -222,6 +275,8 @@ export function desenhar(x: Ctx, a: Arte, p: Pose, q: Quadro, T: number) {
   const tr = p.treme * (q.retrato ? 7 : 10), tx = tr ? Math.sin(T * 71) * tr : 0, ty = tr ? Math.cos(T * 83) * tr * 0.8 : 0
   if (p.teatro > 0.02) teatro(x, a, p, q, T, tx, ty)
   if (p.abismo > 0.01) abismo(x, a, p, q, T, tx, ty)
+  // na queda os dois ficam por cima dos dois mundos, numa trajetória só
+  if (p.teatro >= 0.5 && p.borda < 0.5) dupla(x, a, p, q, T)
   if (p.borda > 0.01) subida(x, a, p, q, T, tx, ty)
   // moldura de luz, igual em todas as cenas
   const v = x.createRadialGradient(W / 2, H * 0.46, Math.min(W, H) * 0.35, W / 2, H * 0.46, Math.hypot(W, H) * 0.62); v.addColorStop(0, 'rgba(8,5,6,0)'); v.addColorStop(1, 'rgba(8,5,6,.72)'); x.fillStyle = v; x.fillRect(0, 0, W, H)
@@ -242,7 +297,7 @@ function teatro(x: Ctx, a: Arte, p: Pose, q: Quadro, T: number, tx: number, ty: 
   const e = retrato ? 0.62 : 1; x.beginPath(); x.moveTo(-W * 0.2, Y(452)); x.bezierCurveTo(cx - 260 * k * e, Y(396), cx - 130 * k * e, Y(420), cx - 14 * k * e, Y(449)); x.bezierCurveTo(cx + 40 * k * e, Y(436), cx + 60 * k * e, Y(398), cx + 130 * k * e, Y(402)); x.bezierCurveTo(cx + 220 * k * e, Y(410), cx + 260 * k * e, Y(380), W * 1.2, Y(392)); x.lineTo(W * 1.2, Y(560)); x.lineTo(-W * 0.2, Y(560)); x.closePath(); x.fill(); x.stroke()
   const rs = retrato ? W * 0.075 : 38 * k * 0.8, sy = mix(-rs * 3, retrato ? Y(322) : Y(262), p.sol)
   sol(x, cx + (retrato ? W * 0.115 : 60 * k), sy, rs, T)
-  nuvem(x, cx - (retrato ? W * 0.12 : 105 * k) + Math.sin(T * 0.16) * 12, mix(-60, Y(retrato ? 372 : 300), lim(p.sol)), (retrato ? 0.62 : 0.95) * k); nuvem(x, cx + (retrato ? W * 0.2 : 128 * k) + Math.sin(T * 0.13 + 2) * 15, mix(-60, Y(retrato ? 352 : 276), lim(p.sol)), (retrato ? 0.52 : 0.72) * k, -1)
+  nuvem(x, cx - (retrato ? W * 0.02 : 28 * k) + Math.sin(T * 0.16) * 12, mix(-60, Y(retrato ? 330 : 236), lim(p.sol)), (retrato ? 0.62 : 0.95) * k); nuvem(x, cx + (retrato ? W * 0.2 : 128 * k) + Math.sin(T * 0.13 + 2) * 15, mix(-60, Y(retrato ? 352 : 276), lim(p.sol)), (retrato ? 0.52 : 0.72) * k, -1)
   x.restore()
   x.save(); cam(0.8)
   const pc = (n: Nome, ax: number, ay: number, kk = k) => { const m = PECAS[n]; x.drawImage(a.peca[n], ax, ay, m.w * kk, m.h * kk) }
@@ -264,7 +319,7 @@ function teatro(x: Ctx, a: Arte, p: Pose, q: Quadro, T: number, tx: number, ty: 
     asa('asa-e1', cx - b1 - w1 - saiu, Y(572)); asa('asa-d1', cx + b1 + saiu, Y(572)); asa('asa-e2', cx - b2 - w2 - saiu * 1.4, Y(609)); asa('asa-d2', cx + b2 + saiu * 1.4, Y(609))
   }
   // a tesoura chega primeiro como sombra no pano de fundo
-  const tam = Math.min(H * 0.86, W * (retrato ? 1.5 : 0.7))
+  const tam = Math.min(H * 0.86, W * (retrato ? 1.74 : 0.7))
   if (p.sombra > 0.01) { x.save(); x.globalAlpha *= 0.5 * p.sombra; x.globalCompositeOperation = 'multiply'; x.fillStyle = '#6b5f66'; const yy = mix(-H * 0.2, chao - hb * 0.72, p.sombra), s = (tam / 718) * 1.25; x.translate(cx + Math.sin(T * 0.8) * 8, yy); x.scale(s, s); x.rotate(0.06 + Math.sin(T * 0.8) * 0.02)
     for (const g of [-1, 1]) { x.save(); x.rotate(g * 0.27); x.beginPath(); x.moveTo(-15, -30); x.lineTo(15, -30); x.quadraticCurveTo(15, 120, 0, 232); x.quadraticCurveTo(-15, 120, -15, -30); x.fill(); x.restore(); x.beginPath(); x.lineWidth = 20; x.strokeStyle = '#6b5f66'; x.ellipse(g * 104, -178, 40, 62, g * 0.5, 0, 7); x.stroke(); x.beginPath(); x.lineWidth = 24; x.moveTo(0, 0); x.lineTo(g * 74, -128); x.stroke() }
     x.beginPath(); x.moveTo(-62, -320); x.lineTo(62, -320); x.lineTo(92, -210); x.quadraticCurveTo(60, -96, 0, -120); x.quadraticCurveTo(-60, -96, -92, -210); x.fill(); x.fillRect(-60, -900, 120, 590); x.restore() }
@@ -279,7 +334,7 @@ function teatro(x: Ctx, a: Arte, p: Pose, q: Quadro, T: number, tx: number, ty: 
     if (p.pv > 0.3) { fio(p.px - hb * 0.18, chao - hb * 0.96, 1); fio(p.px + hb * 0.21, chao - hb * 0.88, 4); fio(p.px - hb * 0.3, chao - hb * 0.7, 2); fio(p.px + hb * 0.32, chao - hb * 0.66, 6) }
   }
   irmaECacula(x, a, p, q, chao, T)
-  if (p.desce < 0.5) par(x, a, p, q, chao, T)
+  par(x, a, p, q, chao, T)
   x.restore()
   // luz: penumbra geral com um foco em quem importa
   if (p.foco > 0.01) { const g = x.createRadialGradient(p.focox, chao - hb * 0.55 - sobe, hb * 0.32, p.focox, chao - hb * 0.5 - sobe, hb * 1.15); g.addColorStop(0, 'rgba(24,14,16,0)'); g.addColorStop(1, `rgba(24,14,16,${0.5 * p.foco})`); x.fillStyle = g; x.fillRect(0, 0, W, H) }
@@ -293,7 +348,7 @@ function teatro(x: Ctx, a: Arte, p: Pose, q: Quadro, T: number, tx: number, ty: 
   const S = PECAS['sanefa'], ks = retrato ? (W * 1.02) / 645 * 1.25 : (W * 1.04) / S.w, alt = S.h * ks
   if (p.asas > 0.02 && H >= 520) { const vy = retrato ? alt * 0.62 : Math.min(alt * 0.62, H * 0.155 - alt * 0.34), vh = Math.max(20, H * 0.05); x.fillStyle = '#4a3a30'; x.fillRect(-W * 0.1, 0, W * 1.2, vy + vh); x.strokeStyle = 'rgba(28,18,14,.8)'; x.lineWidth = 1.4; for (const yy of [vy + vh, vy + vh - 4, vy + vh * 0.55]) { x.beginPath(); x.moveTo(-W * 0.1, yy); x.lineTo(W * 1.1, yy); x.stroke() } }
   const yb = Math.min(H + 30, chao + (retrato ? H * 0.055 : H * 0.075))
-  x.save(); x.translate(0, -H * 0.052); pano(x, q, -1, p, T, yb); pano(x, q, 1, p, T, yb); x.restore()
+  x.save(); x.translate(0, -H * 0.052); cortina(x, q, p, T, yb); x.restore()
   // celular deitado: só a franja aparece, para não cobrir os rostos
   x.drawImage(a.peca['sanefa'], cx - (S.w * ks) / 2, H < 520 ? H * 0.14 - alt : retrato ? -2 : Math.min(-2, H * 0.155 - alt), S.w * ks, alt)
   x.restore()
@@ -324,7 +379,7 @@ function abismo(x: Ctx, a: Arte, p: Pose, q: Quadro, T: number, tx: number, ty: 
   if (p.fenda > 0.01) {
     // cone de luz que desce da fenda até o fundo
     const y0 = H * 0.075, larg = retrato ? W * 0.5 : W * 0.3
-    for (let i = 0; i < 6; i++) { const f = 1.25 - i * 0.17, g = x.createLinearGradient(0, y0, 0, chao + 20); g.addColorStop(0, `rgba(244,226,190,${0.085 * p.fenda})`); g.addColorStop(0.6, `rgba(244,226,190,${0.04 * p.fenda})`); g.addColorStop(1, `rgba(244,226,190,${0.012 * p.fenda})`); x.fillStyle = g; linha(x, [[cx - fl * 0.34 * p.fenda * (0.7 + f * 0.3), y0], [cx + fl * 0.34 * p.fenda * (0.7 + f * 0.3), y0], [cx + larg * f, chao + 16], [cx - larg * f, chao + 16]], true); x.fill() }
+    for (let i = 0; i < 6; i++) { const f = 1.25 - i * 0.17, g = x.createLinearGradient(0, y0, 0, chao + 20); g.addColorStop(0, `rgba(244,226,190,${0.085 * p.fenda})`); g.addColorStop(0.6, `rgba(244,226,190,${0.04 * p.fenda})`); g.addColorStop(1, 'rgba(244,226,190,0)'); x.fillStyle = g; linha(x, [[cx - fl * 0.34 * p.fenda * (0.7 + f * 0.3), y0], [cx + fl * 0.34 * p.fenda * (0.7 + f * 0.3), y0], [cx + larg * f, chao + 16], [cx - larg * f, chao + 16]], true); x.fill() }
     x.fillStyle = '#f3e6c8'; linha(x, FENDA.map(([u, v]) => [cx + u * fl * p.fenda, H * 0.07 + v * fh]), true); x.fill(); x.strokeStyle = '#fffaf0'; x.lineWidth = 3; x.stroke(); x.strokeStyle = 'rgba(120,24,30,.9)'; x.lineWidth = 1.2; x.stroke()
   }
   // o fundo: chão de papel rasgado, só insinuado pela luz
@@ -343,11 +398,10 @@ function abismo(x: Ctx, a: Arte, p: Pose, q: Quadro, T: number, tx: number, ty: 
     if (p.palma > 0.01) { x.globalAlpha = al; chamaPalma(x, mx + (32 - 262) * sm, my - (717 - 262) * sm, p.palma * sm * 1.1, T) }
     x.globalAlpha = al
   }
-  const cai = Math.abs(p.ir) < 70 || Math.abs(p.cr) < 70
-  if (!cai) { x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.ellipse(p.ix + q.hq * 0.5, chao + 4, q.hq * 0.62, 7, 0, 0, 7); x.ellipse(p.cx - q.hq * 0.5, chao + 4, q.hq * 0.6, 7, 0, 0, 7); x.fill() }
+  const cai = p.impacto <= 0
+  if (!cai) { x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.ellipse(p.ax, chao + 4, q.hq * 0.56, 7, 0, 0, 7); x.ellipse(p.bx, chao + 4, q.hq * 0.54, 7, 0, 0, 7); x.fill() }
   if (p.fogo > 0.01 && p.borda < 0.5) { fogo(x, W, chao + 8, H * 0.36 * p.fogo, T, 0.9); const g = x.createLinearGradient(0, chao, 0, H); g.addColorStop(0, `rgba(255,120,30,${0.5 * p.fogo})`); g.addColorStop(0.25, `rgba(120,30,12,${0.5 * p.fogo})`); g.addColorStop(1, 'rgba(20,6,6,0)'); x.fillStyle = '#120807'; x.beginPath(); x.moveTo(-W * 0.2, H * 1.2); for (let i = 0; i <= 33; i++) x.lineTo(-W * 0.2 + (i / 33) * W * 1.4, chao + 5 + BEIRA[(i * 7) % 34] * 0.8); x.lineTo(W * 1.2, H * 1.2); x.closePath(); x.fill(); x.fillStyle = g; x.fill(); x.strokeStyle = `rgba(255,190,110,${0.7 * p.fogo})`; x.lineWidth = 1.4; x.stroke() }
-  if (p.desce >= 0.5) par(x, a, p, q, chao, T)
-  if (p.teatro < 0.5) irmaECacula(x, a, p, q, chao, T)
+  if (p.teatro < 0.5) dupla(x, a, p, q, T)
   // poeira do baque
   if (p.impacto > 0 && p.impacto < 1.6) for (let i = 0; i < 22; i++) { const k = p.impacto / 1.6, l = i % 2 ? 1 : -1, o = cx + l * q.hq * 0.55, d = sai(k) * q.hq * (0.2 + acaso(i) * 0.75); x.fillStyle = `rgba(214,200,170,${0.3 * (1 - k)})`; x.beginPath(); x.arc(o + (acaso(i + 3) - 0.5) * 2 * d, chao - acaso(i + 8) * d * 0.5, (3 + acaso(i + 5) * 9) * (0.5 + k), 0, 7); x.fill() }
   if (p.fogo > 0.01 && p.borda < 0.5) brasas(x, W, H, T, p.fogo)
@@ -365,34 +419,32 @@ function maoBorda(x: Ctx, cx: number, y: number, e: number, k: number, lado: num
   x.save(); if (atras) { x.beginPath(); x.rect(cx - 90 * e, y - 200 * e, 180 * e, 200 * e); x.clip() }
   x.translate(cx, y + (dy + desliza * 17) * e); x.scale(e * lado, e); x.rotate(0.1 - (atras ? 0.25 : 0))
   // dedos de comprimentos e ângulos diferentes, dobrados na falange
-  const dedos = [[-14, 27, 6.6, -5], [-4.6, 36, 7, -1.6], [4.9, 35, 6.8, 1.4], [13.6, 26, 6, 5]]
+  const dedos = [[-14, 22, 7, -4], [-4.6, 28, 7.4, -1.2], [4.9, 27, 7.2, 1.2], [13.6, 21, 6.4, 4]]
   const forma = (acao: () => void) => {
     // antebraço que some atrás da beira, punho fino e dorso com nós
-    x.beginPath(); x.moveTo(-17, 5); x.bezierCurveTo(-19, -5, -15, -13, -10, -17); x.quadraticCurveTo(-9, -25, -11, -31); x.lineTo(11, -31); x.quadraticCurveTo(9, -24, 11, -17); x.bezierCurveTo(16, -12, 18, -4, 16.5, 5); x.closePath(); acao()
+    x.beginPath(); x.moveTo(-17, 5); x.bezierCurveTo(-19, -5, -15, -13, -10, -17); x.quadraticCurveTo(-7, -22, 0, -22); x.quadraticCurveTo(7, -22, 11, -17); x.bezierCurveTo(16, -12, 18, -4, 16.5, 5); x.closePath(); acao()
     dedos.forEach(([dx, c, w, ab]) => { x.beginPath(); x.moveTo(dx - w * 0.55, -7); x.bezierCurveTo(dx - w * 0.75, -1, dx - w * 0.62 + ab * 0.4, c * 0.34, dx - w * 0.5 + ab * 0.55, c * 0.48); x.quadraticCurveTo(dx - w * 0.52 + ab * 0.8, c * 0.75, dx - w * 0.28 + ab, c - 2); x.quadraticCurveTo(dx + ab, c + 3, dx + w * 0.3 + ab, c - 2); x.quadraticCurveTo(dx + w * 0.55 + ab * 0.8, c * 0.75, dx + w * 0.56 + ab * 0.55, c * 0.48); x.bezierCurveTo(dx + w * 0.64 + ab * 0.4, c * 0.34, dx + w * 0.75, -1, dx + w * 0.55, -7); x.closePath(); acao() })
     x.beginPath(); x.moveTo(-14, -9); x.bezierCurveTo(-23, -7, -31, 1, -33, 10); x.quadraticCurveTo(-33, 16, -28, 14); x.bezierCurveTo(-23, 8, -18, 7, -12, 5); x.closePath(); acao()
   }
   x.lineJoin = 'round'; x.strokeStyle = '#ffb765'; x.lineWidth = 2.6; forma(() => x.stroke()); x.fillStyle = '#120c0c'; forma(() => x.fill())
   // só o que a luz de trás deixa ver: vãos entre os dedos, nós e o franzido do punho
-  x.lineCap = 'round'; x.strokeStyle = 'rgba(224,130,60,.62)'; x.lineWidth = 1; x.beginPath(); for (const [a0, b0] of [[-9.4, -2.6], [0.1, 0], [9.4, 2.4]]) { x.moveTo(a0, -3); x.quadraticCurveTo(a0 + b0 * 0.3, 8, a0 + b0, 19) } x.stroke()
+  x.lineCap = 'round'; x.strokeStyle = 'rgba(224,130,60,.62)'; x.lineWidth = 1; x.beginPath(); for (const [a0, b0] of [[-9.4, -2.6], [0.1, 0], [9.4, 2.4]]) { x.moveTo(a0, -3); x.quadraticCurveTo(a0 + b0 * 0.3, 8, a0 + b0, 15) } x.stroke()
   x.strokeStyle = 'rgba(224,130,60,.45)'; x.beginPath(); dedos.forEach(([dx, c, , ab]) => { x.moveTo(dx - 2.3 + ab * 0.5, c * 0.44); x.quadraticCurveTo(dx + ab * 0.5, c * 0.44 + 2, dx + 2.3 + ab * 0.5, c * 0.44); x.moveTo(dx - 2, -6); x.quadraticCurveTo(dx, -8.4, dx + 2, -6) }); x.stroke()
   x.restore()
 }
 export const BEIRA: number[] = Array.from({ length: 34 }, (_, i) => (acaso(i * 3 + 1) - 0.5) * 9)
 function subida(x: Ctx, a: Arte, p: Pose, q: Quadro, T: number, tx: number, ty: number) {
-  const { W, H, retrato } = q, cx = W / 2, yb = H * (retrato ? 0.66 : H < 520 ? 0.6 : 0.7), hm = q.hb * p.is
+  const { W, H, retrato } = q, cx = W / 2, yb = H * (retrato ? 0.66 : H < 520 ? 0.6 : 0.7), hm = Math.min(H * (H < 520 ? 0.5 : 0.56), (yb - 64) / 1.06)
   x.save(); x.globalAlpha = p.borda; x.fillStyle = '#0a0607'; x.fillRect(0, 0, W, H)
   x.translate(cx + tx, H * 0.6 + ty); x.scale(p.zoom, p.zoom); x.translate(-cx, -H * 0.6)
   const g = x.createRadialGradient(cx, yb, 0, cx, yb, H * 0.72); g.addColorStop(0, 'rgba(255,150,64,.8)'); g.addColorStop(0.35, 'rgba(196,62,24,.42)'); g.addColorStop(1, 'rgba(60,10,14,0)'); x.fillStyle = g; x.fillRect(-W * 0.1, -H * 0.1, W * 1.2, H)
   fogo(x, W, yb + 6, H * 0.62 * p.fogo, T, 0.8)
-  // a silhueta contra o fogo
-  const v = { ...p, ix: cx, iy: 0, vivo: 0.5 }, oculta = (1 - p.sobe) * hm * 0.8
-  irma(x, a, v, q, yb + oculta, T)
+  silhueta(x, p, cx, yb, hm, T)
   // a beira de papel rasgado, em primeiro plano
   const n = BEIRA.length - 1, bx = (i: number) => -W * 0.1 + (i / n) * W * 1.2
   const faixa = (dy: number, amp: number) => { x.beginPath(); x.moveTo(-W * 0.1, H * 1.2); for (let i = 0; i <= n; i++) x.lineTo(bx(i), yb + dy + BEIRA[(i * (amp > 1 ? 5 : 1)) % 34] * amp); x.lineTo(W * 1.1, H * 1.2); x.closePath() }
   faixa(0, 1); x.fillStyle = '#ead9bb'; x.fill(); x.strokeStyle = '#ffce8c'; x.lineWidth = 1.6; x.stroke(); faixa(11, 1.25); x.fillStyle = '#7d1720'; x.fill(); faixa(17, 1.3); const gb = x.createLinearGradient(0, yb, 0, H); gb.addColorStop(0, '#241413'); gb.addColorStop(1, '#060405'); x.fillStyle = gb; x.fill(); x.strokeStyle = 'rgba(20,8,8,.8)'; x.lineWidth = 1.4; x.stroke()
-  const em = hm / 235; maoBorda(x, cx - hm * 0.26, yb + 1, em, p.mao1, 1, p.escorr); maoBorda(x, cx + hm * 0.26, yb + 1, em, p.mao2, -1)
+  const em = hm / 400; maoBorda(x, cx - hm * 0.17, yb + 1, em, p.mao1, 1, p.escorr); maoBorda(x, cx + hm * 0.17, yb + 1, em, p.mao2, -1)
   brasas(x, W, H, T, 0.8)
   x.restore()
 }

@@ -6,7 +6,7 @@ import { useFalaAncora } from './npc-anchor'
 
 /**
  * Retrato de PLANO MÉDIO (abertura e tutorial): cabeça, ombros e tronco, com a caixa de fala cobrindo o corte.
- * Usa as artes de corpo do Sistema (/v3/herdeiro, /v3/melissa, /v3/gente/rato-*), as mesmas do Salão e das chamadas.
+ * Usa as artes de corpo do Sistema (/v3/herdeiro, /v3/melissa, /images/npc/rato), as mesmas do Salão e das chamadas.
  *
  * `topo` e `base` são a janela mostrada (px da arte); `cx` é o meio da cabeça; `alt` é a altura da figura em relação às outras
  * (o rosto fica do mesmo tamanho). Quando falta espaço acima da caixa, a figura NÃO encolhe: ela desce para trás da caixa.
@@ -22,10 +22,9 @@ export const MEIO: Record<string, Arte> = {
     poses: ['neutro', 'malicia', 'confiante', 'entediado', 'desdem', 'riso', 'sorriso', 'surpreso', 'trama'],
   },
   rato: {
-    w: 420, h: 420, topo: 50, base: 418, cx: 232, alt: 0.8, src: (p) => `/v3/gente/rato-${p}.webp`,
+    // arte de busto inteiro (a mesma das conversas): chapéu, focinho, colete e mãos
+    w: 1080, h: 960, topo: 158, base: 806, cx: 566, alt: 1, src: (p) => `/images/npc/rato/${p}.webp`,
     poses: ['sorriso', 'convite', 'malicia', 'apresenta', 'trama', 'desdem', 'segredo', 'confiante', 'surpreso', 'pensativo', 'irritado', 'triste'],
-    // esta arte já esmaece embaixo: a janela acaba antes
-    bases: { convite: 336 },
   },
 }
 

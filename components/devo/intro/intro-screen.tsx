@@ -144,23 +144,23 @@ export function IntroScreen({
         chapter={
           <p className="dv-label flex items-center gap-2 text-[10px] text-dv-text-2">
             <span className="font-impact text-[15px] leading-none tracking-normal text-dv-gold">{toRoman(index + 1)}</span>
-            <span className="whitespace-nowrap tracking-[0.14em]">Deadly Vote</span>
+            <span className="whitespace-nowrap tracking-[0.14em] max-[359px]:hidden">Deadly Vote</span>
           </p>
         }
       />
 
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col lg:pl-[min(34vw,480px)] lg:pr-10">
-        <div className="relative flex min-h-0 flex-1 flex-col px-4 pb-[max(env(safe-area-inset-bottom),1.25rem)] pt-16 lg:px-0 lg:pb-8 lg:pt-14">
+        <div className="en-lado relative flex min-h-0 flex-1 flex-col px-4 pb-[max(env(safe-area-inset-bottom),1.25rem)] pt-16 lg:px-0 lg:pb-8 lg:pt-14">
           {/* No celular a figura assenta logo acima da fala (figura + legenda + fala = uma unidade; o salão fica
               em cima como palco), sem o terço vazio entre elas. No desktop continua centrada. */}
-          <div className="flex min-h-0 flex-1 flex-col items-center justify-end gap-5 pb-1 pt-4 lg:justify-center lg:py-4">
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-end gap-5 pb-7 pt-4 [@media(max-height:640px)]:gap-0 [@media(max-height:480px)]:pb-6 [@media(max-height:480px)]:pt-0 lg:justify-center lg:py-4">
             {line.visual && (
-              <div key={`v-${index}`} className="origin-center [@media(max-height:760px)]:scale-[0.86] [@media(max-height:640px)]:scale-[0.72] [@media(min-height:820px)_and_(max-width:600px)]:mt-6 [@media(min-height:820px)_and_(max-width:600px)]:scale-[1.06]">
+              <div key={`v-${index}`} className="origin-center [@media(max-height:760px)]:scale-[0.86] [@media(max-height:640px)]:scale-[0.72] [@media(min-height:820px)_and_(max-width:600px)]:mt-6 [@media(min-height:820px)_and_(max-width:600px)]:scale-[1.06] [@media(max-height:480px)]:scale-100 [@media(max-height:480px)]:[zoom:0.52]">
                 <TutorialVisualPanel visual={line.visual} step={line.step} index={index + 1} />
               </div>
             )}
             {/* Com figura: o selo vira legenda logo abaixo dela (não fica colado à fala). */}
-            {line.visual && line.unlock && <UnlockSeal key={`u-${index}`} name={line.unlock} />}
+            {line.visual && line.unlock && <UnlockSeal key={`u-${index}`} name={line.unlock} className="[@media(max-height:480px)]:hidden" />}
           </div>
 
           {/* Só no desktop o palco é a referência do retrato; no celular é a coluna inteira, para o busto medir o espaço
@@ -198,7 +198,7 @@ export function IntroScreen({
                   title={npc.title}
                   tone={line.speaker === 'rato' ? 'gold' : 'cobalt'}
                   // o medalhão só quando o retrato grande está fora (celular, com a figura da explicação)
-                  avatar={line.visual ? <span className="block lg:hidden"><PlateAvatar speaker={line.speaker} expression={line.expression} /></span> : undefined}
+                  avatar={line.visual ? <span className="en-medalha block lg:hidden"><PlateAvatar speaker={line.speaker} expression={line.expression} /></span> : undefined}
                 />
                 <span className="block px-6 pb-3 pt-8 sm:px-8">
                   <FalaRolo>

@@ -107,6 +107,8 @@
 }
 .en-act-band { animation: en-act-band 2000ms var(--dv-ease-cut) both; }
 .en-act-text { animation: en-act-text 2000ms var(--dv-ease-out) both; }
+/* Ato II: a queda termina sem corte; o cartão entra depois do baque. */
+.en-act-tarde .en-act-band, .en-act-tarde .en-act-text { animation-delay: 1500ms !important; }
 
 
 @keyframes en-glint {
@@ -228,7 +230,7 @@
   100% { opacity: 0; }
 }
 .en-cut { animation: en-cut 700ms var(--dv-ease-in) both; }
-@media (prefers-reduced-motion: reduce) { .en-cut { animation: none; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .en-glint { display: none; } .en-cut { animation: none; opacity: 0; } }
 
 /* Fresta de luz do primeiro quadro do prólogo: acende e se abre com as pálpebras. */
 @keyframes en-slit {
@@ -324,6 +326,13 @@
 .en-meio { --meio-h: clamp(250px, 50dvh, 460px); transition: bottom 420ms var(--dv-ease-out), opacity 500ms; }
 @media (min-width: 1024px) { .en-meio { --meio-h: clamp(360px, 64dvh, 620px); } }
 @media (max-height: 480px) { .en-meio { --meio-h: 74dvh; } }
+/* Celular deitado: não há altura para a figura em cima da caixa; ela fica em pé ao lado, inteira até a cintura. */
+@media (max-height: 480px) and (min-width: 600px) {
+  .en-meio { --meio-h: 86dvh; left: 18vw !important; bottom: 0 !important; }
+  .en-lado { max-width: none !important; padding-left: 37vw !important; padding-right: 4vw !important; }
+  .en-lado .en-meio { opacity: 1 !important; }
+  .en-lado .en-medalha { display: none; }
+}
 .en-respira { transform-origin: 50% 100%; animation: en-respira 4.8s ease-in-out infinite; }
 @keyframes en-respira { 50% { transform: scaleY(1.009) translateY(-0.3%); } }
 @media (prefers-reduced-motion: reduce) { .en-meio { transition: none; } .en-respira { animation: none; } }

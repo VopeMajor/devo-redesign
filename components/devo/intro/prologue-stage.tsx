@@ -109,7 +109,8 @@ export function PrologueStage({
       {/* O teatro de papel e o abismo: a cena toda é uma animação só (teatro/). Monta já no escuro, para carregar antes. */}
       {(stage === 'dark' || CENAS_TEATRO.includes(stage)) && <TeatroPapel stage={stage} passo={passo} on={CENAS_TEATRO.includes(stage)} />}
       {/* Câmera: cada cena tem enquadramento próprio (empurra, aproxima, desce), com transição lenta. */}
-      <div className="absolute inset-0 transition-transform duration-[2600ms] ease-[cubic-bezier(.33,0,.15,1)] motion-reduce:transition-none" style={{ transform: camera(stage), transformOrigin: '50% 55%' }}>
+      {/* (durante o teatro estas camadas ficam escondidas e paradas: o aparelho cuida de uma cena só) */}
+      <div className={cn('absolute inset-0 transition-transform duration-[2600ms] ease-[cubic-bezier(.33,0,.15,1)] motion-reduce:transition-none', letterbox && 'invisible [&_*]:![animation-play-state:paused]')} style={{ transform: camera(stage), transformOrigin: '50% 55%' }}>
       {/* Escuridão / vazio: o sigilo acende devagar no fundo, poeira na luz que cai do alto. Luz em
           porcelana sobre grafite (mármore); a ametista fica só no halo do sigilo. */}
       <Layer on={stage === 'dark' || stage === 'void' || stage === 'voice'}>
@@ -148,14 +149,14 @@ export function PrologueStage({
 
       {/* O espelho e a voz */}
       <Layer on={mirrorOn}>
-        <video
+        {(stage === 'rise' || stage === 'dark' || mirrorOn) && <video
           src="/videos/mirror.mp4"
           autoPlay
           muted
           loop
           playsInline
           className="absolute inset-0 size-full object-contain opacity-90 mix-blend-screen"
-        />
+        />}
       </Layer>
       <div
         className={cn(
@@ -272,7 +273,7 @@ export function PrologueStage({
       )}
 
       {/* Grão de papel e vinheta */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-[-10%] animate-[pr-grain_0.5s_steps(3)_infinite] opacity-[0.08] mix-blend-overlay [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:3px_3px]" />
+      {!letterbox && <div aria-hidden="true" className="pointer-events-none absolute inset-[-10%] animate-[pr-grain_0.5s_steps(3)_infinite] opacity-[0.08] motion-reduce:animate-none mix-blend-overlay [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:3px_3px]" />}
       {!letterbox && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_46%,transparent_52%,rgba(0,0,0,0.74))]" />}
     </div>
   )

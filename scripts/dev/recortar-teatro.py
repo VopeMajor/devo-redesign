@@ -59,7 +59,7 @@ claro = lambda a: (a[..., 0] > 188) & (a[..., 1] > 165)
 guarda('irma-braco', justo(g, braco, claro), desl([(118, 192)], o)[0])
 corpo = g.copy(); a = np.asarray(corpo).copy(); a[np.asarray(masc(g.size, braco).filter(ImageFilter.MaxFilter(13))) > 60, 3] = 0; corpo = Image.fromarray(a, 'RGBA'); base = Image.new('RGBA', g.size)
 CAB, VES = g.getpixel((250 - o, 250 - o + 0))[:3], g.getpixel((170 - o, 360 - o))[:3]
-tinta(base, desl([(90, 150), (146, 150), (150, 262), (140, 306), (128, 280), (118, 322), (104, 292), (88, 316), (74, 286), (64, 262), (74, 214)], o), (173, 147, 118), [desl(l, o) for l in ([(104, 160), (92, 215), (96, 262), (86, 300)], [(118, 165), (108, 225), (112, 270), (115, 306)], [(130, 170), (124, 230), (128, 290)])])
+tinta(base, desl([(90, 150), (146, 150), (150, 262), (144, 300), (136, 312), (122, 318), (112, 311), (98, 318), (84, 306), (72, 292), (64, 262), (74, 214)], o), (173, 147, 118), [desl(l, o) for l in ([(104, 160), (92, 215), (96, 262), (86, 300)], [(118, 165), (108, 225), (112, 270), (115, 306)], [(130, 170), (124, 230), (128, 290)])])
 tinta(base, desl([(134, 166), (186, 180), (186, 290), (150, 290), (146, 240)], o), VES, [], borda=[desl([(140, 180), (148, 240), (147, 278)], o)])
 tinta(base, desl([(148, 276), (200, 276), (200, 480), (100, 470), (40, 440), (32, 412), (70, 350), (112, 306)], o), VES, [desl(l, o) for l in ([(150, 290), (128, 340), (118, 400)], [(160, 292), (146, 350)])], borda=[desl([(148, 277), (116, 305), (72, 350), (34, 412)], o)])
 base.alpha_composite(corpo); corpo = base
@@ -106,23 +106,43 @@ def semrosto(nome, elipses):
     P_ = sum(borra(peso, r_) * k_ for r_, k_ in ((3, 1), (9, .05), (24, .002))) + 1e-7; C_ = np.stack([sum(borra(som[..., i], r_) * k_ for r_, k_ in ((3, 1), (9, .05), (24, .002))) for i in range(3)], -1) / P_[..., None]; c[d] = C_[d]
     rng = np.random.default_rng(4); c[d] += rng.normal(0, 1.6, (int(d.sum()), 1)); a[..., :3] = c
     Image.fromarray(a.clip(0, 255).astype('uint8'), 'RGBA').save(D + nome + '.webp', quality=94, method=6)
-semrosto('par-cabeca-a', [(85, 104, 16, 9), (140, 104, 16, 9), (78, 89, 21, 6), (142, 89, 21, 6), (111, 123, 4, 4), (111.7, 134.5, 12, 7), (80, 118, 10, 6), (144, 118, 9, 6)])
+semrosto('par-cabeca-a', [(85, 104, 16, 9), (140, 104, 16, 9), (80, 89.5, 17, 3.6), (141, 89.5, 17, 3.6), (111, 123, 4, 4), (111.7, 134.5, 12, 7), (80, 118, 10, 6), (144, 118, 9, 6), (133, 95, 13, 5), (91, 95, 13, 5)])
 semrosto('par-cabeca-b', [(47.6, 112, 16, 12), (96.3, 112, 16, 12), (44, 96.5, 15, 5), (99, 95, 14, 5), (72, 141.5, 15, 6), (70.6, 130, 4, 4)])
-semrosto('irma-cabeca', [(119.5, 97, 15, 11), (158.6, 97, 8.6, 11), (144, 123, 7, 4), (150, 111.6, 4, 4)])
-semrosto('cacula-cabeca', [(57, 139, 14.5, 14), (115, 139, 20, 14), (58, 122, 14, 8), (101.5, 120, 16, 7.5), (79, 172.6, 9, 5), (72.6, 157, 4, 4), (45, 128, 5, 5), (133, 129, 5, 6), (118, 151, 14, 4), (54, 150, 12, 4)])
+semrosto('irma-cabeca', [(119.5, 97, 15, 11), (158.6, 97, 8.6, 11), (158, 85, 7, 4), (144, 123, 7, 4), (150, 111.6, 4, 4)])
+semrosto('cacula-cabeca', [(57, 139, 14.5, 14), (115, 139, 20, 14), (58, 122, 14, 8), (101.5, 120, 16, 7.5), (79, 172.6, 9, 5), (72.6, 157, 4, 4), (45, 128, 5, 5), (133, 129, 5, 6), (120, 150, 16, 6), (54, 150, 12, 5)])
 a = np.asarray(k).astype(float).copy()
 mc = np.asarray(masc(k.size, desl([(590, 0), (900, 0), (900, 158), (790, 166), (752, 166), (729, 164), (706, 166), (672, 166), (590, 158)], o), 3)) / 255; a[..., 3] *= 1 - mc
 mc = np.asarray(masc(k.size, desl([(915, 30), (1115, 30), (1115, 204), (1034, 214), (1022, 216), (988, 216), (980, 214), (915, 200)], o))) / 255; a[..., 3] *= 1 - mc
 yy, xx = np.mgrid[0:k.height, 0:k.width]; a[(yy > 552 - 10) & (xx < 900 - o), 3] = 0; a[(yy > 516 - 10) & (xx > 900 - o), 3] = 0
 guarda('par-corpo', Image.fromarray(a.astype('uint8'), 'RGBA'), desl([(860, 552)], o)[0])
 
+# ---- os dois soltos (queda, abismo): de frente, sem os braços pintados (os braços vivos são desenhados em membros.ts)
+def soma(*pols):
+    r_ = Image.new('L', k.size, 0)
+    for q_ in pols: r_ = Image.fromarray(np.maximum(np.asarray(r_), np.asarray(masc(k.size, q_))))
+    return np.asarray(r_).astype(float) / 255
+def so(arr, m_): r_ = arr.copy(); r_[..., 3] *= m_; return Image.fromarray(r_.clip(0, 255).astype('uint8'), 'RGBA')
+TI = (48, 36, 32); CAF = (178, 151, 121)
+busto = [(118, 140), (152, 140), (154, 166), (174, 172), (194, 180), (196, 215), (195, 262), (194, 291), (80, 291), (78, 262), (77, 215), (79, 181), (97, 175), (116, 166)]
+guarda('a-corpo', so(a, soma(busto)), (137, 288))
+guarda('a-saia', so(a, soma([(84, 284), (192, 284), (199, 301), (230, 364), (240, 392), (254, 430), (275, 492), (278, 545), (0, 545), (0, 488), (18, 436), (34, 388), (48, 356), (72, 312)])), (137, 288))
+pel = (np.abs(a[..., :3] - np.array(CAF)).sum(-1) < 95) | (a[..., :3].sum(-1) < 330)
+for lado, reg, fundo, fios in [
+    ('e', [(0, 120), (104, 120), (104, 172), (80, 180), (62, 200), (52, 240), (44, 282), (32, 305), (0, 305)],
+     [(56, 138), (108, 138), (104, 176), (84, 196), (76, 232), (62, 262), (50, 292), (34, 299), (26, 288), (34, 250), (30, 210), (42, 170)],
+     [[(92, 128), (84, 178), (70, 222), (56, 262), (40, 288)], [(74, 126), (62, 178), (52, 224), (42, 262)], [(104, 150), (98, 184), (80, 226)]]),
+    ('d', [(172, 120), (275, 120), (275, 300), (254, 300), (240, 268), (226, 236), (212, 198), (196, 182), (172, 172)],
+     [(170, 138), (216, 138), (232, 170), (242, 210), (242, 250), (252, 284), (244, 290), (232, 262), (206, 232), (196, 196), (174, 176)],
+     [[(184, 128), (194, 180), (212, 226), (238, 268)], [(202, 126), (216, 178), (230, 222), (246, 270)], [(176, 150), (182, 178), (200, 218)]])]:
+    b_ = Image.new('RGBA', k.size); tinta(b_, fundo, CAF, fios, 1.5, [fundo[2:-1] if lado == 'e' else fundo[4:]]); b_.alpha_composite(so(a, soma(reg) * pel)); guarda(f'a-mecha-{lado}', b_, (66, 132) if lado == 'e' else (210, 132))
+b_ = Image.new('RGBA', k.size); tinta(b_, [(348, 247), (382, 262), (440, 262), (476, 247), (471, 275), (474, 330), (481, 418), (341, 418), (346, 340), (352, 282)], tuple(int(v) for v in np.asarray(k)[360, 380, :3]), [], borda=[[(349, 247), (352, 276), (351, 300), (346, 345), (342, 413)], [(475, 247), (471, 276), (474, 332), (480, 413)]])
+b_.alpha_composite(so(a, soma([(343, 242), (390, 200), (430, 200), (480, 242), (474, 262), (470, 276), (473, 330), (482, 418), (482, 510), (340, 510), (339, 414), (345, 345), (351, 300), (352, 276)]))); guarda('b-corpo', b_, (411, 420))
+
 # ---- a Morte
 d = abre('death.webp'); o = 1123
 manga = desl([(1118, 240), (1240, 268), (1300, 262), (1314, 300), (1303, 330), (1301, 372), (1300, 420), (1300, 470), (1284, 556), (1244, 552), (1226, 400), (1222, 306), (1118, 306)], o)
 guarda('morte-braco', corta(d, manga), desl([(1318, 262)], o)[0])
 cab = desl([(1280, 0), (1420, 0), (1424, 140), (1392, 162), (1376, 170), (1352, 190), (1330, 184), (1306, 172), (1284, 160)], o); guarda('morte-cabeca', corta(d, cab), desl([(1352, 184)], o)[0])
-rel = Image.new('L', (d.width * 3, d.height * 3), 0); ImageDraw.Draw(rel).ellipse([(1328 - o - 16) * 3, (464 - 10 - 20) * 3, (1328 - o + 16) * 3, (464 - 10 + 20) * 3], fill=255); ImageDraw.Draw(rel).rectangle([(1320 - o) * 3, (432 - 10) * 3, (1334 - o) * 3, (450 - 10) * 3], fill=255)
-r = np.asarray(d).astype(float).copy(); r[..., 3] *= np.asarray(rel.resize(d.size, Image.LANCZOS)) / 255; guarda('morte-relogio', Image.fromarray(r.astype('uint8'), 'RGBA'), desl([(1327, 366)], o)[0])
 robe = (43, 33, 27); c = d.copy(); tinta(c, desl([(1314, 378), (1344, 378), (1346, 488), (1310, 488)], o), d.getpixel((1356 - o, 440 - 10))[:3], [desl([(1322, 384), (1318, 430), (1320, 486)], o), desl([(1338, 384), (1341, 440), (1338, 486)], o)], 1.2); a = np.asarray(c).astype(float).copy()
 mm = np.asarray(masc(d.size, desl([(1118, 240), (1240, 268), (1290, 268), (1300, 300), (1290, 372), (1284, 560), (1240, 556), (1118, 556)], o))) / 255; a[..., 3] *= 1 - mm; a[(np.mgrid[0:d.height, 0:d.width][0] > 540) & (np.mgrid[0:d.height, 0:d.width][1] < 1290 - o) & (np.mgrid[0:d.height, 0:d.width][0] < 600), 3] = 0
 mm = np.asarray(masc(d.size, desl([(1270, 0), (1430, 0), (1430, 130), (1398, 150), (1376, 162), (1354, 186), (1330, 188), (1300, 184), (1270, 160)], o))) / 255; a[..., 3] *= 1 - mm
@@ -148,6 +168,6 @@ w0 = w; w = w.copy()
 for q, ls in [([(297, 548), (372, 548), (372, 574), (297, 574)], [[(330, 551), (300, 573)]]), ([(1003, 548), (1080, 548), (1080, 574), (1003, 574)], [[(1045, 551), (1078, 573)]]), ([(190, 604), (190, 570), (298, 570), (298, 611), (190, 611)], [[(268, 572), (214, 610)], [(240, 572), (196, 598)]]), ([(1078, 570), (1186, 570), (1186, 611), (1078, 611)], [[(1106, 572), (1160, 610)], [(1136, 572), (1182, 598)]])]: tinta(w, q, (150, 137, 118), ls, 1.3)
 pedaco('chao', [(297, 550), (1080, 550), (1080, 571), (1183, 607), (1210, 655), (1206, 672), (1206, 735), (172, 735), (172, 672), (167, 655), (194, 607), (297, 571)])
 w = w0; aa = np.asarray(w).astype(int); YY, XX = np.mgrid[0:768, 0:1376]; borlas = np.min([abs(XX - c) for c in (367, 567, 808, 1008)], 0) < 11; v = ((aa[..., 0] - aa[..., 2] > 50) & (YY < np.where(borlas, 162, 151)) & (np.mgrid[0:768, 0:1376][0] > 35) & (np.mgrid[0:768, 0:1376][1] > 222) & (np.mgrid[0:768, 0:1376][1] < 1152)).astype('uint8') * 255
-v = Image.fromarray(v).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(.6)); a = np.asarray(w).astype(float).copy(); vv = np.asarray(v).astype(float).copy(); vv[36:100, 240:1140] = 255; a[..., 3] = vv; a[:36, :, 3] = 0; guarda('sanefa', Image.fromarray(a.astype('uint8'), 'RGBA'), (688, 36), 90)
+v = Image.fromarray(v).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(.6)); a = np.asarray(w).astype(float).copy(); vv = np.asarray(v).astype(float).copy(); vv[36:100, 240:1140] = 255; vv[112:170, 794:822] *= (np.abs(np.arange(794, 822) - 808) < 9)[None]; vv[154:170, 794:822] = 0; a[..., 3] = vv; a[:36, :, 3] = 0; guarda('sanefa', Image.fromarray(a.astype('uint8'), 'RGBA'), (688, 36), 90)
 json.dump(META, open('components/devo/intro/teatro/pecas.json', 'w'), indent=0)
 print(sum(os.path.getsize(D + f) for f in os.listdir(D)) // 1024, 'KB', len(META), 'peças')
