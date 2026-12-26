@@ -139,7 +139,7 @@ export const DEADLY_VOTE_STATUS: Record<DeadlyVoteStatus, { label: string; short
 export const STATUS_FLOW: DeadlyVoteStatus[] = ['convocado', 'em-progresso', 'concluido']
 export const STATUS_BREAK: DeadlyVoteStatus[] = ['cancelado', 'falha']
 
-const GROUP_RE = /^https?:\/\/chat\.whatsapp\.com\/(?:invite\/)?([A-Za-z0-9]{10,40})\/?(?:[?#].*)?$/i
+const GROUP_RE = /(?:^|\s|https?:\/\/)chat\.whatsapp\.com\/(?:invite\/)?([A-Za-z0-9]{10,40})(?![A-Za-z0-9])/i
 
 /** Normaliza o link de convite de grupo do WhatsApp (https://chat.whatsapp.com/<código>); null se inválido. */
 export function normalizeGroupUrl(raw: unknown): string | null {

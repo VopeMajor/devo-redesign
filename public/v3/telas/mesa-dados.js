@@ -39,7 +39,7 @@
     DEC: { premio: 'Recebe prêmio', morreu: 'Morreu', ausente: 'Não compareceu', outro: 'Outro' },
     NAIPE: { espadas: 'Espadas', copas: 'Copas', ouros: 'Ouros', paus: 'Paus' }, VALOR: { A: 'Ás', 2: 'Dois', 3: 'Três', 4: 'Quatro', 5: 'Cinco', 6: 'Seis', 7: 'Sete', 8: 'Oito', 9: 'Nove', 10: 'Dez', J: 'Valete', Q: 'Rainha', K: 'Rei' },
     dif: d => !d ? 'Sem carta' : d.red ? 'Red Coringa' : d.v === 'C' ? 'Coringa' : `${M.VALOR[d.v]} de ${M.NAIPE[d.n]}`,
-    link: s => { const m = /^(?:https:\/\/)?chat\.whatsapp\.com\/([A-Za-z0-9]{6,40})\/?$/.exec(s.trim()); return m ? Z + m[1] : null },
+    link: s => { const m = /(?:^|\s|https?:\/\/)chat\.whatsapp\.com\/(?:invite\/)?([A-Za-z0-9]{10,40})(?![A-Za-z0-9])/i.exec(s.trim()); return m ? Z + m[1] : null },
     ED: n => String(n).padStart(3, '0'), min, data, ini: c => [c.dt, c.hr],
     figP: p => p.r === 'carta' && CT[p.k] ? 'carta/mini-' + CT[p.k].r : p.r === 'item' ? 'mesa/' + ({ moeda: 'p-dracma', fragmento: 'p-fragmento', essencia: 'p-essencia', capsula: 'p-capsula', chave: 'fig-chave', cosmetico: 'p-moldura', outro: 'fig-coroa' }[ITENS.find(i => i[0] === p.k)?.[1]] || 'loja-pacote-reliquias') : ({ tempo: 'mesa/p-tempo', carta: 'mesa/verso', convite: 'mesa/lacre', arcano: 'mesa/fig-estrela' })[p.r],
     txtP(p) {
