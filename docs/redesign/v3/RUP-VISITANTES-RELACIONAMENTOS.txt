@@ -1,0 +1,985 @@
+Visitantes e Relacionamentos | Devo
+
+Guia 1
+
+SISTEMA DE VISITANTES E RELACIONAMENTOS
+
+1 • PRESENTES E VISITANTES
+
+Ocasionalmente, diferentes Visitantes poderão aparecer batendo à porta da sua casa. Atender ou não é uma escolha inteiramente sua.
+
+Cada NPC possui personalidade, interesses e motivações próprias, resultando em diálogos e possibilidades de interação bastante diferentes. Alguns podem aparecer simplesmente em busca de uma conversa, enquanto outros podem solicitar favores, oferecer presentes, iniciar intrigas ou até mesmo representar algum tipo de ameaça.
+
+Com as interações adequadas, determinados Visitantes poderão desenvolver vínculos com seu personagem. Dependendo da natureza desse relacionamento, será possível conquistar amizades, inimizades e até mesmo relacionamentos românticos.
+
+Uma das maneiras mais eficientes de desenvolver afinidade com um NPC é oferecer presentes compatíveis com seus interesses. Cada personagem possui preferências próprias, portanto, escolher corretamente o que oferecer pode fazer uma diferença considerável na evolução do vínculo.
+
+Entretanto, lembre-se: nem todos os personagens estão interessados em estabelecer relações com você.
+
+|
+
+2 • FORMANDO NOVOS VÍNCULOS
+
+O desenvolvimento de um relacionamento depende diretamente das características individuais de cada NPC e das atitudes tomadas pelo jogador durante suas interações.
+
+Conversas, respostas, favores e presentes podem contribuir para fortalecer ou prejudicar um vínculo. Entretanto, cada personagem possui critérios próprios para interpretar essas ações.
+
+Alguns NPCs são naturalmente mais receptivos, enquanto outros apresentam maior dificuldade para estabelecer relações positivas. Também existem personagens com limites específicos de relacionamento, hostilidade permanente ou completa impossibilidade de desenvolver determinados tipos de vínculo.
+
+Nem sempre será possível reverter essas condições.
+
+Certos NPCs simplesmente não possuem interesse em amizade, inimizade ou romance. Isso pode estar relacionado à personalidade original do personagem ou a características específicas do próprio Record, como gênero, Karma e outros fatores individuais.
+
+Portanto, antes de investir seus recursos em determinado personagem, considere que nem todos os relacionamentos possuem as mesmas possibilidades de desenvolvimento.
+
+|
+
+3 • DIFERENTES NÍVEIS DE VÍNCULO
+
+Os níveis de vínculo representam o estado atual do relacionamento entre seu Record e determinado NPC.
+
+Esses níveis podem funcionar como requisitos para desbloquear interações, receber recompensas, obter determinados privilégios ou solicitar o apoio de um personagem em situações específicas.
+
+Os vínculos são divididos em três categorias principais: positivos, negativos e românticos.
+
+Vínculos Positivos
+
+Indiferente
+
+O NPC não possui qualquer consideração especial por você. Para ele, seu personagem é apenas mais uma pessoa na multidão. Provavelmente não se lembra de seu nome, não conhece sua história e não possui motivos particulares para procurá-lo.
+
+Neutro
+
+O NPC já conhece você, mas ainda não desenvolveu uma opinião significativa a seu respeito. Suas próximas atitudes terão grande importância para determinar o rumo desse relacionamento.
+
+É o nível inicial da maioria dos personagens.
+
+Interesse
+
+Existe certa curiosidade ou disposição para se aproximar de você, embora isso ainda esteja longe de representar uma amizade verdadeira.
+
+A partir desse estágio, o NPC passa a ter uma probabilidade ligeiramente maior de aparecer em sua residência.
+
+Amigável
+
+Um vínculo de amizade começa a se estabelecer. O NPC desenvolve consideração por você, demonstra maior disposição para conversar e passa a procurá-lo com mais frequência.
+
+Sua presença começa a ser considerada agradável.
+
+Melhores Amigos
+
+O relacionamento alcança um nível de proximidade bastante elevado. O NPC passa a considerá-lo alguém verdadeiramente importante, podendo oferecer recompensas especiais e aceitar convites para morar em sua residência.
+
+Entretanto, existe um limite para a quantidade de Melhores Amigos que um Record pode possuir simultaneamente. Esse limite é determinado pelo nível da conta do jogador (2 para cada 30 níveis).
+
+Vínculos Negativos
+
+Os vínculos negativos representam a deterioração do relacionamento entre um Record e os demais personagens do Devo.
+
+Geralmente, são desenvolvidos por meio de atitudes desagradáveis, escolhas incompatíveis com os interesses do NPC ou envolvimento direto com organizações e acontecimentos aos quais ele se opõe.
+
+Desgosto
+
+O NPC desenvolve uma opinião negativa a seu respeito. Talvez suas escolhas pessoais, comentários ou atitudes tenham provocado algum tipo de desconforto.
+
+Ainda é possível estabelecer contato, mas desenvolver uma relação positiva exige o dobro do esforço habitual. Dependendo das características do personagem, talvez isso sequer seja possível.
+
+Inimizade
+
+O NPC não deseja seu bem e já possui motivos concretos para se opor à sua presença.
+
+Interagir com esse personagem pode resultar em penalidades, principalmente quando o jogador não possui alternativas adequadas para lidar com suas reações.
+
+Hostil
+
+O NPC não apenas possui uma opinião extremamente negativa sobre você, como também deseja prejudicá-lo diretamente.
+
+Talvez seja integrante de uma organização adversária, tenha sido prejudicado por suas decisões ou simplesmente considere seu personagem uma ameaça.
+
+Quando encontra você, pode iniciar perseguições, provocar situações perigosas e tentar atacá-lo.
+
+Vínculos Românticos
+
+Os vínculos românticos representam o desenvolvimento de interesses amorosos entre o Record e determinados NPCs.
+
+Diferentemente das relações convencionais, essa progressão utiliza uma barra própria e depende de características individuais dos personagens, além do investimento em presentes e interações de natureza romântica.
+
+Resistente
+
+O NPC demonstra pouco ou nenhum interesse romântico. Pode desconfiar das suas intenções, não compreender suas investidas ou simplesmente não estar interessado.
+
+Ainda não existe abertura para esse tipo de relacionamento.
+
+Interesse
+
+O NPC começa a demonstrar alguma curiosidade romântica. Talvez esteja disposto a conhecer melhor suas intenções ou conceder uma oportunidade para que você se aproxime.
+
+Ainda assim, não existe qualquer compromisso estabelecido.
+
+Paquera
+
+O interesse passa a ser perceptível para ambos. O NPC reconhece suas intenções e pode começar a corresponder com comentários sugestivos, brincadeiras e demonstrações de afeto.
+
+Embora exista interesse mútuo, isso ainda não caracteriza um relacionamento.
+
+Amante
+
+A relação se torna mais íntima e especial. Ambos passam a demonstrar maior proximidade, carinho e consideração, estabelecendo uma dinâmica diferente daquela encontrada em amizades convencionais.
+
+Demonstrações de afeto e contato físico apropriado à personalidade dos personagens podem se tornar possibilidades.
+
+Namorados
+
+O relacionamento é oficialmente estabelecido. O NPC passa a considerar seu personagem alguém especialmente importante e poderá ser convidado para visitar sua residência sempre que desejar.
+
+Caso esteja entre as possibilidades individuais daquele personagem, também poderá aceitar um convite para morar com você.
+
+Normalmente, um Record só poderá manter um relacionamento de namoro com um NPC por vez.
+
+|
+
+4 • TELEFONE FIXO
+
+O telefone fixo da sua residência é uma das principais ferramentas para administrar seus relacionamentos.
+
+Por meio dele, você poderá entrar em contato com determinados NPCs, desde que possua seus respectivos números de telefone.
+
+Entre as funcionalidades disponíveis, estão:
+
+Convidar Visitantes: Permite entrar em contato com personagens conhecidos e convidá-los para visitar sua residência, desde que aceitem esse tipo de interação.
+
+Administrar Moradores: Permite consultar e gerenciar os NPCs que atualmente residem em sua casa, além de verificar quais personagens possuem condições de receber um convite para morar com você.
+
+Consultar Relacionamentos: Permite visualizar os NPCs conhecidos pelo jogador e consultar suas respectivas informações de afinidade.
+
+Consultar Vínculos: Exibe o estado atual dos relacionamentos, incluindo possíveis progressões positivas, negativas ou românticas.
+
+O telefone não garante que um NPC aceitará seu convite. Cada personagem possui suas próprias condições e limitações.
+
+|
+
+5 • BARRA DE AFINIDADE
+
+A Barra de Afinidade representa a progressão convencional dos relacionamentos.
+
+Para avançar entre os diferentes níveis de vínculo, utilize Essências de Afinidade. Esses itens podem ser adquiridos por meio dos próprios NPCs, de funcionalidades do Devo RPG ou durante eventos especiais.
+
+Cada personagem possui uma quantidade de Essências necessária para alcançar determinado nível. A tabela abaixo representa os requisitos básicos para NPCs de Classe E.
+
+Progressão de Afinidade
+
+Nível
+
+	
+
+Essências Acumuladas
+
+	
+
+Vínculos
+
+1 
+
+	
+
+0
+
+	
+
+Indiferente
+
+2
+
+	
+
+25
+
+	
+
+Neutro
+
+3 
+
+	
+
+50
+
+	
+
+Interesse
+
+4
+
+	
+
+100
+
+	
+
+Amigável
+
+5
+
+	
+
+200
+
+	
+
+Melhores Amigos
+
+Observação: Os valores representam a quantidade total de Essências acumuladas para alcançar cada nível, e não o custo individual de cada progressão.
+
+A afinidade também pode ser influenciada por interações narrativas. Portanto, alcançar determinado nível não significa que todas as possibilidades de relacionamento estarão automaticamente disponíveis.
+
+|
+
+6 • BARRA DO AMOR
+
+A Barra do Amor é um sistema independente da afinidade convencional, destinado exclusivamente ao desenvolvimento de relacionamentos românticos.
+
+A maioria dos NPCs permite iniciar tentativas de aproximação romântica quando o vínculo convencional alcança, pelo menos, o Nível 4 — Amigável.
+
+A partir desse ponto, presentes românticos e interações compatíveis com os interesses do personagem poderão contribuir para a evolução da barra.
+
+Sua progressão acompanha os seguintes estágios:
+
+1. Resistente.
+
+2. Interesse.
+
+3. Paquera.
+
+4. Amante.
+
+5. Namorados.
+
+Entretanto, nem todos os NPCs possuem as mesmas condições para desenvolver esse tipo de relacionamento.
+
+Características como sexualidade, ideologia e gênero podem determinar se um personagem está disposto a estabelecer uma relação romântica com determinado Record.
+
+Alguns NPCs também podem apresentar requisitos mais elevados, enquanto outros simplesmente não possuem interesse nessa possibilidade.
+
+|
+
+7 • BARRA DE HOSTILIDADE
+
+Assim como atitudes positivas podem aumentar sua afinidade com um personagem, escolhas negativas também podem deteriorar esse relacionamento.
+
+A Barra de Hostilidade acompanha a progressão negativa do vínculo, permitindo que a afinidade ultrapasse seu valor inicial e alcance níveis inferiores a zero.
+
+Quando isso acontece, o NPC poderá desenvolver sentimentos de desgosto, inimizade ou hostilidade direta contra seu personagem.
+
+A gravidade da relação depende das características individuais do NPC e dos acontecimentos responsáveis pela deterioração do vínculo.
+
+Alguns personagens podem simplesmente deixar de conversar com você. Outros poderão impor penalidades, recusar pedidos ou até mesmo iniciar perseguições.
+
+Nem toda relação negativa pode ser revertida, especialmente quando o personagem possui motivos pessoais ou ideológicos para se opor ao Record.
+
+|
+
+8 • FAVORITE UM NPC
+
+Você pode selecionar determinados personagens como seus NPCs favoritos para acelerar o desenvolvimento de seus relacionamentos.
+
+NPCs favoritos recebem um bônus de +20% na afinidade sempre que novas Essências de Afinidade são adquiridas para eles.
+
+Entretanto, existe um limite para essa funcionalidade: cada Record pode favoritar apenas dois NPCs por semana.
+
+Escolha cuidadosamente aqueles com quem deseja desenvolver vínculos mais rapidamente!
+
+|
+
+9 • CLASSES DE NPC
+
+Nem todos os NPCs apresentam a mesma dificuldade para desenvolver relacionamentos.
+
+Cada personagem possui uma classificação própria, responsável por determinar a quantidade de Essências necessária para avançar em sua Barra de Afinidade.
+
+A tabela convencional apresentada anteriormente considera exclusivamente NPCs de Classe E.
+
+As demais classes apresentam exigências progressivamente maiores:
+
+Classe 
+
+	
+
+Multiplicador de Dificuldade
+
+E
+
+	
+
+1x
+
+D
+
+	
+
+2x
+
+C
+
+	
+
+4x
+
+B
+
+	
+
+8x
+
+A
+
+	
+
+X
+
+S
+
+	
+
+X
+
+Dessa forma, um NPC de Classe D exige o dobro das Essências de um personagem de Classe E. Um NPC de Classe C exige quatro vezes a quantidade original, e assim sucessivamente.
+
+As classes também influenciam a probabilidade de determinados personagens aparecerem como Visitantes, tornando os NPCs de classificação superior naturalmente mais difíceis de encontrar.
+
+|
+
+10 • MECÂNICA DE VISITANTES
+
+Os Visitantes podem aparecer espontaneamente na residência do jogador, criando oportunidades de interação e desenvolvimento de relacionamentos.
+
+A aparição de um NPC é determinada por sorteios periódicos, modificados por fatores como sua classe, afinidade atual e decorações disponíveis na residência.
+
+Ciclo de Aparições
+
+A cada duas horas, o sistema realiza uma verificação para determinar se algum Visitante aparecerá na residência.
+
+Quando um NPC é selecionado, o jogador recebe uma notificação informando que existe alguém esperando do lado de fora.
+
+O Visitante permanece disponível até que o jogador decida atendê-lo ou ignorá-lo.
+
+Entretanto, existe uma limitação: caso outro NPC seja selecionado em uma verificação posterior enquanto o anterior ainda estiver aguardando, o Visitante anterior irá embora para dar lugar ao novo.
+
+Esse ciclo continua indefinidamente, permitindo que diferentes personagens apareçam ao longo do tempo.
+
+Probabilidades por Classe
+
+As probabilidades básicas de aparição são:
+
+Classe
+
+	
+
+Probabilidade
+
+E
+
+	
+
+40%
+
+D
+
+	
+
+25%
+
+C
+
+	
+
+10%
+
+B
+
+	
+
+3%
+
+A
+
+	
+
+Apenas com decoração especial
+
+S
+
+	
+
+Apenas com ação administrativa
+
+ 
+
+As decorações e outros modificadores podem alterar as chances de aparição de determinados personagens.
+
+NPCs de classificação superior são naturalmente mais raros, especialmente aqueles pertencentes às classes A e S.
+
+|
+
+11 • LISTA DE NPCs
+
+Abaixo está a relação atual dos personagens disponíveis no sistema e suas respectivas classificações.
+
+NPC
+
+	
+
+Classe
+
+Rato
+
+	
+
+D
+
+Herdeiro
+
+	
+
+E
+
+Galo
+
+	
+
+D
+
+Coruja
+
+	
+
+C
+
+Javali
+
+	
+
+D
+
+Erick Zorak
+
+	
+
+E
+
+Melissa
+
+	
+
+E
+
+Corvo
+
+	
+
+B
+
+Simon
+
+	
+
+E
+
+A lista poderá ser expandida conforme novos personagens forem introduzidos no Devo RPG.
+
+|
+
+12 • DECORAÇÕES
+
+As decorações são objetos especiais que podem ser adquiridos e posicionados na residência do jogador para modificar suas chances de receber determinados Visitantes.
+
+Cada NPC possui traços de personalidade próprios, e determinadas decorações são capazes de atrair personagens que compartilham dessas características.
+
+Entretanto, nem todos os efeitos são positivos.
+
+Alguns objetos podem afastar NPCs com características incompatíveis, reduzindo suas chances de aparecer na residência.
+
+Portanto, a escolha das decorações deve considerar quais personagens você deseja receber com maior frequência e quais prefere manter afastados.
+
+As decorações não garantem a aparição de um NPC específico. Elas apenas modificam as probabilidades de acordo com os traços associados ao objeto.
+
+|
+
+13 • TRAÇOS DE PERSONALIDADE DOS NPCs
+
+Os traços de personalidade são características individuais responsáveis por influenciar o comportamento dos NPCs e determinar suas preferências dentro do sistema.
+
+Eles também servem como referência para os efeitos das decorações.
+
+01. Divertido: Personagens descontraídos, brincalhões e geralmente interessados em atividades recreativas.
+
+02. Reservado: NPCs mais discretos, introspectivos ou pouco interessados em interações sociais frequentes.
+
+03. Ordeiro: Personagens que valorizam organização, disciplina, estabilidade e cumprimento de regras.
+
+04. Caótico: NPCs imprevisíveis, espontâneos e frequentemente inclinados a situações desordenadas.
+
+05. Maligno: Personagens com tendências cruéis, egoístas ou prejudiciais aos interesses alheios.
+
+06. Bondoso: NPCs generosos, compassivos e geralmente interessados no bem-estar dos outros.
+
+07. Religioso: Personagens que possuem forte ligação com crenças, práticas espirituais e princípios religiosos.
+
+08. Misterioso: NPCs reservados quanto às próprias intenções, histórias ou características pessoais.
+
+09. Combatente: Personagens que valorizam força, coragem, disputas e demonstrações de habilidade.
+
+10. Inteligente: NPCs interessados em conhecimento, raciocínio, estudos e atividades intelectuais.
+
+11. Modernista: Personagens que valorizam inovação, tecnologia, progresso e ideias contemporâneas.
+
+12. Ortodoxo: NPCs que preservam tradições antigas, costumes estabelecidos e práticas consideradas ultrapassadas por outros grupos.
+
+Um mesmo personagem pode apresentar mais de um traço simultaneamente.
+
+(Sim, Jinta, esse eu pedi ao GPT
+
+|
+
+14 • LOJA DE DECORAÇÕES
+
+Adquira objetos especiais para modificar as probabilidades de aparição dos Visitantes em sua residência.
+
+Cada decoração possui efeitos próprios, podendo atrair determinados traços de personalidade e afastar outros.
+
+Decorações disponíveis
+
+Estátua de Orangotango
+
+— Uma estátua dourada com o formato de um orangotango segurando um microfone. Aumenta sua taxa de atração de NPCs com Traço Divertido em +20%. Afasta (-20%) NPCs com Traço Reservado.
+
+Tabuleiro de Xadrez
+
+— Um velho tabuleiro de xadrez, inesperadamente encontrado sem nenhuma peça faltando. Aumenta sua taxa de atração de NPCs com Traço Inteligente em +10%. Afasta (-30%) NPCs com Traço Divertido.
+
+Poltrona de Veludo
+
+— Uma poltrona extremamente confortável, acompanhada de uma pequena luminária de leitura. Aumenta sua taxa de atração de NPCs com Traço Reservado em +20%. Afasta (-15%) NPCs com Traço Combatente.
+
+Relógio de Parede
+
+— Um relógio antigo que parece funcionar perfeitamente, embora seus ponteiros ocasionalmente se movimentem na direção errada. Aumenta sua taxa de atração de NPCs com Traço Ordeiro em +20%. Afasta (-15%) NPCs com Traço Caótico.
+
+Máscara de Porcelana
+
+— Uma máscara branca de expressão sorridente. É difícil dizer se ela foi feita para decorar uma parede ou para esconder o rosto de alguém. Aumenta sua taxa de atração de NPCs com Traço Misterioso em +20%. Afasta (-15%) NPCs com Traço Bondoso.
+
+Vaso de Flores Artificiais
+
+— Um arranjo de flores coloridas que nunca murcham, nunca precisam de água e, aparentemente, nunca deveriam ter sido fabricadas. Aumenta sua taxa de atração de NPCs com Traço Bondoso em +20%. Afasta (-15%) NPCs com Traço Maligno.
+
+Cruz de Madeira
+
+— Um objeto religioso de aparência bastante antiga, com inscrições desgastadas pelo tempo. Aumenta sua taxa de atração de NPCs com Traço Religioso em +20%. Afasta (-15%) NPCs com Traço Modernista.
+
+Coroa de Espinhos
+
+— Uma peça decorativa feita com galhos retorcidos e pequenos espinhos metálicos. Sua aparência é desagradável, mas existe algo curiosamente fascinante nela. Aumenta sua taxa de atração de NPCs com Traço Maligno em +20%. Afasta (-15%) NPCs com Traço Bondoso.
+
+Réplica de Espada
+
+— Uma espada antiga, aparentemente utilizada em alguma guerra esquecida. Não possui fio, mas ainda parece bastante intimidadora. Aumenta sua taxa de atração de NPCs com Traço Combatente em +20%. Afasta (-15%) NPCs com Traço Reservado.
+
+Televisão de Tubo
+
+— Um aparelho televisivo antigo que ainda funciona, embora ocasionalmente apresente interferências sem qualquer explicação. Aumenta sua taxa de atração de NPCs com Traço Modernista em +20%. Afasta (-15%) NPCs com Traço Ortodoxo.
+
+Incensário de Bronze
+
+— Um pequeno recipiente ornamentado, utilizado para queimar incensos durante cerimônias antigas. A fumaça que produz parece permanecer no ambiente por mais tempo do que deveria. Aumenta sua taxa de atração de NPCs com Traço Ortodoxo em +20%. Afasta (-15%) NPCs com Traço Modernista.
+
+Máquina de Fliperama
+
+— Uma máquina de jogos bastante colorida, com botões gastos e uma tela que ainda exibe pontuações de jogadores desconhecidos. Aumenta sua taxa de atração de NPCs com Traço Caótico em +20%. Afasta (-15%) NPCs com Traço Ordeiro.
+
+Guia 2
+
+SISTEMA DE PRESENTES
+
+PRESENTES
+
+Presentes são itens que podem ser oferecidos aos NPCs com o objetivo de agradá-los e desenvolver seu medidor de Afinidade.
+
+Entretanto, nem todos os personagens possuem os mesmos gostos. Um presente considerado maravilhoso por determinado NPC pode ser completamente indiferente para outro. Por isso, a escolha do item é tão importante quanto sua qualidade.
+
+As preferências dos personagens são determinadas pelo sistema de **Traços**, assim como acontece com as decorações. Dessa maneira, jogadores podem descobrir os gostos de cada NPC observando sua personalidade e experimentando diferentes presentes.
+
+Existem cinco categorias de presentes:
+
+Básico — Presentes de qualidade inferior e baixo custo. São itens simples, geralmente encontrados com facilidade. Podem conceder de 1 a 6 Essências de Afinidade por utilização.
+
+Regular — Presentes de qualidade intermediária, mais elaborados e agradáveis. Podem conceder de 10 a 20 Essências de Afinidade por utilização.
+
+Premium — Presentes sofisticados e de excelente qualidade. São apreciados por praticamente qualquer personagem, independentemente de seus Traços. Podem conceder de 30 a 50 Essências de Afinidade por utilização.
+
+Perfeito — Presentes extremamente específicos, desenvolvidos para agradar exclusivamente a determinado personagem. Cada item possui um destinatário compatível e não pode ser utilizado com outros NPCs. Podem conceder de 70 a 110 Essências de Afinidade por utilização.
+
+Especiais — Presentes temáticos que não pertencem às categorias anteriores. Geralmente estão associados a eventos, comemorações ou acontecimentos específicos. Podem ser utilizados com praticamente qualquer personagem e possuem valores fixos de Essências de Afinidade.
+
+LOJA DE PRESENTES
+
+A Loja de Presentes disponibiliza itens de diferentes qualidades para que os jogadores possam desenvolver seus relacionamentos com os Visitantes.
+
+Presentes Básicos
+
+Casquinha de Sorvete
+
+- Descrição: Uma casquinha deliciosa de sorvete sabor chocolate. Está um pouco derretida, mas ainda parece bastante apetitosa.
+
+- Qualidade: Básico.
+
+- Característica: Divertido.
+
+Maçã Vermelha
+
+- Descrição: Uma maçã vermelha e brilhante. Não parece possuir nada de especial, mas está bastante fresca.
+
+- Qualidade: Básico.
+
+- Característica: Ordeiro.
+
+Cartão de Aniversário
+
+- Descrição: Um pequeno cartão colorido, acompanhado de uma mensagem genérica de felicitações.
+
+- Qualidade: Básico.
+
+- Característica: Bondoso.
+
+Chaveiro de Borracha
+
+- Descrição: Um chaveiro barato em formato de animal. A pintura está um pouco desgastada.
+
+- Qualidade: Básico.
+
+- Característica: Divertido.
+
+Vela Aromática
+
+- Descrição: Uma pequena vela perfumada. Seu aroma é suave e agradável.
+
+- Qualidade: Básico.
+
+- Característica: Reservado.
+
+Pacote de Biscoitos
+
+- Descrição: Um pacote de biscoitos amanteigados. A embalagem não é muito bonita, mas o conteúdo parece delicioso.
+
+- Qualidade: Básico.
+
+- Característica: Bondoso.
+
+Pedra Polida
+
+- Descrição: Uma pedra cuidadosamente polida, com uma aparência curiosamente agradável. Não possui qualquer utilidade aparente.
+
+- Qualidade: Básico.
+
+- Característica: Misterioso.
+
+Revista Antiga
+
+- Descrição: Uma revista de algumas décadas atrás. Suas páginas estão amareladas, mas ainda podem ser lidas.
+
+- Qualidade: Básico.
+
+- Característica: Ortodoxo.
+
+Presentes Regulares
+
+Torta de Morango
+
+- Descrição: Uma torta de morango recém-preparada, coberta por uma generosa camada de frutas frescas.
+
+- Qualidade: Regular.
+
+- Característica: Bondoso.
+
+Buquê de Flores
+
+- Descrição: Um pequeno arranjo de flores cuidadosamente selecionadas e amarradas com uma fita de cetim.
+
+- Qualidade: Regular.
+
+- Característica: Bondoso.
+
+Livro de Capa Dura
+
+- Descrição: Um livro de capa dura, com páginas bem conservadas e uma encadernação elegante. Seu conteúdo parece bastante interessante.
+
+- Qualidade: Regular.
+
+- Característica: Inteligente.
+
+Caixa de Chocolates
+
+- Descrição: Uma caixa de chocolates finos, cuidadosamente organizados em pequenos compartimentos.
+
+- Qualidade: Regular.
+
+- Característica: Bondoso.
+
+Relógio de Bolso
+
+- Descrição: Um relógio de bolso antigo, com acabamento metálico e ponteiros delicadamente trabalhados. Continua funcionando perfeitamente.
+
+- Qualidade: Regular.
+
+- Característica: Ordeiro.
+
+Jogo de Tabuleiro
+
+- Descrição: Um jogo de tabuleiro completo, acompanhado de suas peças e instruções. Promete algumas horas de entretenimento.
+
+- Qualidade: Regular.
+
+- Característica: Inteligente.
+
+Incenso Artesanal
+
+- Descrição: Um conjunto de incensos produzidos artesanalmente. Seu aroma é intenso e permanece no ambiente por bastante tempo.
+
+- Qualidade: Regular.
+
+- Característica: Religioso.
+
+Câmera Fotográfica Usada
+
+- Descrição: Uma câmera fotográfica antiga, mas ainda funcional. Possui algumas marcas de uso e um charme peculiar.
+
+- Qualidade: Regular.
+
+- Característica: Modernista.
+
+Presentes Premium
+
+Presentes Premium são considerados demonstrações de bom gosto e generosidade. Independentemente das preferências individuais, qualquer NPC apreciará receber um deles.
+
+Caneta de Ouro
+
+- Descrição: Uma caneta elegante, revestida em ouro e acompanhada de um estojo de veludo. Sua escrita é tão suave quanto sua aparência sugere.
+
+- Qualidade: Premium.
+
+- Recompensa: 30 a 50 Essências de Afinidade.
+
+Relógio Suíço
+
+- Descrição: Um relógio de fabricação suíça, com mecanismos de precisão e acabamento impecável. Uma peça de qualidade excepcional.
+
+- Qualidade: Premium.
+
+- Recompensa: 30 a 50 Essências de Afinidade.
+
+Perfume Importado
+
+- Descrição: Uma fragrância importada, cuidadosamente produzida e armazenada em um frasco de vidro trabalhado.
+
+- Qualidade: Premium.
+
+- Recompensa: 30 a 50 Essências de Afinidade.
+
+Caixa de Trufas
+
+- Descrição: Uma caixa luxuosa contendo trufas de chocolate artesanal, preparadas com ingredientes selecionados.
+
+- Qualidade: Premium.
+
+- Recompensa: 30 a 50 Essências de Afinidade.
+
+Canivete de Colecionador
+
+- Descrição: Uma peça de coleção com acabamento refinado, cabo ornamentado e estojo próprio. Mais um objeto de admiração do que uma ferramenta de uso cotidiano.
+
+- Qualidade: Premium.
+
+- Recompensa: 30 a 50 Essências de Afinidade.
+
+PRESENTES PERFEITOS
+
+Presentes Perfeitos são itens desenvolvidos para personagens específicos. Diferentemente das demais categorias, não basta que o objeto seja de boa qualidade: ele precisa representar algo que somente aquele NPC saberia apreciar.
+
+Cada personagem possui um presente compatível. Oferecê-lo ao destinatário correto concede uma quantidade elevada de Essências de Afinidade.
+
+Notas Fiscais
+
+- Descrição: Um conjunto de notas fiscais encontradas em um mercado recentemente demolido. Algumas estão amassadas, outras apresentam marcas de umidade, mas os registros continuam legíveis.
+
+- Qualidade: Perfeito.
+
+- Para: Herdeiro.
+
+- Recompensa: 70 a 110 Essências de Afinidade.
+
+Queijo Chique
+
+- Descrição: Um queijo importado de qualidade excepcional, cuidadosamente embalado em papel especial. Seu aroma é bastante intenso, mas sua aparência é digna de uma mesa sofisticada.
+
+- Qualidade: Perfeito.
+
+- Para: Rato.
+
+- Recompensa: 70 a 110 Essências de Afinidade.
+
+Microfone Dourado
+
+- Descrição: Um microfone decorativo com acabamento dourado. Não funciona, mas possui uma aparência extravagante e impossível de ignorar.
+
+- Qualidade: Perfeito.
+
+- Para: Galo.
+
+- Recompensa: 70 a 110 Essências de Afinidade.
+
+Fotos Antigas
+
+- Descrição: Um pequeno álbum contendo fotografias antigas, algumas delas desbotadas pelo tempo. As imagens retratam lugares, pessoas e acontecimentos de épocas desconhecidas.
+
+- Qualidade: Perfeito.
+
+- Para: Coruja.
+
+- Recompensa: 70 a 110 Essências de Afinidade.
+
+Luneta de Observação
+
+- Descrição: Uma pequena luneta de metal, acompanhada de uma base ajustável. Permite observar detalhes distantes com surpreendente clareza.
+
+- Qualidade: Perfeito.
+
+- Para: Corvo.
+
+- Recompensa: 70 a 110 Essências de Afinidade.
+
+Medalha de Caça
+
+- Descrição: Uma medalha antiga, feita de metal escurecido e ornamentada com a figura de um javali. Possui uma aparência rústica e imponente.
+
+- Qualidade: Perfeito.
+
+- Para: Javali.
+
+- Recompensa: 70 a 110 Essências de Afinidade.
+
+Incensário Episcopal
+
+- Descrição: Um incensário de prata, com detalhes religiosos cuidadosamente entalhados. Seu acabamento remete aos antigos objetos utilizados em cerimônias eclesiásticas.
+
+- Qualidade: Perfeito.
+
+- Para: Erick Zorak.
+
+- Recompensa: 70 a 110 Essências de Afinidade.
+
+Melissa de Brinquedo
+
+- Descrição: Uma pequena boneca de brinquedo que representa Melissa. Seu vestido foi reproduzido com bastante cuidado, embora o resultado seja um pouco estranho.
+
+- Qualidade: Perfeito.
+
+- Para: Melissa.
+
+- Recompensa: 70 a 110 Essências de Afinidade.
+
+Mangá Yaoi (Adulto)
+
+- Descrição: Um volume de mangá yaoi destinado ao público adulto, com uma história romântica de temática BL. A edição possui uma capa bastante chamativa e acabamento de colecionador.
+
+- Qualidade: Perfeito.
+
+- Para: Simon.
+
+- Recompensa: 70 a 110 Essências de Afinidade
+
+EVENTO DE NATAL
+
+Todas as pessoas amam presentes. Isso é um fato. Por isso, aproveite este evento de Natal para presentear as pessoas mais queridas com itens de qualidade especial.
+
+Durante o evento, uma seleção limitada de presentes temáticos ficará disponível. Diferentemente dos itens convencionais, esses presentes possuem valores fixos de Essências de Afinidade e podem ser utilizados com praticamente qualquer personagem.
+
+Presentes Especiais de Natal
+
+Árvore de Natal
+
+- Descrição: Uma árvore de Natal brilhante, enfeitada com pequenas luzes coloridas e uma estrela pontiaguda em seu topo.
+
+- Qualidade: Especial.
+
+- Recompensa: 90 Essências de Afinidade.
+
+Bengala Doce
+
+- Descrição: Uma bengala açucarada, tradicionalmente vermelha e branca. É um doce bastante popular durante as festividades natalinas.
+
+- Qualidade: Especial.
+
+- Recompensa: 20 Essências de Afinidade.
+
+Biscoitos de Gengibre
+
+- Descrição: Pequenos biscoitos de gengibre preparados em formatos natalinos. Alguns possuem rostinhos desenhados com cobertura açucarada.
+
+- Qualidade: Especial.
+
+- Recompensa: 35 Essências de Afinidade.
+
+Meia Natalina
+
+- Descrição: Uma meia vermelha e verde, decorada com pequenos desenhos de flocos de neve. Parece ter sido costurada à mão.
+
+- Qualidade: Especial.
+
+- Recompensa: 45 Essências de Afinidade.
+
+Globo de Neve
+
+- Descrição: Um pequeno globo de vidro contendo uma representação de uma vila coberta de neve. Ao agitá-lo, pequenos flocos brancos começam a dançar em seu interior.
+
+- Qualidade: Especial.
+
+- Recompensa: 60 Essências de Afinidade.
+
+Caixa de Presentes
+
+- Descrição: Uma caixa cuidadosamente embrulhada em papel vermelho, amarrada com uma fita dourada. Seu conteúdo é desconhecido, mas a embalagem é bastante convidativa.
+
+- Qualidade: Especial.
+
+- Recompensa: 75 Essências de Afinidade.
+
+Boneco de Neve
+
+- Descrição: Um pequeno boneco de neve decorativo, feito de porcelana e acompanhado de um cachecol vermelho. Seu sorriso parece estranhamente permanente.
+
+- Qualidade: Especial.
+
+- Recompensa: 80 Essências de Afinidade.
+
+Estrela de Natal
+
+- Descrição: Uma estrela dourada de decoração, com pequenas pedras brilhantes incrustadas em sua superfície. Pode ser utilizada para enfeitar árvores ou outros ambientes.
+
+- Qualidade: Especial.
+
+- Recompensa: 100 Essências de Afinidade.
+
+Guirlanda Festiva
+
+- Descrição: Uma guirlanda artesanal composta por ramos artificiais, pequenas bolas vermelhas e uma fita dourada. Um enfeite tradicional para receber visitantes.
+
+- Qualidade: Especial.
+
+- Recompensa: 55 Essências de Afinidade.
+
+Sino de Natal
+
+- Descrição: Um pequeno sino de bronze, decorado com uma fita vermelha. Seu som é delicado e pode ser ouvido mesmo à distância.
+
+- Qualidade: Especial.
+
+- Recompensa: 25 Essências de Afinidade.

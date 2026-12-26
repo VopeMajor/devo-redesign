@@ -1,0 +1,268 @@
+// Teste de servidor dos Visitantes da Casa (vínculos, conversas, presentes, decorações e loja).
+// Uso: DATABASE_URL=... DEVO_URL=http://localhost:3322 node scripts/dev/visitantes-test.mjs
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import pg from 'pg'
+import { chances, DECORACOES, encaixe, lerRegras, nivelDe, PRESENTES, REGRAS_PADRAO, somaPontos, sorteia } from '../../lib/devo/visitantes.ts'
+import { FALAS, naForma } from '../../lib/devo/visitantes-falas.ts'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const BASE = process.env.DEVO_URL ?? 'http://localhost:3000'
+const db = new pg.Pool({ connectionString: process.env.DATABASE_URL })
+
+let passed = 0
+const failures = []
+async function test(name, fn) {
+  try {
+    await fn()
+    passed++
+    console.log(`ok   ${name}`)
+  } catch (err) {
+    failures.push(name)
+    console.log(`FAIL ${name}\n     ${err?.stack ?? err}`)
+  }
+}
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg)
+}
+const q = async (text, params) => (await db.query(text, params)).rows
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms))
+
+/* ------------------------------------------------------------- HTTP com cookies (mesmo do salao-test) */
+const internalEmail = (name) => `u${Buffer.from(name.toLowerCase(), 'utf8').toString('hex')}@jogador.devo`
+class Session {
+  constructor(name) {
+    this.name = name
+    this.cookies = new Map()
+  }
+  store(res) {
+    for (const c of res.headers.getSetCookie?.() ?? []) {
+      const [pair] = c.split(';')
+      const i = pair.indexOf('=')
+      this.cookies.set(pair.slice(0, i).trim(), pair.slice(i + 1))
+    }
+  }
+  headers(extra = {}) {
+    return { 'content-type': 'application/json', origin: BASE, cookie: [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; '), ...extra }
+  }
+  async req(method, path, body, extra) {
+    const res = await fetch(BASE + path, { method, headers: this.headers(extra), body: body === undefined ? undefined : JSON.stringify(body) })
+    this.store(res)
+    const text = await res.text()
+    let json = null
+    try {
+      json = JSON.parse(text)
+    } catch {}
+    return { status: res.status, json, text }
+  }
+  get(path) {
+    return this.req('GET', path)
+  }
+  post(path, body) {
+    return this.req('POST', path, body)
+  }
+  faz(action, extra = {}) {
+    return this.post('/api/visitantes', { action, ...extra })
+  }
+}
+async function signUp(name, invite) {
+  const s = new Session(name)
+  let r
+  for (let attempt = 0; attempt < 8; attempt++) {
+    r = await s.req(
+      'POST',
+      '/api/auth/sign-up/email',
+      { email: internalEmail(name), password: 'senha-teste-123', name, username: name, displayUsername: name },
+      { 'x-devo-invite': invite, 'x-devo-character': encodeURIComponent(name) },
+    )
+    if (r.status !== 429) break
+    await sleep(11_000)
+  }
+  if (r.status !== 200) throw new Error(`cadastro de ${name} falhou: ${r.status} ${r.text.slice(0, 200)}`)
+  const [p] = await q('SELECT id, role FROM players WHERE lower(name) = lower($1)', [name])
+  s.id = p.id
+  return s
+}
+
+const MIN = 60_000
+const sfx = Date.now().toString(36)
+const convite = async (n, role = 'player') => { const code = `DEVO-VIS${n}-${sfx.toUpperCase().slice(-4)}`; await q("INSERT INTO invite_codes (code, role, note) VALUES ($1, $2, 'teste visitantes')", [code, role]); return code }
+const timer = async (id) => Number((await q("SELECT data->>'timerEndsAt' AS t FROM player_saves WHERE player_id = $1", [id]))[0].t)
+const karma = async (id) => Number((await q('SELECT karma FROM players WHERE id = $1', [id]))[0].karma)
+const pontos = async (id, npc) => Number((await q('SELECT pontos FROM casa_vinculos WHERE player_id = $1 AND npc = $2', [id, npc]))[0]?.pontos ?? 0)
+const relogio = (id, horas) => q("UPDATE player_saves SET data = jsonb_set(data, '{timerEndsAt}', to_jsonb($2::bigint)) WHERE player_id = $1", [id, Date.now() + horas * 3600_000])
+const REG = { ativo: true, natal: false }
+const regras = (v) => q("UPDATE devo_config SET value = $1::jsonb WHERE key = 'visitantes.regras'", [JSON.stringify(v)])
+/** Põe um NPC dentro da casa, já numa conversa escolhida. */
+const poe = async (id, npc, poss, caminho = []) => {
+  await q('INSERT INTO casa_vinculos (player_id, npc) VALUES ($1, $2) ON CONFLICT DO NOTHING', [id, npc])
+  await q("INSERT INTO casa_porta (player_id) VALUES ($1) ON CONFLICT DO NOTHING", [id])
+  await q("UPDATE casa_porta SET npc = $2, estado = 'dentro', verificado_em = now(), conversa = $3::jsonb WHERE player_id = $1", [id, npc, JSON.stringify({ poss, caminho, fim: poss === null, curta: '…' })])
+}
+const antes = (await q("SELECT value FROM devo_config WHERE key = 'visitantes.regras'"))[0]?.value
+
+await test('regras puras: chances somam até 100, níveis por classe, limites da ficha', async () => {
+  const R = REGRAS_PADRAO, neutro = () => 'indiferente'
+  const c = chances(['galo', 'herdeiro'], [], neutro, R)
+  assert(c.galo === 25 && c.herdeiro === 40, `chances: ${JSON.stringify(c)}`)
+  const x = chances(['galo', 'herdeiro'], ['tabuleiro-de-xadrez'], neutro, R)
+  assert(Math.abs(x.herdeiro - 44) < 1e-9 && Math.abs(x.galo - 17.5) < 1e-9, `xadrez: ${JSON.stringify(x)}`)
+  const cheio = chances(['galo', 'herdeiro'], DECORACOES.map((d) => d.id), () => 'melhores', R)
+  assert(Object.values(cheio).reduce((a, b) => a + b, 0) <= 100.0001, 'passa de 100')
+  assert(sorteia(c, 0) === 'galo' && sorteia(c, 0.3) === 'herdeiro' && sorteia(c, 0.65) === null, 'sorteio')
+  assert(nivelDe('herdeiro', 25, R) === 'neutro' && nivelDe('galo', 49, R) === 'indiferente' && nivelDe('galo', 50, R) === 'neutro', 'classe D pede o dobro')
+  assert(nivelDe('galo', -60, R) === 'desgosto' && nivelDe('galo', somaPontos('galo', -60, -900, R), R) === 'desgosto', 'Galo nunca chega à inimizade')
+  assert(nivelDe('herdeiro', somaPontos('herdeiro', 0, -500, R), R) === 'hostil', 'o Herdeiro chega')
+  const p = (id) => PRESENTES.find((y) => y.id === id)
+  assert(encaixe('galo', p('maca-vermelha')) === 'normal' && encaixe('herdeiro', p('maca-vermelha')) === 'incompativel' && encaixe('herdeiro', p('notas-fiscais')) === 'perfeito' && encaixe('galo', p('notas-fiscais')) === null && encaixe('galo', p('caneta-de-ouro')) === 'normal', 'encaixe dos presentes')
+  assert(lerRegras({ precos: { basico: -3 }, negativos: [1, 2, 3] }).precos.basico === R.precos.basico, 'config torta usa o padrão')
+  assert(naForma('Tsk, bastardo(a). Seu/sua… seu(sua) irmã(o) um(a) perdedor(a)', 'a') === 'Tsk, bastarda. Sua… sua irmã uma perdedora', naForma('Tsk, bastardo(a). Seu/sua… seu(sua) irmã(o) um(a) perdedor(a)', 'a'))
+})
+
+await test('migração é idempotente', async () => {
+  const sql = readFileSync(join(here, '..', 'visitantes-migration.sql'), 'utf8')
+  await db.query(sql)
+  await db.query(sql)
+})
+
+const A = await signUp(`Vis${sfx}a`, await convite('A'))
+const now = Date.now()
+await A.post('/api/save', { data: { v: 1, welcomed: true, timerEndsAt: now + 500 * 3600_000, inventory: [], notifications: [], threads: [], tradesCompleted: 0, arcadeUnlocked: true } })
+if (!(await q('SELECT 1 FROM player_saves WHERE player_id = $1', [A.id])).length) await q("INSERT INTO player_saves (player_id, data) VALUES ($1, $2::jsonb)", [A.id, JSON.stringify({ v: 1, timerEndsAt: now + 500 * 3600_000 })])
+
+await test('trancado: sem a Casa, e com o sistema desligado para jogador', async () => {
+  await regras(REG)
+  assert((await A.get('/api/visitantes')).json.liberado === false, 'sem a Casa')
+  assert((await A.faz('atender')).status === 403, 'ação sem a Casa')
+  await q("INSERT INTO player_unlocks (player_id, flag, source) VALUES ($1, 'galo_casa', 'owner') ON CONFLICT DO NOTHING", [A.id])
+  await regras({ ativo: false })
+  assert((await A.get('/api/visitantes')).json.liberado === false, 'desligado')
+  assert((await A.faz('comprar', { tipo: 'presente', item: 'maca-vermelha', idem: 'compra-0001' })).status === 403, 'loja desligada')
+  await regras(REG)
+  assert((await A.get('/api/visitantes')).json.liberado === true, 'ligado')
+})
+
+await test('visita: o Simon vem primeiro; o Galo espera a cena da história; ninguém antes de 2 horas', async () => {
+  const volta = (h) => q("UPDATE casa_porta SET npc = NULL, estado = 'espera', conversa = NULL, verificado_em = now() - make_interval(hours => $2) WHERE player_id = $1", [A.id, h])
+  await volta(80)
+  assert((await A.get('/api/visitantes')).json.porta === null, 'antes do Simon ninguém bate')
+  await q("INSERT INTO casa_visitas (player_id, npc, resultado) VALUES ($1, 'simon', 'atendeu')", [A.id])
+  const quem = new Set()
+  for (let i = 0; i < 6; i++) { await volta(80); quem.add((await A.get('/api/visitantes')).json.porta?.npc) }
+  assert(quem.has('herdeiro') && !quem.has('galo'), `sem a cena do Galo: ${[...quem]}`)
+  await q("INSERT INTO dialog_progress (player_id, scene_id, done_at) VALUES ($1, 'galo-casa', now()) ON CONFLICT (player_id, scene_id) DO UPDATE SET done_at = now()", [A.id])
+  await volta(1)
+  assert((await A.get('/api/visitantes')).json.porta === null, 'antes de 2 horas')
+})
+
+await test('conversa: opções sem revelar a resposta, recompensa uma vez, pedido repetido e dois ao mesmo tempo', async () => {
+  await poe(A.id, 'galo', 'galo-01')
+  const v = (await A.get('/api/visitantes')).json.porta.conversa
+  assert(v.opcoes.length === 3 && !JSON.stringify(v).includes('irrespon'), 'resposta vazou')
+  assert((await A.faz('encerrar')).status === 409, 'não dá para sair no meio')
+  const k0 = await karma(A.id)
+  const a = (await A.faz('responder', { n: 0, opcao: 1 })).json
+  assert(a.ok && a.porta.conversa.opcoes.length === 3 && !a.porta.conversa.fim, `continuação: ${JSON.stringify(a).slice(0, 200)}`)
+  const [b, c] = await Promise.all([A.faz('responder', { n: 1, opcao: 1 }), A.faz('responder', { n: 1, opcao: 1 })])
+  assert(b.status === 200 && c.status === 200, `duplo: ${b.status} ${c.status}`)
+  assert((await karma(A.id)) === k0 + 40, 'karma uma vez só')
+  const p = await pontos(A.id, 'galo')
+  assert(p >= 1 && p <= 6, `essência baixa: ${p}`)
+  assert((await A.faz('responder', { n: 1, opcao: 2 })).status === 409, 'trocar a resposta')
+  assert((await A.faz('encerrar')).json.porta === null, 'despedida')
+})
+
+await test('Herdeiro: karma do caos e a Carta de Roubo tira 4 horas sem zerar o pulso', async () => {
+  const k0 = await karma(A.id)
+  await poe(A.id, 'herdeiro', 'herdeiro-02')
+  await A.faz('responder', { n: 0, opcao: 2 })
+  assert((await karma(A.id)) === k0 - 50, 'caos 50')
+  const t0 = await timer(A.id)
+  await poe(A.id, 'herdeiro', 'herdeiro-06')
+  const r = (await A.faz('responder', { n: 0, opcao: 1 })).json
+  assert(r.timeDeltaMs === -240 * MIN && (await timer(A.id)) === t0 - 240 * MIN, `perdeu ${r.timeDeltaMs / MIN} min`)
+  assert(r.efeito.essencia <= -10 && r.efeito.essencia >= -20, `média: ${r.efeito.essencia}`)
+  await relogio(A.id, 2)
+  await q("DELETE FROM casa_vinculo_log WHERE player_id = $1 AND idem_key LIKE '%herdeiro-06%'", [A.id])
+  await poe(A.id, 'herdeiro', 'herdeiro-06')
+  await A.faz('responder', { n: 0, opcao: 1 })
+  assert((await timer(A.id)) > Date.now() + 30 * MIN, 'o pulso não pode zerar')
+  await relogio(A.id, 500)
+})
+
+await test('guarda-chuva: só aparece para quem tem; sai uma vez; acordo de 200h derruba o vínculo e não leva o guarda-chuva', async () => {
+  await poe(A.id, 'galo', 'galo-07', [1])
+  const sem = (await A.get('/api/visitantes')).json.porta.conversa.opcoes
+  assert(sem.length === 2 && !sem.some((o) => o.i === 1), 'sem o item a opção some')
+  assert((await A.faz('responder', { n: 1, opcao: 1 })).status === 409, 'forçar sem o item')
+  await q("SELECT devo_item_grant($1, 'heranca:guarda_chuva', 1, 'teste')", [A.id])
+  await poe(A.id, 'galo', 'galo-07', [1, 1, 0])
+  const t0 = await timer(A.id)
+  const mau = (await A.faz('responder', { n: 3, opcao: 2 })).json
+  assert(mau.timeDeltaMs === -600 * MIN && mau.vinculos.find((x) => x.npc === 'galo').nivel === 'desgosto', `200h: ${JSON.stringify(mau.efeito)}`)
+  const tem = async () => Number((await q("SELECT quantity FROM player_items WHERE player_id = $1 AND item_key = 'heranca:guarda_chuva'", [A.id]))[0].quantity)
+  assert((await tem()) === 1 && (await timer(A.id)) === t0 - 600 * MIN, 'o guarda-chuva fica')
+  const B = await signUp(`Vis${sfx}b`, await convite('B'))
+  await q("INSERT INTO player_unlocks (player_id, flag, source) VALUES ($1, 'galo_casa', 'owner')", [B.id])
+  await q("INSERT INTO player_saves (player_id, data) VALUES ($1, $2::jsonb) ON CONFLICT (player_id) DO UPDATE SET data = EXCLUDED.data", [B.id, JSON.stringify({ v: 1, timerEndsAt: Date.now() + 100 * 3600_000 })])
+  await q("SELECT devo_item_grant($1, 'heranca:guarda_chuva', 1, 'teste')", [B.id])
+  await poe(B.id, 'galo', 'galo-07', [1, 1])
+  const bom = (await B.faz('responder', { n: 2, opcao: 1 })).json
+  assert(bom.timeDeltaMs === 80 * 60 * MIN && bom.efeito.deuGuardaChuva, `80h: ${JSON.stringify(bom.efeito)}`)
+  assert(Number((await q("SELECT quantity FROM player_items WHERE player_id = $1 AND item_key = 'heranca:guarda_chuva'", [B.id]))[0].quantity) === 0, 'foi para o Galo')
+})
+
+await test('loja: cobra uma vez, decoração única, Natal só no evento, Corvo não aparece', async () => {
+  const t0 = await timer(A.id)
+  const [a, b] = await Promise.all([1, 2].map(() => A.faz('comprar', { tipo: 'presente', item: 'maca-vermelha', idem: 'compra-maca' })))
+  assert(a.status === 200 && b.status === 200 && (await timer(A.id)) === t0 - REGRAS_PADRAO.precos.basico * MIN, 'cobrou mais de uma vez')
+  assert(b.json.presentes.find((p) => p.id === 'maca-vermelha').tem === 1, 'veio mais de uma')
+  assert((await A.faz('comprar', { tipo: 'presente', item: 'arvore-de-natal', idem: 'compra-natal' })).status === 409, 'Natal fora de época')
+  assert(!a.json.presentes.some((p) => p.id === 'luneta-de-observacao' || p.q === 'especial'), 'Corvo e Natal escondidos')
+  await regras({ ...REG, natal: true })
+  assert((await A.faz('comprar', { tipo: 'presente', item: 'arvore-de-natal', idem: 'compra-natal' })).status === 200, 'Natal no evento')
+  await regras(REG)
+  assert((await A.faz('comprar', { tipo: 'decoracao', item: 'tabuleiro-de-xadrez', idem: 'compra-xadrez' })).status === 200, 'decoração')
+  assert((await A.faz('comprar', { tipo: 'decoracao', item: 'tabuleiro-de-xadrez', idem: 'compra-xadrez2' })).status === 409, 'decoração repetida')
+  assert((await A.faz('decorar', { decoracao: 'tabuleiro-de-xadrez', posta: true })).json.decoracoes.find((d) => d.id === 'tabuleiro-de-xadrez').posta, 'posta')
+  assert((await A.faz('decorar', { decoracao: 'coroa-de-espinhos', posta: true })).status === 409, 'sem ter')
+})
+
+await test('presentes: gosto, fora do gosto, valor fixo, favorito +20%, dois por semana', async () => {
+  const da = (id, n = 1) => q('SELECT devo_item_grant($1, $2, $3, $4)', [A.id, `presente:${id}`, n, 'teste'])
+  const zera = () => q("UPDATE casa_vinculos SET pontos = 0, favorito_semana = NULL WHERE player_id = $1", [A.id])
+  await zera()
+  await poe(A.id, 'herdeiro', null)
+  await da('notas-fiscais'); await da('microfone-dourado'); await da('casquinha-de-sorvete')
+  const perf = (await A.faz('presentear', { presente: 'notas-fiscais', idem: 'da-notas' })).json
+  assert(perf.encaixe === 'perfeito' && perf.essencia >= 70 && perf.essencia <= 110 && FALAS.herdeiro.perfeito.includes(perf.fala), JSON.stringify(perf).slice(0, 160))
+  const rep = (await A.faz('presentear', { presente: 'notas-fiscais', idem: 'da-notas' })).json
+  assert(rep.ok && rep.essencia === perf.essencia && rep.fala === perf.fala && (await pontos(A.id, 'herdeiro')) === perf.essencia, 'repetido')
+  assert((await A.faz('presentear', { presente: 'microfone-dourado', idem: 'da-micro' })).status === 409, 'perfeito de outro')
+  const ruim = (await A.faz('presentear', { presente: 'casquinha-de-sorvete', idem: 'da-casq' })).json
+  assert(ruim.encaixe === 'incompativel' && ruim.essencia === 0, 'fora do gosto')
+  await zera()
+  assert((await A.faz('favoritar', { npc: 'herdeiro' })).status === 200, 'favorito')
+  await da('arvore-de-natal', 1)
+  const fix = (await A.faz('presentear', { presente: 'arvore-de-natal', idem: 'da-arvore' })).json
+  assert(fix.essencia === 108, `90 + 20% = 108, veio ${fix.essencia}`)
+  assert((await A.faz('favoritar', { npc: 'galo' })).status === 200, 'segundo favorito')
+  await q("INSERT INTO casa_vinculos (player_id, npc) VALUES ($1, 'melissa') ON CONFLICT DO NOTHING", [A.id])
+  assert((await A.faz('favoritar', { npc: 'melissa' })).status === 409, 'terceiro favorito')
+  await A.faz('encerrar')
+  assert((await A.faz('presentear', { presente: 'arvore-de-natal', idem: 'da-ninguem' })).status === 409, 'sem ninguém em casa')
+})
+
+await test('acabaram as conversas: fala curta; entradas inválidas são recusadas', async () => {
+  await q('UPDATE casa_vinculos SET vistas = $2 WHERE player_id = $1 AND npc = $3', [A.id, FALAS.herdeiro.possibilidades.map((p) => p.id), 'herdeiro'])
+  await q("UPDATE casa_porta SET npc = 'herdeiro', estado = 'espera', conversa = NULL, verificado_em = now() WHERE player_id = $1", [A.id])
+  const r = (await A.faz('atender')).json.porta.conversa
+  assert(r.fim && FALAS.herdeiro.semDialogo.includes(r.abre[0].t), JSON.stringify(r))
+  for (const [ac, x] of [['nada', {}], ['constructor', {}], ['favoritar', { npc: 'constructor' }], ['comprar', { tipo: 'presente', item: 'x', idem: 'abcdef' }], ['comprar', { tipo: 'presente', item: 'maca-vermelha' }]]) assert((await A.faz(ac, x)).status === 400, `${ac} ${JSON.stringify(x)}`)
+})
+
+await q("UPDATE devo_config SET value = $1::jsonb WHERE key = 'visitantes.regras'", [JSON.stringify(antes ?? { ativo: false, natal: false })])
+console.log(`\nVisitantes: ${passed} ok, ${failures.length} falha(s)${failures.length ? `: ${failures.join(' · ')}` : ''}`)
+await db.end()
+process.exit(failures.length ? 1 : 0)

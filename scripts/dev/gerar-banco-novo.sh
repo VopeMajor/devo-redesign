@@ -51,6 +51,7 @@ FILES=(
   scripts/personagem-migration.sql
   scripts/cartas-migration.sql
   scripts/chaves-casa-migration.sql
+  scripts/visitantes-migration.sql
 )
 {
   echo "-- DEVO — banco novo de produção (gerado; NÃO editar à mão)."

@@ -1,0 +1,1049 @@
+House Diálogos de NPCS
+
+Guia 1
+
+LIVRO DE NPCS E SUAS POSSÍVEIS INTERAÇÕES
+
+Guia 2
+
+Guia 3
+
+1 • Galo — Diálogos
+
+Ficha de Perfil
+
+Nome: Galo  
+
+Classe: D  
+
+Traços: Ordeiro, Divertido e Combatente  
+
+Gênero: Masculino  
+
+Sexualidade: Bissexual  
+
+Pode amizade: Sim
+
+Pode inimizade: Não
+
+Pode namorar: Sim
+
+Possibilidade 01
+
+|
+
+Galo: Hum, que foi?
+
+|
+
+[Galo parece curioso com a aproximação repentina. Ele sempre é amigável, e parecia estar cuidando do seu cabelo agora.]
+
+|
+
+Jogador: “O que devo dizer?”
+
+|
+
+Jogador:
+
+1 — Perdão. Eu esbarrei em você sem querer… já vou indo. 
+
+2 — Eu vim até aqui porque queria te contar algo…  
+
+3 — Me esqueci.
+
+|
+
+Galo:
+
+1 — Ah, foi é? (Parte 1)
+
+1 — Tá bom então, bananal. Sai fora. (Parte 2)
+
+2 — Quê? Olha, eu tenho que te avisar: não sou bom com relacionamentos sérios. Minha ex dizia que eu sou muito irrespon… —> Diálogo com continuação.
+
+3 — Você não tem idade pra ter Alzheimer… tem?
+
+|
+
+Continuação — Comentário sobre o cabelo
+
+|
+
+Jogador:
+
+1 — Você não tem vergonha de usar esse corte de cabelo ridículo com essa idade? 
+
+2 — Como você consegue manter o cabelo assim? É algum tipo de shampoo novo ou só genética? 
+
+3 — Você pode ir embora?
+
+|
+
+Galo:
+
+1 — Quê?! O meu cabelo está completamente normal! Como você ousa… droga, sai da minha frente!
+
+|
+
+2 — Haha. Então você notou, pé de caju? (Parte 1)
+
+2 — Eu sempre soube que você tinha talento. Continua assim… você tem futuro. Vou te passar o que eu uso. [1]
+
+[+40 Karma Ordeiro | Essência de Afinidade do Galo: Baixa] (Parte 2)
+
+|
+
+3 — Humm… não.
+
+|
+
+Possibilidade 02
+
+|
+
+Galo: Opa. E aí… [encara tentando pensar] bacalhau…
+
+|
+
+[Galo se esforçou para usar uma nova palavra. Por que ele sempre faz isso?]
+
+|
+
+Jogador:
+
+1 — Haha. Esse nome é muito engraçado.  
+
+2 — Você pode parar com esses apelidos estranhos? É desconfortável. 
+
+3 — Bacalhau… então, você é o quê? Um rabanete?
+
+|
+
+Galo:
+
+1 — Eu sei. [pisca]
+
+|
+
+2 — Eh… não, mimizento(a).
+
+|
+
+3 — Você disse R-Rabanete Go-Gostosão?!  
+
+[Silêncio estranho] (Parte 1)
+
+3 — Você… você é bom.  
+
+[+40 Karma Ordeiro | Essência de Afinidade do Galo: Baixa] (Parte 2)
+
+Possibilidade 03
+
+|
+
+Galo: Hello, looser. Como estás? Bien?
+
+|
+
+[Apesar do xingamento, Galo recebe o jogador com um sorriso no rosto. Ele sempre é assim. Será que é fingimento?]
+
+|
+
+Jogador:
+
+1 — Você não cansa de ser durão, Galo? 
+
+2 — Sempre sorrindo, hein. 
+
+3 — Que tal eu te mostrar o perdedor?
+
+|
+
+Galo:
+
+1 — U-Ugh. Então você notou? Estou perdendo o jeito… [mão no rosto]
+
+|
+
+2 — Haha. Faz parte do trabalho ser o melhor. 
+
+[+40 Karma Ordeiro | Essência de Afinidade do Galo: Baixa]
+
+|
+
+3 — Isso foi um flerte ou uma ameaça? Eu rejeito!
+
+|
+
+Possibilidade 04
+
+|
+
+Galo: Caramba. Eu queria comer alguma coisa…
+
+|
+
+Jogador:
+
+1 — Vai comprar. 
+
+2 — Tipo o quê? 
+
+3 — Quer que eu prepare?
+
+|
+
+Galo:
+
+1 — Pff…
+
+|
+
+2 — Se eu soubesse, não estaria falando em voz alta de forma cômica e solitária!
+
+|
+
+3 — Hum? Você faria isso por mim? Haha. Vou querer então.  
+
+[+40 Karma Ordeiro | Essência de Afinidade do Galo: Baixa]
+
+|
+
+Possibilidade 05
+
+|
+
+[Galo parece encarar o jogador. O que será que ele quer?]
+
+|
+
+Jogador:
+
+1 — O que tá olhando? 
+
+2 — Perdeu alguma coisa? 
+
+3 — Algo de bom por aqui?
+
+|
+
+Galo:
+
+1 — Um xuxu bem acabado.
+
+|
+
+2 — Você quer brigar? Porque eu topo.
+
+|
+
+3 — Talvez. Vou esperar meus hormônios trabalharem pra te dar uma resposta.  
+
+[+40 Karma Ordeiro | Essência de Afinidade do Galo: Baixa]
+
+|
+
+Possibilidade 06
+
+|
+
+Galo: Aí, seu/sua…
+
+|
+
+[Ele não conseguiu terminar. Será que quer ajuda?]
+
+|
+
+Jogador:
+
+1 — Pessoa muito mais bonita do que eu? 
+
+2 — Mamute com três olhos? 
+
+3 — Pé de Caju?
+
+|
+
+Galo:
+
+1 — Ha! [Silêncio] Não.
+
+|
+
+2 — Credo. Que coisa medonha…
+
+|
+
+3 — Haha. Isso aí. Seu pé de caju maldito.  
+
+[+40 Karma Ordeiro | Essência de Afinidade do Galo: Baixa]
+
+|
+
+Possibilidade 07
+
+|
+
+[É o Galo. Vou falar com ele.]
+
+|
+
+Jogador:
+
+1 — E aí, Galo. 
+
+2 — Tá fazendo o quê aqui? 
+
+3 — Quer passar o tempo comigo?
+
+|
+
+Galo:
+
+1 — E aí, Pé de Caju.
+
+|
+
+2 — Eu vi essa casa engraçada e decidi invadir. Daí lembrei que conheço a aberração que mora aqui… (Parte 1)
+
+2 — Que pena. Eu conhecia, mas não é mais o mesmo cara. Queria que ainda fosse o meu mano monstro quem morasse aqui. (Parte 2) —> Diálogo com continuação.
+
+|
+
+3 — Um convite suspeito. Eu acho que vou recusar… onde fica o nosso sofá?
+
+|
+
+|
+
+Continuação — Sobre o antigo morador / Guarda-Chuva
+
+|
+
+Jogador:
+
+1 — Um monstro? 
+
+2 — Disseram que um cara de amarelo morava aqui antes. Tem até um Guarda-Chuva. 
+
+3 — Você tá me xingando?
+
+|
+
+Galo:
+
+1 — Não dessa forma… enfim, deixa.
+
+|
+
+2 — O quê? Você tem ele aí? [Surpresa] (Parte 1)
+
+2 — Será que não quer me dar? (Parte 2) —> Diálogo com continuação. 
+
+|
+
+3 — E se eu tiver? Sai fora. Tsk.
+
+|
+
+|
+
+Negociação do Guarda-Chuva
+
+|
+
+Jogador:
+
+1 — Podemos fazer um acordo. 
+
+2 — Claro. Pode ficar. [Entregar] 
+
+3 — Não. Ele é meu agora. [Rejeitar]
+
+|
+
+Galo:
+
+1 — Verme… o que você quer?
+
+2 — Wow. Haha. Obrigado. Você pode ficar com isso como compensação…  
+
+[Você recebeu +80h]
+
+3 — O egoísmo precede a queda… 
+
+[Você prejudicou seu relacionamento com o Galo | -60 Essências no medidor de Afinidade]
+
+|
+
+|
+
+Caso escolha “acordo”
+
+|
+
+Jogador:
+
+1 — 20h. 
+
+2 — 50h. 
+
+3 — 200h.
+
+|
+
+Galo:
+
+1 — Feito.  
+
+[Você transferiu o inventário para Galo]
+
+|
+
+2 — Que extorsão, hein? Eu vou me lembrar disso, mané.  
+
+[+50h]  
+
+[Você prejudicou seu relacionamento com o Galo | -60 Essências]
+
+|
+
+3 — Claro… que não. 
+
+3 — [Você é empurrado para trás por uma força superior. A mão de Galo te segura pelo pescoço com um aperto quente]  
+
+3 — É melhor tomar cuidado comigo. Não vai querer ver o que acontece com quem passa do ponto. Vira frango a passarinho, sacou?  
+
+[Você apagou | 10h foram perdidas enquanto estava inconsciente | Relacionamento com Galo: Desgosto]
+
+|
+
+Possibilidade 08
+
+|
+
+Galo: …
+
+|
+
+Jogador:
+
+1 — Algo de errado? 
+
+2 — O gato comeu sua língua? 
+
+3 — Ficar calado não combina com você.
+
+|
+
+Galo:
+
+1 — Tsk. Quem sabe?
+
+2 — O Gato? Aquele desgraçado não conseguiria nem se tentasse.
+
+3 — Heh… você tem razão. Eu só estava pensando na minha ex. Foi mal. 
+
+[+40 Karma Positivo | Essência de Afinidade do Galo: Baixa]
+
+|
+
+Possibilidade 09
+
+|
+
+[Diga algo]
+
+|
+
+Jogador:
+
+1 — Pintinho? 
+
+2 — Galão? 
+
+3 — Galo?
+
+|
+
+Galo:
+
+1 — Meu pau! Ah, espera. Não. Apaga isso!
+
+2 — H-Hum. Igual gasolina? Haha. Cara, eu sou tão fácil às vezes… 
+
+[+40 Karma Positivo | Essência de Afinidade do Galo: Baixa]
+
+3 — Galinha?
+
+|
+
+Possibilidade 10
+
+|
+
+[Galo não para de mexer os pés. Parece que está dançando… mas o quê?]
+
+|
+
+Jogador:
+
+1 — Muito bom o seu sapateado. 
+
+2 — Eu sempre fui fã de capoeira. 
+
+3 — Tango é demais.
+
+|
+
+Galo:
+
+1 — Mesmo? Eu tô ensaiando pra hoje à noite. Que bom que tá funcionando.  
+
+[+40 Karma Positivo | Essência de Afinidade do Galo: Baixa]
+
+2 — Capoeira… espera, capoeira? Você sabe o que é capoeira? Tudo bem que também é uma dança, mas… ah, sai daqui.
+
+3 — Se fosse o caso, eu acharia maneiro o seu comentário. Como não é… vaza.
+
+|
+
+Reações a Presentes
+
+Presentes Normais
+
+Galo: Hum? É pra mim? Valeu!  
+
+Galo: Hah… isso parece bom. Vou ficar.  
+
+Galo: Um presente, hein? Continue assim. Você sabe o que faz.
+
+Presente Perfeito
+
+Galo: Você… como é que você sabe? Bom, não importa. Mandou bem!  
+
+Galo: Ah! Era esse o que faltava na minha coleção!
+
+Galo: Com isso eu serei o novo vocalista daquela banda. Dan Reynolds, prepare sua aposentadoria!
+
+Presente Incompatível
+
+Galo: Você tá me dando isso? Olha, eu vou aceitar, mas não faz isso de novo.  
+
+Galo: Ah… hein?  
+
+Galo: Quero não. Procure um mendigo.
+
+Sem diálogo disponível
+
+Galo: Engraçado. Podia jurar que senti um cheiro de frango…
+
+Galo: Sem tempo, irmã(o).
+
+Galo: Capaz.
+
+Guia 4
+
+2 • Herdeiro — Diálogos
+
+Ficha de Perfil
+
+Nome: Herdeiro  
+
+Classe: E  
+
+Traços: Reservado e Inteligente
+
+Gênero: Masculino  
+
+Sexualidade: Bissexual
+
+Pode amizade: Sim
+
+Pode inimizade: Sim
+
+Pode namorar: Sim
+
+Possibilidade 01
+
+|
+
+Herdeiro:
+
+Tsk. Ter que ver você é sempre tão nojento...
+
+|
+
+Herdeiro:
+
+O que quer?
+
+|
+
+Jogador:
+
+1 — Estava apenas pensando se você não precisa de um pouco de companhia.
+
+2 — Nada. Apenas olhando.
+
+3 — Você quer me ajudar com a limpeza?
+
+|
+
+Herdeiro:
+
+1 — O quê? Só desapareça, seu lixo. Eu não preciso de nada além do seu tempo.
+
+2 — Então pare. É desconfortável.
+
+2 — Seu olhar me deixa arrepiado. É como ser encarado por um verme enorme...
+
+2 — Totalmente nojento.
+
+3 — O-O quê? Quem você pensa que é?
+
+3 — [O Herdeiro parece ajustar os pulsos da blusa.]
+
+3 — Tsk. Essa casa está mesmo imunda. Traga-me sua melhor vassoura, bastardo(a). 
+
+3 = [+40 Karma Caótico] [Pequena Essência de Afinidade com Herdeiro]
+
+Possibilidade 02
+
+|
+
+Jogador:
+
+[É o Herdeiro. O que ele quer aqui?]
+
+|
+
+Herdeiro:
+
+Bastardo(a), então, como vai?
+
+|
+
+Herdeiro:
+
+Que tal ser útil uma vez na vida? Posso te dar essa chance.
+
+|
+
+Herdeiro:
+
+Apenas fique calado(a) e me deixe entrar sem fazer escândalos.
+
+|
+
+Herdeiro:
+
+Quero usar... Uh.
+
+|
+
+Herdeiro:
+
+Quero usar o toalete. O daqui é muito bom.
+
+|
+
+Jogador:
+
+1 — Você não vai usar o meu banheiro.
+
+2 — O daqui é bom? Quantas vezes você cagou aqui?
+
+3 — Tudo bem. Sinta-se à vontade.
+
+|
+
+Herdeiro:
+
+1 — Protegendo o que é seu, hum? É uma decisão inteligente... mas com o alvo errado.
+
+2 — Q-Quantas? Eu conhecia o antigo dono! Não te interessa, seu(sua) verme!
+
+3 — Ótimo. Sua atitude será levada em consideração.
+
+3 = [+50 Karma Caótico] [Pequena Essência de Afinidade com Herdeiro]
+
+Possibilidade 03
+
+|
+
+Herdeiro:
+
+Desculpe-me pelo... incômodo.
+
+|
+
+Jogador:
+
+[O Herdeiro se desculpou sem motivo aparente. Isso é assustador e nunca aconteceu antes. O que ele tem?]
+
+|
+
+Jogador:
+
+1 — Algo de errado?
+
+2 — Você quer comer alguma coisa?
+
+3 — Gosta de novela? Tem uma passando agora.
+
+|
+
+Herdeiro:
+
+1 — Não importa. Nada importa.
+
+1 — Porém... [Tosse dramática]
+
+1 — Veja como sou infeliz. Isso não é vida.
+
+1 — Eu sequer tenho alguém para visitar. Não que eu goste de pessoas, mas...
+
+1 — Estou aqui com você.
+
+1 — Não há mais ninguém. Até pensar nisso me deixa triste.
+
+1 — Onde eu falhei?
+
+2 — Não há nada que alimente minha alma agora.
+
+2 — Bom, talvez pudim...
+
+2 — Mas nunca comeria nada que viesse de você.
+
+3 — Que tipo de pedido é esse? Você é nojento(a).
+
+3 — ...Você acompanha a das nove?
+
+|
+
+[O Herdeiro e eu assistimos a um pouco de novela no sofá.]
+
+|
+
+[Curiosidade: Suspeito que ele gosta um pouco demais de romance.]
+
+3 = [+50 Karma Caótico] [Pequena Essência de Afinidade com Herdeiro]
+
+Possibilidade 04
+
+|
+
+Herdeiro:
+
+Bastardo(a), estou muito feliz. Sabe que dia é hoje?
+
+|
+
+Jogador:
+
+1 — Um feriado?
+
+2 — Dia das... Eh, não.
+
+3 — Um dia completamente normal.
+
+|
+
+Herdeiro:
+
+1 — Um feriado? Hah! Não.
+
+1 — Lixo, que motivo eu teria para ficar feliz em um feriado?
+
+1 — Não me compare com aqueles como você.
+
+2 — Você ao menos sabe que está vivo(a)?
+
+2 — Francamente... Saia da minha frente.
+
+3 — Exatamente! [Contente demais para algo simples]
+
+3 — Um dia completamente normal, mas, ainda assim, um dia cheio de dádivas.
+
+3 — Hoje é o dia em que recebo o meu salário. O fruto do meu esforço, servindo daquele porco.
+
+3 — Eu me pergunto que dia poderia ser melhor do que este. Hahahahah!
+
+3 = [+50 Karma Caótico] [Pequena Essência de Afinidade com Herdeiro]
+
+Possibilidade 05
+
+|
+
+Herdeiro:
+
+[Suspira pesadamente.]
+
+|
+
+Jogador:
+
+1 — O que foi?
+
+2 — Que estranho.
+
+3 — Assoprando fogo?
+
+|
+
+Herdeiro:
+
+1 — Hoje... hoje não. Eu não vou te xingar. Saia.
+
+2 — O que é estranho?
+
+2 — Talvez todos sejamos.
+
+2 — Mas um dia em que mais impostos são anunciados?
+
+2 — Eu não consigo. Esse é o dia mais triste da minha vida!
+
+3 — Bastardo(a) de merda…
+
+2 =  [+50 Karma Caótico] [Pequena Essência de Afinidade com Herdeiro]
+
+Possibilidade 06
+
+|
+
+Jogador:
+
+[Finalmente notei...]
+
+|
+
+Jogador:
+
+[O cabelo dele é loiro, mas tem uma mecha branca, igual à Coruja. Será que existe alguma ligação?]
+
+|
+
+Herdeiro:
+
+O que está olhando? Eu pareço um quadro para você?
+
+|
+
+Jogador:
+
+1 — Não estou. Você apenas ficou na minha frente.
+
+2 — Sim, um muito feio. Você tem algo a ver com a Coruja?
+
+3 — Esse terno parece caro.
+
+|
+
+Herdeiro:
+
+1 — Tsk.
+
+1 — Verme. Você não cansa de me irritar? Repugnante.
+
+2 — Ah, é mesmo?
+
+2 — Parece que compartilhamos de uma opinião semelhante.
+
+2 — [O Herdeiro se aproxima devagar. Com um movimento rápido de mão, ele retira minha carteira do bolso, sem que eu perceba até o último instante.]
+
+2 — Normalmente não funciona assim e é bastante vulgar, mas você não vai precisar dela.
+
+2 — [Uma Carta de Roubo foi usada contra você.]
+
+2 — [Você perdeu 4 horas.]
+
+2 — Entenda isso como uma lição, verme.
+
+3 — Oh? Vejo que você entende. [Riso baixo]
+
+3 — O que posso dizer? Quanto mais cara a armadura, mais dinheiro você pode conseguir na guerra...
+
+3 — Ah, alguém deveria anotar isso. Talvez poesia até me renda alguma coisa.
+
+2 = [-4 Horas] [Diminuição Média na Essência com Herdeiro]
+
+3 = [+50 Karma Caótico] [Pequena Essência de Afinidade com Herdeiro]
+
+Possibilidade 07
+
+|
+
+Jogador:
+
+1 — Clima bom, hein?
+
+2 — O que acha do inverno?
+
+3 — Achei dez pratas no chão da rua outro dia.
+
+|
+
+Herdeiro:
+
+1 — Você deve estar maluco(a).
+
+2 — Um lixo completo.
+
+2 — Todo o meu investimento naquela franquia de picolés cai com o baixo rendimento dessa época do ano.
+
+2 — Quem vai querer sorvete estando com frio?
+
+2 — Tsk. Eu deveria investir em roupas de inverno. Ou talvez… talvez uma cafeteria. 
+
+3 — E você veio exibir? Acha que eu ligo para essa miséria? Saia daqui.
+
+3 — ...
+
+3 — Espera. [Checando os bolsos] Será que...?
+
+3 — Ei, seu(sua) desgraçado(a), volte já aqui!
+
+2 = [+50 Karma Caótico] [Pequena Essência de Afinidade com Herdeiro]
+
+Possibilidade 08
+
+|
+
+Jogador:
+
+[O Herdeiro parece entediado. Talvez um pouco de humor ajude.]
+
+|
+
+Jogador:
+
+1 — Toc, toc!
+
+2 — Quem tá comendo vinte e oito gigas?
+
+3 — ...
+
+|
+
+Herdeiro:
+
+1 — Morre.
+
+2 — Ãhm?
+
+3 — Isso... Não, sério? Você realmente ficou calado(a)?
+
+3 — Eu... eu estou emocionado. [Enxuga uma lágrima.]
+
+3 = [+50 Karma Caótico] [Pequena Essência de Afinidade com Herdeiro]
+
+Possibilidade 09
+
+|
+
+Herdeiro:
+
+Ei, bastardo(a). Que tal jogarmos algo?
+
+|
+
+Jogador:
+
+1 — Não estou interessado(a).
+
+2 — Depende...
+
+3 — É claro. Por que não?
+
+|
+
+Herdeiro:
+
+1 — Você é um(a) covarde. Entendo.
+
+2 — Tempo esgotado. Viu? Não pode ficar parado(a) diante de uma oportunidade... 
+
+2 — Mentalidade de perdedor(a).
+
+3 — Heh... Eu não esperava tanta atitude. Pensarei em algo para o futuro, se você sobreviver até lá.
+
+3 =  [+50 Karma Caótico] [Pequena Essência de Afinidade com Herdeiro]
+
+Possibilidade 10
+
+|
+
+Herdeiro:
+
+Quantas vezes tenho que dizer?
+
+|
+
+Jogador:
+
+1 — O quê?
+
+2 — Nenhuma.
+
+3 — Todas.
+
+|
+
+Herdeiro:
+
+1 — É, isso responde.
+
+2 — Perfeição! Exatamente.
+
+2 — Sabe, a maioria dos vermes não pensa igual a você...
+
+2 — Quando estou fazendo as apresentações do leilão, sempre tem alguém que chora quando o item que estava vendendo não atinge o valor planejado.
+
+2 — Ora. Que culpa eu tenho...
+
+2 — ...se o produto deles é lixo?
+
+3 — Ah, sim. Então vou repetir isso:
+
+3 — Desapareça, por favor.
+
+3 = [+50 Karma Caótico] [Pequena Essência de Afinidade com Herdeiro]
+
+Reações a Presentes 
+
+Presentes Normais
+
+Herdeiro: Bem básico. É o que eu esperava vindo de você.
+
+Herdeiro: O que te fez fazer isso é um mistério.
+
+Herdeiro: Isso com certeza parece horrível.
+
+Presente Perfeito
+
+Herdeiro: Ba-bastardo(a)! Nem em mil anos e-eu... Oh?!
+
+Herdeiro: Isso...! É o que eu queria! Como?! Como você sabia?!
+
+Herdeiro: Eu odeio dizer isso, mas... [Silêncio ensurdecedor] Agradeço pelo presente... verme.
+
+Presente Incompatível
+
+Herdeiro: ..............
+
+Herdeiro: Não. Definitivamente não.
+
+Herdeiro: Acredito que tenha me confundido com um cão.
+
+Sem diálogo disponível 
+
+Herdeiro: Não estou interessado.
+
+Herdeiro: Me deixe em paz.
+
+Herdeiro: Uma moeda de ouro, duas moedas de ouro…
+
+[1]
