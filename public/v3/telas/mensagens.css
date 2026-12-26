@@ -551,7 +551,7 @@ html[data-tema="escuro"] :where(.t-mensagens) .opcoes .arr span,html[data-tema="
 html[data-tema="claro"] .t-mensagens .conv .palco svg.quadro{filter:drop-shadow(0 8px 12px rgba(63,61,62,.32))}
 .t-mensagens .conv .palco:has(.quadro)>.cx{overflow:visible}
 @media (min-width:761px) and (max-width:1000px){.t-mensagens .conv .palco{--qh:130px}}
-@media (min-width:1001px) and (max-height:830px){.t-mensagens .conv .palco{--qh:clamp(140px,calc(100dvh - 522px),228px)}}
+@media (min-width:1001px) and (max-height:830px){.t-mensagens .conv .palco{--qh:clamp(140px,calc(100dvh - 538px),228px)}}
 .t-mensagens .conv .palco .q-l{fill:#d3203f;stroke:#f3c6cc;stroke-width:.7}
 .t-mensagens .conv .palco:has(.quadro)::after,.t-mensagens .conv .palco:has(.quadro)::before{display:none}
 /* a pergunta inteira sempre: até três linhas */
@@ -559,6 +559,8 @@ html[data-tema="claro"] .t-mensagens .conv .palco svg.quadro{filter:drop-shadow(
 /* computador estreito: a lista mostra só quem é e a última fala */
 @media (min-width:761px) and (max-width:1000px){.t-mensagens .msg{grid-template-columns:268px minmax(0,1fr)}.t-mensagens .canais{padding-left:18px;padding-right:18px}.t-mensagens .canais ul{overflow-x:hidden}.t-mensagens .canais small:not(h2 small){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.t-mensagens .canais .l1 time,.t-mensagens .canais .txt>.luz{display:none}.t-mensagens .canais .trancado p span{display:none}.t-mensagens .conv{padding-bottom:44px}}
 /* computador de tela baixa (notebook): o personagem cede altura para as perguntas caberem inteiras na moldura */
-@media (min-width:1001px) and (max-height:830px){.t-mensagens .conv .palco,.t-mensagens .conv .palco>.cx{height:clamp(150px,calc(100dvh - 500px),330px)}.t-mensagens .conv>.ficha{display:none}.t-mensagens .conv{grid-template-rows:auto minmax(0,1fr) auto}}
+@media (min-width:1001px) and (max-height:830px){.t-mensagens .conv .palco,.t-mensagens .conv .palco>.cx{height:clamp(150px,calc(100dvh - 516px),330px)}.t-mensagens .conv>.ficha{display:none}.t-mensagens .conv{grid-template-rows:auto minmax(0,1fr) auto}}
 @media (min-width:761px) and (max-width:1000px){.t-mensagens .conv .palco,.t-mensagens .conv .palco>.cx{height:164px}.t-mensagens .conv .palco>.cx{width:150px;margin:0 -23px}}
-@media (min-width:1001px) and (max-height:830px){.t-mensagens .conv{--osc:92px}.t-mensagens .opcoes .fim{font-size:15px}.t-mensagens .linha-msg{padding-bottom:26px}.t-mensagens .canais .trancado p span{display:none}}
+@media (min-width:1001px) and (max-height:830px){.t-mensagens .conv{padding-bottom:44px}.t-mensagens .conv .pe{padding-right:38px}.t-mensagens .opcoes .fim{font-size:15px}.t-mensagens .linha-msg{padding-bottom:26px}.t-mensagens .canais .trancado p span{display:none}}
+@media (min-width:761px) and (max-width:1000px){.t-mensagens .linha-msg .eu .quem{letter-spacing:.06em;white-space:nowrap}}
+@media (min-width:1001px) and (max-height:760px){.t-mensagens .conv .topo .k{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.t-mensagens .conv{grid-template-rows:84px minmax(0,1fr) auto}.t-mensagens .conv .palco,.t-mensagens .conv .palco>.cx{height:clamp(150px,calc(100dvh - 494px),330px)}}
