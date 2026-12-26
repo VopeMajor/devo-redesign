@@ -28,7 +28,7 @@ window.POCO_AGUA = function (abismo) {
   function pintaAneis(c, dt) {
     for (let i = aneis.length - 1; i >= 0; i--) {
       const n = aneis[i]; n.r += n.v * dt; n.v *= 1 - .55 * dt; n.vida -= dt * n.v / 300 + dt * .16; if (n.vida <= 0 || n.r > 330) { aneis.splice(i, 1); continue }
-      const a = n.a * Math.min(1, n.vida * 1.6) * (1 - n.r / 345); c.strokeStyle = sujo > .4 ? (claro ? cor(70, 62, 50, a) : cor(150, 140, 122, a)) : luz(a);
+      const a = n.a * Math.min(1, n.vida * 1.6) * (1 - n.r / 345); c.strokeStyle = sujo > .4 ? (claro ? cor(70, 62, 50, a) : cor(150, 140, 122, a)) : claro ? cor(96, 104, 114, a) : luz(a);
       for (const [p, q] of n.cortes) {
         const m = (p + q) / 2; c.lineWidth = Math.max(1 / U, n.g * (.45 + .9 * Math.abs(Math.sin(m))) * (.6 + .4 * Math.sin(m * 3 + n.fase))); c.beginPath();
         for (let j = 0, N = Math.max(4, (q - p) * 9 | 0); j <= N; j++) { const s = p + (q - p) * j / N, o = n.r * (1 + .028 * Math.sin(s * 5 + n.fase + tempo) + .018 * Math.sin(s * 11 - tempo * 1.4)), x = CX + n.dx + Math.cos(s) * o, y = AG + Math.sin(s) * o * .127; j ? c.lineTo(x, y) : c.moveTo(x, y) }
@@ -45,17 +45,18 @@ window.POCO_AGUA = function (abismo) {
   /* ---------- respingo: gotas com peso, esticadas pela velocidade, que abrem um anel ao cair ---------- */
   function respinga(n, m, x = 0) {
     for (let i = 0; i < n; i++) { const a = R() * tau, v = (90 + R() * 210) * m, s = 60 + R() * 80 * m; pingos.push({ x: CX + x + Math.cos(a) * 46 * m, y: AG + Math.sin(a) * 6, vx: Math.cos(a) * v * .72, vy: -(170 + R() * 390) * m, chao: AG + Math.sin(a) * s * .13 + R() * 6, g: .9 + R() * 2.6 * m }) }
-    if (n > 30) coroas.push({ t: 0, m, d: Array.from({ length: 15 }, () => .55 + R() * .75) });
+    if (n > 30) coroas.push({ t: 0, m, d: Array.from({ length: 9 }, () => .5 + R() * .6) });
     for (let i = 0; i < 4; i++) anel(16 + i * 20, 250 - i * 38, .95 - i * .14, 4.6 - i * .7, x);
   }
   /* a coroa: a água se levanta em pontas em volta do balde e desaba, em um terço de segundo */
   function pintaCoroas(c, dt) {
     for (let i = coroas.length - 1; i >= 0; i--) {
       const s = coroas[i]; s.t += dt / .36; if (s.t >= 1) { coroas.splice(i, 1); continue }
-      const h = Math.sin(Math.PI * Math.pow(s.t, .62)) * 96 * s.m, r = 74 + s.t * 78, N = s.d.length, a = Math.min(1, (1 - s.t) * 2.2);
-      c.fillStyle = sujo > .4 ? cor(134, 124, 106, a * .5) : claro ? cor(104, 112, 122, a * .42) : cor(236, 226, 206, a * .5); c.strokeStyle = sujo > .4 ? cor(120, 108, 90, a) : claro ? cor(70, 66, 58, a * .9) : cor(255, 244, 220, a); c.lineWidth = Math.max(1.1 / U, 2);
+      const h = Math.sin(Math.PI * Math.pow(s.t, .62)) * 82 * s.m, r = 74 + s.t * 78, N = s.d.length, a = Math.min(1, (1 - s.t) * 2.2);
+      c.fillStyle = sujo > .4 ? cor(134, 124, 106, a * .5) : claro ? cor(104, 112, 122, a * .42) : cor(236, 226, 206, a * .5); c.strokeStyle = sujo > .4 ? cor(120, 108, 90, a) : claro ? cor(84, 88, 94, a * .62) : cor(255, 244, 220, a * .85); c.lineWidth = Math.max(1 / U, 1.7);
       for (const lado of [-1, 1]) {
-        c.beginPath(); for (let j = 0; j <= N; j++) { const q = Math.PI * j / N, x = CX + Math.cos(q) * r, y = AG + lado * Math.sin(q) * r * .127, m = Math.PI * (j - .5) / N, k2 = 1.12; if (!j) { c.moveTo(x, y); continue } const px = CX + Math.cos(m) * r * k2, py = AG + lado * Math.sin(m) * r * .127 - h * s.d[(j + (lado > 0 ? 4 : 0)) % N]; c.quadraticCurveTo(px, py + h * .45, px, py); c.quadraticCurveTo(px, py + h * .45, x, y) } c.fill(); c.stroke();
+        const tips = []; let ax = 0, ay = 0; c.beginPath(); for (let j = 0; j <= N; j++) { const q = Math.PI * j / N, x = CX + Math.cos(q) * r, y = AG + lado * Math.sin(q) * r * .127, m = Math.PI * (j - .5) / N, k2 = 1.12; if (!j) { c.moveTo(ax = x, ay = y); continue } const px = CX + Math.cos(m) * r * k2, py = AG + lado * Math.sin(m) * r * .127 - h * s.d[(j + (lado > 0 ? 4 : 0)) % N]; c.quadraticCurveTo(ax + (px - ax) * .72, ay + (py - ay) * .3, px, py); c.quadraticCurveTo(x + (px - x) * .72, y + (py - y) * .3, x, y); ax = x; ay = y; tips.push([px, py - 3 - s.t * 16, 1.8 + s.d[j % N] * 2.4]) } c.fill(); c.stroke();
+        const cheio = c.fillStyle; c.fillStyle = c.strokeStyle; for (const [x, y, g] of tips) { c.beginPath(); c.ellipse(x, y, g * .8, g * 1.25, 0, 0, tau); c.fill() } c.fillStyle = cheio;
       }
     }
   }
@@ -64,7 +65,7 @@ window.POCO_AGUA = function (abismo) {
     for (let i = pingos.length - 1; i >= 0; i--) {
       const g = pingos[i]; g.vy += 1250 * dt; g.x += g.vx * dt; g.y += g.vy * dt;
       if (g.vy > 0 && g.y > g.chao) { if (R() < .3) anel(3, 46, .5, 1.5, g.x - CX); pingos.splice(i, 1); continue }
-      const lx = g.vx * .022, ly = g.vy * .022; c.strokeStyle = sujo > .4 ? (claro ? cor(84, 74, 58, .85) : cor(134, 124, 106, .9)) : luz(claro ? .9 : .85); c.lineWidth = Math.max(1.3 / U, g.g); c.beginPath(); c.moveTo(g.x - lx, g.y - ly); c.lineTo(g.x, g.y); c.stroke();
+      const lx = g.vx * .022, ly = g.vy * .022; c.strokeStyle = sujo > .4 ? (claro ? cor(84, 74, 58, .85) : cor(134, 124, 106, .9)) : claro ? cor(70, 66, 58, .85) : luz(.85); c.lineWidth = Math.max(1.3 / U, g.g); c.beginPath(); c.moveTo(g.x - lx, g.y - ly); c.lineTo(g.x, g.y); c.stroke();
     }
   }
 
@@ -81,7 +82,7 @@ window.POCO_AGUA = function (abismo) {
     }
   }
   /* fitas: sobem em volta do balde, por trás e pela frente, e a largura muda como pena de caligrafia */
-  const fita = (nivel, i = 0) => fitas.push({ a: R() * tau, w: (3.1 + R() * 1.9) * (i % 4 === 3 ? -1 : 1), y: AG - 4 - R() * 10, v: 330 + R() * 190, r: 235 + R() * 80, vida: 1, dura: 1.35 + R() * .75 + nivel * .06, g: 2 + R() * R() * 5 + nivel * .3, tinge: R() < .22 + nivel * .05, f: R() * tau, ox: null });
+  const fita = (nivel, i = 0) => fitas.push({ a: R() * tau, w: (3.1 + R() * 1.9) * (i % 4 === 3 ? -1 : 1), y: AG - 4 - R() * 10, v: 330 + R() * 190, r: 235 + R() * 80, vida: 1, dura: 1.35 + R() * .75 + nivel * .06, g: 1.6 + R() * R() * 4.4 + nivel * .2, tinge: R() < .22 + nivel * .05, f: R() * tau, ox: null });
   function pintaFitas(dt) {
     for (let i = fitas.length - 1; i >= 0; i--) {
       const s = fitas[i]; s.vida -= dt / s.dura; if (s.vida <= 0) { fitas.splice(i, 1); continue }
@@ -91,11 +92,11 @@ window.POCO_AGUA = function (abismo) {
         if (s.ox !== null) {
           const c = frente ? t : b0, b = Math.min(1, (1 - s.vida) * 2.5) * Math.min(1, s.vida * 1.9), p = s.tinge ? .12 + alto * .7 : alto * .16, base = claro ? [190, 142, 52] : [255, 232, 190], q = base.map((v, n) => v + ((claro ? rc[n] * .7 : rc[n]) - v) * Math.min(1, p));
           if (claro) {   // no papel claro a fita é gravura: contorno fino de tinta e miolo champanhe
-            const g = Math.min(4.6, s.g) * (.2 + .8 * Math.abs(Math.sin(s.a + .5))) * (.45 + s.vida * .7); c.strokeStyle = cor(74, 60, 38, b * (frente ? .55 : .3)); c.lineWidth = Math.max(1 / U, g + 1.4 / U); c.beginPath(); c.moveTo(s.ox, s.oy); c.lineTo(x, y); c.stroke();
+            const g = Math.min(9, s.g * 1.5) * (.2 + .8 * Math.abs(Math.sin(s.a + .5))) * (.45 + s.vida * .7); c.strokeStyle = cor(74, 60, 38, b * (frente ? .4 : .22)); c.lineWidth = Math.max(1 / U, g + .8 / U); c.beginPath(); c.moveTo(s.ox, s.oy); c.lineTo(x, y); c.stroke();
             if (g > 1.2) { const m = [222, 192, 126].map((v, n) => v + (rc[n] - v) * Math.min(.75, p)); c.strokeStyle = cor(m[0], m[1], m[2], b * (frente ? 1 : .6)); c.lineWidth = g; c.beginPath(); c.moveTo(s.ox, s.oy); c.lineTo(x, y); c.stroke() } s.ox = x; s.oy = y; continue;
           }
           c.strokeStyle = cor(q[0], q[1], q[2], b * (frente ? .9 : .5)); c.lineWidth = Math.max(.5, s.g * (.18 + .82 * Math.abs(Math.sin(s.a + .5))) * (.45 + s.vida * .7)); c.beginPath(); c.moveTo(s.ox, s.oy); c.lineTo(x, y); c.stroke();
-          if (s.g > 4.5) { c.strokeStyle = cor(q[0], q[1], q[2], b * .1); c.lineWidth = s.g * 4.5; c.beginPath(); c.moveTo(s.ox, s.oy); c.lineTo(x, y); c.stroke() }
+          if (s.g > 4.5) { c.strokeStyle = cor(q[0], q[1], q[2], b * .035); c.lineWidth = s.g * 2.6; c.beginPath(); c.moveTo(s.ox, s.oy); c.lineTo(x, y); c.stroke() }
         }
         s.ox = x; s.oy = y;
       }
@@ -112,7 +113,7 @@ window.POCO_AGUA = function (abismo) {
   /* a claridade da boca: a coluna morna atrás do balde, feita de véus que respiram, sem borda */
   function pintaClarao(c) {
     if (forca < .02) return; const q = claro ? [214, 176, 104] : [255, 226, 176];
-    for (let i = 0; i < 5; i++) { const s = Math.sin(tempo * (1.1 + i * .23) + i * 2), x = CX + s * 60 + (i - 2) * 44, h = 330 + 130 * Math.sin(tempo * .9 + i), w = 120 + 26 * s, g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, cor(...q, (claro ? .2 : .26) * forca)); g.addColorStop(.5, cor(...q, .09 * forca)); g.addColorStop(1, cor(...q, 0)); c.save(); c.translate(x, AG - 70); c.scale(w * 1.5, h); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, tau); c.fill(); c.restore() }
+    for (let i = 0; i < 5; i++) { const s = Math.sin(tempo * (1.1 + i * .23) + i * 2), x = CX + s * 60 + (i - 2) * 44, h = 330 + 130 * Math.sin(tempo * .9 + i), w = 120 + 26 * s, g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, cor(...q, (claro ? .1 : .26) * forca)); g.addColorStop(.5, cor(...q, (claro ? .05 : .09) * forca)); g.addColorStop(1, cor(...q, 0)); c.save(); c.translate(x, AG - 70); c.scale(w * 1.5, h); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, tau); c.fill(); c.restore() }
   }
   // o que nasce da água não passa na frente da borda de pedra
   function boca(c) { c.beginPath(); c.moveTo(0, 0); c.lineTo(LG, 0); c.lineTo(LG, AG - 150); c.lineTo(CX + 328, AG - 60); c.ellipse(CX, AG - 9, 326, 45, 0, 0, Math.PI); c.lineTo(CX - 328, AG - 60); c.lineTo(0, AG - 150); c.closePath(); c.clip() }

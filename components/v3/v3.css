@@ -12,6 +12,11 @@
 .v3-espera button:is(:hover, :focus-visible) { filter: brightness(1.2); outline: 2px solid #ffd27a; outline-offset: -5px; }
 .v3-espera.claro { --a: #323135; --f: #6e685e; --b: #fbfaf8; background: radial-gradient(90% 60% at 50% 45%, #fff, #e3e1de 80%); }
 .v3-espera.claro button:is(:hover, :focus-visible) { filter: brightness(0.94); outline-color: #323135; }
+/* tema "do aparelho": o próprio aparelho decide antes de o React carregar */
+@media not all and (prefers-color-scheme: dark) {
+  .v3-espera.aparelho { --a: #323135; --f: #6e685e; --b: #fbfaf8; background: radial-gradient(90% 60% at 50% 45%, #fff, #e3e1de 80%); }
+  .v3-espera.aparelho button:is(:hover, :focus-visible) { filter: brightness(0.94); outline-color: #323135; }
+}
 .v3-cima > .v3-espera { background: rgba(9,9,11, 0.82); }
 /* a cena em pixel da Casa: entre o Sistema e o que abre por cima */
 .v3-lugar { position: fixed; inset: 0; z-index: 30; background: #0d0d10; animation: v3-cima 0.2s ease-out; }

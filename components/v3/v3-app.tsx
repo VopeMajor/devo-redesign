@@ -1643,7 +1643,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
 
   /* ---- a espera: some com o Sistema de pé; se ele não vier, oferece uma saída ---- */
   const [demora, setDemora] = useState(false)
-  const [claro, setClaro] = useState(tema !== 'escuro')
+  const [claro, setClaro] = useState<boolean | null>(tema === 'aparelho' ? null : tema !== 'escuro')
   useLayoutEffect(() => {
     let t: string | null = tema
     try {
@@ -1687,7 +1687,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
       <div className="v3-palco" inert={coberto}>
         {entrou && src && <iframe ref={quadro} src={src} title="Sistema DEVO" style={k > 1 ? { zoom: k } : undefined} />}
         {!pronto && (
-          <div className={claro ? 'v3-espera claro' : 'v3-espera'}>
+          <div className={claro === null ? 'v3-espera aparelho' : claro ? 'v3-espera claro' : 'v3-espera'}>
             <p role="status">{demora ? 'O Sistema não respondeu.' : 'Abrindo o Sistema…'}</p>
             {demora && (
               <div>
@@ -1706,7 +1706,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
         <div className="v3-lugar" inert={sobreLugar}>
           <iframe key={lugar.n} ref={quadroLugar} src={lugar.src} title={lugar.nome} />
           {lugar.estado !== 'pronto' && (
-            <div className={claro ? 'v3-espera claro' : 'v3-espera'}>
+            <div className={claro === null ? 'v3-espera aparelho' : claro ? 'v3-espera claro' : 'v3-espera'}>
               <p role="status">{lugar.estado === 'abre' ? `Abrindo ${lugar.nome.toLowerCase().replace(/ c/, ' C')}…` : lugar.estado}</p>
               {lugar.estado === 'abre' && (
                 <div className="v3-tarde">

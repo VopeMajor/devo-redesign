@@ -856,7 +856,7 @@ html[data-tema="claro"] .conversa .cv-retrato{background:radial-gradient(80% 70%
   .conversa:not(.escolhendo) .cv-pe{gap:4px}.conversa:not(.escolhendo) .cv-segue{padding:0 14px;letter-spacing:.16em}.conversa:not(.escolhendo) .cv-sai{padding:0 4px;letter-spacing:.06em;margin-left:0}
   .conversa.escolhendo .cv-retrato{border-bottom:5px double var(--fio)}
 }
-@media (max-width:760px),(max-height:560px){.opcoes{padding-bottom:8px;scroll-padding-inline:6px}.opcoes::after{content:"";width:1px}.dica-desl{margin:6px 0 8px}}
+@media (max-width:760px),(max-height:560px){.opcoes{padding-bottom:8px;scroll-padding-inline:6px}.opcoes .mini{margin-bottom:3px}.opcoes .nome{position:relative;z-index:1;padding-top:3px;margin-top:-2px}.veu-q footer{margin-top:4px}.opcoes::after{content:"";width:1px}.dica-desl{margin:6px 0 8px}}
 .opcoes[data-lin="3"]{--lin:3}
 @media (min-width:761px) and (min-height:561px){.guarda #grPainel{justify-content:stretch}}
 /* computador: os acessórios em três fileiras, enchendo a coluna até o rodapé */
