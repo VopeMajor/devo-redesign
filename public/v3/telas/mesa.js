@@ -250,6 +250,8 @@ ${fora.length ? `<h3 class="me-gp"><span>A seguir</span></h3><ol class="me-ls" r
       function lado(l, suave = true) { if (l === 'mesa' && DUAS.matches) l = 'lista'; el.dataset.lado = l; $$('[data-lado]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lado === l)); if (cel.matches) PG.vai(LADOS.indexOf(l), suave); requestAnimationFrame(() => viva && cabe()) }
       posta(true); decidir(); conta(); PG = SIS.paginas(el, [[$('#meM'), 'Mesa', { ordem: 0 }], [$('#meD'), 'Decidir', { ordem: 1 }], [$('#meS'), 'Seções', { ordem: 2 }]]); $('.pg-abas [data-k="1"]').insertAdjacentHTML('beforeend', '<em></em>'); conta();
       el.dataset.lado = 'mesa'; lado('mesa', false);
+      // veio de outra tela pedindo uma seção (Status › Mesa abre as Virtudes)
+      if (SIS.secaoMesa) { const k = SIS.secaoMesa; SIS.secaoMesa = ''; depois(() => secao(k), 380) }
 
       cala($('#meM')); cala($('#meD .corpo')); segurar(el, k => k === 'aplicar' ? aplica() : resolve(true));
       el.addEventListener('click', e => {

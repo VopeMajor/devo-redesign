@@ -302,7 +302,7 @@ ${L.erro ? `<p class="erro-ec" role="alert">${L.erro}</p>` : ''}<p class="po-peq
       abismo.addEventListener('pointerdown', () => pular?.());
       $('#poSolta').onclick = () => { if (fase === 'girando') { SOM.tocar('toque'); larga('soltou'); btn.focus({ preventScroll: true }) } };
       $('#poMoedas').onclick = e => D && moedas(e.currentTarget); $('#poBalde').onclick = e => D && baldes(e.currentTarget);
-      $('#poEquipe').onclick = () => PONTE.antiga('poco', 'moedas');
+      $('#poEquipe').onclick = () => { if (PONTE.d.cargo !== 'owner') return PONTE.antiga('poco', 'moedas'); SIS.secaoMesa = 'poco'; SIS.ir('mesa') };
       const voltou = () => { if (morto) SIS.refaz(true); else if (!ocupado) carrega() }; document.addEventListener('ponte-volta', voltou);
       const PG = SIS.paginas(el, [[$('.poco-centro'), 'Poço', { ordem: 0 }], [$('.giros'), 'Sonda', { ordem: 1 }], [$('.fundo-lista'), 'O fundo', { ordem: 2 }]]);
       carrega();
