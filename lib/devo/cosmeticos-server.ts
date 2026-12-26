@@ -418,7 +418,10 @@ export function semanas() {
 export async function listarPlanos(atorId: string): Promise<{ planos: PlanoSemanal[]; semanas: { atual: string; proxima: string }; autorizacoes: { id: string; nome: string; ref: string | null }[] }> {
   const ator = await requireActor(atorId)
   requireCan(ator, 'dv.criar', undefined, 'Só a equipe vê as recompensas semanais.')
-  const rows = await run<PlanoRow>(pool, `${PLANO_SELECT} ORDER BY w.week_start DESC, w.created_at DESC LIMIT 80`)
+  // os que ainda esperam decisão ou entrega nunca saem da lista, por mais antigos que sejam
+  const rows = await run<PlanoRow>(pool, `${PLANO_SELECT}
+    WHERE w.status IN ('proposta', 'aprovada') OR w.id IN (SELECT id FROM weekly_reward_plans ORDER BY week_start DESC, created_at DESC LIMIT 80)
+    ORDER BY w.week_start DESC, w.created_at DESC LIMIT 300`)
   const aut = can(ator, 'autorizacao.gerenciar')
     ? await run<{ id: string; nome: string; ref: string | null }>(
         pool,
