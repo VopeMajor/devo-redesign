@@ -3,7 +3,7 @@
 (function () {
   const M = window.MESA, ITENS = M.ITENS, CARTAS = M.CARTAS;
   const TIPO = { moeda: 'Moedas', fragmento: 'Fragmentos', essencia: 'Essências', pacote: 'Pacotes', chave: 'Chaves', capsula: 'Cápsulas', convite: 'Convites', outro: 'Outros', cosmetico: 'Cosméticos' };
-  const RAR = { comum: 'Comum', incomum: 'Incomum', rara: 'Rara', ultra_rara: 'Ultra Rara', lendaria: 'Lendária' };
+  const RAR = PONTE.cat.raridades;
   const REC = { item: ['Item', '/v3/img-mesa/loja-pacote-reliquias.webp'], tempo: ['Tempo', '/v3/img-mesa/p-tempo.webp'], carta: ['Carta', '/v3/img-mesa/verso.webp'], convite: ['Convite', '/v3/img-mesa/lacre.webp'], arcano: ['Arcano', '/v3/img-mesa/fig-estrela.webp'] };
   const FAIXA = { A: ['10 a 25h', '500 a 1.000 XP'], 2: ['25 a 50h', '1.000 a 1.500 XP'], 3: ['50 a 100h', '1.500 a 3.000 XP'], 4: ['100 a 200h', '3.000 a 6.000 XP'], 5: ['200 a 400h', '6.000 a 12.000 XP'], 6: ['400 a 800h', '12.000 a 24.000 XP'], 7: ['800 a 1.600h', '24.000 a 48.000 XP'], 8: ['1.600 a 3.200h', '48.000 a 96.000 XP'], 9: ['3.200 a 6.400h', '96.000 a 192.000 XP'], 10: ['6.400 a 12.800h', '192.000 a 384.000 XP'] };
   const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(), so = (t, n) => t.replace(/\D/g, '').slice(0, n);

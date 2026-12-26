@@ -16,7 +16,7 @@
   const curto = id => nome(id).replace(/ (do|da|de|dos|das) .+$/, '');
   const poeTx = (el, h) => { if (el && el._h !== h) { el._h = h; el.innerHTML = h } };   // só regrava o que mudou (o leitor de tela não repete)
   const saldo = m => `<p class="of-saldo">Seu pulso: <b>${CASA.fmt(Math.floor(SIS.EST.tempoMin))}</b>${CASA.cabe(m) ? `. Depois ficam <b>${CASA.fmt(Math.floor(SIS.EST.tempoMin) - m)}</b>` : ''}</p>`;
-  const PESO = { comum: 1, incomum: 1, rara: 2, ultra_rara: 3, lendaria: 4 };
+  const PESO = { comum: 1, incomum: 1, rara: 2, ultra_rara: 3, lendaria: 4, unica: 4, promocional: 2 };
 
   const mini = (id, cls = '') => `<span class="of-mini r-${COR[rar(id)]} ${cls}"><img src="${MINI(id)}" alt="" decoding="async"></span>`;
   const verso = (r, cls = '') => `<span class="of-verso r-${COR[r] || 'comum'} ${cls}">${CARTA_COSTAS(COR[r] ? r : "nada")}</span>`;
@@ -360,7 +360,7 @@ ${p ? `<p class="of-tx">Custa <b>${CASA.fmt(p.minutos)}</b> do seu Tempo. A chan
     function fileira(virada) {
       const N = out.cartas.length, cc = matchMedia('(max-width:760px)').matches ? (N <= 4 ? 2 : N <= 9 ? 3 : 4) : N <= 5 ? N : Math.ceil(N / 2); Pz.innerHTML = `<ol class="ab-cartas" style="--cc:${cc};--ll:${Math.ceil(N / cc)}">${out.cartas.map((c, k) => `<li class="r-${COR[rar(c)]}" style="--k:${k}"><button type="button" aria-label="Virar a carta ${k + 1}"><span class="gira"><span class="f">${mini(c)}<em>${esp(nome(c))}</em><small>${RN[rar(c)]}</small></span><span class="v">${verso('comum')}</span></span></button></li>`).join('')}</ol>`;
       const B = [...Pz.querySelectorAll('button')]; B.forEach((b, k) => { if (virada) { b.classList.add('viu'); b.setAttribute('aria-label', `${nome(out.cartas[k])}, ${RN[rar(out.cartas[k])]}`) } }); if (virada) return; const prox = () => B.find(b => !b.classList.contains('viu'));
-      const vira = (b, lote) => { soou = true; if (b.classList.contains('viu')) return; b.classList.add('viu'); const c = out.cartas[B.indexOf(b)], alta = ['rara', 'ultra_rara', 'lendaria'].includes(rar(c)); b.setAttribute('aria-label', `${nome(c)}, ${RN[rar(c)]}`); { const pr = lote ? !prox() && out.cartas.some(x => ['rara', 'ultra_rara', 'lendaria'].includes(rar(x))) : alta; SOM.tocar(pr ? 'premio' : 'seleciona', pr ? .7 : .6) } if (alta) { const r = b.getBoundingClientRect(); SIS.estoura(r.left + r.width / 2, r.top + r.height / 2, 26) } if (!prox()) setTimeout(fim, calmo() ? 0 : 650) };
+      const vira = (b, lote) => { soou = true; if (b.classList.contains('viu')) return; b.classList.add('viu'); const c = out.cartas[B.indexOf(b)], alta = ['rara', 'ultra_rara', 'lendaria', 'unica', 'promocional'].includes(rar(c)); b.setAttribute('aria-label', `${nome(c)}, ${RN[rar(c)]}`); { const pr = lote ? !prox() && out.cartas.some(x => ['rara', 'ultra_rara', 'lendaria', 'unica', 'promocional'].includes(rar(x))) : alta; SOM.tocar(pr ? 'premio' : 'seleciona', pr ? .7 : .6) } if (alta) { const r = b.getBoundingClientRect(); SIS.estoura(r.left + r.width / 2, r.top + r.height / 2, 26) } if (!prox()) setTimeout(fim, calmo() ? 0 : 650) };
       B.forEach(b => b.onclick = () => vira(b));
       T.innerHTML = '<p class="dica">Toque nas cartas para virar</p><div class="botoes"><button type="button" class="bt" id="abJ"><span>Virar todas</span></button></div>'; T.querySelector('#abJ').onclick = async () => { T.querySelector('#abJ').disabled = true; for (const b of B) if (!b.classList.contains('viu')) { vira(b, true); await W(170) } };
       B[0].focus({ preventScroll: true }); if (foto) B.forEach(b => b.classList.add('viu'));

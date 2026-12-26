@@ -277,7 +277,7 @@ html[data-tema="escuro"] .t-trocas .carimbo-t{color:#ffc05a}html[data-tema="clar
 
 /* ===== r3: críticos (arte, movimento, acesso) ===== */
 /* a frente da carta é sempre escura: cores de raridade do tema escuro nos dois temas */
-.t-trocas{--rd-comum:#b9c9dc;--rd-incomum:#7fd6c0;--rd-rara:#8fe3ff;--rd-ultra_rara:#ffc05a;--rd-lendaria:#ff6b84}
+.t-trocas{--rd-comum:#b9c9dc;--rd-incomum:#7fd6c0;--rd-rara:#8fe3ff;--rd-ultra_rara:#ffc05a;--rd-lendaria:#ff6b84;--rd-unica:#e992a8;--rd-promocional:#d6b8ff}
 :where(.t-trocas) .carta .fr{font-size:10px;bottom:4px}
 :where(.t-trocas) .carta .fn{padding-bottom:17px}
 /* o verso agora é desenho gravado (SVG); a sombra fica fora */

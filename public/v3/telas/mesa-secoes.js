@@ -2,7 +2,7 @@
    Campos, limites e textos de dealer-board.tsx, semanais.tsx, cosmeticos-server.ts, salao-mesa.tsx, salao-equipe.tsx e salao-calendario.tsx. */
 (function () {
   const M = window.MESA;
-  const ART_C = (k, r) => CARTA_MINI({ r }, `/images/cartas/${k}/arte-256.webp`, r).replace(' loading="lazy"', ''), RAR = { comum: 'Comum', incomum: 'Incomum', rara: 'Rara', ultra_rara: 'Ultra Rara', lendaria: 'Lendária' };
+  const ART_C = (k, r) => CARTA_MINI({ r }, `/images/cartas/${k}/arte-256.webp`, r).replace(' loading="lazy"', ''), RAR = PONTE.cat.raridades;
 
   window.MESA_SECOES = function (X) {
     const { janela, espera: trava, segurar, segBt, esc, hex, carta, titulo, num, pl, fala, recibo, U, CASOS, seta } = X, { SOM } = SIS, { cp, inp, pag, radios, rd, recurso, casca, passos, acusa, acertou, nasceu, arma, conta, norm, so, D2, vale, NOVO, RASC, LIN, desliza } = U;

@@ -4,7 +4,7 @@
   const { SOM, ICONE, calmo } = SIS, K = PONTE.cat;
   const ART = (id, n = 768) => `/images/cartas/${id}/arte-${n}.webp`, MINI = id => ART(id, 256), RN = K.raridades, PESO = {};
   window.CARTAS_DADOS = K.cartas; window.CARTAS_RN = RN; window.CARTAS_ART = id => ART(id, 512); window.PESO_TEXTO = K.peso;
-  const AB = { todas: 'Todas', comum: 'Com.', incomum: 'Inc.', rara: 'Rara', ultra_rara: 'Ultra', lendaria: 'Lend.' };
+  const AB = { todas: 'Todas', comum: 'Com.', incomum: 'Inc.', rara: 'Rara', ultra_rara: 'Ultra', lendaria: 'Lend.', unica: 'Única', promocional: 'Promo' };
   const COL = K.colecoes, colDe = c => COL.find(x => x[1].includes(c.id)) || ['Compêndio', [c.id]];
   const dois = n => String(n).padStart(2, '0'), pl = (n, s, p) => `${n} ${n === 1 ? s : p}`;
   let escolhida = null, filtro = 'todas', aba = 'carta', aulaAberta = false;
@@ -14,7 +14,7 @@
     montar(el) {
       const TEM = Object.fromEntries(PONTE.d.colecao.map(c => [c.id, c.n])), C = K.cartas.filter(c => TEM[c.id] || !['unica', 'promocional'].includes(c.r)) /* as secretas só aparecem para quem tem */, ORIG = Object.fromEntries(PONTE.d.colecao.map(c => [c.id, c.origem]));
       const tem = i => TEM[C[i].id] || 0, soma = C.reduce((s, c, i) => s + tem(i), 0), tipos = C.filter((c, i) => tem(i)).length;
-      const jogos = !PONTE.d.ocultas.includes('jogos'), filtros = ['todas', 'comum', 'incomum', 'rara', 'ultra_rara', 'lendaria'], conta = f => C.filter((c, i) => tem(i) && (f === 'todas' || c.r === f)).length;
+      const jogos = !PONTE.d.ocultas.includes('jogos'), filtros = ['todas', 'comum', 'incomum', 'rara', 'ultra_rara', 'lendaria', ...['unica', 'promocional'].filter(r => C.some((c, i) => tem(i) && c.r === r))], conta = f => C.filter((c, i) => tem(i) && (f === 'todas' || c.r === f)).length;
       if (SIS.cartaPedida) { const i = C.findIndex(c => c.id === SIS.cartaPedida); SIS.cartaPedida = null; if (i >= 0) { escolhida = i; filtro = 'todas' } }
       if (escolhida === null || (!tem(escolhida) && soma)) { const a = PONTE.d.cartaAlta; escolhida = Math.max(0, C.findIndex((c, i) => a ? c.id === a.id : tem(i))) }
       el.innerHTML = `
@@ -27,7 +27,7 @@
   <p class="cr-dica"></p></div>
 <section class="cr-col sis-janela" id="crL" aria-labelledby="crLT">${CD.LUZ}${CD.cab('Coleção', `${dois(tipos)} / ${dois(C.length)}`, 'crLT')}<div class="corpo">
   <p class="cr-soma"><b>${soma}</b> ${soma === 1 ? 'carta' : 'cartas'}<i></i><b>${tipos}</b> ${tipos === 1 ? 'tipo' : 'tipos'}</p>
-  <div class="cr-filtros" role="group" aria-label="Filtrar por raridade">${filtros.map(f => `<button type="button" data-f="${f}" aria-pressed="${f === filtro}" style="--rc:var(--${f === 'todas' ? 'fio' : 'r-' + f})">${f === 'todas' ? '' : '<i class="gema" aria-hidden="true"></i>'}<span data-ab="${AB[f]}">${f === 'todas' ? 'Todas' : RN[f]}</span><b>${conta(f)}</b></button>`).join('')}</div>
+  <div class="cr-filtros" style="--nf:${filtros.length}" role="group" aria-label="Filtrar por raridade">${filtros.map(f => `<button type="button" data-f="${f}" aria-pressed="${f === filtro}" style="--rc:var(--${f === 'todas' ? 'fio' : 'r-' + f})">${f === 'todas' ? '' : '<i class="gema" aria-hidden="true"></i>'}<span data-ab="${AB[f]}">${f === 'todas' ? 'Todas' : RN[f]}</span><b>${conta(f)}</b></button>`).join('')}</div>
   <div class="cr-leque" id="crLq" role="listbox" aria-label="Suas cartas" aria-orientation="horizontal">${C.map((c, i) => { const k = tem(i); return `<button type="button" role="option" data-i="${i}" class="${k ? '' : 'falta'}" style="--rc:var(--r-${k ? c.r : 'comum'})" aria-label="${k ? `${c.n}, ${RN[c.r]}, ${pl(k, 'cópia', 'cópias')}` : `Carta ${i + 1}, você ainda não tem`}">${CARTA_FECHADA(c, k ? MINI(c.id) : '')}${k ? `<b class="qt" aria-hidden="true">×${k}</b>` : `<b class="nf" aria-hidden="true">${dois(i + 1)}</b>`}</button>` }).join('')}</div>
   <div class="cr-vazio" id="crVz" hidden><span class="cp-mini costas"><img class="m" src="/v3/img-carta/verso-nada.webp" alt=""></span><p>Nenhuma carta desta raridade.</p></div>
   <ul class="cr-series" aria-label="Coleções Arcanas">${COL.map(([n, ids]) => { const t = ids.filter(id => TEM[id]).length; return `<li class="${t === ids.length ? 'cheia' : ''}"><span>${n}</span><span class="ls" aria-hidden="true">${ids.map(id => `<i class="${TEM[id] ? 'on' : ''}"></i>`).join('')}</span><b>${dois(t)}/${dois(ids.length)}</b></li>` }).join('')}</ul>
