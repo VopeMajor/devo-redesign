@@ -12,7 +12,7 @@
 
   SIS.telas.mensagens = {
     montar(el) {
-      let ativo = null, retratosLista = [], palcoAtivo = null, tira = null, visto = new Map(FIOS().map(f => [f.id, f.msgs.length])), fotoLista = '';
+      let ativo = null, retratosLista = [], palcoAtivo = null, tira = null, visto = new Map(FIOS().map(f => [f.id, f.msgs.length])), fotoLista = '', cabeLista = () => {};
       const celular = () => matchMedia('(max-width:760px)').matches;
       el.innerHTML = `<div class="msg">
 <aside class="canais cascata" aria-labelledby="canaisT"><span class="luz" aria-hidden="true"><span class="orn moldura"></span></span><span class="brasao-f mini" aria-hidden="true"></span><span class="brasao mini" aria-hidden="true"></span>
@@ -54,6 +54,7 @@
           b.onclick = () => { if (b.dataset.f === ativo) return; SOM.tocar('abre', .6); abre(b.dataset.f, true) };
         });
         const alvo = foca || atual; if (alvo) lista.querySelector(`[data-f="${alvo}"]`)?.focus({ preventScroll: true });
+        cabeLista();
       }
       function bolha(m, n, nova) {
         const cl = nova ? ' nova' : '';
@@ -132,7 +133,7 @@
           if (foto !== fotoOp) { const a = foco(), eraOp = a && a.closest('#op'); pintaOp(); if (eraOp) (conv.querySelector('#op button') || conv.querySelector('#fio')).focus({ preventScroll: true }) }
           const d = conv.querySelector('.ficha dl'); if (d) d.outerHTML = ficha(f, f).match(/<dl>[^]*<\/dl>/)[0];
         }
-        if (retrata() !== fotoLista) { pintaLista(); cabeLista() }
+        if (retrata() !== fotoLista) pintaLista()
       }
       const teclas = e => {
         if (ativo === null || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -148,9 +149,14 @@
       pintaLista();
       if (!celular()) { const l = FIOS(), f = (ultimo && fioDe(ultimo)) || l.find(x => x.novas) || l.find(x => x.msgs.length) || l[0]; if (f) abre(f.id) }
       document.addEventListener('ponte', chega);
-      // celular sem rolar (21/12): a lista de canais encolhe para caber inteira
-      const ulC = el.querySelector('.canais ul');
-      const cabeLista = () => { const lis = [...ulC.children]; ulC.style.removeProperty('--zc'); if (!mq.matches || !ulC.clientHeight) return; const cs = getComputedStyle(ulC), gaps = (parseFloat(cs.rowGap) || 0) * (lis.length - 1) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), need = ulC.scrollHeight - gaps, have = ulC.clientHeight - gaps; if (need > have + 1) { const f = Math.max(.85, (have - 2) / need).toFixed(3); ulC.style.setProperty('--zc', f) } };
+      // celular sem rolar: a lista se compacta por etapas (sem o cargo, depois o aviso numa linha, depois sem ele) até todos os canais caberem inteiros
+      const ulC = el.querySelector('.canais ul'), cxC = el.querySelector('.canais'), ETAPAS = ['j1', 'j2', 'j3'];
+      cabeLista = () => {
+        const lis = [...ulC.children]; ulC.style.removeProperty('--zc'); cxC.classList.remove(...ETAPAS); if (!mq.matches || !ulC.clientHeight || !lis.length) return;
+        const folga = () => { const cs = getComputedStyle(ulC), vaos = (parseFloat(cs.rowGap) || 0) * (lis.length - 1) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom); return (ulC.clientHeight - vaos - 2) / lis.reduce((n, li) => n + li.offsetHeight, 0) };
+        let f = folga(); for (const e of ETAPAS) { if (f >= .88) break; cxC.classList.add(e); f = folga() }
+        if (f < 1) ulC.style.setProperty('--zc', Math.max(.74, f).toFixed(3));
+      };
       const roC = new ResizeObserver(() => requestAnimationFrame(cabeLista)); roC.observe(ulC);
       return () => {
         roC.disconnect();
