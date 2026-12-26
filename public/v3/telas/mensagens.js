@@ -26,6 +26,9 @@
       document.body.classList.add('tela-calma');   // o chão para atrás dos vidros
       const lista = el.querySelector('#lista'), conv = el.querySelector('#conv'), raiz = el.querySelector('.msg');
       const fioDe = id => FIOS().find(x => x.id === id);
+      /* a primeira conversa acabou (a pessoa saiu do canal depois de ouvir uma resposta, ou não há mais o que perguntar): quem falou se apresenta */
+      const falou = new Set(); let tmApr = 0;
+      function apresenta(id, espera = 420) { const f = falou.has(id) && fioDe(id); if (!f || f.sinal || APRESENTA.ja(id)) return; falou.delete(id); clearTimeout(tmApr); tmApr = setTimeout(() => APRESENTA.mostra(id, { nome: PONTE.cru(f.nome), titulo: PONTE.cru(f.titulo) }), espera) }
 
       const retrata = () => JSON.stringify([ativo, FIOS().map(f => [f.id, f.nome, f.novas, f.digita, f.msgs.length])]);
       /* o rosto ILUSTRADO do jogo, com a mesma janela do medalhão (lib/devo/npc-rostos.json), já recortado */
@@ -47,7 +50,7 @@
         fotoLista = retrata(); el.querySelector('#nCan').textContent = FIOS().length;
         lista.innerHTML = FIOS().map(f => { const n = f, u = f.msgs.at(-1); return `<li><button data-f="${f.id}" ${ativo === f.id ? 'aria-current="true"' : ''}>
   <span class="orbe" aria-hidden="true"><span class="cx"></span></span>
-  <span class="txt">${ativo === f.id ? '<span class="luz" aria-hidden="true"><span class="orn dir"></span><i class="gm pt"></i></span>' : ''}<span class="l1"><b>${n.nome}</b>${u ? `<time datetime="${new Date(u.em).toISOString()}">${hora(u.em)}</time>` : ''}</span><small>${n.titulo}</small>
+  <span class="txt">${ativo === f.id ? '<span class="luz" aria-hidden="true"><span class="orn dir"></span><i class="gm pt"></i></span>' : ''}<span class="l1"><b>${n.nome}</b>${u ? `<time datetime="${new Date(u.em).toISOString()}">${hora(u.em)}</time>` : ''}</span><small${n.titulo.length > 24 ? ' class="lg"' : ''}>${n.titulo}</small>
   <span class="ult">${f.digita ? '<i>digitando…</i>' : u ? (u.de === 'eu' ? 'Você: ' : '') + (u.fig ? 'Figurinha' : u.t) : '<i>Nenhuma mensagem ainda.</i>'}</span></span>${f.novas ? `<span class="novas">${f.novas}<span class="so-leitor"> não lidas</span></span>` : ''}</button></li>` }).join('');
         lista.querySelectorAll('button').forEach(b => {
           const r = rosto(b.querySelector('.orbe>.cx'), fioDe(b.dataset.f)); if (r) retratosLista.push(r);
@@ -73,7 +76,7 @@
       function abre(id, doToque) {
         const f = fioDe(id), n = f, cel = celular();
         if (cel && !tira) tira = SIS.camada(() => volta(true));
-        solta(palcoAtivo); palcoAtivo = null;
+        solta(palcoAtivo); palcoAtivo = null; if (ativo && ativo !== id) apresenta(ativo);
         ativo = ultimo = id; PONTE.conversa(id); raiz.classList.add('aberta');
         conv.innerHTML = `<span class="luz" aria-hidden="true"><span class="orn"></span><i class="gm tl"></i><i class="gm tr"></i><i class="gm bl"></i><i class="gm br"></i></span><span class="brasao-f" aria-hidden="true"></span><span class="brasao" aria-hidden="true"></span><div class="topo">
   <button class="volta" aria-label="Voltar para os canais">${SIS_ORN.voltar}</button>
@@ -99,7 +102,7 @@
         const era = ativo; SOM.tocar('fecha', .6);
         solta(palcoAtivo); palcoAtivo = null; ativo = null; raiz.classList.remove('aberta'); conv.innerHTML = ''; const cn = raiz.querySelector('.canais'); cn.classList.remove('entra-c'); void cn.offsetWidth; cn.classList.add('entra-c');
         pintaLista(era);
-        PONTE.conversa(null); ultimo = null; const t = tira; tira = null; if (semHistoria !== true && t) t();
+        apresenta(era); PONTE.conversa(null); ultimo = null; const t = tira; tira = null; if (semHistoria !== true && t) t();
       }
       function estadoEspera(f) {
         const n = f; if (ativo !== f.id) return;
@@ -124,11 +127,11 @@
           if (ativo === f.id) {
             const fio = conv.querySelector('#fio'), perto = pertoDoFim(fio) || novas.some(m => m.de === 'eu');
             fio.querySelector('.vazio')?.remove(); fio.insertAdjacentHTML('beforeend', novas.map(m => bolha(m, f, true)).join('')); if (perto) fio.scrollTop = fio.scrollHeight;
-            if (dele.length) { SOM.tocar('aviso', .45); const m = dele.at(-1); if (!m.fig && palcoAtivo && palcoAtivo.ator && palcoAtivo.ator.diz) palcoAtivo.ator.diz(PONTE.cru(m.t)) }   // a boca fala junto com a bolha
+            if (dele.length) { falou.add(f.id); if (!f.sinal) APRESENTA.prepara(f.id); SOM.tocar('aviso', .45); const m = dele.at(-1); if (!m.fig && palcoAtivo && palcoAtivo.ator && palcoAtivo.ator.diz) palcoAtivo.ator.diz(PONTE.cru(m.t)) }   // a boca fala junto com a bolha
           } else if (dele.length) { SOM.tocar('aviso', .25); const av = el.querySelector('#avisoLeitor'); av.textContent = ''; requestAnimationFrame(() => av.textContent = `${dele.length > 1 ? dele.length + ' mensagens novas' : 'Nova mensagem'} de ${PONTE.cru(f.nome)}`) }
         }
         if (ativo) {
-          const f = fioDe(ativo); if (f.novas) PONTE.conversa(ativo);
+          const f = fioDe(ativo); if (f.novas) PONTE.conversa(ativo); if (!f.espera && !f.digita && !f.ops.length) apresenta(ativo, 2600);   // tempo de ler a última resposta
           estadoEspera(f); const foto = JSON.stringify([f.espera, f.ops, f.fim]);
           if (foto !== fotoOp) { const a = foco(), eraOp = a && a.closest('#op'); pintaOp(); if (eraOp) (conv.querySelector('#op button') || conv.querySelector('#fio')).focus({ preventScroll: true }) }
           const d = conv.querySelector('.ficha dl'); if (d) d.outerHTML = ficha(f, f).match(/<dl>[^]*<\/dl>/)[0];
@@ -159,7 +162,7 @@
       };
       const roC = new ResizeObserver(() => requestAnimationFrame(cabeLista)); roC.observe(ulC); document.fonts?.ready.then(() => cabeLista());
       return () => {
-        roC.disconnect();
+        if (ativo) apresenta(ativo); roC.disconnect();
         document.removeEventListener('ponte', chega); PONTE.conversa(null); if (tira) { const t = tira; tira = null; t() }
         solta(palcoAtivo); retratosLista.forEach(solta);
         document.body.classList.remove('tela-calma'); document.removeEventListener('keydown', teclas); mq.removeEventListener('change', troca);

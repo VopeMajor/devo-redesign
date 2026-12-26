@@ -23,7 +23,7 @@ export function CasaMesa() {
     <>
       <RecordPanel variant="paper" title="Casa" jp="家" ornate headerRight={<HudCode code="DV_CASA" />}>
         <p className="font-body text-[15px] leading-relaxed text-in-fg-2">
-          Confecção de Cartas: materiais por raridade (5/10/15/20) e chance por nível da mesa (50% a 95%) seguem o texto do dono. Custos, esperas e espaços abaixo são provisórios até você decidir.
+          Confecção de Cartas: materiais por raridade (5/10/15/20) e chance por nível da mesa (50% a 95%) seguem o texto original. Custos, esperas e espaços abaixo são provisórios até você decidir.
         </p>
       </RecordPanel>
       <Regras inicial={data.regras} provisorio={data.provisorio} onSalvo={() => mutate()} />

@@ -340,7 +340,7 @@ function EditorAfinidades({ cfg, provisorio, agir }: { cfg: AfinidadesConfig; pr
       headerRight={<RecTag tone={provisorio ? 'accent' : 'muted'}>{provisorio ? 'Provisório' : 'Final'}</RecTag>}
     >
       <p className="font-body text-[15px] leading-relaxed text-in-fg-2">
-        Ordem de 1 (excelente) a 6 (deficiente) por Arcano, da tabela do doc do dono. Multiplicadores por posição: {cfg.escala.map((m) => `×${String(m).replace('.', ',')}`).join(' · ')}. Linhas marcadas divergem dentro do próprio doc — confirmar com o dono.
+        Ordem de 1 (excelente) a 6 (deficiente) por Arcano, da tabela original. Multiplicadores por posição: {cfg.escala.map((m) => `×${String(m).replace('.', ',')}`).join(' · ')}. Linhas marcadas divergem dentro da própria tabela: até o rup fazer algo zzz..
       </p>
       {pendentes > 0 && <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-in-alert">{pendentes} Arcanos esperando confirmação</p>}
       <div className="mt-3">
@@ -565,7 +565,7 @@ function EditorTextos({ textos, agir }: { textos: Record<string, TextoMesa>; agi
   return (
     <RecordPanel title="Textos dos Arcanos" jp="札文" headerRight={<RecTag tone={atual.provisorio ? 'accent' : 'muted'}>{atual.provisorio ? 'Provisório' : 'Final'}</RecTag>}>
       <p className="font-body text-[15px] leading-relaxed text-in-fg-2">
-        Só a Força tem texto do dono (22/10); os outros são rascunho. O jogador vê a frase breve de todos e o texto inteiro só dos Arcanos que tem; Estágios futuros, só o nome. Estágio sem nome aparece como “Ainda não revelado”. No texto longo, deixe uma linha em branco entre parágrafos; uma linha inteira entre *asteriscos* vira subtítulo. {editados ? `${editados} de 22 já editados.` : 'Nenhum editado ainda.'}
+        Só a Força tem texto definitivo (22/10); os outros são rascunho. O jogador vê a frase breve de todos e o texto inteiro só dos Arcanos que tem; Estágios futuros, só o nome. Estágio sem nome aparece como “Ainda não revelado”. No texto longo, deixe uma linha em branco entre parágrafos; uma linha inteira entre *asteriscos* vira subtítulo. {editados ? `${editados} de 22 já editados.` : 'Nenhum editado ainda.'}
       </p>
       <label className="mt-3 flex flex-col gap-1">
         <RecLabel>Arcano</RecLabel>
