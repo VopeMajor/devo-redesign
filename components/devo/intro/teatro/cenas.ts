@@ -20,7 +20,7 @@ export const PADRAO = {
   // o par de mãos dadas
   px: 0, py: 0, pr: 0, ps: 1, pv: 0, pc: 0, pd: 0, p1: 0, p2: 0, p3: 0, p4: 0, pz: 0,
   // os dois soltos (a = ela, b = ele): meio do corpo, giro, escala, cabeça, braço de fora, pernas, sombra; mãos e vento
-  solto: 0, ax: 0, ay: 0, ar: 0, ae: 1, ac: 0, a1o: -11, a1c: 6, ap: 0, aq: 0, az: 0, bx: 0, by: 0, br: 0, be: 1, bc: 0, b2o: 9, b2c: -5, bp: 0, bq: 0, bz: 0, sep: 0, mqy: 0.1, vento: 0, cinza: 0,
+  solto: 0, ax: 0, ay: 0, ar: 0, ae: 1, ac: 0, a1o: -11, a1c: 6, ap: 0, aq: 0, az: 0, bx: 0, by: 0, br: 0, be: 1, bc: 0, b2o: 9, b2c: -5, bp: 0, bq: 0, bz: 0, sep: 0, mqy: 0.1, vento: 0, cinza: 0, blivre: 0,
   // rostos: olhos abertos, sorriso (dela e dele) e para onde olham (irmã, caçula, par)
   olho: 1, riso: 0, riso2: 0, sustoa: 0, sustob: 0, cerra: 0, iolho: 1, iriso: 0, lix: 0, liy: 0, lcx: 0, lcy: 0, lax: 0, lay: 0, lbx: 0, lby: 0,
   // tesoura
@@ -79,7 +79,7 @@ function deitados(q: Quadro, meio: number): Partial<Pose> {
   return {
     solto: 1, ax: meio - q.hq * 0.54, ay: q.hq * 0.155, ar: 88, ae: e, ac: 9, a1o: -20, a1c: 34, ap: -3, aq: 4, az: 0.7,
     bx: meio + q.hq * 0.525, by: q.hq * 0.135, br: -87, be: e, bc: -8, b2o: 16, b2c: -30, bp: -4, bq: 3, bz: 0.7,
-    sep: 0.05 * e, mqy: 0.045 * e, vento: 0, cinza: 0, olho: 0,
+    blivre: 0, sep: 0.05 * e, mqy: 0.045 * e, vento: 0, cinza: 0, olho: 0,
   }
 }
 /** A queda: caem de cabeça para o meio, presos pelas mãos; as mãos escorregam e eles se afastam ainda se procurando. */
@@ -99,7 +99,7 @@ function queda(q: Quadro, t: number, ondula = 1): Partial<Pose> {
     ac: mix(-9, -10, k) - 8 * solta, bc: 9 + 8 * solta, a1o: mix(-11, -84, k), a1c: mix(6, -30, k), b2o: mix(9, 122, k) - 50 * solta, b2c: mix(-5, 22, k) + 16 * solta,
     ap: mix(14, 16, k), aq: mix(-10, -9, k), bp: mix(12, 10, k), bq: mix(-15, -17, k), cinza: 1 - vai(seg(t, 0.4, 0.6)), az: mix(0.3, 0.1, k), bz: mix(0.3, 0.1, k),
     // as mãos: firmes, escorregam aos poucos e se abrem
-    sep: 0.022 * vai(seg(t, 1.2, 0.5)) + 0.2 * solta, mqy: mix(0.1, 0.02, k),
+    blivre: solta, sep: 0.022 * vai(seg(t, 1.2, 0.5)) + 0.2 * solta, mqy: mix(0.1, 0.02, k),
     sustoa: 1, sustob: 1, lax: la[0] * f * 0.9, lay: mix(0.9, la[1] * 0.9, f), lbx: lb[0] * f * 0.9, lby: mix(0.9, lb[1] * 0.9, f),
   }
 }
@@ -237,7 +237,7 @@ export function cena(stage: StageId, passo: number, t: number, q: Quadro): Pose 
     if (!passo) {
       // continuam de onde estavam, ainda se procurando, e batem no fundo
       const de = queda(q, 99, 0), s = entra(seg(t, 0.1, 0.98)), c = entra(seg(t, 0.16, 1.0))
-      const vaiA: (keyof Pose)[] = ['ax', 'ay', 'ar', 'ae', 'ac', 'a1o', 'a1c', 'ap', 'aq', 'az', 'sep', 'mqy', 'vento'], vaiB: (keyof Pose)[] = ['bx', 'by', 'br', 'be', 'bc', 'b2o', 'b2c', 'bp', 'bq', 'bz']
+      const vaiA: (keyof Pose)[] = ['ax', 'ay', 'ar', 'ae', 'ac', 'a1o', 'a1c', 'ap', 'aq', 'az', 'sep', 'mqy', 'vento'], vaiB: (keyof Pose)[] = ['bx', 'by', 'br', 'be', 'bc', 'b2o', 'b2c', 'bp', 'bq', 'bz', 'blivre']
       for (const n of vaiA) p[n] = mix(de[n]!, dd[n]!, s)
       for (const n of vaiB) p[n] = mix(de[n]!, dd[n]!, c)
       p.ay += Math.sin(Math.PI * seg(t, 1.08, 0.26)) * q.hq * 0.07; p.by += Math.sin(Math.PI * seg(t, 1.16, 0.26)) * q.hq * 0.06

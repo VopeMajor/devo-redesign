@@ -123,6 +123,8 @@ function boneco2(x: Ctx, a: Arte, p: Pose, q: Quadro, T: number) {
   const oa = tela(A, 186, 198), ob = tela(B, 356, 260), n = Math.hypot(ob[0] - oa[0], ob[1] - oa[1]) || 1, ux = (ob[0] - oa[0]) / n, uy = (ob[1] - oa[1]) / n, mx = (oa[0] + ob[0]) / 2, my = (oa[1] + ob[1]) / 2 + p.mqy * q.hb, sp = (p.sep * q.hb) / 2
   const mira = (d: typeof A | typeof B, o: number[], tx: number, ty: number, dobra: 1 | -1) => { const c = Math.cos(-d.r * RAD), s = Math.sin(-d.r * RAD), a0 = (tx - o[0]) / d.s, b0 = (ty - o[1]) / d.s; return alcancar(a0 * c - b0 * s, a0 * s + b0 * c, 88, 122, dobra) }
   const na = mira(A, oa, mx - ux * sp, my - uy * sp, 1), nb = mira(B, ob, mx + ux * sp, my + uy * sp, -1), mao = p.sep < 0.012 ? 'punho' : p.vento > 0.2 ? 'alcanca' : 'solta', fl = p.vento
+  // depois de soltos, o braço de baixo dele cai livre, longe do rosto
+  if (p.blivre > 0) { const perto = (de: number, para: number) => de + (((para - de) % 360 + 540) % 360 - 180) * p.blivre; nb[0] = perto(nb[0], -122 + Math.sin(T * 6.6 + 1) * 5 * p.vento); nb[1] = perto(nb[1], -28 + Math.sin(T * 6 + 2) * 6 * p.vento) }
   const vento = (r: number, min: number, max: number) => { let g = 180 - r; while (g < min - 60) g += 360; while (g > max + 60) g -= 360; return lim(g, min, max) * fl * 0.86 }
   const corpo = (d: typeof A | typeof B, z: number, f: () => void) => { giraRim(d.r); x.save(); x.translate(d.x, d.y); x.rotate(d.r * RAD); x.scale(d.s, d.s); x.translate(-d.m[0], -d.m[1]); for (const luz of z > 0.45 ? [true, false] : [false]) { SO_LUZ = luz; f() } SO_LUZ = false; x.restore() }
   corpo(A, p.az, () => {
