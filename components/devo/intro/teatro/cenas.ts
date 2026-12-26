@@ -20,7 +20,7 @@ export const PADRAO = {
   // o par de mãos dadas
   px: 0, py: 0, pr: 0, ps: 1, pv: 0, pc: 0, pd: 0, p1: 0, p2: 0, p3: 0, p4: 0, pz: 0,
   // os dois soltos (a = ela, b = ele): meio do corpo, giro, escala, cabeça, braço de fora, pernas, sombra; mãos e vento
-  solto: 0, ax: 0, ay: 0, ar: 0, ae: 1, ac: 0, a1o: -11, a1c: 6, ap: 0, aq: 0, az: 0, bx: 0, by: 0, br: 0, be: 1, bc: 0, b2o: 9, b2c: -5, bp: 0, bq: 0, bz: 0, sep: 0, mqy: 0.1, vento: 0,
+  solto: 0, ax: 0, ay: 0, ar: 0, ae: 1, ac: 0, a1o: -11, a1c: 6, ap: 0, aq: 0, az: 0, bx: 0, by: 0, br: 0, be: 1, bc: 0, b2o: 9, b2c: -5, bp: 0, bq: 0, bz: 0, sep: 0, mqy: 0.1, vento: 0, cinza: 0,
   // rostos: olhos abertos, sorriso (dela e dele) e para onde olham (irmã, caçula, par)
   olho: 1, riso: 0, riso2: 0, sustoa: 0, sustob: 0, cerra: 0, iolho: 1, iriso: 0, lix: 0, liy: 0, lcx: 0, lcy: 0, lax: 0, lay: 0, lbx: 0, lby: 0,
   // tesoura
@@ -34,7 +34,7 @@ export const PADRAO = {
   // a subida
   borda: 0, mao1: 0, mao2: 0, escorr: 0,
   // a silhueta (centésimos da altura dela): ombros, quadril, cabeça, joelhos, pés, pulsos e olho
-  ssx: 0, ssy: -34, shx: 0, shy: -60, sca: 16, k1x: -5, k1y: -86, f1x: -5, f1y: -112, k2x: 5, k2y: -86, f2x: 5, f2y: -112, h1x: -17, h1y: 4, h2x: 17, h2y: 4, solho: 0,
+  ssx: 0, ssy: -46, shx: 0, shy: -72, sca: 16, k1x: -5, k1y: -86, f1x: -5, f1y: -112, k2x: 5, k2y: -86, f2x: 5, f2y: -112, h1x: -17, h1y: 4, h2x: 17, h2y: 4, solho: 0,
 }
 export type Pose = typeof PADRAO
 export type Quadro = { W: number; H: number; retrato: boolean; chao: number; hb: number; k: number; hq: number; d: number }
@@ -42,7 +42,7 @@ export type Quadro = { W: number; H: number; retrato: boolean; chao: number; hb:
 export function medir(W: number, H: number): Quadro {
   const retrato = W < H * 0.9
   const baixo = H < 520
-  const chao = H * (retrato ? 0.745 : baixo ? 0.64 : 0.8)
+  const chao = H * (retrato ? (H < 600 ? 0.7 : 0.745) : baixo ? 0.64 : 0.8)
   const hb = Math.min(H * (retrato ? 0.46 : baixo ? 0.47 : 0.535), retrato ? W * 1.02 : W * 0.5)
   return { W, H, retrato, chao, hb, k: ((retrato ? 0.6 : 0.665) * H) / 450, hq: retrato ? W * 0.43 : H * 0.3, d: 1 }
 }
@@ -79,25 +79,27 @@ function deitados(q: Quadro, meio: number): Partial<Pose> {
   return {
     solto: 1, ax: meio - q.hq * 0.54, ay: q.hq * 0.155, ar: 88, ae: e, ac: 9, a1o: -20, a1c: 34, ap: -3, aq: 4, az: 0.7,
     bx: meio + q.hq * 0.525, by: q.hq * 0.135, br: -87, be: e, bc: -8, b2o: 16, b2c: -30, bp: -4, bq: 3, bz: 0.7,
-    sep: 0.05 * e, mqy: 0.045 * e, vento: 0, olho: 0,
+    sep: 0.05 * e, mqy: 0.045 * e, vento: 0, cinza: 0, olho: 0,
   }
 }
 /** A queda: caem de cabeça para o meio, presos pelas mãos; as mãos escorregam e eles se afastam ainda se procurando. */
 function queda(q: Quadro, t: number, ondula = 1): Partial<Pose> {
-  const { W, H, hb, retrato, chao } = q, meio = W / 2, g = hb / 706, k = vai(seg(t, 0.2, 1.05)), h = retrato ? W * 0.63 : H * 0.5, e = h / hb
-  const solta = sai(seg(t, 2.45, 1.5)), o = Math.sin(t * 1.5) * ondula * seg(t, 1, 0.8)
+  const { W, H, hb, retrato, chao } = q, meio = W / 2, g = hb / 706, k = vai(seg(t, 0.2, 1.05)), h = retrato ? W * 0.58 : H * 0.5, e = h / hb
+  // no celular eles caem na diagonal, inteiros dentro da tela: ela mais alta, ele mais baixo
+  const dx = retrato ? W * 0.205 : h * 0.45, afx = retrato ? 0 : h * 0.09, dy = retrato ? Math.min(H * 0.042, W * 0.1) : 0, afy = retrato ? H * 0.07 : h * 0.1, gira = retrato ? 7 : 0
+  const solta = sai(seg(t, 1.7, 1.1)), o = Math.sin(t * 1.5) * ondula * seg(t, 1, 0.8)
   const alto = chao - H * (retrato ? 0.44 : 0.45), cai = seg(t, 0.1, 0.95), mergulho = hb * 0.7 * Math.sin(Math.PI * cai) * cai
-  const ar = mix(0, 50, k) + 62 * solta + o * 4, br = mix(0, -54, k) - 66 * solta + o * 3
+  const ar = mix(0, 50 + gira, k) + 62 * solta + o * 4, br = mix(0, -54 - gira, k) - 66 * solta + o * 3
   const olha = (r: number, s: number) => [s * Math.cos(r * RAD), -s * Math.sin(r * RAD)] as const
   const la = olha(ar, 1), lb = olha(br, -1), f = seg(t, 0.7, 0.3)
   return {
     solto: 1, vento: seg(t, 0.35, 0.7), ae: mix(1, e, k), be: mix(1, e, k),
-    ax: mix(meio - 120 * g, meio - h * 0.5, k) - solta * h * 0.04, ay: mix(350 * g, alto + o * h * 0.03, k) - mergulho + solta * h * 0.1, ar,
-    bx: mix(meio + 154 * g, meio + h * 0.5, k) + solta * h * 0.04, by: mix(330 * g, alto - h * 0.05 - o * h * 0.03, k) - mergulho - solta * h * 0.12, br,
-    ac: mix(0, -10, k) - 8 * solta, bc: mix(0, 9, k) + 8 * solta, a1o: mix(-11, -118, k), a1c: mix(6, -24, k), b2o: mix(9, 122, k), b2c: mix(-5, 22, k),
-    ap: 16 * k, aq: -9 * k, bp: 10 * k, bq: -17 * k, az: mix(0.3, 0.1, k), bz: mix(0.3, 0.1, k),
+    ax: mix(meio - 120 * g, meio - dx, k) - solta * afx, ay: mix(350 * g, alto + dy + o * h * 0.03, k) - mergulho + solta * afy, ar,
+    bx: mix(meio + 154 * g, meio + dx, k) + solta * afx, by: mix(330 * g, alto - h * 0.05 - dy - o * h * 0.03, k) - mergulho - solta * afy * 1.1, br,
+    ac: mix(-9, -10, k) - 8 * solta, bc: 9 + 8 * solta, a1o: mix(-11, -84, k), a1c: mix(6, -30, k), b2o: mix(9, 122, k), b2c: mix(-5, 22, k),
+    ap: mix(14, 16, k), aq: mix(-10, -9, k), bp: mix(12, 10, k), bq: mix(-15, -17, k), cinza: 1 - vai(seg(t, 0.4, 0.6)), az: mix(0.3, 0.1, k), bz: mix(0.3, 0.1, k),
     // as mãos: firmes, escorregam aos poucos e se abrem
-    sep: 0.022 * vai(seg(t, 1.6, 0.8)) + 0.2 * solta, mqy: mix(0.1, 0.02, k),
+    sep: 0.022 * vai(seg(t, 1.2, 0.5)) + 0.2 * solta, mqy: mix(0.1, 0.02, k),
     sustoa: 1, sustob: 1, lax: la[0] * f * 0.9, lay: mix(0.9, la[1] * 0.9, f), lbx: lb[0] * f * 0.9, lby: mix(0.9, lb[1] * 0.9, f),
   }
 }
@@ -280,20 +282,20 @@ export function cena(stage: StageId, passo: number, t: number, q: Quadro): Pose 
     p.ssx += Math.sin(t * 2.4) * 0.8 * seg(t, 2, 1); p.zoom = mix(perto, perto * 0.8, vai(seg(t, 1.6, 1.8)))
     return p
   }
-  Object.assign(p, pendura); p.mao1 = 1 - entra(seg(t, 1.62, 0.22)); p.mao2 = 1 - entra(seg(t, 1.78, 0.22))
+  Object.assign(p, pendura); p.mao1 = 1 - entra(seg(t, 1.16, 0.2)); p.mao2 = 1 - entra(seg(t, 1.28, 0.2))
   quadros([
     // os cotovelos esticam e o tronco sobe
-    [0.05, 0.7, { ssx: 0, ssy: 29, shx: -1, shy: 3, sca: 30, k1x: -6, k1y: -20, f1x: -6, f1y: -44, k2x: 7, k2y: -14, f2x: 6, f2y: -38 }],
+    [0.05, 0.55, { ssx: 0, ssy: 29, shx: -1, shy: 3, sca: 30, k1x: -6, k1y: -20, f1x: -6, f1y: -44, k2x: 7, k2y: -14, f2x: 6, f2y: -38 }],
     // um joelho passa a beira; pausa
-    [0.8, 0.42, { ssx: -4, ssy: 31, shx: -2, shy: 9, k2x: 15, k2y: 13, f2x: 10, f2y: 1 }],
+    [0.62, 0.32, { ssx: -4, ssy: 31, shx: -2, shy: 9, k2x: 15, k2y: 13, f2x: 10, f2y: 1 }],
     // agacha, já em cima
-    [1.6, 0.5, { ssx: 4, ssy: 37, shx: -2, shy: 15, k1x: -11, k1y: 17, f1x: -8, f1y: 0, k2x: 13, k2y: 18, f2x: 9, f2y: 0, h1x: -10, h1y: 15, h2x: 17, h2y: 15 }],
+    [1.14, 0.42, { ssx: 4, ssy: 37, shx: -2, shy: 15, k1x: -11, k1y: 17, f1x: -8, f1y: 0, k2x: 13, k2y: 18, f2x: 9, f2y: 0, h1x: -10, h1y: 15, h2x: 17, h2y: 15 }],
     // levanta; a cabeça vem por último
-    [2.35, 1.15, { ssx: 0, ssy: 78, shx: 0, shy: 52, k1x: -4.6, k1y: 27, f1x: -5, f1y: 0, k2x: 4.6, k2y: 27, f2x: 5, f2y: 0, h1x: -15.5, h1y: 54, h2x: 14.5, h2y: 53 }],
-    [3.55, 0.8, { sca: -5 }],
+    [1.6, 0.85, { ssx: 0, ssy: 70, shx: -0.5, shy: 47, k1x: -4.4, k1y: 24, f1x: -7, f1y: 0, k2x: 5, k2y: 24.5, f2x: 6.5, f2y: 0, h1x: -14.5, h1y: 41, h2x: 13.5, h2y: 40.5 }],
+    [2.4, 0.6, { sca: -5 }],
   ])
-  p.solho = sai(seg(t, 4.35, 0.35))
-  p.fogo = mix(0.34, 0.5, seg(t, 1.8, 2)); p.zoom = mix(perto * 0.8, 1, vai(seg(t, 0.7, 2.6)))
+  p.solho = sai(seg(t, 2.95, 0.3))
+  p.fogo = mix(0.34, 0.5, seg(t, 1.4, 1.6)); p.zoom = mix(perto * 0.8, 1, vai(seg(t, 0.5, 2)))
   return p
 }
 

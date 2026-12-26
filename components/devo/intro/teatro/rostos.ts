@@ -57,6 +57,8 @@ function olho(x: Ctx, o: Olho, f0: Feicao, modo: Rosto['modo'], peso: number, T:
     x.restore()
     // pálpebra de baixo: um traço fino, só do meio para fora
     x.strokeStyle = TINTA; x.globalAlpha *= 0.7; x.lineCap = 'round'; x.lineWidth = 0.8 * peso; x.beginPath(); x.moveTo(F * 0.94, cfy + 1); x.bezierCurveTo(F * 0.72, fundo * 1.02, F * 0.2, fundo * 1.08, D * 0.24, fundo * 0.94); x.stroke(); x.globalAlpha /= 0.7
+    // e quase apagado até o canto de dentro, para o branco não vazar na pele
+    x.globalAlpha *= 0.4; x.beginPath(); x.moveTo(D * 0.24, fundo * 0.94); x.quadraticCurveTo(D * 0.72, fundo * 0.86, D, cdy); x.stroke(); x.globalAlpha /= 0.4
   }
   // pálpebra de cima: traço cheio que nasce fino no canto de dentro e engrossa para fora
   const e = mix(1.9, 1.6, medo) * peso
@@ -87,7 +89,7 @@ export function rosto(x: Ctx, quem: keyof typeof ROSTOS, f: Feicao, T: number) {
   if (cerra > 0.3) {
     // ele: dentes cerrados
     const k = lim((cerra - 0.3) / 0.5), w = bw * 0.82, h = mix(0.6, 3, k), p = new Path2D(); p.moveTo(-w, 0.8); p.bezierCurveTo(-w * 0.5, -h * 1.1, w * 0.5, -h * 1.1, w, -0.4); p.bezierCurveTo(w * 1.02, h * 0.9, w * 0.6, h * 1.05, 0, h); p.bezierCurveTo(-w * 0.6, h * 1.2, -w * 1.02, h * 1.2, -w, 0.8); p.closePath()
-    x.save(); x.translate(bx, by); x.fillStyle = '#f6ecd8'; x.fill(p); x.lineWidth = 1.3; x.stroke(p); x.lineWidth = 0.7; x.save(); x.clip(p); x.beginPath(); x.moveTo(-w, h * 0.22); x.lineTo(w, h * 0.02); for (let i = -2; i <= 2; i++) { x.moveTo(i * w * 0.36, -h); x.lineTo(i * w * 0.36, h * 1.2) } x.stroke(); x.restore(); x.restore()
+    x.save(); x.translate(bx, by); x.fillStyle = '#f6ecd8'; x.fill(p); x.lineWidth = 1.3; x.stroke(p); x.lineWidth = 0.7; x.save(); x.clip(p); x.beginPath(); x.moveTo(-w, h * 0.22); x.lineTo(w, h * 0.02); for (const i of [-0.42, 0.36]) { x.moveTo(i * w, -h * 0.5); x.lineTo(i * w, h * 0.7) } x.stroke(); x.restore(); x.restore()
   } else if (medo > 0.25) {
     // ela: boca entreaberta, mais larga que alta; ele: grito preso, torto para um lado
     const k = lim((medo - 0.25) / 0.75), w = bw * (ele ? 0.62 : 0.78), h = mix(0.8, ele ? 5 : 3.2, k), v = ele ? 1.2 : 0, p = new Path2D()

@@ -31,15 +31,17 @@ const GESTOS: Record<string, [number, Sfx][]> = {
   'omen:0': [[500, 'rumble']],
   'omen:1': [[60, 'whoosh'], [800, 'slash']],
   'trip:0': [[IMPACTO * 1000 - 150, 'slash'], [IMPACTO * 1000, 'crush']],
-  'fall:0': [[2450, 'whoosh']],
+  'fall:0': [[1700, 'whoosh']],
   'abyss:0': [[1080, 'thud'], [1300, 'rumble']],
   'death:0': [[150, 'bell']],
   'death:1': [[450, 'whisper']],
   'death:2': [[500, 'tick'], [1000, 'tick'], [1500, 'tick'], [2000, 'tick']],
   'fire:0': [[150, 'ignite'], [900, 'crackle']],
   'rise:0': [[60, 'crackle'], [680, 'thud'], [1640, 'thud']],
-  'rise:1': [[60, 'crackle'], [1150, 'thud'], [4350, 'shimmer']],
+  'rise:1': [[60, 'crackle'], [820, 'thud'], [2950, 'shimmer']],
 }
+/** Cenas em que o gesto termina depois do texto: a seta só convida quando ele acaba (o toque continua livre). */
+const FIM_GESTO: Record<string, number> = { 'fall:0': 2700, 'rise:0': 2300, 'rise:1': 3250 }
 const FIRE_STAGES: StageId[] = ['fire', 'rise']
 const PAPER_STAGES: StageId[] = ['rumor', 'kids', 'boy', 'girl', 'hands', 'omen', 'trip', 'fall']
 const SPEAKER_NAME = { voice: '???', melissa: 'Melissa', system: 'DEVO · Sistema' } as const
@@ -415,7 +417,10 @@ export function PrologueScreen({
     if (beat.kind !== 'line' || replies.length > 0) return
     if (beat.sfx && beat.sfx !== 'crush') playSfx(beat.sfx)
     // avançou antes: os sons que faltavam morrem com a cena
-    const ids = (GESTOS[`${beat.stage}:${PASSO[index]}`] ?? []).map(([ms, som]) => window.setTimeout(() => playSfx(som), ms))
+    const ids = (GESTOS[`${beat.stage}:${PASSO[index]}`] ?? [])
+      // modo calmo: a imagem já chega pronta, então só o som principal, na hora
+      .filter((_, i, l) => !window.matchMedia('(prefers-reduced-motion: reduce)').matches || i === l.length - 1)
+      .map(([ms, som], _, l) => window.setTimeout(() => playSfx(som), l.length === 1 && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 60 : ms))
     if (beat.auto) ids.push(window.setTimeout(next, beat.auto))
     return () => ids.forEach((i) => window.clearTimeout(i))
   }, [beat, index, next, replies.length])
@@ -423,6 +428,14 @@ export function PrologueScreen({
   // o golpe da tesoura não pode ser pulado por um toque duplo: só depois do impacto
   const chegou = useRef(0)
   useEffect(() => { chegou.current = performance.now() }, [index])
+  const [convida, setConvida] = useState(true)
+  useEffect(() => {
+    const ms = beat.kind === 'line' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? FIM_GESTO[`${beat.stage}:${PASSO[index]}`] : 0
+    setConvida(!ms)
+    if (!ms) return
+    const id = window.setTimeout(() => setConvida(true), ms)
+    return () => window.clearTimeout(id)
+  }, [beat, index])
   const advance = useCallback(() => {
     if (!line) return
     if (beat.stage === 'trip' && performance.now() - chegou.current < IMPACTO * 1000 + 250) return
@@ -533,7 +546,7 @@ export function PrologueScreen({
 
       {/* Primeiro quadro: onde o jogador está. Entra quando os olhos abrem. */}
       {index === 0 && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[56%] z-20 flex flex-col items-center gap-2 text-center">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[56%] [@media(max-height:600px)]:top-[50%] z-20 flex flex-col items-center gap-2 text-center">
           <span className="dv-label animate-dv-fade en-after-eyes text-[11px] text-dv-gold">Prólogo</span>
           <span className="animate-dv-cut-in en-after-eyes font-display text-[26px] font-semibold uppercase tracking-[0.1em] text-dv-text">Um lugar sem relógio</span>
           <span className="animate-dv-fade en-after-eyes font-body text-[16px] italic text-dv-text-2">Antes do primeiro voto. Antes do seu nome.</span>
@@ -542,7 +555,7 @@ export function PrologueScreen({
 
       {glint && <div key={`glint-${index}`} aria-hidden="true" className="en-glint pointer-events-none absolute inset-0 z-20 bg-[radial-gradient(circle_at_50%_40%,rgba(241,240,238,0.55),color-mix(in_oklab,var(--dv-amethyst)_22%,transparent)_30%,transparent_60%)]" />}
       {act && act.n !== 2 && <div key={`cut-${act.n}`} aria-hidden="true" className="en-cut pointer-events-none absolute inset-0 z-[35] bg-black" />}
-      {act && <ActCard key={`act-${act.n}`} act={act} tarde={act.n === 2} />}
+      {act && (act.n !== 2 || beat.stage === 'abyss') && <ActCard key={`act-${act.n}`} act={act} tarde={act.n === 2} />}
 
       <VnTopBar
         skipLabel="Pular prólogo"
@@ -594,7 +607,7 @@ export function PrologueScreen({
           >
             <span key={`${index}-${replies.length}`} className={cn('en-box-in block', index === 0 && 'en-after-eyes', tear && 'en-box-late')}>
             {paper ? (
-              <PaperBox text={text.slice(0, shown)} done={done} />
+              <PaperBox text={text.slice(0, shown)} done={done && convida} />
             ) : (
               <DialogueShell tone={speaker === 'melissa' ? 'cobalt' : 'gold'}>
                 {speaker && <SpeakerPlate key={speaker} name={SPEAKER_NAME[speaker]} tone={SPEAKER_TONE[speaker]} />}
@@ -616,7 +629,7 @@ export function PrologueScreen({
                         {act ? `Ato ${toRoman(act.n)}` : ''}
                       </span>
                     )}
-                    <AdvanceIndicator visible={done} tone={speaker === 'voice' ? 'gold' : 'cobalt'} />
+                    <AdvanceIndicator visible={done && convida} tone={speaker === 'voice' ? 'gold' : 'cobalt'} />
                   </span>
                 </span>
               </DialogueShell>

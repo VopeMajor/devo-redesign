@@ -60,3 +60,5 @@
 .ct-gd.qu{box-shadow:0 0 0 1px #3c2410,0 0 0 3px #d9a94e,0 0 0 4px #3c2410,0 8px 18px rgba(0,0,0,.35)}
 @media (min-height:521px),(orientation:portrait){.me-veu [data-v=ctver] .me-fc:has(.qu){display:flex;flex-direction:column}.me-veu [data-v=ctver] .ct-gd.qu{margin-block:auto}}
 .ct-eq{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--fio);background:var(--vidro2);font-size:13.5px;line-height:1.4;color:var(--texto2)}.ct-eq b{display:block;color:var(--texto)}
+/* aviso "Só a equipe entrega": respiro em volta */
+.me-dlg .ct-fo .ct-eq, .me-dlg p.ct-eq { margin: 12px 0 0; padding: 10px 12px; line-height: 1.4; } .me-dlg p.ct-eq b { display: block; margin-bottom: 2px; }

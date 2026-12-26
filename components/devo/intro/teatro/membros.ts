@@ -73,3 +73,24 @@ export function braco(x: Ctx, ox: number, oy: number, a1: number, a2: number, b:
   }
   x.restore()
 }
+
+/** Cabelo solto: cinco mechas onduladas que nascem juntas, afinam até a ponta e atrasam umas das outras no vento. */
+const FIOS = [[-0.5, 0.86, 0.3, 1.1], [0.46, 0.8, 0.27, 2.6], [-0.2, 1, 0.34, 0.2], [0.2, 0.93, 0.32, 3.7], [0, 0.74, 0.26, 5.1]] as const
+export function mechas(x: Ctx, ox: number, oy: number, ang: number, comp: number, larg: number, T: number, fl: number, z: number, luz: string | null = null) {
+  x.save(); x.translate(ox, oy); x.lineJoin = x.lineCap = 'round'
+  for (const [r, c0, w0, f] of FIOS) {
+    const L = comp * c0, w = larg * w0, g = (ang * (0.93 + f * 0.022) + Math.sin(T * 7.4 + f) * 5 * fl) * RAD, N = 12, e: [number, number][] = [], d: [number, number][] = [], m: [number, number][] = []
+    for (let i = 0; i <= N; i++) {
+      // a raiz sai reta da cabeça; o vento dobra a mecha aos poucos
+      const t = i / N, a = g * Math.min(1, 0.55 + t * 0.75), on = Math.sin(t * 8.4 + f - T * (1.1 + fl * 6.5)) * (3 + 3.5 * fl) * t ** 0.7 + Math.sin(t * 3.1) * r * 14, l = (w / 2) * (t < 0.3 ? 0.8 + t * 0.9 : 1.07 * Math.max(0, 1 - ((t - 0.3) / 0.7) ** 1.8)) + 0.4, cs = Math.cos(a), sn = Math.sin(a)
+      const bx = r * larg * (1 - t * 0.3), P = (h: number): [number, number] => [bx * Math.cos(g * 0.4) - sn * L * t + cs * (on + h), bx * Math.sin(g * 0.4) + cs * L * t + sn * (on + h)]
+      e.push(P(l)); d.push(P(-l)); if (t > 0.08 && t < 0.86) m.push(P(l * 0.15))
+    }
+    const traca = (l: [number, number][], ini = true) => l.forEach(([a, b], i) => { if (!i) { if (ini) x.moveTo(a, b); else x.lineTo(a, b) } else { const [pa, pb] = l[i - 1]; x.quadraticCurveTo(pa, pb, (pa + a) / 2, (pb + b) / 2); if (i === l.length - 1) x.lineTo(a, b) } })
+    x.beginPath(); traca(e); traca([...d].reverse(), false); x.closePath(); x.fillStyle = luz ?? tom([178, 151, 121], z); x.fill()
+    if (luz) { x.strokeStyle = luz; x.lineWidth = 2; x.stroke(); continue }
+    x.strokeStyle = tom(TINTA, z); x.lineWidth = 1.7; x.beginPath(); traca(e); traca([...d].reverse(), false); x.stroke()
+    x.strokeStyle = tom(TINTA, z, 0.6); x.lineWidth = 1; x.beginPath(); traca(m); x.stroke()
+  }
+  x.restore()
+}

@@ -1,7 +1,7 @@
 /* Desenho do teatro de papel (canvas 2D). As peças saem de scripts/dev/recortar-teatro.py. */
 import PECAS from './pecas.json'
 import type { Pose, Quadro } from './cenas'
-import { alcancar, braco, type Braco } from './membros'
+import { alcancar, braco, mechas, type Braco } from './membros'
 import { pisca, rosto, type Feicao, type ROSTOS } from './rostos'
 import { silhueta } from './silhueta'
 
@@ -49,6 +49,11 @@ function membro(x: Ctx, ox: number, oy: number, a1: number, a2: number, b: Braco
   braco(x, ox, oy, a1, a2, b, z, SO_LUZ ? OURO : null); x.restore()
 }
 
+function cabelo(x: Ctx, ox: number, oy: number, ang: number, comp: number, larg: number, T: number, fl: number, z: number) {
+  x.save(); if (SO_LUZ) { x.globalAlpha *= 0.75; x.translate(RIM[0], RIM[1]) }
+  mechas(x, ox, oy, ang, comp, larg, T, fl, z, SO_LUZ ? OURO : null); x.restore()
+}
+
 const PE_I = { x: 172, y: 700 }, PE_C = { x: 108, y: 699 }, PE_P = { x: 257, y: 690 }, DESCE = 176
 function irma(x: Ctx, a: Arte, p: Pose, q: Quadro, chao: number, T: number) {
   if (p.iv < 0.02 || p.ia < 0.02) return
@@ -58,6 +63,7 @@ function irma(x: Ctx, a: Arte, p: Pose, q: Quadro, chao: number, T: number) {
   SO_LUZ = luz
   if (d < DESCE * 0.96) { pec(x, a, 'irma-perna-d', p.id, z, luz, 0, d * 0.1); pec(x, a, 'irma-perna-e', p.ie, z, luz, 0, d * 0.1) }
   const r = Math.sin(T * 1.9) * 1.2 * v
+  cabelo(x, 100, 150 + d - r, 3 + Math.sin(T * 1.2) * 1.6 * v, 160, 46, T, 0.25 * v, z)
   pec(x, a, 'irma-corpo', 0, z, luz, 0, d - r); membro(x, 107, 184 + d - r, -15 + p.ib + Math.sin(T * 1.6 - 0.6) * 1.6 * v, 9 + p.io + Math.sin(T * 1.6 - 1.2) * 1.4 * v, { c1: 92, c2: 88, larg: 47, mao: p.io > 8 ? 'alcanca' : 'solta', lado: p.io > 8 ? -1 : 1 }, z)
   pec(x, a, 'irma-cabeca', p.ic + Math.sin(T * 1.3 - 0.5) * 1.3 * v, z, luz, 0, d - r, { abre: p.olho * p.iolho * (1 - pisca(T, 0)), riso: p.iriso, medo: 0, ox: p.lix, oy: p.liy }, T)
   }
@@ -92,8 +98,22 @@ function par(x: Ctx, a: Arte, p: Pose, q: Quadro, chao: number, T: number) {
 
 /** Os dois soltos (queda e abismo): cada um gira pelo meio do corpo; os braços de dentro procuram a mão um do outro. */
 const MEIO_A = [137, 340] as const, MEIO_B = [411, 360] as const
+let GRUPO: [HTMLCanvasElement, HTMLCanvasElement] | null = null
+/** No começo da queda os dois ainda trazem o cinza do golpe; a cor volta enquanto o palco some. */
 function dupla(x: Ctx, a: Arte, p: Pose, q: Quadro, T: number) {
   if (p.solto < 0.02) return
+  if (p.cinza < 0.01) return boneco2(x, a, p, q, T)
+  const { width: w, height: h } = x.canvas, [c, g] = (GRUPO ??= [document.createElement('canvas'), document.createElement('canvas')])
+  for (const k of [c, g]) { k.width = w; k.height = h }
+  const y = c.getContext('2d')!, z = g.getContext('2d')!
+  y.setTransform(x.getTransform()); boneco2(y, a, p, q, T)
+  z.drawImage(c, 0, 0); z.globalCompositeOperation = 'saturation'; z.globalAlpha = 0.82; z.fillStyle = '#808080'; z.fillRect(0, 0, w, h)
+  z.globalCompositeOperation = 'multiply'; z.globalAlpha = 0.7; z.fillStyle = '#a7a5b4'; z.fillRect(0, 0, w, h); z.globalCompositeOperation = 'destination-in'; z.globalAlpha = 1; z.drawImage(c, 0, 0)
+  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(c, 0, 0); x.globalAlpha *= p.cinza; x.drawImage(g, 0, 0); x.restore()
+}
+/** Solta as imagens guardadas quando a abertura termina. */
+export const soltar = () => { PANOS = null; GRUPO = null }
+function boneco2(x: Ctx, a: Arte, p: Pose, q: Quadro, T: number) {
   const h = q.hb / 706, A = { x: p.ax, y: q.chao - p.ay, r: p.ar, s: h * p.ae, m: MEIO_A }, B = { x: p.bx, y: q.chao - p.by, r: p.br, s: h * p.be, m: MEIO_B }
   const tela = (d: typeof A | typeof B, u: number, v: number) => { const c = Math.cos(d.r * RAD), s = Math.sin(d.r * RAD), a0 = (u - d.m[0]) * d.s, b0 = (v - d.m[1]) * d.s; return [d.x + a0 * c - b0 * s, d.y + a0 * s + b0 * c] }
   const oa = tela(A, 186, 198), ob = tela(B, 356, 260), n = Math.hypot(ob[0] - oa[0], ob[1] - oa[1]) || 1, ux = (ob[0] - oa[0]) / n, uy = (ob[1] - oa[1]) / n, mx = (oa[0] + ob[0]) / 2, my = (oa[1] + ob[1]) / 2 + p.mqy * q.hb, sp = (p.sep * q.hb) / 2
@@ -103,11 +123,12 @@ function dupla(x: Ctx, a: Arte, p: Pose, q: Quadro, T: number) {
   const corpo = (d: typeof A | typeof B, z: number, f: () => void) => { giraRim(d.r); x.save(); x.translate(d.x, d.y); x.rotate(d.r * RAD); x.scale(d.s, d.s); x.translate(-d.m[0], -d.m[1]); for (const luz of z > 0.45 ? [true, false] : [false]) { SO_LUZ = luz; f() } SO_LUZ = false; x.restore() }
   corpo(A, p.az, () => {
     const z = p.az, l = SO_LUZ
-    pec(x, a, 'a-mecha-e', vento(p.ar, 0, 165) + Math.sin(T * 9) * 7 * fl, z, l); pec(x, a, 'a-mecha-d', vento(p.ar, -165, 0) + Math.sin(T * 8.3 + 1) * 7 * fl, z, l)
+    // o cabelo sobe com o ar: cada mecha atrasa um pouco da outra
+    cabelo(x, 82, 128, vento(p.ar, 0, 165), 182, 44, T, fl, z); cabelo(x, 192, 128, vento(p.ar, -165, 0), 182, 44, T + 5, fl, z)
     membro(x, 88, 198, p.a1o + Math.sin(T * 7) * 6 * fl, p.a1c + Math.sin(T * 6.2 + 1) * 8 * fl, { c1: 88, c2: 84, larg: 44, mao: fl > 0.2 ? 'aberta' : 'solta', lado: 1 }, z); membro(x, 186, 198, na[0], na[1], { c1: 88, c2: 84, larg: 44, mao, lado: -1 }, z)
     pec(x, a, 'par-perna-1', p.ap + Math.sin(T * 7) * 7 * fl, z, l); pec(x, a, 'par-perna-2', p.aq + Math.sin(T * 6 + 1) * 7 * fl, z, l)
     // a saia enche de ar na queda
-    x.save(); x.translate(137, 288); x.rotate(Math.sin(T * 6.4) * 2.5 * fl * RAD); x.scale(1 + (0.13 + Math.sin(T * 8) * 0.03) * fl, 1 - 0.17 * fl); x.translate(-137, -288); pec(x, a, 'a-saia', 0, z, l); x.restore()
+    x.save(); x.translate(137, 288); x.rotate(Math.sin(T * 6.4) * 2.5 * fl * RAD); x.scale(1 + (0.1 + Math.sin(T * 8) * 0.03) * fl, 1 - 0.03 * fl); x.translate(-137, -288); pec(x, a, 'a-saia', 0, z, l); x.restore()
     pec(x, a, 'a-corpo', 0, z, l); pec(x, a, 'par-cabeca-a', p.ac, z, l, 0, 0, rostoA(p, T), T)
   })
   corpo(B, p.bz, () => {
@@ -297,7 +318,7 @@ function teatro(x: Ctx, a: Arte, p: Pose, q: Quadro, T: number, tx: number, ty: 
   const e = retrato ? 0.62 : 1; x.beginPath(); x.moveTo(-W * 0.2, Y(452)); x.bezierCurveTo(cx - 260 * k * e, Y(396), cx - 130 * k * e, Y(420), cx - 14 * k * e, Y(449)); x.bezierCurveTo(cx + 40 * k * e, Y(436), cx + 60 * k * e, Y(398), cx + 130 * k * e, Y(402)); x.bezierCurveTo(cx + 220 * k * e, Y(410), cx + 260 * k * e, Y(380), W * 1.2, Y(392)); x.lineTo(W * 1.2, Y(560)); x.lineTo(-W * 0.2, Y(560)); x.closePath(); x.fill(); x.stroke()
   const rs = retrato ? W * 0.075 : 38 * k * 0.8, sy = mix(-rs * 3, retrato ? Y(322) : Y(262), p.sol)
   sol(x, cx + (retrato ? W * 0.115 : 60 * k), sy, rs, T)
-  nuvem(x, cx - (retrato ? W * 0.02 : 28 * k) + Math.sin(T * 0.16) * 12, mix(-60, Y(retrato ? 330 : 236), lim(p.sol)), (retrato ? 0.62 : 0.95) * k); nuvem(x, cx + (retrato ? W * 0.2 : 128 * k) + Math.sin(T * 0.13 + 2) * 15, mix(-60, Y(retrato ? 352 : 276), lim(p.sol)), (retrato ? 0.52 : 0.72) * k, -1)
+  nuvem(x, cx - (retrato ? W * 0.17 : 66 * k) + Math.sin(T * 0.16) * 12, mix(-60, Y(retrato ? 330 : 268), lim(p.sol)), (retrato ? 0.62 : 0.95) * k); nuvem(x, cx + (retrato ? W * 0.2 : 128 * k) + Math.sin(T * 0.13 + 2) * 15, mix(-60, Y(retrato ? 352 : 276), lim(p.sol)), (retrato ? 0.52 : 0.72) * k, -1)
   x.restore()
   x.save(); cam(0.8)
   const pc = (n: Nome, ax: number, ay: number, kk = k) => { const m = PECAS[n]; x.drawImage(a.peca[n], ax, ay, m.w * kk, m.h * kk) }
@@ -434,7 +455,7 @@ function maoBorda(x: Ctx, cx: number, y: number, e: number, k: number, lado: num
 }
 export const BEIRA: number[] = Array.from({ length: 34 }, (_, i) => (acaso(i * 3 + 1) - 0.5) * 9)
 function subida(x: Ctx, a: Arte, p: Pose, q: Quadro, T: number, tx: number, ty: number) {
-  const { W, H, retrato } = q, cx = W / 2, yb = H * (retrato ? 0.66 : H < 520 ? 0.6 : 0.7), hm = Math.min(H * (H < 520 ? 0.5 : 0.56), (yb - 64) / 1.06)
+  const { W, H, retrato } = q, cx = W / 2, yb = H * (retrato ? 0.66 : H < 520 ? 0.6 : 0.7 - 0.07 * lim((p.zoom - 1) / 0.5)), hm = Math.min(H * (H < 520 ? 0.5 : 0.56), (yb - 64) / 1.06)
   x.save(); x.globalAlpha = p.borda; x.fillStyle = '#0a0607'; x.fillRect(0, 0, W, H)
   x.translate(cx + tx, H * 0.6 + ty); x.scale(p.zoom, p.zoom); x.translate(-cx, -H * 0.6)
   const g = x.createRadialGradient(cx, yb, 0, cx, yb, H * 0.72); g.addColorStop(0, 'rgba(255,150,64,.8)'); g.addColorStop(0.35, 'rgba(196,62,24,.42)'); g.addColorStop(1, 'rgba(60,10,14,0)'); x.fillStyle = g; x.fillRect(-W * 0.1, -H * 0.1, W * 1.2, H)

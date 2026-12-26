@@ -123,6 +123,8 @@ export function IntroScreen({
 
   return (
     <main className="en-root relative flex h-dvh overflow-hidden bg-dv-ink text-dv-text">
+      {/* Leitor de tela: a fala inteira de uma vez, fora do botão. */}
+      <p className="sr-only" aria-live="polite" aria-atomic="true">{`${npc.name}: ${line.text}`}</p>
       {/* Ponte "subindo à superfície": a pedra da mina desce e some enquanto o salão do relógio desce
           do alto para o lugar (a câmera sobe da mina para o salão). */}
       <div aria-hidden="true" className="en-hall-in absolute inset-0">
@@ -188,7 +190,7 @@ export function IntroScreen({
               ref={setFala}
               type="button"
               onClick={advance}
-              aria-label={done ? (last ? 'Entrar no DEVO' : 'Próxima fala') : 'Mostrar fala completa'}
+              aria-label={done ? (last ? 'Entrar no DEVO' : 'Continuar') : 'Mostrar fala completa'}
               className={cn('dv-focus relative z-10 block w-full text-left', !(line.unlock && !line.visual) && 'mt-2')}
             >
               <DialogueShell tone="gold">
@@ -202,7 +204,7 @@ export function IntroScreen({
                 />
                 <span className="block px-6 pb-3 pt-8 sm:px-8">
                   <FalaRolo>
-                    <span className="block min-h-[4.5rem] text-pretty font-body text-[17px] leading-relaxed text-dv-text sm:text-lg" aria-live="polite">
+                    <span className="block min-h-[4.5rem] text-pretty font-body text-[17px] leading-relaxed text-dv-text sm:text-lg">
                       {line.text.slice(0, shown)}
                       {!done && <span className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-dv-blink bg-dv-gold-bright" aria-hidden="true" />}
                     </span>

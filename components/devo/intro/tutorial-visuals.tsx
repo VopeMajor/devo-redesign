@@ -95,17 +95,17 @@ function WristVisual() {
         <span aria-hidden="true" className="absolute inset-x-6 top-1/2 -translate-y-[26px] border-t border-dashed border-dv-gold/35" />
         <span aria-hidden="true" className="absolute inset-x-6 top-1/2 translate-y-[26px] border-t border-dashed border-dv-gold/35" />
         {/* mostrador */}
-        <div className="relative grid size-[136px] place-items-center rounded-full bg-[radial-gradient(circle,var(--dv-ink-3),var(--dv-ink)_72%)] shadow-[0_0_0_1px_rgba(186,176,159,0.25),0_12px_30px_rgba(0,0,0,0.8)]">
+        <div className="relative grid size-[136px] scale-[0.92] place-items-center rounded-full bg-[radial-gradient(circle,var(--dv-ink-3),var(--dv-ink)_72%)] shadow-[0_0_0_1px_rgba(186,176,159,0.25),0_12px_30px_rgba(0,0,0,0.8)]">
           <PulseRing ratio={secs / (72 * 3600)} />
           <span className="relative flex flex-col items-center gap-0.5">
             <span className="dv-label text-[10px] text-dv-gold">Pulso</span>
             <TimeDigits value={formatDuration(secs * 1000)} size="sm" tone="text" label="Tempo no pulso" />
           </span>
         </div>
-        <Callout label="72h = vida" className="right-0 top-2" tone="gold" side="left" />
-        <Callout label="Zero = fim" className="bottom-2 left-0" tone="blood" />
+        <Callout label="72h = vida" className="right-0 -top-1" tone="gold" side="left" />
+        <Callout label="Zero = fim" className="-bottom-1 left-0" tone="blood" />
       </div>
-      <Caption>Tempo restante = vida restante</Caption>
+      <Caption><span><span className="whitespace-nowrap">Tempo restante =</span> <span className="whitespace-nowrap">vida restante</span></span></Caption>
     </div>
   )
 }

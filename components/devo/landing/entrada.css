@@ -109,6 +109,7 @@
 .en-act-text { animation: en-act-text 2000ms var(--dv-ease-out) both; }
 /* Ato II: a queda termina sem corte; o cartão entra depois do baque. */
 .en-act-tarde .en-act-band, .en-act-tarde .en-act-text { animation-delay: 1500ms !important; }
+@media (prefers-reduced-motion: reduce) { .en-act-tarde .en-act-band, .en-act-tarde .en-act-text { animation-delay: 0ms !important; } }
 
 
 @keyframes en-glint {

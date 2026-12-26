@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import type { StageId } from '@/lib/devo/prologue-script'
 import { cn } from '@/lib/utils'
 import { cena, LENTAS, medir, type Pose, type Quadro } from './cenas'
-import { carregar, desenhar, type Arte } from './desenho'
+import { carregar, desenhar, soltar, type Arte } from './desenho'
 
 export const CENAS_TEATRO: StageId[] = ['rumor', 'kids', 'boy', 'girl', 'hands', 'omen', 'trip', 'fall', 'abyss', 'death', 'fire', 'rise']
 const ALT: Partial<Record<StageId, string | [string, string]>> = {
@@ -70,7 +70,8 @@ export function TeatroPapel({ stage, passo, on }: { stage: StageId; passo: numbe
       // parado muito tempo na mesma fala, o palco descansa
       T += dt * Math.max(0, Math.min(1, (32 - t) / 4))
       const parado = calmo.matches
-      if (parado && !sujo && t > 0.4) return
+      // (depois do descanso, nem redesenha: poupa bateria)
+      if (!sujo && (t > 32 || (parado && t > 0.4))) return
       const p = cena(s, n, parado ? 60 : t, q)
       if (de) {
         const rapido = Math.min(1, t / 0.24), devagar = Math.min(1, t / 0.75), e1 = 1 - (1 - rapido) ** 3, e2 = 1 - (1 - devagar) ** 3
@@ -88,7 +89,7 @@ export function TeatroPapel({ stage, passo, on }: { stage: StageId; passo: numbe
       sujo = parado && t <= 0.4
     }
     void carregar().then((a) => { if (!vivo) return; arte = a; antes = performance.now(); raf = requestAnimationFrame(quadro) })
-    return () => { vivo = false; cancelAnimationFrame(raf); obs.disconnect() }
+    return () => { vivo = false; cancelAnimationFrame(raf); obs.disconnect(); soltar() }
   }, [])
 
   return (
