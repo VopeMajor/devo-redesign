@@ -1,0 +1,27 @@
+{
+  "id": "herdeiro-novo-b",
+  "titulo": "Herdeiro do Salão das Máscaras, desenho novo (b)",
+  "tipo": "ilustracao",
+  "modelo": "@cf/black-forest-labs/flux-2-klein-9b",
+  "prompt": "Character illustration of one young man, 21 years old, seen from the front from the head down to the thighs, standing relaxed. Hand-drawn Japanese television sports anime of the early 2010s, basketball anime character design: youthful face with a soft oval outline, large calm half-lidded green eyes with tall oval irises and an unreadable gaze, single-stroke upper lashes, thin straight eyebrows, a very small nose drawn with one short line, a small relaxed closed mouth. Slim athletic build, long neck, head in natural proportion to the shoulders. Short tousled ash-blond hair in large clean pointed locks falling over the forehead, one single white lock on the left side of the fringe. A small beauty mark under the left eye. Thin rectangular gold-rimmed glasses resting on the bridge of the nose, both eyes fully inside the lenses. Healthy warm peach skin with one flat shadow tone under the hair and the chin. He wears an open deep crimson long coat with gold embroidered lapels, a fitted black vest, a white cravat pinned with an oval red brooch, and black gloves. Both arms hang naturally at his sides. Production cel art: flat colours, exactly two tones per colour, crisp dark brown line art of varied weight, clean shapes, no gradients and no glossy highlights on the skin. Plain flat white background, the whole figure centred with an empty margin.",
+  "negative": "text, watermark, logo, photo, 3d render, realistic skin, painterly, airbrush, extra fingers, extra person, background scenery",
+  "largura": 1024,
+  "altura": 1536,
+  "variacoes": [
+    {
+      "seed": 62011
+    },
+    {
+      "seed": 62159
+    },
+    {
+      "seed": 62304
+    }
+  ],
+  "pos": {
+    "remover_fundo": true,
+    "tamanho_final": 1536,
+    "margem": 0,
+    "derivados": []
+  }
+}
