@@ -334,6 +334,8 @@ await test('Pacote Iniciante e Intermediário: várias cartas por pacote, todas 
 })
 
 await test('peso das cartas: acima do limite não se inscreve; dentro do limite entra; troca também respeita o peso', async () => {
+  // já passaram do tutorial (antes dele o jogador só vê e entra em casos tutoriais)
+  for (const s of [A]) await q("INSERT INTO player_unlocks (player_id, flag, source) VALUES ($1, 'diario', 'teste') ON CONFLICT DO NOTHING", [s.id])
   const r = await O.post('/api/record', { action: 'create', title: `Peso ${sfx} b`, startsAt: Date.now() + 86400_000, pesoMaximo: 5, admission: 'livre' })
   assert(r.status === 200, `convocar: ${r.text.slice(0, 200)}`)
   const id = r.json.id

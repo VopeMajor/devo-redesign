@@ -4,13 +4,10 @@ import { pool } from '@/lib/db'
 import { getCollections, registraCartas } from './cards'
 import { can } from './cargos'
 import { CARTA_LIMITES, CARTA_NATUREZAS, CARTA_TIPOS, type CartaCriada, CRIADA_RE } from './cartas-criadas'
-import { lerReceitas } from './confeccao'
 import { mudou } from './config-rev'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
-import { entregasDaCarta } from './inventario-server'
 import { loadActor, requireActor, requireCan } from './permissoes-server'
-import { getConfig } from './progresso-server'
 import type { CardNatureza, CardType, Rarity } from './types'
 
 /**
@@ -167,6 +164,8 @@ export async function salvarCarta(atorId: string, b: Record<string, unknown>) {
 
 /** Uma carta que já está no jogo só vira Única ou Promocional se nada mais a der. */
 async function podeSerDaEquipe(c: Queryable, id: string, r: Rarity) {
+  // só na hora: estes três também leem as cartas, e um ciclo no topo do arquivo derruba a página inicial
+  const [{ lerReceitas }, { entregasDaCarta }, { getConfig }] = await Promise.all([import('./confeccao'), import('./inventario-server'), import('./progresso-server')])
   const nome = r === 'unica' ? 'Única' : 'Promocional'
   const [p] = await run(c, 'SELECT 1 FROM poco_premios WHERE card_id = $1 AND ativo LIMIT 1', [id])
   if (p) throw new RecordError(`Esta carta é prêmio do Poço. Desligue o prêmio antes de mudar para ${nome}.`, 409)

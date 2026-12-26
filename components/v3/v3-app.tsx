@@ -621,6 +621,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
     calendario: d ?? null,
     calErro: !d && !!cal.error,
     votosEm: votos.em,
+    votosTuto: !!votes.record?.soTutorial,
     votosErro: votos.em || !votes.error ? null : votes.error.name === 'TypeError' ? 'Sem resposta do servidor. Confira a conexão.' : votes.error.message,
     som: !mudo,
     ambiente,

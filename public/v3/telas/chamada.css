@@ -10,6 +10,8 @@
 /* o projetor: peça em aço gravado (img-corp/projetor), a luz sai da lente; a borda da frente passa por cima do vestido */
 .ch-veu .ml-fig>em{position:absolute;left:6%;width:88%;pointer-events:none}.ch-veu .ml-fig.larga>em{width:123.2%}
 .ch-veu .ml-fig img,.ch-veu .ml-fig>:is(i,b,em){top:-6%;bottom:auto;height:92%}
+/* o desenho é centrado pela cabeça, e o corpo fica à direita dela: aqui quem manda é o eixo do corpo, no meio da lente */
+.ch-veu.ch-veu .ml-fig>:is(img,i,b,em){left:.9%}
 /* o azul do holograma: tinge a cor sem mexer no traço, mais forte embaixo, onde ela vira luz */
 .ch-veu .ml-fig>em{mix-blend-mode:color;background:linear-gradient(rgba(92,146,232,.15),rgba(78,136,236,.22) 50%,rgba(60,124,242,.66));-webkit-mask:var(--fig) 50% 100%/contain no-repeat,linear-gradient(#000 72%,transparent 97%);mask:var(--fig) 50% 100%/contain no-repeat,linear-gradient(#000 72%,transparent 97%);-webkit-mask-composite:source-in;mask-composite:intersect}
 .ml-fig>u{position:absolute;left:50%;translate:-50% 0;pointer-events:none;text-decoration:none}
@@ -27,7 +29,7 @@
 @keyframes chLente{50%{opacity:.7}}@keyframes chFeixe{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}@keyframes chGira{to{rotate:360deg}}@keyframes chPo{to{transform:translateY(-50%)}}
 @media (min-width:761px){.ch-veu .ml-fig{bottom:calc(var(--cxh,248px) + 36px);width:min(620px,55vh)}}
 @media (max-width:760px){.ml-fig .aro{width:74%}}
-@media (max-width:760px) and (orientation:portrait){.ch-veu.ch-veu .ml-fig{bottom:calc(var(--cxh,268px) + 18px)}}
+@media (max-width:760px) and (orientation:portrait){.ch-veu.ch-veu .ml-fig{bottom:calc(var(--cxh,268px) + 18px);width:min(97vw,58vh)}}
 @keyframes chVarre{0%{transform:translateY(-302%)}70%,100%{transform:translateY(524%)}}
 @keyframes chTreme{0%,61%,65%,100%{opacity:0}62%{opacity:.75;clip-path:inset(38% 0 55% 0);transform:translateX(7px)}63%{opacity:.7;clip-path:inset(63% 0 31% 0);transform:translateX(-9px)}64%{opacity:.6;clip-path:inset(20% 0 76% 0);transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.ch-veu .ml-fig *,.ch-veu .ml-fig ::before,.ch-veu .ml-fig ::after{animation:none}}html.foto .ch-veu .ml-fig *,html.foto .ch-veu .ml-fig ::before,html.foto .ch-veu .ml-fig ::after{animation:none}
@@ -76,7 +78,7 @@
 @keyframes chPisca{0%{opacity:.95}14%{opacity:.1}24%{opacity:.95}46%{opacity:.2}58%{opacity:1}84%{opacity:.38}}
 @media (max-width:760px){
   .ch-ev{left:12px;right:12px;top:74px;width:auto}.ch-ev article{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;padding:14px;--osc:40px}.ch-ev article>div{padding:0}.ch-ev h3{font-size:20px}.ch-ev p{font-size:14px;line-height:1.35}
-  .ch-veu .ml-fig:has(img[src*="larga"]){left:calc(50% - 26px)}.ch-veu .ml-fig.larga>u{margin-left:22px}.ch-raio{height:60cqh;width:46cqw}.ch-jan{top:62px;height:calc(76cqh - 62px)}.ch-cel{height:min(50cqh,92cqw)}
+  .ch-raio{height:60cqh;width:46cqw}.ch-jan{top:62px;height:calc(76cqh - 62px)}.ch-cel{height:min(50cqh,92cqw)}
 }
 @media (min-width:761px){.ch-cel{left:50%}.ch-jan{left:22%}.ch-moedas{left:51%}}
 /* celular deitado: a figura à esquerda, a caixa à direita */

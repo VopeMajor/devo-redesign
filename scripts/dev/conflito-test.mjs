@@ -139,6 +139,8 @@ await test('escolher: uma vez; pedido repetido não quebra; escolher outro sem c
 
 let voto
 await test('Deadly Vote: participar rende 100, sobreviver mais 200, faltar nada; e a missão do voto', async () => {
+  // já passaram do tutorial (antes dele o jogador só vê e entra em casos tutoriais)
+  for (const s of [a, b, c, d]) await q("INSERT INTO player_unlocks (player_id, flag, source) VALUES ($1, 'diario', 'teste') ON CONFLICT DO NOTHING", [s.id])
   const r = await dealer.record({ action: 'create', title: `Caso Conflito ${sfx}`, startsAt: Date.now() + 36e5, admission: 'automatica', prizes: [{ recurso: 'tempo', quantidade: 120 }] }); ok200(r, 'criar'); voto = r.json.id
   for (const s of [a, b, c, d]) ok200(await s.record({ action: 'join', voteId: voto }), 'entrar'); await q("UPDATE deadly_vote_entries SET admission = 'aceita' WHERE vote_id = $1", [voto]); ok200(await dealer.record({ action: 'status', voteId: voto, status: 'concluido' }), 'concluir')
   const dec = (p, decision, x = {}) => dealer.record({ action: 'decision', voteId: voto, playerId: p.id, decision, ...x })

@@ -105,7 +105,7 @@
         $('#dvNum').textContent = c ? num(c.n) : '';
         if (!c) {
           $('#dvCab').textContent = 'Convocação';
-          M.innerHTML = `<div class="dv-vazio"><span class="selo-vz" aria-hidden="true">${BALANCA}</span><h2 id="dvT">Nenhuma convocação aberta</h2><p>Deadly Votes são os desafios do RPG. Quando um Dealer lançar uma edição, ela aparece aqui para inscrição.</p></div>`;
+          M.innerHTML = `<div class="dv-vazio"><span class="selo-vz" aria-hidden="true">${BALANCA}</span><h2 id="dvT">${PONTE.d.votosTuto ? 'Seu primeiro caso ainda não abriu' : 'Nenhuma convocação aberta'}</h2><p>${PONTE.d.votosTuto ? 'Todo Record começa pelo Deadly Vote tutorial. Quando a equipe abrir um, ele aparece aqui para inscrição. Os outros casos aparecem depois que você passar dele.' : 'Deadly Votes são os desafios do RPG. Quando um Dealer lançar uma edição, ela aparece aqui para inscrição.'}</p></div>`;
           PG.encaixa(); return;
         }
         const vivoC = c.st === 'em-progresso'; $('#dvCab').textContent = vivoC ? 'Em sessão' : 'Convocação';
@@ -154,7 +154,7 @@
         L.querySelectorAll('button').forEach(b => { b.onclick = () => { SOM.tocar('abre'); dossie(CASOS.find(c => c.id === b.dataset.n), b) } });
         if (anima && !SIS.calmo.matches) { L.classList.remove('troca'); void L.offsetWidth; L.classList.add('troca') }
         const P = $('#dvPg'); P.hidden = tot === 1; P.querySelector('span').innerHTML = `<span class="so-leitor">Página </span>${pag + 1} / ${tot}`; const [x, y] = P.querySelectorAll('button'); x.setAttribute('aria-disabled', pag === 0); y.setAttribute('aria-disabled', pag === tot - 1);
-        $('#dvNota').textContent = A.length ? 'Toque num caso para abrir o dossiê.' : 'Nenhum Deadly Vote registrado ainda.';
+        $('#dvNota').textContent = A.length ? 'Toque num caso para abrir o dossiê.' : PONTE.d.votosTuto ? 'O arquivo abre depois do Deadly Vote tutorial.' : 'Nenhum Deadly Vote registrado ainda.';
         el.querySelector('.arquivo').classList.toggle('cheio', A.length >= 5); el.querySelector('.arquivo').classList.toggle('pagina', tot > 1);
       }
       $('#dvPg').querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return SOM.tocar('erro', .35); pag += +b.dataset.d; SOM.tocar('passa', .5); pintaArquivo(true); PG.encaixa() } });

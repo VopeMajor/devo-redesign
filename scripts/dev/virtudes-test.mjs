@@ -468,6 +468,8 @@ await test('evoluir um Arcano despertado cobra o Estágio dele e não mexe nos P
 
 /* ------------------------------------------------------------- 6. Deadly Vote */
 await test('Deadly Vote aplicado rende P.P. de participação e sobrevivência (uma vez)', async () => {
+  // já passaram do tutorial (antes dele o jogador só vê e entra em casos tutoriais)
+  for (const s of [jog, trancado]) await q("INSERT INTO player_unlocks (player_id, flag, source) VALUES ($1, 'diario', 'teste') ON CONFLICT DO NOTHING", [s.id])
   const c = await own.post('/api/record', { action: 'create', title: `Caso Virtudes ${sfx}`, startsAt: Date.now() + 60_000 })
   assert(c.status === 200, `criar: ${c.status} ${c.text}`)
   const voteId = c.json.id

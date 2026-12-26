@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { MELISSA_MOODS, type MelissaMood, type StageId } from '@/lib/devo/prologue-script'
 import { cn } from '@/lib/utils'
-import { NpcAnchor, NpcBustLayer } from '../kit/npc-anchor'
+import { NpcMeio } from '../kit/npc-meio'
 import { SceneBackdrop } from '../kit/scene'
 import { DeadlyVoteSymbol } from '../system/symbol'
 import { Embers } from '../shared/atmosphere'
@@ -141,6 +141,7 @@ export function PrologueStage({
   melissa = 'off',
   opening = false,
   fala,
+  solta = false,
 }: {
   stage: StageId
   mood: MelissaMood
@@ -150,6 +151,8 @@ export function PrologueStage({
   opening?: boolean
   /** Caixa de fala atual: a Melissa se ancora nela. */
   fala?: HTMLElement | null
+  /** O jogador responde: as escolhas não têm fundo, então a base do retrato se dissolve atrás delas. */
+  solta?: boolean
 }) {
   const root = usePointerParallax()
   const melissaRef = useRef<HTMLDivElement>(null)
@@ -408,32 +411,22 @@ export function PrologueStage({
       {/* Melissa: mesmo tratamento de retrato do elenco (PortraitFrame). Só entra depois da fala de cenário:
           primeiro como silhueta se aproximando, depois em luz; escurece quando não é ela quem fala. */}
       <div ref={melissaRef} data-melissa={melissa} className="pointer-events-none absolute inset-0" style={NEAR}>
-        {/* Ancorada à caixa de fala (kit/npc-anchor): a base do busto passa por trás do topo da caixa, sem
-            vão, em qualquer altura de tela. Expressões trocam por opacidade; na aproximação só a silhueta. */}
-        <NpcAnchor
+        {/* Em pé atrás da caixa de fala (kit/npc-meio): cabeça, ombros e tronco em qualquer altura de tela.
+            Expressões trocam por opacidade; na aproximação, só a silhueta. */}
+        <NpcMeio
           npc="melissa"
-          pose={mood}
+          pose={melissa === 'approach' ? 'convite' : mood}
           poses={MELISSA_MOODS}
           fala={fala ?? null}
           alt={melissaOn && melissa === 'on' ? 'Melissa, da Companhia de Despertados' : undefined}
-          cabeca="min(16dvh, 148px)"
-          reserva={72}
-          outerClassName="lg:!bottom-[12%] lg:!left-[6%] lg:![transform:none]"
+          solta={solta}
+          silhueta={melissa !== 'on' && RIM_GOLD}
           className={cn(
             'transition-[opacity,transform,filter] duration-[800ms] ease-[var(--dv-ease-out)]',
             melissaOn ? 'translate-x-0 opacity-100' : 'translate-x-[14%] opacity-0',
-            melissaOn && !speaking && melissa !== 'approach' ? 'brightness-[0.62] saturate-[0.8]' : 'brightness-100',
-            // só acende em cena ('on'): antes fica só a silhueta (sem piscar o retrato colorido)
-            melissa !== 'on' && '[&>.npc-pose]:!opacity-0',
+            melissaOn && !speaking && melissa !== 'approach' ? 'brightness-[0.8] saturate-[0.9]' : 'brightness-100',
           )}
-        >
-          <NpcBustLayer
-            npc="melissa"
-            pose="convite"
-            className={cn('z-10 transition-opacity duration-700', melissa === 'approach' ? 'opacity-100' : 'opacity-0')}
-            style={{ filter: `brightness(0) ${RIM_GOLD}` }}
-          />
-        </NpcAnchor>
+        />
       </div>
 
       {/* Celular: objeto do mundo — moldura de aço, vidro facetado, reflexo do mostrador; o sigilo acende. */}

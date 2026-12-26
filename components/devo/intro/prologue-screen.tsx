@@ -509,6 +509,7 @@ export function PrologueScreen({
         melissa={index >= FIRST_MELISSA ? 'on' : index === FIRST_MELISSA - 1 ? 'approach' : 'off'}
         opening={index === 0}
         fala={fala}
+        solta={!line}
       />
 
       {/* Primeiro quadro: onde o jogador está. Entra quando os olhos abrem. */}
@@ -606,7 +607,7 @@ export function PrologueScreen({
         )}
 
         {choosing && (
-          <div className="flex flex-col gap-2" role="group" aria-label="Escolha o que dizer">
+          <div ref={setFala} className="flex flex-col gap-2" role="group" aria-label="Escolha o que dizer">
             <ChoiceHeader>{name} · escolha o que dizer</ChoiceHeader>
             {pending.map((o, i) => {
               const action = o.label.startsWith('Devolver') || o.label === 'Ir embora'
@@ -617,7 +618,7 @@ export function PrologueScreen({
         )}
 
         {!line && beat.kind === 'input' && (
-          <div className="flex flex-col gap-2" role="group" aria-label="Sua resposta">
+          <div ref={setFala} className="flex flex-col gap-2" role="group" aria-label="Sua resposta">
             <ChoiceHeader>Você responde</ChoiceHeader>
             <ProfileInput
               key={beat.field}

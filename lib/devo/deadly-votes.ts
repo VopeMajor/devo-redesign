@@ -111,7 +111,7 @@ export type StaffVote = DeadlyVote & {
 /** `semCarta`: o banco ainda não tem a carta de dificuldade (falta rodar a atualização). */
 export type StaffBoard = { votes: StaffVote[]; semCarta?: boolean }
 
-export type RecordPayload = { role: PlayerRole; avatarVersion: number | null; votes: DeadlyVote[] }
+export type RecordPayload = { role: PlayerRole; avatarVersion: number | null; votes: DeadlyVote[]; /** ainda não passou do Deadly Vote tutorial: a lista só traz casos tutoriais */ soTutorial?: boolean }
 
 /** Linha da linha do tempo (Record / Deadly Votes). */
 export type DeadlyVoteEntry = {

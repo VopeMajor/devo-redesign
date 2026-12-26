@@ -154,6 +154,8 @@ await test('recompensa privada não vaza para o jogador (Record, Mesa e API da e
 })
 
 await test('inscrição com aprovação: pendente → aceita/recusada; grupo só para aceitos', async () => {
+  // já passaram do tutorial (antes dele o jogador só vê e entra em casos tutoriais)
+  for (const s of [j1, j2, j3]) await q("INSERT INTO player_unlocks (player_id, flag, source) VALUES ($1, 'diario', 'teste') ON CONFLICT DO NOTHING", [s.id])
   for (const s of [j1, j2, j3]) ok200(await s.record({ action: 'join', voteId }), `inscrição ${s.name}`)
   let v = (await j1.get('/api/record')).json.votes.find((x) => x.id === voteId)
   assert(v.entryStatus === 'pendente' && v.joined === true, `j1 pendente: ${JSON.stringify(v.entryStatus)}`)

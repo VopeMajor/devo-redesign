@@ -336,6 +336,12 @@ await test('Deadly Vote tutorial vencido desbloqueia; Owner sem nome público co
   const dt = await dealer.post('/api/record', { action: 'create', title: `Tutorial falso ${sfx}`, startsAt: Date.now(), tutorial: true })
   assert(dt.status === 403, `dealer criando tutorial: ${dt.status}`)
   const tid = v.json.id
+  // antes de passar do tutorial: só o caso tutorial aparece, e o outro recusa a inscrição
+  const comum = (await dealer.post('/api/record', { action: 'create', title: `Caso comum ${sfx}`, startsAt: Date.now() + 3600_000 })).json.id
+  const novato = (await j1.get('/api/record')).json
+  assert(novato.soTutorial === true && novato.votes.some((x) => x.id === tid) && !novato.votes.some((x) => x.id === comum), 'novato só vê o tutorial')
+  const cedo = await j1.post('/api/record', { action: 'join', voteId: comum })
+  assert(cedo.status === 403, `novato entrando em caso comum: ${cedo.status}`)
   for (const s of [j1, j2]) assert((await s.post('/api/record', { action: 'join', voteId: tid })).status === 200, 'inscrição')
   const rec = await j1.get('/api/record')
   const vote = rec.json.votes.find((x) => x.id === tid)
@@ -352,6 +358,11 @@ await test('Deadly Vote tutorial vencido desbloqueia; Owner sem nome público co
   assert(st.status === 200, `concluir: ${st.text}`)
   const after = await j1.get('/api/eu')
   assert(after.json.desbloqueios.poco && after.json.desbloqueios.salao_mascaras && after.json.desbloqueios.torres, `flags de j1: ${JSON.stringify(after.json.desbloqueios)}`)
+  const vet = (await j1.get('/api/record')).json
+  assert(!vet.soTutorial && vet.votes.some((x) => x.id === comum), 'quem passou vê todos os casos')
+  assert((await j1.post('/api/record', { action: 'join', voteId: comum })).status === 200, 'quem passou entra no caso comum')
+  const preso = (await j2.get('/api/record')).json
+  assert(preso.soTutorial === true && !preso.votes.some((x) => x.id === comum) && preso.votes.some((x) => x.id === tid), 'eliminado no tutorial continua só com o tutorial')
   const loser = await j2.get('/api/eu')
   assert(loser.json.desbloqueios.poco === false, 'eliminado continua trancado')
 })

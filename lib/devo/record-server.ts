@@ -107,11 +107,30 @@ const VOTE_COUNTS = `(SELECT count(*) FROM deadly_vote_entries c WHERE c.vote_id
               (v.whatsapp_url IS NOT NULL) AS has_group, v.location, v.admission,
               to_jsonb(v)->>'dif_valor' AS dif_valor, to_jsonb(v)->>'dif_naipe' AS dif_naipe, to_jsonb(v)->>'red_coringa_em' AS red_em`
 
+/**
+ * Quem ainda não passou do Deadly Vote tutorial só vê (e só entra em) casos tutoriais (dono, 26/12).
+ * Passou = tem algum sistema que o tutorial libera, ou já sobreviveu a um caso encerrado (quem joga desde antes do tutorial).
+ * A equipe vê tudo; e os casos em que a pessoa já está inscrita nunca somem.
+ */
+async function passouDoTutorial(q: Queryable, playerId: string): Promise<boolean> {
+  const [p] = await run<{ ok: boolean }>(
+    q,
+    `SELECT (p.role <> 'player'
+          OR EXISTS (SELECT 1 FROM player_unlocks u WHERE u.player_id = p.id AND u.flag = ANY(devo_tutorial_flags()))
+          OR EXISTS (SELECT 1 FROM deadly_vote_entries e JOIN deadly_votes v ON v.id = e.vote_id
+                      WHERE e.player_id = p.id AND e.outcome = 'sobreviveu' AND v.status = 'concluido')) AS ok
+       FROM players p WHERE p.id = $1`,
+    [playerId],
+  )
+  return !!p?.ok
+}
+
 export async function getRecord(playerId: string): Promise<RecordPayload> {
   const [me] = (
     await pool.query<{ role: string; avatar_updated_at: Date | null }>('SELECT role, avatar_updated_at FROM players WHERE id = $1', [playerId])
   ).rows
   if (!me) throw new RecordError('Registro não encontrado.', 404)
+  const passou = await passouDoTutorial(pool, playerId)
   const votes = (
     await pool.query<VoteRow>(
       `SELECT v.id, v.number, v.title, v.arc, v.briefing, v.status, v.starts_at, v.ends_at, v.max_participants, v.peso_maximo,
@@ -124,15 +143,16 @@ export async function getRecord(playerId: string): Promise<RecordPayload> {
          LEFT JOIN deadly_vote_entries e ON e.vote_id = v.id AND e.player_id = $1
         -- Histórico público: convocações abertas, votos em andamento e casos encerrados. Cancelados
         -- aparecem para quem se inscreveu e, para os demais, por 30 dias (o aviso de suspensão).
-        WHERE e.player_id IS NOT NULL OR v.status <> 'cancelado' OR v.updated_at > now() - interval '30 days'
+        -- Antes do tutorial, só os casos tutoriais.
+        WHERE e.player_id IS NOT NULL OR (($2 OR v.is_tutorial) AND (v.status <> 'cancelado' OR v.updated_at > now() - interval '30 days'))
         ORDER BY v.starts_at DESC
         LIMIT 100`,
-      [playerId],
+      [playerId, passou],
     )
   ).rows
   // O próprio cargo (payload privado do dono da sessão).
   const role: PlayerRole = normalizeCargo(me.role)
-  return { role, avatarVersion: me.avatar_updated_at?.getTime() ?? null, votes: votes.map(toVote) }
+  return { role, avatarVersion: me.avatar_updated_at?.getTime() ?? null, votes: votes.map(toVote), soTutorial: !passou }
 }
 
 /**
@@ -168,8 +188,8 @@ export async function joinVote(playerId: string, voteId: string, cartasRaw?: unk
   try {
     await c.query('BEGIN')
     const [v] = (
-      await c.query<{ status: string; max_participants: number | null; admission: VoteAdmission; peso_maximo: number | null }>(
-        'SELECT status, max_participants, admission, peso_maximo FROM deadly_votes WHERE id = $1 FOR UPDATE',
+      await c.query<{ status: string; max_participants: number | null; admission: VoteAdmission; peso_maximo: number | null; is_tutorial: boolean }>(
+        'SELECT status, max_participants, admission, peso_maximo, is_tutorial FROM deadly_votes WHERE id = $1 FOR UPDATE',
         [voteId],
       )
     ).rows
@@ -177,6 +197,7 @@ export async function joinVote(playerId: string, voteId: string, cartasRaw?: unk
     if (v.status !== 'convocado') throw new RecordError('As inscrições deste Deadly Vote estão encerradas.', 409)
     const [mine] = (await c.query<{ admission: EntryAdmission }>('SELECT admission FROM deadly_vote_entries WHERE vote_id = $1 AND player_id = $2', [voteId, playerId])).rows
     if (mine?.admission === 'recusada') throw new RecordError('Sua inscrição neste Deadly Vote foi recusada.', 409)
+    if (!mine && !v.is_tutorial && !(await passouDoTutorial(c, playerId))) throw new RecordError('Este Deadly Vote abre para você depois que passar do Deadly Vote tutorial.', 403)
     if (!mine && v.max_participants) {
       const [{ n }] = (await c.query<{ n: string }>("SELECT count(*) AS n FROM deadly_vote_entries WHERE vote_id = $1 AND admission <> 'recusada'", [voteId])).rows
       if (Number(n) >= v.max_participants) throw new RecordError('Não há mais vagas neste Deadly Vote.', 409)

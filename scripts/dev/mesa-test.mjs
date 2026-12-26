@@ -117,6 +117,8 @@ const caso = async (s, id) => (await s.get('/api/record?view=staff')).json.votes
 let voto
 await test('dificuldade: nasce com a carta, muda antes da sessão, trava depois', async () => {
   const base = { title: `Mesa ${sfx}`, startsAt: Date.now() + H, admission: 'livre', prizes: [] }
+  // já passaram do tutorial (antes dele o jogador só vê e entra em casos tutoriais)
+  for (const s of [j1, j2]) await q("INSERT INTO player_unlocks (player_id, flag, source) VALUES ($1, 'diario', 'teste') ON CONFLICT DO NOTHING", [s.id])
   const r = await dealer.record({ action: 'create', ...base, dif: { v: 'Q', n: 'espadas' } })
   ok200(r, 'criar')
   voto = r.json.id

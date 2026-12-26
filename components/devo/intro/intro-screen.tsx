@@ -10,7 +10,8 @@ import { cn } from '@/lib/utils'
 import Image from 'next/image'
 import { useAdvanceKeys } from '../hooks'
 import { GlyphSpark, toRoman } from '../kit/glyphs'
-import { NpcAnchor, NpcMedallion } from '../kit/npc-anchor'
+import { NpcMedallion } from '../kit/npc-anchor'
+import { NpcMeio } from '../kit/npc-meio'
 import { SceneBackdrop } from '../kit/scene'
 import { TutorialVisualPanel } from './tutorial-visuals'
 import { AdvanceIndicator, DialogueShell, FalaRolo, SpeakerPlate, VnTopBar, useTypewriter } from './vn'
@@ -83,9 +84,8 @@ export function IntroScreen({
   // entrada do salão (en-hall-in: 450ms + 2000ms). Compilar os shaders no meio da animação custava
   // quadros no celular (e travava a captura da cortina no CI, que roda em renderizador por software).
   const [sceneLive, setSceneLive] = useState(false)
-  // caixa de fala e palco (fala + selo) para o retrato ancorado
+  // a caixa de fala: o retrato fica em pé atrás dela (o selo entra por cima dele)
   const [fala, setFala] = useState<HTMLElement | null>(null)
-  const [palco, setPalco] = useState<HTMLElement | null>(null)
   useEffect(() => {
     const t = window.setTimeout(() => setSceneLive(true), 2600)
     return () => window.clearTimeout(t)
@@ -165,20 +165,18 @@ export function IntroScreen({
 
           {/* Só no desktop o palco é a referência do retrato; no celular é a coluna inteira, para o busto medir o espaço
               livre ACIMA da fala (dentro do palco não sobra altura e o retrato sumia nas falas sem figura). */}
-          <div ref={setPalco} className="lg:relative">
-            {/* Retrato ANCORADO à caixa (kit/npc-anchor): a base do busto passa por trás do topo da fala, sem vão,
+          <div className="lg:relative">
+            {/* Retrato ANCORADO à caixa (kit/npc-meio): a figura fica em pé atrás da caixa, do peito para cima,
                 em qualquer altura de tela; no desktop fica à esquerda da caixa. Entra pelo lado do falante. */}
-            <NpcAnchor
+            <NpcMeio
               key={line.speaker}
               npc={line.speaker}
               pose={line.expression}
               poses={SCRIPT_EXPRS[line.speaker]}
-              fala={line.unlock && !line.visual ? palco : fala}
+              fala={fala}
               alt={ELENCO_INFO[line.speaker as PortraitNpc] ? `${ELENCO_INFO[line.speaker as PortraitNpc].name}, ${ELENCO_INFO[line.speaker as PortraitNpc].title}` : undefined}
-              cabeca="min(14dvh, 128px)"
-              reserva={72}
               outerClassName={cn(
-                'transition-opacity duration-500 lg:!bottom-0 lg:!left-auto lg:!right-full lg:mr-8 lg:![transform:none]',
+                'duration-500 lg:!-bottom-8 lg:!-left-[17vw]',
                 line.visual ? 'opacity-0 lg:opacity-100' : 'opacity-100',
               )}
               className={ENTER_FROM[line.speaker] === 'l' ? 'en-portrait-in-l' : 'en-portrait-in-r'}
@@ -199,7 +197,8 @@ export function IntroScreen({
                   name={npc.name}
                   title={npc.title}
                   tone={line.speaker === 'rato' ? 'gold' : 'cobalt'}
-                  avatar={<PlateAvatar speaker={line.speaker} expression={line.expression} />}
+                  // o medalhão só quando o retrato grande está fora (celular, com a figura da explicação)
+                  avatar={line.visual ? <span className="block lg:hidden"><PlateAvatar speaker={line.speaker} expression={line.expression} /></span> : undefined}
                 />
                 <span className="block px-6 pb-3 pt-8 sm:px-8">
                   <FalaRolo>
