@@ -6,13 +6,16 @@
  * Sem arte própria, a carta usa a gravura do tipo em duotom (provisório).
  * Para ligar uma arte nova: exporte os arquivos e acrescente o id aqui.
  */
+import { ehCriada } from './cartas-criadas'
+
 export const CARTAS_COM_ARTE = new Set<string>([
   'escudo',
   'xadrez_peao', 'xadrez_rei', 'xadrez_cavalo', 'xadrez_bispo', 'xadrez_torre', 'xadrez_rainha', 'xadrez_tabuleiro',
 ])
 
 export function arteDaCarta(id: string): { src: string; srcSet: string } | null {
-  if (!CARTAS_COM_ARTE.has(id)) return null
+  // a foto das criadas na Mesa sai do banco pelo mesmo endereço (app/images/cartas/[id]/[arquivo])
+  if (!CARTAS_COM_ARTE.has(id) && !ehCriada(id)) return null
   const base = `/images/cartas/${id}/arte`
   return { src: `${base}-768.webp`, srcSet: `${base}-512.webp 512w, ${base}-768.webp 768w, ${base}-1024.webp 1024w` }
 }

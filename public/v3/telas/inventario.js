@@ -19,7 +19,7 @@
   window.CHAVE_G = CHAVE;
   const JOIA = `<span class="iv-joia" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linejoin="round"><path d="M32 5l19 14v26L32 59 13 45V19z" fill="currentColor" fill-opacity=".14" stroke-width="2.4"/><path d="M32 14l11.5 8.5v19L32 50l-11.5-8.500v-19z" fill="currentColor" fill-opacity=".2" stroke-width="1.6"/><path d="M32 5v9M51 19l-7.500 3.500M51 45l-7.500-3.500M32 59v-9M13 45l7.500-3.500M13 19l7.500 3.500M20.500 22.500L32 28l11.500-5.500M32 28v22" stroke-width="1.3" opacity=".75"/><path d="M25 26.500l4 2v9" stroke="#fff" stroke-width="1.8" opacity=".7"/></svg></span>`;
 
-  const CARTA = Object.fromEntries(K.cartas.map(c => [c.id, c]));
+  const CARTA = {}, indexa = () => K.cartas.forEach(c => CARTA[c.id] = c); indexa(); PONTE.aoCat.push(indexa);
   let ITENS = null, erro = '', vistos = new Set();   // ITENS null = ainda não chegou
   const juntaCartas = () => PONTE.d.colecao.map(p => { const c = CARTA[p.id]; return { id: 'carta:' + c.id, tipo: 'carta', nome: c.n, r: c.r, qtd: p.n, img: MINI(c.id), arte: ARTE_C(c.id), desc: c.ef, extra: c.t, carta: c } }).sort((a, b) => ORDEM_R[b.r] - ORDEM_R[a.r]);
   const juntaItens = () => (ITENS || []).map(i => ({ ...i, img: i.img && PONTE.arte(i.img), svg: i.tipo === 'chave' ? CHAVE(i.id.slice(6)) : i.img ? null : JOIA, novo: VISTO && i.em > VISTO && !vistos.has(i.id) }));

@@ -1,5 +1,6 @@
 /* Cartas · o compêndio. Janelas de aço dos lados, a carta pintada no meio com a luz da raridade. */
 html[data-tema="escuro"]{--r-comum:#b9c9dc;--r-incomum:#6fdcb6;--r-rara:#7cc6ff;--r-ultra_rara:#ff9d4a;--r-lendaria:#ff5c7a;--r-unica:#e0365a;--r-promo:#d6b8ff}
+html[data-tema]{--r-promocional:var(--r-promo)}
 html[data-tema="claro"]{--r-comum:#53647b;--r-incomum:#0b6b56;--r-rara:#1a5fa4;--r-ultra_rara:#a14a08;--r-lendaria:#b0143a;--r-unica:#8c0f2f;--r-promo:#6b3fb0}
 /* a gema lapidada, na cor --rc */
 .gema{display:inline-block;flex:none;width:12px;height:16px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(135deg,rgba(255,255,255,.85) 0 18%,transparent 40%),linear-gradient(45deg,rgba(0,0,0,.42) 0 32%,transparent 50%),var(--rc)}

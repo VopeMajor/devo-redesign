@@ -45,7 +45,10 @@
     limpaAvisos: () => P.limpaAvisos(), som: on => P.som(on), musica: () => P.musica(), ambiente: v => P.ambiente(v),
     instala: () => P.instala(), notificacoes: () => P.notificacoes(), testa: () => P.testa(),
   };
-  const solta = [P.assina(() => { PONTE.d = limpa(P.estado()); document.dispatchEvent(new CustomEvent('ponte')) })];
+  /* carta criada na Mesa com o jogo aberto: o catálogo troca no lugar, e quem guarda um índice dele (POR, CT…) refaz o seu em aoCat */
+  PONTE.aoCat = []; let catV = PONTE.d.catV;
+  const cataloga = () => { if (PONTE.d.catV === catV) return; catV = PONTE.d.catV; const n = limpa(P.catalogo()); for (const k of ['cartas', 'colecoes']) PONTE.cat[k].splice(0, PONTE.cat[k].length, ...n[k]); PONTE.aoCat.forEach(f => f()) };
+  const solta = [P.assina(() => { PONTE.d = limpa(P.estado()); cataloga(); document.dispatchEvent(new CustomEvent('ponte')) })];
   // só quando a tela está de pé: antes disso não há onde mostrar um aviso
   PONTE.pronto = () => {
     if (new URLSearchParams(location.search).has('janela')) return;

@@ -271,7 +271,7 @@ export async function tirarAnuncio(atorId: string, idRaw: unknown, rev: unknown)
 /** Assunto → começos de ação em `admin_log`. */
 const ASSUNTO: Record<string, string[]> = {
   rec: ['recompensa.', 'item.'], car: ['cargo.', 'autorizacao.'], mod: ['conta.', 'sac.'], vin: ['dealer.'], lib: ['desbloqueio.'], dv: ['deadly_vote.', 'karma.'], sal: ['salao.'], cos: ['cosmetico.'],
-  poc: ['poco.'], cfg: ['config.', 'catalogo.'], vir: ['virtudes.'], cal: ['calendario.'], cor: ['corporacao.'], con: ['convite.'], tem: ['temporada.'],
+  poc: ['poco.'], cfg: ['config.', 'catalogo.', 'carta.'], vir: ['virtudes.'], cal: ['calendario.'], cor: ['corporacao.'], con: ['convite.'], tem: ['temporada.'],
 }
 const TITULO: Record<string, string> = {
   'recompensa.entregue': 'Recompensa entregue', 'recompensa.desfeita': 'Recompensa desfeita', 'item.conceder': 'Item entregue', 'item.retirar': 'Item retirado',
@@ -284,6 +284,7 @@ const TITULO: Record<string, string> = {
   'virtudes.arcano': 'Arcano definido', 'virtudes.potencial': 'P.P. ajustados', 'virtudes.evolucao': 'Virtudes evoluídas', 'virtudes.arcano_despertado': 'Arcano despertado', 'virtudes.arcano_escolhido': 'Arcano escolhido', 'virtudes.arcano_texto': 'Texto de Arcano editado',
   'calendario.evento.criado': 'Evento criado', 'calendario.evento.editado': 'Evento alterado', 'calendario.evento.removido': 'Evento removido', 'calendario.regras': 'Regras do check-in alteradas',
   'corporacao.aprovada': 'Corporação aprovada', 'corporacao.recusada': 'Corporação recusada', 'corporacao.classificada': 'Corporação classificada', 'convite.gerado': 'Convite gerado', 'convite.revogado': 'Convite revogado',
+  'carta.criada': 'Carta criada', 'carta.alterada': 'Carta alterada', 'carta.no_jogo': 'Carta posta no jogo', 'carta.apagada': 'Rascunho de carta apagado',
   'temporada.salva': 'Temporada salva', 'temporada.apagada': 'Temporada desmarcada',
 }
 const CHAVE: Record<string, string> = {

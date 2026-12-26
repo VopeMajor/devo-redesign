@@ -10,9 +10,9 @@
   let escolhida = null, filtro = 'todas', aba = 'carta', aulaAberta = false;
 
   SIS.telas.cartas = {
-    assina: () => JSON.stringify([PONTE.d.colecao, PONTE.d.ocultas]),
+    assina: () => JSON.stringify([PONTE.d.colecao, PONTE.d.ocultas, PONTE.d.catV]),
     montar(el) {
-      const C = K.cartas, TEM = Object.fromEntries(PONTE.d.colecao.map(c => [c.id, c.n])), ORIG = Object.fromEntries(PONTE.d.colecao.map(c => [c.id, c.origem]));
+      const TEM = Object.fromEntries(PONTE.d.colecao.map(c => [c.id, c.n])), C = K.cartas.filter(c => TEM[c.id] || !['unica', 'promocional'].includes(c.r)) /* as secretas só aparecem para quem tem */, ORIG = Object.fromEntries(PONTE.d.colecao.map(c => [c.id, c.origem]));
       const tem = i => TEM[C[i].id] || 0, soma = C.reduce((s, c, i) => s + tem(i), 0), tipos = C.filter((c, i) => tem(i)).length;
       const jogos = !PONTE.d.ocultas.includes('jogos'), filtros = ['todas', 'comum', 'incomum', 'rara', 'ultra_rara', 'lendaria'], conta = f => C.filter((c, i) => tem(i) && (f === 'todas' || c.r === f)).length;
       if (SIS.cartaPedida) { const i = C.findIndex(c => c.id === SIS.cartaPedida); SIS.cartaPedida = null; if (i >= 0) { escolhida = i; filtro = 'todas' } }

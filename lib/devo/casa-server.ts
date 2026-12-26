@@ -3,7 +3,7 @@ import { randomInt, randomUUID } from 'node:crypto'
 import type { PoolClient } from 'pg'
 import { pool } from '@/lib/db'
 import { drainTime } from './arcade/server'
-import { CARDS, getCard } from './cards'
+import { cartasDeSorteio, getCard } from './cards'
 import {
   ALVOS_RARIDADE,
   type CasaPayload,
@@ -380,7 +380,7 @@ const KINDS_ALEATORIOS = ['moeda', 'essencia', 'chave', 'fragmento']
 async function resolverPremio(c: Queryable, premio: PacotePremio): Promise<PacotePremio> {
   const r = () => randomInt(1_000_000) / 1_000_000
   if (premio.tipo === 'carta_aleatoria') {
-    const carta = escolherPorPeso(CARDS, (x) => PESO_CARTA[x.rarity] ?? 0, r())
+    const carta = escolherPorPeso(cartasDeSorteio(), (x) => PESO_CARTA[x.rarity] ?? 0, r())
     if (carta) return { tipo: 'carta', cardId: carta.id, rotulo: carta.name, chance: premio.chance }
   }
   if (premio.tipo === 'item_aleatorio' || premio.tipo === 'carta_aleatoria') {
@@ -406,8 +406,8 @@ function cartasDoPacote(p: Pacote): Extract<PacotePremio, { tipo: 'cartas' }> {
   for (const l of sortearLinhas(p, r)) {
     for (let n = 0; n < l.qtd; n++) {
       let i = ESCADA.indexOf(l.raridade)
-      let lista = CARDS.filter((k) => k.rarity === l.raridade)
-      while (!lista.length && i > 0) lista = CARDS.filter((k) => k.rarity === ESCADA[--i])
+      let lista = cartasDeSorteio().filter((k) => k.rarity === l.raridade)
+      while (!lista.length && i > 0) lista = cartasDeSorteio().filter((k) => k.rarity === ESCADA[--i])
       const k = lista[Math.floor(r() * lista.length)]
       if (k) cartas.push({ cardId: k.id, rotulo: k.name })
     }

@@ -142,6 +142,8 @@ export type Alvos = {
   'corporacao.classificar': undefined
   /** Calendário: criar/editar/remover eventos programados (sem recompensas). Owner e Anfitrião. */
   'calendario.editar': undefined
+  /** Fazer cartas na Mesa: criar, mudar e pôr no jogo (Owner e Anfitrião). */
+  'carta.criar': undefined
   /** Calendário: check-ins de evento (lista de recompensas) e regras do check-in diário. Owner. */
   'calendario.recompensas': undefined
 }
@@ -155,7 +157,7 @@ export const ACOES = [
   'cosmetico.equipar_qualquer', 'catalogo.editar', 'config.editar', 'autorizacao.gerenciar', 'equipe.ver', 'salao.avaliar', 'salao.relogio',
   'virtudes.ver', 'virtudes.evoluir', 'virtudes.ajustar',
   'corporacao.aprovar', 'corporacao.classificar',
-  'calendario.editar', 'calendario.recompensas',
+  'calendario.editar', 'calendario.recompensas', 'carta.criar',
 ] as const satisfies readonly Acao[]
 
 function temAutorizacao(ator: Ator, escopo: string, ref?: string | null) {
@@ -217,6 +219,7 @@ export function can<A extends Acao>(ator: Ator | null | undefined, acao: A, alvo
     case 'corporacao.aprovar':
     case 'corporacao.classificar':
     case 'calendario.editar':
+    case 'carta.criar':
       return owner || c === 'anfitriao'
     case 'dv.editar': {
       const v = x as Alvos['dv.editar'] | undefined

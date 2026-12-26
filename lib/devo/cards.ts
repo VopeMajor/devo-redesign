@@ -1,3 +1,4 @@
+import { type CartaCriada, ehCriada, paraCarta } from './cartas-criadas'
 import type { CardDef, OwnedCard, Rarity } from './types'
 
 /**
@@ -89,6 +90,28 @@ export const CARDS: CardDef[] = [
 
 const CARD_MAP = new Map(CARDS.map((c) => [c.id, c]))
 
+/**
+ * As cartas criadas na Mesa entram depois das do código, na ordem em que foram postas no jogo. A lista é trocada no lugar (quem
+ * importou `CARDS` vê a nova). No servidor quem chama é `carregaCartas` (cartas-criadas-server.ts), junto com a sessão; no aparelho, a página.
+ */
+const DO_CODIGO = CARDS.length
+let registradas = ''
+export function registraCartas(lista: CartaCriada[]): boolean {
+  const cara = JSON.stringify(lista)
+  if (cara === registradas) return false
+  registradas = cara
+  for (const c of CARDS.splice(DO_CODIGO)) CARD_MAP.delete(c.id)
+  lista.forEach((c, i) => {
+    const carta = paraCarta(c, DO_CODIGO + i + 1)
+    CARDS.push(carta)
+    CARD_MAP.set(carta.id, carta)
+  })
+  return true
+}
+
+/** As cartas que um sorteio pode dar. */
+export const cartasDeSorteio = () => CARDS.filter((c) => !c.semSorteio)
+
 /** A carta existe no catálogo atual? (cartas excluídas e ids estranhos somem do inventário) */
 export const cartaExiste = (id: string) => CARD_MAP.has(id)
 
@@ -99,6 +122,8 @@ export function getCard(id: string): CardDef {
   const card = CARD_MAP.get(id)
   if (card) return card
   if (CARTAS_EXCLUIDAS.includes(id)) return RETIRADA(id)
+  // criada na Mesa há instantes: esta cópia do jogo ainda não leu a lista nova
+  if (ehCriada(id)) return { ...RETIRADA(id), name: 'Carta nova', effect: 'Esta carta acabou de entrar no jogo.' }
   throw new Error(`Carta desconhecida: ${id}`)
 }
 
@@ -145,7 +170,14 @@ export function getCardRadius(id: string): string {
 
 /** Coleções Arcanas (nome + quantidade de cartas), na ordem oficial. */
 export function getCollections(): { name: string; size: number; cards: string[] }[] {
-  return ARCANA_COLLECTIONS.map((c) => ({ name: c.name, size: c.cards.length, cards: [...c.cards] }))
+  const todas = ARCANA_COLLECTIONS.map((c) => ({ name: c.name, cards: [...c.cards] }))
+  for (const c of CARDS) {
+    if (!c.colecao) continue
+    const ja = todas.find((x) => x.name === c.colecao)
+    if (ja) ja.cards.push(c.id)
+    else todas.push({ name: c.colecao, cards: [c.id] })
+  }
+  return todas.map((c) => ({ ...c, size: c.cards.length }))
 }
 
 /**
@@ -163,7 +195,7 @@ export type CardMeta = {
 }
 
 export function getCardMeta(id: string): CardMeta {
-  const collection = ARCANA_COLLECTIONS.find((c) => c.cards.includes(id)) ?? { name: 'Compêndio', cards: [id] }
+  const collection = getCollections().find((c) => c.cards.includes(id)) ?? { name: 'Compêndio', cards: [id] }
   const universal = CARDS.findIndex((c) => c.id === id) + 1
   const order = collection.cards.indexOf(id) + 1
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -182,7 +214,7 @@ export function getCardMeta(id: string): CardMeta {
  * as secretas também não têm), cai para a raridade mais próxima ABAIXO que tenha; só sobe se não houver nenhuma.
  */
 export function randomCardOfRarity(rarity: Rarity, excludeId?: string): CardDef {
-  const poolOf = (r: Rarity) => CARDS.filter((c) => c.rarity === r && c.id !== excludeId)
+  const poolOf = (r: Rarity) => cartasDeSorteio().filter((c) => c.rarity === r && c.id !== excludeId)
   const order = RARITY_META[rarity]?.order ?? 0
   const byDistance = [...ALL_RARITIES].sort((a, b) => {
     const da = RARITY_META[a].order - order
@@ -217,5 +249,6 @@ export function starterInventory(): OwnedCard[] {
 
 /** Tira do inventário as cópias do kit antigo que não fazem mais parte do kit (só o Escudo fica). */
 export function semKitAntigo<T extends { cardId: string; origin: string }>(inventario: T[]): T[] {
-  return inventario.filter((c) => CARD_MAP.has(c.cardId) && (c.origin !== ORIGEM_KIT || KIT_INICIAL.includes(c.cardId)))
+  // carta criada na Mesa nunca some do inventário, nem se a lista delas ainda não chegou aqui
+  return inventario.filter((c) => (CARD_MAP.has(c.cardId) || ehCriada(c.cardId)) && (c.origin !== ORIGEM_KIT || KIT_INICIAL.includes(c.cardId)))
 }

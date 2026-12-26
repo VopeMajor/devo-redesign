@@ -5,6 +5,7 @@ import { V3App } from '@/components/v3/v3-app'
 import { db } from '@/lib/db'
 import { playerSaves } from '@/lib/db/schema'
 import { chegouAoSistema, podeVerV3, v3Aberto } from '@/lib/devo/v3-acesso'
+import { carregaCartas } from '@/lib/devo/cartas-criadas-server'
 import { getCharacterName } from '@/lib/devo/character-server'
 import { comTempo, contaDaSessao } from '@/lib/devo/moderacao-server'
 import { temaDaConta } from '@/lib/devo/tema-server'
@@ -33,7 +34,7 @@ export default async function V3Page() {
   if (conta?.medida) redirect('/conta?v=3')
   const player = conta?.player
   if (!player || !podeVerV3(player.role)) redirect('/')
-  const [save, characterName, tema] = await Promise.all([loadSave(player.id), getCharacterName(player.id), temaDaConta(player.id)])
+  const [save, characterName, tema, cartas] = await Promise.all([loadSave(player.id), getCharacterName(player.id), temaDaConta(player.id), carregaCartas()])
   // com o v3 aberto a todos, quem ainda não fez o prólogo e o tutorial começa por eles
   if (v3Aberto() && !chegouAoSistema(save)) redirect('/')
   return (
@@ -46,7 +47,7 @@ export default async function V3Page() {
       {V3_JS.map((f) => (
         <link key={f} rel="prefetch" as="script" href={f} />
       ))}
-      <V3App capa={v3Aberto()} tema={tema} initialPlayerName={player.name} initialCharacterName={characterName} initialSave={save} />
+      <V3App capa={v3Aberto()} tema={tema} cartas={cartas} initialPlayerName={player.name} initialCharacterName={characterName} initialSave={save} />
     </>
   )
 }

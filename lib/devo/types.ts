@@ -49,6 +49,10 @@ export type CardDef = {
   peso?: number
   /** Descrição detalhada (o texto longo da ficha). O `effect` fica sendo o texto curto "no card". */
   detalhe?: string
+  /** Coleção escrita na Mesa (cartas criadas lá). As do código estão em ARCANA_COLLECTIONS. */
+  colecao?: string
+  /** Só chega por entrega da equipe: fica fora de pacote, check-in e sorteio. */
+  semSorteio?: boolean
 }
 
 export type CardNatureza = 'Usus' | 'Benedictio' | 'Mutatio' | 'Potentia' | 'Dominatio'

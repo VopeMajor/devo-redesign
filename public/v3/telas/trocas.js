@@ -3,7 +3,7 @@
    se mostra o que ele conta (PONTE.d.salas e PONTE.d.mesaT) e se pede: entrar, pôr a carta, falar, aceitar, sair.
    A carta do outro só vem na revelação. Sair desta tela não desfaz a troca: ao voltar, a mesa está como ficou. */
 (function () {
-  const { SOM, ICONE } = SIS, K = PONTE.cat, POR = Object.fromEntries(K.cartas.map(c => [c.id, c])), RN = K.raridades;
+  const { SOM, ICONE } = SIS, K = PONTE.cat, POR = {}, RN = K.raridades, indexa = () => K.cartas.forEach(c => POR[c.id] = c); indexa(); PONTE.aoCat.push(indexa);
   const MINI = id => `/images/cartas/${id}/arte-256.webp`;
   const PROTOCOLO = K.trocas.protocolo, FRASES = K.trocas.frases;
   const ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];

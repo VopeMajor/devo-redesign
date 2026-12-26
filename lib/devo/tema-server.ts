@@ -19,7 +19,7 @@ export async function temaDaConta(playerId: string): Promise<Tema | null | undef
   }
 }
 
-const APRESENTAVEIS: readonly unknown[] = ['galo', 'simon', 'erick', 'javali', 'rato', 'coruja', 'melissa', 'herdeiro']
+const APRESENTAVEIS: readonly unknown[] = ['galo', 'simon', 'erick', 'javali', 'rato', 'coruja', 'melissa', 'herdeiro', 'telas'] // 'telas': o guia do botão "Todas as telas" (telas/guia-telas.js)
 
 /** O personagem já se apresentou a esta pessoa (public/v3/apresenta.js): não entra de novo. */
 export async function guardarApresentado(playerId: string, quem: unknown) {

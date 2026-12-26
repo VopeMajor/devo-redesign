@@ -6,6 +6,7 @@ import { creditTime, drainTime } from './arcade/server'
 import { can, cargoVisivel, normalizeCargo } from './cargos'
 import { mudou } from './config-rev'
 import { recordIdFor } from './deadly-votes'
+import { carregaCartas } from './cartas-criadas-server'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
 import { umaVez } from './mesa-pedidos'
@@ -118,7 +119,8 @@ export async function contaDaSessao(): Promise<Conta | null> {
   const cabecalhos = await headers()
   for (let vez = 0; ; vez++) {
     try {
-      return await leConta(cabecalhos)
+      // as cartas criadas na Mesa entram no catálogo antes de qualquer regra que olhe uma carta
+      return (await Promise.all([leConta(cabecalhos), carregaCartas()]))[0]
     } catch (err) {
       if (vez >= 2) {
         console.error('[sessao] o banco não respondeu', err)

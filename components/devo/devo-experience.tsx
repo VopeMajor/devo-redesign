@@ -12,6 +12,8 @@ const AUTO_START_KEY = 'devo_auto_start'
 import { DevoOS } from './os/devo-os'
 import { V2Sistema } from '../v2/v2-app'
 import { callName, DevoProvider, postSave, useDevo } from './state/devo-store'
+import { registraCartas } from '@/lib/devo/cards'
+import type { CartaCriada } from '@/lib/devo/cartas-criadas'
 import type { SaveData } from '@/lib/devo/save'
 import { BackExitHint, useBackHandler } from './use-back-handler'
 import { ArcadeUnlock } from './arcade/arcade-unlock'
@@ -46,13 +48,17 @@ export function DevoExperience({
   initialCharacterName = null,
   initialSave,
   v3 = false,
+  cartas = [],
 }: {
   initialPlayerName: string | null
   initialCharacterName?: string | null
   initialSave: SaveData | null
   /** O DEVO v3 aberto a todos: o Sistema é a página /v3; aqui ficam a capa, o login, o prólogo e o tutorial. */
   v3?: boolean
+  /** As cartas criadas na Mesa que estão no jogo. */
+  cartas?: CartaCriada[]
 }) {
+  useState(() => registraCartas(cartas)) // antes de qualquer tela olhar o catálogo
   return (
     <DevoProvider initialPlayerName={initialPlayerName} initialCharacterName={initialCharacterName} initialSave={initialSave}>
       <DevoRoot v3={v3} />

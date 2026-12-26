@@ -12,7 +12,8 @@ import dynamic from 'next/dynamic'
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ambienteEntra, ambientePreferencia, calaSfx, isMuted, playMusic, preloadMusic, setAmbientePreferencia, setArcadeAmbienceMuffled, setMuted, startArcadeAmbience, stopAmbient, stopArcadeAmbience, stopMusic, subscribeMuted, type AmbientePreferencia } from '@/lib/devo/audio'
 import { promptInstall, requestNotifications, sendTestPush, usePwa } from '@/lib/devo/pwa'
-import { ALL_RARITIES, CARDS, getCard, getCardArquetipo, getCardMeta, getCardPeso, getCardRadius, getCollections, PESO_TEXTO, RARITY_META } from '@/lib/devo/cards'
+import { ALL_RARITIES, CARDS, cartaExiste, getCard, getCardArquetipo, getCardMeta, getCardPeso, getCardRadius, getCollections, PESO_TEXTO, RARITY_META, registraCartas } from '@/lib/devo/cards'
+import { type CartaCriada, ehCriada } from '@/lib/devo/cartas-criadas'
 import { stackInventory } from '@/components/devo/shared/deck-panel'
 import { arteDaCarta } from '@/lib/devo/cartas-arte'
 import { PULSE_CRITICAL_MS } from '@/lib/devo/pulse'
@@ -117,6 +118,7 @@ const MESA_LE: Record<string, string> = {
   casa: '/api/casa-inteira',
   temporadas: '/api/conflito?view=mesa',
   registro: '/api/casa-inteira?view=registro',
+  cartas: '/api/cartas?view=mesa',
   sac: '/api/sac?view=mesa',
   sacfala: '/api/sac?view=mesa',
 }
@@ -133,6 +135,7 @@ const NA_MESA: Record<string, Set<string>> = {
   invites: new Set(['create', 'revoke']),
   conflito: new Set(['temporada.salvar', 'temporada.apagar']),
   sac: new Set(['responder', 'encerrar', 'reabrir']),
+  cartas: new Set(['carta.salvar', 'carta.apagar']),
 }
 /** Os jogos por dentro: cada um só baixa quando alguém entra na fila dele. */
 const trazPartida = () => import('./v3-partida')
@@ -363,7 +366,8 @@ type Alvo = { tipo: 'diario' } | { tipo: 'evento'; eventoId: string }
 type Aviso = { id: string; app: string; titulo: string; corpo: string; tom?: string; em: number; visita: boolean }
 
 /** `capa`: o v3 está aberto a todos, e sair volta para a página inicial com `?capa` (sem ela, a página inicial traria de volta para cá). */
-export function V3App({ capa = false, tema = null, ...props }: { capa?: boolean; tema?: 'claro' | 'escuro' | 'aparelho' | null; initialPlayerName: string | null; initialCharacterName: string | null; initialSave: SaveData | null }) {
+export function V3App({ capa = false, tema = null, cartas = [], ...props }: { capa?: boolean; /** As cartas criadas na Mesa que estão no jogo. */ cartas?: CartaCriada[]; tema?: 'claro' | 'escuro' | 'aparelho' | null; initialPlayerName: string | null; initialCharacterName: string | null; initialSave: SaveData | null }) {
+  useState(() => registraCartas(cartas)) // antes de qualquer tela olhar o catálogo
   return (
     <DevoProvider {...props}>
       <NarrativaHost cartaoFlutuante={false} cerimoniaPropria cenasDeFora={CHAMADAS}>
@@ -537,9 +541,22 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
   const votosRef = useRef(votos)
   votosRef.current = votos
 
+  /* ---- as cartas criadas na Mesa: chegam com a página e são relidas quando aparece uma que este aparelho não conhece ---- */
+  const [catV, setCatV] = useState(0)
+  const leCartas = useCallback(async () => {
+    const r = await fetch('/api/cartas', { cache: 'no-store' }).catch(() => null)
+    const j = r?.ok ? ((await r.json().catch(() => null)) as { cartas?: CartaCriada[] } | null) : null
+    if (j?.cartas && registraCartas(j.cartas)) setCatV((v) => v + 1)
+  }, [])
+  const desconhecidas = [...new Set(state.inventory.filter((c) => ehCriada(c.cardId) && !cartaExiste(c.cardId)).map((c) => c.cardId))].sort().join()
+  useEffect(() => {
+    if (desconhecidas) void leCartas()
+  }, [desconhecidas, leCartas])
+
   /* ---- o que o quadro enxerga ---- */
   const d = cal.data
   const estado = {
+    catV, // o catálogo de cartas mudou: a ponte lê de novo (public/v3/ponte.js)
     nome: callName(state) ?? 'Record',
     cargo: eu?.cargo ?? 'player',
     id: eu?.id ?? '',
@@ -1232,6 +1249,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
           if (r.ok && j?.ok) {
             // a própria equipe também recebe: o Tempo e as cartas chegam sem esperar a próxima volta
             if (onde === 'staff' || corpo.action === 'apply' || corpo.action === 'plano.distribuir') window.dispatchEvent(new Event(RESGATAR))
+            if (onde === 'cartas') await leCartas()
             return { ...j, ok: true }
           }
           return { ok: false, erro: j?.error ?? 'A Mesa não respondeu. Tente de novo.', ...(j?.code === 'mudou' ? { mudou: true } : {}) }
@@ -1576,7 +1594,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
       notificacoes: () => requestNotifications(),
       testa: () => sendTestPush(),
     }),
-    [dispatch, conversas, entra],
+    [dispatch, conversas, entra, leCartas],
   )
   useEffect(() => {
     const w = window as Window & { DEVO_PONTE?: typeof ponte }

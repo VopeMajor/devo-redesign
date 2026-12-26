@@ -50,7 +50,7 @@
     mesa: '<ellipse class="f" cx="16" cy="16" rx="12.5" ry="8.5"/><ellipse cx="16" cy="16" rx="12.5" ry="8.5"/><ellipse class="o" cx="16" cy="16" rx="8.8" ry="5.5"/><path d="M9 25v3M23 25v3M16 4v2.5M5 7l2 2M27 7l-2 2"/><path class="g" d="M16 13.5l2.5 2.5-2.5 2.5-2.5-2.5z"/>',
   }).forEach(([k, d]) => { if (!ICONE[k]) ICONE[k] = sv(d) });
   ICONE.inventario = ICONE.mochila; ICONE.ajustes = ICONE.engrenagem; ICONE.pulso = ICONE.inicio;
-  const GRADE = sv('<path class="f" d="M5 5h9v9H5z"/><path d="M5 5h9v9H5zM18 5h9v9h-9zM5 18h9v9H5z"/><path class="o" d="M7.5 7.5h4v4h-4z"/><path class="g" d="M22.5 17l5.5 5.5-5.5 5.5-5.5-5.5z"/>');
+  const GRADE = sv('<g class="qd q1"><path class="f" d="M5 5h9v9H5z"/><path d="M5 5h9v9H5z"/><path class="o" d="M7.5 7.5h4v4h-4z"/></g><path class="qd q2" d="M18 5h9v9h-9z"/><path class="qd q3" d="M5 18h9v9H5z"/><path class="g qd q4" d="M22.5 17l5.5 5.5-5.5 5.5-5.5-5.5z"/>');
   ICONE.grade = GRADE;   // o Início usa o mesmo desenho no botão dele
   const AC = { todas: sv('<path d="M6 25h20"/><path class="f" d="M8 6h16v8H8z"/><path d="M8 6h16v8H8zM16 14v7M12.5 18l3.5 3.5 3.5-3.5"/>'), min: sv('<path d="M8 22h16"/>'), max: sv('<path d="M7 9h18v14H7z"/><path d="M7 13h18"/>'), x: sv('<path d="M9 9l14 14M23 9L9 23"/>'), lado: sv('<path d="M5 16h22M11 10l-6 6 6 6M21 10l6 6-6 6"/>'), abre: sv('<path d="M5 8h13v16H5z"/><path class="f" d="M20 8h7v16h-7z"/><path d="M20 8h7v16h-7z"/>') };
   const LUZ = '<span class="sis-luz" aria-hidden="true"><span class="sis-orn"></span><i class="sis-gm tl"></i><i class="sis-gm tr"></i><i class="sis-gm bl"></i><i class="sis-gm br"></i></span>';
@@ -93,11 +93,11 @@
 
   /* ================= o painel "Todas as telas" ================= */
   let P = null, bt = null;
-  function painel(volta) {
+  function painel(volta, cascata) {
     if (P) { fechaPainel(); return } if (jogando() || antes() || document.querySelector('.veu,.painel-sis,.sn-veu')) return;
     const de = volta || (document.activeElement && document.activeElement !== document.body ? document.activeElement : bt), atual = agora();
     const v = document.createElement('div'); v.className = 'dk-veu';
-    const m = document.createElement('section'); m.className = 'jan sis-janela dk-m'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'dkT');
+    const m = document.createElement('section'); m.className = 'jan sis-janela dk-m' + (cascata ? ' cascata' : ''); SIS.guiaAbriu?.(); m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'dkT');
     const G = TODAS.map(([t, l]) => [t, l.filter(x => vista(x[0]))]).filter(g => g[1].length);
     m.innerHTML = `${LUZ}<button type="button" class="dk-x" aria-label="Fechar">${AC.x}</button><h2 id="dkT">Todas as telas</h2>
 <label class="dk-b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><input type="search" placeholder="Procurar uma tela" aria-label="Procurar uma tela" autocomplete="off" spellcheck="false"><kbd aria-hidden="true">Ctrl K</kbd></label>
@@ -107,7 +107,7 @@
 <footer class="dk-r"><span class="so-mouse"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> para andar <kbd class="e">Enter</kbd> para abrir</span>${PC.matches ? '<span class="so-mouse"><kbd>Shift</kbd> e clique, ou <kbd>Shift</kbd><kbd>Enter</kbd> abre ao lado</span>' : ''}</footer>`;
     m.tabIndex = -1; document.body.append(v, m); SIS.inerte(true); CX.inert = DO.inert = true; document.body.classList.add('dk-aberto'); bt.setAttribute('aria-expanded', 'true');
     P = { m, v, de, solta: SIS.camada(() => fechaPainel()) }; SIS.abrir(m, 'abre');
-    const I = m.querySelector('input'), lis = [...m.querySelectorAll('li')], st = m.querySelector('[role=status]'), nada = m.querySelector('.dk-nada'), vis = () => lis.filter(l => !l.hidden);
+    const I = m.querySelector('input'), lis = [...m.querySelectorAll('li')], st = m.querySelector('[role=status]'), nada = m.querySelector('.dk-nada'), vis = () => lis.filter(l => !l.hidden); if (cascata) { lis.forEach((l, n) => l.style.setProperty('--n', n)); setTimeout(() => m.classList.remove('cascata'), 1300) }
     P.trava = () => { const h = lis.map(l => l.hidden); m.style.height = ''; lis.forEach(l => l.hidden = false); m.style.height = m.offsetHeight + 'px'; lis.forEach((l, i) => l.hidden = h[i]) }; P.trava();   // a busca não muda o tamanho do painel
     (MENU.matches && SIS.fino.matches ? I : m).focus({ preventScroll: true });   // no toque, o teclado não sobe sozinho
     I.oninput = () => {
@@ -216,7 +216,7 @@
   }
 
   /* ================= montar ================= */
-  window.DESK = { painel, entra, abre, leva, principal, de, J };
+  window.DESK = { painel, vaiTela, lista: () => TODAS.flatMap(g => g[1]).filter(x => vista(x[0])).map(x => ({ k: x[0], nome: x[1], presa: presa(x[0]) })), entra, abre, leva, principal, de, J };
   SIS.aoMontar.push(() => {
     $('.menu').insertAdjacentHTML('beforeend', `<button type="button" class="dk-tudo" id="btTudo" aria-label="Todas as telas" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="Control+K"><span class="bola">${GRADE}</span><span class="rot" aria-hidden="true">Todas as telas</span></button>`);
     bt = $('#btTudo'); bt.onclick = () => { SOM.tocar('toque'); painel(bt) };

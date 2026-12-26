@@ -2,7 +2,7 @@
    Os casos vêm do servidor (/api/record, pela ponte) e é ele quem confere vagas, peso e cartas. O link do grupo só chega a
    quem foi aceito, com o caso em andamento; prêmios planejados pela equipe nunca chegam aqui. */
 (function () {
-  const { SOM, ICONE } = SIS, K = PONTE.cat, POR = Object.fromEntries(K.cartas.map(c => [c.id, c]));
+  const { SOM, ICONE } = SIS, K = PONTE.cat, POR = {}, indexa = () => K.cartas.forEach(c => POR[c.id] = c); indexa(); PONTE.aoCat.push(indexa);
   const MINI = id => `/images/cartas/${id}/arte-256.webp`;
   // estados do jogo (lib/devo/deadly-votes.ts → DEADLY_VOTE_STATUS)
   const ST = { convocado: ['Convocado', 'Inscrições abertas'], 'em-progresso': ['Em andamento', 'Grupo aberto aos inscritos'], concluido: ['Encerrado', 'Resultado registrado'], cancelado: ['Cancelado', 'Edição suspensa pelo Dealer'], falha: ['Falha', 'Caso perdido'] };

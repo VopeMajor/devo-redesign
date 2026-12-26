@@ -1,0 +1,70 @@
+/* O guia dos quadradinhos (telas/guia-telas.js) */
+.ic .qd{transform-box:fill-box;transform-origin:50% 50%}
+html .veu.gt.gt,.gt{position:fixed;inset:0;z-index:60;display:block;padding:0;animation:none;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;--gt-f:10,10,12;color:var(--texto)}
+html[data-tema="claro"] .gt.gt.gt{--gt-f:240,238,234}
+.gt::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--x) var(--y),rgba(var(--gt-f),.8) 0,rgba(var(--gt-f),.94) calc(var(--r)*1.15),rgba(var(--gt-f),.86) calc(var(--r)*2.4));opacity:0;transition:opacity .4s var(--ease)}
+.gt.on::before{opacity:1}
+/* o botão, aceso no mesmo lugar */
+.gt-alvo{position:absolute;left:var(--x);top:var(--y);width:58px;height:58px;margin:-29px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;cursor:pointer;color:#f0e9dc;--ic-gema:#ff4d6c;background:radial-gradient(circle at 50% 30%,#5f594f,#18181c 74%);box-shadow:0 0 0 1.5px #d6d3cd,0 0 0 4px rgba(20,20,24,.95),0 0 0 5.5px rgba(225,214,194,.6),0 10px 26px rgba(0,0,0,.45);z-index:3}
+.gt-alvo svg{width:36px;height:36px;overflow:visible}
+.gt-alvo::before,.gt-alvo::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1.5px solid var(--fio);opacity:0;pointer-events:none}
+.gt.on .gt-alvo{animation:gtAlvo .95s var(--ease) both}
+.gt.on .gt-alvo::before{animation:gtOnda 2.6s 2.2s ease-out infinite}.gt.on .gt-alvo::after{animation:gtOnda 2.6s 3s ease-out infinite}
+.gt.on .gt-alvo .q1{animation:gtSolta .95s var(--ease) both;--qx:-26%;--qy:-26%}.gt.on .gt-alvo .q2{animation:gtSolta .95s .03s var(--ease) both;--qx:26%;--qy:-26%}.gt.on .gt-alvo .q3{animation:gtSolta .95s .06s var(--ease) both;--qx:-26%;--qy:26%}.gt.on .gt-alvo .q4{animation:gtSolta .95s .09s var(--ease) both;--qx:26%;--qy:26%;--qg:180deg}
+@keyframes gtAlvo{0%{transform:scale(.72)}38%{transform:scale(1.2)}60%{transform:scale(.9)}74%{transform:scale(1.14)}100%{transform:none}}
+@keyframes gtSolta{0%{transform:none}38%{transform:translate(var(--qx),var(--qy)) rotate(calc(var(--qg,90deg)/2))}60%{transform:translate(calc(var(--qx)*-.35),calc(var(--qy)*-.35)) rotate(var(--qg,90deg))}78%{transform:translate(calc(var(--qx)*.5),calc(var(--qy)*.5)) rotate(var(--qg,90deg))}100%{transform:rotate(var(--qg,90deg))}}
+@keyframes gtOnda{0%{opacity:.75;transform:scale(.86)}70%,100%{opacity:0;transform:scale(1.5)}}
+/* os aros */
+.gt-arcos{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--fio)}
+.gt-arcos .a,.gt-arcos .b{stroke-width:1.4;stroke-dasharray:1;stroke-dashoffset:1;opacity:.75;transition:stroke-dashoffset .8s .58s var(--ease)}.gt-arcos .b{transition-delay:.72s}
+.gt.on .gt-arcos :is(.a,.b){stroke-dashoffset:0}
+.gt-arcos .c{stroke-width:5;stroke-dasharray:1.5 7;opacity:0;transition:opacity .5s 1s}.gt-arcos .m{stroke-width:1.2;opacity:0;transition:opacity .5s 1.15s}
+.gt.on .gt-arcos .c{opacity:.3}.gt.on .gt-arcos .m{opacity:.55}
+/* os medalhões */
+.gt-ms{position:absolute;inset:0;z-index:2}
+.gt-m{position:absolute;left:var(--x);top:var(--y);width:86px;margin:calc(var(--t)/-2) 0 0 -43px;padding:0;border:0;background:none;color:var(--texto);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;transform:translate(var(--dx),var(--dy));outline:none}
+.gt.on:not(.quieta) .gt-m{animation:gtVoa .72s calc(.6s + var(--i)*.075s) cubic-bezier(.2,.9,.25,1.08) both}
+@keyframes gtVoa{0%{opacity:0;transform:rotate(-70deg) translate(calc(var(--dx)*.1),calc(var(--dy)*.1)) scale(.2)}25%{opacity:1}100%{opacity:1;transform:translate(var(--dx),var(--dy))}}
+.gt:not(.on) .gt-m{opacity:0}
+.gt-c{position:relative;display:grid;place-items:center;width:var(--t);height:var(--t);border-radius:50%;--ic-gema:var(--carmim);color:#e8decb;background:radial-gradient(circle at 50% 32%,#5a554c,#18181c 74%);box-shadow:0 0 0 1.5px #c7c5c2,0 0 0 4px rgba(20,20,24,.95),0 0 0 5px rgba(225,214,194,.45),0 8px 18px rgba(0,0,0,.35);transition:transform .2s var(--ease)}
+html[data-tema="claro"] .gt-m:not(.presa) .gt-c{color:#4a463f;background:radial-gradient(circle at 50% 30%,#fff,#e9e7e3 74%);box-shadow:0 0 0 1.5px #898275,0 0 0 4px #fff,0 0 0 5px rgba(105,99,89,.5),0 8px 18px rgba(71,69,67,.25)}
+.gt-c i{display:grid}.gt-c svg{width:calc(var(--t)*.6);height:calc(var(--t)*.6)}
+.gt-m.presa .gt-c i{opacity:.16}
+.gt-c img{position:absolute;left:50%;top:50%;width:52%;translate:-50% -52%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
+.gt.on:not(.quieta) .gt-c img{animation:gtTranca .5s calc(1.35s + var(--i)*.07s) cubic-bezier(.3,.7,.3,1) both}
+.gt.on:not(.quieta) .gt-m.presa .gt-c i{animation:gtApaga .3s calc(1.5s + var(--i)*.07s) both}
+@keyframes gtTranca{0%{opacity:0;transform:translateY(-130%) rotate(-16deg)}45%{opacity:1;transform:none}60%{transform:translateY(-14%) rotate(7deg)}76%{transform:rotate(-5deg)}100%{transform:none}}
+@keyframes gtApaga{from{opacity:1}to{opacity:.16}}
+.gt-m b{font-size:13px;font-weight:700;line-height:1.1;text-align:center;padding:2px 5px;background:rgba(var(--gt-f),.86);white-space:nowrap}
+.gt-m.presa b{color:var(--texto2)}
+.gt.mudo .gt-m b{display:none}
+.gt-m:hover .gt-c{transform:scale(1.08)}
+.gt-m:focus-visible .gt-c,.gt-alvo:focus-visible{outline:2.5px solid var(--fio);outline-offset:8px}
+/* a janelinha */
+.gt-j{position:absolute;z-index:4;width:min(344px,calc(100vw - 28px));padding:24px 26px 20px;text-align:center;outline:none;--osc:52px}
+.gt-j>*:not(.sis-luz){position:relative;z-index:3}
+.gt-j h2{margin:0;font-family:var(--serifa);font-size:23px;font-weight:600;line-height:1.15}
+.gt-j .sis-div{margin:9px auto 8px}
+.gt-j p{margin:0;font-size:15px;line-height:1.42;text-wrap:pretty}
+.gt-j .botoes{display:flex;justify-content:center;gap:12px;margin-top:15px}.gt-j .bt{min-height:44px;flex:1;max-width:142px;padding-inline:8px;white-space:nowrap}
+.gt:not(.on) .gt-j{opacity:0}
+.gt.on:not(.quieta) .gt-j{animation:gtJ .5s .78s var(--ease) both}
+@keyframes gtJ{0%{opacity:0;clip-path:inset(49% 0 49% 0)}30%{opacity:1}100%{opacity:1;clip-path:inset(-20px)}}
+/* a saída: tudo volta para dentro do botão */
+.gt.sai{pointer-events:none}.gt.sai::before{opacity:0;transition:opacity .34s .24s}
+.gt.sai:not(.ja) .gt-m.gt-m{animation:gtVolta .36s calc((7 - var(--i))*.022s) cubic-bezier(.5,0,.8,.4) both}
+@keyframes gtVolta{from{opacity:1;transform:translate(var(--dx),var(--dy))}80%{opacity:1}to{opacity:0;transform:rotate(-50deg) translate(calc(var(--dx)*.08),calc(var(--dy)*.08)) scale(.2)}}
+.gt.sai :is(.gt-j,.gt-arcos){opacity:0;transition:opacity .2s}.gt.sai .gt-j.gt-j{animation:gtSome .2s both}@keyframes gtSome{to{opacity:0}}
+.gt.sai .gt-alvo.gt-alvo{animation:gtGuarda .32s .28s both}@keyframes gtGuarda{35%{transform:scale(1.2);opacity:1}to{transform:scale(.8);opacity:0}}
+.gt.ja,.gt.ja::before{opacity:0;transition:opacity .22s}
+/* o chamado: os quadradinhos dão uma volta de tempos em tempos, até a pessoa abrir o painel */
+.gt-chama :is(#inTudo,#btTudo) .qd{animation:gtChama 9s 2s var(--ease) infinite}
+.gt-chama :is(#inTudo,#btTudo) .q2{animation-delay:2.09s}.gt-chama :is(#inTudo,#btTudo) .q3{animation-delay:2.27s}.gt-chama :is(#inTudo,#btTudo) .q4{animation-delay:2.18s}
+@keyframes gtChama{0%{transform:none}4%{transform:scale(.72)}9%{transform:scale(1.16) rotate(90deg)}13%,99.9%{transform:rotate(90deg)}100%{transform:none}}
+/* o painel que nasce do guia: as telas entram em cascata */
+.dk-m.cascata .dk-c li{animation:gtCasc .4s calc(.12s + var(--n,0)*.026s) var(--ease) both}
+@keyframes gtCasc{from{opacity:0;transform:translateY(12px) scale(.9)}}
+@media (max-width:760px){.gt-m b{font-size:12.5px}}
+@media (max-height:520px) and (orientation:landscape){.gt-j{padding:16px 22px 14px;width:320px}.gt-j h2{font-size:20px}.gt-j p{font-size:14px}.gt-j .botoes{margin-top:10px}}
+.gt.justo .gt-j{padding:14px 20px 12px;width:304px}.gt.justo .gt-j h2{font-size:20px}.gt.justo .gt-j p{font-size:14px;line-height:1.32}.gt.justo .gt-j .sis-div{margin:5px auto}.gt.justo .gt-j .botoes{margin-top:9px}
+@media (prefers-reduced-motion:reduce){.gt,.gt *,.gt::before,.gt-alvo::before,.gt-alvo::after,.gt-chama .qd.qd,.dk-m.cascata .dk-c li{animation:none!important;transition:none!important}.gt-c img{animation:none!important}}

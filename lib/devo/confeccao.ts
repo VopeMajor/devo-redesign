@@ -6,7 +6,7 @@
  * Valores PROVISÓRIOS (o dono não definiu; o Owner ajusta na Mesa › Casa, devo_config 'confeccao.regras'):
  * custo em Tempo e espera de cada fabricação, custo de aprimorar a mesa e os espaços por nível.
  */
-import { CARDS, getCard, RARITY_META } from './cards'
+import { CARDS, cartasDeSorteio, getCard, RARITY_META } from './cards'
 import type { Rarity } from './types'
 
 /* ------------------------------------------------------------------ Fabricação por raridade (dono) */
@@ -132,11 +132,11 @@ export function receitaDe(receitas: Receita[], cardIds: string[]): Receita | nul
 
 /** Pool do sorteio por raridade: cartas da raridade pedida (cai para a mais próxima abaixo se vazia). */
 export function poolDaRaridade(r: Rarity): string[] {
-  const exatas = CARDS.filter((c) => c.rarity === r).map((c) => c.id)
+  const exatas = cartasDeSorteio().filter((c) => c.rarity === r).map((c) => c.id)
   if (exatas.length) return exatas
   const ord = RARITY_META[r].order
   for (let o = ord - 1; o >= 0; o--) {
-    const p = CARDS.filter((c) => RARITY_META[c.rarity].order === o && !RARITY_META[c.rarity].secreta).map((c) => c.id)
+    const p = cartasDeSorteio().filter((c) => RARITY_META[c.rarity].order === o && !RARITY_META[c.rarity].secreta).map((c) => c.id)
     if (p.length) return p
   }
   return [CARDS[0].id]

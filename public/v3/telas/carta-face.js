@@ -1,7 +1,7 @@
 /* A carta (moldura pintada aprovada em 22/12): arte na janela, nome na fita, quadro com os dados.
    CARTA_FACE(c, arte, RN, peso) → a frente; CARTA_COSTAS(r) → o verso; CARTA_MINI(c, arte, r) → a lâmina pequena (sem quadro). Tudo mede pela largura (cqw). */
 (function () {
-  const B = new URL('../img-carta/', document.currentScript.src).href, esc = s => String(s), M = r => ['comum', 'incomum', 'rara', 'ultra_rara', 'lendaria'].includes(r) ? r : 'lendaria';   // os textos já chegam limpos (PONTE.cat); Única e Promocional ainda não têm moldura própria
+  const B = new URL('../img-carta/', document.currentScript.src).href, esc = s => String(s), M = r => ['comum', 'incomum', 'rara', 'ultra_rara', 'lendaria', 'unica', 'promocional'].includes(r) ? r : 'comum';   // os textos já chegam limpos (PONTE.cat)
   const IC = {
     livro: '<path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v13c-4-1-7 0-9 2-2-2-5-3-9-2z" fill="#fff6dc"/><path d="M12 7v13M6 8.500c1.500 0 2.500.4 3.500 1M6 12c1.500 0 2.500.4 3.500 1M18 8.500c-1.500 0-2.500.4-3.500 1M18 12c-1.500 0-2.500.4-3.500 1M3 5v13"/>',
     relogio: '<circle cx="12" cy="14" r="7.800" fill="#fff6dc"/><path d="M12 9.500V14l3 2M12 6V4M9.800 3.200h4.400M12 7.600v.8M12 19.600v.8M5.600 14h.8M17.600 14h.8M18 6.500l1.500 1.500"/>',
@@ -21,11 +21,11 @@
   window.CARTA_MINI = (c, arte, r) => arte ? `<span class="cp-mini"><img class="a" src="${arte}" alt="" loading="lazy" decoding="async" draggable="false"><img class="m" src="${B}mini-${M(r || c.r)}.webp" alt="" draggable="false"></span>` : `<span class="cp-mini costas"><img class="m" src="${B}verso-nada.webp" alt="" draggable="false"></span>`;
   window.CARTA_FECHADA = (c, arte) => arte ? `<span class="cp-mini fechada"><img class="a" src="${arte}" alt="" loading="lazy" decoding="async" draggable="false"><img class="m" src="${B}fechada-${M(c.r)}.webp" alt="" draggable="false"></span>` : CARTA_MINI(c, arte);
   window.CARTA_FACE = function (c, arte, RN, peso) {
-    const id = 'cpF' + (++n), t = PONTE.cru(c.ef).length, fs = t < 60 ? 3.35 : t < 85 ? 3 : 2.75, max = Math.max(4, peso);
+    const id = 'cpF' + (++n), t = PONTE.cru(c.ef).length, fs = t < 60 ? 3.35 : t < 85 ? 3 : t < 106 ? 2.75 : 2.45, tf = PONTE.cru(c.fl || '').length, max = Math.max(4, peso);
     return `<div class="cp"><img class="cp-arte" src="${arte}" alt="" draggable="false"><img class="cp-mold" src="${B}face-${M(c.r)}.webp" alt="" draggable="false">
 <svg class="cp-nome" viewBox="0 0 850 1850" aria-hidden="true"><path id="${id}" d="M165 1212Q425 1148 685 1212" fill="none"/><text font-size="${PONTE.cru(c.n).length > 22 ? 38 : PONTE.cru(c.n).length > 17 ? 46 : 52}" text-anchor="middle"><textPath href="#${id}" startOffset="50%">${esc(c.n)}</textPath></text></svg>
 ${cel(86, 1360, 304, 1474, 'Arquétipo', 'livro', CARTA_ARQ(c))}${cel(318, 1360, 534, 1474, 'Natureza', 'relogio', c.nat || '—')}${cel(546, 1360, 764, 1474, 'Raridade', 'rosa', RN[c.r])}
 ${cel(86, 1490, 234, 1602, 'Função', c.t, c.t)}${z(262, 1488, 754, 1604, 'ef', `<p style="font-size:${fs}cqw">${esc(c.ef)}</p>`)}
-${z(86, 1614, 234, 1722, 'cel', `<small>Peso</small><span class="pp">${Array.from({ length: max }, (_, k) => `<i class="${k < peso ? 'on' : ''}"></i>`).join('')}</span>`)}${z(262, 1614, 754, 1712, 'nota', `<p>${c.fl ? `“${esc(c.fl)}”` : c.col ? 'Coleção ' + c.col : ''}</p>`)}</div>`;
+${z(86, 1614, 234, 1722, 'cel', `<small>Peso</small><span class="pp">${Array.from({ length: max }, (_, k) => `<i class="${k < peso ? 'on' : ''}"></i>`).join('')}</span>`)}${z(262, 1614, 754, 1712, 'nota', `<p${tf > 52 ? ' style="font-size:2.45cqw"' : ''}>${c.fl ? `“${esc(c.fl)}”` : c.col ? 'Coleção ' + c.col : ''}</p>`)}</div>`;
   };
 })();

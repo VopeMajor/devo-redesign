@@ -16,7 +16,8 @@
   const inicialDe = n => `<i class="co-ini" aria-hidden="true">${esc((cru(n)[0] || '?').toLocaleUpperCase('pt-BR'))}</i>`;
   const ONDE = { biblioteca: '6%', porto: '9%', salao: '14%', telhados: '14%', floresta: '14%', abismo: '4%' };   // no celular, o trecho que conta o lugar
   const cel = matchMedia('(max-width:760px)');
-  const CARTAS = Object.fromEntries(PONTE.cat.cartas.map(c => [c.id, c])), CARTA = id => CARTAS[id] || { id, n: 'Carta' };
+  const CARTAS = {}, indexa = () => PONTE.cat.cartas.forEach(c => CARTAS[c.id] = c); indexa(); PONTE.aoCat.push(indexa);
+  const CARTA = id => CARTAS[id] || { id, n: 'Carta' };
 
   /* ---------- o que o servidor contou, no formato da tela ---------- */
   let D = null, erro = '', foto = '', vez = 0, rachou = null, aba = 'membros';
