@@ -109,6 +109,8 @@ await test('migração é idempotente (roda de novo sem erro)', async () => {
   await db.query(sql)
   // a da Mesa vem depois e refaz uma função daqui (desfazer recompensa): sem ela, o banco ficaria com a versão antiga
   await db.query(readFileSync(join(here, '..', 'mesa-migration.sql'), 'utf8'))
+  // a Casa sai da lista do tutorial numa migração mais nova
+  await db.query(readFileSync(join(here, '..', 'chaves-casa-migration.sql'), 'utf8'))
 })
 
 const [tmp] = await q("INSERT INTO players (name, role, is_test) VALUES ($1, 'player', true) RETURNING id", [`fund-tmp-${sfx}`])
