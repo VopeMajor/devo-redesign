@@ -26,7 +26,8 @@
 .apr-fig b{position:absolute;inset:0;-webkit-mask:var(--img) center/100% 100% no-repeat;mask:var(--img) center/100% 100% no-repeat}
 .apr.busto .apr-fig .s2{-webkit-mask:var(--img) center/100% 100% no-repeat,linear-gradient(#000 46%,transparent 66%);-webkit-mask-composite:source-in;mask:var(--img) center/100% 100% no-repeat,linear-gradient(#000 46%,transparent 66%);mask-composite:intersect}
 .apr.busto .apr-fig .s1{-webkit-mask:var(--img) center/100% 100% no-repeat,var(--rasgo) 0 0/100% 100% no-repeat;-webkit-mask-composite:source-in;mask:var(--img) center/100% 100% no-repeat,var(--rasgo) 0 0/100% 100% no-repeat;mask-composite:intersect}
-@media (min-aspect-ratio:1/1){.apr.mao .apr-fig{z-index:1}.apr.mao .apr-ok{z-index:2}}   /* a mão estendida passa na frente da placa */
+@media (min-aspect-ratio:1/1){.apr.mao .apr-fig{z-index:1}.apr.mao .apr-ok{z-index:2}}
+.apr.busto.mao .apr-fig img{-webkit-mask:none;mask:none}.apr.busto.mao .apr-fig .s1{-webkit-mask:var(--img) center/100% 100% no-repeat;mask:var(--img) center/100% 100% no-repeat}   /* a mão estendida passa na frente da placa */
 .apr-fig .s1{background:#121214;transform:translate(-4.500%,1.200%)}.apr-fig .s2{background:#f3ece0;transform:translate(-7.500%,2%);opacity:.92}
 .on .apr-fig .s2{animation:aprS 1s .18s var(--e) both}.on .apr-fig .s1{animation:aprS .9s .26s var(--e) both}.on .apr-fig img{animation:aprF .62s .5s var(--e) both}
 @keyframes aprS{from{transform:translate(120%,0) skewX(-10deg)}45%{transform:translate(1.500%,0)}}

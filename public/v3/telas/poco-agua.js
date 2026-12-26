@@ -54,6 +54,18 @@ window.POCO_AGUA = function (abismo) {
       const s = coroas[i]; s.t += dt / .36; if (s.t >= 1) { coroas.splice(i, 1); continue }
       const h = Math.sin(Math.PI * Math.pow(s.t, .62)) * 82 * s.m, r = 74 + s.t * 78, N = s.d.length, a = Math.min(1, (1 - s.t) * 2.2);
       c.fillStyle = sujo > .4 ? cor(134, 124, 106, a * .5) : claro ? cor(104, 112, 122, a * .42) : cor(236, 226, 206, a * .5); c.strokeStyle = sujo > .4 ? cor(120, 108, 90, a) : claro ? cor(84, 88, 94, a * .62) : cor(255, 244, 220, a * .85); c.lineWidth = Math.max(1 / U, 1.7);
+      if (claro && sujo <= .4) {   // no papel claro: línguas de água redondas, abertas para fora, e gotas soltas por cima
+        const al = Math.sin(Math.PI * Math.pow(s.t, .62)) * 62 * s.m; c.fillStyle = cor(238, 235, 228, a * .85); c.strokeStyle = cor(58, 54, 48, a * .72); c.lineWidth = Math.max(.9 / U, 1.6);
+        for (const lado of [-1, 1]) {
+          // uma lâmina só, contínua: sobe em pontas arredondadas e desce em vales, com a barra apoiada na água
+          const n = 8, em = (q, h) => { const co = Math.cos(q); return [CX + co * (r + h * .5), AG + lado * Math.sin(q) * r * .127 - h] }, k2 = al * (lado < 0 ? .85 : .7);
+          c.beginPath(); c.moveTo(...em(0, 0)); let [ux, uy] = em(0, 0);
+          for (let j = 0; j < n; j++) { const q = Math.PI * (j + .5) / n, [tx, ty] = em(q, k2 * s.d[(j + (lado > 0 ? 4 : 0)) % 9]), [vx, vy] = em(Math.PI * (j + 1) / n, j < n - 1 ? k2 * .2 : 0), w = 3.4; c.bezierCurveTo(ux + (tx - ux) * .55, uy, tx + w, ty + (uy - ty) * .5, tx + w, ty); c.bezierCurveTo(tx + w, ty - w * 1.6, tx - w, ty - w * 1.6, tx - w, ty); c.bezierCurveTo(tx - w, ty + (vy - ty) * .5, vx + (tx - vx) * .55, vy, vx, vy); ux = vx; uy = vy }
+          for (let q = Math.PI; q >= 0; q -= .2) c.lineTo(CX + Math.cos(q) * r, AG + lado * Math.sin(q) * r * .127 + 2); c.fill(); c.stroke();
+        }
+        for (let j = 0; j < 7; j++) { const q = Math.PI * (j + .6) / 7.2, co = Math.cos(q), g = 2.6 + s.d[j] * 3.2; c.beginPath(); c.ellipse(CX + co * (r + 26 + s.t * 40), AG - al * (1.15 + s.d[8 - j] * .7), g * .85, g * 1.2, co * .5, 0, tau); c.fill(); c.stroke() }
+        continue;
+      }
       for (const lado of [-1, 1]) {
         const tips = []; let ax = 0, ay = 0; c.beginPath(); for (let j = 0; j <= N; j++) { const q = Math.PI * j / N, x = CX + Math.cos(q) * r, y = AG + lado * Math.sin(q) * r * .127, m = Math.PI * (j - .5) / N, k2 = 1.12; if (!j) { c.moveTo(ax = x, ay = y); continue } const px = CX + Math.cos(m) * r * k2, py = AG + lado * Math.sin(m) * r * .127 - h * s.d[(j + (lado > 0 ? 4 : 0)) % N]; c.quadraticCurveTo(ax + (px - ax) * .72, ay + (py - ay) * .3, px, py); c.quadraticCurveTo(x + (px - x) * .72, y + (py - y) * .3, x, y); ax = x; ay = y; tips.push([px, py - 3 - s.t * 16, 1.8 + s.d[j % N] * 2.4]) } c.fill(); c.stroke();
         const cheio = c.fillStyle; c.fillStyle = c.strokeStyle; for (const [x, y, g] of tips) { c.beginPath(); c.ellipse(x, y, g * .8, g * 1.25, 0, 0, tau); c.fill() } c.fillStyle = cheio;
@@ -93,7 +105,7 @@ window.POCO_AGUA = function (abismo) {
           const c = frente ? t : b0, b = Math.min(1, (1 - s.vida) * 2.5) * Math.min(1, s.vida * 1.9), p = s.tinge ? .12 + alto * .7 : alto * .16, base = claro ? [190, 142, 52] : [255, 232, 190], q = base.map((v, n) => v + ((claro ? rc[n] * .7 : rc[n]) - v) * Math.min(1, p));
           if (claro) {   // no papel claro a fita é gravura: contorno fino de tinta e miolo champanhe
             const g = Math.min(9, s.g * 1.5) * (.2 + .8 * Math.abs(Math.sin(s.a + .5))) * (.45 + s.vida * .7); c.strokeStyle = cor(74, 60, 38, b * (frente ? .4 : .22)); c.lineWidth = Math.max(1 / U, g + .8 / U); c.beginPath(); c.moveTo(s.ox, s.oy); c.lineTo(x, y); c.stroke();
-            if (g > 1.2) { const m = [222, 192, 126].map((v, n) => v + (rc[n] - v) * Math.min(.75, p)); c.strokeStyle = cor(m[0], m[1], m[2], b * (frente ? 1 : .6)); c.lineWidth = g; c.beginPath(); c.moveTo(s.ox, s.oy); c.lineTo(x, y); c.stroke() } s.ox = x; s.oy = y; continue;
+            if (g > 1.2) { const m = [222, 192, 126].map((v, n) => v + (rc[n] - v) * Math.min(.75, p)); c.strokeStyle = cor(m[0], m[1], m[2], b * (frente ? .75 : .55)); c.lineWidth = g; c.beginPath(); c.moveTo(s.ox, s.oy); c.lineTo(x, y); c.stroke() } s.ox = x; s.oy = y; continue;
           }
           c.strokeStyle = cor(q[0], q[1], q[2], b * (frente ? .9 : .5)); c.lineWidth = Math.max(.5, s.g * (.18 + .82 * Math.abs(Math.sin(s.a + .5))) * (.45 + s.vida * .7)); c.beginPath(); c.moveTo(s.ox, s.oy); c.lineTo(x, y); c.stroke();
           if (s.g > 4.5) { c.strokeStyle = cor(q[0], q[1], q[2], b * .035); c.lineWidth = s.g * 2.6; c.beginPath(); c.moveTo(s.ox, s.oy); c.lineTo(x, y); c.stroke() }
