@@ -499,7 +499,7 @@ export async function revelarRedCoringa(playerId: string, voteId: string) {
   const aviso = await txAs(playerId, async (c) => {
     const ator = await requireStaff(playerId, c)
     await requireVotoEditavel(ator, voteId, c)
-    if (!(await temDificuldade(c))) throw new RecordError('O banco de dados está desatualizado. Peça ao dono para rodar scripts/devo-banco-novo.sql.', 503)
+    if (!(await temDificuldade(c))) throw new RecordError('O jogo está recebendo uma atualização. Tente de novo daqui a pouco.', 503)
     const [v] = await run<{ status: string; dif_valor: string | null; red_coringa_em: Date | null; number: number }>(
       c,
       'SELECT status, dif_valor, red_coringa_em, number FROM deadly_votes WHERE id = $1 FOR UPDATE',

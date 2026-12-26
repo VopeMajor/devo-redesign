@@ -1,4 +1,5 @@
 import { contaDaSessao } from '@/lib/devo/moderacao-server'
+import { scriptDoTema, temaDaConta } from '@/lib/devo/tema-server'
 import { V3_CONTA_CSS, V3_CONTA_JS, V3_FONTES } from '@/lib/devo/v3-quadro'
 
 export const dynamic = 'force-dynamic'
@@ -15,8 +16,9 @@ export async function GET(req: Request) {
   const dado = JSON.stringify({ s: { id, t, ate, motivo, mais, parado }, nome: conta.player.name, volta }).replace(/</g, '\\u003c')
   const limpo = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   const titulo = { adv: 'Advertência', susp: 'Conta suspensa', ban: 'Conta banida' }[t]
+  const tema = scriptDoTema(conta.player.id, await temaDaConta(conta.player.id))
   const html = `<!doctype html>
-<html lang="pt-BR" data-tema="escuro">
+<html lang="pt-BR" data-tema="claro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -26,7 +28,7 @@ export async function GET(req: Request) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${V3_FONTES.replace(/&/g, '&amp;')}" media="print" onload="this.media='all'">
 ${V3_CONTA_CSS.map((f) => `<link rel="stylesheet" href="${f}">`).join('\n')}
-<script>try{const t=localStorage.getItem('devo-sis-tema');document.documentElement.dataset.tema=t==='claro'||t==='escuro'?t:matchMedia('(prefers-color-scheme: light)').matches?'claro':'escuro'}catch(e){}</script>
+<script>${tema}</script>
 </head>
 <body>
 <!-- se a janela não carregar em alguns segundos, o essencial aparece assim -->

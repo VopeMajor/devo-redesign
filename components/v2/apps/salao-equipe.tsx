@@ -59,7 +59,7 @@ export function useEquipe(ativo: boolean, recarregar: () => void) {
           ? typeof r.edicao === 'number'
             ? `Lote Nº ${num(l.numero)} aprovado para a Edição ${ed(r.edicao)}.`
             : `Lote Nº ${num(l.numero)} aprovado.`
-          : `Lote Nº ${num(l.numero)} recusado. A carta e a taxa voltaram ao dono.`,
+          : `Lote Nº ${num(l.numero)} recusado. A carta e a taxa voltaram a quem enviou.`,
       ),
     anuncio: (id: string, decisao: 'publicar' | 'recusar') =>
       decide(`${decisao}:${id}`, { action: 'avaliacao.anuncio', id, decisao }, () => (decisao === 'publicar' ? 'Publicado no mural.' : 'Anúncio recusado.')),

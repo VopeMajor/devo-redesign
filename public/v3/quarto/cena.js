@@ -10,7 +10,7 @@
   const FOTO = document.documentElement.classList.contains('foto');
 
   /* ---------- o que é do jogador: o boneco, o andar de cima e quem está na porta (do servidor, pela ponte) ---------- */
-  const EU = { ap: { ...BONECO.PADRAO }, espelhoUsado: false, custo: 60, reserva: 0, etapa: 2, visita: null };
+  const EU = { ap: { ...BONECO.PADRAO }, espelhoUsado: false, custo: 60, reserva: 0, pecas: [], etapa: 2, visita: null };
   PONTE.ambienteEntra = () => false;   // o som de ambiente é o do Sistema, que continua por trás
   async function traz() {
     const r = await PONTE.busca('mapa'); if (!r.ok) throw new Error(PONTE.cru(r.erro));
@@ -106,7 +106,9 @@
   let FOLHA = null, PES = [94, 94, 94, 94], versaoFolha = 0, quadroAnt = '';
   async function vestir() {
     // valores que não existem no catálogo voltam ao padrão
-    try { const M = await BONECO.carregaMeta() || BONECO.META, ok = { corte: M.cortes, rosto: M.rostos, barba: M.barbas, roupa: M.roupas, pele: Object.keys(M.peles), cor: Object.keys(M.cores), olhos: Object.keys(M.olhos) }; for (const k in ok) if (!ok[k].includes(EU.ap[k])) EU.ap[k] = BONECO.PADRAO[k] } catch {}
+    try { const M = await BONECO.carregaMeta() || BONECO.META, ok = { corte: M.cortes, rosto: M.rostos, barba: M.barbas, roupa: M.roupas, pele: Object.keys(M.peles), cor: Object.keys(M.cores), olhos: Object.keys(M.olhos) }; for (const k in ok) if (!ok[k].includes(EU.ap[k])) EU.ap[k] = BONECO.PADRAO[k];
+      const L = M.camadas, vale = { olhar: L.rosto, olho2: M.olhos, cor2: M.cores, tinta: L.tintas, mecha: { pontas: 1, raiz: 1, metade: 1, frente: 1 } }; for (const k in vale) if (EU.ap[k] != null && !Object.hasOwn(vale[k], EU.ap[k])) delete EU.ap[k];
+      if (EU.ap.mecha && !EU.ap.cor2) delete EU.ap.mecha; if (EU.ap.acess) { EU.ap.acess = EU.ap.acess.filter(x => Object.hasOwn(L.acess, x)); if (!EU.ap.acess.length) delete EU.ap.acess } } catch {}
     // aparência guardada que não existe mais (ou folha que não carrega): volta para a padrão, o jogo não fica preso
     let c; try { c = await BONECO.canvas(EU.ap, true) } catch { EU.ap = { ...BONECO.PADRAO }; c = await BONECO.canvas(EU.ap, true) }
     PES = pes(c);
@@ -397,7 +399,7 @@
         } else { apaga(1, 150); await new Promise(ok => setTimeout(ok, calmo.matches ? 0 : 170)) }   // saiu no meio: um piscar de escuro e a sala volta a ser como era
         if (completa) acabouDeSair = true;
         visitas({}); escuro(0, 900); apaga(0, 900); pintaTempo(); emCena = false; conversando = false; travado = false; document.body.classList.remove('em-cena'); porta(); marcasPos(); acaoPinta(); ANIMA.acorda(); cv.focus({ preventScroll: true });
-        if (completa) anuncia('Fim da cena.'); else { const t = simon ? 'A visita volta a bater na porta.' : 'A visita continua de onde parou.'; aviso(t); anuncia('Fim da cena. ' + t) }
+        if (completa) { anuncia('Fim da cena.'); if (ctxCena.saida !== 'ignorou') APRESENTA.mostra(V.quem || (simon ? 'simon' : 'galo'), simon ? {} : { titulo: 'Anfitrião' }) } else { const t = simon ? 'A visita volta a bater na porta.' : 'A visita continua de onde parou.'; aviso(t); anuncia('Fim da cena. ' + t) }
       },
     });
   }
@@ -429,7 +431,8 @@
     travado = true; document.body.classList.add('janela');
     SOM.tocar('toque', .6);
     const ctx = {
-      ap: { ...EU.ap }, usado: EU.espelhoUsado, custo: EU.custo, reserva: EU.reserva, tempo: () => EST.tempoMin, atual: () => EU.ap,
+      ap: { ...EU.ap }, usado: EU.espelhoUsado, custo: EU.custo, reserva: EU.reserva, tempo: () => EST.tempoMin, atual: () => EU.ap, pecas: EU.pecas,
+      peca: async p => { const r = await PONTE.peca(p.id, p.idem ||= crypto.randomUUID()); if (!r.ok) throw new Error(PONTE.cru(r.erro)); p.tem = true; pintaTempo() },
       aplica: async ap => {
         const r = await PONTE.boneco(ap); if (!r.ok) throw new Error(PONTE.cru(r.erro));
         EU.ap = r.boneco; EU.espelhoUsado = r.espelhoUsado; await vestir(); brilho = 1; return r;
@@ -718,7 +721,7 @@
   const pintaTema = () => { const e = document.documentElement.dataset.tema === 'escuro'; $('#btTema').innerHTML = e ? ICONE.sol : ICONE.lua; $('#btTema').setAttribute('aria-label', e ? 'Mudar para o tema claro' : 'Mudar para o tema escuro') };
   const pintaSom = () => { $('#btSom').innerHTML = SOM.ligado ? ICONE.som : ICONE.mudo; $('#btSom').setAttribute('aria-pressed', SOM.ligado ? 'true' : 'false') };
   document.addEventListener('tema', () => pintaTema());   // trocado em outra janela
-  $('#btTema').onclick = () => { const novo = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro'; SOM.tocar('tema', .7); document.documentElement.dataset.tema = novo; try { localStorage.setItem('devo-sis-tema', novo) } catch {} pintaTema() };
+  $('#btTema').onclick = () => SIS.trocaTema();
   document.addEventListener('som', () => pintaSom()); setInterval(() => { if (!document.hidden) pintaTempo() }, 15000);
   $('#btSom').onclick = () => { SOM.ligado = !SOM.ligado; pintaSom(); SOM.tocar('toque') };
   pintaTema(); pintaSom(); pintaTempo();

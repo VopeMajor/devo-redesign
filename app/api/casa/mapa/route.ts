@@ -1,5 +1,5 @@
 import { getCurrentPlayer } from '@/app/actions/player'
-import { fimVisitaSimon, getCasaMapa, salvarAparencia, salvarBoneco } from '@/lib/devo/casa-mapa-server'
+import { desbloquearPeca, fimVisitaSimon, getCasaMapa, salvarAparencia, salvarBoneco } from '@/lib/devo/casa-mapa-server'
 import { RecordError } from '@/lib/devo/errors'
 
 export const dynamic = 'force-dynamic'
@@ -10,6 +10,7 @@ export const dynamic = 'force-dynamic'
  * POST /api/casa/mapa { action }:
  *   'aparencia.salvar' { aparencia, idem } → { aparencia, mudou, primeira, timeDeltaMs } (1ª grátis; troca = 1 hora)
  *   'boneco.salvar' { boneco, idem, genero } → { boneco, espelhoUsado, mudou, minutos, timeDeltaMs } (v3: espelho 1ª grátis, depois 1 hora; roupa grátis)
+ *   'peca.desbloquear' { peca, idem } → { peca, minutos, timeDeltaMs } (paga o Tempo da peça uma vez; é dela para sempre)
  *   'visita.simon' { fim: 'atendeu'|'ignorou', guardaChuva?: 'ficou'|'deu', escolhas? } → { resultado, guardaChuva }
  */
 
@@ -18,7 +19,7 @@ function fail(err: unknown) {
   console.error('[casa/mapa]', err)
   const code = (err as { code?: string } | null)?.code
   if (code === '42703' || code === '42P01' || code === '42883') {
-    return Response.json({ ok: false, error: 'O banco de dados está desatualizado. Peça ao dono para rodar scripts/devo-banco-novo.sql.', code: 'banco_desatualizado' }, { status: 503 })
+    return Response.json({ ok: false, error: 'O jogo está recebendo uma atualização. Tente de novo daqui a pouco.', code: 'banco_desatualizado' }, { status: 503 })
   }
   return Response.json({ ok: false, error: 'A casa não respondeu. Tente de novo.' }, { status: 500 })
 }
@@ -43,6 +44,8 @@ export async function POST(req: Request) {
         return Response.json({ ok: true, ...(await salvarAparencia(player.id, body)) })
       case 'boneco.salvar':
         return Response.json({ ok: true, ...(await salvarBoneco(player.id, body)) })
+      case 'peca.desbloquear':
+        return Response.json({ ok: true, ...(await desbloquearPeca(player.id, body)) })
       case 'visita.simon':
         return Response.json({ ok: true, ...(await fimVisitaSimon(player.id, body)) })
       default:

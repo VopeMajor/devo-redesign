@@ -22,7 +22,7 @@ export const TRADE_PROTOCOL = [
   'Outro jogador entra e coloca uma carta de mesma raridade no espaço dele. Nenhum dos dois vê a carta do outro.',
   'Negociem pelo canal da sala. Promessas não valem nada.',
   'Se ambos aceitarem, as cartas são reveladas e vão direto para os inventários. Sem devoluções.',
-  'Se alguém sair antes de os dois aceitarem, cada carta volta ao seu dono.',
+  'Se alguém sair antes de os dois aceitarem, cada carta volta para quem a trouxe.',
   'Cartas entregues ao Salão das Máscaras não vão à mesa. Sem cartas, não há troca.',
 ]
 

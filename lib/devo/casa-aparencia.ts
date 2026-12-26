@@ -4,7 +4,7 @@
  * desbloqueada; trocar depois é no guarda-roupa do quarto e custa 1 hora de Tempo; o avatar e o chibi são só da Casa.
  */
 
-import type { Boneco } from './casa-boneco'
+import type { Boneco, Peca } from './casa-boneco'
 
 /** Índices de catálogo (as cores e as peças estão em components/v2/casa/avatar-cor.ts). */
 export type Aparencia = {
@@ -96,6 +96,8 @@ export type CasaMapaPayload =
       /** O boneco do v3 (null = ainda não passou pelo espelho nem pelo guarda-roupa) e se a primeira vez do espelho já foi. */
       boneco: Boneco | null
       espelhoUsado: boolean
+      /** Peças trancadas do personagem (penteados e acessórios) e se a pessoa já tem. */
+      pecas: (Peca & { tem: boolean; fora: boolean })[]
       /** Minutos que precisam sobrar no pulso depois de pagar. */
       reserva: number
       /** Tempo que o servidor entregou agora (somar no relógio da tela). */

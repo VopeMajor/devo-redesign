@@ -1,0 +1,57 @@
+/* a apresentação de um personagem, no fim da primeira conversa (public/v3/apresenta.js) */
+.apr{position:fixed;inset:0;z-index:9000;overflow:hidden;cursor:pointer;color:#f3ece0;background:#121214;isolation:isolate;--e:cubic-bezier(.16,.9,.24,1);opacity:0;transition:opacity .16s}
+.apr.on{opacity:1}.apr.sai{opacity:0;transition:opacity .3s .16s}
+.apr-ceu{position:absolute;inset:-6%;background:url(/v3/gravura/ceu-tinta.webp) 60% 30%/cover;opacity:.5;animation:aprCeu 26s linear infinite alternate}
+@keyframes aprCeu{to{transform:translate3d(-3%,1.4%,0) scale(1.04)}}
+/* a faixa de tinta da cor do personagem, atravessada */
+.apr-faixa{position:absolute;left:-12%;top:50%;width:124%;height:78%;translate:0 -50%;rotate:-13deg;overflow:visible;transform-origin:0 50%}
+.apr-faixa .f{fill:var(--c)}.apr-faixa .h{fill:#121214;opacity:.3}
+.on .apr-faixa{animation:aprFaixa .46s var(--e) both}
+@keyframes aprFaixa{from{transform:scaleX(0) skewX(-24deg)}}
+.apr-aro{position:absolute;right:calc(var(--fx) - var(--al)*.55);top:50%;width:calc(var(--al)*1.1);aspect-ratio:1;translate:0 -50%;background:url(/v3/gravura/aro-tinta.webp) center/contain no-repeat;opacity:.55}
+.on .apr-aro{animation:aprAro .9s .16s var(--e) both,aprGira 90s 1.1s linear infinite}
+@keyframes aprAro{from{opacity:0;transform:rotate(-70deg) scale(1.5)}}@keyframes aprGira{to{transform:rotate(360deg)}}
+/* o nome repetido, só o contorno, correndo no sentido da faixa */
+.apr-eco{position:absolute;left:-10%;top:50%;margin:0;white-space:nowrap;rotate:-13deg;translate:0 -168%;font:700 clamp(90px,17vw,270px)/1 var(--serifa,serif);color:transparent;-webkit-text-stroke:1.5px rgba(243,236,224,.34);text-transform:uppercase;display:flex;gap:.4em;animation:aprEco 40s linear infinite}
+@keyframes aprEco{to{transform:translateX(-22%)}}
+.apr{--fx:27vw;--al:100vh;--al:100dvh}
+.apr-fig{position:absolute;right:var(--fx);bottom:-4%;height:calc(var(--al)*.98);aspect-ratio:var(--ar);translate:50% 0}
+.apr.busto{--fx:23vw}.apr.busto .apr-fig{height:calc(var(--al)*.96);bottom:-11%}
+.apr-fig img{position:relative;display:block;width:100%;height:100%;filter:drop-shadow(0 10px 18px rgba(10,10,12,.45))}
+.apr.busto .apr-fig img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+/* a silhueta chega primeiro, em duas cores, e fica como sombra deslocada */
+.apr-fig b{position:absolute;inset:0;-webkit-mask:var(--img) center/100% 100% no-repeat;mask:var(--img) center/100% 100% no-repeat}
+.apr.busto .apr-fig b{-webkit-mask:var(--img) center/100% 100% no-repeat,linear-gradient(90deg,transparent 2%,#000 22%,#000 84%,transparent 98%) center/100% 100%;-webkit-mask-composite:source-in;mask:var(--img) center/100% 100% no-repeat,linear-gradient(90deg,transparent 2%,#000 22%,#000 84%,transparent 98%) center/100% 100%;mask-composite:intersect}
+.apr-fig .s1{background:#121214;transform:translate(-4.500%,1.200%)}.apr-fig .s2{background:#f3ece0;transform:translate(-7.500%,2%);opacity:.92}
+.on .apr-fig .s2{animation:aprS 1s .18s var(--e) both}.on .apr-fig .s1{animation:aprS .9s .26s var(--e) both}.on .apr-fig img{animation:aprF .62s .5s var(--e) both}
+@keyframes aprS{from{transform:translate(120%,0) skewX(-10deg)}45%{transform:translate(1.500%,0)}}
+@keyframes aprF{0%{opacity:0;filter:brightness(0);transform:translate(5%,0) scale(1.03)}35%{opacity:1;filter:brightness(0)}60%{filter:brightness(1.7)}100%{filter:drop-shadow(0 10px 18px rgba(10,10,12,.45))}}
+/* a placa do nome */
+.apr-placa{position:absolute;left:4vw;bottom:15vh;width:min(54vw,860px);rotate:-5deg}
+.apr-placa svg{position:absolute;inset:-26% -9% -30% -14%;width:123%;height:156%;overflow:visible}
+.apr-placa .f{fill:#121214}.apr-placa .h{fill:#f3ece0;opacity:.07}
+.on .apr-placa svg{animation:aprFaixa .4s .62s var(--e) both;transform-origin:0 50%}
+.apr-placa h2{position:relative;margin:0;font:700 clamp(54px,8.6vw,136px)/.98 var(--serifa,serif);letter-spacing:-.01em;color:#f3ece0;text-shadow:.035em .035em 0 var(--c);white-space:nowrap}
+.apr.longo h2{font-size:clamp(46px,6.6vw,104px)}
+.apr-placa h2 i{display:inline-block;font-style:normal}.on .apr-placa h2 i{animation:aprL .34s calc(.76s + var(--i)*.038s) var(--e) both}
+@keyframes aprL{from{opacity:0;transform:translateY(-.5em) scale(1.9) rotate(-9deg)}60%{opacity:1}}
+.apr-placa p{position:relative;margin:.55em 0 0;font:600 clamp(16px,1.75vw,26px)/1.25 var(--fonte);letter-spacing:.04em}
+.apr-placa p::before{content:"";position:absolute;left:0;top:-.5em;width:min(100%,520px);height:24px;background:url(/v3/ornamentos/divisor.webp) 0 50%/100% auto no-repeat;filter:grayscale(1) brightness(2);opacity:.75}
+.apr-placa p span{display:inline-block;padding-top:.95em}
+.on .apr-placa p{animation:aprP .5s 1.2s var(--e) both}@keyframes aprP{from{opacity:0;clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -4% 0 0)}}
+.apr-ok{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));min-width:168px;min-height:48px}
+.on .apr-ok{animation:aprOk .4s 1.5s both}@keyframes aprOk{from{opacity:0}}
+.sai .apr-fig{transform:translateX(26%);transition:transform .44s cubic-bezier(.6,0,.9,.4)}.sai .apr-placa{transform:translateX(-60%);transition:transform .44s cubic-bezier(.6,0,.9,.4)}
+/* celular em pé: a figura em cima, a placa atravessada embaixo dela */
+@media (max-aspect-ratio:1/1){
+  .apr,.apr.busto{--fx:50vw}.apr-fig{height:calc(var(--al)*.8);bottom:15%}
+  .apr.busto .apr-fig{height:auto;width:min(122vw,calc(var(--al)*.72));bottom:22%}
+  .apr-faixa{height:58%;rotate:-24deg;top:42%}.apr-aro{width:min(150vw,calc(var(--al)*.8));right:auto;left:50%;translate:-50% -50%;top:42%}
+  .apr-eco{rotate:-24deg;top:30%;font-size:30vw}
+  .apr-placa{left:20px;right:20px;width:auto;bottom:calc(98px + env(safe-area-inset-bottom))}.apr-placa h2{font-size:min(19vw,120px)}.apr.longo h2{font-size:min(14.2vw,100px)}.apr-placa p{font-size:17px}
+  .apr-ok{left:20px;right:20px;width:auto}
+}
+/* celular deitado */
+@media (max-height:500px) and (min-aspect-ratio:1/1){.apr-placa{bottom:17vh}.apr-placa h2{font-size:min(9vw,84px)}.apr.longo h2{font-size:min(7vw,64px)}}
+@media (prefers-reduced-motion:reduce){.apr *,.apr{animation:none!important;transition:none!important}}
+@media (max-height:500px) and (min-aspect-ratio:1/1){.apr-placa p{margin-top:.2em}.apr-placa p::before{display:none}.apr-placa p span{padding-top:0}}

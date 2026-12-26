@@ -20,7 +20,7 @@
   const img = (src, cls = 'at-im') => `<button type="button" class="${cls}" data-ver aria-label="Ver a foto inteira"><img src="${src}" alt="Foto anexada" loading="lazy" decoding="async"></button>`;
   const FOTO = m => m.foto ? img(m.local || `/api/sac/foto?m=${encodeURIComponent(m.id)}`) : '';
   const verFoto = b => { SOM.tocar('toque', .5); const V = CD.sobre({ cls: 'at-fv', rotulo: 'Foto', foco: '.at-fx', html: `<figure class="at-fg"><img alt="Foto anexada"><button type="button" class="at-fx" aria-label="Fechar a foto">×</button></figure>` }); V.J.querySelector('img').src = b.querySelector('img').src; V.J.querySelector('.at-fx').onclick = V.fecha };
-  SIS.fotoSac = { html: FOTO, ver: verFoto };
+  SIS.fotoSac = { html: FOTO, ver: verFoto, reduz };
   const RASC = {}, rasc = (k, zero) => RASC[k] ||= { ...zero, idem: novoN() };
 
   SIS.atendimento = () => {

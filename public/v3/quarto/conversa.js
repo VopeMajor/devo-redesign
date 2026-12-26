@@ -14,6 +14,18 @@ window.CONVERSA = (() => {
   const pintaTexto = ps => ps.map(([s, dita]) => rubrica(s) ? `<i class="rub">${esc(s)}</i>` : esc(dita ?? s)).join(' ');
   const INERTES = ['.barra-q', '#ctl', '#atalhos', '#marcas', '#cena', '#toasts'];
 
+  /* o quadrinho de quem fala: a arte normal do personagem, com a expressão da fala (a primeira da lista é a de sempre).
+     Só o personagem em pixel, na cena, mexe a boca. */
+  const GENTE = {
+    galo: 'neutro malicia riso desdem irritado surpreso timido sorriso sombrio piscadela entediado confiante',
+    coruja: 'neutro sorriso piscadela riso desdem preocupado surpreso serio irritado triste timido malicia',
+    rato: 'confiante convite malicia desdem surpreso trama pensativo apresenta triste segredo sorriso irritado',
+    javali: 'neutro convite trama riso pensativo desdem entediado explica furioso surpreso timido sombrio',
+    simon: 'sorriso animado malicia decepcionado nervoso irritado surpreso cantando',
+  };
+  for (const k in GENTE) GENTE[k] = GENTE[k].split(' ');
+  const arteDe = (quem, pose) => GENTE[quem] && `/v3/gente/${quem}-${GENTE[quem].includes(pose) ? pose : GENTE[quem][0]}.webp`;
+
   let aberta = null, fechaJa = null;   // fechaJa: a cena de fora encerra a conversa (falha de rede)
 
   /* ctx: { quem: 'galo', nome, rotulo, falante: {galo: ator, eu: ator}, folhas: {galo: canvas, eu: canvas},
@@ -59,7 +71,20 @@ window.CONVERSA = (() => {
 
     /* retrato: um palco do motor com o busto de quem fala (o sprite da cena ampliado), falando junto */
     let palco = null, rosto = null, quemRet = '';
-    function retratoDe(quem) {
+    const quadro = document.createElement('span'); quadro.className = 'cv-arte'; retrato.append(quadro);
+    function arte(src) {   // a expressão nova entra por cima da anterior, sem piscar
+      if (quadro.dataset.src === src) return; quadro.dataset.src = src || '';
+      if (!src) { quadro.replaceChildren(); return }
+      const i = new Image(); i.alt = ''; i.src = src;
+      const entra = () => { if (quadro.dataset.src !== src) return; const velhas = [...quadro.children]; quadro.append(i); if (velhas.length) i.classList.add('troca'); setTimeout(() => velhas.forEach(v => v.remove()), calmo.matches ? 0 : 240) };
+      i.decode().then(entra, entra);
+    }
+    // as expressões da cena chegam antes de serem precisas
+    if (ctx.roteiro) { const l = new Set(), acha = ps => ps.forEach(p => { if (p.g) { const s = arteDe(p.quem || ctx.quem, p.pose); if (s) l.add(s) } if (p.esc) p.esc.forEach(o => o.resp && acha(o.resp)) }); acha(ctx.roteiro); l.forEach(s => { new Image().src = s }) }
+    function retratoDe(quem, pose) {
+      const a = !ctx.retratoArte && quem && arteDe(quem, pose); retrato.classList.toggle('ilustrado', !!a);
+      if (a) { if (palco) { palco.solta(); palco = null; rosto = null } quemRet = quem; retrato.dataset.quem = quem; arte(a); return }
+      if (quem) arte('');
       if (quem === quemRet) return; quemRet = quem;
       if (palco) { palco.solta(); palco = null; rosto = null }
       if (ctx.retratoArte) { const f = ctx.retratoArte(quem, retrato); if (f != null) { retrato.dataset.quem = f ? quem : ''; return } }   // retrato desenhado (o Erick) no lugar do busto em pixel
@@ -77,12 +102,12 @@ window.CONVERSA = (() => {
     /* uma fala: o personagem da cena e o retrato dizem juntos, com o mesmo roteiro; o texto acompanha.
        Com reduzir movimento o texto aparece inteiro e não se espera a boca: "Continuar" segue de primeira. */
     let pulando = false, esperando = null, inicioFala = 0;
-    async function diz(quem, t, quemNome, longe) {
+    async function diz(quem, t, quemNome, longe, pose) {
       t = tx(t);
       const ps = partes(t).map(s => [s, rubrica(s) ? s : '']);
       const nm = quemNome || (quem === 'eu' ? 'Você' : ctx.nome);
       nome.textContent = nm;
-      caixa.dataset.quem = quem; retratoDe(longe ? null : quem); inicioFala = performance.now();
+      caixa.dataset.quem = quem; retratoDe(longe ? null : quem, pose); inicioFala = performance.now();
       lerAlto(`${nm}: ${t}`);
       if (pensa(t)) { caixa.dataset.quem = 'pensa'; texto.innerHTML = `<i class="pen">${esc(t)}</i>`; return }
       const cena = ctx.falante[quem];
@@ -228,11 +253,11 @@ window.CONVERSA = (() => {
       if (p.sis === undefined && painel.dataset.tipo === 'sis' && !painel.hidden) SIS.fechar(painel);
       const fala = p.g || p.j || p.n || p.e || p.p;
       if (p.espera && ctx.pronto) { aguardaPalco = true; await ctx.pronto(); aguardaPalco = false; if (fechada) return }   // a fala espera ele chegar
-      if (p.g) await diz(p.quem && ctx.elenco[p.quem] ? p.quem : ctx.quem, p.g, p.nome, p.longe);
+      if (p.g) await diz(p.quem && ctx.elenco[p.quem] ? p.quem : ctx.quem, p.g, p.nome, p.longe, p.pose);
       else if (p.j) await diz('eu', p.j);
       else if (p.p) pensaT(p.p);
       else if (p.n) narra(p.n);
-      else if (p.e) { sistema(p.e, p.cartao); if (p.com) { retratoDe(p.com); caixa.dataset.quem = p.com } }   // com: o NPC fica de perto atrás da caixa, calado
+      else if (p.e) { sistema(p.e, p.cartao); if (p.com) { retratoDe(p.com, p.pose); caixa.dataset.quem = p.com } }   // com: o NPC fica de perto atrás da caixa, calado
       falando = false;
       if (fechada) return;
       if (fala) await esperaSeguir(ultimo);

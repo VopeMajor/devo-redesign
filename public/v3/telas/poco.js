@@ -16,14 +16,12 @@
   const LUZ = '<span class="sis-luz" aria-hidden="true"><span class="sis-orn"></span><i class="sis-gm tl"></i><i class="sis-gm tr"></i><i class="sis-gm bl"></i><i class="sis-gm br"></i></span>';
 
   /* o poço da neblina em camadas: a gravura, a roldana, a corrente e o balde, que somem atrás da borda de pedra (poco.css) */
-  const GOTAS = [[-90, -120], [-46, -170], [10, -190], [62, -150], [104, -105]].map(([x, y]) => `<b style="--x:${x};--y:${y}"></b>`).join('');
-  const POCO = balde => `<div class="poco-arte" aria-hidden="true"><i class="grav"></i><i class="aceso"></i><i class="brilho"></i><i class="fagulhas"></i><span class="roda"><i></i></span><i class="braco"></i>
-<div class="corda"><div class="tona"><i class="on"></i><i class="on"></i><i class="re"></i><i class="re"></i></div><div class="vai"><div class="pende"><i class="cadeia"></i>${balde}</div></div><div class="tona">${GOTAS}</div></div></div>`;
+  const POCO = balde => `<div class="poco-arte" aria-hidden="true"><i class="grav"></i><i class="brilho"></i><span class="roda"><i></i></span><i class="braco"></i>
+<div class="corda"><div class="vai"><div class="pende"><i class="cadeia"></i>${balde}</div></div></div></div>`;
 
   // o balde é gravura (img-poco/balde-<material>), com a luz do prêmio, a água suja e os pingos por cima
-  const BALDE = `<div class="balde"><svg viewBox="176 194 48 58" aria-hidden="true"><defs><linearGradient id="bdRaio" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--rc,#ffd36b)" stop-opacity=".78"/><stop offset=".45" stop-color="var(--rc,#ffd36b)" stop-opacity=".26"/><stop offset=".92" stop-color="var(--rc,#ffd36b)" stop-opacity="0"/></linearGradient></defs>
-<g class="raio"><path class="nev" d="M184 214Q180 190 168 160H232Q220 190 216 214Z" fill="url(#bdRaio)"/><path d="M191.8 213L168.5 185.5" stroke="var(--rc,#ffd36b)" stroke-width="0.5" stroke-opacity=".8" stroke-linecap="round"/><path d="M194.8 213L180.1 182.8" stroke="var(--rc,#ffd36b)" stroke-width="0.9" stroke-opacity=".8" stroke-linecap="round"/><path d="M197.8 213L191.6 180.0" stroke="var(--rc,#ffd36b)" stroke-width="0.5" stroke-opacity=".8" stroke-linecap="round"/><path d="M200.8 213L203.2 178.8" stroke="var(--rc,#ffd36b)" stroke-width="1" stroke-opacity=".8" stroke-linecap="round"/><path d="M203.3 213L212.6 181.0" stroke="var(--rc,#ffd36b)" stroke-width="0.5" stroke-opacity=".8" stroke-linecap="round"/><path d="M206.1 213L223.1 183.5" stroke="var(--rc,#ffd36b)" stroke-width="0.8" stroke-opacity=".8" stroke-linecap="round"/><path d="M208.8 213L233.6 186.0" stroke="var(--rc,#ffd36b)" stroke-width="0.5" stroke-opacity=".8" stroke-linecap="round"/></g>
-<ellipse class="boca-luz" cx="200" cy="214" rx="16.4" ry="3.8" fill="var(--rc,#ffd36b)"/><ellipse class="boca-agua" cx="200" cy="214.4" rx="16" ry="3.6" fill="#716a60"/><g class="pingos" fill="#8d867a"><circle cx="189" cy="249" r="1.3"/><circle cx="201" cy="251" r="1.5"/><circle cx="211" cy="248" r="1.2"/></g></svg></div>`;
+  const BALDE = `<div class="balde"><svg viewBox="176 194 48 58" aria-hidden="true">
+<ellipse class="boca-agua" cx="200" cy="214.4" rx="16" ry="3.6" fill="#716a60"/><g class="pingos" fill="#8d867a"><circle cx="189" cy="249" r="1.3"/><circle cx="201" cy="251" r="1.5"/><circle cx="211" cy="248" r="1.2"/></g></svg></div>`;
 
   /* o mostrador: o ponteiro vai e volta num arco de 300°. pos 0..1 é a posição que o servidor confere */
   const A0 = 120, ARCO = 300, grau = p => A0 + Math.max(0, Math.min(1, p)) * ARCO;
@@ -66,7 +64,7 @@
   <p class="regra"><i class="lz" aria-hidden="true"></i><span id="poRegra"></span></p>
   <h2 class="filete-t">Suas moedas</h2><ul class="po-bolso" id="poBolso"></ul>
   <h2 class="filete-t">Do fundo, há pouco</h2><ul class="historico" id="hist" aria-live="off"></ul></div></section>`;
-      const $ = s => el.querySelector(s), most = $('#mostSvg'), mostEl = $('#most'), btn = $('#girar'), dica = $('#dica'), abismo = $('#abismo'), sobe = $('#sobe'), rot = btn.querySelector('span');
+      const $ = s => el.querySelector(s), most = $('#mostSvg'), mostEl = $('#most'), btn = $('#girar'), dica = $('#dica'), abismo = $('#abismo'), sobe = $('#sobe'), rot = btn.querySelector('span'); const agua = POCO_AGUA(abismo);
       const calmo = () => SIS.calmo.matches;
       let D = null, fase = 'carregando', ocupado = false, vivo = true, veu = null, soltaVeu = null, cenaPedida = false, qual = null, pgC = 0;
       let man = null, rodada = 0, acertos = 0, t0 = 0, inicio = 0, toques = [], raf = 0, tmBrilho = null, pular = null, lote = null, achado = null;
@@ -204,7 +202,7 @@
         if (!vivo) { SIS.segura = false; if (L.ok) avisa(L); return }
         if (!L.ok) { pular = null; clearTimeout(idToca); parado(); return falha(L.erro) }
         achado = L; await portao; if (!vivo) return;
-        pular = null; clearTimeout(idToca); toca(); const m = L.lista.reduce((a, b) => nivel(b) > nivel(a) ? b : a); abismo.style.setProperty('--rc', corDe(m)); abismo.classList.toggle('lixo', m.lixo);
+        pular = null; clearTimeout(idToca); toca(); const m = L.lista.reduce((a, b) => nivel(b) > nivel(a) ? b : a); abismo.style.setProperty('--rc', corDe(m)); abismo.dataset.nivel = Math.max(0, nivel(m)); abismo.classList.toggle('lixo', m.lixo);
         abismo.classList.remove('desce'); abismo.classList.add('subindo'); if (!m.lixo) SOM.tocar('sobe', .5); rot.textContent = 'Subindo…'; btn.setAttribute('aria-disabled', 'true');
         await espera(calmo() ? 150 : 1300); if (!vivo) return;
         if (m.img && !m.lixo) { const b = el.querySelector('.corda .balde').getBoundingClientRect(), a = abismo.getBoundingClientRect(); sobe.style.setProperty('--rc', corDe(m)); sobe.style.left = (b.left + b.width / 2 - a.left) + 'px'; sobe.style.top = (b.top + b.height * .12 - a.top) + 'px'; sobe.innerHTML = `<img src="${grande(m.img)}" alt="">`; sobe.classList.remove('vem'); void sobe.offsetWidth; sobe.classList.add('vem'); SOM.tocar(nivel(m) >= 2 ? 'raro' : 'salto', .8) }
@@ -307,7 +305,7 @@ ${L.erro ? `<p class="erro-ec" role="alert">${L.erro}</p>` : ''}<p class="po-peq
       const PG = SIS.paginas(el, [[$('.poco-centro'), 'Poço', { ordem: 0 }], [$('.giros'), 'Sonda', { ordem: 1 }], [$('.fundo-lista'), 'O fundo', { ordem: 2 }]]);
       carrega();
       return () => {
-        if (!morto) PG.solta(); vivo = false; T.forEach(clearTimeout); clearInterval(tic); clearInterval(passa); cancelAnimationFrame(raf); document.removeEventListener('ponte-volta', voltou); SIS.segura = false;
+        if (!morto) PG.solta(); vivo = false; agua.solta(); T.forEach(clearTimeout); clearInterval(tic); clearInterval(passa); cancelAnimationFrame(raf); document.removeEventListener('ponte-volta', voltou); SIS.segura = false;
         if (veu) { soltaVeu?.(); veu.remove(); SIS.inerte(false) } if (achado) avisa(achado);
         // saiu no meio da manivela: o balde desce com os acertos que já tinha, e o prêmio espera no fundo
         if (fase === 'girando' && toques.length) guardado = { giro: D.aberto.id, toques: toques.slice() };

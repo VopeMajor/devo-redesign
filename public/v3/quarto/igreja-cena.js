@@ -393,7 +393,7 @@
       // o Erick grande some; o da cena vem de trás de você e os dois vão até o altar
       figura(null); const n = erick(); erickEm(...LADO); ocupado = true;
       if (n) { n.ator.x = M + 4; n.ator.y = 468; n.ator.olha(3); n.oculto = false; n.alfaAlvo = 1; if (calmo.matches) { n.alfa = 1; n.ator.x = LADO[0]; n.ator.y = LADO[1]; n.ator.olha(1) } else n.ator.anda([[M + 22, 420], [M + 27, 292], [M + 34, 277], LADO], { vira: 1 }) }
-      primeiraVez = false; abreAltar('orar', true);
+      await APRESENTA.mostra('erick'); primeiraVez = false; abreAltar('orar', true);
     });
   }
 

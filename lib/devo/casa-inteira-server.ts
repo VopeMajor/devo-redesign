@@ -27,6 +27,7 @@ import { arcanoInfo, isArcano } from './virtudes'
 const marca = (v: unknown) => createHash('sha1').update(JSON.stringify(v) ?? '').digest('hex').slice(0, 12)
 const RECEITAS = 'confeccao.receitas'
 const ANUNCIOS = 'home.anuncios'
+const FOTO_MAX = 400_000
 
 type Linha = { key: string; value: unknown; provisional: boolean }
 
@@ -197,8 +198,18 @@ export async function apagarReceita(atorId: string, idRaw: unknown, rev: unknown
 
 /* ------------------------------------------------------------------ Anúncios do Início */
 
-const verAnuncio = (a: AnuncioConfig) => ({ ...a, rev: marca([a.titulo, a.texto, a.app, a.ate]) })
+const verAnuncio = (a: AnuncioConfig) => ({ ...a, rev: marca([a.titulo, a.texto, a.app, a.ate, ...(a.foto ? [a.foto] : [])]) })
 const texto = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '')
+/** A foto chega como data URL JPEG, já reduzida no aparelho (o que também tira o local onde foi feita). `undefined` = não mexer. */
+function lerFoto(v: unknown): { id: string; dados: Buffer } | null | undefined {
+  if (v === undefined) return undefined
+  if (v === null || v === '') return null
+  const m = typeof v === 'string' && v.length < FOTO_MAX * 1.4 ? /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(v) : null
+  const dados = m && Buffer.from(m[1], 'base64')
+  if (!dados || dados.length < 100 || dados[0] !== 0xff || dados[1] !== 0xd8 || dados[2] !== 0xff) throw new RecordError('Essa foto não serve. Tente outra imagem.')
+  if (dados.length > FOTO_MAX) throw new RecordError('Foto grande demais. Tente outra imagem.', 413)
+  return { id: createHash('sha256').update(dados).digest('hex').slice(0, 32), dados }
+}
 const dataBr = (d: string) => d.split('-').reverse().slice(0, 2).join('/')
 
 export async function salvarAnuncio(atorId: string, b: Record<string, unknown>) {
@@ -211,12 +222,13 @@ export async function salvarAnuncio(atorId: string, b: Record<string, unknown>) 
   if (app === undefined) throw new RecordError('Esse aplicativo não abre pelo anúncio.')
   const ate = b.ate ? String(b.ate) : null
   if (ate && (!/^\d{4}-\d{2}-\d{2}$/.test(ate) || Number.isNaN(Date.parse(`${ate}T12:00:00Z`)))) throw new RecordError('Data inválida.')
-  const novo: AnuncioConfig = { id, titulo, texto: corpo, app, ate }
+  const foto = lerFoto(b.foto)
   return txAs(atorId, async (c) => {
     const ator = await dono(atorId, c)
     const lista = lerAnuncios((await abre(c, [ANUNCIOS])).get(ANUNCIOS)?.value)
     const i = lista.findIndex((a) => a.id === id)
     const antes = lista[i]
+    const novo: AnuncioConfig = { id, titulo, texto: corpo, app, ate, foto: foto === undefined ? (antes?.foto ?? null) : (foto?.id ?? null) }
     const pos = typeof b.pos === 'number' && Number.isInteger(b.pos) ? Math.max(0, Math.min(b.pos, antes ? lista.length - 1 : lista.length)) : antes ? i : 0
     const igual = !!antes && verAnuncio(antes).rev === verAnuncio(novo).rev
     if (igual && (b.novo === true || pos === i)) return { id, mudou: 0 }
@@ -226,10 +238,17 @@ export async function salvarAnuncio(atorId: string, b: Record<string, unknown>) 
     if (ate && ate < hoje && ate !== antes?.ate) throw new RecordError('Essa data já passou.')
     if (antes) lista.splice(i, 1)
     lista.splice(pos, 0, novo)
+    if (foto) await run(c, 'INSERT INTO anuncio_fotos (id, dados, enviada_por) VALUES ($1, $2, $3) ON CONFLICT (id) DO NOTHING', [foto.id, foto.dados, ator.id])
     await grava(c, ator.id, ANUNCIOS, lista, false)
-    await anota(c, ator.id, antes ? 'config.anuncio.alterado' : 'config.anuncio.publicado', id, { nome: titulo, mudou: [...(ate ? [`Até ${dataBr(ate)}`] : []), ...(antes && pos !== i ? [`Lugar: ${i + 1}º para ${pos + 1}º`] : [])], anuncio: novo })
+    if (antes?.foto && antes.foto !== novo.foto) await soltaFoto(c, antes.foto, lista)
+    await anota(c, ator.id, antes ? 'config.anuncio.alterado' : 'config.anuncio.publicado', id, { nome: titulo, mudou: [...(ate ? [`Até ${dataBr(ate)}`] : []), ...((antes?.foto ?? null) !== novo.foto ? [novo.foto ? 'Foto nova' : 'Sem foto'] : []), ...(antes && pos !== i ? [`Lugar: ${i + 1}º para ${pos + 1}º`] : [])], anuncio: novo })
     return { id, mudou: 1 }
   })
+}
+
+/** Apaga a foto que nenhum anúncio usa mais. */
+async function soltaFoto(c: Queryable, id: string, lista: AnuncioConfig[]) {
+  if (!lista.some((x) => x.foto === id)) await run(c, 'DELETE FROM anuncio_fotos WHERE id = $1', [id])
 }
 
 export async function tirarAnuncio(atorId: string, idRaw: unknown, rev: unknown) {
@@ -239,7 +258,9 @@ export async function tirarAnuncio(atorId: string, idRaw: unknown, rev: unknown)
     const a = lista.find((x) => x.id === idRaw)
     if (!a) return { mudou: 0 }
     if (rev !== verAnuncio(a).rev) throw mudou()
-    await grava(c, ator.id, ANUNCIOS, lista.filter((x) => x !== a), false)
+    const ficam = lista.filter((x) => x !== a)
+    await grava(c, ator.id, ANUNCIOS, ficam, false)
+    if (a.foto) await soltaFoto(c, a.foto, ficam)
     await anota(c, ator.id, 'config.anuncio.removido', a.id, { nome: a.titulo, anuncio: a })
     return { mudou: 1 }
   })

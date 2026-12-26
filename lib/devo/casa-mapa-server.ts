@@ -2,12 +2,12 @@ import 'server-only'
 import { randomUUID } from 'node:crypto'
 import { pool } from '@/lib/db'
 import { drainTime } from './arcade/server'
-import { type Boneco, bonecoInicial, ESPELHO_MINUTOS, lerBoneco, mudouNoEspelho } from './casa-boneco'
+import { type Boneco, bonecoInicial, ESPELHO_MINUTOS, itemDaPeca, lerBoneco, mudouNaRoupa, mudouNoEspelho, PECAS, type Peca, pecasUsadas } from './casa-boneco'
 import { APARENCIA_PADRAO, type CasaEtapa, type CasaMapaPayload, lerAparencia, mesmaAparencia, TROCA_MINUTOS, type VisitaResultado } from './casa-aparencia'
 import { contaFabricacoes, debitar, reservaDoTempo } from './casa-server'
 import { seesAllSystems } from './cargos'
 import { RecordError } from './errors'
-import { run, txAs } from './fundacao-db'
+import { type Queryable, run, txAs } from './fundacao-db'
 import { grantItem } from './inventario-server'
 import { requireActor } from './permissoes-server'
 import { hasUnlock } from './progresso-server'
@@ -30,7 +30,7 @@ async function liberada(playerId: string) {
 
 export async function getCasaMapa(playerId: string): Promise<CasaMapaPayload & { timeDeltaMs?: number }> {
   if (!(await hasUnlock(playerId, 'galo_casa'))) return { liberado: false, motivo: MOTIVO_TRANCADO }
-  const [ator, ap, fab, simon, timeDeltaMs, reserva] = await Promise.all([
+  const [ator, ap, fab, simon, timeDeltaMs, reserva, donas] = await Promise.all([
     requireActor(playerId),
     run<{ aparencia: unknown }>(pool, 'SELECT aparencia FROM casa_aparencia WHERE player_id = $1', [playerId]),
     contaFabricacoes(playerId),
@@ -39,6 +39,7 @@ export async function getCasaMapa(playerId: string): Promise<CasaMapaPayload & {
     ]),
     drainTime(playerId),
     reservaDoTempo(),
+    pecasDaPessoa(playerId),
   ])
   const equipe = seesAllSystems(ator.cargo)
   const etapa: CasaEtapa = equipe || fab.total > 0 ? 3 : 2
@@ -56,8 +57,49 @@ export async function getCasaMapa(playerId: string): Promise<CasaMapaPayload & {
     equipe,
     ...lerV3(ap[0]?.aparencia),
     reserva,
+    // `fora`: ainda não está no catálogo (banco sem a atualização) → a tela não mostra
+    pecas: PECAS.map((p) => ({ ...p, tem: equipe || donas.get(p.id) === true, fora: !donas.has(p.id) })),
     timeDeltaMs,
   }
+}
+
+/** As peças do personagem que estão no catálogo → se a pessoa já tem. */
+async function pecasDaPessoa(playerId: string, q: Queryable = pool): Promise<Map<string, boolean>> {
+  const rows = await run<{ key: string; tem: boolean }>(
+    q,
+    `SELECT d.key, EXISTS (SELECT 1 FROM player_items i WHERE i.player_id = $1 AND i.item_key = d.key AND i.quantity > 0) AS tem
+       FROM item_defs d WHERE d.active AND d.key = ANY($2)`,
+    [playerId, PECAS.map((p) => itemDaPeca(p.id))],
+  )
+  return new Map(rows.map((r) => [r.key.replace('cosmetico:personagem-', ''), r.tem]))
+}
+
+/**
+ * Paga o Tempo de uma peça e guarda para sempre. Já é da pessoa → nada é cobrado. Repetir o mesmo pedido devolve o
+ * mesmo desconto (a tela pode não ter recebido a primeira resposta), sem cobrar de novo.
+ */
+export async function desbloquearPeca(playerId: string, input: { peca?: unknown; idem?: unknown }) {
+  const p: Peca | undefined = PECAS.find((x) => x.id === input.peca)
+  if (!p) throw new RecordError('Peça desconhecida.')
+  await liberada(playerId)
+  const idem = `peca:${playerId}:${idemDe(input.idem)}`
+  return txAs(playerId, async (c) => {
+    // um pedido por vez para a mesma pessoa
+    await run(c, 'SELECT 1 FROM players WHERE id = $1 FOR UPDATE', [playerId])
+    const [ja] = await run<{ minutos: number }>(c, 'SELECT minutos FROM casa_aparencia_trocas WHERE idem_key = $1', [idem])
+    if (ja) return { peca: p.id, minutos: ja.minutos, timeDeltaMs: -ja.minutos * 60_000 }
+    const tem = (await pecasDaPessoa(playerId, c)).get(p.id)
+    if (tem) return { peca: p.id, minutos: 0, timeDeltaMs: 0 }
+    if (tem === undefined) throw new RecordError('Esta peça ainda não está disponível.', 409)
+    if (p.via !== 'tempo' || !p.minutos) throw new RecordError(p.via === 'poco' ? 'Esta peça só sai no Poço dos Milagres.' : 'Esta peça só vem de evento.', 403)
+    const ator = await requireActor(playerId, c)
+    const { total } = await contaFabricacoes(playerId, c)
+    if (!seesAllSystems(ator.cargo) && total === 0) throw new RecordError('O espelho e o guarda-roupa ficam no andar dos quartos, que ainda está fechado.', 403)
+    const timeDeltaMs = await debitar(c, playerId, p.minutos, await reservaDoTempo(c))
+    await run(c, 'INSERT INTO casa_aparencia_trocas (player_id, antes, depois, minutos, idem_key) VALUES ($1, $2::jsonb, $3::jsonb, $4, $5)', [playerId, '{}', JSON.stringify({ peca: p.id }), p.minutos, idem])
+    await grantItem({ playerId, item: itemDaPeca(p.id), quantidade: 1, motivo: 'casa', ref: 'peca', idem }, c)
+    return { peca: p.id, minutos: p.minutos, timeDeltaMs }
+  })
 }
 
 /** O boneco do v3 mora ao lado da aparência antiga, na chave `v3` do mesmo registro. */
@@ -125,13 +167,20 @@ export async function salvarBoneco(playerId: string, input: { boneco?: unknown; 
     const nasceuAgora = !!(linha.aparencia as { v3?: object }).v3 && !boneco
     const antes = boneco ?? bonecoInicial(nasceuAgora ? null : lerAparencia(linha.aparencia), typeof input.genero === 'string' ? input.genero : null)
     const espelho = mudouNoEspelho(antes, novo)
-    if (!espelho && antes.roupa === novo.roupa) {
+    if (!espelho && !mudouNaRoupa(antes, novo)) {
       if (nasceuAgora) await run(c, 'DELETE FROM casa_aparencia WHERE player_id = $1', [playerId])
       return { boneco: antes, espelhoUsado, mudou: false, minutos: 0, timeDeltaMs: 0 }
     }
     const ator = await requireActor(playerId, c)
     const { total } = await contaFabricacoes(playerId, c)
     if (!seesAllSystems(ator.cargo) && total === 0) throw new RecordError('O espelho e o guarda-roupa ficam no andar dos quartos, que ainda está fechado.', 403)
+    // o que a pessoa já veste continua dela; peça trancada nova só entra se foi desbloqueada
+    const usava = pecasUsadas(antes)
+    const novas = pecasUsadas(novo).filter((x) => !usava.includes(x))
+    if (novas.length && !seesAllSystems(ator.cargo)) {
+      const donas = await pecasDaPessoa(playerId, c)
+      if (novas.some((x) => !donas.get(x))) throw new RecordError('Desbloqueie a peça antes de usar.', 403)
+    }
     const minutos = espelho && espelhoUsado ? ESPELHO_MINUTOS : 0
     const timeDeltaMs = minutos ? await debitar(c, playerId, minutos, await reservaDoTempo(c)) : 0
     await run(c, 'INSERT INTO casa_aparencia_trocas (player_id, antes, depois, minutos, idem_key) VALUES ($1, $2::jsonb, $3::jsonb, $4, $5)', [playerId, JSON.stringify(antes), JSON.stringify(novo), minutos, idem])

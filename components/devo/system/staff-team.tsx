@@ -512,7 +512,7 @@ export function ConfigPanel() {
   const { data, error, isLoading, mutate } = useSWR<{ config: ConfigLinha[] }>(`${STAFF_KEY}?view=config`, staffGet)
   return (
     <RecordPanel variant="paper" title="Ajustes da casa" jp="設定" ornate headerRight={<HudCode code="DV_CONFIG" />}>
-      <p className="font-body text-[15px] leading-relaxed text-in-fg-2">Valores marcados como provisórios ainda esperam a definição final do dono. Toda mudança vai para o registro.</p>
+      <p className="font-body text-[15px] leading-relaxed text-in-fg-2">Valores marcados como provisórios ainda esperam a definição final. Toda mudança vai para o registro.</p>
       <div className="mt-4 flex flex-col gap-5">
         {isLoading ? (
           <Loading />

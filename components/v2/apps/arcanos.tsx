@@ -545,7 +545,7 @@ function Detalhe({
                 <Texto texto={aba === 'descricao' ? T.descricao : T.fisiologia} />
               </div>
             ))}
-          {a.provisorio && ab && aba !== 'estagios' && <p className="a-prov">Rascunho: o texto deste Arcano ainda não é do dono.</p>}
+          {a.provisorio && ab && aba !== 'estagios' && <p className="a-prov">até o rup fazer algo zzz..</p>}
 
           {p ? (
             <Evolucao a={a} d={d} botao={botao} aviso={aviso} onEvoluir={onEvoluir} />

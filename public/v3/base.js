@@ -14,21 +14,29 @@
   const calmo = matchMedia('(prefers-reduced-motion: reduce)');
   const fino = matchMedia('(pointer: fine)');
 
-  /* ---------- tema: escuro / claro (padrão = o do aparelho) ---------- */
+  /* ---------- tema: claro de início; a escolha fica na conta (e neste aparelho, para abrir sem piscar) ---------- */
   const TEMA_K = 'devo-sis-tema';
-  function temaSalvo() { try { const t = localStorage.getItem(TEMA_K); if (t === 'claro' || t === 'escuro') return t } catch {} return matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro' }
+  const temaPref = () => { try { const t = localStorage.getItem(TEMA_K); if (t === 'claro' || t === 'escuro' || t === 'aparelho') return t } catch {} return 'claro' };
+  const temaDe = p => p === 'aparelho' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro') : p, temaSalvo = () => temaDe(temaPref());
+  let tmTema = 0, faltaTema = null;
+  const mandaTema = () => { clearTimeout(tmTema); if (!faltaTema) return; const t = faltaTema; faltaTema = null; fetch('/api/conta', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'tema', tema: t }) }).catch(() => {}) };
+  function guardaTema(p) { try { localStorage.setItem(TEMA_K, p) } catch {} faltaTema = p; clearTimeout(tmTema); tmTema = setTimeout(mandaTema, 700) }   // várias trocas seguidas viram um pedido só: vale a última
+  addEventListener('pagehide', mandaTema);
+  // escolha feita neste aparelho antes de existir na conta: sobe agora
+  if (window.TEMA_CONTA === null) try { const t = localStorage.getItem(TEMA_K); if (t) guardaTema(t) } catch {}
   const qs = new URLSearchParams(location.search);
   document.documentElement.dataset.tema = qs.get('tema') === 'claro' || qs.get('tema') === 'escuro' ? qs.get('tema') : temaSalvo();
-  function trocaTema(alvo, grava = true) {
-    // sem alvo alterna; com alvo escolhe (os Ajustes usam assim). grava=false: segue o aparelho, sem salvar
-    const vale = (trocaTema.pendente && trocaTema.pendente[0]) || trocaTema.indo || document.documentElement.dataset.tema;   // alternar parte do tema que já está entrando
-    const novo = alvo === 'claro' || alvo === 'escuro' ? alvo : (vale === 'escuro' ? 'claro' : 'escuro');
+  function trocaTema(alvo) {
+    // sem alvo alterna; com alvo (claro, escuro ou aparelho) escolhe, como nos Ajustes. A escolha vale na hora e vai para a conta
+    const vale = trocaTema.pendente || trocaTema.indo || document.documentElement.dataset.tema;   // alternar parte do tema que já está entrando
+    const pref = alvo || (temaDe(vale) === 'escuro' ? 'claro' : 'escuro'), novo = temaDe(pref);
     // pedido no meio da faixa: guarda o último e aplica quando ela termina (o último pedido sempre vence)
-    if (document.querySelector('.faixa-tema')) { trocaTema.pendente = [novo, grava]; return }
-    if (novo === document.documentElement.dataset.tema) { if (!grava) try { localStorage.removeItem(TEMA_K) } catch {} return }
+    if (document.querySelector('.faixa-tema')) { trocaTema.pendente = pref; return }
+    if (pref !== temaPref()) guardaTema(pref);
+    if (novo === document.documentElement.dataset.tema) return document.dispatchEvent(new CustomEvent('tema', { detail: novo }));
     SOM.tocar('tema', .7);
-    if (!calmo.matches) { const f = document.createElement('div'); f.className = 'faixa-tema'; document.body.append(f); setTimeout(() => { f.remove(); const p = trocaTema.pendente; trocaTema.pendente = null; if (p) trocaTema(p[0], p[1]) }, 760); trocaTema.indo = novo; setTimeout(() => { trocaTema.indo = null; aplica() }, 260) } else aplica();
-    function aplica() { document.documentElement.dataset.tema = novo; try { if (grava) localStorage.setItem(TEMA_K, novo); else localStorage.removeItem(TEMA_K) } catch {} document.dispatchEvent(new CustomEvent('tema', { detail: novo })) }
+    if (!calmo.matches) { const f = document.createElement('div'); f.className = 'faixa-tema'; document.body.append(f); setTimeout(() => { f.remove(); const p = trocaTema.pendente; trocaTema.pendente = null; if (p) trocaTema(p) }, 760); trocaTema.indo = novo; setTimeout(() => { trocaTema.indo = null; aplica() }, 260) } else aplica();
+    function aplica() { document.documentElement.dataset.tema = novo; document.dispatchEvent(new CustomEvent('tema', { detail: novo })) }
   }
 
   /* ---------- som: arquivos de jogo (sons/), carregados no primeiro toque ---------- */
@@ -302,5 +310,5 @@
     tela.classList.add('com-paginas'); if (atual) tr.scrollTo({ left: atual * tr.clientWidth, behavior: 'instant' });   // a tela se refez: fica na mesma página
     return { vai, encaixa, solta: () => { cel.removeEventListener('change', papeis); tr.removeEventListener('scroll', rola); cancelAnimationFrame(q); ro.disconnect(); tEnc.forEach(clearTimeout); removeEventListener("resize", encaixa) } };
   }
-  window.SIS = { camada, refaz, ir, fora: url => { location.href = url }, desdobra, atual: () => atual, irFoco: () => { irFoco = true }, trocaTema, inerte, paginas, $, calmo, fino, SOM, estoura, poeira, raios, ICONE, EST, fmtTempo, pintaTempo, ganhaTempo, toast, abrir, fechar, telas: TELAS, vai, montar, cor };
+  window.SIS = { camada, refaz, ir, fora: url => { location.href = url }, desdobra, atual: () => atual, irFoco: () => { irFoco = true }, trocaTema, temaPref, inerte, paginas, $, calmo, fino, SOM, estoura, poeira, raios, ICONE, EST, fmtTempo, pintaTempo, ganhaTempo, toast, abrir, fechar, telas: TELAS, vai, montar, cor };
 })();

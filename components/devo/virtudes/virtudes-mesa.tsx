@@ -342,7 +342,7 @@ function EditorAfinidades({ cfg, provisorio, agir }: { cfg: AfinidadesConfig; pr
       <p className="font-body text-[15px] leading-relaxed text-in-fg-2">
         Ordem de 1 (excelente) a 6 (deficiente) por Arcano, da tabela do doc do dono. Multiplicadores por posição: {cfg.escala.map((m) => `×${String(m).replace('.', ',')}`).join(' · ')}. Linhas marcadas divergem dentro do próprio doc — confirmar com o dono.
       </p>
-      {pendentes > 0 && <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-in-alert">{pendentes} Arcanos esperando confirmação do dono</p>}
+      {pendentes > 0 && <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-in-alert">{pendentes} Arcanos esperando confirmação</p>}
       <div className="mt-3">
         <table className="w-full table-fixed border-collapse">
           <colgroup>

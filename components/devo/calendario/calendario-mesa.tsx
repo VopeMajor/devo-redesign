@@ -373,7 +373,7 @@ function CheckinDiarioMesa({ data, busy, onSalvar }: { data: CalendarioMesa; bus
           </li>
         ))}
       </ol>
-      <p className="mt-2 font-body text-[13.5px] leading-snug text-in-fg-3">Valores do texto do dono. Para mudar: Ajustes › calendario.checkin.ciclo.</p>
+      <p className="mt-2 font-body text-[13.5px] leading-snug text-in-fg-3">Para mudar: Ajustes › calendario.checkin.ciclo.</p>
       {data.podeRecompensas ? (
         <div className="mt-4 flex flex-col gap-3 border-t border-in-line pt-4">
           <label className="flex flex-col gap-1.5">

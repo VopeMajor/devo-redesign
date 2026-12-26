@@ -392,7 +392,7 @@ ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini"
   const tx = s => cru(PONTE.texto(cru(s)));
   const ESS_GALO = '+1 Essência de Afinidade do Galo';
   const roteiro = ps => ps.map(p =>
-    p.tipo === 'fala' ? { g: tx(p.texto), ...(p.quem && p.quem !== T.npc.id ? { quem: p.quem, nome: (ANIMA.ELENCO[p.quem] || {}).nome || p.quem } : {}) }
+    p.tipo === 'fala' ? { g: tx(p.texto), ...(p.pose ? { pose: p.pose } : {}), ...(p.quem && p.quem !== T.npc.id ? { quem: p.quem, nome: (ANIMA.ELENCO[p.quem] || {}).nome || p.quem } : {}) }
     : p.tipo === 'jogador' ? { j: tx(p.texto) }
     : p.tipo === 'narra' ? { n: tx(p.texto) }
     : p.tipo === 'bloco' ? { sis: { titulo: tx(p.titulo), pars: p.texto.map(tx) } }
@@ -412,7 +412,7 @@ ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini"
     if (NPCID && QUARTO.NPC[NPCID] && !QUARTO.OBJ.npc) QUARTO.presenca(NPCID, true);   // tinha ido embora: volta para a cena do andar
     const ctx = await elenco(ps); $('#palco').inert = false;
     CONVERSA.abre({ ...ctx, ...(a.provisorio ? { pular: false, semSair: true } : {}), rotulo: `Cena do andar ${romano(n)}, ${cru(a.t)}`, fim: 'Continuar',
-      roteiro: a.provisorio ? [{ e: `Andar ${romano(n)} · ${cru(a.t)} | A cena deste andar ainda vai receber o texto.`, com: NPCID }] : roteiro(ps), fecha: depois });
+      roteiro: a.provisorio ? [{ e: `Andar ${romano(n)} · ${cru(a.t)} | até o rup fazer algo zzz..`, com: NPCID }] : roteiro(ps), fecha: () => a.provisorio ? depois() : APRESENTA.mostra(T.npc.id).then(depois) });
   }
   function volta(ctx) {
     subindo = false; document.body.classList.remove('janela'); if (PREP) DECOR = decor(...PREP);
@@ -487,6 +487,7 @@ ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini"
         if (sumiu && !c.completa && !pulou) QUARTO.presenca('galo', true);   // saiu no meio: ele espera para retomar
         QUARTO.trava(false); ctx && ctx.fecha(); QUARTO.anuncia('Fim da apresentação.');
         if ((c.completa || pulou) && !D.galoVista) { const r = await PONTE.torre({ op: 'visto' }); if (r.ok) D.galoVista = true }
+        if (c.completa) APRESENTA.mostra('galo', { titulo: cru(T.npc.titulo) });
       } };
     CONVERSA.abre(c);
   }

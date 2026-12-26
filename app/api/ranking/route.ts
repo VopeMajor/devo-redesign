@@ -14,7 +14,7 @@ export async function GET() {
     if (err instanceof RecordError) return Response.json({ ok: false, error: err.message }, { status: err.status })
     const code = (err as { code?: string } | null)?.code
     if (code === '42703' || code === '42P01' || code === '42883')
-      return Response.json({ ok: false, error: 'O banco de dados está desatualizado. Peça ao dono para rodar scripts/devo-banco-novo.sql.', code: 'banco_desatualizado' }, { status: 503 })
+      return Response.json({ ok: false, error: 'O jogo está recebendo uma atualização. Tente de novo daqui a pouco.', code: 'banco_desatualizado' }, { status: 503 })
     console.error('[ranking]', err)
     return Response.json({ ok: false, error: 'O Ranking não respondeu. Tente de novo.' }, { status: 500 })
   }

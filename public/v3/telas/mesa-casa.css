@@ -110,3 +110,8 @@ html[data-tema=claro] .fr-sg.ks-mo [aria-pressed=false]{color:var(--texto);backg
 @media (max-height:520px) and (orientation:landscape){[data-v=kaj] .ks-tx textarea{height:80px!important;min-height:80px;max-height:none;padding-block:7px}[data-v=kaj] .ks-um:has(.ks-tx)~.me-pg{margin-top:-2px}[data-v=kaj] .ks-pe.dv{margin-top:-4px}[data-v=kaj]:has(.ks-pe.dv) .fr-cq{margin-top:2px!important}}
 .fr-rl em.ks-mv{display:flex;flex-direction:column;align-items:flex-end;gap:3px;white-space:nowrap}.ks-mv b{font:inherit}.ks-mv i{font-style:normal;font-size:12px;font-weight:500;color:var(--texto2)}
 @media (max-height:520px) and (orientation:landscape){.me-veu .me-dlg.sis-janela[data-v^=k]:has(textarea),.me-veu [data-v^=k] .me-dlg.sis-janela:has(textarea){padding-bottom:12px}}
+
+/* a foto do anúncio: uma linha só no formulário */
+.ks-ft>div{display:flex;align-items:stretch;gap:8px}.ks-ft .fr-mais{flex:1;min-height:48px;margin:0;padding:4px 12px;font-size:14px;gap:10px}.ks-ft .fr-mais i{width:28px;height:28px}
+.ks-ft .fr-mais img{flex:none;width:62px;height:40px;object-fit:cover;box-shadow:0 0 0 1px var(--fio)}.ks-ft [aria-busy=true]{opacity:.55}
+.ks-ft .ks-fx{flex:none;width:48px;margin:0;font-size:24px;line-height:1;color:var(--texto);border:1.5px solid var(--fio2)}

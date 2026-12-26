@@ -15,8 +15,8 @@
   SIS.telas.ajustes = {
     montar(el) {
       const EST = SIS.EST, cel = matchMedia('(max-width:760px)');
-      const temaPref = () => { const t = ls('devo-sis-tema'); return t === 'claro' || t === 'escuro' ? t : 'aparelho' };
-      const timers = []; let aparelho = false, tAp = 0, amb = PONTE.d.ambiente;
+      const temaPref = SIS.temaPref;
+      const timers = []; let amb = PONTE.d.ambiente;
 
       el.innerHTML = `
 <section class="aj-som sis-janela" id="ajSom" aria-labelledby="ajSomT">${LUZ}
@@ -25,7 +25,7 @@
   <div class="aj-bloco"><p class="rot" id="ajAmbR">Som ambiente</p>${opcoes('amb', 'Som ambiente', [['auto', '1ª sessão', null, 'Só na primeira sessão'], ['ligado', 'Sempre'], ['desligado', 'Desligado']], amb)}</div>
   <div class="sis-div" aria-hidden="true"></div>
   <header class="cab sub"><span class="ex">${ICONE.lua}</span><h2 id="ajTemaT">Tema</h2></header>
-  ${opcoes('tema', 'Tema', [['escuro', 'Escuro', amostra('escuro')], ['claro', 'Claro', amostra('claro')], ['aparelho', 'Do aparelho', amostra('aparelho')]], temaPref())}
+  ${opcoes('tema', 'Tema', [['claro', 'Claro', amostra('claro')], ['escuro', 'Escuro', amostra('escuro')], ['aparelho', 'Do aparelho', amostra('aparelho')]], temaPref())}
 </section>
 <section class="aj-app sis-janela" id="ajApp" aria-labelledby="ajAppT">${LUZ}
   <header class="cab"><span class="ex">${CEL}</span><h2 id="ajAppT">App</h2></header>
@@ -81,11 +81,8 @@
       function escolhe(grupo, v) {
         if (grupo === 'amb') { amb = v; SOM.tocar('toque', .7); PONTE.ambiente(v); SOM.ambiente(v === 'ligado' && SOM.ligado) }
         if (grupo === 'tema') {
-          aparelho = v === 'aparelho'; clearTimeout(tAp); tAp = setTimeout(() => { aparelho = false }, 1200);
-          // escolhe o tema (não alterna); "do aparelho" segue o sistema sem gravar preferência
-          const alvo = v === 'aparelho' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro') : v;
-          if (alvo === document.documentElement.dataset.tema) SOM.tocar('toque', .7);
-          SIS.trocaTema(alvo, v !== 'aparelho'); if (v !== 'aparelho') ls('devo-sis-tema', v);
+          if (v === SIS.temaPref()) return;
+          SOM.tocar('toque', .5); SIS.trocaTema(v);
         }
       }
 
@@ -119,9 +116,9 @@
       el.querySelector('#ajSair').onclick = () => { SOM.tocar('fecha'); try { ['devo-sis-comecou', 'devo-sis-aviso', 'devo-dk-janelas', 'devo-v3-tela'].forEach(k => sessionStorage.removeItem(k)) } catch {} PONTE.sair() };
 
       // o tema pode mudar pela barra de cima: o rádio acompanha
-      const temaFora = () => { const v = aparelho ? 'aparelho' : temaPref(); el.querySelectorAll('[data-grupo="tema"] button').forEach(b => { const on = b.dataset.v === v; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1 }) };
+      const temaFora = () => { const v = temaPref(); el.querySelectorAll('[data-grupo="tema"] button').forEach(b => { const on = b.dataset.v === v; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1 }) };
       document.addEventListener('tema', temaFora);
-      return () => { PG.solta(); clearTimeout(tAp); timers.forEach(f => f()); document.removeEventListener('som', somFora); document.removeEventListener('ponte', pintaN); document.removeEventListener('tema', temaFora); document.removeEventListener('tempo', pintaTempo); cel.removeEventListener('change', pintaInterface) };
+      return () => { PG.solta(); timers.forEach(f => f()); document.removeEventListener('som', somFora); document.removeEventListener('ponte', pintaN); document.removeEventListener('tema', temaFora); document.removeEventListener('tempo', pintaTempo); cel.removeEventListener('change', pintaInterface) };
     }
   };
 })();

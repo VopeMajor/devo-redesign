@@ -48,7 +48,7 @@
     Object.assign(CIC, { ciclo: d.ciclo.premios.map(Z.deRec), rev: d.ciclo.rev });
     C.CASA.splice(0, C.CASA.length, ...AJ.filter(a => a.area === 'confeccao')); ONDE.forEach(([, , l, area], i) => C.AREAS[i][2] = [...l.map(([ir, n, s]) => ({ ir, n, s })), ...(area === 'calendario' ? [CIC] : area === 'conflito' ? [TMP] : []), ...AJ.filter(a => a.area === area)]);
     junta(C.RECEITAS, d.receitas.map(r => ({ id: r.id, mat: r.materiais, res: r.resultado, t: r.minutos, e: r.espera, on: r.ativa, rev: r.rev })));
-    junta(C.ANUN, d.anuncios.map(a => ({ id: a.id, t: a.titulo, x: a.texto, app: a.app || '', ate: a.ate || '', rev: a.rev })));
+    junta(C.ANUN, d.anuncios.map(a => ({ id: a.id, t: a.titulo, x: a.texto, app: a.app || '', ate: a.ate || '', foto: a.foto || '', rev: a.rev })));
     C.QUADRO.splice(0, C.QUADRO.length, ...d.quadro.map(a => ({ k: a.kicker, t: a.titulo, x: a.texto, app: a.app || '', arte: a.arte || '' })));
   });
   poe('temporadas', d => { C.HOJE = d.hoje; junta(C.TEMPS, d.temporadas.map(t => ({ id: t.id, n: t.numero, ini: t.inicio, fim: t.fim, st: t.encerrada ? 'fim' : t.inicio <= d.hoje ? 'on' : 'vem', gente: t.afiliados, karma: t.karma, rev: t.rev }))) });

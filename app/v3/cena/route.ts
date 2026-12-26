@@ -1,3 +1,4 @@
+import { scriptDosApresentados, scriptDoTema, temaDaConta } from '@/lib/devo/tema-server'
 import { getCurrentPlayer } from '@/app/actions/player'
 import { podeVerV3 } from '@/lib/devo/v3-acesso'
 import { V3_CENA_CSS, V3_CENA_JS, V3_FONTES } from '@/lib/devo/v3-quadro'
@@ -8,10 +9,9 @@ export const dynamic = 'force-dynamic'
  * A cena em pixel do DEVO v3 (os cômodos da Casa), num quadro por cima do Sistema (components/v3/v3-app.tsx). `?c=` diz o
  * cômodo e `?visita` começa a visita da noite. Fica atrás do login e do cargo como a página /v3.
  */
-const TEMA = `try{if(new URLSearchParams(location.search).has('foto'))document.documentElement.classList.add('foto');const t=localStorage.getItem('devo-sis-tema');document.documentElement.dataset.tema=t==='claro'||t==='escuro'?t:matchMedia('(prefers-color-scheme: light)').matches?'claro':'escuro'}catch(e){}`
 
-const HTML = `<!doctype html>
-<html lang="pt-BR" data-tema="escuro">
+const HTML = (tema: string) => `<!doctype html>
+<html lang="pt-BR" data-tema="claro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -21,7 +21,7 @@ const HTML = `<!doctype html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${V3_FONTES.replace(/&/g, '&amp;')}">
 ${V3_CENA_CSS.map((f) => `<link rel="stylesheet" href="${f}">`).join('\n')}
-<script>${TEMA}</script>
+<script>${tema}</script>
 </head>
 <body class="quarto">
 <header class="barra-q">
@@ -60,5 +60,7 @@ ${V3_CENA_JS.map((f) => `<script src="${f}"></script>`).join('\n')}
 export async function GET() {
   const player = await getCurrentPlayer()
   if (!player || !podeVerV3(player.role)) return new Response('Não encontrado.', { status: 404 })
-  return new Response(HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'SAMEORIGIN' } })
+  const [daConta, apresentados] = await Promise.all([temaDaConta(player.id), scriptDosApresentados(player.id)])
+  const tema = scriptDoTema(player.id, daConta) + apresentados
+  return new Response(HTML(tema), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'SAMEORIGIN' } })
 }

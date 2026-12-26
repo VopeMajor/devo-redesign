@@ -5,10 +5,13 @@
  */
 import type { AppId } from './types'
 
-export type AnuncioConfig = { id: string; titulo: string; texto: string; app: AppId | null; ate: string | null }
+export type AnuncioConfig = { id: string; titulo: string; texto: string; app: AppId | null; ate: string | null; /** A foto (anuncio_fotos), se tiver. */ foto?: string | null }
 export type Anuncio = { id: string; kicker: string; titulo: string; texto: string; app: AppId | null; arte?: string | null }
 export type AnunciosPayload = { anuncios: Anuncio[]; podeEditar: boolean; config?: AnuncioConfig[] }
 
+/** O id da foto vem do conteúdo dela. */
+export const FOTO_RE = /^[a-f0-9]{32}$/
+export const urlFoto = (id: string | null | undefined) => (id ? `/api/anuncios/foto?id=${id}` : null)
 export const ANUNCIO_LIMITES = { titulo: 60, texto: 160, max: 8 } as const
 /** Apps que um anúncio pode abrir ao toque. */
 export const ANUNCIO_APPS: [AppId, string][] = [
@@ -35,6 +38,7 @@ export function lerAnuncios(raw: unknown): AnuncioConfig[] {
       texto: String(x.texto ?? '').trim().slice(0, ANUNCIO_LIMITES.texto),
       app: typeof x.app === 'string' && apps.has(x.app) ? (x.app as AppId) : null,
       ate: typeof x.ate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.ate) ? x.ate : null,
+      foto: typeof x.foto === 'string' && FOTO_RE.test(x.foto) ? x.foto : null,
     }))
     .filter((a) => a.titulo)
     .slice(0, ANUNCIO_LIMITES.max)

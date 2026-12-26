@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "provisorio": true,
-  "nota": "EXEMPLO PROVISÓRIO: 1 torre principal (nome/NPC/essência a definir pelo dono) e 3 secundárias (Imperador/Galo, Observatório/Coruja, Picadeiro/Javali) com andares de placeholder. Guia: docs/redesign/TORRES.md",
+  "nota": "EXEMPLO PROVISÓRIO: 1 torre principal (nome/NPC/essência a definir) e 3 secundárias (Imperador/Galo, Observatório/Coruja, Picadeiro/Javali) com andares de placeholder. Guia: docs/redesign/TORRES.md",
   "cenario": {
     "ilha": {
       "arquivo": "/images/torres/mapa/ilha",
@@ -56,15 +56,15 @@
       "nome": "[PROVISÓRIO] Torre da Ruptura",
       "tipo": "principal",
       "tema": "Campanha",
-      "descricao": "A torre da trama principal. Nome, NPC e essência ainda a definir pelo dono. Alguns andares só abrem para quem trouxer chaves das torres secundárias.",
+      "descricao": "A torre da trama principal. Alguns andares só abrem para quem trouxer chaves das torres secundárias.",
       "npc": {
         "id": "desconhecido",
         "nome": "???",
-        "titulo": "NPC a definir pelo dono"
+        "titulo": "até o rup fazer algo zzz.."
       },
       "essencia": {
         "item": "essencia:campanha",
-        "nome": "Essência da Ruptura (provisória)"
+        "nome": "Essência da Ruptura"
       },
       "custoBase": 1,
       "arte": "agulha",
@@ -81,7 +81,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 1º andar da torre principal ainda não escrito pelo dono."
+              "texto": "até o rup fazer algo zzz.."
             }
           ],
           "resumo": "Placeholder: o primeiro andar da campanha."
@@ -92,7 +92,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 2º andar da torre principal ainda não escrito pelo dono."
+              "texto": "até o rup fazer algo zzz.."
             }
           ],
           "requisitos": {
@@ -111,7 +111,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 3º andar da torre principal ainda não escrito pelo dono."
+              "texto": "até o rup fazer algo zzz.."
             }
           ],
           "requisitos": {
@@ -134,7 +134,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 4º andar da torre principal ainda não escrito pelo dono."
+              "texto": "até o rup fazer algo zzz.."
             }
           ]
         },
@@ -144,7 +144,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 5º andar da torre principal ainda não escrito pelo dono."
+              "texto": "até o rup fazer algo zzz.."
             }
           ],
           "requisitos": {
@@ -166,7 +166,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 6º andar da torre principal ainda não escrito pelo dono."
+              "texto": "até o rup fazer algo zzz.."
             }
           ]
         },
@@ -176,7 +176,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 7º andar da torre principal ainda não escrito pelo dono."
+              "texto": "até o rup fazer algo zzz.."
             }
           ],
           "requisitos": {
@@ -278,7 +278,7 @@
             {
               "tipo": "fala",
               "pose": "malicia",
-              "texto": "[PROVISÓRIO] Diálogo do 1º andar da Torre do Imperador ainda não escrito pelo dono."
+              "texto": "até o rup fazer algo zzz.."
             },
             {
               "tipo": "sistema",
@@ -293,7 +293,7 @@
             {
               "tipo": "fala",
               "pose": "desdem",
-              "texto": "[PROVISÓRIO] Diálogo do 2º andar ainda não escrito."
+              "texto": "até o rup fazer algo zzz.."
             }
           ]
         },
@@ -304,7 +304,7 @@
             {
               "tipo": "fala",
               "pose": "riso",
-              "texto": "[PROVISÓRIO] Diálogo do 3º andar ainda não escrito."
+              "texto": "até o rup fazer algo zzz.."
             }
           ]
         },
@@ -314,7 +314,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 4º andar ainda não escrito."
+              "texto": "até o rup fazer algo zzz.."
             }
           ]
         },
@@ -324,7 +324,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 5º andar ainda não escrito."
+              "texto": "até o rup fazer algo zzz.."
             }
           ]
         }
@@ -396,7 +396,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 1º andar do Observatório ainda não escrito."
+              "texto": "até o rup fazer algo zzz.."
             }
           ]
         },
@@ -406,7 +406,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 2º andar ainda não escrito."
+              "texto": "até o rup fazer algo zzz.."
             }
           ]
         },
@@ -416,7 +416,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 3º andar ainda não escrito."
+              "texto": "até o rup fazer algo zzz.."
             }
           ]
         },
@@ -426,7 +426,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 4º andar ainda não escrito."
+              "texto": "até o rup fazer algo zzz.."
             }
           ]
         },
@@ -436,7 +436,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 5º andar ainda não escrito."
+              "texto": "até o rup fazer algo zzz.."
             }
           ]
         }
@@ -509,7 +509,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 1º andar do Picadeiro ainda não escrito."
+              "texto": "até o rup fazer algo zzz.."
             }
           ]
         },
@@ -519,7 +519,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 2º andar ainda não escrito."
+              "texto": "até o rup fazer algo zzz.."
             }
           ]
         },
@@ -529,7 +529,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 3º andar ainda não escrito."
+              "texto": "até o rup fazer algo zzz.."
             }
           ]
         },
@@ -539,7 +539,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 4º andar ainda não escrito."
+              "texto": "até o rup fazer algo zzz.."
             }
           ]
         },
@@ -549,7 +549,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 5º andar ainda não escrito."
+              "texto": "até o rup fazer algo zzz.."
             }
           ]
         },
@@ -559,7 +559,7 @@
           "cena": [
             {
               "tipo": "fala",
-              "texto": "[PROVISÓRIO] Diálogo do 6º andar ainda não escrito."
+              "texto": "até o rup fazer algo zzz.."
             }
           ]
         }

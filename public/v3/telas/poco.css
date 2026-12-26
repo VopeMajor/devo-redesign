@@ -10,7 +10,7 @@
 :where(.t-poco) .fundo-lista .nota{font-size:13px;color:var(--texto2);margin:12px 0 0;line-height:1.5}
 
 :where(.t-poco) .poco-centro{display:flex;flex-direction:column;align-items:center;min-width:0}
-:where(.t-poco) .abismo .sobe{position:absolute;left:50%;top:52%;z-index:25;width:22%;aspect-ratio:3/4;transform:translate(-50%,-50%) scale(.1);opacity:0;display:grid;place-items:center;filter:drop-shadow(0 0 22px var(--rc,var(--fio)))}
+:where(.t-poco) .abismo .sobe{position:absolute;left:50%;top:52%;z-index:25;width:22%;aspect-ratio:3/4;transform:translate(-50%,-50%) scale(.1);opacity:0;display:grid;place-items:center;filter:drop-shadow(0 0 5px rgba(255,238,204,.85)) drop-shadow(0 0 20px rgba(255,214,140,.5))}
 :where(.t-poco) .abismo .sobe.vem{animation:emerge 1.1s var(--ease) forwards}
 @keyframes emerge{0%{transform:translate(-50%,-10%) scale(.1);opacity:0}60%{opacity:1}100%{transform:translate(-50%,-62%) scale(1);opacity:1}}
 :where(.t-poco) .abismo .sobe img{width:100%;height:100%;object-fit:contain}
@@ -106,7 +106,6 @@ html[data-tema="claro"] .t-poco{--m1:#b9af9e;--m2:#696359;--m3:#333236}
 /* a água agora mora dentro da última fiada: centrada nos anéis por construção */
 
 /* o balde: desce até a água, respinga, e sobe devagar com o prêmio aceso dentro (ou pingando, se for lixo) */
-@keyframes raioBalde{from{scale:.85 .8}to{scale:1 1.08}}
 @keyframes pingo{0%{translate:0 0;opacity:1}100%{translate:0 26px;opacity:0}}
 
 /* ===== o Poço ligado ao jogo: moedas, balde, chances, letreiro e selo ===== */
@@ -284,18 +283,13 @@ html[data-tema="claro"] .t-poco{--po-f:url(../img-poco/poco-c.webp);--po-r:url(.
 .t-poco .poco-arte .braco{left:calc(1190*var(--u));top:calc(560*var(--u));width:calc(250*var(--u));height:calc(240*var(--u));background:var(--po-m) 50%/100% 100% no-repeat}
 /* a luz da água respira; mais forte quando o balde desce ou traz alguma coisa */
 .t-poco .poco-arte .brilho{left:calc(640*var(--u));top:calc(700*var(--u));width:calc(800*var(--u));height:calc(560*var(--u));background:radial-gradient(50% 32% at 50% 54%,rgba(var(--po-luz),.42),rgba(var(--po-luz),.12) 55%,transparent);animation:poBrilho 4.8s ease-in-out infinite}
-.t-poco .poco-arte .aceso{left:calc(560*var(--u));top:calc(440*var(--u));width:calc(960*var(--u));height:calc(900*var(--u));background:radial-gradient(50% 50% at 50% 60%,color-mix(in srgb,var(--rc) 60%,transparent),transparent 72%);opacity:0;transition:opacity .5s var(--ease)}
-.t-poco .abismo.desce .aceso{opacity:.35}.t-poco .abismo.cheio .aceso{opacity:.4}.t-poco .abismo.subindo:not(.lixo) .aceso{opacity:.95}
 @keyframes poBrilho{50%{opacity:.5}}
-.t-poco .poco-arte .fagulhas{left:calc(760*var(--u));top:calc(600*var(--u));width:calc(560*var(--u));height:calc(420*var(--u));overflow:hidden;-webkit-mask:linear-gradient(0deg,transparent,#000 16% 45%,transparent);mask:linear-gradient(0deg,transparent,#000 16% 45%,transparent)}
-.t-poco .fagulhas::before{content:"";position:absolute;inset:0 0 -100%;--g:rgba(var(--po-luz),1);background:radial-gradient(circle 1.3px at 14% 20%,var(--g) 60%,transparent),radial-gradient(circle 1px at 33% 66%,var(--g) 60%,transparent),radial-gradient(circle 1.6px at 52% 12%,var(--g) 60%,transparent),radial-gradient(circle 1px at 70% 48%,var(--g) 60%,transparent),radial-gradient(circle 1.4px at 86% 80%,var(--g) 60%,transparent);background-size:100% 50%;animation:poFagulha 11s linear infinite}
-@keyframes poFagulha{to{transform:translateY(-50%)}}
 /* a boca: o que desce some atrás da borda de pedra */
 .t-poco .corda{left:calc(712*var(--u));top:calc(566*var(--u));width:calc(656*var(--u));height:calc(482*var(--u));overflow:hidden;border-radius:0 0 50% 50%/0 0 9.4% 9.4%}
 .t-poco .corda .vai{transition:translate .9s var(--ease);position:absolute;left:50%;top:0;width:calc(214*var(--u));margin-left:calc(-107*var(--u));transform-origin:50% 0}
 .t-poco .corda .cadeia{position:absolute;left:50%;top:calc(-612*var(--u));width:calc(39*var(--u));height:calc(780*var(--u));translate:-50% 0;background:var(--po-c) 50% 100%/100% auto no-repeat}
 .t-poco .corda .balde{position:absolute;left:0;top:calc(150*var(--u));width:100%;aspect-ratio:48/58;background:var(--po-b,url(../img-poco/balde-madeira.webp)) 50%/100% 100% no-repeat}
-.t-poco .corda .balde svg{display:block;width:100%;overflow:visible}.t-poco .raio .nev{filter:blur(1.6px)}
+.t-poco .corda .balde svg{display:block;width:100%;overflow:visible}
 .t-poco .abismo[data-balde="ferro"]{--po-b:url(../img-poco/balde-ferro.webp)}.t-poco .abismo[data-balde="cobre"]{--po-b:url(../img-poco/balde-cobre.webp)}.t-poco .abismo[data-balde="prata"]{--po-b:url(../img-poco/balde-prata.webp)}
 .t-poco .corda .pende{animation:poBalanca 5.2s ease-in-out infinite;transform-origin:50% 0}
 @keyframes poBalanca{0%,100%{rotate:-1.1deg}50%{rotate:1.1deg}}
@@ -303,23 +297,10 @@ html[data-tema="claro"] .t-poco{--po-f:url(../img-poco/poco-c.webp);--po-r:url(.
 .t-poco .abismo.desce .vai{translate:0 calc(400*var(--u));transition:translate 1.1s cubic-bezier(.45,0,.7,.4)}
 .t-poco .abismo.cheio .vai{translate:0 calc(400*var(--u))}
 .t-poco .abismo.subindo .vai{transition:translate 1.3s cubic-bezier(.2,.65,.25,1)}
-.t-poco .corda :is(.raio,.boca-luz,.boca-agua,.pingos){opacity:0}
-.t-poco .abismo.cheio .boca-luz{opacity:.55}
-.t-poco .abismo.subindo:not(.lixo) .boca-luz{opacity:1;transition:opacity .4s var(--ease) .3s}
-.t-poco .abismo.subindo:not(.lixo) .raio{opacity:.9;transform-box:fill-box;transform-origin:50% 100%;animation:raioBalde 1.1s ease-in-out .3s infinite alternate;transition:opacity .5s var(--ease) .3s}
+.t-poco .corda :is(.boca-agua,.pingos){opacity:0}
 .t-poco .abismo.subindo.lixo .boca-agua{opacity:.9}.t-poco .abismo.subindo.lixo .pingos{opacity:1}
 .t-poco .abismo.subindo.lixo .pingos circle{transform-box:fill-box;animation:pingo .7s ease-in infinite}.t-poco .abismo.subindo.lixo .pingos circle:nth-child(2){animation-delay:.25s}.t-poco .abismo.subindo.lixo .pingos circle:nth-child(3){animation-delay:.5s}
 /* a água: anéis deitados na perspectiva da gravura, e o respingo do que cai */
-.t-poco .tona{position:absolute;left:50%;top:calc(446*var(--u));width:0;height:0}
-.t-poco .tona i{position:absolute;left:calc(-150*var(--u));top:calc(-19*var(--u));width:calc(300*var(--u));height:calc(38*var(--u));border-radius:50%;border:1.2px solid rgba(var(--po-luz),.9);opacity:0}
-.t-poco .tona .on{animation:poOnda 4.8s ease-out infinite}.t-poco .tona .on+.on{animation-delay:2.4s}
-@keyframes poOnda{0%{scale:.25;opacity:.8}100%{scale:1.9;opacity:0}}
-.t-poco .abismo.desce .tona .on{animation-duration:1.5s}
-.t-poco .abismo.toca .tona .re{border-width:2px;animation:poRespingo .75s ease-out both}.t-poco .abismo.toca .tona .re+.re{animation-delay:.14s}
-@keyframes poRespingo{0%{scale:.12;opacity:1}100%{scale:2;opacity:0}}
-.t-poco .tona b{position:absolute;left:0;top:0;width:calc(7*var(--u));height:calc(7*var(--u));min-width:3px;min-height:3px;border-radius:50%;background:rgba(var(--po-luz),1);opacity:0}
-.t-poco .abismo.toca .tona b{animation:poGota .62s cubic-bezier(.2,.6,.5,1) both}
-@keyframes poGota{0%{transform:none;opacity:1}55%{transform:translate(calc(var(--x)*var(--u)*.6),calc(var(--y)*var(--u)));opacity:1}100%{transform:translate(calc(var(--x)*var(--u)),calc(10*var(--u)));opacity:0}}
 /* a moeda: gira no ar e entra na água */
 .t-poco .po-cai{position:absolute;z-index:4;left:calc(50% + (1046 - 1038)*var(--u));top:calc(50% + (1004 - 745)*var(--u));width:34px;margin:-17px;animation:poCai .66s cubic-bezier(.45,0,.85,.6) both;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
 @media (min-width:761px){.t-poco .po-cai{width:52px;margin:-26px}}
@@ -329,7 +310,7 @@ html[data-tema="claro"] .t-poco{--po-f:url(../img-poco/poco-c.webp);--po-r:url(.
 @media (max-width:1300px) and (min-width:761px){.t-poco .abismo{--pw:min(680px,calc((100vh - 300px)*1.28))}}
 @media (max-width:760px){.t-poco .abismo{--pw:min(118vw,calc((100dvh - 500px)*1.72));height:calc(var(--pw)*.60)}.t-poco .poco-centro{overflow:visible}}
 .t-poco .poco-centro .mostrador{margin-top:0}
-@media (prefers-reduced-motion:reduce){.t-poco .abismo :is(.brilho,.fagulhas,.pende,.on,.re,b,.raio,.pingos circle),.t-poco .fagulhas::before,.t-poco .roda i::before{animation:none!important;transition:none!important}.t-poco .tona .on:first-child{opacity:.4}.t-poco .abismo .vai.vai{transition:none}.t-poco .fagulhas{display:none}}
+@media (prefers-reduced-motion:reduce){.t-poco .abismo :is(.brilho,.pende,.pingos circle),.t-poco .roda i::before{animation:none!important;transition:none!important}.t-poco .abismo .vai.vai{transition:none}}
 /* celular deitado: o poço de um lado, a manivela do outro; a sonda vem embaixo */
 @media (max-height:520px) and (orientation:landscape) and (min-width:761px){
   .t-poco .po-mais span small{white-space:nowrap}
@@ -351,4 +332,7 @@ html[data-tema="claro"] .t-poco{--po-f:url(../img-poco/poco-c.webp);--po-r:url(.
 .t-poco .mostrador::before{content:"";position:absolute;inset:-9%;background:var(--m2,#e4dac8);-webkit-mask:url(../gravura/aro-tinta.webp) 50%/100% no-repeat;mask:url(../gravura/aro-tinta.webp) 50%/100% no-repeat}
 .t-poco .mostrador::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:50%;background:radial-gradient(closest-side,#121215 92%,transparent)}html[data-tema="claro"] .t-poco .mostrador::after{background:radial-gradient(closest-side,#f4f2ee 92%,transparent)}
 /* com uma janela por cima ou em outra página, o poço descansa */
-[inert] .t-poco .abismo :is(.brilho,.pende,.on),[inert] .t-poco .fagulhas::before,.t-poco .poco-centro[inert] :is(.brilho,.pende,.on),.t-poco .poco-centro[inert] .fagulhas::before{animation-play-state:paused!important}
+[inert] .t-poco .abismo :is(.brilho,.pende),.t-poco .poco-centro[inert] :is(.brilho,.pende){animation-play-state:paused!important}
+
+/* a água, os respingos e os fios de luz (telas/poco-agua.js): um desenho atrás do balde, outro na frente */
+.t-poco .poco-arte .agua{left:calc(500*var(--u));top:calc(130*var(--u));width:calc(1080*var(--u));height:calc(930*var(--u))}

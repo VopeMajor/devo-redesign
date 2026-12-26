@@ -215,6 +215,8 @@ function arteDoPremio(a: { itemKey: string | null; cardId: string | null; imagem
   if (a.imagem && /^\/(api|images)\//.test(a.imagem)) return a.imagem
   if (a.cardId) return arteDaCarta(a.cardId)?.src ?? null
   const k = a.itemKey ?? ''
+  const peca = /^cosmetico:personagem-([a-z-]+)$/.exec(k)
+  if (peca) return `/images/cosmeticos/personagem/${peca[1]}-256.webp`
   const kind = k.startsWith('pacote:') ? 'pacote' : k.startsWith('essencia:') ? 'essencia' : k.startsWith('dracma_') ? 'moeda' : k.includes('fragmento') ? 'fragmento' : 'outro'
   return k ? arteDoItem({ key: k, kind: kind as ItemKind, meta: {} }) : null
 }
@@ -347,7 +349,7 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
   mapa: async () => {
     const m = await pede<CasaMapaPayload>('/api/casa/mapa')
     if (!m.liberado) return m
-    return { liberado: true, ap: m.boneco ?? bonecoInicial(m.aparencia, null), novo: !m.boneco && !m.aparencia, espelhoUsado: m.espelhoUsado, custo: ESPELHO_MINUTOS, reserva: m.reserva, etapa: m.equipe ? 3 : m.etapa, visita: m.simon?.resultado === 'atendeu' ? null : ('simon' as const), timeDeltaMs: m.timeDeltaMs }
+    return { liberado: true, ap: m.boneco ?? bonecoInicial(m.aparencia, null), novo: !m.boneco && !m.aparencia, espelhoUsado: m.espelhoUsado, custo: ESPELHO_MINUTOS, reserva: m.reserva, pecas: m.pecas ?? [], etapa: m.equipe ? 3 : m.etapa, visita: m.simon?.resultado === 'atendeu' ? null : ('simon' as const), timeDeltaMs: m.timeDeltaMs }
   },
   catedral: () => pede<CatedralPayload>('/api/catedral'),
   corporacoes: () => pede<CorpPayload>('/api/corporacoes'),
@@ -361,11 +363,11 @@ type Alvo = { tipo: 'diario' } | { tipo: 'evento'; eventoId: string }
 type Aviso = { id: string; app: string; titulo: string; corpo: string; tom?: string; em: number; visita: boolean }
 
 /** `capa`: o v3 está aberto a todos, e sair volta para a página inicial com `?capa` (sem ela, a página inicial traria de volta para cá). */
-export function V3App({ capa = false, ...props }: { capa?: boolean; initialPlayerName: string | null; initialCharacterName: string | null; initialSave: SaveData | null }) {
+export function V3App({ capa = false, tema = null, ...props }: { capa?: boolean; tema?: 'claro' | 'escuro' | 'aparelho' | null; initialPlayerName: string | null; initialCharacterName: string | null; initialSave: SaveData | null }) {
   return (
     <DevoProvider {...props}>
       <NarrativaHost cartaoFlutuante={false} cerimoniaPropria cenasDeFora={CHAMADAS}>
-        <Palco capa={capa} />
+        <Palco capa={capa} tema={tema} />
       </NarrativaHost>
       <ArcadeUnlock propria />
       {props.initialPlayerName && <ResgateCartas />}
@@ -374,7 +376,7 @@ export function V3App({ capa = false, ...props }: { capa?: boolean; initialPlaye
   )
 }
 
-function Palco({ capa }: { capa: boolean }) {
+function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'aparelho' | null }) {
   useDevoEngine()
   const { state, dispatch, notify } = useDevo()
   const acesso = useAcesso()
@@ -1475,6 +1477,18 @@ function Palco({ capa }: { capa: boolean }) {
           return { ok: false, erro: 'Sem resposta do servidor. Confira a conexão.' }
         }
       },
+      /** Paga o Tempo de um penteado ou acessório trancado. O número do pedido fica com a tela: repetir não cobra duas vezes. */
+      peca: async (peca: string, idem: string) => {
+        const manda = () => comPrazo('/api/casa/mapa', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'peca.desbloquear', peca, idem }) })
+        try {
+          const { r, j } = await manda().catch(manda)
+          if (!r.ok || !j?.ok) return { ok: false, erro: j?.error ?? 'Não deu para desbloquear agora. Tente de novo.' }
+          if (j.timeDeltaMs) dispatch({ type: 'ADD_TIME', ms: j.timeDeltaMs })
+          return { ok: true, minutos: Number(j.minutos) || 0 }
+        } catch {
+          return { ok: false, erro: 'Sem resposta do servidor. Confira a conexão.' }
+        }
+      },
       /** Uma cena da história encenada na Casa: o servidor guarda o passo e as escolhas e entrega o que elas valem. */
       dialogo: async (c: { op: string; cena: string; id?: string; opcao?: number; passo?: number }) => {
         if (!CENAS_V3.has(c.cena)) return { ok: false, erro: 'Cena desconhecida.' }
@@ -1629,14 +1643,14 @@ function Palco({ capa }: { capa: boolean }) {
 
   /* ---- a espera: some com o Sistema de pé; se ele não vier, oferece uma saída ---- */
   const [demora, setDemora] = useState(false)
-  const [claro, setClaro] = useState(false)
+  const [claro, setClaro] = useState(tema !== 'escuro')
   useLayoutEffect(() => {
-    let t: string | null = null
+    let t: string | null = tema
     try {
-      t = localStorage.getItem('devo-sis-tema')
+      t ??= localStorage.getItem('devo-sis-tema')
     } catch {}
-    setClaro(t === 'claro' || (t !== 'escuro' && matchMedia('(prefers-color-scheme: light)').matches))
-  }, [])
+    setClaro(t === 'aparelho' ? !matchMedia('(prefers-color-scheme: dark)').matches : t !== 'escuro')
+  }, [tema])
   useEffect(() => {
     if (pronto) return
     const t = window.setTimeout(() => setDemora(true), ESPERA_MS)

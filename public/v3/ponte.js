@@ -10,7 +10,7 @@
   const cru = s => String(s ?? '').replace(/&(?:amp|lt|gt|quot|#39);/g, c => V[c]);
   // arte de evento: caminho do próprio jogo ou endereço https, sem nada que saia de um url() ou de um atributo
   const LEVE = { '/images/cards-spread.png': '/images/cards-spread-1024.webp' };   // PNG antigo e pesado: aqui usa a cópia leve
-  const arte = (v, lado) => { let u = cru(v); u = LEVE[u] || u; if (!/^(\/images\/|https:\/\/)[^\s"'()<>\\]+$/.test(u)) return null; return limpa(lado && u[0] === '/' ? u.replace(/-(256|512|768|1024)\.webp$/, `-${lado}.webp`) : u) };
+  const arte = (v, lado) => { let u = cru(v); u = LEVE[u] || u; if (!/^(\/images\/|\/api\/anuncios\/foto\?id=|https:\/\/)[^\s"'()<>\\]+$/.test(u)) return null; return limpa(lado && u[0] === '/' ? u.replace(/-(256|512|768|1024)\.webp$/, `-${lado}.webp`) : u) };
   let votosEm = -1, votos = [];
   const JANELA = Math.random().toString(36).slice(2);   // cada janela lê a sua conversa
   const PONTE = window.PONTE = {
@@ -36,7 +36,7 @@
     corp: async c => { const r = limpa(await P.corp(c)); PONTE.d = limpa(P.estado()); return r },
     catedral: async c => limpa(await P.catedral(c)), torre: async c => limpa(await P.torre(c)),
     visita: async c => { const r = limpa(await P.visita(c)); PONTE.d = limpa(P.estado()); return r },
-    boneco: async ap => { const r = limpa(await P.boneco(ap)); PONTE.d = limpa(P.estado()); return r }, dialogo: async c => { const r = limpa(await P.dialogo(c)); PONTE.d = limpa(P.estado()); return r },
+    boneco: async ap => { const r = limpa(await P.boneco(ap)); PONTE.d = limpa(P.estado()); return r }, peca: async (k, idem) => { const r = limpa(await P.peca(k, idem)); PONTE.d = limpa(P.estado()); return r }, dialogo: async c => { const r = limpa(await P.dialogo(c)); PONTE.d = limpa(P.estado()); return r },
     votos: () => { if (PONTE.d.votosEm !== votosEm) { votos = limpa(P.votos()); votosEm = PONTE.d.votosEm } return votos },
     voto: async c => { const r = limpa(await P.voto(c)); PONTE.d = limpa(P.estado()); return r },
     checkin: async alvo => { const r = limpa(await P.checkin(alvo)); PONTE.d = limpa(P.estado()); return r }, recarrega: q => P.recarrega(q),

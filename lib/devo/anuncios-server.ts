@@ -1,6 +1,6 @@
 import 'server-only'
 import { pool } from '@/lib/db'
-import { type Anuncio, type AnunciosPayload, lerAnuncios } from './anuncios'
+import { type Anuncio, type AnunciosPayload, FOTO_RE, lerAnuncios, urlFoto } from './anuncios'
 import { eventosProximos } from './calendario-server'
 import { can } from './cargos'
 import { run } from './fundacao-db'
@@ -18,7 +18,7 @@ export async function getAnuncios(playerId: string): Promise<AnunciosPayload> {
     run<{ hoje: string }>(pool, "SELECT to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date, 'YYYY-MM-DD') AS hoje"),
   ])
   const config = lerAnuncios(cfg?.value)
-  const proprios: Anuncio[] = config.filter((a) => !a.ate || a.ate >= hoje).map((a) => ({ id: `o-${a.id}`, kicker: 'Anúncio', titulo: a.titulo, texto: a.texto, app: a.app }))
+  const proprios: Anuncio[] = config.filter((a) => !a.ate || a.ate >= hoje).map((a) => ({ id: `o-${a.id}`, kicker: 'Anúncio', titulo: a.titulo, texto: a.texto, app: a.app, arte: urlFoto(a.foto) }))
   const vistos = new Set<string>()
   const doCalendario: Anuncio[] = []
   for (const e of eventos) {
@@ -28,6 +28,13 @@ export async function getAnuncios(playerId: string): Promise<AnunciosPayload> {
   }
   const podeEditar = can(ator, 'config.editar')
   return { anuncios: [...proprios, ...doCalendario].slice(0, 8), podeEditar, ...(podeEditar ? { config } : {}) }
+}
+
+/** A foto de um anúncio, para quem está no jogo. */
+export async function fotoDoAnuncio(id: unknown): Promise<Buffer | null> {
+  if (typeof id !== 'string' || !FOTO_RE.test(id)) return null
+  const [r] = await run<{ dados: Buffer }>(pool, 'SELECT dados FROM anuncio_fotos WHERE id = $1', [id])
+  return r?.dados ?? null
 }
 
 export async function salvarAnuncios(atorId: string, valor: unknown) {
