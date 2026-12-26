@@ -58,7 +58,7 @@ html[data-tema="claro"] .gt-m:not(.presa) .gt-c{color:#4a463f;background:radial-
 .gt.sai .gt-alvo.gt-alvo{animation:gtGuarda .32s .28s both}@keyframes gtGuarda{35%{transform:scale(1.2);opacity:1}to{transform:scale(.8);opacity:0}}
 .gt.ja,.gt.ja::before{opacity:0;transition:opacity .22s}
 /* o chamado: os quadradinhos dão uma volta de tempos em tempos, até a pessoa abrir o painel */
-.gt-chama :is(#inTudo,#btTudo) .qd{animation:gtChama 9s 2s var(--ease) infinite}
+.gt-chama :is(#inTudo,#btTudo) .qd{animation:gtChama 9s 2s var(--ease) 4}
 .gt-chama :is(#inTudo,#btTudo) .q2{animation-delay:2.09s}.gt-chama :is(#inTudo,#btTudo) .q3{animation-delay:2.27s}.gt-chama :is(#inTudo,#btTudo) .q4{animation-delay:2.18s}
 @keyframes gtChama{0%{transform:none}4%{transform:scale(.72)}9%{transform:scale(1.16) rotate(90deg)}13%,99.9%{transform:rotate(90deg)}100%{transform:none}}
 /* o painel que nasce do guia: as telas entram em cascata */
@@ -68,3 +68,4 @@ html[data-tema="claro"] .gt-m:not(.presa) .gt-c{color:#4a463f;background:radial-
 @media (max-height:520px) and (orientation:landscape){.gt-j{padding:16px 22px 14px;width:320px}.gt-j h2{font-size:20px}.gt-j p{font-size:14px}.gt-j .botoes{margin-top:10px}}
 .gt.justo .gt-j{padding:14px 20px 12px;width:304px}.gt.justo .gt-j h2{font-size:20px}.gt.justo .gt-j p{font-size:14px;line-height:1.32}.gt.justo .gt-j .sis-div{margin:5px auto}.gt.justo .gt-j .botoes{margin-top:9px}
 @media (prefers-reduced-motion:reduce){.gt,.gt *,.gt::before,.gt-alvo::before,.gt-alvo::after,.gt-chama .qd.qd,.dk-m.cascata .dk-c li{animation:none!important;transition:none!important}.gt-c img{animation:none!important}}
+.gt.miudo .gt-m{gap:5px}.gt.miudo .gt-m b{font-size:11px;padding:1px 3px}

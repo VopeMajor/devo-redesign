@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS carta_fotos (
   enviada_por uuid REFERENCES players(id) ON DELETE SET NULL,
   enviada_em timestamptz NOT NULL DEFAULT now()
 );
+-- a mesma foto em 256 px de largura, para as listas de cartas não baixarem a grande
+ALTER TABLE carta_fotos ADD COLUMN IF NOT EXISTS mini bytea CHECK (octet_length(mini) <= 60000);
 
 -- 2. As cartas. Sem publicada_em = rascunho, só a Mesa vê. Depois de entrar no jogo a carta não sai mais (alguém pode ter uma):
 --    dá para mudar o que está escrito e tirá-la dos sorteios.

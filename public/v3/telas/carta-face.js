@@ -14,7 +14,7 @@
   };
   const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n] || IC.rosa}</svg>`;
   const z = (x0, y0, x1, y1, cls, h) => `<div class="cp-z ${cls}" style="left:${(x0 / 8.5).toFixed(2)}%;top:${(y0 / 18.5).toFixed(2)}%;width:${((x1 - x0) / 8.5).toFixed(2)}%;height:${((y1 - y0) / 18.5).toFixed(2)}%">${h}</div>`;
-  const cel = (x0, y0, x1, y1, rot, i, v) => z(x0, y0, x1, y1, 'cel', `<small>${rot}</small>${ic(i)}<b>${esc(v)}</b>`);
+  const cel = (x0, y0, x1, y1, rot, i, v) => z(x0, y0, x1, y1, PONTE.cru(String(v)).length > 18 ? 'cel dl' : 'cel', `<small>${rot}</small>${ic(i)}<b>${esc(v)}</b>`);
   let n = 0;
   window.CARTA_ARQ = c => c.arq;
   window.CARTA_COSTAS = (r = 'nada') => `<img class="cp-costas" src="${B}verso-${r === 'nada' ? r : M(r)}.webp" alt="" draggable="false">`;

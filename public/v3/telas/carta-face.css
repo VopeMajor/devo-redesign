@@ -18,3 +18,5 @@
 /* a mesma proporção da carta do palco do Salão, com a borda de baixo */
 .cp-mini.fechada{aspect-ratio:850/1445}.cp-mini.fechada .a{top:16.2%;height:66.2%}
 .of-face{aspect-ratio:850/1850!important}
+/* nome em duas linhas: o desenho encolhe para o rótulo não subir na linha dourada */
+.cp-z.dl svg{width:3.4cqw;height:3.4cqw;margin:.1cqw 0}.cp-z.dl b{font-size:2.35cqw;line-height:1.02}.cp-z.dl small{font-size:2.1cqw}

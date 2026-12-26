@@ -122,6 +122,13 @@ await test('pôr no jogo exige foto e efeito; a foto do rascunho é só da equip
   const f = await img(j1, id); eq([f.status, f.headers.get('content-type')], [200, 'image/jpeg'], 'foto no jogo'); eq((await fetch(`${BASE}/images/cartas/${id}/arte-512.webp`, { headers: { ...j1.headers(), 'if-none-match': f.headers.get('etag') } })).status, 304, 'sem baixar de novo')
 })
 
+await test('a miniatura vai nas listas; sem ela, a foto inteira', async () => {
+  const peso = async (n) => (await (await fetch(`${BASE}/images/cartas/${id}/arte-${n}.webp`, { headers: j1.headers() })).arrayBuffer()).byteLength
+  eq([await peso(256), await peso(512)], [304, 304], 'sem miniatura'); const m = await mesa(owner, id), MINI = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(120, 5)]).toString('base64')
+  eq((await salva(owner, { ...carta({ peso: 3 }), id, rev: m.rev, foto: JPG, mini: 'data:image/png;base64,AAAA' })).status, 400, 'miniatura estranha')
+  ok200(await salva(owner, { ...carta({ peso: 3 }), id, rev: m.rev, foto: JPG, mini: MINI }), 'com miniatura'); eq([await peso(256), await peso(512)], [124, 304], 'cada uma no seu tamanho')
+})
+
 await test('a carta nova vira prêmio, chega ao inventário e fica no save', async () => {
   const r = await owner.post('/api/staff', { action: 'recompensa.propor', tipo: 'externa', origem: 'Teste', destinatarioId: j1.id, justificativa: 'Teste das cartas', aprovar: true, entregar: true, recurso: 'carta', chave: id, quantidade: 1 }); ok200(r, 'dar a carta')
   const cs = (await j1.post('/api/eu', { action: 'cartas.resgatar' })).json.cartas; assert(cs.some((c) => c.cardId === id), `resgate: ${JSON.stringify(cs)}`)

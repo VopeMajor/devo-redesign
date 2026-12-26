@@ -13,10 +13,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const player = await getCurrentPlayer()
   if (!player) return new Response(null, { status: 401 })
   try {
-    const f = await fotoDaCarta(player.id, id)
+    const mini = arquivo === 'arte-256.webp'
+    const f = await fotoDaCarta(player.id, id, mini)
     if (!f) return new Response(null, { status: 404 })
-    const cabecalhos = { ETag: `"${f.foto}"`, 'Cache-Control': 'private, max-age=300, stale-while-revalidate=86400' }
-    if (req.headers.get('if-none-match')?.includes(f.foto)) return new Response(null, { status: 304, headers: cabecalhos })
+    const marca = `"${f.foto}${mini ? '-256' : ''}"`
+    const cabecalhos = { ETag: marca, 'Cache-Control': 'private, max-age=300, stale-while-revalidate=86400' }
+    if (req.headers.get('if-none-match')?.includes(marca)) return new Response(null, { status: 304, headers: cabecalhos })
     const dados = await f.dados()
     if (!dados) return new Response(null, { status: 404 })
     return new Response(new Uint8Array(dados), { headers: { ...cabecalhos, 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Content-Disposition': 'inline' } })

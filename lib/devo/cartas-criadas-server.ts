@@ -17,6 +17,7 @@ import type { CardNatureza, CardType, Rarity } from './types'
 
 const CAMPOS = 'id, nome, raridade, tipo, natureza, arquetipo, peso, efeito, frase, detalhe, colecao, sorteio'
 const FOTO_MAX = 400_000
+const MINI_MAX = 60_000
 const FRESCA_MS = 10_000
 const semTabela = (err: unknown) => (err as { code?: string } | null)?.code === '42P01'
 
@@ -68,14 +69,18 @@ function campo(v: unknown, nome: string, max: number) {
   return t
 }
 /** A foto chega como data URL JPEG, já recortada no aparelho. `undefined` = não mexer. */
-function lerFoto(v: unknown): { id: string; dados: Buffer } | null | undefined {
-  if (v === undefined) return undefined
-  if (v === null || v === '') return null
-  const m = typeof v === 'string' && v.length < FOTO_MAX * 1.4 ? /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(v) : null
+function lerJpeg(v: unknown, max: number): Buffer {
+  const m = typeof v === 'string' && v.length < max * 1.4 ? /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(v) : null
   const dados = m && Buffer.from(m[1], 'base64')
   if (!dados || dados.length < 100 || dados[0] !== 0xff || dados[1] !== 0xd8 || dados[2] !== 0xff) throw new RecordError('Essa foto não serve. Tente outra imagem.')
-  if (dados.length > FOTO_MAX) throw new RecordError('Foto grande demais. Tente outra imagem.', 413)
-  return { id: createHash('sha256').update(dados).digest('hex').slice(0, 32), dados }
+  if (dados.length > max) throw new RecordError('Foto grande demais. Tente outra imagem.', 413)
+  return dados
+}
+function lerFoto(v: unknown, mini: unknown): { id: string; dados: Buffer; mini: Buffer | null } | null | undefined {
+  if (v === undefined) return undefined
+  if (v === null || v === '') return null
+  const dados = lerJpeg(v, FOTO_MAX)
+  return { id: createHash('sha256').update(dados).digest('hex').slice(0, 32), dados, mini: mini ? lerJpeg(mini, MINI_MAX) : null }
 }
 const RARIDADES: Rarity[] = ['comum', 'incomum', 'rara', 'ultra_rara', 'lendaria', 'unica', 'promocional']
 
@@ -119,7 +124,7 @@ export async function salvarCarta(atorId: string, b: Record<string, unknown>) {
   const id = nova ? (typeof b.idem === 'string' && UUID_RE.test(b.idem) ? `criada-${b.idem.replace(/-/g, '').toLowerCase()}` : '') : String(b.id ?? '')
   if (!CRIADA_RE.test(id)) throw new RecordError('Carta inválida.')
   const x = lerCarta(b)
-  const fotoNova = lerFoto(b.foto)
+  const fotoNova = lerFoto(b.foto, b.mini)
   const publicar = b.publicar === true
   const r = await txAs(atorId, async (c) => {
     const ator = await requireActor(atorId, c)
@@ -134,7 +139,7 @@ export async function salvarCarta(atorId: string, b: Record<string, unknown>) {
     if (nova ? !!a : !a) throw mudou(a ? undefined : 'Outra pessoa apagou esta carta.')
     if (a && b.rev !== String(a.rev)) throw mudou()
     if (publicar || a?.publicada_em) falta(x, foto)
-    if (fotoNova) await run(c, 'INSERT INTO carta_fotos (id, dados, enviada_por) VALUES ($1, $2, $3) ON CONFLICT (id) DO NOTHING', [fotoNova.id, fotoNova.dados, ator.id])
+    if (fotoNova) await run(c, 'INSERT INTO carta_fotos (id, dados, mini, enviada_por) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO UPDATE SET mini = COALESCE(carta_fotos.mini, EXCLUDED.mini)', [fotoNova.id, fotoNova.dados, fotoNova.mini, ator.id])
     const v = [id, x.nome, x.raridade, x.tipo, x.natureza, x.arquetipo, x.peso, x.efeito, x.frase, x.detalhe, x.colecao, x.sorteio, foto]
     if (!a) await run(c, `INSERT INTO cartas_criadas (${CAMPOS}, foto, criada_por, publicada_em) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, CASE WHEN $15 THEN clock_timestamp() END)`, [...v, ator.id, publicar])
     else
@@ -175,11 +180,11 @@ export async function apagarCarta(atorId: string, idRaw: unknown, rev: unknown) 
   })
 }
 
-/** A foto de uma carta. De rascunho, só para quem faz cartas. */
-export async function fotoDaCarta(playerId: string, id: string): Promise<{ foto: string; dados: () => Promise<Buffer | null> } | null> {
+/** A foto de uma carta (`mini` = a de 256 px, se houver). De rascunho, só para quem faz cartas. */
+export async function fotoDaCarta(playerId: string, id: string, mini = false): Promise<{ foto: string; dados: () => Promise<Buffer | null> } | null> {
   if (!CRIADA_RE.test(id)) return null
   const [r] = await run<{ foto: string | null; no_jogo: boolean }>(pool, 'SELECT foto, publicada_em IS NOT NULL AS no_jogo FROM cartas_criadas WHERE id = $1', [id])
   if (!r?.foto || (!r.no_jogo && !can(await loadActor(playerId), 'carta.criar'))) return null
   const foto = r.foto
-  return { foto, dados: async () => (await run<{ dados: Buffer }>(pool, 'SELECT dados FROM carta_fotos WHERE id = $1', [foto]))[0]?.dados ?? null }
+  return { foto, dados: async () => (await run<{ dados: Buffer }>(pool, `SELECT ${mini ? 'COALESCE(mini, dados)' : 'dados'} AS dados FROM carta_fotos WHERE id = $1`, [foto]))[0]?.dados ?? null }
 }

@@ -36,7 +36,7 @@
     const md = k => { const x = DE[k], j = i++; return `<button type="button" class="gt-m${x.presa ? ' presa' : ''}" data-k="${k}" style="--i:${j}" aria-label="${x.nome}${x.presa ? ', trancada' : ''}"><span class="gt-c" aria-hidden="true"><i>${ICONE[k]}</i>${x.presa ? '<img src="/v3/img-carta/cadeado.webp" alt="">' : ''}</span><b aria-hidden="true">${CURTO[k] || x.nome}</b></button>` };
     v.innerHTML = `<svg class="gt-arcos" aria-hidden="true"></svg>
 <section class="gt-j sis-janela" data-sem-desdobra>${CD.LUZ}<h2 id="gtT">Há mais telas aqui</h2><div class="sis-div" aria-hidden="true"></div>
-<p id="gtD">Estes quadradinhos abrem as outras ${n} telas do DEVO.${presas ? ' <span>As de cadeado ainda estão trancadas: toque numa delas para ver o que falta.</span>' : ''}</p>
+<p id="gtD">Estes quadradinhos abrem mais ${n} telas.${presas ? ' <span>Toque num cadeado para ver o que falta.</span>' : ''}</p>
 <div class="botoes"><button type="button" class="bt" id="gtN"><span>Depois</span></button><button type="button" class="bt sim" id="gtS"><span>Ver todas</span></button></div></section>
 <div class="gt-ms">${aneis.flat().map(md).join('')}</div>
 <button type="button" class="gt-alvo" aria-label="Todas as telas"><span aria-hidden="true">${ICONE.grade}</span></button>`;
@@ -49,8 +49,8 @@
       if (!botao()) return; const r = botao().getBoundingClientRect(), W = innerWidth, H = innerHeight, x = r.left + r.width / 2, y = r.top + (r.width > 60 ? Math.min(r.height, r.width) : r.height) / 2, esq = x > W / 2, pe = H > W && W <= 900, barra = 58;
       v.classList.toggle('justo', pe && H < 620); const capH = J.offsetHeight; let tam = pe ? 50 : H < 520 ? 46 : 62;
       let R = pe ? Math.min(240, x - 44, y - barra - capH - 46) : Math.min(H < 520 ? 260 : 330, y - barra - tam / 2); R = Math.max(R, 138); if (R < 175) tam = 40;
-      const r1 = R * (pe ? .55 : .53); v.classList.toggle('mudo', R < 205); v.style.setProperty('--x', x + 'px'); v.style.setProperty('--y', y + 'px'); v.style.setProperty('--t', tam + 'px'); v.style.setProperty('--r', R + 'px');
-      let m = 0; aneis.forEach((l, a) => l.forEach((_, k) => { const g = (l.length > 1 ? k / (l.length - 1) : .5) * Math.PI / 2, d = a ? R : r1, dx = Math.cos(g) * d * (esq ? -1 : 1), dy = Math.min(-Math.sin(g) * d, H - y - tam / 2 - (R < 205 ? 4 : 30)), e = M[m++]; e.style.setProperty('--dx', dx.toFixed(1) + 'px'); e.style.setProperty('--dy', dy.toFixed(1) + 'px') }));
+      const r1 = R * (pe ? .55 : .53); v.classList.toggle('mudo', R < 172); v.classList.toggle('miudo', R < 215); v.style.setProperty('--x', x + 'px'); v.style.setProperty('--y', y + 'px'); v.style.setProperty('--t', tam + 'px'); v.style.setProperty('--r', R + 'px');
+      let m = 0; aneis.forEach((l, a) => l.forEach((_, k) => { const g = (l.length > 1 ? k / (l.length - 1) : .5) * Math.PI / 2, d = a ? R : r1, dx = Math.cos(g) * d * (esq ? -1 : 1), dy = Math.min(-Math.sin(g) * d, H - y - tam / 2 - (R < 172 ? 4 : R < 215 ? 20 : 30)), e = M[m++]; e.style.setProperty('--dx', dx.toFixed(1) + 'px'); e.style.setProperty('--dy', dy.toFixed(1) + 'px') }));
       // os aros do Sistema: dois fios que passam pelos medalhões, com a régua de marcas do lado de fora
       const s = esq ? -1 : 1, p = (d, g) => [(x + s * Math.cos(g) * d).toFixed(1), (y - Math.sin(g) * d).toFixed(1)], arco = (d, a, b) => `M${p(d, a)}A${d} ${d} 0 0 ${esq ? 1 : 0} ${p(d, b)}`; let marcas = '';
       for (let k = 0; k <= 60; k++) { const g = -.12 + k / 60 * (Math.PI / 2 + .24), l = k % 5 ? 5 : 12; marcas += `M${p(R + tam * .8, g)}L${p(R + tam * .8 + l, g)}` }
