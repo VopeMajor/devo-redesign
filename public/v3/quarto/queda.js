@@ -204,15 +204,16 @@ window.QUEDA = (() => {
     for (let i = 0; i < 50; i++) { const u = (i + .5) / 50, y = 211 + Math.round(Math.sin(u * 7 + .6) * 1.4), a = Math.round(h * Math.pow(Math.sin(u * Math.PI), .7)); if (a < 1) continue; g.fillStyle = 'rgba(18,2,5,.5)'; g.fillRect(x + i, y + 1, 1, 2); g.fillStyle = '#4f0a12'; g.fillRect(x + i, y + 1 - a, 1, a); g.fillStyle = '#8a161c'; g.fillRect(x + i, y + 1 - a, 1, Math.ceil(a * .6)); g.fillStyle = '#c23a24'; g.fillRect(x + i, y - a, 1, 1); const m = (i + 4) % 17; if (a > 2 && m < 7) { g.fillStyle = '#d8701e'; g.fillRect(x + i, y + 1 - Math.ceil(a * (.35 + .4 * Math.sin(m / 6 * Math.PI))), 1, 1) } }
   }
 
-  async function cai() {
-    if (correndo) return; correndo = true; pulou = false; QUARTO.trava(true); forca = 1.2; SOM.tocar('toque', .5);
+  /* denovo: quem já abriu as Torres salta por vontade própria (sem o tapete), cai do mesmo jeito e chega ao mapa delas (Rup, 27/12) */
+  async function cai(denovo = false) {
+    if (correndo) return; correndo = true; pulou = false; QUARTO.trava(true); forca = 1.2; if (denovo) cobre(true); else SOM.tocar('toque', .5);
     const { P, J } = QUARTO, F = QUARTO.FOLHA; poses(F); const x0 = P.x, y0 = P.y; P.r = 3; P.anda = false;
     const veste1 = c => { J.pose = c && (g => g.drawImage(c, 0, 0)) }, ida = calmo.matches ? null : roda(420, k => { P.x = x0 + (241 - x0) * suave(k); P.y = y0 + (211 - y0) * suave(k); P.r = 3; veste1(k > .2 && k < .55 ? POSE.passo : null); QUARTO.cola() });
-    const r = await PONTE.torre({ op: 'lareira' }); await ida;
+    const r = denovo ? { ok: true } : await PONTE.torre({ op: 'lareira' }); await ida;
     if (!r.ok) { forca = null; correndo = false; J.pose = null; QUARTO.cola(); QUARTO.trava(false); SIS.toast(r.erro); return }
-    QUARTO.EU.lareira = true; acabouDeCair = true; let falha = null, chegou = false;
-    const torre = Promise.race([TORRE.traz('imperador', true).then(() => QUARTO.arte('torre')), espera(12000).then(() => { throw new Error('a torre demorou') })]).catch(e => { falha = e }).then(() => { chegou = true });   // os dados e a pintura
-    cobre(true); QUARTO.anuncia('Você tropeça no tapete e cai no fogo da lareira.');
+    QUARTO.EU.lareira = true; acabouDeCair = !denovo; let falha = null, chegou = false;
+    const torre = denovo ? (chegou = true) : Promise.race([TORRE.traz('imperador', true).then(() => QUARTO.arte('torre')), espera(12000).then(() => { throw new Error('a torre demorou') })]).catch(e => { falha = e }).then(() => { chegou = true });   // os dados e a pintura
+    cobre(true); QUARTO.anuncia(denovo ? 'Você salta no fogo da lareira.' : 'Você tropeça no tapete e cai no fogo da lareira.');
     const pula = document.createElement('button'); pula.type = 'button'; pula.className = 'queda-pula'; pula.textContent = 'Pular'; const adianta = () => { pulou = true; pula.classList.add('off'); som.cala() }; pula.onclick = adianta;
     const tecla = e => { if (e.key === 'Tab') { e.preventDefault(); pula.focus() } else if (e.key === 'Escape') { e.preventDefault(); adianta() } }, solta = SIS.camada(adianta); document.addEventListener('keydown', tecla);
     if (!calmo.matches) { document.body.append(pula); setTimeout(() => pula.classList.add('on'), 700) }
@@ -220,8 +221,8 @@ window.QUEDA = (() => {
     const veste = c => { corpo = c; J.pose = c && (g => { const h = Math.round(96 * esc * alto), l = Math.round(c.width * esc); g.drawImage(c, 0, 0, c.width, 96, 40 - (l >> 1), Math.round(94 - 94 * esc * alto) + dy, l, h) }) };
     if (!calmo.matches) {
       // a dobra do tapete levanta e prende o pé
-      veste(POSE.passo); await roda(130, k => { dobra = k });
-      if (!pulou) som.tropeca(); forca = 1.5; contra = true; veste(POSE.abre); await roda(210, k => { dy = -Math.round(k * 2); P.y = 211 - 4 * k; QUARTO.cola() });
+      veste(POSE.passo); await roda(130, k => { if (!denovo) dobra = k });
+      if (!pulou) denovo ? som.passa() : som.tropeca(); forca = 1.5; contra = true; veste(POSE.abre); await roda(210, k => { dy = -Math.round(k * 2); P.y = 211 - 4 * k; QUARTO.cola() });
       // a chama sai da boca da lareira e a recebe: a pessoa só some quando já está coberta
       const boca1 = () => { const c = QUARTO.camera(); return [240 - c.x, 158 - c.y] }; filme = (g, t, W, H) => { if (nivel > 0) g.drawImage(campo(W, H, t, { nivel, corre: .95, de: boca1() }), 0, 0) };
       if (!pulou) som.engole(); J.mergulha = true;
@@ -241,6 +242,8 @@ window.QUEDA = (() => {
     // só escurece quando a torre está pronta; até lá as brasas frias continuam correndo, sem ninguém preso no preto
     est.so = true; est.tunel = 1; est.frio = 1; pula.classList.toggle('off', pulou); while (!chegou) { QUARTO.acorda(); await espera(40) }
     const pulouAntes = pulou; pulou = false; if (!calmo.matches) await roda(pulouAntes ? 160 : 420, k => { est.preto = k }); est.preto = 1; pulou = pulou || pulouAntes;
+    // o escuro fica na tela até o mapa cobrir a cena
+    if (denovo) { solta(); document.removeEventListener('keydown', tecla); pula.remove(); som.cala(); PONTE.fechaCena('torres'); return }
     J.mergulha = J.semSombra = false; veste(null); dobra = 0; forca = null; agito = 0; contra = false; esc = alto = 1; dy = 0;
     const encerra = () => { filme = null; J.pose = null; J.semSombra = false; J.desvio = 0; solta(); document.removeEventListener('keydown', tecla); pula.remove(); cobre(false); correndo = false; som.cala() };
     // já abriu: se a torre não vier, o mapa recebe quem caiu
@@ -259,20 +262,10 @@ window.QUEDA = (() => {
     if (correndo) return; QUARTO.trava(true); SOM.tocar('toque', .5); document.body.classList.add('janela');
     const v = document.createElement('div'); v.className = 'veu veu-q veu-t ig-rua'; v.innerHTML = `<section class="jan sis-janela queda-j" role="dialog" aria-modal="true" aria-labelledby="qdT" aria-describedby="qdD"><header class="cab"><h2 id="qdT">Atravessar o fogo?</h2></header><p id="qdD">A lareira leva às Torres de Ruptura.</p><div class="queda-pe"><button type="button" class="bt" data-k="n"><span>Ficar</span></button><button type="button" class="bt sim" data-k="s"><span>Atravessar</span></button></div></section>`;
     document.body.append(v); const J = v.firstElementChild, base = ['#palco', '.barra-q', '#ctl'].map(s => document.querySelector(s)); base.forEach(e => { e.inert = true }); SIS.abrir(J, 'abre'); const tA = performance.now(); let foi = false;
-    const cedo = () => performance.now() - tA < 350, fecha = sim => { if (foi) return; foi = true; solta(); document.removeEventListener('keydown', tk); SIS.fechar(J, () => { v.remove(); document.body.classList.remove('janela'); base.forEach(e => { e.inert = false }); sim ? passa() : QUARTO.trava(false) }) };
+    const cedo = () => performance.now() - tA < 350, fecha = sim => { if (foi) return; foi = true; solta(); document.removeEventListener('keydown', tk); SIS.fechar(J, () => { v.remove(); document.body.classList.remove('janela'); base.forEach(e => { e.inert = false }); sim ? cai(true) : QUARTO.trava(false) }) };
     const tk = e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) return e.preventDefault(); if (e.key === 'Escape') { e.preventDefault(); fecha(false) } if (e.key === 'Tab') { const b = [...J.querySelectorAll('button')]; e.preventDefault(); b[(b.indexOf(document.activeElement) + 1) % 2].focus() } };
     const solta = SIS.camada(() => fecha(false)); document.addEventListener('keydown', tk); J.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => cedo() || fecha(b.dataset.k === 's') }); v.addEventListener('pointerdown', e => { if (e.target === v && !cedo()) fecha(false) });
     setTimeout(() => J.querySelector('.sim').focus({ preventScroll: true }), 80);
-  }
-  async function passa() {   // de pé, por vontade própria: anda para dentro e o fogo se fecha atrás
-    correndo = true; pulou = false; cobre(true); const { P, J } = QUARTO;
-    if (!calmo.matches) {
-      forca = 1.5; som.passa(); let nivel = 0; contra = true; filme = (g, t, W, H) => { if (nivel > 0) { const c = QUARTO.camera(); g.drawImage(campo(W, H, t, { nivel, corre: .95, de: [240 - c.x, 158 - c.y] }), 0, 0) } };
-      const F = QUARTO.FOLHA, y0 = P.y, x0 = P.x; J.mergulha = true; let e = 1;
-      await roda(620, k => { P.x = x0 + (240 - x0) * lim(k * 2); P.y = y0 + (173 - y0) * suave(k); P.r = 3; e = 1 - .42 * suave(lim((k - .35) / .65)); const col = Math.floor(k * 5) % 4; J.pose = g => { const w = Math.round(80 * e), h = Math.round(96 * e); g.drawImage(F, col * 80, 288, 80, 96, 40 - (w >> 1), 94 - Math.round(94 * e), w, h) }; nivel = lim((k - .55) / .45) * .4; QUARTO.cola() });
-      J.pose = () => {}; await roda(460, k => { nivel = .4 + k * .85 });
-    }
-    PONTE.fechaCena('torres');
   }
   const lareira = () => { if (!QUARTO.EU.lareira) return cai(); if (PONTE.d.travas && PONTE.d.travas.torres) { SOM.tocar('erro', .5); SIS.toast(PONTE.d.travas.torres); return } atravessa() };
 
