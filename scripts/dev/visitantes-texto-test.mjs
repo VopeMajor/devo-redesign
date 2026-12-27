@@ -1,7 +1,8 @@
 // Confere o texto do Rup, linha por linha, nos dois sentidos: nada inventado e nada esquecido. Não usa banco nem servidor.
 // Uso: node scripts/dev/visitantes-texto-test.mjs
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { FALAS } from '../../lib/devo/visitantes-falas.ts'
+import { falasDe, posesDe } from '../../lib/devo/visitantes-poses.ts'
 import { DECORACOES, NPCS, PRESENTES } from '../../lib/devo/visitantes.ts'
 
 const le = (f) => readFileSync(new URL(`../../docs/redesign/v3/${f}`, import.meta.url), 'utf8')
@@ -31,6 +32,13 @@ const iguais = (o, a, b) => a !== b && falta(o, `${a} no original, ${b} aqui`)
 iguais('karma 40', conta(/\+40 Karma/), efeitos.filter((x) => Math.abs(x.karma) === 40).length)
 iguais('karma 50', conta(/\+50 Karma/), efeitos.filter((x) => Math.abs(x.karma) === 50).length)
 iguais('-60 Essências', conta(/-60 Essências/), efeitos.filter((x) => x.essencia === -60).length)
+
+/* ---------------------------------------------------------------- Expressões: uma por fala, e o arquivo existe */
+for (const [npc, f] of Object.entries(FALAS)) for (const p of f.possibilidades) {
+  const ps = posesDe(p.id)
+  iguais(`expressões de ${p.id}`, falasDe(f, p.id).length, ps.length)
+  for (const x of ps) if (!existsSync(new URL(`../../public/v3/${npc === 'herdeiro' ? 'herdeiro/v2/' : `gente/${npc}-`}${x}.webp`, import.meta.url))) falta(p.id, `sem o retrato ${x}`)
+}
 
 /* ---------------------------------------------------------------- Loja, classes e presentes */
 const doc = limpa(le('RUP-VISITANTES-RELACIONAMENTOS.txt'))

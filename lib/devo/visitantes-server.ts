@@ -10,8 +10,9 @@ import { type Queryable, run, txAs } from './fundacao-db'
 import { consumeItem, creditMinutes, grantItem } from './inventario-server'
 import { requireActor } from './permissoes-server'
 import { adjustKarma, getConfig, hasUnlock } from './progresso-server'
-import { chances, CICLO_MIN, type Decoracao, DECORACOES, encaixe, FAVORITO, GANHO, lerRegras, limiarDesgosto, nivelDe, NIVEL_NOME, NPCS, type Presente, PRESENTES, proximo, type Regras, somaPontos, sorteia } from './visitantes'
-import { type Escolha, type Efeito, FALAS, noCaminho } from './visitantes-falas'
+import { chances, CICLO_MIN, type Decoracao, DECORACOES, encaixe, escala, FAVORITO, GANHO, lerRegras, limiarDesgosto, nivelDe, NIVEL_NOME, NPCS, type Presente, PRESENTES, proximo, type Regras, somaPontos, sorteia } from './visitantes'
+import { type Escolha, type Efeito, FALAS, type Linha, naForma, noCaminho } from './visitantes-falas'
+import { poseCurta, poseDe } from './visitantes-poses'
 
 /**
  * Visitantes da Casa (Rup, 26/12/2026). Tudo decidido no servidor: quem bate, as conversas, os presentes e o vínculo.
@@ -109,31 +110,41 @@ async function verifica(c: PoolClient, playerId: string, regras: Regras): Promis
 const opcoes = (l: Escolha[] | undefined, temGuardaChuva: boolean) => (l ?? []).map((x, i) => ({ i, t: x.t, ...(x.precisa && !temGuardaChuva ? { fora: true } : {}) })).filter((x) => !('fora' in x))
 
 /** O que a tela mostra da conversa (as respostas ainda não escolhidas não saem do servidor). */
-function vistaConversa(npc: string, cv: Conversa | null, tem: boolean) {
+function vistaConversa(npc: string, cv: Conversa | null, tem: boolean, forma: 'o' | 'a' | null) {
   if (!cv) return null
   const p = FALAS[npc].possibilidades.find((x) => x.id === cv.poss)
-  if (!p) return { n: 0, abre: [{ q: 'npc' as const, t: cv.curta ?? '' }], feitas: [], opcoes: [], fim: true }
-  const feitas = cv.caminho.map((_, i) => { const e = noCaminho(p, cv.caminho.slice(0, i + 1))!; return { t: e.t, r: e.r } })
+  const nf = (t: string) => naForma(t, forma)
+  if (!p) return { n: 0, abre: [{ q: 'npc' as const, t: nf(cv.curta ?? ''), pose: poseCurta(npc, 'semDialogo') }], feitas: [], opcoes: [], fim: true }
+  const linhas = (l: Linha[]) => l.map((x) => ({ q: x.q, t: nf(x.t), ...(x.q === 'npc' ? { pose: poseDe(FALAS[npc], p.id, x.t) } : {}) }))
+  const feitas = cv.caminho.map((_, i) => { const e = noCaminho(p, cv.caminho.slice(0, i + 1))!; return { t: nf(e.t), r: linhas(e.r) } })
   const lista = cv.caminho.length ? noCaminho(p, cv.caminho)?.segue : p.escolhas
-  return { n: cv.caminho.length, abre: p.abre, feitas, opcoes: cv.fim ? [] : opcoes(lista, tem), fim: cv.fim }
+  return { n: cv.caminho.length, abre: linhas(p.abre), feitas, opcoes: cv.fim ? [] : opcoes(lista, tem).map((x) => ({ ...x, t: nf(x.t) })), fim: cv.fim }
+}
+
+/** A forma do perfil, para "bastardo(a)" e "seu/sua". Quem não disse fica com o texto como o Rup escreveu. */
+async function formaDe(c: PoolClient, playerId: string): Promise<'o' | 'a' | null> {
+  const [s] = await run<{ g: string | null }>(c, "SELECT data->'profile'->>'gender' AS g FROM player_saves WHERE player_id = $1", [playerId])
+  return s?.g === 'Feminino' ? 'a' : s?.g === 'Masculino' ? 'o' : null
 }
 
 function vistaVinculo(npc: string, v: Vinculo | undefined, r: Regras) {
   const pontos = v?.pontos ?? 0
   const nivel = nivelDe(npc, pontos, r)
-  return { npc, nome: NPCS[npc].nome, classe: NPCS[npc].classe, tracos: NPCS[npc].tracos, pontos, nivel, nivelNome: NIVEL_NOME[nivel], proximo: proximo(npc, pontos), favorito: v?.favorito ?? false }
+  return { npc, nome: NPCS[npc].nome, classe: NPCS[npc].classe, tracos: NPCS[npc].tracos, pontos, nivel, nivelNome: NIVEL_NOME[nivel], proximo: proximo(npc, pontos), escala: escala(npc, r), favorito: v?.favorito ?? false }
 }
 
 async function vista(c: PoolClient, playerId: string, porta: Porta, regras: Regras) {
+  const forma = await formaDe(c, playerId)
   const [vs, decos, tem] = [await vinculos(playerId, c), await decoracoesDe(playerId, c), await saldos(playerId, c)]
   const loja = (p: Presente) => (p.q !== 'especial' || regras.natal) && !(p.para && NPCS[p.para].oculto)
   return {
     ativo: regras.ativo,
     porta: porta.npc
-      ? { npc: porta.npc, nome: NPCS[porta.npc].nome, estado: porta.estado, desde: porta.chegou_em?.getTime() ?? null, conversa: vistaConversa(porta.npc, porta.conversa, (tem.get(GUARDA_CHUVA) ?? 0) > 0) }
+      ? { npc: porta.npc, nome: NPCS[porta.npc].nome, estado: porta.estado, desde: porta.chegou_em?.getTime() ?? null, conversa: vistaConversa(porta.npc, porta.conversa, (tem.get(GUARDA_CHUVA) ?? 0) > 0, forma) }
       : null,
     proxima: porta.verificado_em.getTime() + CICLO_MIN * 60_000,
-    vinculos: [...vs.values()].filter((v) => NPCS[v.npc] && !NPCS[v.npc].oculto).map((v) => vistaVinculo(v.npc, v, regras)),
+    // sempre na ordem do elenco: favoritar não pode embaralhar a agenda
+    vinculos: Object.keys(NPCS).filter((n) => vs.has(n) && !NPCS[n].oculto).map((n) => vistaVinculo(n, vs.get(n), regras)),
     favoritos: { usados: [...vs.values()].filter((v) => v.favorito).length, max: FAVORITO.porSemana, extra: FAVORITO.extra },
     // o que a pessoa já tem aparece mesmo fora de época
     presentes: PRESENTES.filter((p) => loja(p) || tem.has(chaveP(p.id))).map((p) => ({ ...p, preco: regras.precos[p.q], venda: loja(p), tem: tem.get(chaveP(p.id)) ?? 0 })),
@@ -209,11 +220,13 @@ const grava = (c: PoolClient, playerId: string, p: Porta) =>
   run(c, 'UPDATE casa_porta SET npc = $2, estado = $3, conversa = $4::jsonb, chegou_em = $5 WHERE player_id = $1', [playerId, p.npc, p.estado, p.conversa ? JSON.stringify(p.conversa) : null, p.chegou_em])
 
 /** Abre a porta: sorteia uma conversa ainda não vista. Repetir devolve a mesma. */
-export async function atender(playerId: string) {
+export async function atender(playerId: string, input: { npc?: unknown } = {}) {
   return txAs(playerId, async (c) => {
     const { regras } = await abre(c, playerId)
     const porta = await verifica(c, playerId, regras)
     if (!porta.npc) throw new RecordError('Não há ninguém na porta.', 409)
+    // quem a pessoa viu pelo olho mágico pode ter dado lugar a outra visita
+    if (input.npc && input.npc !== porta.npc) throw new RecordError('A visita foi embora e outra chegou. Atenda a porta de novo.', 409)
     if (porta.estado === 'espera') {
       const f = FALAS[porta.npc], vistas = (await vinculos(playerId, c)).get(porta.npc)?.vistas ?? []
       const livres = f.possibilidades.filter((p) => !vistas.includes(p.id))
@@ -272,7 +285,7 @@ export async function presentear(playerId: string, input: { presente?: unknown; 
     const { regras } = await abre(c, playerId)
     const porta = await verifica(c, playerId, regras)
     const [ja] = await run<{ fala: string; delta: number; encaixe: string }>(c, 'SELECT fala, delta, encaixe FROM casa_presentes WHERE idem_key = $1', [idem])
-    if (ja) return { ...(await vista(c, playerId, porta, regras)), fala: ja.fala, essencia: ja.delta, encaixe: ja.encaixe }
+    if (ja) return { ...(await vista(c, playerId, porta, regras)), fala: naForma(ja.fala, await formaDe(c, playerId)), pose: porta.npc ? poseCurta(porta.npc, ja.encaixe as 'normal') : undefined, essencia: ja.delta, encaixe: ja.encaixe }
     if (!porta.npc || porta.estado !== 'dentro') throw new RecordError('Só dá para presentear quem está na sua casa.', 409)
     const npc = porta.npc, como = encaixe(npc, p)
     if (!como) throw new RecordError('Este presente foi feito para outra pessoa.', 409)
@@ -283,7 +296,7 @@ export async function presentear(playerId: string, input: { presente?: unknown; 
     const delta = base ? await mudaVinculo(c, playerId, npc, ganho(base, npc, v, regras), 'presente', `${idem}:vinculo`, regras) : 0
     const fala = um(FALAS[npc][como])
     await run(c, 'INSERT INTO casa_presentes (player_id, npc, presente, encaixe, delta, fala, idem_key) VALUES ($1, $2, $3, $4, $5, $6, $7)', [playerId, npc, p.id, como, delta, fala, idem])
-    return { ...(await vista(c, playerId, porta, regras)), fala, essencia: delta, encaixe: como }
+    return { ...(await vista(c, playerId, porta, regras)), fala: naForma(fala, await formaDe(c, playerId)), pose: poseCurta(npc, como), essencia: delta, encaixe: como }
   })
 }
 

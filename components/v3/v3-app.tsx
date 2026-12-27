@@ -1142,6 +1142,19 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
           return { ok: false, erro: 'Sem resposta do servidor. Confira a conexão.' }
         }
       },
+      /** Os visitantes da Casa: sem ação, lê; com ação, volta com a casa inteira de novo. O Tempo ganho ou gasto entra no pulso. */
+      visitantes: async (c?: { action: string; [k: string]: unknown }) => {
+        const manda = () => comPrazo('/api/visitantes', c ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(c) } : { cache: 'no-store' })
+        try {
+          const { r, j } = await manda().catch(manda)   // repetir não vale duas vezes: o servidor reconhece o pedido
+          if (!r.ok || !j) return { ok: false, erro: (j as { error?: string } | null)?.error ?? 'A casa não respondeu. Tente de novo.' }
+          const d = j as { timeDeltaMs?: number }
+          if (d.timeDeltaMs) dispatch({ type: 'ADD_TIME', ms: d.timeDeltaMs })
+          return { liberado: true, ...(j as object), ok: true }
+        } catch {
+          return { ok: false, erro: 'Sem resposta do servidor. Confira a conexão.' }
+        }
+      },
       /** Corporações: cada pedido volta com o estado novo da tela (o chat, só com as mensagens). */
       /** Atendimento: a pessoa fala com a equipe. O número do envio vem da janela, para repetir sem duplicar. */
       sac: async (c: { op: 'lista' | 'ler' | 'abrir' | 'escrever' | 'lido'; id?: string; tipo?: string; assunto?: string; texto?: string; ate?: number; idem?: string; foto?: string }) => {

@@ -752,7 +752,7 @@ html[data-tema="claro"] .cv-placa{background:repeating-linear-gradient(0deg,tran
 .olho-m img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;scale:.82;transition:scale .9s var(--ease)}
 .olho-m.on img{scale:1}
 body.no-olho .marcas{visibility:hidden}
-@media (min-width:761px) and (min-height:561px){.olho-m img{object-position:100% 50%}}
+@media (min-width:761px) and (min-height:561px){.olho-m img{inset:0 0 auto 0;height:calc(100% - 150px)}}
 @media (prefers-reduced-motion:reduce){.olho-m,.olho-m img{transition:none}}
 .conversa[data-quem="simon"] .cv-nome{color:var(--ouro)}
 @media (max-width:760px),(max-height:560px){.ganchos .cab{display:flex;justify-content:center;align-items:center}.ganchos canvas{flex:none}}

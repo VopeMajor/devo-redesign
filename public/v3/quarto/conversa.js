@@ -22,9 +22,10 @@ window.CONVERSA = (() => {
     rato: 'confiante convite malicia desdem surpreso trama pensativo apresenta triste segredo sorriso irritado',
     javali: 'neutro convite trama riso pensativo desdem entediado explica furioso surpreso timido sombrio',
     simon: 'sorriso animado malicia decepcionado nervoso irritado surpreso cantando',
+    herdeiro: 'neutro confiante desdem entediado malicia riso sorriso surpreso trama',
   };
   for (const k in GENTE) GENTE[k] = GENTE[k].split(' ');
-  const arteDe = (quem, pose) => GENTE[quem] && `/v3/gente/${quem}-${GENTE[quem].includes(pose) ? pose : GENTE[quem][0]}.webp`;
+  const arteDe = (quem, pose) => GENTE[quem] && `/v3/${quem === 'herdeiro' ? 'herdeiro/v2/' : `gente/${quem}-`}${GENTE[quem].includes(pose) ? pose : GENTE[quem][0]}.webp`;
 
   let aberta = null, fechaJa = null;   // fechaJa: a cena de fora encerra a conversa (falha de rede)
 
@@ -145,6 +146,7 @@ window.CONVERSA = (() => {
       destino: `<svg class="cv-ico" viewBox="0 0 40 40" aria-hidden="true"><circle class="c1" cx="20" cy="20" r="18"/><circle class="c2" cx="20" cy="20" r="14.5"/><path class="c3" d="M8 22h8l4-9 4 15 3-6h5"/><path class="c6" d="M20 4l2.4 3-2.4 3-2.4-3zM20 30l2.4 3-2.4 3-2.4-3z"/></svg>`,
       igreja: `<svg class="cv-ico" viewBox="0 0 40 40" aria-hidden="true"><circle class="c1" cx="20" cy="20" r="18"/><circle class="c2" cx="20" cy="20" r="14.5"/><path class="c3" d="M11 31V20l3-4 3 4v11M23 31V20l3-4 3 4v11M15 31V18l5-7 5 7v13z"/><path class="c4" d="M20 5v7M17.5 8h5M18 31v-5a2 2 0 0 1 4 0v5"/><path class="c6" d="M20 17.5l2 2.5-2 2.5-2-2.5z"/></svg>`,
       msg: `<svg class="cv-ico" viewBox="0 0 40 40" aria-hidden="true"><circle class="c1" cx="20" cy="20" r="18"/><circle class="c2" cx="20" cy="20" r="14.5"/><path class="c3" d="M10 13h20v13H17l-5 4v-4h-2z"/><path class="c4" d="M14 18h12M14 22h8"/><circle class="novo" cx="31" cy="10" r="4"/></svg>`,
+      vinculo: `<svg class="cv-ico" viewBox="0 0 40 40" aria-hidden="true"><path class="c3" d="M10 6C4 14 9 23 20 24.500 31 23 36 14 30 6"/><circle class="c4" cx="30.0" cy="5.9" r="2.1"/><circle class="c4" cx="32.2" cy="9.2" r="1.5"/><circle class="c4" cx="33.0" cy="13.0" r="2.1"/><circle class="c4" cx="32.2" cy="16.8" r="1.5"/><circle class="c4" cx="30.0" cy="20.1" r="2.1"/><circle class="c4" cx="26.5" cy="22.5" r="1.5"/><circle class="c4" cx="13.5" cy="22.5" r="2.1"/><circle class="c4" cx="10.0" cy="20.1" r="1.5"/><circle class="c4" cx="7.8" cy="16.8" r="2.1"/><circle class="c4" cx="7.0" cy="13.0" r="1.5"/><circle class="c4" cx="7.8" cy="9.2" r="2.1"/><circle class="c4" cx="10.0" cy="5.9" r="1.5"/><path class="c6" d="M14.500 24.500h11l4 4.500-9.500 10-9.500-10z"/><path class="c5" d="M17.500 26h5l2.500 3-5 7-5-7z"/></svg>`,
       tempo: `<svg class="cv-ico" viewBox="0 0 40 40" aria-hidden="true"><circle class="c1" cx="20" cy="20" r="18"/><circle class="c2" cx="20" cy="20" r="14.5"/><circle class="c3" cx="20" cy="21" r="9"/><path class="c4" d="M20 15v6l4 3"/><path class="c6" d="M17 8h6l-1 3h-4z"/></svg>`,
     };
     // a janela de um sistema novo: um parágrafo por vez (1/3, 2/3, 3/3), para caber inteira em qualquer tela
@@ -251,12 +253,13 @@ window.CONVERSA = (() => {
         falando = false; return;
       }
       if (p.sis === undefined && painel.dataset.tipo === 'sis' && !painel.hidden) SIS.fechar(painel);
-      const fala = p.g || p.j || p.n || p.e || p.p;
+      const fala = p.g || p.j || p.n || p.e || p.p || (p.m && !p.logo);
       if (p.espera && ctx.pronto) { aguardaPalco = true; await ctx.pronto(); aguardaPalco = false; if (fechada) return }   // a fala espera ele chegar
       if (p.g) await diz(p.quem && ctx.elenco[p.quem] ? p.quem : ctx.quem, p.g, p.nome, p.longe, p.pose);
       else if (p.j) await diz('eu', p.j);
       else if (p.p) pensaT(p.p);
       else if (p.n) narra(p.n);
+      else if (p.m) { narra(p.m); nome.textContent = ctx.nome; retratoDe(ctx.quem, p.pose); caixa.dataset.quem = ctx.quem }   // o retrato aparece, calado
       else if (p.e) { sistema(p.e, p.cartao); if (p.com) { retratoDe(p.com, p.pose); caixa.dataset.quem = p.com } }   // com: o NPC fica de perto atrás da caixa, calado
       falando = false;
       if (fechada) return;

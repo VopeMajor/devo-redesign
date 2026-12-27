@@ -95,6 +95,11 @@ export function proximo(npc: string, pontos: number) {
   const n = NIVEIS.find((x) => x.em * vezes(npc) > pontos)
   return n ? { id: n.id, nome: n.nome, em: n.em * vezes(npc) } : null
 }
+/** As contas do colar, da mais hostil à mais alta, com as Essências de cada uma (sem as que a ficha não permite). */
+export function escala(npc: string, r: Regras) {
+  const neg = NEGATIVOS.map((id, i) => ({ id: id as NivelId, em: r.negativos[i] * vezes(npc) })).reverse()
+  return [...(NPCS[npc].inimizade === false ? neg.slice(-1) : neg), ...NIVEIS.map((n) => ({ id: n.id, em: n.em * vezes(npc) }))]
+}
 /** Soma e respeita a ficha: quem não pode ter inimizade para no Desgosto. */
 export function somaPontos(npc: string, pontos: number, delta: number, r: Regras) {
   const k = vezes(npc)
