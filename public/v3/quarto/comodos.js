@@ -35,7 +35,9 @@
 
   /* ---------- o Quarto (sótão) ---------- */
   {
-    let luar = null, ESTRELAS = [];
+    let luar = null, SOL = null, ESTRELAS = [];
+    // o mesmo desenho no chão, na cor do sol da hora
+    const facho = () => { if (CEU.casa.noite) return luar; const q = '' + CEU.casa.brilho; if (!SOL || SOL.q !== q) { SOL = document.createElement('canvas'); SOL.width = luar.width; SOL.height = luar.height; SOL.q = q; const z = SOL.getContext('2d'); z.drawImage(luar, 0, 0); z.drawImage(luar, 0, 0); z.globalCompositeOperation = 'source-in'; z.fillStyle = `rgb(${q})`; z.fillRect(0, 0, SOL.width, SOL.height) } return SOL };
     const POEIRA = Array.from({ length: 7 }, () => ({ x: 236 + Math.random() * 40, y: 120 + Math.random() * 60, v: .8 + Math.random() * .8, f: Math.random() * 6 }));
     C.quarto = {
       k: 'Andar de cima', n: 'O seu quarto', titulo: 'O seu quarto',
@@ -72,6 +74,7 @@
       entrada: 'sala',
       velas: [[51, 124], [316, 123], [373, 123]],
       prepara(FD, SW, SH) {
+        CEU.casa.prepara('quarto', FD, SW, SH); SOL = null;
         luar = document.createElement('canvas'); luar.width = SW; luar.height = SH;
         // o luar no chão: um trapézio que abre para baixo e para antes do tapete, cantos de baixo redondos, a cruz da janela
         const L = luar.getContext('2d'), im = L.createImageData(SW, SH), d = im.data, Y0 = 160, Y1 = 205;
@@ -97,7 +100,7 @@
       },
       // por baixo dos personagens: o luar (respira devagar) e a poeira que passa nele
       atras(g, t, vivo, DT) {
-        g.globalAlpha = vivo ? .86 + .14 * Math.sin(t / 1300) : 1; g.drawImage(luar, 0, 0); g.globalAlpha = 1;
+        CEU.casa.pinta(g); g.globalAlpha = vivo ? .86 + .14 * Math.sin(t / 1300) : 1; g.drawImage(facho(), 0, 0); g.globalAlpha = 1;
         if (vivo) for (const p of POEIRA) {
           p.y -= p.v * DT * 6; p.x += Math.sin(t / 900 + p.f) * .05; if (p.y < 100) { p.y = 186; p.x = 236 + Math.random() * 40 }
           const a = p.y > 158 ? .35 : (p.y - 100) / 58 * .35; g.fillStyle = `rgba(200,214,255,${a.toFixed(3)})`; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
@@ -108,7 +111,7 @@
         velas(g, t, vivo, this.velas);
         if (vivo) {
           const c = (t % 6200) / 6200; if (c < .1) { const k = Math.sin(c / .1 * Math.PI), r = Math.round(1 + k * 3); g.fillStyle = `rgba(255,250,235,${(.8 * k).toFixed(2)})`; g.fillRect(360 - r, 89, r * 2 + 1, 1); g.fillRect(360, 89 - r, 1, r * 2 + 1) }
-          pisca(g, t, ESTRELAS);
+          if (CEU.casa.noite) pisca(g, t, ESTRELAS);
         }
       },
       // a luz no personagem: sempre um pouco de vela, mais quente perto da parede das velas; escurece descendo a escada
@@ -141,7 +144,7 @@
         relogio: { rot: 'Relógio', n: 'o relógio', acao: 'Ver a hora', verbo: 'ver a hora', ir: 'Ver o relógio em cima da lareira', diz: hora, zona: [192, 196, 223, 226], olha: 3, alvo: [208, 212], caixa: [220, 82, 259, 106], ancora: [240, 78] },
         xadrez: { rot: 'Xadrez', n: 'o tabuleiro de xadrez', ir: 'Ir até o tabuleiro de xadrez', diz: '“Xadrez parece ser um esporte bastante comum por aqui”', zona: [136, 236, 164, 304], olha: 1, alvo: [146, 270], caixa: [18, 230, 130, 298], ancora: [74, 226] },
         guardachuva: { rot: 'Guarda-chuva', n: 'o guarda-chuva', ir: 'Ir até o guarda-chuva', diz: '“Que guarda-chuva horrível…”', zona: [82, 186, 116, 208], olha: 3, alvo: [102, 194], caixa: [90, 122, 115, 178], ancora: [102, 118] },
-        janela: { rot: 'Janela', n: 'a janela da lua', acao: 'Olhar o céu', verbo: 'olhar o céu', ir: 'Olhar o céu pela janela', abre: 'ceu', zona: [116, 186, 152, 208], olha: 3, alvo: [136, 196], caixa: [122, 28, 170, 132], ancora: [146, 24] },
+        janela: { rot: 'Janela', n: 'a janela', acao: 'Olhar o céu', verbo: 'olhar o céu', ir: 'Olhar o céu pela janela', abre: 'ceu', zona: [116, 186, 152, 208], olha: 3, alvo: [136, 196], caixa: [122, 28, 170, 132], ancora: [146, 24] },
         escada: { rot: 'Subir', n: 'a escada', acao: 'Subir', verbo: 'subir', ir: 'Subir a escada', vai: 'quarto', exigeOlhar: true, zona: [434, 194, 462, 214], olha: 3, alvo: [446, 202], caixa: [395, 20, 455, 172], ancora: [430, 50],
           saida: () => [[446, 186], [440, 160]], pisa: (P, dx, dy) => dy < -.5 && P.x > 434 && P.x < 456 && P.y < 192 },
         passagem: { rot: 'Oficina', n: 'a passagem para a oficina', acao: 'Ir à oficina', verbo: 'passar', ir: 'Ir para a oficina', vai: 'oficina', exigeOlhar: true, zona: [466, 186, 500, 212], olha: 3, alvo: [482, 196], caixa: [456, 86, 506, 174], ancora: [482, 120],
@@ -158,11 +161,11 @@
       camY: 82,   // no celular a câmera mostra mais parede (o retrato) e menos tábua vazia
       visitante: { galo: { x: 344, y: 214, dir: 0 }, simon: { x: 52, y: 178, dir: 0 } },   // só durante a visita (cena.js); ninguém mora na sala
       velas: [[205, 80], [273, 80], [157, 101], [168, 95], [179, 101], [300, 128], [310, 122], [318, 128], [481, 104], [444, 238]],
-      prepara(FD, SW) { ESTRELAS = COMODOS_FX.estrelasDe(FD, SW, [124, 30, 170, 128], [144, 50, 168, 76]); QUEDA.prepara(FD, SW); ALCAPAO.prepara() },
+      prepara(FD, SW, SH) { CEU.casa.prepara('sala', FD, SW, SH); ESTRELAS = COMODOS_FX.estrelasDe(FD, SW, [124, 30, 170, 128], [144, 50, 168, 76]); QUEDA.prepara(FD, SW); ALCAPAO.prepara() },
       limpo: () => ALCAPAO.correndo,
       // o fogo: um clarão quente que respira na boca da lareira e no chão à frente
       atras(g, t, vivo) {
-        ALCAPAO.chao(g); QUEDA.fogo(g, t, vivo); const L = QUEDA.luz();
+        CEU.casa.pinta(g); ALCAPAO.chao(g); QUEDA.fogo(g, t, vivo); const L = QUEDA.luz();
         const n = vivo ? (Math.sin(t / 210) + Math.sin(t / 133 + 1) * .7 + Math.sin(t / 71) * .3) / 2 : 0;
         g.globalCompositeOperation = 'lighter';
         const gr = g.createRadialGradient(240, 186, 0, 240, 186, 70); gr.addColorStop(0, `rgba(255,130,40,${((.13 + n * .04) * L).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,100,30,0)');
@@ -174,7 +177,7 @@
       },
       frente(g, t, vivo) {
         COMODOS_FX.velas(g, t, vivo, this.velas.filter(v => !DECORA.tem('telefone') || v[0] < 295 || v[0] > 322).map(v => v[0] === 444 && DECORA.tem('poltrona-de-veludo') ? [467, 242] : v), 22, .13);   // o telefone toma o lugar do castiçal da mesinha
-        if (vivo) COMODOS_FX.pisca(g, t, ESTRELAS);
+        if (vivo && CEU.casa.noite) COMODOS_FX.pisca(g, t, ESTRELAS);
       },
       // perto da lareira o fogo esquenta quem está na sala; subindo a escada ou entrando na passagem, escurece
       luz(x, y) {
@@ -221,11 +224,11 @@
       // quem anda no corredor atrás da mesa tem os pés escondidos pela mesa (a vela e a pena sobem acima do tampo)
       frenteDe: [{ base: 262, rects: [[176, 187, 331, 262], [216, 169, 228, 187], [276, 172, 296, 187]] }],
       velas: [[222, 173], [206, 78], [374, 52], [30, 84]],
-      prepara(FD, SW) { ESTRELAS = COMODOS_FX.estrelasDe(FD, SW, [242, 50, 318, 118]) },
-      atras() {},
+      prepara(FD, SW, SH) { CEU.casa.prepara('oficina', FD, SW, SH); ESTRELAS = COMODOS_FX.estrelasDe(FD, SW, [242, 50, 318, 118]) },
+      atras(g) { CEU.casa.pinta(g) },
       janela: (o, x) => OFICINA.abre({ aba: o.abre, fecha: x.fecha }),
       frente(g, t, vivo) {
-        COMODOS_FX.velas(g, t, vivo, this.velas, 24, .15); if (vivo) COMODOS_FX.pisca(g, t, ESTRELAS);
+        COMODOS_FX.velas(g, t, vivo, this.velas, 24, .15); if (vivo && CEU.casa.noite) COMODOS_FX.pisca(g, t, ESTRELAS);
         // a mesa trabalhando: um clarão em cima do tampo; quando fica pronta, dourado e mais forte
         const L = window.CASA && !CASA.estado ? CASA.E.andamento : []; if (!L.length) return;
         const pronta = L.some(a => a.prontaEm <= Date.now()), n = vivo ? Math.sin(t / (pronta ? 260 : 900)) : 0, c = pronta ? '255,196,92' : '120,205,255';
