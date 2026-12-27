@@ -102,7 +102,7 @@ window.IGREJA = (() => {
   async function traz() {
     const r = await PONTE.busca('catedral'); if (!r.ok) throw new Error(PONTE.cru(r.erro)); const d = r.d;
     if (!d.liberado) throw new Error(PONTE.cru(d.motivo));
-    E.eu = d.eu; le(); E.descoberta = d.descoberta; E.caos = d.caos; E.of = d.oferendas; E.ritual = d.ritual; hoje(d.prece); E.pronta = true;
+    E.eu = d.eu; le(); E.descoberta = d.descoberta; E.caos = d.caos; E.of = d.oferendas; E.ritual = d.ritual; E.fragmento = !!d.fragmento; hoje(d.prece); E.pronta = true;
   }
   /* a prece do dia: vira à meia-noite de Brasília, pelo relógio do servidor */
   function hoje(p) { E.preces = !!p; if (p) { E.vira = Date.now() + p.viraMs; E.ultima = p.hoje && resumo(p.hoje) } }
@@ -115,6 +115,8 @@ window.IGREJA = (() => {
   const nova = () => Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(36)).join('');
   let deve = false;   // o Tempo já é seu, mas o relógio de cima só sobe quando a cena mostra o resultado
   function recebe() { const m = deve; deve = false; QUARTO.segura(false); return m }
+  // o que estava atrás da coluna: o servidor entrega uma vez só
+  async function fragmento() { const r = await PONTE.catedral({ op: 'fragmento' }); if (r.ok) E.fragmento = false; return r.ok ? r : { ok: false, erro: r.erro || SEM } }
   // um pedido por vez: fechar o altar no meio não gasta outra oferenda; ao reabrir, ele espera o mesmo resultado
   let indo = null; const andando = () => indo, um = (qual, f) => { if (!indo) { const p = f().finally(() => { indo = null }); indo = { qual, p } } return indo.p };
   const reza = id => um('orar', () => reza1(id)), queima = id => um('ofer', () => queima1(id));
@@ -146,5 +148,5 @@ window.IGREJA = (() => {
     return E.descoberta;
   }
   const deixa = () => { if (!E.descoberta) PONTE.catedral({ op: 'fim', fim: 'casa' }) };
-  return { traz, pendente, viu, PRIMEIRA, SAUDA, ADEUS, OFERENDAS, PRECES, CHANCE, EFEITO, E, guarda, recebe, descobre, deixa, caos, orou, falta, reza, queima, andando };
+  return { traz, pendente, viu, PRIMEIRA, SAUDA, ADEUS, OFERENDAS, PRECES, CHANCE, EFEITO, E, guarda, recebe, descobre, deixa, caos, orou, falta, reza, queima, andando, fragmento };
 })();

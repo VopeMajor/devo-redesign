@@ -130,7 +130,7 @@
 
   /* ---------- a nave ---------- */
   const M = 354, CEN = 200;   // o eixo do altar e o meio da oferenda
-  const APAG = () => imagem('nave-apagada.webp'), CH_O = () => imagem('chama-ouro.webp'), CH_V = () => imagem('chama-verm.webp'), CENA = id => imagem(`cena-${id}.webp`);
+  const APAG = () => imagem('nave-apagada-2.webp'), CH_O = () => imagem('chama-ouro.webp'), CH_V = () => imagem('chama-verm.webp'), CENA = id => imagem(`cena-${id}.webp`);
   // cada candelabro: o meio e as pontas das chamas (medidas na arte)
   const meia = [[44, [[42, 208], [47, 212]]], [76, [[70, 213], [76, 207], [82, 213]]], [127, [[119, 210], [127, 204], [134, 209]]], [172, [[165, 210], [172, 204], [179, 210]]], [222, [[216, 213], [222, 207], [228, 213]]], [257, [[252, 212], [257, 208], [262, 210]]], [317, [[310, 181], [316, 178], [322, 181]]]];
   const VELAS = [...meia, ...meia.map(([x, l]) => [708 - x, l.map(([a, b]) => [708 - a, b])])].sort((a, b) => Math.abs(b[0] - M) - Math.abs(a[0] - M)).map(([x, l]) => ({ x, y: l[1][1] + 4, l }));
@@ -140,7 +140,7 @@
     return RECO = VELAS.map(v => { const c = document.createElement('canvas'); c.width = 64; c.height = 72; const x = c.getContext('2d'); x.drawImage(APAG(), v.x - 32, v.y - 30, 64, 72, 0, 0, 64, 72); x.globalCompositeOperation = 'destination-in'; const k = x.createRadialGradient(32, 30, 12, 32, 30, 32); k.addColorStop(0, '#000'); k.addColorStop(1, 'transparent'); x.fillStyle = k; x.fillRect(0, 0, 64, 72); return c });
   }
   const espelha = l => [...l, ...l.map(([a, b, c, d]) => [709 - c, b, 709 - a, d])];
-  const COLUNA = espelha([[540, 0, 579, 296], [531, 288, 588, 361]]);
+  const COLUNA = espelha([[540, 0, 579, 296], [531, 288, 588, 361], [667, 0, 709, 293], [663, 341, 709, 361], [667, 293, 709, 341]]);
   const ER = [M + 27, 300], LADO = [M + 60, 277];   // onde o Erick espera; ao lado do altar
   const baixo = () => cel() && !deitado() && innerHeight < 720;   // celular baixo: você entra mais perto, para o Erick caber na saudação
   const PE = () => cel() && !deitado() ? 342 : 308;   // onde você para diante do altar: no celular um passo atrás, para o altar e o Erick caberem inteiros acima da janela
@@ -154,6 +154,23 @@
     erick: { rot: 'Erick', n: 'Erick Zorak', acao: 'Falar', verbo: 'falar', ir: 'Falar com Erick Zorak', abre: 'erick', olha: 2, lado: 84 },
     sair: { rot: 'Sair', n: 'a porta da Catedral', acao: 'Sair', verbo: 'sair', ir: 'Sair da Catedral (volta para casa)', sai: true, fixa: true, zona: [M - 44, 484, M + 44, 508], olha: 0, alvo: [M, 498], caixa: [M - 44, 486, M + 44, 510], ancora: [M, 508], pisa: (P, dx, dy) => dy > .5 && P.y > 503 && Math.abs(P.x - M) < 46 },
   };
+  /* o Grande Fragmento Arcano, meio escondido atrás da coluna do canto (Rup, 27/12): uma vez por pessoa, sem aviso nenhum além do brilho */
+  const FR = [667, 335]; let tFr = 0, pegando = false;
+  const brilho = { rot: '', n: 'algo no chão', marca: false, zona: [636, 318, 667, 356], olha: 2, alvo: [656, 338], caixa: [658, 322, 672, 338], ancora: [663, 320],
+    async pega() {
+      if (pegando) return; pegando = true; const t = '“Hm? O que é isso brilhando?”'; SOM.tocar('brilho', .5); SIS.toast(t); QUARTO.anuncia(t); QUARTO.trava(true);
+      const [r] = await Promise.all([I.fragmento(), espera(1500)]); QUARTO.trava(false); pegando = false;
+      if (!r.ok) { SIS.toast(r.erro); QUARTO.anuncia(r.erro); return }
+      delete QUARTO.OBJ.brilho; delete obj.brilho; if (r.novo) { tFr = performance.now(); SOM.tocar('premio', .6); const m = 'Você encontrou: Grande Fragmento Arcano'; SIS.toast(m); QUARTO.anuncia(m) } QUARTO.acorda();
+    } };
+  function fragmento(g, t, vivo) {
+    const [x, y] = FR, some = tFr ? lim((performance.now() - tFr) / 900) : 0; if (!obj.brilho && (!tFr || some >= 1)) return;
+    const Y = y - Math.round(some * 26), a = 1 - some, p = vivo ? (t % 3600) / 3600 : .1, k = p < .22 ? Math.sin(p / .22 * Math.PI) : 0; g.globalAlpha = a;
+    if (!some) { g.fillStyle = 'rgba(6,8,10,.6)'; g.fillRect(x - 5, y, 9, 2) }
+    [['#1b0f22', [[-1, -11, 2, 1], [-3, -9, 6, 1], [-4, -7, 8, 5], [-3, -2, 6, 2], [-1, 0, 2, 1], [-2, -10, 4, 9]]], ['#6c2f63', [[-3, -7, 6, 5], [-1, -10, 2, 10], [-2, -9, 4, 8]]], ['#b3527f', [[-3, -7, 3, 4], [-1, -9, 1, 7]]], ['#f3b7a8', [[-2, -7, 1, 3], [-1, -9, 1, 2]]]].forEach(([c, l]) => { g.fillStyle = c; for (const [i, j, w, h] of l) g.fillRect(x + i, Y + j, w, h) });
+    halo(g, x, Y - 5, 15, .25 + k * .5); if (k > .15) { const L = Math.round(1 + k * 4); g.fillStyle = `rgba(255,240,214,${(k * .95 * a).toFixed(2)})`; g.fillRect(x - 2 - L, Y - 7, L * 2 + 1, 1); g.fillRect(x - 2, Y - 7 - L, 1, L * 2 + 1) }
+    g.globalAlpha = 1;
+  }
   function erickEm(x, y) {
     Object.assign(erB, [x - 13, y - 6, x + 13, y + 3]); const o = obj.erick, alto = y < 290;
     o.caixa = [x - 17, y - 92, x + 17, y]; o.ancora = [x, y - 97]; o.desvio = cel() ? 0 : alto ? 54 : 50; if (!cel()) o.ancora = [x, y - 62];   // ao lado da cabeça: não cobre as velas do altar
@@ -165,17 +182,17 @@
   erickEm(...ER);
 
   COMODOS.igreja = {
-    ...NOME, w: 709, h: 512, img: A + 'nave.webp', sempre: true, limpo: () => ocupado,
+    ...NOME, w: 709, h: 512, img: A + 'nave-2.webp', sempre: true, limpo: () => ocupado,
     rotulo: 'A nave da Catedral de Damasco. Ande com as setas ou WASD; E examina o que estiver perto.',
     nada: 'Nada para examinar aqui. Chegue perto do altar, do Erick ou da porta.',
     borda: [6, 271, 703, 509],
     bloq: [
       [0, 0, 272, 312], [437, 0, 709, 312],   // as paredes dos lados
       ...espelha([[392, 281, 473, 300], [395, 298, 490, 320], [400, 320, 504, 342], [406, 342, 516, 367], [410, 367, 528, 397], [415, 397, 541, 446],
-        [645, 281, 709, 300], [628, 298, 709, 320], [614, 320, 709, 342], [602, 342, 709, 367], [590, 367, 709, 397], [577, 397, 709, 446], [535, 316, 584, 361], [668, 300, 709, 361]]),
+        [535, 316, 584, 361], [668, 312, 709, 361]]),   // só as colunas: as naves laterais são livres
     ],
     get frenteDe() { return R ? [] : [{ base: 361, rects: COLUNA }] },   // atrás das colunas grandes você some
-    obj, npc: { erick: { x: ER[0], y: ER[1], dir: 0, bloq: erB } },
+    get obj() { if (I.E.fragmento) obj.brilho = brilho; else delete obj.brilho; return obj }, npc: { erick: { x: ER[0], y: ER[1], dir: 0, bloq: erB } },
     get entradas() { const y = baixo() ? 392 : cel() ? 452 : 402; return { fora: { pos: [M, 512], rota: [[M, y]], dir: 3, calmo: [M, y] } } }, entrada: 'fora',
     passo: [.075, 1500], camY: 62,
     escala: (w, h, c) => deitado() ? 1 : Math.max(2, Math.floor(Math.min(w / (c ? 190 : 709), h / 512))),
@@ -192,7 +209,7 @@
     },
     atras(g, t, vivo) {
       if (R) { ritual(g, t, vivo); return }
-      velas(g, t, vivo, VELAS.length, 1);
+      velas(g, t, vivo, VELAS.length, 1); fragmento(g, t, vivo);
       if (vivo) { g.globalCompositeOperation = 'lighter'; for (const p of POEIRA) { const k = ((t / 1000 * p.v + p.y) % 230) / 230, a = Math.sin(Math.PI * k) * .3; g.fillStyle = `rgba(255,206,140,${a.toFixed(2)})`; g.fillRect(Math.round(p.x + Math.sin(t / 1700 + p.f) * 7), Math.round(70 + k * 230), 1, 1) } g.globalCompositeOperation = 'source-over' }
       if (OFER && pronta(CENA(OFER))) { g.globalAlpha = lim((performance.now() - tOfer) / 220); g.fillStyle = 'rgba(10,4,4,.75)'; g.fillRect(M - 10, 212, 20, 2); g.drawImage(CENA(OFER), M - 14, 186); g.globalAlpha = 1 }
     },

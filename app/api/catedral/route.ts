@@ -1,5 +1,5 @@
 import { getCurrentPlayer } from '@/app/actions/player'
-import { caosPrimeiraVisita, fimPrimeiraVisita, getCatedral, orar, ritual } from '@/lib/devo/catedral-server'
+import { caosPrimeiraVisita, fimPrimeiraVisita, fragmentoEscondido, getCatedral, orar, ritual } from '@/lib/devo/catedral-server'
 import { RecordError } from '@/lib/devo/errors'
 
 export const dynamic = 'force-dynamic'
@@ -10,6 +10,7 @@ export const dynamic = 'force-dynamic'
  * POST /api/catedral { action }:
  *   'visita.fim' { fim: 'altar'|'casa', escolhas? } → { descoberta, caos, oferendas }
  *   'visita.caos' → { caos } (o Karma da escolha "este lugar era especial", na hora em que a cena mostra)
+ *   'fragmento' → { novo } (o Grande Fragmento Arcano atrás da coluna: um por jogador)
  *   'ritual' { oferenda, idem, forca? } → { oferenda, resultado, restam } (forca: só a equipe, para testar)
  *   'orar' { prece: 'saude'|'estab'|'rel', idem, forca? } → { prece, atendida, ganho, viraMs, timeDeltaMs } (uma por dia de Brasília)
  */
@@ -44,6 +45,8 @@ export async function POST(req: Request) {
         return Response.json({ ok: true, ...(await fimPrimeiraVisita(player.id, body)) })
       case 'visita.caos':
         return Response.json({ ok: true, ...(await caosPrimeiraVisita(player.id)) })
+      case 'fragmento':
+        return Response.json({ ok: true, ...(await fragmentoEscondido(player.id)) })
       case 'ritual':
         return Response.json({ ok: true, ...(await ritual(player.id, body)) })
       case 'orar':

@@ -10,7 +10,7 @@
   const cru = s => String(s ?? '').replace(/&(?:amp|lt|gt|quot|#39);/g, c => V[c]);
   // arte de evento: caminho do próprio jogo ou endereço https, sem nada que saia de um url() ou de um atributo
   const LEVE = { '/images/cards-spread.png': '/images/cards-spread-1024.webp' };   // PNG antigo e pesado: aqui usa a cópia leve
-  const arte = (v, lado) => { let u = cru(v); u = LEVE[u] || u; if (!/^(\/images\/|\/api\/anuncios\/foto\?id=|https:\/\/)[^\s"'()<>\\]+$/.test(u)) return null; return limpa(lado && u[0] === '/' ? u.replace(/-(256|512|768|1024)\.webp$/, `-${lado}.webp`) : u) };
+  const arte = (v, lado) => { let u = cru(v); u = LEVE[u] || u; if (!/^(\/images\/|\/v3\/objetos\/|\/v3\/img-conflito\/|\/api\/anuncios\/foto\?id=|https:\/\/)[^\s"'()<>\\]+$/.test(u)) return null; return limpa(lado && u[0] === '/' ? u.replace(/-(256|512|768|1024)\.webp$/, `-${lado}.webp`) : u) };
   let votosEm = -1, votos = [];
   const JANELA = Math.random().toString(36).slice(2);   // cada janela lê a sua conversa
   const PONTE = window.PONTE = {

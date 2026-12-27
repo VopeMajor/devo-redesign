@@ -341,8 +341,6 @@ body.janela .marca{pointer-events:none}
 @media (prefers-reduced-motion:reduce){.nega-jan{animation:none;outline:2px solid var(--carmim);outline-offset:-2px}}
 /* telas estreitíssimas (< 340 px): só o nome do lugar, sem o rótulo de cima */
 @media (max-width:340px){.onde .k{display:none}.onde .n{font-size:14px}.barra-q .acoes{gap:4px}}
-/* a escada se explica sozinha: a etiqueta dela só aparece de perto */
-body[data-c="quarto"] .marca[data-o="escada"]:not(.on){opacity:0;pointer-events:none}
 .marca.fora:not(.on){opacity:0;pointer-events:none}
 /* o painel da aba (tabpanel) passa adiante o layout em coluna: a lista continua com altura limitada e rolagem própria */
 #espPainel{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
@@ -871,3 +869,14 @@ html[data-tema="claro"] .conversa .cv-retrato{background:radial-gradient(80% 70%
 @media (max-width:760px),(max-height:560px){.opcoes [role=option]:focus-visible{outline-offset:-4px}.opcoes [data-v=volumoso] .mini{top:4px}}
 /* a placa presa na borda passa por cima de velas e janelas: fundo quase cheio para ler o nome */
 .marca[data-alem="d"]:not(.sob),.marca[data-alem="e"]:not(.sob){background:rgba(18,18,22,.93);opacity:1}
+
+/* a janela da Casa aberta para a noite (quarto/ceu.js) */
+.ceu-j{position:fixed;inset:0;z-index:60;background:#0a0818;overflow:hidden;opacity:0;transition:opacity .3s ease-out}
+.ceu-j.on{opacity:1}
+.ceu-j canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
+.ceu-cx{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));translate:-50% 0;width:min(640px,calc(100% - 28px));display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 22px 16px;background:rgba(18,18,22,.93);border:1px solid rgba(225,214,194,.38);box-shadow:0 0 0 4px rgba(18,18,22,.6),inset 0 0 0 3px rgba(18,18,22,.93),inset 0 0 0 4px rgba(225,214,194,.14);color:#f1eadd;text-align:center}
+.ceu-cx p{margin:0;font-family:"Noto Serif",serif;font-style:italic;font-size:17px;line-height:1.5}
+.ceu-b{min-height:44px;padding:0 22px;font:700 13px/1 "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f1eadd;background:rgba(225,214,194,.08);border:1px solid rgba(225,214,194,.45);cursor:pointer}
+.ceu-b:hover{background:rgba(225,214,194,.18)}.ceu-b:focus-visible{outline:2px solid #e1d6c2;outline-offset:3px}
+@media (max-height:560px){.ceu-cx{flex-direction:row;justify-content:space-between;gap:18px;padding:10px 16px;text-align:left}.ceu-cx p{font-size:15px}.ceu-b{flex:none}}
+@media (prefers-reduced-motion:reduce){.ceu-j{transition:none}}

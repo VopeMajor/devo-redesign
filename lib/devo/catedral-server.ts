@@ -25,6 +25,7 @@ import { type Queryable, run, txAs } from './fundacao-db'
 import { consumeItem, creditMinutes, grantItem } from './inventario-server'
 import { requireActor } from './permissoes-server'
 import { adjustKarma, hasUnlock } from './progresso-server'
+import { ITEM_GRANDE_FRAGMENTO } from './virtudes'
 
 /**
  * Catedral de Damasco (DEVO v2) — servidor. Destino do "Sair de casa": quem tem a Casa chega até ela.
@@ -57,9 +58,24 @@ async function oferendas(playerId: string, q: Queryable = pool): Promise<Record<
   return r
 }
 
+const idemFragmento = (playerId: string) => `catedral:fragmento-escondido:${playerId}`
+const jaPegou = async (playerId: string, q: Queryable = pool) => (await run(q, 'SELECT 1 FROM item_ledger WHERE idem_key = $1', [idemFragmento(playerId)])).length > 0
+
+/** O Grande Fragmento Arcano escondido atrás da coluna (Rup, 27/12/2026): um por jogador, depois da primeira visita. */
+export async function fragmentoEscondido(playerId: string) {
+  await temCasa(playerId)
+  return txAs(playerId, async (c) => {
+    await run(c, 'SELECT 1 FROM players WHERE id = $1 FOR UPDATE', [playerId])
+    if (!(await descoberta(playerId, c))) throw new RecordError('A Catedral ainda não foi descoberta.', 403)
+    if (await jaPegou(playerId, c)) return { novo: false }
+    await grantItem({ playerId, item: ITEM_GRANDE_FRAGMENTO, quantidade: 1, motivo: 'catedral', ref: 'atras-da-coluna', idem: idemFragmento(playerId) }, c)
+    return { novo: true }
+  })
+}
+
 export async function getCatedral(playerId: string): Promise<CatedralPayload> {
   if (!(await hasUnlock(playerId, 'galo_casa'))) return { liberado: false, motivo: MOTIVO_TRANCADO }
-  const [ator, foi, inv, prece, [r], [k]] = await Promise.all([
+  const [ator, foi, inv, prece, [r], [k], pegou] = await Promise.all([
     requireActor(playerId),
     descoberta(playerId),
     oferendas(playerId),
@@ -69,6 +85,7 @@ export async function getCatedral(playerId: string): Promise<CatedralPayload> {
     }),
     run<{ oferenda: OferendaId; resultado: string; idem_key: string }>(pool, 'SELECT oferenda, resultado, idem_key FROM catedral_rituais WHERE player_id = $1 ORDER BY em DESC, id DESC LIMIT 1', [playerId]),
     run<{ n: number }>(pool, 'SELECT 1 AS n FROM karma_log WHERE idem_key = $1', [`catedral:caos:${playerId}`]),
+    jaPegou(playerId),
   ])
   return {
     liberado: true,
@@ -76,6 +93,7 @@ export async function getCatedral(playerId: string): Promise<CatedralPayload> {
     descoberta: foi,
     caos: !!k,
     oferendas: inv,
+    fragmento: foi && !pegou,
     equipe: seesAllSystems(ator.cargo),
     prece,
     ritual: r ? { oferenda: r.oferenda, resultado: r.resultado, chave: r.idem_key.slice(r.idem_key.lastIndexOf(':') + 1) } : null,

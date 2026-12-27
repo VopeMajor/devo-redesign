@@ -57,6 +57,8 @@
       ],
       obj: {
         espelho: { rot: 'Espelho', n: 'o espelho', acao: 'Ver o espelho', ir: 'Ir até o espelho', abre: 'espelho', zona: [314, 184, 376, 206], olha: 3, alvo: [345, 194], caixa: [314, 52, 378, 184], ancora: [345, 46] },
+        janela: { rot: 'Janela', n: 'a janela', acao: 'Olhar o céu', verbo: 'olhar o céu', ir: 'Olhar o céu pela janela', abre: 'ceu', zona: [214, 152, 298, 182], olha: 3, alvo: [256, 164], caixa: [206, 20, 306, 120], ancora: [256, 16] },
+        livro: { rot: 'Livro', n: 'o livro caído', ir: 'Ir até o livro caído', diz: 'O livro é pesado demais. Não abre.', zona: [58, 270, 116, 326], olha: 0, alvo: [84, 294], caixa: [68, 296, 100, 323], ancora: [84, 292] },
         guarda: { rot: 'Guarda-roupa', n: 'o guarda-roupa', acao: 'Abrir o armário', ir: 'Ir até o guarda-roupa', abre: 'guarda', zona: [402, 184, 482, 206], olha: 3, alvo: [441, 194], caixa: [400, 58, 482, 184], ancora: [441, 66] },
         escada: {
           rot: 'Descer', n: 'a escada', acao: 'Descer', verbo: 'descer', ir: 'Descer a escada', vai: 'sala', exigeOlhar: true,
@@ -130,13 +132,15 @@
         [150, 150, 186, 186],   // candelabro de pé
         [188, 150, 292, 186],   // lareira
         [292, 150, 432, 194],   // mesinha e sofá
-        [16, 252, 130, 300],    // mesa de xadrez e as cadeiras
+        [10, 232, 136, 300],    // mesa de xadrez e as cadeiras: até o alto das peças, para ninguém parecer em cima do tampo
         [384, 250, 482, 268],   // os pés da poltrona e da mesinha do lampião (dá para passar por trás delas)
       ],
       obj: {
         porta: { rot: 'Porta', n: 'a porta da rua', acao: 'Sair pela porta', verbo: 'sair', ir: 'Sair pela porta da rua (volta ao Sistema)', sai: true, saida: () => [[52, 188], [52, 170]], zona: [28, 186, 78, 210], olha: 3, alvo: [52, 196], caixa: [14, 40, 90, 174], ancora: [52, 34], aviso: 'A porta da rua leva ao Sistema.' },
         lareira: { rot: 'Lareira', n: 'a lareira', acao: 'Ver o relógio', ir: 'Ir até a lareira', diz: hora, zona: [200, 200, 250, 226], olha: 3, alvo: [226, 214], caixa: [190, 78, 290, 178], ancora: [240, 128] },
-        janela: { rot: 'Janela', n: 'a janela da lua', marca: false, zona: [112, 186, 150, 208], olha: 3, alvo: [132, 196], caixa: [122, 28, 170, 132], ancora: [146, 24] },
+        xadrez: { rot: 'Xadrez', n: 'o tabuleiro de xadrez', ir: 'Ir até o tabuleiro de xadrez', diz: '“Xadrez parece ser um esporte bastante comum por aqui”', zona: [136, 236, 164, 304], olha: 1, alvo: [146, 270], caixa: [18, 230, 130, 298], ancora: [74, 226] },
+        guardachuva: { rot: 'Guarda-chuva', n: 'o guarda-chuva', ir: 'Ir até o guarda-chuva', diz: '“Que guarda-chuva horrível…”', zona: [82, 186, 116, 208], olha: 3, alvo: [102, 194], caixa: [90, 122, 115, 178], ancora: [102, 118] },
+        janela: { rot: 'Janela', n: 'a janela da lua', acao: 'Olhar o céu', verbo: 'olhar o céu', ir: 'Olhar o céu pela janela', abre: 'ceu', zona: [116, 186, 152, 208], olha: 3, alvo: [136, 196], caixa: [122, 28, 170, 132], ancora: [146, 24] },
         escada: { rot: 'Subir', n: 'a escada', acao: 'Subir', verbo: 'subir', ir: 'Subir a escada', vai: 'quarto', exigeOlhar: true, zona: [434, 194, 462, 214], olha: 3, alvo: [446, 202], caixa: [395, 20, 455, 172], ancora: [430, 50],
           saida: () => [[446, 186], [440, 160]], pisa: (P, dx, dy) => dy < -.5 && P.x > 434 && P.x < 456 && P.y < 192 },
         passagem: { rot: 'Oficina', n: 'a passagem para a oficina', acao: 'Ir à oficina', verbo: 'passar', ir: 'Ir para a oficina', vai: 'oficina', exigeOlhar: true, zona: [466, 186, 500, 212], olha: 3, alvo: [482, 196], caixa: [456, 86, 506, 174], ancora: [482, 120],

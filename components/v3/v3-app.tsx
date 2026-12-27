@@ -212,6 +212,11 @@ function arteDoItem(i: Pick<InventoryItem, 'key' | 'kind' | 'meta'>): string | n
   }
   const poco = /^dracma_(comum|incomum|rara)$/.exec(i.key) ?? /^balde:(madeira|cobre|ferro|prata)$/.exec(i.key)
   if (poco) return `/images/poco/itens/${i.kind === 'moeda' ? 'dracma' : 'balde'}-${poco[1]}-128.webp`
+  // o que tem desenho na Catedral ou na loja do telefone aparece com ele na mochila
+  const oferenda = /^oferenda:(arroz|tambor|flauta|mascara)$/.exec(i.key)
+  if (oferenda) return `/v3/objetos/oferenda-${oferenda[1]}.webp`
+  const daLoja = /^(?:presente|decoracao):([a-z0-9-]+)$/.exec(i.key)
+  if (daLoja) return `/v3/objetos/${daLoja[1]}.webp`
   if (i.kind === 'fragmento') return '/images/poco/itens/fragmento-128.webp'
   return i.kind === 'capsula' ? '/images/poco/itens/capsula-128.webp' : null
 }
@@ -1094,6 +1099,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
         const corpo =
           c.op === 'orar' ? { action: 'orar', prece: c.prece, idem: crypto.randomUUID(), ...forca }
           : c.op === 'ritual' ? { action: 'ritual', oferenda: c.oferenda, idem: c.chave, ...forca }
+          : c.op === 'fragmento' ? { action: 'fragmento' }
           : c.op === 'caos' ? { action: 'visita.caos' }
           : c.op === 'fim' ? { action: 'visita.fim', fim: c.fim, escolhas: c.escolhas }
           : null

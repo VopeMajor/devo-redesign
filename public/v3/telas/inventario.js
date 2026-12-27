@@ -22,7 +22,7 @@
   const CARTA = {}, indexa = () => K.cartas.forEach(c => CARTA[c.id] = c); indexa(); PONTE.aoCat.push(indexa);
   let ITENS = null, erro = '', vistos = new Set();   // ITENS null = ainda não chegou
   const juntaCartas = () => PONTE.d.colecao.map(p => { const c = CARTA[p.id]; return { id: 'carta:' + c.id, tipo: 'carta', nome: c.n, r: c.r, qtd: p.n, img: MINI(c.id), arte: ARTE_C(c.id), desc: c.ef, extra: c.t, carta: c } }).sort((a, b) => ORDEM_R[b.r] - ORDEM_R[a.r]);
-  const juntaItens = () => (ITENS || []).map(i => ({ ...i, img: i.img && PONTE.arte(i.img), svg: i.tipo === 'chave' ? CHAVE(i.id.slice(6)) : i.img ? null : JOIA, novo: VISTO && i.em > VISTO && !vistos.has(i.id) }));
+  const juntaItens = () => (ITENS || []).map(i => ({ ...i, img: i.img && PONTE.arte(i.img) })).map(i => ({ ...i, svg: i.tipo === 'chave' ? CHAVE(i.id.slice(6)) : i.img ? null : JOIA, novo: VISTO && i.em > VISTO && !vistos.has(i.id) }));
   const junta = () => [...juntaCartas(), ...juntaItens()];
   let TODOS = [];
 

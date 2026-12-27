@@ -235,6 +235,8 @@
     if (o.atende) { atende(); return }
     if (o.hospede) { falaHospede(); return }
     if (o.vai || o.sai) { atravessa(id); return }
+    if (o.abre === 'ceu') { travado = true; SOM.tocar('toque', .5); CEU.abre({ folha: FOLHA, anuncia, fecha: () => { travado = false; ANIMA.acorda(); cv.focus({ preventScroll: true }) } }); return }
+    if (o.pega) { o.pega(); return }
     if (o.abre && o.abre !== 'telefone' && C.janela) { travado = true; segura.clear(); C.janela(o, { fecha: () => { travado = false; ANIMA.acorda(); cv.focus({ preventScroll: true }) } }); return }   // janelas próprias do lugar (a ficha do andar da torre, a porta da rua na sala); o telefone tem a dele
     if (o.abre) { abreJanela(o); return }
     SOM.tocar('toque', .5);
@@ -633,15 +635,15 @@
   }
   let entrou = false;
   // o telefone só existe para quem já pode receber visitas: vira a mesinha do candelabro em objeto de uso.
-  // `fixa`: no celular ele nasce fora do quadro, então a etiqueta fica presa na borda, com nome, como as saídas
   let decoBloq = [];
-  const decora = () => { if (CID !== 'sala') return; BLOQ = BLOQ.filter(b => !decoBloq.includes(b)); decoBloq = DECORA.bloq(); { const v = C.bloq.find(b => b[0] === 384 && b[1] === 250); if (v) { BLOQ = BLOQ.filter(b => b !== v); if (!DECORA.tem('poltrona-de-veludo')) decoBloq.push(v) } } BLOQ.push(...decoBloq); DECORA.carrega() };
+  const decora = () => { if (CID !== 'sala') return; BLOQ = BLOQ.filter(b => !decoBloq.includes(b)); decoBloq = DECORA.bloq(); { const v = C.bloq.find(b => b[0] === 384 && b[1] === 250); if (v) { BLOQ = BLOQ.filter(b => b !== v); if (!DECORA.tem('poltrona-de-veludo')) decoBloq.push(v) } } BLOQ.push(...decoBloq); if (DECORA.tem('maquina-de-fliperama')) delete OBJ.guardachuva; else OBJ.guardachuva = C.obj.guardachuva; DECORA.carrega() };
   addEventListener('decoracoes', () => { decora(); grade(); if (CID === 'sala' && !livre(P.x, P.y) && !P.auto) { [P.x, P.y] = [270, 226]; J.x = P.x; J.y = P.y } quadroAnt = ''; ANIMA.acorda() });
-  const aparelho = () => { decora(); if (CID === 'sala' && VISITANTES.D) OBJ.mesinha = { ...OBJ.mesinha, ancora: [310, 124], rot: 'Telefone', n: 'o telefone', acao: 'Usar o telefone', ir: 'Ir até o telefone', marca: true, fixa: true, abre: 'telefone' } };
-  // as etiquetas sobre os objetos e os botões "ir direto" (refeitos quando alguém chega à sala ou vai embora)
+  const aparelho = () => { decora(); if (CID === 'sala' && VISITANTES.D) OBJ.mesinha = { ...OBJ.mesinha, ancora: [310, 124], rot: 'Telefone', n: 'o telefone', acao: 'Usar o telefone', ir: 'Ir até o telefone', marca: false, abre: 'telefone' } };
+  // só o que leva a outro lugar tem nome na cena (dono, 27/12); o resto se descobre chegando perto ou tocando
+  // as etiquetas e os botões "ir direto" (refeitos quando alguém chega à sala ou vai embora)
   function etiquetas() {
     const lista = Object.entries(OBJ), foi = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.ir : null, texto = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-    const at = lista.filter(([, o]) => o.ir).map(([k, o]) => `<button data-ir="${k}">${texto(o.ir)}</button>`).join(''), ms = lista.filter(([, o]) => o.marca !== false).map(([k, o]) => `<div class="marca" data-o="${k}" aria-hidden="true"><span class="l"></span><b>${texto(o.rot)}</b><kbd>E</kbd></div>`).join('');
+    const at = lista.filter(([, o]) => o.ir).map(([k, o]) => `<button data-ir="${k}">${texto(o.ir)}</button>`).join(''), ms = lista.filter(([k, o]) => o.marca !== false && (o.vai || o.sai || k === 'porta' || (naTorre && k === 'escada'))).map(([k, o]) => `<div class="marca" data-o="${k}" aria-hidden="true"><span class="l"></span><b>${texto(o.rot)}</b><kbd>E</kbd></div>`).join('');
     if ($('#atalhos')._h !== at) { $('#atalhos')._h = at; $('#atalhos').innerHTML = at; $('#atalhos').querySelectorAll('[data-ir]').forEach(b => { b.onclick = () => irAte(b.dataset.ir); if (b.dataset.ir === foi) b.focus({ preventScroll: true }) }) }
     if (marcas._h !== ms) { marcas._h = ms; marcas.innerHTML = ms }
   }

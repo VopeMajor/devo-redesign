@@ -254,6 +254,21 @@ await test('presentes: gosto, fora do gosto, valor fixo, favorito +20%, dois por
   assert((await A.faz('presentear', { presente: 'arvore-de-natal', idem: 'da-ninguem' })).status === 409, 'sem ninguém em casa')
 })
 
+await test('Catedral: o Grande Fragmento atrás da coluna sai uma vez só, e só para quem já conhece a Catedral', async () => {
+  const pega = () => A.req('POST', '/api/catedral', { action: 'fragmento' })
+  const tem = async () => Number((await q("SELECT COALESCE(SUM(quantity), 0) AS n FROM player_items WHERE player_id = $1 AND item_key = 'grande_fragmento_arcano'", [A.id]))[0].n)
+  const antes = await tem()
+  assert((await pega()).status === 403, 'sem a Catedral não pega')
+  assert((await A.get('/api/catedral')).json.fragmento === false, 'sem a Catedral nem aparece')
+  await q("INSERT INTO casa_visitas (player_id, npc, resultado) VALUES ($1, 'catedral', 'atendeu')", [A.id])
+  assert((await A.get('/api/catedral')).json.fragmento === true, 'está lá')
+  const dois = await Promise.all([pega(), pega()])
+  assert(dois.every((r) => r.status === 200) && dois.filter((r) => r.json.novo).length === 1, JSON.stringify(dois.map((r) => r.json)))
+  assert((await pega()).json.novo === false, 'de novo não')
+  assert((await tem()) === antes + 1, 'um só na mochila')
+  assert((await A.get('/api/catedral')).json.fragmento === false, 'sumiu')
+})
+
 await test('acabaram as conversas: fala curta; entradas inválidas são recusadas', async () => {
   await q('UPDATE casa_vinculos SET vistas = $2 WHERE player_id = $1 AND npc = $3', [A.id, FALAS.herdeiro.possibilidades.map((p) => p.id), 'herdeiro'])
   await q("UPDATE casa_porta SET npc = 'herdeiro', estado = 'espera', conversa = NULL, verificado_em = now() WHERE player_id = $1", [A.id])
