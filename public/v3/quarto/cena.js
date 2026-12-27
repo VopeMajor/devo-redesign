@@ -138,7 +138,7 @@
     for (let v = 0; v < 4; v++) { const d = x.getImageData(320, v * 96, 80, 96).data; let b = 0; for (let y = 0; y < 96; y++) for (let i = 0; i < 80; i++) if (d[(y * 80 + i) * 4 + 3]) b = y; r[v] = b }
     return r;
   }
-  const tmp = document.createElement('canvas'); tmp.width = 80; tmp.height = 96; const tg = tmp.getContext('2d');
+  const tmp = document.createElement('canvas'); tmp.width = 112; tmp.height = 96; const tg = tmp.getContext('2d');
 
   /* ---------- quem está de visita (o Galo ou o Simon na sala), com a folha do elenco ---------- */
   const NPC = {};   // id → { ator, folha, pes, ficha }
@@ -730,21 +730,21 @@
     if (ja || calmo.matches) { camX = camAlvoX; camY = camAlvoY } else { const k = 1 - Math.pow(.88, DT * 60); camX += (camAlvoX - camX) * k; camY += (camAlvoY - camY) * k }
   }
   // um personagem com a luz do cômodo: sombra oval nos pés, o quadro do motor, o calor das velas e o escuro das passagens
-  const mk = document.createElement('canvas'), mg = mk.getContext('2d'); mk.width = 80; mk.height = 96;
+  const mk = document.createElement('canvas'), mg = mk.getContext('2d'); mk.width = 112; mk.height = 96;
   function pinta(a, folha, pe, x, y, extra) {
     const fx = Math.round(x), fy = Math.round(y), i = (Math.max(0, Math.min(SH - 1, fy)) * SW + Math.max(0, Math.min(SW - 1, fx))) * 4;
     const L = a === J && QUEDA.contra ? { quente: 0, escuro: .34, fio: { cor: '#ff8a2a', dy: 1 } } : C.luz(x, y);
     if (L.escuro < .8 && !a.semSombra) { g.globalCompositeOperation = 'multiply'; g.fillStyle = C.sombra(FD, i); g.beginPath(); g.ellipse(fx, fy - 1, 11, 3, 0, 0, 6.283); g.fill(); g.globalCompositeOperation = 'source-over' }
-    tg.clearRect(0, 0, 80, 96); tg.globalCompositeOperation = 'source-over'; if (a.pose) { tg.imageSmoothingEnabled = false; a.pose(tg) } else ANIMA.recorta(tg, a, 0, 0, folha);
+    tg.clearRect(0, 0, 112, 96); tg.globalCompositeOperation = 'source-over'; if (a.pose) { tg.imageSmoothingEnabled = false; a.pose(tg) } else ANIMA.recorta(tg, a, 0, 0, folha);
     tg.globalCompositeOperation = 'source-atop';
-    tg.fillStyle = `rgba(255,140,70,${L.quente.toFixed(3)})`; tg.fillRect(0, 0, 80, 96);
-    if (L.escuro > 0) { tg.fillStyle = `rgba(14,6,6,${L.escuro.toFixed(2)})`; tg.fillRect(0, 0, 80, 96) }
+    tg.fillStyle = `rgba(255,140,70,${L.quente.toFixed(3)})`; tg.fillRect(0, 0, 112, 96);
+    if (L.escuro > 0) { tg.fillStyle = `rgba(14,6,6,${L.escuro.toFixed(2)})`; tg.fillRect(0, 0, 112, 96) }
     if (extra) extra();
     // a luz do lugar sobre a silhueta: tons [cor, modo] e um fio de luz na borda {cor, dx, dy} (de onde ela vem)
-    for (const [cor, modo] of L.tons || []) { mg.globalCompositeOperation = 'copy'; mg.drawImage(tmp, 0, 0); mg.globalCompositeOperation = 'source-in'; mg.fillStyle = cor; mg.fillRect(0, 0, 80, 96); tg.globalCompositeOperation = modo; tg.drawImage(mk, 0, 0) }
-    if (L.fio) for (const j of [0, 1, -1]) { const fx_ = L.fio.dx || j, fy_ = L.fio.dy || j; mg.globalCompositeOperation = 'copy'; mg.drawImage(tmp, 0, 0); mg.globalCompositeOperation = 'destination-out'; mg.drawImage(tmp, fx_, fy_); mg.globalCompositeOperation = 'source-in'; mg.fillStyle = L.fio.cor; mg.fillRect(0, 0, 80, 96); if (L.fio.ate) { const [x0, y0, x1, y1] = L.fio.ate, d = mg.createLinearGradient(x0, y0, x1, y1); d.addColorStop(0, '#000'); d.addColorStop(.45, 'rgba(0,0,0,.5)'); d.addColorStop(1, 'transparent'); mg.globalCompositeOperation = 'destination-in'; mg.fillStyle = d; mg.fillRect(0, 0, 80, 96) } tg.globalCompositeOperation = 'source-atop'; tg.drawImage(mk, 0, 0) }
+    for (const [cor, modo] of L.tons || []) { mg.globalCompositeOperation = 'copy'; mg.drawImage(tmp, 0, 0); mg.globalCompositeOperation = 'source-in'; mg.fillStyle = cor; mg.fillRect(0, 0, 112, 96); tg.globalCompositeOperation = modo; tg.drawImage(mk, 0, 0) }
+    if (L.fio) for (const j of [0, 1, -1]) { const fx_ = L.fio.dx || j, fy_ = L.fio.dy || j; mg.globalCompositeOperation = 'copy'; mg.drawImage(tmp, 0, 0); mg.globalCompositeOperation = 'destination-out'; mg.drawImage(tmp, fx_, fy_); mg.globalCompositeOperation = 'source-in'; mg.fillStyle = L.fio.cor; mg.fillRect(0, 0, 112, 96); if (L.fio.ate) { const [x0, y0, x1, y1] = L.fio.ate, d = mg.createLinearGradient(x0, y0, x1, y1); d.addColorStop(0, '#000'); d.addColorStop(.45, 'rgba(0,0,0,.5)'); d.addColorStop(1, 'transparent'); mg.globalCompositeOperation = 'destination-in'; mg.fillStyle = d; mg.fillRect(0, 0, 112, 96) } tg.globalCompositeOperation = 'source-atop'; tg.drawImage(mk, 0, 0) }
     tg.globalCompositeOperation = 'source-over';
-    g.drawImage(tmp, fx - 40, fy - pe[a.dir]);
+    g.drawImage(tmp, fx - 40 - (a.desvio || 0), fy - pe[a.dir]);
   }
   function desenha(t) {
     if (!C || !fundo) return;
@@ -759,7 +759,7 @@
     if (marcaChao) { const k = Math.min(1, marcaChao.t / .35), a = 1 - marcaChao.t / .6; if (a > 0) { g.strokeStyle = `rgba(225,214,194,${a.toFixed(2)})`; g.lineWidth = 1; g.beginPath(); g.ellipse(Math.round(marcaChao.x) + .5, Math.round(marcaChao.y) + .5, 3 + 5 * k, 1 + 2 * k, 0, 0, 6.283); g.stroke() } }
     // os personagens, de trás para a frente (quem está mais embaixo na tela passa na frente)
     const fila = [];
-    if (FOLHA) fila.push({ y: P.y, f: () => { if (J.mergulha) { g.save(); g.beginPath(); g.rect(216, 131, 47, 41); g.rect(180, 172, 120, 80); g.clip() } pinta(J, FOLHA, PES, P.x, P.y, brilho > 0 ? () => { tg.fillStyle = `rgba(255,236,200,${(brilho * .55).toFixed(2)})`; tg.fillRect(0, 0, 80, 96) } : null); if (J.mergulha) g.restore() } });
+    if (FOLHA) fila.push({ y: P.y, f: () => { if (J.mergulha) { g.save(); g.beginPath(); g.rect(216, 131, 47, 41); g.rect(180, 172, 120, 80); g.clip() } pinta(J, FOLHA, PES, P.x, P.y, brilho > 0 ? () => { tg.fillStyle = `rgba(255,236,200,${(brilho * .55).toFixed(2)})`; tg.fillRect(0, 0, 112, 96) } : null); if (J.mergulha) g.restore() } });
     for (const n of Object.values(NPC)) if (n.folha && !n.oculto) fila.push({ y: n.ator.y, f: () => { g.globalAlpha = n.alfa ?? 1; pinta(n.ator, n.folha, n.pes, n.ator.x, n.ator.y); g.globalAlpha = 1 } });
     // os móveis que ficam na frente de quem passa atrás deles: redesenha só os pedaços do móvel, na ordem certa
     for (const m of C.frenteDe || []) fila.push({ y: m.base, f: () => { for (const r of m.rects) { const [a, b, c, e] = r; g.drawImage(fundo, a, b, c - a, e - b, a, b, c - a, e - b) } } });

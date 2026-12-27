@@ -89,7 +89,7 @@ window.QUEDA = (() => {
     function mergulha(k) {
       const [c, g] = tela(96, 96), q = Math.round(k * 21), alt = Math.round((CINT - OMBRO + 2) * (1 - k * .5)), corta = Math.round(k * 9), base = 94 - (25 - corta) + Math.round(k * 2), top = base - alt, a = 150 + k * 32;
       if (k < .5) { membro(g, bra[1][0], 45, top + 5, a, 176); membro(g, bra[1][1], 54, top + 5, -a, -176) }
-      g.drawImage(cabeca(4, 3), 0, 0, 80, OMBRO, 8, top - OMBRO + 2 + q, 80, OMBRO); g.drawImage(tronco(3), 0, OMBRO - 1, 80, CINT - OMBRO + 2, 8, top, 80, alt);
+      const fim = k > .8, ha = fim ? OMBRO + 2 - q : OMBRO; g.drawImage(cabeca(4, 3), 0, 0, 80, ha, 8, top - OMBRO + 2 + q, 80, ha); g.drawImage(tronco(3), 0, OMBRO - 1, 80, CINT - OMBRO + 2, fim ? 0 : 8, top, fim ? 96 : 80, alt);   // no fim o cabelo é só uma meia-lua acima das costas
       const pern = [parte(1, 3, CINT, 96, 26, 42), parte(3, 3, CINT, 96, 40, 58)];
       for (const [img, x, v, sobe] of [[pern[0], 46, 4 + k * 12, 0], [pern[1], 53, -8 - k * 14, Math.round(4 * k)]]) { g.save(); g.translate(x, base); g.rotate(v * Math.PI / 180); g.drawImage(img, 0, CINT + corta, 80, 25 - corta, -x + 8, -sobe, 80, 25 - corta); g.restore() }
       return c;
@@ -215,14 +215,14 @@ window.QUEDA = (() => {
     est.so = true; est.tunel = 1; est.frio = 1; pula.classList.toggle('off', pulou); while (!chegou) { QUARTO.acorda(); await espera(40) }
     const pulouAntes = pulou; pulou = false; if (!calmo.matches) await roda(pulouAntes ? 160 : 420, k => { est.preto = k }); est.preto = 1; pulou = pulou || pulouAntes;
     J.mergulha = J.semSombra = false; veste(null); dobra = 0; forca = null; agito = 0; contra = false; esc = alto = 1; dy = 0;
-    const encerra = () => { filme = null; J.pose = null; J.semSombra = false; solta(); document.removeEventListener('keydown', tecla); pula.remove(); cobre(false); correndo = false; som.cala() };
+    const encerra = () => { filme = null; J.pose = null; J.semSombra = false; J.desvio = 0; solta(); document.removeEventListener('keydown', tecla); pula.remove(); cobre(false); correndo = false; som.cala() };
     // já abriu: se a torre não vier, o mapa recebe quem caiu
     try { if (falha || !COMODOS.torre) throw falha; await QUARTO.entra('torre', 'queda') } catch (e) { console.error(e); encerra(); QUARTO.linkSai('torres', 'O mapa das Torres'); return }
-    QUARTO.trava(true); J.semSombra = true; J.pose = g => g.drawImage(POSE.deita, -10, 0); QUARTO.P.r = 0; est.torre = true; est.olho = 0; pulou = pulou && !calmo.matches; QUARTO.acorda();
+    QUARTO.trava(true); J.semSombra = true; J.desvio = 10; J.pose = g => g.drawImage(POSE.deita, 0, 0); QUARTO.P.r = 0; est.torre = true; est.olho = 0; pulou = pulou && !calmo.matches; QUARTO.acorda();
     if (calmo.matches) { est.olho = 1; await espera(900) } else {
       if (!pulou) som.chao(); await roda(520, () => {}); await roda(300, k => { est.olho = .26 * suave(k) }); await roda(230, k => { est.olho = .26 * (1 - suave(k)) }); await roda(200, () => {}); await roda(620, k => { est.olho = suave(k) }); est.olho = 1;
-      await roda(420, () => {}); J.pose = g => g.drawImage(POSE.deitaAbre, -10, 0); await roda(240, () => {}); J.pose = g => g.drawImage(POSE.deita, -10, 0); await roda(120, () => {}); J.pose = g => g.drawImage(POSE.deitaAbre, -10, 0); await roda(520, () => {});
-      J.pose = g => g.drawImage(POSE.levanta, -10, 0); await roda(170, () => {}); J.pose = g => g.drawImage(POSE.senta, -10, 0); QUARTO.passo(.07, 420); await roda(420, () => {}); J.pose = g => g.drawImage(POSE.sentaPisca, -10, 0); await roda(130, () => {}); J.pose = g => g.drawImage(POSE.senta, -10, 0); await roda(480, () => {});
+      await roda(420, () => {}); J.pose = g => g.drawImage(POSE.deitaAbre, 0, 0); await roda(240, () => {}); J.pose = g => g.drawImage(POSE.deita, 0, 0); await roda(120, () => {}); J.pose = g => g.drawImage(POSE.deitaAbre, 0, 0); await roda(520, () => {});
+      J.pose = g => g.drawImage(POSE.levanta, 0, 0); await roda(170, () => {}); J.pose = g => g.drawImage(POSE.senta, 0, 0); QUARTO.passo(.07, 420); await roda(420, () => {}); J.pose = g => g.drawImage(POSE.sentaPisca, 0, 0); await roda(130, () => {}); J.pose = g => g.drawImage(POSE.senta, 0, 0); await roda(480, () => {});
     }
     encerra(); QUARTO.P.r = 1; QUARTO.passo(.08, 480); QUARTO.cola(); QUARTO.anuncia('Você acorda no chão da Torre do Imperador.'); QUARTO.trava(false);
   }
