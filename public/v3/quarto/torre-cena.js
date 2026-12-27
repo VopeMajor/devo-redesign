@@ -314,7 +314,7 @@ window.TORRE = (() => {
         : s.st === 'pronto' ? `<button type="button" class="bt sim" id="faSobe"><span>Subir ao andar ${romano(sel)}</span></button>`
         : `<button type="button" class="bt" aria-disabled="true" id="faNao"><span>${esc(s.falta)}</span></button>`;
       F.innerHTML = `<p class="fa-andar">Andar ${romano(sel)} · ${esc(T.nome)}</p><h2 id="faT">${esc(s.t)}</h2>
-<p class="fa-npc"><span>Em destaque</span> ${esc(s.npc)}</p>
+${!s.provisorio || naCena() ? `<p class="fa-npc"><span>Em destaque</span> ${esc(s.npc)}</p>` : ''}
 ${s.st === 'vencido' ? `<p class="fa-feito">O andar já foi vencido.</p>` : `
 <div class="fa-req"><span class="ic">${CRISTAL()}</span><span>Essência</span><b class="${ess >= s.custo ? 'ok' : 'falta'}">${Math.min(ess, s.custo)} / ${s.custo}</b></div>
 ${sel > 1 ? `<p class="fa-nota">Andar ${romano(sel)}: o dobro do anterior.</p>` : ''}
@@ -360,14 +360,16 @@ ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini"
   }
   // o Anfitrião só aparece grande atrás do cartão na primeira cena de cada torre; depois, de perto na conversa
   const VIU = 'v3-torre-viu', jaViu = () => { try { return (localStorage.getItem(VIU) || '').split(' ').includes(tid) } catch { return false } }, viu = () => { try { localStorage.setItem(VIU, `${localStorage.getItem(VIU) || ''} ${tid}`.trim()) } catch {} };
+  // o Anfitrião está mesmo ali (e ainda não teve a sua entrada nesta torre)? Só assim o nome dele aparece num andar sem cena escrita
+  const naCena = () => NPCID ? !!QUARTO.OBJ.npc && !jaViu() : SEMROSTO;
   // a cena do andar: o título do andar como cartão do Sistema sobre o palco escurecido (o texto da cena vem do dono)
   function cena(n, rever, ctx, ganho) {
     QUARTO.trava(true);
-    const a = andar(n), primeira = NPCID && !jaViu();
+    const a = andar(n), naCenaJa = naCena(), primeira = NPCID && naCenaJa;
     const C = document.createElement('div'); C.className = 'cena-andar'; C.setAttribute('role', 'dialog'); C.setAttribute('aria-modal', 'true'); C.setAttribute('aria-labelledby', 'caT');
     C.style.setProperty('--cor', T.cor); C.style.setProperty('--cor2', T.cor2);
     C.innerHTML = `<div class="iris" aria-hidden="true"></div><div class="ca-chao" aria-hidden="true"></div>${primeira ? '<canvas class="ca-npc" width="80" height="96" aria-hidden="true"></canvas>' : SEMROSTO ? '<canvas class="ca-npc sem" width="41" height="86" aria-hidden="true"></canvas>' : ''}<div class="cartao"><p class="k">${esc(T.nome)}${rever ? ' · Rever cena' : ''}</p><p class="rn" aria-hidden="true">${romano(n)}</p><h2 id="caT">Andar ${romano(n)}<span>${esc(a.t)}</span></h2>
-<p class="quem"><span>Em destaque</span> ${esc(a.npc)}</p>
+${naCenaJa || !a.provisorio ? `<p class="quem"><span>Em destaque</span> ${esc(a.npc)}</p>` : ''}
 <button type="button" class="bt sim" id="caOk"><span>Continuar</span></button></div>`;
     const pc = $('#palco canvas'); if (pc && !matchMedia('(max-width:760px)').matches) { const r = pc.getBoundingClientRect(); C.style.setProperty('--ix', (r.left + 410 / 512 * r.width).toFixed(0) + 'px'); C.style.setProperty('--iy', (r.top + 96 / 341 * r.height).toFixed(0) + 'px') }
     document.body.append(C); document.body.classList.add('janela');
@@ -381,7 +383,7 @@ ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini"
     void C.offsetWidth; requestAnimationFrame(() => C.classList.add('on'));
     const ok = $('#caOk', C); setTimeout(() => ok.focus({ preventScroll: true }), calmo.matches ? 0 : 700);
     let saiu = false;
-    const sai = () => { if (saiu) return; saiu = true; solta(); ok.setAttribute('aria-disabled', 'true'); document.removeEventListener('keydown', tk); C.classList.add('sai'); setTimeout(() => { C.remove(); vnAndar(n, () => { if (rever) volta(ctx); else revela(n, ganho, ctx) }) }, calmo.matches ? 0 : 320) };
+    const sai = () => { if (saiu) return; saiu = true; solta(); ok.setAttribute('aria-disabled', 'true'); document.removeEventListener('keydown', tk); C.classList.add('sai'); setTimeout(() => { C.remove(); vnAndar(n, () => { if (rever) volta(ctx); else revela(n, ganho, ctx) }, primeira) }, calmo.matches ? 0 : 320) };
     const solta = SIS.camada(sai);
     const tk = e => { if (e.key === 'Escape' && !e.repeat) { e.preventDefault(); sai() } else if (e.key === 'Tab') { e.preventDefault(); ok.focus() } };
     document.addEventListener('keydown', tk);
@@ -406,13 +408,14 @@ ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini"
     return { quem: T.npc.id, nome: curtoNpc, genero: PONTE.d.genero, pular: D.pular, falante: { eu: QUARTO.J, ...(n ? { [NPCID]: n.ator } : {}) }, folhas: f, elenco: e };
   }
   /* a cena do andar em VN, com o texto do dono. Andar ainda sem texto: a caixa diz isso pelo Sistema, sem fala inventada. */
-  async function vnAndar(n, depois) {
+  async function vnAndar(n, depois, primeira) {
     const a = andar(n), ps = a.provisorio ? [] : a.cena || [];
     if (CONVERSA.aberta || !a.provisorio && !ps.length) { depois(); return }
-    if (NPCID && QUARTO.NPC[NPCID] && !QUARTO.OBJ.npc) QUARTO.presenca(NPCID, true);   // tinha ido embora: volta para a cena do andar
+    // andar ainda sem cena: quem já se despediu não volta, nem o nome ou o retrato dele
+    if (!a.provisorio && NPCID && QUARTO.NPC[NPCID] && !QUARTO.OBJ.npc) QUARTO.presenca(NPCID, true);   // tinha ido embora: volta para a cena do andar
     const ctx = await elenco(ps); $('#palco').inert = false;
     CONVERSA.abre({ ...ctx, ...(a.provisorio ? { pular: false, semSair: true } : {}), rotulo: `Cena do andar ${romano(n)}, ${cru(a.t)}`, fim: 'Continuar',
-      roteiro: a.provisorio ? [{ e: `Andar ${romano(n)} · ${cru(a.t)} | até o rup fazer algo zzz..`, com: NPCID }] : roteiro(ps), fecha: () => a.provisorio ? depois() : APRESENTA.mostra(T.npc.id).then(depois) });
+      roteiro: a.provisorio ? [{ e: `Andar ${romano(n)} · ${cru(a.t)} | até o rup fazer algo zzz..`, ...(primeira && QUARTO.OBJ.npc ? { com: NPCID } : {}) }] : roteiro(ps), fecha: () => a.provisorio ? depois() : APRESENTA.mostra(T.npc.id).then(depois) });
   }
   function volta(ctx) {
     subindo = false; document.body.classList.remove('janela'); if (PREP) DECOR = decor(...PREP);

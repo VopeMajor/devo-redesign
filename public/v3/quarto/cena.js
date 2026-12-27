@@ -339,8 +339,9 @@
     campainha: async () => { apaga(0, 900); somCena.campainha(); await espera(700); vira(1) },
     galoEntra: async () => {
       foco = olhaGalo; somCena.porta(); galoEm(52, 178, 0); await galoMostra(true);
-      await galoVai([[52, 206], [308, 234]], 2); vira(1); foco = null;
-    },
+      await galoVai([[52, 206]], 2); vira(1);
+    },   // fica na soleira: a coluna de luz nasce ali, com "Um Anfitrião apareceu"
+    galoChega: async () => { foco = olhaGalo; await galoVai([[52, 206], [308, 234]], 2); vira(1); foco = null },
     revela: () => { revela(); return espera(300) },   // o texto entra no auge da coluna
     luzPisca: () => {
       if (calmo.matches) { luz(noite, .97, 0); clearTimeout(noite.t); noite.t = setTimeout(() => luz(noite, .82, 0), 700); somCena.luz(); return }

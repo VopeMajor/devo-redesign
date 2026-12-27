@@ -28,7 +28,7 @@ window.ANIMA = (() => {
   const aqui = document.currentScript ? document.currentScript.src : location.href;
   const ELENCO = {
     jogador: { nome: 'Você', cintura: 68, rosto: [41, 12], perso: {} },   // a folha vem do BONECO (aparência do espelho)
-    galo: { nome: 'Galo', folha: '/v3/npc/galo.webp', cintura: 64, rosto: [40, 4], perso: { andar: .88, piscar: 1.35, respira: 1.2, fala: 1.2 } },
+    galo: { nome: 'Galo', folha: '/v3/npc/galo-2.webp', cintura: 64, rosto: [40, 4], perso: { andar: .88, piscar: 1.35, respira: 1.2, fala: 1.2 } },
     herdeiro: { nome: 'Herdeiro', folha: '/v3/npc/herdeiro.webp', cintura: 64, rosto: [40, 5], perso: { andar: .9, piscar: 1.5, respira: 1.3, fala: 1.05 } },
     erick: { nome: 'Erick Zorak', folha: '/v3/npc/erick.webp', cintura: 62, rosto: [40, 1], perso: { andar: .8, piscar: 1.6, respira: 1.4, fala: 1.05 } },
     rato: { nome: 'Rato', folha: '/v3/npc/rato.webp', cintura: 64, rosto: [42, 3], perso: { piscar: .8, fala: .85 } },

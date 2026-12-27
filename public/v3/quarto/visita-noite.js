@@ -31,7 +31,7 @@ window.VISITA_NOITE = (() => {
     { n: 'Independente do que eu pretendesse fazer, nada importou' },
     { palco: 'galoEntra', n: 'A porta se abriu sozinha. E com ela veio o surgimento da figura de um homem ruivo de terno' },
     { palco: 'revela', n: 'Um Anfitrião apareceu', espera: true },
-    { g: 'E aí, pé de caju. Lembra de mim?', pose: 'malicia', nome: A },
+    { palco: 'galoChega', g: 'E aí, pé de caju. Lembra de mim?', pose: 'malicia', nome: A },
     { id: 'lembra', esc: [
       { t: 'Não…', resp: [{ g: 'É mais burr{o|a} do que eu esperava!', pose: 'riso', nome: A }] },
       { t: 'Wilson?', resp: [{ g: 'Adoro aquela bola, mas não.', pose: 'desdem', nome: A }] },
