@@ -437,7 +437,7 @@ ${naCenaJa || !a.provisorio ? `<p class="quem"><span>Em destaque</span> ${esc(a.
     const conversa = c => new Promise(ok => { const o = { ...base, ...c, fecha: () => ok(o) }; CONVERSA.abre(o); if (c.aberta) c.aberta() });
     if (E.antes.length) {
       if (NPCID && QUARTO.NPC[NPCID] && !QUARTO.OBJ.npc) QUARTO.presenca(NPCID, true);
-      if (NPCID && QUARTO.NPC[NPCID]) { $('#palco').inert = false; await QUARTO.jogadorVai([[NX + 40, NY + 2]]); olha(QUARTO.NPC[NPCID]) }   // chega perto: os dois cabem na tela do celular
+      if (NPCID && QUARTO.NPC[NPCID]) { $('#palco').inert = false; QUARTO.guia(true); await Promise.race([QUARTO.jogadorVai([[NX + 40, NY + 2]]), new Promise(ok => setTimeout(ok, 3000))]); QUARTO.guia(false); olha(QUARTO.NPC[NPCID]) }   // chega perto: os dois cabem na tela do celular
       let pulou = false; $('#palco').inert = false;
       const o = await conversa({ rotulo: `${curtoNpc}, antes do andar ${romano(n)}`, fim: 'Subir', roteiro: roteiro(E.antes), aoPular: () => { pulou = true } });
       if (!o.completa && !pulou) { volta(ctx); return }   // desistiu antes de subir: nada começou

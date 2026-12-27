@@ -33,7 +33,7 @@ window.TRONO = (() => {
       const r = el.getBoundingClientRect(), dpr = devicePixelRatio || 1, cel = r.width <= 760;
       const pe = caixa ? Math.max(120, caixa.offsetTop + caixa.querySelector('.cv-jan').offsetTop) : r.height * .8;
       const quer = Math.min(cel ? r.width / 230 : r.width / W, Math.max(1, pe / 112)), es = Math.max(1, Math.floor(quer * dpr + (cel ? .02 : .5))) / dpr;
-      const baixo = pe - PE * es, y = alto ? Math.max(baixo, Math.min(0, pe - 200 * es)) : baixo;
+      const baixo = pe - PE * es, y = alto ? Math.max(baixo, 0) : baixo;
       cv.style.width = W * es + 'px'; cv.style.height = H * es + 'px';
       cena.style.transform = `translate3d(${Math.round(((r.width - W * es) / 2) * dpr) / dpr}px,${Math.round(y * dpr) / dpr}px,0)`;
       cena.style.setProperty('--ox', (OLHOS[0] + 11.5) * es + 'px'); cena.style.setProperty('--oy', (OLHOS[1] + 2) * es + 'px');
