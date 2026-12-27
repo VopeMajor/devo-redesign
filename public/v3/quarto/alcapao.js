@@ -38,14 +38,14 @@ window.ALCAPAO = (() => {
     await roda(1250, k => { const e = suave(k), r = 266 - 52 * e; quadro = Math.max(0, ROLO.findLastIndex(v => v >= r - .5)); P.r = 3; ps(); veste(POSE.empurra[Math.floor(k * 9) % 4]); QUARTO.cola() }); quadro = ABERTO; som1('batePano');
     await roda(170, () => veste(POSE.empurra[0])); await roda(120, () => passo(3, 4)); await anda(222, 262, 420, 2); await roda(200, () => passo(2, 4));
     // pega a argola, puxa com o corpo todo, e o cadeado segura. Duas vezes
-    await roda(150, k => { P.x = 222 + 8 * k; veste(POSE.pega) }); quadro = MEIO; som1('argola'); await roda(90, () => {}); quadro = ARGOLA; await roda(260, () => {});
+    P.x = 230; await roda(150, () => veste(POSE.pega)); quadro = MEIO; som1('argola'); await roda(90, () => {}); quadro = ARGOLA; await roda(260, () => {});
     for (const ms of [360, 520]) {
       quadro = FORCA; await roda(ms, k => veste(POSE.puxa[Math.floor(k * ms / 65) % 2])); quadro = CEDE; veste(POSE.puxa[1], -1); som1('trinco'); if (!pulou) { tPo = performance.now(); solta(12) }
       await roda(150, () => {}); quadro = ARGOLA; veste(POSE.tranco, 1); await roda(80, () => {}); veste(POSE.tranco); await roda(210, () => {});
     }
     veste(POSE.pega); quadro = MEIO; await roda(80, () => {}); quadro = ABERTO; som1('argola'); await roda(120, () => {}); P.x = 222; passo(2, 4); await roda(560, () => {});
     // passa por cima do rolo, agacha atrás dele e o traz de volta
-    { const x0 = P.x, y0 = P.y; P.r = 3; await roda(680, k => { P.x = x0 + (208 - x0) * k; P.y = y0 + (208 - y0) * k; const ar = k > .5 && k < .97, h = ar ? Math.round(8 * Math.sin((k - .5) / .47 * Math.PI) ** .6) : 0, col = ar ? (k < .74 ? 1 : 3) : Math.floor(k * 6) % 4; J.semSombra = ar; J.pose = g => g.drawImage(F, col * 80, 288, 80, 96, 0, -h, 80, 96); QUARTO.cola() }); J.semSombra = false } if (!pulou) QUARTO.passo(.06, 420);
+    { const x0 = P.x, y0 = P.y; P.r = 3; await roda(680, k => { P.x = x0 + (208 - x0) * k; P.y = y0 + (206 - y0) * k; const ar = k > .5 && k < .97, h = ar ? Math.round(8 * Math.sin((k - .5) / .47 * Math.PI) ** .6) : 0, col = ar ? (k < .74 ? 1 : 3) : Math.floor(k * 6) % 4; J.semSombra = ar; J.pose = g => g.drawImage(F, col * 80, 288, 80, 96, 0, -h, 80, 96); QUARTO.cola() }); J.semSombra = false } if (!pulou) QUARTO.passo(.06, 420);
     P.r = 0; passo(0, 4); await roda(110, () => QUARTO.cola()); J.semSombra = true; P.y = 212; await roda(150, () => { veste(POSE.traz[0]); QUARTO.cola() }); som1('pano', 1);
     await roda(1050, k => { const e = suave(k), r = 214 + 52 * e, n = Math.max(0, ROLO.findLastIndex(v => v >= r - .5)); quadro = n; P.y = ROLO[n] - RAIO[n] + 5; veste(POSE.traz[Math.floor(k * 8) % 4]); QUARTO.cola() }); quadro = -1; som1('batePano'); await roda(130, () => veste(POSE.traz[0])); J.semSombra = false;
     if (!pulou) await anda(208, 274, 220, 0);

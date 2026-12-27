@@ -151,7 +151,7 @@ window.QUEDA = (() => {
     function puxa(col, qx, qy, n0, n1, mx, my, dob) {
       const [c, g] = tela(112, 96), r0 = n0 * Math.PI / 180, r1 = n1 * Math.PI / 180, mxX = qx + Math.sin(r0) * 11, mxY = qy - Math.cos(r0) * 11, ox = mxX + Math.sin(r1) * 11, oy = mxY - Math.cos(r1) * 11;
       const T = tronco(3), meia = (y0, y1) => { const [k, h] = tela(80, 96); h.drawImage(T, 32, y0, 19, y1 - y0, 33, y0, 14, y1 - y0); return k };
-      const [f, h] = tela(112, 96); alcanca(h, bra[0][1], ox + 1, oy + 4, mx + 3, my - 1, dob); g.drawImage(escurece(f, .28), 0, 0);
+      const [f, h] = tela(112, 96); alcanca(h, bra[0][1], ox + 1, oy + 4, mx + 3, my - 1, dob); g.drawImage(escurece(f, .12), 0, 0);
       const joelho = (tx, ty) => { const dx = tx - qx, dy = ty - qy, d = Math.min(21.5, Math.hypot(dx, dy)), a = Math.acos(d / 22), b = Math.atan2(dx, dy) + a; return [qx + Math.sin(b) * 11, qy + Math.cos(b) * 11] };   // o joelho sempre dobra para a frente
       const L = [40, 88], N = [28, 88]; pecas(g, [[[[qx + 1, qy], joelho(...L), L], 5, 3.7]], true); sapato(g, L[0], true); pecas(g, [[[[qx, qy], joelho(...N), N], 5.4, 3.9]]); sapato(g, N[0]);
       roda1(g, meia(CINT - 13, CINT + 2), qx, qy, n0, 40, CINT); roda1(g, meia(OMBRO - 1, CINT - 9), mxX, mxY, n1, 40, CINT - 11);
