@@ -77,10 +77,31 @@ window.QUEDA = (() => {
       }
       return c;
     }
-    // de frente, caindo: [ombro, cotovelo] de cada braço e o ângulo de cada perna
+    /* o quadril e as pernas são uma peça só, desenhada na cor da calça de cada roupa: um contorno em volta de tudo, sem emenda
+       na cintura nem no joelho. linhas: [quadril, joelho, tornozelo]; a primeira pode ser o próprio quadril, de lado a lado */
+    const CALCA = (() => {
+      const d = parte(4, 0, 0, 96).getContext('2d').getImageData(0, 0, 80, 96).data, q = new Map();
+      for (let y = CINT + 4; y < 87; y++) for (let x = 29; x < 52; x++) { const i = (y * 80 + x) * 4; if (d[i + 3] < 200) continue; const k = d[i] << 16 | d[i + 1] << 8 | d[i + 2]; q.set(k, (q.get(k) || 0) + 1) }
+      const c = [...q].map(([k, n]) => ({ c: [k >> 16, k >> 8 & 255, k & 255], n, l: (k >> 16) * .3 + (k >> 8 & 255) * .59 + (k & 255) * .11 })).sort((a, b) => a.l - b.l), tot = c.reduce((a, b) => a + b.n, 0);
+      const em = f => { let a = 0; for (const x of c) { a += x.n; if (a >= tot * f) return x.c } return c.at(-1).c }, b = em(.55); return { fio: em(.04).map(v => v * .8), sombra: b.map(v => v * .74), base: b, luz: b.map(v => Math.min(255, v * 1.22 + 6)) };
+    })();
+    function pecas(g, linhas, longe = false) {
+      const [c, h] = tela(112, 112), o = h.createImageData(112, 112);
+      for (let y = 0; y < 112; y++) for (let x = 0; x < 112; x++) {
+        let m = 9, lado = 0;
+        for (const [pts, r0, r1] of linhas) for (let i = 1, n = pts.length - 1; i <= n; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], vx = bx - ax, vy = by - ay, q = vx * vx + vy * vy || 1, k = Math.max(0, Math.min(1, ((x + .5 - ax) * vx + (y + .5 - ay) * vy) / q)), dx = x + .5 - ax - vx * k, dy = y + .5 - ay - vy * k, e = Math.hypot(dx, dy) - (r0 + (r1 - r0) * (i - 1 + k) / n); if (e < m) { m = e; lado = -dx * .5 - dy * .85 } }
+        if (m > 0) continue; const t = m > -1 ? CALCA.fio : lado > 1.6 ? CALCA.luz : lado < -1.7 ? CALCA.sombra : CALCA.base, i = (y * 112 + x) * 4, f = longe && m <= -1 ? .72 : 1; o.data[i] = t[0] * f; o.data[i + 1] = t[1] * f; o.data[i + 2] = t[2] * f; o.data[i + 3] = 255;
+      }
+      h.putImageData(o, 0, 0); g.drawImage(c, 0, 0);
+    }
+    const SAP = 88, sapF = [parte(4, 0, SAP, 96, 28, 40), parte(4, 0, SAP, 96, 41, 54)], sapP = parte(4, 2, SAP, 96), meio = img => { const d = img.getContext('2d').getImageData(0, SAP, 80, 1).data; let a = 80, b = 0; for (let x = 0; x < 80; x++) if (d[x * 4 + 3] > 128) { a = Math.min(a, x); b = Math.max(b, x) } return b ? (a + b + 1) / 2 : 40 };
+    const vai = ([x, y], gr, n) => { const r = gr * Math.PI / 180; return [x - Math.sin(r) * n, y + Math.cos(r) * n] };   // 0 é para baixo, -90 para a direita
+    const calca = (g, sap, tor, gr) => roda1(g, sap, tor[0], tor[1], gr, meio(sap), SAP + 1);
+    // de frente, caindo: [ombro, cotovelo] de cada braço, e [coxa, canela] de cada perna
     function caindo(col, n, e, d, pe, pd) {
-      const [c, g] = tela(96, 96), pern = [parte(4, 0, CINT, 96, 28, 41), parte(4, 0, CINT, 96, 41, 56)];
-      roda1(g, pern[0], 46, CINT + 1, pe, 38, CINT); roda1(g, pern[1], 52, CINT + 1, -pd, 44, CINT);
+      const [c, g] = tela(96, 96), Q = [[45, CINT + 2], [53, CINT + 2]], jo = [vai(Q[0], pe[0], 9), vai(Q[1], pd[0], 9)], to = [vai(jo[0], pe[1], 8), vai(jo[1], pd[1], 8)];
+      pecas(g, [[[[44.5, CINT], [53.5, CINT]], 5, 5], [[Q[0], jo[0], to[0]], 5, 4], [[Q[1], jo[1], to[1]], 5, 4]]);
+      calca(g, sapF[0], to[0], pe[1]); calca(g, sapF[1], to[1], pd[1]);
       membro(g, bra[0][0], 43, 50, e[0], e[1]); membro(g, bra[0][1], 56, 50, -d[0], -d[1]); g.drawImage(tronco(0), 8, 0); g.drawImage(vento(cabeca(col, 0), n), 0, 0); return c;
     }
     const gira = (c, n) => { const l = c.width, [r, g] = tela(112, 112); g.translate(56, 56); g.rotate(n * Math.PI / 4); g.drawImage(c, -l / 2 - (l === 80 ? 2 : 0), -56); return r };
@@ -100,20 +121,21 @@ window.QUEDA = (() => {
     const perfil = col => { const [r, g] = tela(96, 40); g.save(); g.translate(0, 40); g.rotate(-Math.PI / 2); g.drawImage(F, col * 80 + 20, 2 * 96, 40, 96, 0, 0, 40, 96); g.restore(); return r };
     const sombraDe = img => { const [c, g] = tela(96, 40); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(12,8,20,.62)'; g.fillRect(0, 0, 96, 40); return c };
     const piso = img => { const d = img.getContext('2d').getImageData(0, 0, 96, 40).data; let y = 39; for (; y > 0; y--) for (let x = 0; x < 96; x++) if (d[(y * 96 + x) * 4 + 3] > 128) return y; return 39 };
-    // a perna de perfil em dois pedaços, coxa e canela com o sapato: 0 é para baixo, -90 é para a direita
-    const coxa = parte(4, 2, CINT - 1, 85), canela = parte(4, 2, 82, 96), JOE = 83;
-    const perna = (g, x, y, a, b, longe) => { const [c, h] = tela(96, 96), r = a * Math.PI / 180; roda1(h, canela, x - Math.sin(r) * (JOE - CINT), y + Math.cos(r) * (JOE - CINT), b, 40, JOE); roda1(h, coxa, x, y, a, 40, CINT); if (longe) { h.globalCompositeOperation = 'source-atop'; h.fillStyle = 'rgba(12,6,14,.34)'; h.fillRect(0, 0, 96, 96) } g.drawImage(c, 0, 0) };
-    const assenta = c => { const [r, g] = tela(96, 96); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(12,8,20,.6)'; g.fillRect(0, 0, 96, 96); const [o, h] = tela(96, 96); h.save(); h.beginPath(); h.rect(0, 86, 96, 10); h.clip(); h.drawImage(r, 0, 2); h.restore(); h.drawImage(c, 0, 0); return o };   // a sombra rente, só onde toca o chão
+    const assenta = c => { const [r, g] = tela(112, 96); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(12,8,20,.6)'; g.fillRect(0, 0, 112, 96); const [o, h] = tela(112, 96); h.save(); h.beginPath(); h.rect(0, 86, 112, 10); h.clip(); h.drawImage(r, 0, 2); h.restore(); h.drawImage(c, 0, 0); return o };   // a sombra rente, só onde toca o chão
     const QX = 70, QY = 87;   // o quadril no chão: as pernas são as mesmas deitada, levantando e sentada
-    const pernas = (g, sentada) => { if (sentada) { perna(g, QX, QY, -90, -90, true); perna(g, QX + 3, QY + 1, -112, -4) } else { perna(g, QX, QY - 2, -138, -4, true); perna(g, QX, QY, -90, -90) } };
+    const pernas = g => {   // a de trás esticada no chão, com a ponta do pé para cima; a da frente com o joelho dobrado e a sola no chão
+      const L = [QX - 1, QY + 2], tl = [QX + 19, QY + 3], jo = [QX + 11, QY - 9], to = [QX + 14, QY + 1];
+      pecas(g, [[[L, tl], 5, 3.8]], true); calca(g, sapP, tl, -90);
+      pecas(g, [[[[QX - 2, QY + 1], jo, to], 5.2, 3.8]]); calca(g, sapP, to, 0);
+    };
     function deita(col) {
-      const p = perfil(col), [c, g] = tela(96, 96), so = (x0, x1) => { const [k, h] = tela(96, 40); h.drawImage(p, x0, 0, x1 - x0, 40, x0, 0, x1 - x0, 40); return k }, cab = so(0, OMBRO), cor = so(OMBRO, CINT + 1), yc = 94 - piso(cab), yt = 94 - piso(cor) - 1;
+      const p = perfil(col), [c, g] = tela(112, 96), so = (x0, x1) => { const [k, h] = tela(96, 40); h.drawImage(p, x0, 0, x1 - x0, 40, x0, 0, x1 - x0, 40); return k }, cab = so(0, OMBRO), cor = so(OMBRO, CINT + 1), yc = 94 - piso(cab), yt = 94 - piso(cor) - 1;
       pernas(g); g.drawImage(cor, OMBRO + 1, 0, 3, 40, OMBRO - 5, yt, 6, 40); g.drawImage(cor, 0, yt); g.drawImage(cab, 0, yc); return assenta(c);
     }
     function senta(col, k = 1) {   // k: do chão (0) ao tronco em pé (1)
-      const [c, g] = tela(96, 96); pernas(g, true); roda1(g, parte(col, 2, 0, CINT + 2), QX, QY + 2, -90 * (1 - k), 40, CINT - 1); return assenta(c);
+      const [c, g] = tela(112, 96); pernas(g); roda1(g, parte(col, 2, 0, CINT + 2), QX, QY + 2, -90 * (1 - k), 40, CINT - 1); return assenta(c);
     }
-    const f1 = caindo(5, 0, [118, 150], [70, 104], 20, 8), f2 = caindo(6, 1, [66, 98], [122, 158], 6, 24), f3 = caindo(5, 2, [140, 112], [138, 108], 26, 26);
+    const f1 = caindo(5, 0, [118, 150], [70, 104], [24, 6], [-10, 14]), f2 = caindo(6, 1, [66, 98], [122, 158], [8, -14], [-26, -4]), f3 = caindo(5, 2, [140, 112], [138, 108], [30, 12], [-30, -12]);
     POSE = { passo: q(1, 3)[0], abre: tropeca(), mergulho: [.35, .65, .85, 1].map(mergulha), cai: [0, 1, 2, 3, 4, 5, 6, 7].map(n => gira([f1, f2, f3][(n >> 1) % 3], n)), deita: deita(6), deitaAbre: deita(4), levanta: senta(4, .5), senta: senta(4), sentaPisca: senta(6) };
   }
 

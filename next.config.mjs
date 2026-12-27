@@ -10,9 +10,18 @@ function versaoV3() {
   return h.digest('hex').slice(0, 10)
 }
 
+/** Versão da página de fora junto com a do Sistema: quem estava com o jogo aberto numa publicação recarrega ao entrar (public/v3/ponte.js). */
+function versaoPagina(v3) {
+  const h = createHash('sha1').update(v3)
+  const raiz = join(process.cwd(), 'components', 'v3')
+  for (const f of readdirSync(raiz, { recursive: true }).map(String).sort()) if (/\.tsx?$/.test(f)) h.update(readFileSync(join(raiz, f)))
+  return h.digest('hex').slice(0, 10)
+}
+const V3_VERSAO = versaoV3()
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  env: { V3_VERSAO: versaoV3() },
+  env: { V3_VERSAO, V3_PAGINA: versaoPagina(V3_VERSAO) },
   typescript: {
     ignoreBuildErrors: true,
   },

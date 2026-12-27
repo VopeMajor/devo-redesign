@@ -2,9 +2,20 @@
    As telas montam HTML com texto, então TODO texto que vem do jogo passa por limpa() antes de chegar nelas: nome, aviso
    ou anúncio escrito por alguém nunca vira código. Quem escreve com textContent, aria-label ou value usa PONTE.cru(). */
 (function () {
-  let P = null;
-  try { for (let w = window.parent; ; w = w.parent) { if (w.DEVO_PONTE) { P = w.DEVO_PONTE; break } if (w.parent === w) break } } catch {}
+  let P = null, FORA = null;
+  try { for (let w = window.parent; ; w = w.parent) { if (w.DEVO_PONTE) { P = w.DEVO_PONTE; FORA = w; break } if (w.parent === w) break } } catch {}
   if (!P) { location.replace('/v3'); throw new Error('O Sistema precisa do jogo em volta.') }
+  /* o jogo ficou aberto durante uma publicação: a página de fora é a antiga e não conhece o que há de novo aqui. Recarrega uma
+     vez por versão (o save sai no pagehide) e a página volta ao cômodo em que se ia entrar */
+  if (window.DEVO_V && P.versao !== window.DEVO_V) {
+    let foi = window.DEVO_V;
+    try {
+      foi = sessionStorage.getItem('devo-v3-recarga'); sessionStorage.setItem('devo-v3-recarga', window.DEVO_V);
+      const q = new URLSearchParams(location.search), c = q.get('c');
+      if (foi !== window.DEVO_V && c) sessionStorage.setItem('devo-v3-volta', c === 'torre' ? `torre:${q.get('t') || ''}${q.has('galo') ? ':galo' : ''}` : c);
+    } catch { foi = window.DEVO_V }
+    if (foi !== window.DEVO_V) { FORA.location.reload(); throw new Error('Versão nova: a página recarrega.') }
+  }
   const T = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }, V = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
   const limpa = v => typeof v === 'string' ? v.replace(/[&<>"']/g, c => T[c]) : Array.isArray(v) ? v.map(limpa) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, limpa(x)])) : v;
   const cru = s => String(s ?? '').replace(/&(?:amp|lt|gt|quot|#39);/g, c => V[c]);

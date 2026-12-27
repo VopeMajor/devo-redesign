@@ -878,6 +878,8 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
   }, [leSala])
   const ponte = useMemo(
     () => ({
+      /** a versão desta página: o quadro compara com a dele (public/v3/ponte.js) */
+      versao: process.env.V3_PAGINA ?? '',
       estado: () => JSON.parse(fotoRef.current),
       /** O que não muda durante o jogo: as cartas que existem, as raridades e as coleções. */
       catalogo: () => ({
@@ -1697,6 +1699,16 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
     } catch {}
     setSrc(`/v3/quadro${window.location.search}#${NO_V3.has(tela) ? tela : 'inicio'}`)
   }, [])
+
+  // a página recarregou por causa de uma versão nova (public/v3/ponte.js): volta ao cômodo em que se ia entrar
+  useEffect(() => {
+    if (!pronto) return
+    try {
+      const volta = sessionStorage.getItem('devo-v3-volta')
+      sessionStorage.removeItem('devo-v3-volta')
+      if (volta) entra(volta)
+    } catch {}
+  }, [pronto, entra])
 
   // o que está atrás para de se mexer (também quando a cena abriu antes de o quadro ficar de pé)
   useEffect(() => {

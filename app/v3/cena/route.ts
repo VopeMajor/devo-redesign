@@ -21,7 +21,7 @@ const HTML = (tema: string) => `<!doctype html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${V3_FONTES.replace(/&/g, '&amp;')}">
 ${V3_CENA_CSS.map((f) => `<link rel="stylesheet" href="${f}">`).join('\n')}
-<script>${tema}</script>
+<script>window.DEVO_V='${process.env.V3_PAGINA ?? ''}';${tema}</script>
 </head>
 <body class="quarto">
 <header class="barra-q">
