@@ -142,6 +142,10 @@ await test('tema: claro para quem chega; a escolha fica na conta, quantas vezes 
   eq((await j1.post('/api/conta', { action: 'tema', tema: 'roxo' })).status, 400, 'tema de fora'); eq((await new Session('x').post('/api/conta', { action: 'tema', tema: 'claro' })).status, 401, 'sem conta')
   ok200(await j1.post('/api/conta', { action: 'apresentado', quem: 'simon' }), 'apresentado'); ok200(await j1.post('/api/conta', { action: 'apresentado', quem: 'simon' }), 'repetido')
   assert((await pag(j1)).includes('window.APRESENTADOS=["simon"]'), 'uma vez só'); eq((await j1.post('/api/conta', { action: 'apresentado', quem: 'x' })).status, 400, 'desconhecido')
+  // todo personagem com apresentação (public/v3/apresenta.js) fica lembrado na conta
+  const elenco = [...(await (await fetch(BASE + '/v3/apresenta.js')).text()).matchAll(/^ {4}(\w+): \{ nome:/gm)].map((m) => m[1]); assert(elenco.length >= 9 && elenco.includes('xisto'), 'elenco lido')
+  for (const quem of elenco) ok200(await j1.post('/api/conta', { action: 'apresentado', quem }), quem)
+  const lembrados = await pag(j1); for (const quem of elenco) assert(lembrados.match(/window\.APRESENTADOS=(\[.*?\])/)[1].includes(`"${quem}"`), `${quem} lembrado`)
 })
 
 await test('anúncio com foto: só o Owner envia, o jogador vê, e a foto sai junto com o anúncio', async () => {
