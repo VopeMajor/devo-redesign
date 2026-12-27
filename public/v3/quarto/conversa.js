@@ -49,7 +49,7 @@ window.CONVERSA = (() => {
       </div></section>`;
     // computador: dentro da moldura da cena; celular: no pé da tela, sobre a faixa dos controles
     const largo = matchMedia('(min-width:761px)').matches;
-    (largo && $('#mundo') || $('#palco')).append(caixa);
+    (ctx.onde || largo && $('#mundo') || $('#palco')).append(caixa);
     INERTES.forEach(q => { const n = $(q); if (n) n.inert = true });
     document.body.classList.add('conversando'); document.body.classList.toggle('conversa-pe', !largo);
     const jan = $('.cv-jan', caixa); SIS.abrir(jan, 'abre');
@@ -117,14 +117,14 @@ window.CONVERSA = (() => {
         return [cena && cena.diz(s, mostra, r), rosto && rosto.diz(s, null, r)].filter(Boolean);
       };
       if (calmo.matches) {   // texto inteiro; as bocas falam sem segurar a conversa
-        texto.innerHTML = pintaTexto(ps.map(([s]) => [s, s]));
+        texto.innerHTML = pintaTexto(ps.map(([s]) => [s, s])); if (ctx.rubrica) for (const [s] of ps) if (rubrica(s)) ctx.rubrica(s);
         (async () => { for (const [s] of ps) { if (fechada || rubrica(s)) continue; ANIMA.acorda(); if (!(await Promise.all(fala1(s, null))).every(Boolean)) return } })();
         return;
       }
       for (let i = 0; i < ps.length; i++) {
         if (fechada) return;
         const [s] = ps[i];
-        if (rubrica(s)) { texto.innerHTML = pintaTexto(ps.slice(0, i + 1)); if (!pulando) await pausa(320); continue }
+        if (rubrica(s)) { if (ctx.rubrica) ctx.rubrica(s); texto.innerHTML = pintaTexto(ps.slice(0, i + 1)); if (!pulando) await pausa(320); continue }
         const mostra = parte => { ps[i][1] = parte; texto.innerHTML = pintaTexto(ps.slice(0, i + 1)) };
         const fala = fala1(s, mostra);
         ANIMA.acorda();
@@ -294,7 +294,7 @@ window.CONVERSA = (() => {
       // as escolhas: dentro da caixa, embaixo da fala (a última fala continua à vista); os números no teclado
       segue.hidden = true; clearTimeout(tEsc); escCaixa.inert = false; caixa.classList.add('escolhendo');   // a caixa cresce suave (grid 0fr→1fr)
       lista.innerHTML = ops.map((t, i) => `<li><button type="button" data-i="${i}"><kbd>${i + 1}</kbd><span>${pintaTexto(partes(tx(t)).map(s => [s, s]))}</span></button></li>`).join('');
-      lista.setAttribute('aria-label', 'Escolha o que dizer');
+      lista.dataset.n = ops.length; lista.setAttribute('aria-label', 'Escolha o que dizer');
       lerAlto((antes ? antes + ' ' : '') + 'Escolha o que dizer.');
       const tLista = performance.now(), i = await new Promise(ok => { lista.onclick = e => { const b = e.target.closest('button'); if (b && performance.now() - tLista > 450) ok(+b.dataset.i) };   // o toque que passou a fala não responde pela pessoa
         escolhe = ok; lista.querySelector('button').focus({ preventScroll: true }) });

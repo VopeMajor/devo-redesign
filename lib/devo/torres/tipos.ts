@@ -11,7 +11,14 @@
  * Um passo de cena. As falas aceitam os marcadores `{nome}` e `{masculino|feminino}` (gênero do jogador) e
  * trechos entre colchetes como direção de cena: "Besteira. [Dedo do meio censurado.]".
  */
-export type Passo =
+export type Passo = PassoBase & {
+  /** O que muda no palco junto com o passo (só nas provas): ver public/v3/quarto/trono.js. */
+  palco?: PalcoProva
+}
+export const PALCOS_PROVA = ['horas', 'acende', 'breu', 'olhos', 'fim'] as const
+export type PalcoProva = (typeof PALCOS_PROVA)[number]
+
+type PassoBase =
   /** Fala de um NPC. `quem` = id do NPC (padrão: o NPC da cena); `pose` = expressão do retrato. */
   | { tipo: 'fala'; texto: string; quem?: string; pose?: string }
   /** Pensamento ou fala do próprio jogador, sem escolha. */
@@ -41,6 +48,42 @@ export type Opcao = {
 export const EFEITOS = ['galo.fa.aceitar', 'galo.fa.recusar'] as const
 export type Efeito = (typeof EFEITOS)[number]
 
+/* ------------------------------------------------------------------ Provas (andar que se vence respondendo) */
+
+/**
+ * Uma prova: três perguntas, três velas; cada resposta errada apaga uma. Quem julga é o servidor: a resposta certa só
+ * chega ao navegador de quem já venceu o andar. Vence quem termina com ao menos uma vela; a essência só é paga aí.
+ */
+export type Prova = {
+  /** Minutos até poder tentar de novo depois de perder. */
+  esperaMin: number
+  /** O Anfitrião fala no patamar, só na primeira vez. */
+  antes: Passo[]
+  capitulo: string
+  /** Só na primeira vez. */
+  entrada: Passo[]
+  /** Daqui em diante toca em toda tentativa. */
+  desafio: Passo[]
+  perguntas: { certa: number; passos: Passo[]; opcoes: { texto: string; resposta: Passo[] }[] }[]
+  semVelas: Passo[]
+  comVelas: Passo[]
+}
+/** Uma pergunta como o navegador a recebe: sem as respostas. */
+export type PerguntaProva = { n: number; passos: Passo[]; opcoes: string[] }
+export type EntrarProva = { velas: number; antes: Passo[]; capitulo: string; passos: Passo[]; retomada: boolean; pergunta: PerguntaProva }
+export type ResponderProva = {
+  /** A opção que valeu (a primeira gravada; 1-based). */
+  opcao: number
+  certa: boolean
+  velas: number
+  resposta: Passo[]
+  proxima: PerguntaProva | null
+  fim: 'venceu' | 'perdeu' | null
+  final: Passo[]
+  esperaMin: number
+  torre: TorreEstado | null
+}
+
 /* ------------------------------------------------------------------ Conteúdo (arquivo) */
 
 /** Desenhos de torre disponíveis no mapa (em código). Torre nova escolhe um deles. */
@@ -68,6 +111,8 @@ export type AndarDef = {
   npc?: NpcRef
   /** Cena que toca ao concluir o andar (e que pode ser revista depois). */
   cena?: Passo[]
+  /** Andar que se vence numa prova, no lugar da cena: o id dela em provas.ts (só no servidor). */
+  prova?: string
   /** Requisitos além das essências (só faz sentido na torre principal, mas vale em qualquer uma). */
   requisitos?: { chaves?: ChaveReq[]; gastaChaves?: boolean }
   /** Recompensas extras. Andares de torre secundária entregam 1 chave da própria torre por padrão. */
@@ -183,6 +228,8 @@ export type AndarEstado = {
   provisorio: boolean
   /** Só para andares concluídos (rever cena). */
   cena: Passo[] | null
+  /** Andar com prova: quanto falta para tentar de novo (ms; 0 = já pode) e se há uma tentativa no meio. `rever` só vem para quem já venceu. */
+  prova: { esperaMs: number; emCurso: boolean; rever: Prova | null } | null
 }
 
 export type TorreEstado = {

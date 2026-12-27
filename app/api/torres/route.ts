@@ -1,6 +1,6 @@
 import { getCurrentPlayer } from '@/app/actions/player'
 import { RecordError } from '@/lib/devo/errors'
-import { cairNaLareira, estadoTorres, marcarApresentacao, registrarReflexao, respostaFaDoGalo, subirAndar } from '@/lib/devo/torres-server'
+import { cairNaLareira, entrarNaProva, estadoTorres, marcarApresentacao, registrarReflexao, responderProva, respostaFaDoGalo, subirAndar } from '@/lib/devo/torres-server'
 
 export const dynamic = 'force-dynamic'
 
@@ -8,6 +8,8 @@ export const dynamic = 'force-dynamic'
  * Torres de Ruptura. Contrato: docs/redesign/TORRES.md.
  * GET  /api/torres                                   → TorresPayload (trancado com motivo, ou torres + andares + saldos)
  * POST /api/torres { action: 'subir', torre, andar } → SubirResposta (paga essências, registra, entrega chave)
+ * POST /api/torres { action: 'prova.entrar', torre, andar } → EntrarProva (andar com prova: não cobra nada)
+ * POST /api/torres { action: 'prova.responder', torre, andar, pergunta, escolha } → ResponderProva (a terceira resposta vence e paga, ou perde e espera)
  * POST /api/torres { action: 'galo.fa', aceitar }    → { concedido, galoFa }  (uma vez só)
  * POST /api/torres { action: 'galo.visto' }          → { ok }  (fim ou pulo da apresentação)
  * POST /api/torres { action: 'lareira' }           → { novo }  (a queda na lareira da Casa abre as Torres)
@@ -38,6 +40,10 @@ export async function POST(req: Request) {
     switch (body?.action) {
       case 'subir':
         return Response.json(await subirAndar(player.id, body.torre, body.andar))
+      case 'prova.entrar':
+        return Response.json({ ok: true, ...(await entrarNaProva(player.id, body.torre, body.andar)) })
+      case 'prova.responder':
+        return Response.json({ ok: true, ...(await responderProva(player.id, body.torre, body.andar, body.pergunta, body.escolha)) })
       case 'galo.fa':
         return Response.json({ ok: true, ...(await respostaFaDoGalo(player.id, body.aceitar === true)) })
       case 'galo.visto':

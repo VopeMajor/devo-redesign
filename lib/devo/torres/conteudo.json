@@ -272,19 +272,8 @@
       "provisorio": true,
       "andares": [
         {
-          "titulo": "[PROVISÓRIO] O Salão do Trono",
-          "provisorio": true,
-          "cena": [
-            {
-              "tipo": "fala",
-              "pose": "malicia",
-              "texto": "até o rup fazer algo zzz.."
-            },
-            {
-              "tipo": "sistema",
-              "texto": "Andar concluído. Este texto é um exemplo e será substituído."
-            }
-          ]
+          "titulo": "O Salão do Trono",
+          "prova": "trono"
         },
         {
           "titulo": "[PROVISÓRIO] A Galeria dos Brasões",

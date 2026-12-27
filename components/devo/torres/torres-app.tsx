@@ -57,6 +57,7 @@ function previa(): TorreEstado[] {
       recompensas: { chaves: 0, itens: [] },
       provisorio: !!a.provisorio,
       cena: null,
+      prova: null,
     })),
     concluidos: 0,
     provisorio: !!t.provisorio,

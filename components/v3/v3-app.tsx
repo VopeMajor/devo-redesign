@@ -6,7 +6,7 @@ import { NEBLINA } from '@/lib/devo/poco-neblina'
 import { pedeSecaoMesa } from '@/lib/devo/mesa-aba'
 import { pedeTorre, SAIU_DA_TORRE } from '@/lib/devo/torres-porta'
 import { CENA_GALO_TORRES } from '@/lib/devo/torres/galo'
-import type { SubirResposta, TorreEstado, TorresPayload } from '@/lib/devo/torres/tipos'
+import type { EntrarProva, ResponderProva, SubirResposta, TorreEstado, TorresPayload } from '@/lib/devo/torres/tipos'
 import { CATEGORIA_RESULTADO_LABEL, POCO_LIXO, type PocoPayload, type PocoResultado } from '@/lib/devo/poco'
 import dynamic from 'next/dynamic'
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -298,6 +298,8 @@ const torreV3 = (t: TorreEstado) => ({
     falta: a.estado === 'trancado' ? `Requer o andar ${ROMANO[a.n - 1] ?? a.n - 1}` : a.faltaEssencias ? falta(a.faltaEssencias, 'essência', 'essências') : a.faltaChaves ? falta(a.faltaChaves, 'chave', 'chaves') : '',
     chaves: a.chaves.map((k) => ({ torre: k.torre, nome: k.nome + (a.gastaChaves ? ' (gasta)' : ''), q: k.quantidade, tem: k.tem })),
     cena: a.cena,
+    // andar com prova: até quando esperar, se ficou uma tentativa no meio e, para quem já venceu, a cena inteira
+    prova: a.prova && { ate: a.prova.esperaMs ? Date.now() + a.prova.esperaMs : 0, emCurso: a.prova.emCurso, rever: a.prova.rever },
     provisorio: a.provisorio,
     npc: a.npc.nome,
     gasta: a.gastaChaves,
@@ -1119,9 +1121,11 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
         }
       },
       /** Dentro da torre: subir um andar, a oferta do Galo e o fim da apresentação. Quem cobra e entrega é o servidor. */
-      torre: async (c: { op: string; torre?: string; andar?: number; aceitar?: boolean; antes?: boolean | null }) => {
+      torre: async (c: { op: string; torre?: string; andar?: number; pergunta?: number; escolha?: number; aceitar?: boolean; antes?: boolean | null }) => {
         const corpo =
           c.op === 'sobe' ? { action: 'subir', torre: c.torre, andar: c.andar }
+          : c.op === 'prova' ? { action: 'prova.entrar', torre: c.torre, andar: c.andar }
+          : c.op === 'responde' ? { action: 'prova.responder', torre: c.torre, andar: c.andar, pergunta: c.pergunta, escolha: c.escolha }
           : c.op === 'fa' ? { action: 'galo.fa', aceitar: !!c.aceitar }
           : c.op === 'visto' ? { action: 'galo.visto' }
           : c.op === 'lareira' ? { action: 'lareira' }
@@ -1142,6 +1146,11 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
               const t = p.liberado && p.torres.find((x) => x.id === c.torre)
               if (t && t.concluidos >= Number(c.andar)) return { ok: true, torre: torreV3(t) }
             }
+          } else if (c.op === 'prova' && r.ok && j?.ok) {
+            return j as EntrarProva & { ok: true }
+          } else if (c.op === 'responde' && r.ok && j?.ok) {
+            const p = j as ResponderProva
+            return { ...p, ok: true, torre: p.torre && torreV3(p.torre) }
           } else if (c.op === 'lareira' && r.ok && j?.ok) {
             // o cadeado do menu só cai no fim, com a cerimônia
             setCaiu(true)

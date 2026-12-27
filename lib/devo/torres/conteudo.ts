@@ -84,6 +84,7 @@ export function errosDoConteudo(raw: unknown): string[] {
         if (!ITEM_RE.test(it?.item ?? '') || !(Number(it.quantidade) >= 1)) erros.push(`${at}: recompensa inválida (${it?.item}).`)
       })
       validarCena(a?.cena, at, erros)
+      if (a?.prova !== undefined && typeof a.prova !== 'string') erros.push(`${at}: "prova" é o nome de uma prova (lib/devo/torres/provas.ts).`)
     })
   })
   if (c.cenario) {
@@ -116,10 +117,21 @@ function comPousoDoArquivo(c: ConteudoTorres): ConteudoTorres {
   return { ...c, cenario: { ...c.cenario, pedestais: { ...c.cenario.pedestais, ...pad.pedestais } } }
 }
 
+/** Um andar que o Owner salvou ainda provisório ganha o texto definitivo assim que ele chega ao arquivo. */
+function comAndaresProntos(c: ConteudoTorres): ConteudoTorres {
+  return {
+    ...c,
+    torres: c.torres.map((t) => {
+      const pad = CONTEUDO_PADRAO.torres.find((p) => p.id === t.id)
+      return pad ? { ...t, andares: t.andares.map((a, i) => (a.provisorio && pad.andares[i] && !pad.andares[i].provisorio ? pad.andares[i] : a)) } : t
+    }),
+  }
+}
+
 export function conteudoEmVigor(override: unknown): { conteudo: ConteudoTorres; fonte: 'arquivo' | 'owner'; erros: string[] } {
   if (override) {
     const erros = errosDoConteudo(override)
-    if (!erros.length) return { conteudo: comPousoDoArquivo(override as ConteudoTorres), fonte: 'owner', erros }
+    if (!erros.length) return { conteudo: comAndaresProntos(comPousoDoArquivo(override as ConteudoTorres)), fonte: 'owner', erros }
     return { conteudo: CONTEUDO_PADRAO, fonte: 'arquivo', erros }
   }
   return { conteudo: CONTEUDO_PADRAO, fonte: 'arquivo', erros: [] }
