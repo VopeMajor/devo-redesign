@@ -187,11 +187,11 @@ await test('prova: a primeira resposta vale, sair no meio continua de onde parou
   assert(d.json?.fim === 'perdeu', `depois do fim, só repete o que valeu: ${d.text}`)
   assert((await saldo(jog.id, 'essencia:galo')) === 1 && (await saldo(jog.id, 'chave:imperador')) === 0 && (await andares(jog.id, 'imperador')).length === 0, 'perder não gasta nem entrega nada')
 })
-await test('prova: quem perdeu espera uma hora; depois volta direto ao desafio, sem o Galo', async () => {
+await test('prova: quem perdeu espera 25 minutos; depois volta direto ao desafio, sem o Galo', async () => {
   const r = await entra()
   assert(r.status === 409 && /Falta/.test(r.json?.error), `espera: ${r.text}`)
   const e = (await jog.get('/api/torres')).json.torres.find((t) => t.id === 'imperador').andares[0].prova
-  assert(e.esperaMs > 3_500_000 && e.esperaMs <= 3_600_000 && !e.emCurso && e.rever === null, `estado: ${JSON.stringify(e).slice(0, 200)}`)
+  assert(e.esperaMs > 1_400_000 && e.esperaMs <= 1_500_000 && !e.emCurso && e.rever === null, `estado: ${JSON.stringify(e).slice(0, 200)}`)
   await passaEspera()
   const v = await entra()
   assert(v.status === 200 && v.json.antes.length === 0 && v.json.passos.length === 7 && v.json.velas === 3 && v.json.pergunta.n === 1, `nova tentativa: ${v.text.slice(0, 300)}`)

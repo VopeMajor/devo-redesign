@@ -8,7 +8,7 @@ import type { Prova } from './tipos'
  */
 export const PROVAS: Record<string, Prova> = {
   trono: {
-    esperaMin: 60,
+    esperaMin: 25,
     antes: [
       { tipo: 'fala', texto: 'É admirável que esteja tentando se conectar comigo.', pose: 'confiante' },
       { tipo: 'fala', texto: 'Sabe, você não tem ideia do tamanho da honra, {garoto|garota}.', pose: 'malicia' },
