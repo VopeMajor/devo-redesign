@@ -136,7 +136,7 @@
       ],
       obj: {
         porta: { rot: 'Porta', n: 'a porta da rua', acao: 'Sair pela porta', verbo: 'sair', ir: 'Sair pela porta da rua (volta ao Sistema)', sai: true, saida: () => [[52, 188], [52, 170]], zona: [28, 186, 78, 210], olha: 3, alvo: [52, 196], caixa: [14, 40, 90, 174], ancora: [52, 34], aviso: 'A porta da rua leva ao Sistema.' },
-        lareira: { rot: 'Lareira', n: 'a lareira', ir: 'Ir até a lareira', pega: () => QUEDA.lareira(), zona: [224, 196, 268, 226], olha: 3, alvo: [240, 212], caixa: [216, 126, 263, 178], ancora: [240, 122] },
+        lareira: { rot: 'Lareira', n: 'a lareira', get acao() { return QUARTO.EU.lareira ? 'Atravessar' : 'Examinar' }, get verbo() { return QUARTO.EU.lareira ? 'atravessar o fogo' : 'examinar' }, ir: 'Ir até a lareira', pega: () => QUEDA.lareira(), zona: [224, 196, 268, 226], olha: 3, alvo: [240, 212], caixa: [216, 126, 263, 178], ancora: [240, 122] },
         relogio: { rot: 'Relógio', n: 'o relógio', acao: 'Ver a hora', verbo: 'ver a hora', ir: 'Ver o relógio em cima da lareira', diz: hora, zona: [192, 196, 223, 226], olha: 3, alvo: [208, 212], caixa: [220, 82, 259, 106], ancora: [240, 78] },
         xadrez: { rot: 'Xadrez', n: 'o tabuleiro de xadrez', ir: 'Ir até o tabuleiro de xadrez', diz: '“Xadrez parece ser um esporte bastante comum por aqui”', zona: [136, 236, 164, 304], olha: 1, alvo: [146, 270], caixa: [18, 230, 130, 298], ancora: [74, 226] },
         guardachuva: { rot: 'Guarda-chuva', n: 'o guarda-chuva', ir: 'Ir até o guarda-chuva', diz: '“Que guarda-chuva horrível…”', zona: [82, 186, 116, 208], olha: 3, alvo: [102, 194], caixa: [90, 122, 115, 178], ancora: [102, 118] },
@@ -168,7 +168,7 @@
         const n2 = vivo ? (Math.sin(t / 190) + Math.sin(t / 117 + 2) * .6) / 1.6 : 0;
         const gb = g.createRadialGradient(240, 150, 0, 240, 150, 46); gb.addColorStop(0, `rgba(255,170,70,${((.16 + n2 * .06) * L).toFixed(3)})`); gb.addColorStop(1, 'rgba(255,120,40,0)');
         g.fillStyle = gb; g.fillRect(194, 104, 92, 92);
-        g.globalCompositeOperation = 'source-over'; QUEDA.tapete(g);
+        g.globalCompositeOperation = 'source-over'; QUEDA.tapete(g); QUEDA.faiscas(g, vivo ? 1 / 60 : 0, false);
       },
       frente(g, t, vivo) {
         COMODOS_FX.velas(g, t, vivo, this.velas.filter(v => !DECORA.tem('telefone') || v[0] < 295 || v[0] > 322).map(v => v[0] === 444 && DECORA.tem('poltrona-de-veludo') ? [467, 242] : v), 22, .13);   // o telefone toma o lugar do castiçal da mesinha

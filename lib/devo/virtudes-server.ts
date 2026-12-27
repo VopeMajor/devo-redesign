@@ -397,7 +397,7 @@ export async function mesaVirtudes(atorId: string, busca?: string | null, so?: s
   const rows = await run<Linha>(
     pool,
     `SELECT id, name, role, is_test, arcano, arcano_estagio FROM players
-      WHERE ($3::uuid IS NULL OR id = $3) AND ($1 = '' OR ${nomeSql('name')} LIKE '%' || $1 || '%') AND ($2 OR role <> 'owner')
+      WHERE ($3::uuid IS NULL OR id = $3) AND ($1 = '' OR ${nomeSql('name')} LIKE '%' || $1 || '%' OR ${nomeSql("coalesce(character_name, '')")} LIKE '%' || $1 || '%') AND ($2 OR role <> 'owner')
       ORDER BY (arcano IS NULL), is_test, lower(name) LIMIT 60`,
     [uma ? '' : termo, ator.cargo === 'owner', uma],
   )

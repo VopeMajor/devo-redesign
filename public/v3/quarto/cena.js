@@ -315,9 +315,10 @@
     const n = NPC[QV]; if (n) { if (n.ator.rota) n.ator.conclui(); if (n.alfaAlvo != null) { n.alfa = n.alfaAlvo; n.oculto = !n.alfa } }
     quadroAnt = ''; ANIMA.acorda();
   }
+  let ondeLuz = [0, 0];   // a coluna fica onde nasceu, mesmo que ele já tenha saído andando
   function revela() {   // a materialização do Sistema: uma coluna de luz ciano com faíscas quadradas, nos pés do Anfitrião
     const n = NPC[QV]; if (!n) return;
-    clarao.style.left = Math.round((n.ator.x - camX) * ES) + 'px'; clarao.style.top = Math.round((n.ator.y - camY) * ES) + 'px';
+    ondeLuz = [n.ator.x, n.ator.y]; clarao.style.left = Math.round((n.ator.x - camX) * ES) + 'px'; clarao.style.top = Math.round((n.ator.y - camY) * ES) + 'px';
     clarao.style.setProperty('--es', ES);
     clarao.classList.remove('vai'); void clarao.offsetWidth; clarao.classList.add('vai'); SOM.tocar('aviso', .6);
     extraLuz = [[n.ator.x, n.ator.y - 24, 46]]; luzes(true);   // o ciano toca o tapete e o Anfitrião
@@ -732,8 +733,8 @@
   const mk = document.createElement('canvas'), mg = mk.getContext('2d'); mk.width = 80; mk.height = 96;
   function pinta(a, folha, pe, x, y, extra) {
     const fx = Math.round(x), fy = Math.round(y), i = (Math.max(0, Math.min(SH - 1, fy)) * SW + Math.max(0, Math.min(SW - 1, fx))) * 4;
-    const L = C.luz(x, y);
-    if (L.escuro < .8) { g.globalCompositeOperation = 'multiply'; g.fillStyle = C.sombra(FD, i); g.beginPath(); g.ellipse(fx, fy - 1, a.sombraLonga ? 38 : 11, a.sombraLonga ? 4 : 3, 0, 0, 6.283); g.fill(); g.globalCompositeOperation = 'source-over' }
+    const L = a === J && QUEDA.contra ? { quente: 0, escuro: .34, fio: { cor: '#ff8a2a', dy: 1 } } : C.luz(x, y);
+    if (L.escuro < .8 && !a.semSombra) { g.globalCompositeOperation = 'multiply'; g.fillStyle = C.sombra(FD, i); g.beginPath(); g.ellipse(fx, fy - 1, 11, 3, 0, 0, 6.283); g.fill(); g.globalCompositeOperation = 'source-over' }
     tg.clearRect(0, 0, 80, 96); tg.globalCompositeOperation = 'source-over'; if (a.pose) { tg.imageSmoothingEnabled = false; a.pose(tg) } else ANIMA.recorta(tg, a, 0, 0, folha);
     tg.globalCompositeOperation = 'source-atop';
     tg.fillStyle = `rgba(255,140,70,${L.quente.toFixed(3)})`; tg.fillRect(0, 0, 80, 96);
@@ -768,7 +769,7 @@
     // faíscas (ao trocar de aparência ou de roupa)
     for (const f of faisca) { f.y -= 30 * DT; f.v -= 1.8 * DT; g.fillStyle = `rgba(255,236,190,${Math.max(0, f.v).toFixed(2)})`; g.fillRect(Math.round(f.x), Math.round(f.y), 1, 1); if (f.v > .6) { g.fillRect(Math.round(f.x) - 1, Math.round(f.y), 3, 1); g.fillRect(Math.round(f.x), Math.round(f.y) - 1, 1, 3) } }
     faisca = faisca.filter(f => f.v > 0);
-    if (C.frente) C.frente(g, t, vivo); if (CID === 'sala') QUEDA.faiscas(g, vivo ? DT : 0);
+    if (C.frente) C.frente(g, t, vivo); if (CID === 'sala') QUEDA.faiscas(g, vivo ? DT : 0, true);
     // destaque do que está perto (ou sob o mouse): cantoneiras do Sistema em volta
     const d = conversando || (C.limpo && C.limpo()) || QUEDA.correndo ? null : perto || sobre;   // conversando, a cena é palco: sem cantoneiras
     if (d && OBJ[d]) {
@@ -790,7 +791,7 @@
       if (q !== passoGalo && (q === 1 || q === 3)) somPasso.passo(.07, 380); passoGalo = q }
     for (const n of Object.values(NPC)) if (n.alfaAlvo != null && n.alfa !== n.alfaAlvo) { n.alfa = Math.max(0, Math.min(1, n.alfa + Math.sign(n.alfaAlvo - n.alfa) * dt / .22)); if (n.alfa === 0) n.oculto = true; quadroAnt = '' }
     if (emCena || noiteViva) luzes();
-    if (emCena) { if (clarao.classList.contains('vai') && NPC[QV]) { clarao.style.setProperty('--es', ES); clarao.style.left = Math.round((NPC[QV].ator.x - camX) * ES) + 'px'; clarao.style.top = Math.round((NPC[QV].ator.y - camY) * ES) + 'px' } }
+    if (emCena) { if (clarao.classList.contains('vai') && NPC[QV]) { clarao.style.setProperty('--es', ES); clarao.style.left = Math.round((ondeLuz[0] - camX) * ES) + 'px'; clarao.style.top = Math.round((ondeLuz[1] - camY) * ES) + 'px' } }
     if (marcaChao) { marcaChao.t += dt; if (marcaChao.t >= .6) marcaChao = null }   // a marca do clique some no tempo, desenhando ou não
     if (P.anda) marcasSob();
     const p = quemPerto(); if (p !== perto) { perto = p; acaoPinta(); marcasPos(); if (p) SOM.tocar('passa', .35) }

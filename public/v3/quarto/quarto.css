@@ -885,7 +885,7 @@ html[data-tema="claro"] .conversa .cv-retrato{background:radial-gradient(80% 70%
 .barra-q,#ctl,.marcas,.dica-teclas,#toasts{transition:opacity .25s}
 html{transition:background-color .4s}html[data-tema] body.quarto.em-queda{background:#0b0709}body.quarto{transition:background-color .4s}html[data-tema] body.em-queda #cena{box-shadow:none}body.em-queda :is(.palco,.mundo)::before,body.em-queda :is(.palco,.mundo)::after{opacity:0}
 body.em-queda :is(.barra-q,#ctl,.marcas,.dica-teclas,.hud-t){opacity:0;pointer-events:none}
-.queda-pula{position:fixed;z-index:60;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));min-width:96px;min-height:44px;padding:0 20px;font:700 13px/1 "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f1eadd;background:rgba(14,12,16,.78);border:1px solid rgba(225,214,194,.6);opacity:0;transition:opacity .3s;cursor:pointer}
-.queda-pula.on,.queda-pula:focus-visible{opacity:1}.queda-pula:focus-visible{outline:2px solid #ffe066;outline-offset:3px}
+.queda-pula{position:fixed;z-index:60;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));min-width:96px;min-height:44px;padding:0 20px;font:700 13px/1 "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f1eadd;background:rgba(14,12,16,.78);border:1px solid rgba(225,214,194,.6);opacity:0;pointer-events:none;transition:opacity .3s;cursor:pointer}
+.queda-pula.on,.queda-pula:focus-visible{opacity:1;pointer-events:auto}.queda-pula.off{opacity:0;pointer-events:none}.queda-pula:focus-visible{outline:2px solid #ffe066;outline-offset:3px}
 .queda-j p{margin:4px 0 18px;position:relative;z-index:3;font:500 16px/1.5 "Noto Serif",serif}
 .queda-pe{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative;z-index:3}

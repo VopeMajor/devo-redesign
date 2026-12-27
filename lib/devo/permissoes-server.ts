@@ -303,7 +303,7 @@ export async function listJogadores(atorId: string, busca?: string | null): Prom
     `SELECT p.id, p.name, p.role, p.supervisor_id, p.is_test,
             (SELECT count(*) FROM deadly_vote_entries e WHERE e.player_id = p.id AND e.admission = 'aceita') AS dv
        FROM players p
-      WHERE ($1 = '' OR ${nomeSql('p.name')} LIKE '%' || $1 || '%' OR p.id = ANY($2))
+      WHERE ($1 = '' OR ${nomeSql('p.name')} LIKE '%' || $1 || '%' OR ${nomeSql("coalesce(p.character_name, '')")} LIKE '%' || $1 || '%' OR p.id = ANY($2))
       ORDER BY p.is_test, lower(p.name)
       LIMIT 60`,
     [termoBusca(termo), doRecord],

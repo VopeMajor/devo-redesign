@@ -14,8 +14,8 @@
   const min = m => `${Math.floor(m / 60) ? Math.floor(m / 60) + 'h' : ''}${m % 60 || !m ? (m >= 60 ? D2(m % 60) : m % 60 + ' min') : ''}`;
 
   /* pessoas: as telas usam um número por pessoa; aqui ele vira o jogador de verdade */
-  const G = [], UID = [], ONDE = new Map(); let fotos = {}, comArcano = new Set();
-  const pid = (id, nome) => { const k = id || '?' + nome; let i = ONDE.get(k); if (i === undefined) { i = G.length; ONDE.set(k, i); G.push(['', null]); UID.push(id || null) } if (nome) G[i][0] = nome; G[i][1] = id && fotos[id] ? `/api/record/avatar?de=${id}&v=${fotos[id]}` : null; return i };
+  const G = [], UID = [], ONDE = new Map(); let fotos = {}, perso = {}, comArcano = new Set();
+  const pid = (id, nome) => { const k = id || '?' + nome; let i = ONDE.get(k); if (i === undefined) { i = G.length; ONDE.set(k, i); G.push(['', null]); UID.push(id || null) } if (nome) G[i][0] = nome; G[i][2] = id && perso[id] || ''; G[i][1] = id && fotos[id] ? `/api/record/avatar?de=${id}&v=${fotos[id]}` : null; return i };
 
   /* troca o conteúdo sem trocar os objetos */
   const junta = (arr, novos, k = 'id') => { const velhos = new Map(arr.map(x => [x[k], x])); arr.splice(0, arr.length, ...novos.map(n => { const v = velhos.get(n[k]); if (!v) return n; for (const c of Object.keys(v)) if (!(c in n)) delete v[c]; return Object.assign(v, n) })) };
@@ -26,7 +26,10 @@
   const M = window.MESA = {
     CARGO: 'dealer', G, UID, CARTAS, CT, ITENS, ARCANOS, TEM_ARCANO, JOGOS, AUT, ANFS, REL, EVS, RECS, LOTES, ANUN, FUND, SEM, NOVATOS: 0, H, D, PARECER: {}, semCarta: false, pronta: false,
     CRIT: { top1: '1º lugar', top3: 'Top 3', top10: 'Top 10', participacao: '5 partidas ou mais' },
-    pessoa: i => ({ nome: G[i][0], foto: G[i][1] }), casos: () => CASOS,
+    pessoa: i => ({ id: i, nome: G[i][0], foto: G[i][1] }),
+    /* quem é: o nome do personagem em destaque e o da conta embaixo, menor. Se forem iguais, só um */
+    chama: x => G[x.id]?.[2] || x.nome, conta: x => G[x.id]?.[2] ? x.nome : '', acheQ: x => `${x.nome} ${G[x.id]?.[2] || ''}`,
+    quemE: (x, tag = 'b') => { const e = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`), c = M.conta(x); return `<${tag}>${e(M.chama(x))}</${tag}>${c ? `<small class="me-ct"><span class="so-leitor">Conta: </span>${e(c)}</small>` : ''}` }, casos: () => CASOS,
     /* o que a Supervisão acrescenta (mesa-sup-dados.js): a busca de cada lista e a pessoa que está aberta */
     pid, junta, q: {}, alvo: '', get UIDEU() { return eu }, temArc: (id, sim) => sim ? comArcano.add(id) : comArcano.delete(id),
     get TITULO() { return { dealer: ['Dealer', 'Operação · seus Deadly Votes e propostas'], anfitriao: ['Anfitrião', 'Supervisão · Dealers, eventos e aprovações'], owner: ['Sigilo', 'Mesa alta · casa inteira'] }[M.CARGO] },
@@ -71,7 +74,7 @@
   /* ---------- do servidor para as telas ---------- */
   const soSemana = r => r && (/\d{4}-\d\d-\d\d/.exec(r)?.[0] || r);   // a autorização guarda "Semana AAAA-MM-DD"; vazia = qualquer semana
   const POE = {
-    pessoas(d) { eu = d.eu; fotos = d.fotos; comArcano = new Set(d.comArcano); autorizado = d.semanas.map(soSemana); M.NOVATOS = d.novatos; M.QUEM = d.nome; M.EU = d.nome; UID.forEach((id, i) => id && pid(id, G[i][0])) },
+    pessoas(d) { eu = d.eu; fotos = d.fotos; perso = d.personagens || {}; comArcano = new Set(d.comArcano); autorizado = d.semanas.map(soSemana); M.NOVATOS = d.novatos; M.QUEM = d.nome; M.EU = d.nome; UID.forEach((id, i) => id && pid(id, G[i][0])) },
     itens(d) { ITENS.splice(0, ITENS.length, ...d.itens.map(i => [i.key, i.kind, i.name])) },
     jogadores(d) { d.jogadores.forEach(j => pid(j.id, j.name)) },
     equipe(d) { anfId = {}; ANFS.splice(0, ANFS.length, ...d.equipe.filter(p => p.cargo === 'anfitriao').map(p => { anfId[p.name] = p.id; return p.name })) },
