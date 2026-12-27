@@ -231,7 +231,7 @@ window.CEU = (() => {
   // e: quanto do ponto é vidro; vela: o que fica na frente dele; facho: o sol no chão (de x0 a x1, de y0 a y1)
   const lamina = (x, y, c) => { const d = Math.abs(x - c); return y < 127 && y > 49 && d <= 6 && (y >= 61 || d <= 6.4 * ((y - 49) / 12) ** .62) };
   const VIDROS = {
-    quarto: { q: [218, 33, 293, 107], raio: 60, claro: .95, fim: 1.04, sol: { amanhecer: [.2, .74], dia: [.24, .24], entardecer: [.74, .74] }, nuvens: [[.62, .16, 46], [.02, .86, 32], [.5, .44, 36]], facho: { x0: 230, x1: 282, y0: 160, y1: 236, abre: 13, forca: .34 },
+    quarto: { q: [218, 33, 293, 107], raio: 60, claro: .95, fim: 1.04, sol: { amanhecer: [.2, .74], dia: [.24, .24], entardecer: [.74, .74] }, nuvens: [[.62, .16, 46], [.02, .86, 32], [.5, .44, 36]], facho: { x0: 218, x1: 294, y0: 160, y1: 224, abre: 5, forca: .3, oval: true },
       e: (x, y, r, v, b) => Math.hypot(x - 255, y - 69.5) < 37.5 && !(x > 252 && x < 257) && !(y > 65 && y < 70) && (b > r - 2 || x > 256 && x < 260 && r < 60 && Math.abs(y - 69.5) < 34 || r * .3 + v * .59 + b * .11 > 120 || x > 262 && x < 279 && y > 43 && y < 60) },
     sala: { q: [28, 34, 164, 128], c: [146, 81], raio: 46, claro: .86, fim: 1.3, sol: { amanhecer: [.8, .6], dia: [.8, .3], entardecer: [.8, .56] }, nuvens: [[.86, .22, 26], [.7, .62, 26], [.84, .8, 26], [.06, .08, 30]], facho: { x0: 134, x1: 160, y0: 178, y1: 226, abre: 6, forca: .2 },   // o vidro em leque da porta também
       e: (x, y, r, v, b) => x < 120 || y < 49 ? b > r + 8 : (lamina(x, y, 137) || lamina(x, y, 155)) && !(y > 76 && y < 81) && !(y > 101 && y < 104),
@@ -239,7 +239,7 @@ window.CEU = (() => {
     oficina: { q: [254, 60, 298, 107], raio: 44, claro: .92, fim: 1.04, sol: { amanhecer: [.24, .5], dia: [.24, .24], entardecer: [.76, .46] }, nuvens: [[.6, .12, 24], [.05, .4, 22]], mata: { amanhecer: ['#7a5f7e', '#3b3050'], dia: ['#7f9f93', '#3a5a50'], entardecer: ['#94505a', '#40233c'] },
       e: (x, y, r, v, b) => (x > 254 && x < 273 || x > 277 && x < 297) && (y > 60 && y < 82 || y > 84 && y < 107) && b > r - 6, arvore: (x, y, r, v, b) => y > 84 && b < 50 },
   };
-  const FACHO = { amanhecer: ['255,176,128', .5, 1], dia: ['255,214,150', .34, .8], entardecer: ['255,146,72', -.5, 1] };   // a cor, a inclinação e o comprimento
+  const FACHO = { amanhecer: ['255,176,128', .5, 1], dia: ['255,206,136', .34, .8], entardecer: ['255,146,72', -.5, 1] };   // a cor, a inclinação e o comprimento
   const casa = (() => {
     let V = null, FD, SW, SH, hora = 'noite', visto = -1e9, arte = null, raio = null;
     const liso = (a, b, x) => { const t = lim((x - a) / (b - a)); return t * t * (3 - 2 * t) };
@@ -247,8 +247,9 @@ window.CEU = (() => {
     function chao() {
       raio = null; const F = V.facho; if (!F) return; const [cor, inc, comp] = FACHO[hora], q = cor.split(',').map(Number), y1 = Math.round(F.y0 + (F.y1 - F.y0) * comp), c = document.createElement('canvas'); c.width = SW; c.height = SH; const g = c.getContext('2d'), im = g.createImageData(SW, SH), d = im.data, m = (F.x0 + F.x1) / 2;
       for (let y = F.y0 - 3; y < y1 + 5; y++) for (let x = 0; x < SW; x++) {
-        const t = lim((y - F.y0) / (y1 - F.y0)), dx = (y - F.y0) * inc, e = F.x0 - F.abre * t + dx, f = F.x1 + F.abre * t + dx, k = liso(-3, 4, Math.min(x - e, f - x)) * liso(-3, 5, Math.min(y - F.y0, (y1 - y) * 1.2)); if (k <= 0) continue;
-        const cruz = 1 - .62 * (1 - liso(1, 2.6, Math.abs(x - m - dx))) - .62 * (1 - liso(1, 2.4, Math.abs(t - .46) * (y1 - F.y0))), i = (y * SW + x) * 4; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = 255 * F.forca * k * Math.max(.25, cruz) * (1 - t * .45);
+        const t = lim((y - F.y0) / (y1 - F.y0)), dx = (y - F.y0) * inc * (F.oval ? .62 : 1), meia = (F.x1 - F.x0) / 2 + F.abre * t, a = (x - m - dx) / meia, b = t * 2 - 1, pontilho = (BAYER[(y & 3) << 2 | x & 3]) * 2.6,   // a janela redonda deita uma oval; a alta, um losango
+          k = F.oval ? liso(-2, 6, (1 - Math.hypot(a, b)) * (y1 - F.y0) / 2 + pontilho) * (y >= F.y0 && y <= y1 ? 1 : 0) : liso(-3, 4, meia - Math.abs(x - m - dx)) * liso(-3, 5, Math.min(y - F.y0, (y1 - y) * 1.2)); if (k <= 0) continue;
+        const g1 = F.oval ? 2.2 : 1, cruz = 1 - .8 * (1 - liso(g1, g1 + 1.6, Math.abs(x - m - dx))) - .8 * (1 - liso(g1 * .8, g1 + 1.4, Math.abs(t - (F.oval ? .5 : .46)) * (y1 - F.y0))), i = (y * SW + x) * 4; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = 255 * F.forca * k * Math.max(.2, cruz) * (1 - t * (F.oval ? .3 : .45));
       }
       g.putImageData(im, 0, 0); raio = c;
     }
