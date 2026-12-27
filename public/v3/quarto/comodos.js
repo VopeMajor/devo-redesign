@@ -125,7 +125,7 @@
       k: 'Térreo', n: 'A sala', titulo: 'A sala',
       rotulo: 'A sala, no térreo. Ande com as setas ou WASD; E examina o que estiver perto.',
       nada: 'Nada para examinar aqui. Chegue perto da lareira, da janela, do xadrez, da porta, da escada ou da passagem.',
-      img: '/v3/quarto/img/sala.webp',
+      img: '/v3/quarto/img/sala-2.webp',   // sem poltrona: ela só existe para quem compra a de veludo (dono, 27/12)
       borda: [10, 182, 504, 328],
       bloq: [
         [14, 150, 112, 186],    // porta e porta-guarda-chuva (a soleira)
@@ -133,11 +133,11 @@
         [188, 150, 292, 186],   // lareira
         [292, 150, 432, 194],   // mesinha e sofá
         [10, 232, 136, 300],    // mesa de xadrez e as cadeiras: até o alto das peças, para ninguém parecer em cima do tampo
-        [384, 250, 482, 268],   // os pés da poltrona e da mesinha do lampião (dá para passar por trás delas)
       ],
       obj: {
         porta: { rot: 'Porta', n: 'a porta da rua', acao: 'Sair pela porta', verbo: 'sair', ir: 'Sair pela porta da rua (volta ao Sistema)', sai: true, saida: () => [[52, 188], [52, 170]], zona: [28, 186, 78, 210], olha: 3, alvo: [52, 196], caixa: [14, 40, 90, 174], ancora: [52, 34], aviso: 'A porta da rua leva ao Sistema.' },
-        lareira: { rot: 'Lareira', n: 'a lareira', acao: 'Ver o relógio', ir: 'Ir até a lareira', diz: hora, zona: [200, 200, 250, 226], olha: 3, alvo: [226, 214], caixa: [190, 78, 290, 178], ancora: [240, 128] },
+        lareira: { rot: 'Lareira', n: 'a lareira', ir: 'Ir até a lareira', pega: () => QUEDA.lareira(), zona: [224, 196, 268, 226], olha: 3, alvo: [240, 212], caixa: [216, 126, 263, 178], ancora: [240, 122] },
+        relogio: { rot: 'Relógio', n: 'o relógio', acao: 'Ver a hora', verbo: 'ver a hora', ir: 'Ver o relógio em cima da lareira', diz: hora, zona: [192, 196, 223, 226], olha: 3, alvo: [208, 212], caixa: [220, 82, 259, 106], ancora: [240, 78] },
         xadrez: { rot: 'Xadrez', n: 'o tabuleiro de xadrez', ir: 'Ir até o tabuleiro de xadrez', diz: '“Xadrez parece ser um esporte bastante comum por aqui”', zona: [136, 236, 164, 304], olha: 1, alvo: [146, 270], caixa: [18, 230, 130, 298], ancora: [74, 226] },
         guardachuva: { rot: 'Guarda-chuva', n: 'o guarda-chuva', ir: 'Ir até o guarda-chuva', diz: '“Que guarda-chuva horrível…”', zona: [82, 186, 116, 208], olha: 3, alvo: [102, 194], caixa: [90, 122, 115, 178], ancora: [102, 118] },
         janela: { rot: 'Janela', n: 'a janela da lua', acao: 'Olhar o céu', verbo: 'olhar o céu', ir: 'Olhar o céu pela janela', abre: 'ceu', zona: [116, 186, 152, 208], olha: 3, alvo: [136, 196], caixa: [122, 28, 170, 132], ancora: [146, 24] },
@@ -154,25 +154,24 @@
         oficina: { pos: [482, 170], rota: [[482, 206]], dir: 0, calmo: [482, 206] },
       },
       entrada: 'rua',
-      // camada da frente (como no RPG Maker): quem passa atrás da poltrona fica escondido por ela
-      frenteDe: [{ base: 264, rects: [[386, 195, 434, 232], [384, 228, 437, 268], [458, 200, 469, 216], [439, 214, 480, 236], [451, 234, 470, 266], [444, 250, 482, 267]] }],
       camY: 82,   // no celular a câmera mostra mais parede (o retrato) e menos tábua vazia
       visitante: { galo: { x: 344, y: 214, dir: 0 }, simon: { x: 52, y: 178, dir: 0 } },   // só durante a visita (cena.js); ninguém mora na sala
-      velas: [[205, 80], [273, 80], [157, 101], [168, 95], [179, 101], [300, 128], [310, 122], [318, 128], [481, 104], [464, 210]],
-      prepara(FD, SW) { ESTRELAS = COMODOS_FX.estrelasDe(FD, SW, [124, 30, 170, 128], [144, 50, 168, 76]) },
+      velas: [[205, 80], [273, 80], [157, 101], [168, 95], [179, 101], [300, 128], [310, 122], [318, 128], [481, 104], [444, 238]],
+      prepara(FD, SW) { ESTRELAS = COMODOS_FX.estrelasDe(FD, SW, [124, 30, 170, 128], [144, 50, 168, 76]); QUEDA.prepara(FD, SW) },
       // o fogo: um clarão quente que respira na boca da lareira e no chão à frente
       atras(g, t, vivo) {
+        QUEDA.fogo(g, t, vivo); const L = QUEDA.luz();
         const n = vivo ? (Math.sin(t / 210) + Math.sin(t / 133 + 1) * .7 + Math.sin(t / 71) * .3) / 2 : 0;
         g.globalCompositeOperation = 'lighter';
-        const gr = g.createRadialGradient(240, 186, 0, 240, 186, 70); gr.addColorStop(0, `rgba(255,130,40,${(.13 + n * .04).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,100,30,0)');
+        const gr = g.createRadialGradient(240, 186, 0, 240, 186, 70); gr.addColorStop(0, `rgba(255,130,40,${((.13 + n * .04) * L).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,100,30,0)');
         g.fillStyle = gr; g.fillRect(170, 150, 140, 100);
         const n2 = vivo ? (Math.sin(t / 190) + Math.sin(t / 117 + 2) * .6) / 1.6 : 0;
-        const gb = g.createRadialGradient(240, 150, 0, 240, 150, 46); gb.addColorStop(0, `rgba(255,170,70,${(.16 + n2 * .06).toFixed(3)})`); gb.addColorStop(1, 'rgba(255,120,40,0)');
+        const gb = g.createRadialGradient(240, 150, 0, 240, 150, 46); gb.addColorStop(0, `rgba(255,170,70,${((.16 + n2 * .06) * L).toFixed(3)})`); gb.addColorStop(1, 'rgba(255,120,40,0)');
         g.fillStyle = gb; g.fillRect(194, 104, 92, 92);
-        g.globalCompositeOperation = 'source-over';
+        g.globalCompositeOperation = 'source-over'; QUEDA.tapete(g);
       },
       frente(g, t, vivo) {
-        COMODOS_FX.velas(g, t, vivo, window.DECORA && DECORA.tem('telefone') ? this.velas.filter(v => v[0] < 295 || v[0] > 322).map(v => v[0] === 464 && DECORA.tem('poltrona-de-veludo') ? [467, 242] : v) : this.velas, 22, .13);   // o telefone toma o lugar do castiçal da mesinha
+        COMODOS_FX.velas(g, t, vivo, this.velas.filter(v => !DECORA.tem('telefone') || v[0] < 295 || v[0] > 322).map(v => v[0] === 444 && DECORA.tem('poltrona-de-veludo') ? [467, 242] : v), 22, .13);   // o telefone toma o lugar do castiçal da mesinha
         if (vivo) COMODOS_FX.pisca(g, t, ESTRELAS);
       },
       // perto da lareira o fogo esquenta quem está na sala; subindo a escada ou entrando na passagem, escurece

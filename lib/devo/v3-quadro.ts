@@ -5,7 +5,7 @@ const js = ['ponte', 'base', 'apresenta', 'telas/inicio', 'orn', 'anima', 'bonec
 
 /** A cena em pixel (app/v3/cena): os cômodos da Casa, a Catedral e o interior das torres, para andar. */
 const cenaCss = ['base', 'apresenta', 'quarto/quarto', 'telas/moldura', 'quarto/vinculos', 'quarto/torre', 'telas/chave-g', 'quarto/igreja', 'telas/oficina', 'telas/carta-face']
-const cenaJs = ['ponte', 'base', 'apresenta', 'boneco', 'anima', 'quarto/janelas', 'quarto/ceu', 'quarto/comodos', 'telas/torres-dados', 'quarto/torre-cena', 'quarto/igreja-dados', 'quarto/igreja-cena', 'quarto/visita-noite', 'quarto/visita-simon', 'quarto/visitantes', 'quarto/vinculos', 'quarto/decoracoes', 'quarto/conversa', 'telas/carta-face', 'telas/compendio', 'telas/inventario', 'telas/casa-dados', 'telas/oficina', 'quarto/cena']
+const cenaJs = ['ponte', 'base', 'apresenta', 'boneco', 'anima', 'quarto/janelas', 'quarto/ceu', 'quarto/queda', 'quarto/comodos', 'telas/torres-dados', 'quarto/torre-cena', 'quarto/igreja-dados', 'quarto/igreja-cena', 'quarto/visita-noite', 'quarto/visita-simon', 'quarto/visitantes', 'quarto/vinculos', 'quarto/decoracoes', 'quarto/conversa', 'telas/carta-face', 'telas/compendio', 'telas/inventario', 'telas/casa-dados', 'telas/oficina', 'quarto/cena']
 
 const noCss = (f: string) => `/v3/${f}.css?v=${V}`
 const noJs = (f: string) => `/v3/${f}.js?v=${V}`

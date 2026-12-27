@@ -4,7 +4,7 @@ import { pool } from '@/lib/db'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs } from './fundacao-db'
 import { consumeItem, grantItem } from './inventario-server'
-import { getConfig, hasUnlock, unlocks } from './progresso-server'
+import { getConfig, grantUnlock, hasUnlock, unlocks } from './progresso-server'
 import { conteudoEmVigor } from './torres/conteudo'
 import { OPCOES_REFLEXAO } from './torres/galo'
 import {
@@ -26,7 +26,7 @@ import {
  * desenha. Itens SEMPRE pelo inventário da Fundação (grantItem/consumeItem, com idem). Contrato: docs/redesign/TORRES.md.
  */
 
-export const MOTIVO_TRANCADO = 'Vença o Deadly Vote do tutorial para abrir as Torres de Ruptura.'
+export const MOTIVO_TRANCADO = 'As Torres de Ruptura ainda estão trancadas.'
 const ESSENCIA_GALO = 'essencia:galo'
 
 /* ------------------------------------------------------------------ Conteúdo */
@@ -169,6 +169,25 @@ export async function estadoTorres(playerId: string): Promise<TorresPayload> {
 
 async function exigirTorres(playerId: string, q: Queryable) {
   if (!(await hasUnlock(playerId, 'torres', q))) throw new RecordError('Este sistema ainda está trancado.', 403)
+}
+
+/**
+ * A queda na lareira da Casa (Rup, 27/12/2026): é ela que abre as Torres. Uma vez por jogador; depois, a lareira é só
+ * passagem. Quem já caiu e teve as Torres trancadas pela equipe não as abre de novo por aqui.
+ */
+export async function cairNaLareira(playerId: string): Promise<{ novo: boolean }> {
+  if (!(await hasUnlock(playerId, 'galo_casa'))) throw new RecordError('A Casa ainda está fechada.', 403)
+  return txAs(playerId, async (c) => {
+    const novo = await run(
+      c,
+      `INSERT INTO casa_visitas (player_id, npc, resultado) VALUES ($1, 'lareira', 'atendeu')
+       ON CONFLICT (player_id, npc) DO NOTHING RETURNING npc`,
+      [playerId],
+    )
+    if (novo.length) await grantUnlock(playerId, 'torres', 'narrativa', 'lareira', null, c)
+    else await exigirTorres(playerId, c)
+    return { novo: novo.length > 0 }
+  })
 }
 
 /* ------------------------------------------------------------------ Subir um andar */

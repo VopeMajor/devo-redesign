@@ -238,7 +238,7 @@ window.TORRE = (() => {
     ],
     obj,
     npc: NPCID ? { [NPCID]: { x: NX, y: NY, dir: 0, bloq: [NX - 13, NY - 7, NX + 13, NY + 3] } } : {},
-    entradas: { fora: { pos: [256, 346], rota: [[256, 292]], dir: 3, calmo: [256, 292] } },
+    entradas: { queda: { pos: [256, 288], rota: [[256, 288]], dir: 0, calmo: [256, 288] }, fora: { pos: [256, 346], rota: [[256, 292]], dir: 3, calmo: [256, 292] } },
     entrada: 'fora',
     passo: [.07, 1500],   // pedra: mais seco e agudo que a madeira da Casa
     prepara, atras, frente,
@@ -250,7 +250,7 @@ window.TORRE = (() => {
       const k = $('.onde .k'), curto = cru(T.curto), nome = cru(T.nome); if (k && nome.endsWith(curto)) { k.textContent = curto; const p = document.createElement('span'); p.className = 'pre'; p.textContent = nome.slice(0, -curto.length); k.prepend(p) }
       hud();
       // a primeira vez nas Torres: o Galo apresenta tudo sozinho (ou de novo, quando pedem no mapa)
-      if (T.npc.id === 'galo' && (chamaGalo || !D.galoVista)) { const tenta = (k = 0) => { if (subindo || document.body.classList.contains('janela') || CONVERSA.aberta) { setTimeout(() => tenta(k), 300); return }   // a ficha aberta vem primeiro
+      if (T.npc.id === 'galo' && (chamaGalo || QUEDA.caiu || !D.galoVista)) { const tenta = (k = 0) => { if (QUEDA.correndo || subindo || document.body.classList.contains('janela') || CONVERSA.aberta) { setTimeout(() => tenta(k), 300); return }   // a ficha aberta vem primeiro
         const n = QUARTO.NPC.galo; if (n && n.folha && QUARTO.FOLHA) apresentacao(); else if (k < 50) setTimeout(() => tenta(k + 1), 100) }; setTimeout(tenta, calmo.matches ? 0 : 900) }
     },
   };
@@ -490,7 +490,8 @@ ${naCenaJa || !a.provisorio ? `<p class="quem"><span>Em destaque</span> ${esc(a.
         if (sumiu && !c.completa && !pulou) QUARTO.presenca('galo', true);   // saiu no meio: ele espera para retomar
         QUARTO.trava(false); ctx && ctx.fecha(); QUARTO.anuncia('Fim da apresentação.');
         if ((c.completa || pulou) && !D.galoVista) { const r = await PONTE.torre({ op: 'visto' }); if (r.ok) D.galoVista = true }
-        if (c.completa) APRESENTA.mostra('galo', { titulo: cru(T.npc.titulo) });
+        if (c.completa) await APRESENTA.mostra('galo', { titulo: cru(T.npc.titulo) });
+        if (QUEDA.caiu && (c.completa || pulou)) { QUEDA.chegou(); QUARTO.trava(true); setTimeout(() => QUARTO.linkSai('torres', 'O mapa das Torres'), 500) }   // só agora as Torres abrem no Sistema, com a porta
       } };
     CONVERSA.abre(c);
   }

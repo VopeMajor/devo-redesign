@@ -1,6 +1,6 @@
 import { getCurrentPlayer } from '@/app/actions/player'
 import { RecordError } from '@/lib/devo/errors'
-import { estadoTorres, marcarApresentacao, registrarReflexao, respostaFaDoGalo, subirAndar } from '@/lib/devo/torres-server'
+import { cairNaLareira, estadoTorres, marcarApresentacao, registrarReflexao, respostaFaDoGalo, subirAndar } from '@/lib/devo/torres-server'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,6 +10,7 @@ export const dynamic = 'force-dynamic'
  * POST /api/torres { action: 'subir', torre, andar } → SubirResposta (paga essências, registra, entrega chave)
  * POST /api/torres { action: 'galo.fa', aceitar }    → { concedido, galoFa }  (uma vez só)
  * POST /api/torres { action: 'galo.visto' }          → { ok }  (fim ou pulo da apresentação)
+ * POST /api/torres { action: 'lareira' }           → { novo }  (a queda na lareira da Casa abre as Torres)
  * POST /api/torres { action: 'reflexao', escolha }   → { registrado }  ("Anfitrião de quê?", 1–5)
  */
 
@@ -42,6 +43,8 @@ export async function POST(req: Request) {
       case 'galo.visto':
         await marcarApresentacao(player.id)
         return Response.json({ ok: true })
+      case 'lareira':
+        return Response.json({ ok: true, ...(await cairNaLareira(player.id)) })
       case 'reflexao':
         return Response.json({ ok: true, ...(await registrarReflexao(player.id, body.escolha)) })
       default:

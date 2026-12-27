@@ -358,7 +358,7 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
   mapa: async () => {
     const m = await pede<CasaMapaPayload>('/api/casa/mapa')
     if (!m.liberado) return m
-    return { liberado: true, ap: m.boneco ?? bonecoInicial(m.aparencia, null), novo: !m.boneco && !m.aparencia, espelhoUsado: m.espelhoUsado, custo: ESPELHO_MINUTOS, reserva: m.reserva, pecas: m.pecas ?? [], etapa: m.equipe ? 3 : m.etapa, visita: m.simon?.resultado === 'atendeu' ? null : ('simon' as const), timeDeltaMs: m.timeDeltaMs }
+    return { liberado: true, ap: m.boneco ?? bonecoInicial(m.aparencia, null), novo: !m.boneco && !m.aparencia, espelhoUsado: m.espelhoUsado, custo: ESPELHO_MINUTOS, reserva: m.reserva, pecas: m.pecas ?? [], lareira: m.lareira, etapa: m.equipe ? 3 : m.etapa, visita: m.simon?.resultado === 'atendeu' ? null : ('simon' as const), timeDeltaMs: m.timeDeltaMs }
   },
   catedral: () => pede<CatedralPayload>('/api/catedral'),
   corporacoes: () => pede<CorpPayload>('/api/corporacoes'),
@@ -395,6 +395,8 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
   const narrativa = useNarrativa()
   const { cerimonia: abrindo, fimCerimonia } = narrativa
   const cerimonias = (abrindo ?? []).map((s) => s.id).filter((id) => id !== 'virtudes')
+  // caiu na lareira: as Torres abrem ao sair da torre, com a porta, também para quem já as tinha visto abertas
+  const [caiu, setCaiu] = useState(false)
   // só as Virtudes abriram: não há porta para mostrar
   const semPorta = !!abrindo && !cerimonias.length
   useEffect(() => {
@@ -623,7 +625,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
     genero: genderForm(state.profile.gender) === 'f' ? 'a' : 'o',
     travas: Object.fromEntries(SISTEMAS.map((s) => [DO_JOGO[s.id] ?? s.id, travaDe(s.id)] as const).filter(([k, t]) => t && k !== 'status')),
     // o que acabou de abrir e ainda espera a cerimônia da porta (telas/cerimonia.js); as Virtudes moram no Status e vão junto
-    cerimonia: [...cerimonias, ...(state.arcadeReveal && eu && !equipe ? ['jogos'] : [])],
+    cerimonia: [...new Set([...cerimonias, ...(caiu ? ['torres'] : [])]), ...(state.arcadeReveal && eu && !equipe ? ['jogos'] : [])],
     chamada,
     ocultas: [...(!eu || eu.cargo === 'player' ? ['mesa'] : []), ...(state.arcadeUnlocked || acesso.salaJogos ? [] : ['jogos'])],
     avisos: state.notifications.map(avisoDe),
@@ -813,8 +815,8 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
   const avisaQuadro = useRef<((a: Aviso) => void) | null>(null)
   const [ouve, setOuve] = useState(false)
   const [pronto, setPronto] = useState(false)
-  const agora = useRef({ abre, sair, checkin: cal.checkin, recarregaCal, recarregaVotos: votes.refresh, recarregaCenas: cenas.recarregar, cenaVista: cenas.vista, cenas, saiLugar, marcaVisto, travaDe, narrativa })
-  agora.current = { abre, sair, checkin: cal.checkin, recarregaCal, recarregaVotos: votes.refresh, recarregaCenas: cenas.recarregar, cenaVista: cenas.vista, cenas, saiLugar, marcaVisto, travaDe, narrativa }
+  const agora = useRef({ recarregaEu: acesso.recarregar, abre, sair, checkin: cal.checkin, recarregaCal, recarregaVotos: votes.refresh, recarregaCenas: cenas.recarregar, cenaVista: cenas.vista, cenas, saiLugar, marcaVisto, travaDe, narrativa })
+  agora.current = { recarregaEu: acesso.recarregar, abre, sair, checkin: cal.checkin, recarregaCal, recarregaVotos: votes.refresh, recarregaCenas: cenas.recarregar, cenaVista: cenas.vista, cenas, saiLugar, marcaVisto, travaDe, narrativa }
   /** As Corporações como a tela as recebe: o que o servidor manda, se a chamada já foi vista e as cartas presas no Salão. */
   const lerCorp = useCallback(async () => {
     const p = (await BUSCAS.corporacoes()) as CorpPayload
@@ -1120,6 +1122,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
           c.op === 'sobe' ? { action: 'subir', torre: c.torre, andar: c.andar }
           : c.op === 'fa' ? { action: 'galo.fa', aceitar: !!c.aceitar }
           : c.op === 'visto' ? { action: 'galo.visto' }
+          : c.op === 'lareira' ? { action: 'lareira' }
           : null
         if (!corpo) return { ok: false, erro: 'Ação desconhecida.' }
         const manda = () => comPrazo('/api/torres', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) })
@@ -1137,6 +1140,12 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
               const t = p.liberado && p.torres.find((x) => x.id === c.torre)
               if (t && t.concluidos >= Number(c.andar)) return { ok: true, torre: torreV3(t) }
             }
+          } else if (c.op === 'lareira' && r.ok && j?.ok) {
+            // o cadeado do menu só cai no fim, com a cerimônia
+            setCaiu(true)
+            dispatch({ type: 'CELEBRATE_UNLOCKS', flags: ['torres'] })
+            void agora.current.recarregaEu().catch(() => undefined)
+            return { ok: true }
           } else if (r.ok && j?.ok) return { ok: true, fa: !!j.galoFa, ganhou: !!j.concedido || (repetiu && c.antes === null && !!c.aceitar && !!j.galoFa) }
           return { ok: false, erro: j?.error ?? 'A torre não respondeu. Tente de novo.' }
         } catch {
@@ -1606,6 +1615,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
       },
       cerimoniou: (ids: string[]) => {
         if (ids.includes('jogos')) dispatch({ type: 'ARCADE_REVEAL_DONE' })
+        if (ids.includes('torres')) setCaiu(false)
         if (ids.some((id) => id !== 'jogos')) agora.current.narrativa.fimCerimonia()
       },
       limpaAvisos: () => dispatch({ type: 'CLEAR_NOTIFICATIONS' }),

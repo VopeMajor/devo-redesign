@@ -131,7 +131,7 @@ await test('a Casa abre no fim da carona do Xisto, não com o resultado do tutor
   assert(aberto.status === 403, `tutorial ainda aberto (mesmo com tela liberada à mão): veio ${aberto.status}`)
   await q("UPDATE deadly_votes SET status = 'concluido' WHERE id = $1", [v.id])
   const depois = await flags()
-  assert(depois.includes('poco') && depois.includes('torres') && !depois.includes('galo_casa'), `depois do tutorial: ${depois}`)
+  assert(depois.includes('poco') && !depois.includes('torres') && !depois.includes('galo_casa'), `depois do tutorial: ${depois}`)
   assert((await j.get('/api/dialogo?cena=galo-casa')).status === 403, 'a visita do Galo espera a Casa')
   const fim = await j.post('/api/dialogo', { action: 'concluir', cena: 'xisto-chegada' })
   assert(fim.status === 200, `fim da carona: ${fim.text}`)

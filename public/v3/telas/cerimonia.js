@@ -10,14 +10,14 @@
   const S = {
     salao: { nome: 'Salão das Máscaras', fig: 'corp/fig-mascara', trava: T + 'entrar no Salão das Máscaras.' },
     poco: { nome: 'Poço dos Milagres', fig: 'conflito/p-dracma', trava: T + 'abrir o Poço dos Milagres.' },
-    torres: { nome: 'Torres de Ruptura', fig: 'corp/fig-torre', trava: T + 'abrir as Torres de Ruptura.' },
+    torres: { nome: 'Torres de Ruptura', fig: 'corp/fig-torre', trava: 'As Torres de Ruptura ainda estão trancadas.' },
     casa: { nome: 'Casa', fig: 'corp/fig-chave', trava: 'Vença o Deadly Vote do tutorial e siga na carona até a sua casa.' },
     corporacoes: { nome: 'Corporações', fig: 'corp/ic-recrutar', trava: 'A Companhia de Despertados ainda não entrou em contato. Corporações abrem depois da chamada da Melissa.' },
     arcanos: { nome: 'Arcanos', fig: 'corp/fig-olho', trava: T + 'despertar as Virtudes.' },
     calendario: { nome: 'Calendário', fig: 'salao/ic-calendario', trava: 'O Calendário ainda está trancado para você.', inicial: true },
     jogos: { nome: 'Sala de Jogos', fig: 'jogos/ic-duelo', trava: 'A Sala de Jogos abre depois que você visitar todos os aplicativos iniciais.', k: 'Novo aplicativo desbloqueado', f: 'O sistema liberou uma nova função. Ninguém morre aqui… em teoria.' },
   };
-  const TUTORIAL = ['salao', 'poco', 'torres', 'casa'];
+  const TUTORIAL = ['salao', 'poco', 'casa'];
   const prova = q.has('cerimonia') && !SIS.naJanela ? (q.get('cerimonia') === 'tutorial' || !q.get('cerimonia') ? [...TUTORIAL] : q.get('cerimonia').split(',').filter(k => S[k] && !S[k].inicial)) : [];   // o Calendário é livre desde o começo: sem cerimônia
   const espera = new Set(prova);   // antes da cerimônia o sistema ainda aparece fechado no Início
   const pedidas = () => (PONTE.d.cerimonia || []).filter(k => S[k]), preso = k => !!PONTE.d.travas[k] || espera.has(k) || pedidas().includes(k);

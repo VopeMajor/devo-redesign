@@ -265,7 +265,7 @@ await test('tutorial: vencer pela decisão "recebe prêmio" desbloqueia; aplicar
   assert(rs.filter((r) => r.json.aplicou).length === 1, 'uma aplicação só')
   assert(res.propostas === 1 && res.entregues === 1, `anfitrião aprova e entrega o próprio caso: ${JSON.stringify(res)}`)
   const after = await j3.get('/api/eu')
-  assert(after.json.desbloqueios.poco && after.json.desbloqueios.salao_mascaras && after.json.desbloqueios.torres, `flags: ${JSON.stringify(after.json.desbloqueios)}`)
+  assert(after.json.desbloqueios.poco && after.json.desbloqueios.salao_mascaras && !after.json.desbloqueios.torres, `flags: ${JSON.stringify(after.json.desbloqueios)}`)
   assert(after.json.convites === convites0 + 1, `convite entregue uma vez: ${convites0} → ${after.json.convites}`)
   const ausente = await j2.get('/api/eu')
   assert(ausente.json.desbloqueios.poco === false, 'ausente continua trancado')

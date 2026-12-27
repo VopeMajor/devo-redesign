@@ -175,7 +175,7 @@ html[data-tema="claro"] .hud-t .pips i,html[data-tema="claro"] .hud-t i{border-c
   .veu-t .jan.sis-janela{margin-bottom:8px}
   .cena-andar .ca-npc{bottom:calc(4vh + 80px)}.cena-andar .ca-chao{bottom:calc(4vh + 60px)}
   /* a luz da porta vazando pela borda direita: o objetivo fica fora do quadro */
-  body.em-torre:not(.janela):not(:has(.conversa))::after{content:"";position:fixed;right:0;top:calc(var(--barra) + 40px);bottom:30%;width:140px;z-index:5;pointer-events:none;opacity:.35;
+  body.em-torre:not(.janela):not(.em-queda):not(:has(.conversa))::after{content:"";position:fixed;right:0;top:calc(var(--barra) + 40px);bottom:30%;width:140px;z-index:5;pointer-events:none;opacity:.35;
     background:radial-gradient(ellipse 100% 22% at 100% 88%,color-mix(in srgb,var(--cor) 70%,transparent),transparent 70%),radial-gradient(ellipse 80% 45% at 100% 62%,color-mix(in srgb,var(--cor) 38%,transparent),transparent 72%)}
   body.em-torre.porta-pronta:not(.janela)::after{opacity:1;animation:toBorda 1.4s ease-in-out infinite}
   body.em-torre.porta-fim::after{display:none}

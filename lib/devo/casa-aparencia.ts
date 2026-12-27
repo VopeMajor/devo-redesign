@@ -92,6 +92,8 @@ export type CasaMapaPayload =
       visita: 'simon' | null
       simon: { resultado: VisitaResultado; detalhe: Record<string, unknown> } | null
       trocaMinutos: number
+      /** já caiu na lareira: ela virou passagem para as Torres */
+      lareira: boolean
       equipe: boolean
       /** O boneco do v3 (null = ainda não passou pelo espelho nem pelo guarda-roupa) e se a primeira vez do espelho já foi. */
       boneco: Boneco | null

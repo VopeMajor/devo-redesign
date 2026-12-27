@@ -111,6 +111,8 @@ await test('migração é idempotente (roda de novo sem erro)', async () => {
   await db.query(readFileSync(join(here, '..', 'mesa-migration.sql'), 'utf8'))
   // a Casa sai da lista do tutorial numa migração mais nova
   await db.query(readFileSync(join(here, '..', 'chaves-casa-migration.sql'), 'utf8'))
+  // e as Torres também: só a queda na lareira da Casa as abre
+  await db.query(readFileSync(join(here, '..', 'lareira-torres-migration.sql'), 'utf8'))
 })
 
 const [tmp] = await q("INSERT INTO players (name, role, is_test) VALUES ($1, 'player', true) RETURNING id", [`fund-tmp-${sfx}`])
@@ -359,7 +361,7 @@ await test('Deadly Vote tutorial vencido desbloqueia; Owner sem nome público co
   const st = await owner.post('/api/record', { action: 'status', voteId: tid, status: 'concluido' })
   assert(st.status === 200, `concluir: ${st.text}`)
   const after = await j1.get('/api/eu')
-  assert(after.json.desbloqueios.poco && after.json.desbloqueios.salao_mascaras && after.json.desbloqueios.torres, `flags de j1: ${JSON.stringify(after.json.desbloqueios)}`)
+  assert(after.json.desbloqueios.poco && after.json.desbloqueios.salao_mascaras && !after.json.desbloqueios.torres, `flags de j1: ${JSON.stringify(after.json.desbloqueios)}`)
   const vet = (await j1.get('/api/record')).json
   assert(!vet.soTutorial && vet.votes.some((x) => x.id === comum), 'quem passou vê todos os casos')
   assert((await j1.post('/api/record', { action: 'join', voteId: comum })).status === 200, 'quem passou entra no caso comum')

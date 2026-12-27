@@ -261,7 +261,7 @@
   clarao.innerHTML = '<i class="chao"></i><i class="anel"></i>';
   $('#mundo').append(noite, negro, clarao);
   // a noite não apaga o fogo: buracos de luz na lareira, nas velas, no lampião e na janela (coordenadas da arte)
-  const LUZES = { sala: [[236, 151, 56], [202, 81, 22], [271, 81, 22], [165, 98, 32], [306, 128, 32], [461, 206, 40], [151, 61, 34], [477, 102, 22]] };
+  const LUZES = { sala: [[236, 151, 56], [202, 81, 22], [271, 81, 22], [165, 98, 32], [306, 128, 32], [446, 238, 40], [151, 61, 34], [477, 102, 22]] };
   let luzAnt = '', extraLuz = [];
   function luzes(forca) {
     if (!noiteViva && !forca) return;   // noite apagada (e já sumida): nada a recalcular
@@ -637,14 +637,14 @@
   let entrou = false;
   // o telefone só existe para quem já pode receber visitas: vira a mesinha do candelabro em objeto de uso.
   let decoBloq = [];
-  const decora = () => { if (CID !== 'sala') return; BLOQ = BLOQ.filter(b => !decoBloq.includes(b)); decoBloq = DECORA.bloq(); { const v = C.bloq.find(b => b[0] === 384 && b[1] === 250); if (v) { BLOQ = BLOQ.filter(b => b !== v); if (!DECORA.tem('poltrona-de-veludo')) decoBloq.push(v) } } BLOQ.push(...decoBloq); if (DECORA.tem('maquina-de-fliperama')) delete OBJ.guardachuva; else OBJ.guardachuva = C.obj.guardachuva; DECORA.carrega() };
+  const decora = () => { if (CID !== 'sala') return; BLOQ = BLOQ.filter(b => !decoBloq.includes(b)); decoBloq = DECORA.bloq(); BLOQ.push(...decoBloq); if (DECORA.tem('maquina-de-fliperama')) delete OBJ.guardachuva; else OBJ.guardachuva = C.obj.guardachuva; DECORA.carrega() };
   addEventListener('decoracoes', () => { decora(); grade(); if (CID === 'sala') etiquetas(); if (CID === 'sala' && !livre(P.x, P.y) && !P.auto) { [P.x, P.y] = [270, 226]; J.x = P.x; J.y = P.y } quadroAnt = ''; ANIMA.acorda() });
   const aparelho = () => { decora(); if (CID === 'sala' && VISITANTES.D) OBJ.mesinha = { ...OBJ.mesinha, ancora: [310, 124], rot: 'Telefone', n: 'o telefone', acao: 'Usar o telefone', ir: 'Ir até o telefone', marca: false, abre: 'telefone' } };
   // só o que leva a outro lugar tem nome na cena (dono, 27/12); o resto se descobre chegando perto ou tocando
   // as etiquetas e os botões "ir direto" (refeitos quando alguém chega à sala ou vai embora)
   function etiquetas() {
     const lista = Object.entries(OBJ), foi = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.ir : null, texto = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-    const at = lista.filter(([, o]) => o.ir).map(([k, o]) => `<button data-ir="${k}">${texto(o.ir)}</button>`).join(''), ms = lista.filter(([k, o]) => o.marca !== false && (o.vai || o.sai || k === 'porta' || (naTorre && k === 'escada'))).map(([k, o]) => `<div class="marca" data-o="${k}" aria-hidden="true"><span class="l"></span><b>${texto(o.rot)}</b><kbd>E</kbd></div>`).join('');
+    const at = lista.filter(([, o]) => o.ir).map(([k, o]) => `<button data-ir="${k}">${texto(o.ir)}</button>`).join(''), ms = lista.filter(([k, o]) => o.marca !== false && (o.vai || o.sai || k === 'porta' || (CID === 'torre' && k === 'escada'))).map(([k, o]) => `<div class="marca" data-o="${k}" aria-hidden="true"><span class="l"></span><b>${texto(o.rot)}</b><kbd>E</kbd></div>`).join('');
     if ($('#atalhos')._h !== at) { $('#atalhos')._h = at; $('#atalhos').innerHTML = at; $('#atalhos').querySelectorAll('[data-ir]').forEach(b => { b.onclick = () => irAte(b.dataset.ir); if (b.dataset.ir === foi) b.focus({ preventScroll: true }) }) }
     if (marcas._h !== ms) { marcas._h = ms; marcas.innerHTML = ms }
   }
@@ -733,8 +733,8 @@
   function pinta(a, folha, pe, x, y, extra) {
     const fx = Math.round(x), fy = Math.round(y), i = (Math.max(0, Math.min(SH - 1, fy)) * SW + Math.max(0, Math.min(SW - 1, fx))) * 4;
     const L = C.luz(x, y);
-    if (L.escuro < .8) { g.globalCompositeOperation = 'multiply'; g.fillStyle = C.sombra(FD, i); g.beginPath(); g.ellipse(fx, fy - 1, 11, 3, 0, 0, 6.283); g.fill(); g.globalCompositeOperation = 'source-over' }
-    tg.clearRect(0, 0, 80, 96); tg.globalCompositeOperation = 'source-over'; ANIMA.recorta(tg, a, 0, 0, folha);
+    if (L.escuro < .8) { g.globalCompositeOperation = 'multiply'; g.fillStyle = C.sombra(FD, i); g.beginPath(); g.ellipse(fx, fy - 1, a.sombraLonga ? 38 : 11, a.sombraLonga ? 4 : 3, 0, 0, 6.283); g.fill(); g.globalCompositeOperation = 'source-over' }
+    tg.clearRect(0, 0, 80, 96); tg.globalCompositeOperation = 'source-over'; if (a.pose) { tg.imageSmoothingEnabled = false; a.pose(tg) } else ANIMA.recorta(tg, a, 0, 0, folha);
     tg.globalCompositeOperation = 'source-atop';
     tg.fillStyle = `rgba(255,140,70,${L.quente.toFixed(3)})`; tg.fillRect(0, 0, 80, 96);
     if (L.escuro > 0) { tg.fillStyle = `rgba(14,6,6,${L.escuro.toFixed(2)})`; tg.fillRect(0, 0, 80, 96) }
@@ -758,25 +758,26 @@
     if (marcaChao) { const k = Math.min(1, marcaChao.t / .35), a = 1 - marcaChao.t / .6; if (a > 0) { g.strokeStyle = `rgba(225,214,194,${a.toFixed(2)})`; g.lineWidth = 1; g.beginPath(); g.ellipse(Math.round(marcaChao.x) + .5, Math.round(marcaChao.y) + .5, 3 + 5 * k, 1 + 2 * k, 0, 0, 6.283); g.stroke() } }
     // os personagens, de trás para a frente (quem está mais embaixo na tela passa na frente)
     const fila = [];
-    if (FOLHA) fila.push({ y: P.y, f: () => pinta(J, FOLHA, PES, P.x, P.y, brilho > 0 ? () => { tg.fillStyle = `rgba(255,236,200,${(brilho * .55).toFixed(2)})`; tg.fillRect(0, 0, 80, 96) } : null) });
+    if (FOLHA) fila.push({ y: P.y, f: () => { if (J.mergulha) { g.save(); g.beginPath(); g.rect(216, 131, 47, 41); g.rect(180, 172, 120, 80); g.clip() } pinta(J, FOLHA, PES, P.x, P.y, brilho > 0 ? () => { tg.fillStyle = `rgba(255,236,200,${(brilho * .55).toFixed(2)})`; tg.fillRect(0, 0, 80, 96) } : null); if (J.mergulha) g.restore() } });
     for (const n of Object.values(NPC)) if (n.folha && !n.oculto) fila.push({ y: n.ator.y, f: () => { g.globalAlpha = n.alfa ?? 1; pinta(n.ator, n.folha, n.pes, n.ator.x, n.ator.y); g.globalAlpha = 1 } });
     // os móveis que ficam na frente de quem passa atrás deles: redesenha só os pedaços do móvel, na ordem certa
-    for (const m of C.frenteDe || []) fila.push({ y: m.base, f: () => { for (const r of m.rects) { const [a, b, c, e] = r; if (CID === 'sala' && DECORA.some(r)) continue; g.drawImage(fundo, a, b, c - a, e - b, a, b, c - a, e - b) } } });
+    for (const m of C.frenteDe || []) fila.push({ y: m.base, f: () => { for (const r of m.rects) { const [a, b, c, e] = r; g.drawImage(fundo, a, b, c - a, e - b, a, b, c - a, e - b) } } });
     if (CID === 'sala') fila.push(...DECORA.fila(g, t, vivo));
     fila.sort((a, b) => a.y - b.y).forEach(q => q.f());
     if (FOLHA && brilho > 0) { brilho = Math.max(0, brilho - 1.1 * DT); if (vivo) for (let k = 0; k < 2; k++) faisca.push({ x: P.x - 14 + Math.random() * 28, y: P.y - PES[P.r] + 20 + Math.random() * 70, v: 1 }) }
     // faíscas (ao trocar de aparência ou de roupa)
     for (const f of faisca) { f.y -= 30 * DT; f.v -= 1.8 * DT; g.fillStyle = `rgba(255,236,190,${Math.max(0, f.v).toFixed(2)})`; g.fillRect(Math.round(f.x), Math.round(f.y), 1, 1); if (f.v > .6) { g.fillRect(Math.round(f.x) - 1, Math.round(f.y), 3, 1); g.fillRect(Math.round(f.x), Math.round(f.y) - 1, 1, 3) } }
     faisca = faisca.filter(f => f.v > 0);
-    if (C.frente) C.frente(g, t, vivo);
+    if (C.frente) C.frente(g, t, vivo); if (CID === 'sala') QUEDA.faiscas(g, vivo ? DT : 0);
     // destaque do que está perto (ou sob o mouse): cantoneiras do Sistema em volta
-    const d = conversando || (C.limpo && C.limpo()) ? null : perto || sobre;   // conversando, a cena é palco: sem cantoneiras
+    const d = conversando || (C.limpo && C.limpo()) || QUEDA.correndo ? null : perto || sobre;   // conversando, a cena é palco: sem cantoneiras
     if (d && OBJ[d]) {
       const o = OBJ[d], [a, b, c, e] = o.caixa, k = vivo ? (Math.sin(t / 260) + 1) / 2 : 1, m = 2 + Math.round(k);
       g.globalCompositeOperation = 'source-over'; g.fillStyle = perto ? 'rgba(225,214,194,.9)' : 'rgba(225,214,194,.55)';
       const L = 6; [[a - m, b - m, 1, 1], [c + m, b - m, -1, 1], [a - m, e + m, 1, -1], [c + m, e + m, -1, -1]].forEach(([x, y, sx_, sy_]) => { g.fillRect(sx_ > 0 ? x : x - L + 1, y, L, 1); g.fillRect(x, sy_ > 0 ? y : y - L + 1, 1, L) });
     }
     g.globalCompositeOperation = 'source-over'; g.setTransform(1, 0, 0, 1, 0, 0);
+    if (QUEDA.filme) QUEDA.filme(g, t, VW, VH);
   }
   let faisca = [], DT = 1 / 60, camAnt = '', passoGalo = -1;
   function laco(dt, now) {
@@ -805,7 +806,7 @@
   let hudR = null;
   const sobHud = (a, b) => hudR && a < hudR.right && b > hudR.left ? hudR.bottom : 0;
   function marcasPos() {
-    { const h = naTorre && innerWidth <= 760 ? $('.hud-t') : null, q = h && h.getBoundingClientRect(), m = h && mundo.getBoundingClientRect(); hudR = q && q.bottom > m.top + 4 ? { left: q.left - m.left, right: q.right - m.left, bottom: q.bottom - m.top } : null }
+    { const h = CID === 'torre' && innerWidth <= 760 ? $('.hud-t') : null, q = h && h.getBoundingClientRect(), m = h && mundo.getBoundingClientRect(); hudR = q && q.bottom > m.top + 4 ? { left: q.left - m.left, right: q.right - m.left, bottom: q.bottom - m.top } : null }
     if (!marcas.children.length) return;
     for (const el of marcas.children) {
       const o = OBJ[el.dataset.o]; if (!o) continue;

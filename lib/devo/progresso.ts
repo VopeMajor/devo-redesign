@@ -26,8 +26,8 @@ export const UNLOCK_LABEL: Record<UnlockFlag, string> = {
  */
 export const FLAGS_LIVRES_PADRAO: UnlockFlag[] = ['calendario']
 
-/** Padrão do tutorial; espelho de devo_tutorial_flags() em scripts/chaves-casa-migration.sql. A Casa abre no fim da carona do Xisto. */
-export const TUTORIAL_FLAGS: UnlockFlag[] = ['salao_mascaras', 'poco', 'torres', 'diario']
+/** Padrão do tutorial; espelho de devo_tutorial_flags() em scripts/lareira-torres-migration.sql. A Casa abre no fim da carona do Xisto; as Torres, na queda da lareira. */
+export const TUTORIAL_FLAGS: UnlockFlag[] = ['salao_mascaras', 'poco', 'diario']
 
 export const isUnlockFlag = (v: unknown): v is UnlockFlag => (UNLOCK_FLAGS as readonly unknown[]).includes(v)
 

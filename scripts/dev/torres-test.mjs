@@ -99,7 +99,7 @@ const jog = await signUp(`TorreJ${sfx}`, 'DEVO-TORR-TST1')
 
 await test('jogador sem o tutorial vê as torres trancadas, com motivo', async () => {
   const r = await trancado.get('/api/torres')
-  assert(r.status === 200 && r.json?.liberado === false && /Deadly Vote/.test(r.json.motivo), `esperado trancado com motivo: ${r.text}`)
+  assert(r.status === 200 && r.json?.liberado === false && /trancadas/.test(r.json.motivo), `esperado trancado com motivo: ${r.text}`)
 })
 await test('jogador trancado não sobe andar (403) nem ganha a essência do Galo', async () => {
   await grant(trancado.id, 'essencia:galo', 5, 'trancado')
@@ -110,7 +110,20 @@ await test('jogador trancado não sobe andar (403) nem ganha a essência do Galo
   assert((await saldo(trancado.id, 'essencia:galo')) === 5, 'saldo não pode mudar')
 })
 
-await q("INSERT INTO player_unlocks (player_id, flag, source) VALUES ($1, 'torres', 'owner') ON CONFLICT DO NOTHING", [jog.id])
+await test('a lareira só derruba quem já tem a Casa; a queda abre as Torres uma vez e a migração não tranca quem caiu', async () => {
+  const sem = await jog.post('/api/torres', { action: 'lareira' })
+  assert(sem.status === 403, `sem a Casa: ${sem.status}`)
+  await q("INSERT INTO player_unlocks (player_id, flag, source) VALUES ($1, 'galo_casa', 'owner') ON CONFLICT DO NOTHING", [jog.id])
+  const rs = await Promise.all([1, 2, 3].map(() => jog.post('/api/torres', { action: 'lareira' })))
+  assert(rs.every((r) => r.status === 200) && rs.filter((r) => r.json?.novo).length === 1, `uma queda só: ${rs.map((r) => r.text)}`)
+  assert((await jog.get('/api/torres')).json?.liberado === true, 'depois da queda, as Torres abrem')
+  const lar = readFileSync(join(here, '..', 'lareira-torres-migration.sql'), 'utf8')
+  await db.query(lar); await db.query(lar)
+  assert((await jog.get('/api/torres')).json?.liberado === true, 'quem caiu continua com as Torres')
+  await q("DELETE FROM player_unlocks WHERE player_id = $1 AND flag = 'torres'", [jog.id])
+  assert((await jog.post('/api/torres', { action: 'lareira' })).status === 403, 'trancada pela equipe, a lareira não reabre')
+  await q("INSERT INTO player_unlocks (player_id, flag, source) VALUES ($1, 'torres', 'owner') ON CONFLICT DO NOTHING", [jog.id])
+})
 
 /* ------------------------------------------------------------- 3. Conteúdo e custos no payload */
 let estado
