@@ -869,3 +869,5 @@ html[data-tema="claro"] .conversa .cv-retrato{background:radial-gradient(80% 70%
 /* no celular o cadeado mora no canto, para a peça não encolher nem ficar coberta; sem preço em horas, só o cadeado (o rodapé diz onde conseguir) */
 @media (max-width:760px),(max-height:560px){.opcoes .presa .tr{position:absolute;z-index:1;right:0;top:0;margin:0;min-height:20px;padding:2px 5px;gap:2px;font-size:12px;line-height:1;border:0;background:color-mix(in srgb,var(--ouro) 24%,var(--fundo0))}.opcoes .presa .tr .cad{width:13px;height:13px}.opcoes .presa .tr .onde{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media (max-width:760px),(max-height:560px){.opcoes [role=option]:focus-visible{outline-offset:-4px}.opcoes [data-v=volumoso] .mini{top:4px}}
+/* a placa presa na borda passa por cima de velas e janelas: fundo quase cheio para ler o nome */
+.marca[data-alem="d"]:not(.sob),.marca[data-alem="e"]:not(.sob){background:rgba(18,18,22,.93);opacity:1}

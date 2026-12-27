@@ -186,9 +186,16 @@
   // o objeto sob o ponto: se duas caixas se cruzam, vale quem está na frente (a base mais baixa); empate, a menor
   function sob(x, y) { let m = null, mb = -1, ma = 1e9; for (const [id, o] of Object.entries(OBJ)) if (dentro(o.caixa, x, y)) { const b = o.caixa[3], a = (o.caixa[2] - o.caixa[0]) * (o.caixa[3] - o.caixa[1]); if (b > mb || (b === mb && a < ma)) { mb = b; ma = a; m = id } } return m }
   function cenaXY(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / ES + camX, (e.clientY - r.top) / ES + camY] }
+  // o dedo que cai rente a uma etiqueta vale como toque nela (8 px de folga; entre duas, a mais próxima)
+  function placaPerto(e) {
+    const r = mundo.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let m = null, md = 9;
+    for (const el of marcas.children) { const q = el._r; if (!q || el.classList.contains('muda') || el.classList.contains('fora') || el.classList.contains('tapa') || x < q[0] - 6 || x > q[2] + 6) continue; const dy = parseFloat(el.style.marginTop) || 0, d = Math.max(q[1] + dy - y, y - q[3] - dy, 0); if (d < md) { md = d; m = el.dataset.o } }
+    return m;
+  }
   cv.addEventListener('pointerdown', e => {
     if (travado) return; somPasso.liga();
     const [x, y] = cenaXY(e);
+    const placa = e.pointerType === 'mouse' ? null : placaPerto(e); if (placa) { vaiAte(placa); return }
     const em = sob(x, y); if (em) { vaiAte(em); return }
     mexeuJogador = true;
     if (P.auto) { pendente = [x, y]; alvoChao([x, y]); return }   // chegando: vira o destino
@@ -806,18 +813,22 @@
       const topo = sobHud(x - meia, x + meia), alto = (el.offsetHeight || 28) + 8 + topo, y = Math.min(saida ? VH * ES - 4 : 1e6, Math.max(alto, Math.round((ay - camY) * ES)));   // nem por cima
       const [a, , c] = o.caixa, vis = Math.max(0, Math.min(c, camX + VW) - Math.max(a, camX)) / (c - a); if (saida) el.classList.remove('fora'); else if (vis < .25) el.classList.add('fora'); else if (vis > .35) el.classList.remove('fora');   // some abaixo de 25% à vista e volta acima de 35% (com folga, para não piscar)   // as saídas ficam sempre à vista, presas na borda
       el.style.transform = `translate(${x}px,${y}px)`; el._r = [x - meia + 6, y - alto + 8, x + meia - 6, y];
-      { const m = (a + c) / 2, al = !saida ? '' : m > camX + VW - 6 ? 'd' : m < camX + 6 ? 'e' : ''; if (el.dataset.alem !== al) el.dataset.alem = al }   // o lugar está fora do quadro: a seta diz para que lado
+      // o lugar está fora do quadro: a seta diz para que lado. Com folga de 12 px na volta, para não ir e vir; ao trocar de lugar, a placa nasce no novo em vez de pular
+      { const m = (a + c) / 2, era = el.dataset.alem, al = !saida ? '' : m > camX + VW - (era === 'd' ? 18 : 6) ? 'd' : m < camX + (era === 'e' ? 18 : 6) ? 'e' : ''; if (era !== al) { el.dataset.alem = al; if (era !== undefined && CID === 'sala' && !calmo.matches && el.animate) el.animate([{ opacity: 0 }, {}], { duration: 180, easing: 'ease-out' }) } }
     }
+    // um aviso no topo não apaga o caminho: as fileiras (e as placas presas na borda) descem para baixo dele
+    const mr = mundo.getBoundingClientRect(), avs = [...document.querySelectorAll('#toasts > *')].map(t => t.getBoundingClientRect()).filter(t => t.width).map(t => [t.left - mr.left, t.top - mr.top, t.right - mr.left, t.bottom - mr.top]);
     // na sala pelo celular, os destinos fora do quadro ficam em fileiras no topo, e a cena guarda as placas do que se vê
     if (CID === 'sala' && innerWidth <= 760) {
-      const todas = [...marcas.children].filter(e => e._r), l = todas.filter(e => e.dataset.alem), vistas = todas.filter(e => !e.dataset.alem && !e.classList.contains('fora')), W = VW * ES;
+      const todas = [...marcas.children].filter(e => e._r), l = todas.filter(e => e.dataset.alem), vistas = todas.filter(e => !e.dataset.alem && !e.classList.contains('fora')), W = VW * ES, VAO = matchMedia('(pointer:coarse)').matches ? 16 : 6;   // para o dedo, mais espaço entre as fileiras
       // cada lado enche a sua fileira a partir da borda; o que não cabe (ou cairia sobre a placa de algo à vista) desce para a de baixo. As saídas vêm antes do telefone
-      for (const lado of ['d', 'e']) { let u = 6, y = 6;
+      for (const lado of ['d', 'e']) { let u = 6, y = Math.max(6, ...avs.map(t => t[3] + 6));
         for (const e of l.filter(e => e.dataset.alem === lado).sort((p, q) => !!OBJ[p.dataset.o].fixa - !!OBJ[q.dataset.o].fixa || (lado === 'd' ? OBJ[q.dataset.o].ancora[0] - OBJ[p.dataset.o].ancora[0] : OBJ[p.dataset.o].ancora[0] - OBJ[q.dataset.o].ancora[0]))) {
           const w = e.offsetWidth || 110, h = e.offsetHeight || 28, em = () => { const x = lado === 'd' ? W - u - w : u; return [x, y, x + w, y + h] };
-          for (let n = 0; n < 4; n++) { const r = em(); if (!(u > 6 && u + w > W * .66) && !vistas.some(o => r[0] < o._r[2] + 6 && r[2] > o._r[0] - 6 && r[1] < o._r[3] + 6 && r[3] > o._r[1] - 6)) break; u = 6; y += h + 6 }
+          for (let n = 0; n < 4; n++) { const r = em(); if (!(u > 6 && u + w > W * .66) && !vistas.some(o => r[0] < o._r[2] + 6 && r[2] > o._r[0] - 6 && r[1] < o._r[3] + 6 && r[3] > o._r[1] - 6)) break; u = 6; y += h + VAO }
           const r = em(); e._r = r; e.style.transform = `translate(${Math.round(r[0] + w / 2)}px,${Math.round(r[3])}px)`; u += w + 6 } }
     }
+    else if (CID === 'sala' && avs.length) for (const el of marcas.children) { const q = el._r, o = OBJ[el.dataset.o], v = q && o && (el.dataset.alem || o.fixa || o.vai) && avs.find(t => q[0] < t[2] && q[2] > t[0] && q[1] < t[3] + 6 && q[3] > t[1] - 6); if (v) { const d = v[3] + 6 - q[1]; el._r = [q[0], q[1] + d, q[2], q[3] + d]; el.style.transform = `translate(${Math.round((q[0] + q[2]) / 2)}px,${Math.round(q[3] + d)}px)` } }
     // o lugar fora do quadro cede: a etiqueta dele sobe (ou desce) até não encostar em nenhuma outra
     const vis = [...marcas.children].filter(e => e._r && !e.classList.contains('fora')), bate = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] + 6 && a[3] > b[1] - 6;
     for (const el of vis) { if (!el.dataset.alem && !(el.dataset.o === 'mesinha' && !el.classList.contains('on'))) continue;   // o telefone, sempre com nome, também cede à placa de quem está perto
