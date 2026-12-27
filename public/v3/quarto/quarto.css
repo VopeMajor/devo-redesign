@@ -875,6 +875,7 @@ html[data-tema="claro"] .conversa .cv-retrato{background:radial-gradient(80% 70%
 .ceu-j.on{opacity:1}
 .ceu-j canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
 .ceu-cx{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));translate:-50% 0;width:min(640px,calc(100% - 28px));display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 22px 16px;background:rgba(18,18,22,.93);border:1px solid rgba(225,214,194,.38);box-shadow:0 0 0 4px rgba(18,18,22,.6),inset 0 0 0 3px rgba(18,18,22,.93),inset 0 0 0 4px rgba(225,214,194,.14);color:#f1eadd;text-align:center}
+.ceu-cx.so{width:auto;padding:0;background:#121216}
 .ceu-cx p{margin:0;font-family:"Noto Serif",serif;font-style:italic;font-size:17px;line-height:1.5}
 .ceu-b{min-height:44px;padding:0 22px;font:700 13px/1 "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f1eadd;background:rgba(225,214,194,.08);border:1px solid rgba(225,214,194,.45);cursor:pointer}
 .ceu-b:hover{background:rgba(225,214,194,.18)}.ceu-b:focus-visible{outline:2px solid #e1d6c2;outline-offset:3px}
