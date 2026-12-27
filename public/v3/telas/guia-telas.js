@@ -17,7 +17,7 @@
 
   /* ---------- quando entra: Início à vista, nada por cima, ninguém no meio de um toque ---------- */
   const livre = () => {
-    if (document.hidden || SIS.segura || SIS.atual() !== 'inicio' || document.documentElement.classList.contains('coberto')) return false;
+    if (document.hidden || SIS.segura || SIS.atual() !== 'inicio' || SIS.temAnuncioNovo?.() || document.documentElement.classList.contains('coberto')) return false;
     if (document.querySelector('.veu,.t-inicio.antes,.intro,.link,.painel-sis,.dk-m,.apr,dialog[open]')) return false;
     const a = document.querySelector('.t-inicio #abaNav'); return !a || !a.offsetWidth || a.getAttribute('aria-selected') === 'true';
   };

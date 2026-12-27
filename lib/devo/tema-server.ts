@@ -1,7 +1,9 @@
 import 'server-only'
 import { pool } from '@/lib/db'
+import { lerAnuncios } from './anuncios'
 import { RecordError } from './errors'
 import { run } from './fundacao-db'
+import { getConfig } from './progresso-server'
 
 /**
  * O tema do Sistema (dono, 25/12: "o tema padrão seja o claro. mas se alguém alterar, seja quantas vezes for, fique travado a
@@ -21,8 +23,11 @@ export async function temaDaConta(playerId: string): Promise<Tema | null | undef
 
 const APRESENTAVEIS: readonly unknown[] = ['galo', 'simon', 'erick', 'javali', 'rato', 'coruja', 'melissa', 'herdeiro', 'xisto', 'telas', 'guia'] // 'guia': o do botão "Todas as telas" (telas/guia-telas.js); 'telas': a marca antiga, que se gastava sem o guia aparecer
 
+const AVISO_RE = /^an:[a-z0-9-]{1,40}$/ // 'an:<id>': o anúncio que já se abriu sozinho para esta conta (telas/anuncios.js)
+
 /** O personagem já se apresentou a esta pessoa (public/v3/apresenta.js): não entra de novo. */
 export async function guardarApresentado(playerId: string, quem: unknown) {
+  if (typeof quem === 'string' && AVISO_RE.test(quem)) return guardarAnuncioVisto(playerId, quem)
   if (!APRESENTAVEIS.includes(quem)) throw new RecordError('Personagem desconhecido.')
   await run(
     pool,
@@ -32,12 +37,24 @@ export async function guardarApresentado(playerId: string, quem: unknown) {
   )
 }
 
+/** Só guarda o que ainda está no quadro; o que saiu dele deixa a lista. */
+async function guardarAnuncioVisto(playerId: string, marca: string) {
+  const noQuadro = lerAnuncios((await getConfig('home.anuncios'))?.value).map((a) => `an:${a.id}`)
+  if (!noQuadro.includes(marca)) return
+  await run(
+    pool,
+    `INSERT INTO player_prefs (player_id, apresentados) VALUES ($1, ARRAY[$2::text]) ON CONFLICT (player_id) DO UPDATE
+       SET apresentados = ARRAY(SELECT q FROM unnest(player_prefs.apresentados) q WHERE q <> $2 AND (q NOT LIKE 'an:%' OR q = ANY($3::text[]))) || $2::text`,
+    [playerId, marca, noQuadro],
+  )
+}
+
 /** Vai na página junto do tema: quem já se apresentou nesta conta. */
 export async function scriptDosApresentados(playerId: string) {
   let l: string[] = []
   try {
     const [r] = await run<{ apresentados: string[] }>(pool, 'SELECT apresentados FROM player_prefs WHERE player_id = $1', [playerId])
-    l = (r?.apresentados ?? []).filter((q) => APRESENTAVEIS.includes(q))
+    l = (r?.apresentados ?? []).filter((q) => APRESENTAVEIS.includes(q) || AVISO_RE.test(q))
   } catch {
     // sem a atualização do banco, vale o que o aparelho lembra
   }
