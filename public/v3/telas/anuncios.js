@@ -62,6 +62,7 @@
       v.querySelector('.an-h').innerHTML = cabeca(a, `<button type="button" class="an-ctl" data-f aria-label="Fechar" tabindex="-1">${CTL}</button>`);
       q.classList.toggle('alta', !!im && im.naturalHeight > im.naturalWidth * 1.05); q.innerHTML = miolo(a, im ? foto(a) : '', { id: 'anT', toca: true }) + (L.length > 1 ? `<i class="so-leitor">${i + 1} de ${L.length}</i>` : '');
       if (pg) pg.textContent = `${i + 1} / ${L.length}`; ir.hidden = !n; ir.firstChild.textContent = n ? `Abrir ${n}` : ''; if (v.isConnected) viu(a);
+      if (tarde) nasceu = performance.now();   // a foto empurrou os botões: um toque dado antes disso não vale
       if (eu > 1 && !tarde) { j.classList.remove('troca'); void j.offsetWidth; j.classList.add('troca') }
     };
     const adianta = () => carrega(L[(i + 1) % L.length]);
@@ -71,7 +72,7 @@
     const some = () => { fechando = true; v.remove(); SIS.inerte?.(false) };
     v.onclick = e => { if (e.detail && performance.now() - nasceu < 450) return; if (e.target === v) return fecha(); const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('vt')) passa(-1); else if (b.classList.contains('fr')) passa(1); else if ('ft' in b.dataset) { const im = document.createElement('span'); im.innerHTML = `<img src="${foto(mostrado)}" alt="Imagem do anúncio: ${mostrado.t}">`; SIS.fotoSac.ver(im) } else if ('f' in b.dataset) fecha(); else if ('ir' in b.dataset) { SOM.tocar('confirma'); const k = mostrado.app; fecha(() => SIS.ir(IR[k] || k)) } };
     v.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); fecha() } if (e.key === 'Tab') { const b = [...v.querySelectorAll('button:not([hidden],[tabindex="-1"])')], k = b.indexOf(document.activeElement); e.preventDefault(); b[k < 0 ? (e.shiftKey ? b.length - 1 : 0) : (k + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus() } };
-    await pinta(); origem.removeAttribute('aria-busy'); if (document.querySelector('.veu') || !origem.isConnected || sozinha && !(sozinha() && livre())) return false;
+    await pinta(); origem.removeAttribute('aria-busy'); if (document.querySelector('.veu,.dk-m,.painel-sis') || !origem.isConnected || sozinha && !(sozinha() && livre())) return false;
     addEventListener('hashchange', some, { once: true }); adianta(); document.body.append(v); nasceu = performance.now(); viu(mostrado); SIS.abrir(j, sozinha ? 'aviso' : 'abre'); j.focus({ preventScroll: true }); solta = SIS.camada(() => fecha()); return true;
   }
 })();
