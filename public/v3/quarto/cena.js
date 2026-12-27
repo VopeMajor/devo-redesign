@@ -171,7 +171,7 @@
     if (travado || (e.target.closest && e.target.closest('input,textarea'))) return;
     const d = TECLA[e.code]; if (d && P.auto) { e.preventDefault(); return }   // ainda chegando ao cômodo (~1 s)
     if (d) { segura.add(d); P.rota = null; P.depois = null; pendente = null; mexeuJogador = true; e.preventDefault(); somPasso.liga(); return }
-    if (e.code === 'KeyE' || ((e.code === 'Enter' || e.code === 'Space') && (e.target === document.body || e.target === cv))) { e.preventDefault(); examina() }
+    if (e.code === 'KeyE' || ((e.code === 'Enter' || e.code === 'Space') && (e.target === document.body || e.target === cv))) { e.preventDefault(); if (!e.repeat) examina() }
   });
   addEventListener('keyup', e => { const d = TECLA[e.code]; if (d) segura.delete(d) });
   addEventListener('blur', () => segura.clear());
@@ -227,7 +227,7 @@
   const anuncia = t => { const oe = $('#ondeEstou'); oe.textContent = ''; requestAnimationFrame(() => { oe.textContent = t }) };
   // o aviso dourado do Sistema (visível); quem lê a tela ouve o mesmo texto uma vez só, pelo #ondeEstou
   function aviso(t) { SIS.toast(t); setTimeout(marcasPos, 350); const u = $('#toasts').lastElementChild; if (u) u.setAttribute('aria-hidden', 'true') }
-  const de = o => o.n.replace(/^o /, 'do ').replace(/^a /, 'da ').replace(/^os /, 'dos ').replace(/^as /, 'das ');
+  const de = o => /^(o|a|os|as) /.test(o.n) ? 'd' + o.n : 'de ' + o.n;
   function examina(id = perto) {
     if (!travado && !id) { SOM.tocar('passa', .2); anuncia(C.nada); return }
     if (!id || travado) return; const o = OBJ[id];
@@ -235,7 +235,7 @@
     if (o.atende) { atende(); return }
     if (o.hospede) { falaHospede(); return }
     if (o.vai || o.sai) { atravessa(id); return }
-    if (o.abre === 'ceu') { travado = true; SOM.tocar('toque', .5); CEU.abre({ folha: FOLHA, anuncia, fecha: () => { travado = false; ANIMA.acorda(); cv.focus({ preventScroll: true }) } }); return }
+    if (o.abre === 'ceu') { travado = true; SOM.tocar('toque', .5); CEU.abre({ folha: FOLHA, comodo: CID, fecha: () => { travado = false; ANIMA.acorda(); cv.focus({ preventScroll: true }) } }); return }
     if (o.pega) { o.pega(); return }
     if (o.abre && o.abre !== 'telefone' && C.janela) { travado = true; segura.clear(); C.janela(o, { fecha: () => { travado = false; ANIMA.acorda(); cv.focus({ preventScroll: true }) } }); return }   // janelas próprias do lugar (a ficha do andar da torre, a porta da rua na sala); o telefone tem a dele
     if (o.abre) { abreJanela(o); return }
@@ -637,7 +637,7 @@
   // o telefone só existe para quem já pode receber visitas: vira a mesinha do candelabro em objeto de uso.
   let decoBloq = [];
   const decora = () => { if (CID !== 'sala') return; BLOQ = BLOQ.filter(b => !decoBloq.includes(b)); decoBloq = DECORA.bloq(); { const v = C.bloq.find(b => b[0] === 384 && b[1] === 250); if (v) { BLOQ = BLOQ.filter(b => b !== v); if (!DECORA.tem('poltrona-de-veludo')) decoBloq.push(v) } } BLOQ.push(...decoBloq); if (DECORA.tem('maquina-de-fliperama')) delete OBJ.guardachuva; else OBJ.guardachuva = C.obj.guardachuva; DECORA.carrega() };
-  addEventListener('decoracoes', () => { decora(); grade(); if (CID === 'sala' && !livre(P.x, P.y) && !P.auto) { [P.x, P.y] = [270, 226]; J.x = P.x; J.y = P.y } quadroAnt = ''; ANIMA.acorda() });
+  addEventListener('decoracoes', () => { decora(); grade(); if (CID === 'sala') etiquetas(); if (CID === 'sala' && !livre(P.x, P.y) && !P.auto) { [P.x, P.y] = [270, 226]; J.x = P.x; J.y = P.y } quadroAnt = ''; ANIMA.acorda() });
   const aparelho = () => { decora(); if (CID === 'sala' && VISITANTES.D) OBJ.mesinha = { ...OBJ.mesinha, ancora: [310, 124], rot: 'Telefone', n: 'o telefone', acao: 'Usar o telefone', ir: 'Ir até o telefone', marca: false, abre: 'telefone' } };
   // só o que leva a outro lugar tem nome na cena (dono, 27/12); o resto se descobre chegando perto ou tocando
   // as etiquetas e os botões "ir direto" (refeitos quando alguém chega à sala ou vai embora)

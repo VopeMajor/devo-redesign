@@ -158,15 +158,15 @@
   const FR = [667, 335]; let tFr = 0, pegando = false;
   const brilho = { rot: '', n: 'algo no chão', marca: false, zona: [636, 318, 667, 356], olha: 2, alvo: [656, 338], caixa: [658, 322, 672, 338], ancora: [663, 320],
     async pega() {
-      if (pegando) return; pegando = true; const t = '“Hm? O que é isso brilhando?”'; SOM.tocar('brilho', .5); SIS.toast(t); QUARTO.anuncia(t); QUARTO.trava(true);
-      const [r] = await Promise.all([I.fragmento(), espera(1500)]); QUARTO.trava(false); pegando = false;
-      if (!r.ok) { SIS.toast(r.erro); QUARTO.anuncia(r.erro); return }
-      delete QUARTO.OBJ.brilho; delete obj.brilho; if (r.novo) { tFr = performance.now(); SOM.tocar('premio', .6); const m = 'Você encontrou: Grande Fragmento Arcano'; SIS.toast(m); QUARTO.anuncia(m) } QUARTO.acorda();
+      if (pegando) return; pegando = true; const t = '“Hm? O que é isso brilhando?”'; SOM.tocar('brilho', .5); SIS.toast(t); QUARTO.trava(true);
+      const pede = I.fragmento(); await espera(1500); QUARTO.trava(false); const r = await pede; pegando = false;   // a rede lenta não prende ninguém: só o segundo pedido espera
+      if (!r.ok) { SIS.toast(r.erro); return }
+      delete QUARTO.OBJ.brilho; delete obj.brilho; if (r.novo) { tFr = SIS.calmo.matches ? 0 : performance.now(); SOM.tocar('premio', .6); const m = 'Você encontrou: Grande Fragmento Arcano'; SIS.toast(m) } QUARTO.acorda();
     } };
   function fragmento(g, t, vivo) {
     const [x, y] = FR, some = tFr ? lim((performance.now() - tFr) / 900) : 0; if (!obj.brilho && (!tFr || some >= 1)) return;
     const Y = y - Math.round(some * 26), a = 1 - some, p = vivo ? (t % 3600) / 3600 : .1, k = p < .22 ? Math.sin(p / .22 * Math.PI) : 0; g.globalAlpha = a;
-    if (!some) { g.fillStyle = 'rgba(6,8,10,.6)'; g.fillRect(x - 5, y, 9, 2) }
+    if (!some) { g.fillStyle = `rgba(214,92,140,${(.13 + k * .1).toFixed(2)})`; g.fillRect(x - 9, y, 15, 2); g.fillRect(x - 7, y + 2, 11, 1); g.fillStyle = 'rgba(6,8,10,.6)'; g.fillRect(x - 5, y, 9, 2) }
     [['#1b0f22', [[-1, -11, 2, 1], [-3, -9, 6, 1], [-4, -7, 8, 5], [-3, -2, 6, 2], [-1, 0, 2, 1], [-2, -10, 4, 9]]], ['#6c2f63', [[-3, -7, 6, 5], [-1, -10, 2, 10], [-2, -9, 4, 8]]], ['#b3527f', [[-3, -7, 3, 4], [-1, -9, 1, 7]]], ['#f3b7a8', [[-2, -7, 1, 3], [-1, -9, 1, 2]]]].forEach(([c, l]) => { g.fillStyle = c; for (const [i, j, w, h] of l) g.fillRect(x + i, Y + j, w, h) });
     halo(g, x, Y - 5, 15, .25 + k * .5); if (k > .15) { const L = Math.round(1 + k * 4); g.fillStyle = `rgba(255,240,214,${(k * .95 * a).toFixed(2)})`; g.fillRect(x - 2 - L, Y - 7, L * 2 + 1, 1); g.fillRect(x - 2, Y - 7 - L, 1, L * 2 + 1) }
     g.globalAlpha = 1;

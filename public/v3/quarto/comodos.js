@@ -40,7 +40,7 @@
     C.quarto = {
       k: 'Andar de cima', n: 'O seu quarto', titulo: 'O seu quarto',
       rotulo: 'O seu quarto, no sótão. Ande com as setas ou WASD; E examina o que estiver perto.',
-      nada: 'Nada para examinar aqui. Chegue perto do espelho, do guarda-roupa ou da escada.',
+      nada: 'Nada para examinar aqui. Chegue perto da janela, do espelho, do guarda-roupa ou da escada.',
       img: '/v3/quarto/img/sotao.webp',
       borda: [12, 152, 500, 326],
       bloq: [
@@ -124,7 +124,7 @@
     C.sala = {
       k: 'Térreo', n: 'A sala', titulo: 'A sala',
       rotulo: 'A sala, no térreo. Ande com as setas ou WASD; E examina o que estiver perto.',
-      nada: 'Nada para examinar aqui. Chegue perto da lareira, da porta, da escada ou da passagem.',
+      nada: 'Nada para examinar aqui. Chegue perto da lareira, da janela, do xadrez, da porta, da escada ou da passagem.',
       img: '/v3/quarto/img/sala.webp',
       borda: [10, 182, 504, 328],
       bloq: [
