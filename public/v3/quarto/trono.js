@@ -30,7 +30,7 @@ window.TRONO = (() => {
     g.imageSmoothingEnabled = false;
     const st = { sala: [0, 0, 900], dem: [0, 0, 1800], olho: [0, 0, 700], v: VELAS.map(() => ({ f: 0, alvo: 0, fumo: -1 })) };   // [valor, alvo, ms]
     const SOMBRA = g.createLinearGradient(0, 175, 0, 235); SOMBRA.addColorStop(0, 'rgba(0,0,0,0)'); SOMBRA.addColorStop(1, 'rgba(0,0,0,.66)');
-    const [ox, oy] = [OLHOS[0] + 11.5, OLHOS[1] + 2], CLARAO = g.createRadialGradient(ox, oy, 2, ox, oy, 26); CLARAO.addColorStop(0, 'rgba(20,120,48,.34)'); CLARAO.addColorStop(1, 'rgba(20,120,48,0)');
+    const CLAROES = [[248, 69], [265, 69]].map(([x, y]) => { const c = g.createRadialGradient(x, y, 1, x, y, 16); c.addColorStop(0, 'rgba(20,120,48,.30)'); c.addColorStop(.45, 'rgba(20,120,48,.10)'); c.addColorStop(1, 'rgba(20,120,48,0)'); return [c, x, y] });   // cada olho acende só o que está em volta dele
     let raf = 0, ult = 0, vivo = true, alto = false, t0 = performance.now();
 
     /* ---------- câmera ---------- */
@@ -75,7 +75,7 @@ window.TRONO = (() => {
       st.v.forEach((v, k) => { if (v.f) chama(k, v, q); if (!calmo.matches) fumo(k, v, q) });
       if (st.olho[0]) {   // os olhos se abrem de uma linha até a altura inteira, e piscam devagar
         const pisca = !calmo.matches && st.olho[0] === 1 && q % 62 < 3, h = pisca ? 1 : Math.max(1, Math.round(I.olhos.height * st.olho[0]));
-        g.globalCompositeOperation = 'lighter'; g.globalAlpha = st.olho[0] * (pisca ? .4 : 1); g.fillStyle = CLARAO; g.fillRect(ox - 26, oy - 26, 52, 52); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = st.olho[0] * (pisca ? .4 : 1); CLAROES.forEach(([c, x, y]) => { g.fillStyle = c; g.fillRect(x - 16, y - 16, 32, 32) }); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
         g.drawImage(I.olhos, 0, 0, I.olhos.width, I.olhos.height, OLHOS[0], OLHOS[1] + ((I.olhos.height - h) >> 1), I.olhos.width, h);
       }
     }
@@ -93,7 +93,7 @@ window.TRONO = (() => {
     let ato = Promise.resolve();
     const cala = on => el.classList.toggle('calada', on);
     async function legenda(txt, ms, grande) {
-      cap.className = 'tr-cap' + (grande ? ' grande' : ''); cap.replaceChildren();
+      cap.setAttribute('aria-live', grande ? 'polite' : 'off'); cap.className = 'tr-cap' + (grande ? ' grande' : ''); cap.replaceChildren();
       const [a, b] = grande ? txt.split(/:\s*/) : [txt]; const s = document.createElement('span'); s.textContent = b ? `${a}:` : a; cap.append(s); if (b) { const h = document.createElement('strong'); h.textContent = b; cap.append(' ', h) }
       void cap.offsetWidth; cap.classList.add('on'); await pausa(ms, true); cap.classList.remove('on'); await pausa(420);
     }

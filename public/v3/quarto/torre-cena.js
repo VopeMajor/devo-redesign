@@ -346,7 +346,7 @@ ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini"
         }
         pagando = false; const antes = T.chave ? T.chave.q : 0; recebe(r.torre); fecha(() => subir(n, ctx, { chaves: Math.max(0, (T.chave ? T.chave.q : 0) - antes) }));
       };
-      const rever = $('#faRever', F); if (rever) rever.onclick = async () => { if (pagando) return; if (andar(sel).prova) { pagando = true; rever.firstElementChild.textContent = 'Abrindo…'; const foi = await TRONO.traz().then(() => true, () => false); pagando = false; if (fechou) return; if (!foi) { SIS.toast(SEMSALAO); pintaFicha(); return } } fecha(() => { const P = andar(sel).prova; P && P.rever ? prova(sel, { velas: 3, antes: P.rever.antes, capitulo: P.rever.capitulo, passos: [...P.rever.entrada, ...P.rever.desafio], pergunta: pergunta(P.rever, 0) }, ensaio(P.rever), ctx, true) : cena(sel, true, ctx) }) };
+      const rever = $('#faRever', F); if (rever) rever.onclick = async () => { if (pagando) return; if (andar(sel).prova) { pagando = true; rever.firstElementChild.textContent = 'Abrindo…'; const foi = await TRONO.traz().then(() => true, () => false); pagando = false; if (fechou) return; if (!foi) { SOM.tocar('erro', .5); SIS.toast(SEMSALAO); pintaFicha(); $('#faRever', F).focus({ preventScroll: true }); return } } fecha(() => { const P = andar(sel).prova; P && P.rever ? prova(sel, { velas: 3, antes: P.rever.antes, capitulo: P.rever.capitulo, passos: [...P.rever.entrada, ...P.rever.desafio], pergunta: pergunta(P.rever, 0) }, ensaio(P.rever), ctx, true) : cena(sel, true, ctx) }) };
       const nao = $('#faNao', F); if (nao) nao.onclick = () => { SOM.tocar('erro', .5); if (!calmo.matches) { J.animate([{ translate: '0 0' }, { translate: '-4px 0' }, { translate: '4px 0' }, { translate: '0 0' }], { duration: 260, iterations: 2 }); return } J.classList.add('nega-jan'); setTimeout(() => J.classList.remove('nega-jan'), 600) };
     }
     function tecla(e) {
@@ -471,8 +471,10 @@ ${naCenaJa || !a.provisorio ? `<p class="quem"><span>Em destaque</span> ${esc(a.
         return { ok: true, opcao: o };
       })() });
     if (juizo && !fim) {   // saiu com a resposta a caminho: espera, para uma vitória não passar sem a revelação
+      const espera = setTimeout(() => SIS.toast('Aguarde…'), 800);
       const r = await Promise.race([juizo.catch(() => null), new Promise(ok => setTimeout(ok, 12000))]);
       if (!rever && !(r && r.ok)) { const q = T.chave ? T.chave.q : 0, b = await PONTE.busca('torres'); if (b.ok && b.d.liberado) recebe(b.d.torres.find(t => t.id === tid)); if (andar(n).st === 'vencido') { fim = 'venceu'; chaves = Math.max(0, (T.chave ? T.chave.q : 0) - q) } }
+      clearTimeout(espera);
     }
     await larga();
     if (!rever && !fim && andar(n).prova) andar(n).prova.emCurso = R.filter(p => p.esc).length > 1 || !!E.retomada;
