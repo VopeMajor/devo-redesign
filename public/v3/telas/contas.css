@@ -25,7 +25,7 @@
 .cta-veu .cta-jn:has(.cta-lista){min-height:min(330px,calc(100dvh - 32px))}
 .cta-veu .at-er:not(:empty){margin-bottom:12px}
 @media (max-width:760px){.cta-l .nm b{font-size:17px;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.cta-l .ln{gap:11px}}
-@media (max-height:520px){.cta-f{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.cta-f .at-vz{display:none}.cta-f .cta-nt{grid-column:1/-1}.cta-lista{overflow:hidden auto;padding-inline:4px}}
+@media (max-height:520px){.cta-f{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.cta-f .at-vz{display:none}.cta-f .cta-nt{grid-column:1/-1}.cta-lista{overflow:hidden auto;padding-inline:8px}}
 .t-ajustes #ajCtL[hidden]{display:none!important}
 /* celular baixo: com a linha da troca, a Sessão abre espaço para o botão Tela inicial caber sem rolar */
 @media (max-width:760px) and (max-height:760px){
