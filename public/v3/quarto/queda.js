@@ -116,7 +116,7 @@ window.QUEDA = (() => {
       return c;
     }
     // tropeçando: o corpo já vai, os braços abrem e uma sola aparece
-    function tropeca() { const [c, g] = tela(96, 96); g.drawImage(parte(1, 3, CINT, 96, 28, 54), 8, 0); membro(g, bra[1][0], 43, 51, 88, 118); membro(g, bra[1][1], 56, 51, -66, -100); g.drawImage(tronco(3), 8, 1); g.drawImage(cabeca(4, 3), 8, 3); return c }
+    function tropeca() { const [c, g] = tela(96, 96); g.drawImage(parte(1, 3, CINT, 96, 31, 51), 8, 0); membro(g, bra[1][0], 43, 51, 88, 118); membro(g, bra[1][1], 56, 51, -66, -100); g.drawImage(tronco(3), 8, 1); g.drawImage(cabeca(4, 3), 8, 3); return c }
     /* no chão da torre: de costas no chão, vista de lado (a folha de perfil deitada). Sentar é levantar só o tronco: as pernas ficam onde estão */
     const perfil = col => { const [r, g] = tela(96, 40); g.save(); g.translate(0, 40); g.rotate(-Math.PI / 2); g.drawImage(F, col * 80 + 20, 2 * 96, 40, 96, 0, 0, 40, 96); g.restore(); return r };
     const sombraDe = img => { const [c, g] = tela(96, 40); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(12,8,20,.62)'; g.fillRect(0, 0, 96, 40); return c };
@@ -126,9 +126,9 @@ window.QUEDA = (() => {
     // o sapato de lado, com a sola no chão: a cor sai do sapato da própria roupa
     const COURO = (() => { const d = parte(4, 2, 89, 95).getContext('2d').getImageData(0, 0, 80, 96).data, c = []; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) c.push([d[i], d[i + 1], d[i + 2]]); c.sort((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2]); return [.05, .45, .9].map(f => c[Math.floor(c.length * f)]) })();
     const sapato = (g, x, longe) => ['.ooooo....', 'olllloo...', 'ommmllloo.', 'ommmmmmmlo', 'oooooooooo'].forEach((l, j) => [...l].forEach((q, i) => { if (q === '.') return; const c = COURO['oml'.indexOf(q)], f = longe ? .78 : 1; g.fillStyle = `rgb(${c.map(v => Math.round(v * f))})`; g.fillRect(Math.round(x) - 4 + i, 90 + j, 1, 1) }));
-    const pernas = g => {   // as duas dobradas, com a sola no chão: a de trás mais baixa e mais à frente
+    const pernas = (g, frente) => {   // as duas dobradas, com a sola no chão: a de trás mais baixa e mais à frente
       const L = [QX - 1, QY + 1], jl = [QX + 21, QY - 8], tl = [QX + 27, QY + 1], jo = [QX + 13, QY - 13], to = [QX + 14, QY + 1];
-      pecas(g, [[[L, jl, tl], 4.8, 3.6]], true); sapato(g, tl[0], true);
+      if (!frente) { pecas(g, [[[L, jl, tl], 4.8, 3.6]], true); sapato(g, tl[0], true) }
       pecas(g, [[[[QX - 2, QY + 1], jo, to], 5.2, 3.8]]); sapato(g, to[0]);
     };
     function deita(col) {
@@ -136,7 +136,9 @@ window.QUEDA = (() => {
       pernas(g); g.drawImage(cor, OMBRO + 1, 0, 3, 40, OMBRO - 5, yt, 6, 40); g.drawImage(cor, 0, yt); g.drawImage(cab, 0, yc); return assenta(c);
     }
     function senta(col, k = 1) {   // k: do chão (0) ao tronco em pé (1)
-      const [c, g] = tela(112, 96); pernas(g); roda1(g, parte(col, 2, 0, CINT + 2), QX, QY + 2, -90 * (1 - k), 40, CINT - 1); return assenta(c);
+      const [c, g] = tela(112, 96); pernas(g); roda1(g, parte(col, 2, 0, CINT + 2), QX, QY + 2, -90 * (1 - k), 40, CINT - 1);
+      if (k === 1) { const [f, h] = tela(112, 96); pernas(h, true); g.drawImage(f, 74, 0, 38, 96, 74, 0, 38, 96) }   // sentada, a coxa da frente passa por cima da barra da roupa
+      return assenta(c);
     }
     const f1 = caindo(5, 0, [118, 150], [70, 104], [24, 6], [-10, 14]), f2 = caindo(6, 1, [66, 98], [122, 158], [8, -14], [-26, -4]), f3 = caindo(5, 2, [140, 112], [138, 108], [30, 12], [-30, -12]);
     POSE = { passo: q(1, 3)[0], abre: tropeca(), mergulho: [.35, .65, .85, 1].map(mergulha), cai: [0, 1, 2, 3, 4, 5, 6, 7].map(n => gira([f1, f2, f3][(n >> 1) % 3], n)), deita: deita(6), deitaAbre: deita(4), levanta: senta(4, .5), senta: senta(4), sentaPisca: senta(6) };
