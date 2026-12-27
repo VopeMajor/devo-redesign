@@ -15,8 +15,22 @@
   async function traz() {
     const r = await PONTE.busca('mapa'); if (!r.ok) throw new Error(PONTE.cru(r.erro));
     if (!r.d.liberado) throw new Error(PONTE.cru(r.d.motivo));
-    Object.assign(EU, r.d); if (EU.visita) return;
-    await Promise.race([VISITANTES.traz(), new Promise(ok => setTimeout(ok, 4000))]);   // demorou: a Casa abre assim mesmo
+    Object.assign(EU, r.d);
+    // mesmo com a primeira visita do Simon por atender: o telefone já está na sala
+    const veio = VISITANTES.traz(); await Promise.race([veio, new Promise(ok => setTimeout(ok, 4000))]);   // demorou: a Casa abre assim mesmo
+    if (!VISITANTES.D) insiste(veio);
+  }
+  // a resposta atrasou ou falhou: tenta de novo com a sala aberta, e o telefone aparece quando ela vier. Sem conseguir, diz por quê
+  let insistindo = false;
+  async function insiste(veio) {
+    if (insistindo) return; insistindo = true; await veio;
+    for (const s of [2, 6, 15]) { if (VISITANTES.D || !VISITANTES.erro) break; await new Promise(ok => setTimeout(ok, s * 1000)); await VISITANTES.traz() }
+    insistindo = false; if (VISITANTES.D) chegam(); else if (VISITANTES.erro && CID === 'sala') aviso('O telefone está mudo. ' + VISITANTES.erro);
+  }
+  function chegam() {
+    if (CID && CID !== 'sala') return; if (!CID || emCena || travado) return void setTimeout(chegam, 400);
+    if (hospede()) visitas(fichaHospede()); aparelho(); dispatchEvent(new Event('decoracoes')); porta();
+    if (hospede()) hospeda(); else { etiquetas(); marcasPos(); acaoPinta() } proximaVisita();
   }
   let acabouDeSair = false;   // a visita do Galo terminou agora: a próxima só bate quando você voltar à sala
   let QV = 'galo';   // quem está de visita na sala (o Galo ou o Simon)
@@ -214,7 +228,7 @@
     if (o.atende) { atende(); return }
     if (o.hospede) { falaHospede(); return }
     if (o.vai || o.sai) { atravessa(id); return }
-    if (o.abre && C.janela) { travado = true; segura.clear(); C.janela(o, { fecha: () => { travado = false; ANIMA.acorda(); cv.focus({ preventScroll: true }) } }); return }   // janelas próprias do lugar (a ficha do andar da torre)
+    if (o.abre && o.abre !== 'telefone' && C.janela) { travado = true; segura.clear(); C.janela(o, { fecha: () => { travado = false; ANIMA.acorda(); cv.focus({ preventScroll: true }) } }); return }   // janelas próprias do lugar (a ficha do andar da torre, a porta da rua na sala); o telefone tem a dele
     if (o.abre) { abreJanela(o); return }
     SOM.tocar('toque', .5);
     // um link (a Confecção pelo Sistema): o 1º toque avisa e o botão de ação vira o link; o 2º toque segue (não some com o aviso)

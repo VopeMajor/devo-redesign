@@ -4,10 +4,10 @@
    A encenação na sala fica em cena.js (recebe). As janelas do telefone, da loja e dos presentes, em quarto/vinculos.js. */
 window.VISITANTES = (() => {
   // a última resposta do servidor; null enquanto a casa não atende (ou o sistema está desligado)
-  let D = null;
+  let D = null, erro = '';   // erro: por que a última leitura não veio (vazio quando veio, ou quando o sistema está desligado)
   const guarda = r => { if (r && r.liberado) D = r; else if (r && r.liberado === false) D = null; return r };
   // sem resposta, a Casa continua como era: os visitantes nunca impedem de entrar nela
-  async function traz() { try { guarda(await PONTE.visitantes()) } catch { } return D }
+  async function traz() { try { const r = await PONTE.visitantes(); erro = r && r.ok === false ? r.erro : ''; guarda(r) } catch { erro = 'Sem resposta do servidor. Confira a conexão.' } return D }
   async function pede(action, mais) { const r = await PONTE.visitantes({ action, ...mais }).catch(() => ({ ok: false, erro: 'Sem resposta do servidor. Confira a conexão.' })); return r.ok ? guarda(r) : r }
   const porta = () => D && D.porta;
   const espera = () => porta() && porta().estado === 'espera' ? porta() : null, dentro = () => porta() && porta().estado === 'dentro' ? porta() : null;
@@ -72,5 +72,5 @@ window.VISITANTES = (() => {
   /* o presente entregue: a fala e o que ele valeu */
   const agradece = (npc, r, antes) => [{ g: PONTE.cru(r.fala), pose: r.pose }, ...avisos(npc, { essencia: r.essencia }, antes, vinculo(npc))];
 
-  return { traz, pede, porta, espera, dentro, roteiro, agradece, vinculo, artigo, maius, get D() { return D } };
+  return { traz, pede, porta, espera, dentro, roteiro, agradece, vinculo, artigo, maius, get D() { return D }, get erro() { return erro } };
 })();
