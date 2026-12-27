@@ -15,6 +15,7 @@ import {
   supervisionHistory,
   transferDealer,
 } from '@/lib/devo/permissoes-server'
+import { darHoras, pulsoDe } from '@/lib/devo/horas-server'
 import { aplicarMedida, encerrarMedida, medidasDe, situacoes } from '@/lib/devo/moderacao-server'
 import { ITEM_KINDS, type ItemKind, type ItemRarity } from '@/lib/devo/progresso'
 import { listConfig, ownerAdjustKarma, ownerSetUnlock, setConfig } from '@/lib/devo/progresso-server'
@@ -85,7 +86,8 @@ export async function GET(req: Request) {
       case 'jogador':
 {
         const ficha = await getPlayerSummary(player.id, p('id') ?? '', p('nivel') === 'completo' ? 'completo' : 'resumido')
-        return Response.json({ ...ficha, ...(await medidasDe(player.id, ficha.id)) })
+        const [medidas, pulso] = await Promise.all([medidasDe(player.id, ficha.id), requireActor(player.id).then((a) => pulsoDe(a, ficha.id))])
+        return Response.json({ ...ficha, ...medidas, pulso })
       }
       case 'log':
         return Response.json({ log: await listAdminLog(player.id, { action: p('acao'), targetId: p('alvo'), limit: Number(p('limit') ?? 100) }) })
@@ -130,6 +132,8 @@ export async function POST(req: Request) {
         return Response.json({ ok: true, ...(await setCargo(me, str(b.playerId), b.cargo, b.supervisorId, b.visto)) })
       case 'medida.aplicar':
         return Response.json({ ok: true, id: await aplicarMedida(me, b) })
+      case 'horas.dar':
+        return Response.json({ ok: true, id: await darHoras(me, b) })
       case 'medida.encerrar':
         await encerrarMedida(me, b.id)
         break

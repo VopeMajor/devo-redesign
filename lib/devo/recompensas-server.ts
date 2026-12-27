@@ -7,7 +7,7 @@ import { RecordError } from './errors'
 import { run, txAs, UUID_RE } from './fundacao-db'
 import { mesmaVersao, umaVez } from './mesa-pedidos'
 import { getCard } from './cards'
-import { consumeItem, creditMinutes, deliverCard, grantItem, impedeUnica, itemBalance } from './inventario-server'
+import { consumeItem, creditMinutes, deliverCard, grantItem, impedeUnica, itemBalance, religaPulso } from './inventario-server'
 import { loadVotoAlvo, requireActor, requireCan } from './permissoes-server'
 import { grantUnlock } from './progresso-server'
 
@@ -342,6 +342,8 @@ async function deliverIn(c: PoolClient, ator: Ator | null, id: string): Promise<
       await grantItem({ playerId: row.recipient_id, item: 'convite', quantidade: row.quantity, motivo: 'recompensa', ref: row.id, atorId: ator?.id ?? null, idem }, c)
       break
     case 'tempo':
+      // prêmio de quem está zerado conta de agora, em vez de sumir no atraso
+      await religaPulso(row.recipient_id, c)
       await creditMinutes(row.recipient_id, row.quantity, c)
       break
     case 'arcano': {

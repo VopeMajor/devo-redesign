@@ -172,6 +172,29 @@ export async function uidsRevogados(playerId: string, q: Queryable = pool): Prom
   return new Set(rows.map((r) => `dlv-${r.id}`))
 }
 
+/** O Tempo da pessoa está parado porque a conta está fora do jogo (devolvido na volta). Banco sem a tabela ou a coluna: ninguém está. */
+export async function pulsoParado(playerId: string, q: Queryable = pool) {
+  const [t] = await run<{ tem: boolean }>(q, "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'conta_medidas' AND column_name = 'tempo_em') AS tem")
+  if (!t.tem) return false
+  // vale também a medida que já acabou e cujo Tempo ainda não voltou: a volta soma sozinha o que correu
+  return (await run(q, "SELECT 1 FROM conta_medidas WHERE player_id = $1 AND tipo <> 'adv' AND tempo_em IS NULL LIMIT 1", [playerId])).length > 0
+}
+
+/**
+ * Pulso zerado há horas: o crédito somaria a um fim que já passou e sumiria. Repõe o atraso, para o que vem a seguir contar
+ * de agora. Devolve se estava zerado. Chamar antes do crédito, na mesma transação; não é ganho para o Ranking.
+ */
+export async function religaPulso(playerId: string, q: Queryable) {
+  if (await pulsoParado(playerId, q)) return false
+  await run(q, 'INSERT INTO arcade_profiles (player_id) VALUES ($1) ON CONFLICT DO NOTHING', [playerId])
+  const [a] = await run<{ pend: string }>(q, 'SELECT time_pending_ms AS pend FROM arcade_profiles WHERE player_id = $1 FOR UPDATE', [playerId])
+  const [s] = await run<{ fim: string | null }>(q, "SELECT data->>'timerEndsAt' AS fim FROM player_saves WHERE player_id = $1", [playerId])
+  const atraso = s?.fim ? Date.now() - Number(s.fim) - Number(a?.pend ?? 0) : 0
+  if (!(atraso > 0)) return false
+  await run(q, 'UPDATE arcade_profiles SET time_pending_ms = time_pending_ms + $2 WHERE player_id = $1', [playerId, Math.round(atraso)])
+  return true
+}
+
 /**
  * Crédito de Tempo (minutos) pelo mesmo livro-caixa da Sala de Jogos (arcade_profiles.time_pending_ms).
  * `ganho`: quantos desses minutos são ganho de verdade, para o Ranking (devolução = 0; prêmio desfeito = negativo).

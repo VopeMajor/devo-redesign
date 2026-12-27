@@ -137,3 +137,7 @@
 .fr-mais[data-rebusca] i{display:grid;place-items:center;color:var(--fio)}.fr-mais[data-rebusca] i::before,.fr-mais[data-rebusca] i::after{display:none}.fr-mais[data-rebusca] svg{width:20px}
 @media (max-width:760px) and (max-height:700px){.su-sw :is(button,.td){min-height:56px;padding-block:5px}.su-oa .me-cp span i{display:none}}
 @media (max-height:520px) and (orientation:landscape){.su-sw .td{min-height:54px;padding:4px 8px}.me-frm.sc .fr-pe>button{height:48px;min-height:48px}[data-v=evo] .me-cb,[data-v=evo] .sc-av{text-align:left}}
+/* horas dadas na mão (dono, 27/12) */
+[data-v=horas] .sa-qt.q4{grid-template-columns:repeat(4,1fr);margin-top:8px}[data-v=horas] .su-hr{margin-top:8px}[data-v=horas] .su-hr .me-cp{margin-top:0}[data-v=horas] .fr-tp input{font-size:20px;font-weight:700}
+.fr-pe:has([data-hr]~[data-cg]){grid-template-columns:1fr 1fr!important}.fr-pe [data-hr]:has(~[data-cg]){grid-column:1/-1}
+@media (max-height:480px){[data-v=horas] .fr-ct{display:none}.fr-pe:has([data-hr]~[data-cg]){grid-template-columns:1.3fr 1fr 1fr!important}.fr-pe [data-hr]:has(~[data-cg]){grid-column:auto}[data-v=horas] .me-frm.sc .me-fc>.fr-rs{grid-column:1/-1}}

@@ -290,6 +290,37 @@ await test('Owner nunca aparece na Mesa de outro cargo nem no Record público', 
   assert(resumo.json.deadlyVotes.sobreviveu >= 1 && !('completo' in resumo.json) && !('karma' in resumo.json), 'resumo sem dados completos')
 })
 
+await test('Horas na mão: Anfitrião dá a quem está zerado, com motivo, uma vez só; o pulso conta de agora', async () => {
+  const zera = (h) => q("INSERT INTO player_saves (player_id, data) VALUES ($1, jsonb_build_object('timerEndsAt', $2::bigint)) ON CONFLICT (player_id) DO UPDATE SET data = player_saves.data || excluded.data", [j2.id, Date.now() - h * 3600_000])
+  const pulso = async () => {
+    const [r] = await q("SELECT (s.data->>'timerEndsAt')::numeric + COALESCE(a.time_pending_ms, 0) AS fim FROM player_saves s LEFT JOIN arcade_profiles a USING (player_id) WHERE s.player_id = $1", [j2.id])
+    return (Number(r.fim) - Date.now()) / 3600_000
+  }
+  await q('UPDATE arcade_profiles SET time_pending_ms = 0 WHERE player_id = $1', [j2.id])
+  await zera(50)
+  const pede = { action: 'horas.dar', playerId: j2.id, minutos: 360, motivo: 'Ficou sem Tempo por uma falha.', idem: `horas-${sfx}` }
+  const semMotivo = await anf.post('/api/staff', { ...pede, motivo: ' ' })
+  assert(semMotivo.status === 400, `sem motivo: ${semMotivo.status}`)
+  for (const s of [dealer, j1]) {
+    const r = await s.post('/api/staff', pede)
+    assert(r.status === 403, `${s.name} dando horas: ${r.status}`)
+  }
+  assert((await pulso()) < -49, 'recusas não mexem no pulso')
+  const [a, b] = await Promise.all([anf.post('/api/staff', pede), anf.post('/api/staff', pede)])
+  ok200(a, 'horas 1')
+  ok200(b, 'horas 2 (mesmo pedido)')
+  assert(Math.abs((await pulso()) - 6) < 0.05, `pulso: ${await pulso()}`)
+  const ficha = await anf.get(`/api/staff?view=jogador&id=${j2.id}`)
+  assert(ficha.json.pulso?.dar && ficha.json.pulso.ultima?.min === 360 && ficha.json.pulso.ultima.motivo === pede.motivo, `ficha: ${JSON.stringify(ficha.json.pulso)}`)
+  ok200(await owner.post('/api/staff', { ...pede, minutos: 60, idem: `horas2-${sfx}` }), 'owner, pulso correndo')
+  assert(Math.abs((await pulso()) - 7) < 0.05, `soma ao que já corre: ${await pulso()}`)
+  // recompensa em Tempo para quem está zerado também conta de agora
+  await q('UPDATE arcade_profiles SET time_pending_ms = 0 WHERE player_id = $1', [j2.id])
+  await zera(30)
+  ok200(await owner.post('/api/staff', { action: 'recompensa.propor', tipo: 'externa', origem: 'Teste', destinatarioId: j2.id, recurso: 'tempo', quantidade: 120, justificativa: 'Teste de zerado', aprovar: true, entregar: true }), 'recompensa')
+  assert(Math.abs((await pulso()) - 2) < 0.05, `recompensa: ${await pulso()}`)
+})
+
 await test('Mudar cargo com a tela velha: o servidor recusa e nada muda', async () => {
   const [{ role }] = await q('SELECT role FROM players WHERE id = $1', [j1.id])
   const r = await owner.post('/api/staff', { action: 'cargo.definir', playerId: j1.id, cargo: 'anfitriao', visto: { cargo: role === 'dealer' ? 'player' : 'dealer' } })
