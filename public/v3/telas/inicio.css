@@ -6,7 +6,7 @@
 html[data-tema="claro"] .t-inicio .fundo-hud{background:radial-gradient(ellipse 60% 55% at 50% 48%,rgba(172,162,147,.3),transparent 70%),radial-gradient(ellipse at 50% 120%,rgba(128,121,109,.2),transparent 60%)}
 .t-inicio .hud{position:absolute;left:50%;top:50%;width:min(130vh,1200px);height:min(130vh,1200px);transform:translate(-50%,-50%)}
 
-.t-inicio .hud .g1{animation:pvR 120s linear infinite}.t-inicio .hud .g2{animation:pvR 70s linear infinite reverse}.t-inicio .hud .g3{animation:pvR 40s linear infinite}
+.t-inicio .hud .g1{animation:pvR 120s steps(2880) infinite}.t-inicio .hud .g2{animation:pvR 70s steps(1680) infinite reverse}.t-inicio .hud .g3{animation:pvR 40s steps(960) infinite}
 @keyframes pvR{to{transform:rotate(360deg)}}
 .t-inicio .chao{position:absolute;left:-20%;right:-20%;bottom:-10%;height:55%;transform:perspective(600px) rotateX(62deg);transform-origin:50% 100%;
   background-image:linear-gradient(var(--fio-fraco) 1px,transparent 1px),linear-gradient(90deg,var(--fio-fraco) 1px,transparent 1px);background-size:60px 60px;
@@ -76,7 +76,7 @@ body.sem-menu{--menu:0px}
 .t-inicio .quente .medw{color:var(--carmim)}
 .t-inicio .anelhud{position:absolute;inset:0;width:100%;height:100%}
 
-.t-inicio .anelhud .a1{animation:pvR 60s linear infinite}.t-inicio .anelhud .a2{animation:pvR 30s linear infinite reverse}.t-inicio .anelhud .a3{animation:pvR 14s linear infinite}
+.t-inicio .anelhud .a1{animation:pvR 60s steps(1440) infinite}.t-inicio .anelhud .a2{animation:pvR 30s steps(720) infinite reverse}.t-inicio .anelhud .a3{animation:pvR 14s steps(336) infinite}
 .t-inicio li:nth-child(2n) .ac{animation-delay:-7s}.t-inicio li:nth-child(3n) .ac{animation-delay:-13s}
 .t-inicio .med::before{display:none}
 .t-inicio .rot{margin-top:0}
@@ -150,7 +150,7 @@ html[data-tema="escuro"] .t-inicio .quente small{color:#ff8ea0}
 .t-inicio .intro .anel-i{position:relative;width:min(64vh,520px);aspect-ratio:1;display:grid;place-items:center}
 .t-inicio .intro svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 
-.t-inicio .intro .i1{animation:pvR 50s linear infinite}.t-inicio .intro .i2{animation:pvR 26s linear infinite reverse}.t-inicio .intro .i3{animation:pvR 9s linear infinite}
+.t-inicio .intro .i1{animation:pvR 50s steps(1200) infinite}.t-inicio .intro .i2{animation:pvR 26s steps(624) infinite reverse}.t-inicio .intro .i3{animation:pvR 9s steps(216) infinite}
 .t-inicio .intro .nucleo-i{position:relative;width:40%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;cursor:pointer;border:0;color:var(--fio);
   background:radial-gradient(circle,rgba(205,194,176,.35),rgba(22,22,26,.92) 68%);box-shadow:0 0 0 2px var(--fio),0 0 0 8px rgba(22,22,26,.85),0 0 0 9px var(--fio-fraco),0 0 50px rgba(205,194,176,.5),inset 0 0 30px rgba(205,194,176,.4);animation:pvPulsa 2.6s ease-in-out infinite}
 html[data-tema="claro"] .t-inicio .intro .nucleo-i{background:radial-gradient(circle,#fff,#e5e2dd 70%);box-shadow:0 0 0 2px var(--fio),0 0 0 8px #fff,0 0 0 9px var(--fio-fraco),0 10px 30px rgba(83,79,71,.25)}
@@ -194,11 +194,11 @@ html[data-tema="escuro"] .t-inicio .dias li.hoje{color:#fff;border-color:#ff8ea0
 .t-inicio .hc,.t-inicio .ac,.t-inicio .icn{position:absolute;inset:0;width:100%;height:100%;overflow:visible;color:var(--fio);will-change:transform}
 .t-inicio .hc.fixo,.t-inicio .ac.fixo,.t-inicio .icn.fixo{will-change:auto}
 .t-inicio .anelhud{display:block;color:inherit}.t-inicio .anelhud .ac{color:inherit}
-.t-inicio .icn.i4{animation:pvR 90s linear infinite reverse;color:var(--fio)}
+.t-inicio .icn.i4{animation:pvR 90s steps(2160) infinite reverse;color:var(--fio)}
 .t-inicio .scan{top:0;transform:translateY(-120px);animation:pvScan2 7s linear infinite;will-change:transform}
 @keyframes pvScan2{to{transform:translateY(110vh)}}
 /* pausas: atrás do aviso e enquanto o painel ainda não abriu */
-body:has(.veu) .t-inicio :is(.hc,.ac,.icn,.scan),.t-inicio.antes .ac{animation-play-state:paused}
+html.com-veu .t-inicio :is(.hc,.ac,.icn,.scan),.t-inicio.antes .ac{animation-play-state:paused}
 /* Começar: brilho pulsando só em opacidade; brasão em cima; reage ao mouse */
 .t-inicio .intro .nucleo-i{animation:none;transition:transform .08s var(--ease)}
 .t-inicio .intro .nucleo-i::after{content:"";position:absolute;inset:-14px;border-radius:50%;pointer-events:none;box-shadow:0 0 70px rgba(205,194,176,.7),inset 0 0 30px rgba(205,194,176,.35);opacity:.35;animation:pvBrilho 2.6s ease-in-out infinite}

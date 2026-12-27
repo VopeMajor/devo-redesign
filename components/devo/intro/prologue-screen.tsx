@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { playMusic, playSfx, setPrologueMusic, stopMusic, type PrologueTrack, type Sfx } from '@/lib/devo/audio'
 import {
   GENDER_OPTIONS,
@@ -19,7 +19,7 @@ import { EntradaButton } from '../landing/entrada-button'
 import { GlyphCard, GlyphSpark, toRoman } from '../kit/glyphs'
 import { PrologueStage } from './prologue-stage'
 import { FALL_IMPACT_MS } from './theater-fall'
-import { AdvanceIndicator, ChoiceHeader, ChoiceStrip, DialogueShell, FalaRolo, SpeakerPlate, VnTopBar, useTypewriter } from './vn'
+import { AdvanceIndicator, ChoiceHeader, ChoiceStrip, DialogueShell, Digitando, FalaRolo, SpeakerPlate, VnTopBar, useTypewriter } from './vn'
 
 const CHAR_MS = 28
 /** Sons da queda, no gesto que os causa (ms): tesoura, rachadura, tábuas quebrando, estalo sob os pés. As últimas cedendo soam por `cedeChao`. */
@@ -292,12 +292,12 @@ const TEAR_LEFT = `polygon(0 0, ${TEAR_LINE.map(([x, y]) => `${x}% ${y}%`).join(
 const TEAR_RIGHT = `polygon(100% 0, ${TEAR_LINE.map(([x, y]) => `${x}% ${y}%`).join(', ')}, 100% 100%)`
 
 /** Caixa do ato I: papel creme pautado, levemente torto, com costura tracejada. */
-function PaperBox({ text, done }: { text: string; done: boolean }) {
+function PaperBox({ text, done }: { text: ReactNode; done: boolean }) {
   return (
-    <span className="relative block -rotate-[0.6deg]">
+    <span className="relative block">
       <span
         aria-hidden="true"
-        className="dv-paper-bg absolute inset-0 shadow-[6px_8px_0_color-mix(in_oklab,var(--dv-ink)_60%,transparent)] [clip-path:polygon(0_4%,3%_0,40%_3%,70%_0,100%_5%,99%_60%,100%_100%,60%_97%,30%_100%,0_96%,1%_50%)]"
+        className="dv-paper-bg absolute inset-0 shadow-[6px_8px_0_color-mix(in_oklab,var(--dv-ink)_60%,transparent)] [clip-path:polygon(0_10px,10px_0,calc(100%_-_10px)_0,100%_10px,100%_calc(100%_-_10px),calc(100%_-_10px)_100%,10px_100%,0_calc(100%_-_10px))]"
       />
       <span aria-hidden="true" className="pointer-events-none absolute inset-[8px] border border-dashed border-dv-paper-ink/25" />
       <span className="relative block px-6 pb-4 pt-5">
@@ -368,7 +368,7 @@ export function PrologueScreen({
   const line: Line | null = replies[0] ?? (beat.kind === 'line' ? beat.line : null)
   const text = line ? fill(line.text) : ''
   const charMs = CHAR_MS
-  const { shown, done, finish } = useTypewriter(text, charMs)
+  const { done, finish } = useTypewriter(text)
 
   const next = useCallback(() => {
     if (index >= PROLOGUE.length - 1) {
@@ -583,7 +583,7 @@ export function PrologueScreen({
           >
             <span key={`${index}-${replies.length}`} className={cn('en-box-in block', index === 0 && 'en-after-eyes', tear && 'en-box-late')}>
             {paper ? (
-              <PaperBox text={text.slice(0, shown)} done={done} />
+              <PaperBox text={<Digitando text={text} done={done} onDone={finish} charMs={charMs} cursor="bg-dv-paper-ink/60" />} done={done} />
             ) : (
               <DialogueShell tone={speaker === 'melissa' ? 'cobalt' : 'gold'}>
                 {speaker && <SpeakerPlate key={speaker} name={SPEAKER_NAME[speaker]} tone={SPEAKER_TONE[speaker]} />}
@@ -595,8 +595,7 @@ export function PrologueScreen({
                         speaker ? 'text-[17px]' : 'text-[17px] italic text-dv-text-2',
                       )}
                     >
-                      {text.slice(0, shown)}
-                      {!done && <span aria-hidden="true" className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-dv-blink bg-dv-porcelain" />}
+                      <Digitando text={text} done={done} onDone={finish} charMs={charMs} />
                     </span>
                   </FalaRolo>
                   <span className={cn('mt-1.5 flex items-center', speaker ? 'justify-between' : 'justify-center')}>

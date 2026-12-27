@@ -5,7 +5,7 @@ import { useEffect, useRef, type CSSProperties, type ReactNode, type Ref, useSta
 import { MELISSA_MOODS, type MelissaMood, type StageId } from '@/lib/devo/prologue-script'
 import { cn } from '@/lib/utils'
 import { NpcMeio } from '../kit/npc-meio'
-import { SceneBackdrop } from '../kit/scene'
+import { SalaoRelogio } from './salao-relogio'
 import { DeadlyVoteSymbol } from '../system/symbol'
 import { Embers } from '../shared/atmosphere'
 import { CelFire } from './cel-fire'
@@ -52,9 +52,20 @@ function Puppet({
   )
 }
 
+/**
+ * Uma camada do palco. Fora de cena ela DORME: some de vez (não é pintada) e as animações dela param. Antes, o fogo, as
+ * brasas e as marionetes continuavam se mexendo invisíveis durante a abertura inteira, e pesavam em todo aparelho.
+ */
 function Layer({ on, children, className }: { on: boolean; children: ReactNode; className?: string }) {
+  const [dorme, setDorme] = useState(!on)
+  if (on && dorme) setDorme(false)
+  useEffect(() => {
+    if (on) return
+    const t = window.setTimeout(() => setDorme(true), 1300)
+    return () => window.clearTimeout(t)
+  }, [on])
   return (
-    <div aria-hidden="true" className={cn('absolute inset-0 transition-opacity duration-[1200ms]', on ? 'opacity-100' : 'opacity-0', className)}>
+    <div aria-hidden="true" className={cn('absolute inset-0 transition-opacity duration-[1200ms]', on ? 'opacity-100' : 'opacity-0', !on && dorme && 'en-dorme', className)}>
       {children}
     </div>
   )
@@ -354,11 +365,11 @@ export function PrologueStage({
         <div
           aria-hidden="true"
           className={cn(
-            'absolute inset-0 transition-[opacity,transform,filter] duration-[2600ms] ease-[cubic-bezier(.2,.7,.2,1)] motion-reduce:transition-none',
-            hallOn ? 'scale-100 opacity-100 blur-0' : 'scale-[1.22] opacity-0 blur-sm',
+            'absolute inset-0 transition-[opacity,transform] duration-[2600ms] ease-[cubic-bezier(.2,.7,.2,1)] motion-reduce:transition-none',
+            hallOn ? 'scale-100 opacity-100' : 'scale-[1.22] opacity-0',
           )}
         >
-          <SceneBackdrop preset="clockhall" intensity={0.8} dim={0.22} />
+          <SalaoRelogio arte="voz" />
           <div className="absolute inset-x-[18%] top-0 h-[78%] bg-[linear-gradient(180deg,color-mix(in_oklab,var(--dv-gold-bright)_16%,transparent),transparent)] [clip-path:polygon(40%_0,60%_0,100%_100%,0_100%)] blur-lg" />
         </div>
       )}
@@ -376,11 +387,11 @@ export function PrologueStage({
       </Layer>
       <div
         className={cn(
-          'absolute inset-x-0 top-0 h-[72dvh] transition-[opacity,transform,filter] duration-[1600ms] ease-out',
-          stage === 'voice' ? 'translate-y-0 opacity-100 blur-0' : 'pointer-events-none translate-y-6 opacity-0 blur-sm',
+          'absolute inset-x-0 top-0 h-[72dvh] transition-[opacity,transform] duration-[1600ms] ease-out',
+          stage === 'voice' ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0',
         )}
       >
-        <div className="relative h-full animate-[devo-float_9s_ease-in-out_infinite]">
+        <div className={cn('relative h-full', stage === 'voice' && 'animate-[devo-float_9s_ease-in-out_infinite]')}>
           <Image
             src="/images/npc/voice-figure.jpg"
             alt="A Antiga Voz: uma silhueta sem rosto envolta em sombra, com um sol eclipsado dourado no peito e ornamentos góticos como auréola"
@@ -407,7 +418,7 @@ export function PrologueStage({
           </div>
         </div>
         {/* o calor fica só no foco da lanterna/tocha da parede */}
-        <div className="absolute inset-0 animate-[devo-flicker_3s_ease-in-out_infinite] bg-[radial-gradient(circle_at_19%_47%,rgba(255,176,96,0.30),rgba(255,150,70,0.10)_9%,transparent_22%)] mix-blend-screen" />
+        <div className="absolute inset-0 animate-[devo-flicker_3s_ease-in-out_infinite] bg-[radial-gradient(circle_at_19%_47%,rgba(255,176,96,0.30),rgba(255,150,70,0.10)_9%,transparent_22%)]" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/30" />
       </Layer>
       {/* Melissa: mesmo tratamento de retrato do elenco (PortraitFrame). Só entra depois da fala de cenário:
@@ -476,7 +487,7 @@ export function PrologueStage({
 
       {/* Grade de cor comum a todas as cenas: sombra da noite só como atmosfera discreta (paleta do mármore). */}
       {/* (fora do fogo: as chamas mantêm as cores originais, sem o escurecimento da grade) */}
-      <div aria-hidden="true" className={cn('pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--dv-night)_18%,transparent),color-mix(in_oklab,var(--dv-night)_8%,transparent)_40%,color-mix(in_oklab,var(--dv-ink)_50%,transparent))] mix-blend-multiply transition-opacity duration-[1200ms]', fireOn && 'opacity-0')} />
+      <div aria-hidden="true" className={cn('pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--dv-night)_18%,transparent),color-mix(in_oklab,var(--dv-night)_8%,transparent)_40%,color-mix(in_oklab,var(--dv-ink)_50%,transparent))] transition-opacity duration-[1200ms]', fireOn && 'opacity-0')} />
 
       {/* Abrir os olhos: pálpebras se afastam no primeiro quadro. */}
       {opening && (
@@ -489,7 +500,7 @@ export function PrologueStage({
       )}
 
       {/* Grão de papel e vinheta */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-[-10%] animate-[pr-grain_0.5s_steps(3)_infinite] opacity-[0.08] motion-reduce:animate-none mix-blend-overlay [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:3px_3px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-[-10%] opacity-[0.03] [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:3px_3px]" />
       <div aria-hidden="true" className={cn('pointer-events-none absolute inset-0', letterbox ? 'shadow-[inset_0_0_180px_60px_rgba(0,0,0,0.85)]' : 'bg-[radial-gradient(ellipse_78%_70%_at_50%_46%,transparent_52%,rgba(0,0,0,0.74))]')} />
     </div>
   )

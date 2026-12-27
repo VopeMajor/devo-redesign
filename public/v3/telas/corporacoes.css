@@ -89,7 +89,7 @@ html[data-tema="claro"] .com-parede .sis-janela{background:radial-gradient(ellip
 :where(.fora) .co-reg{display:flex;flex-direction:column;align-items:center;gap:40px;min-width:0}
 :where(.fora) .co-lugar{position:relative;width:min(350px,38vh);aspect-ratio:1;display:grid;place-items:center}
 :where(.fora) .co-lugar .aro{position:absolute;inset:-9%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 4%,var(--fio) 4% 21%,transparent 21% 29%,var(--fio) 29% 46%,transparent 46% 54%,var(--fio) 54% 71%,transparent 71% 79%,var(--fio) 79% 96%,transparent 96%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px));mask:radial-gradient(closest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px));opacity:.5}
-:where(.fora) .espera .aro{animation:coGira 60s linear infinite}body:has(.veu) .co-lugar .aro{animation-play-state:paused}
+:where(.fora) .espera .aro{animation:coGira 60s linear infinite}html.com-veu .co-lugar .aro{animation-play-state:paused}
 :where(.fora) .co-lugar::before{content:"";position:absolute;inset:-5%;border-radius:50%;background:radial-gradient(closest-side,var(--fio-fraco),transparent);pointer-events:none}
 @keyframes coGira{to{rotate:360deg}}
 :where(.fora) .co-lugar.achou .brs{animation:coForma .7s var(--ease) both}

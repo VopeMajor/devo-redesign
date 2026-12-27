@@ -12,9 +12,9 @@ import { useAdvanceKeys } from '../hooks'
 import { GlyphSpark, toRoman } from '../kit/glyphs'
 import { NpcMedallion } from '../kit/npc-anchor'
 import { NpcMeio } from '../kit/npc-meio'
-import { SceneBackdrop } from '../kit/scene'
+import { SalaoRelogio } from './salao-relogio'
 import { TutorialVisualPanel } from './tutorial-visuals'
-import { AdvanceIndicator, DialogueShell, FalaRolo, SpeakerPlate, VnTopBar, useTypewriter } from './vn'
+import { AdvanceIndicator, DialogueShell, Digitando, FalaRolo, SpeakerPlate, VnTopBar, useTypewriter } from './vn'
 
 const CHAR_MS = 24
 
@@ -77,20 +77,11 @@ export function IntroScreen({
   const line = { ...script, text: withName(script.text, playerName, gender) }
   const npc = getNpc(line.speaker)
   // Sem dublagem no tutorial (DIRECAO-2 §5: voz só na cutscene inicial).
-  const { shown, done, finish } = useTypewriter(line.text, CHAR_MS)
+  const { done, finish } = useTypewriter(line.text)
 
 
-  // O salão entra primeiro no desenho estático do preset; o WebGL só monta depois da cortina e da
-  // entrada do salão (en-hall-in: 450ms + 2000ms). Compilar os shaders no meio da animação custava
-  // quadros no celular (e travava a captura da cortina no CI, que roda em renderizador por software).
-  const [sceneLive, setSceneLive] = useState(false)
   // a caixa de fala: o retrato fica em pé atrás dela (o selo entra por cima dele)
   const [fala, setFala] = useState<HTMLElement | null>(null)
-  useEffect(() => {
-    const t = window.setTimeout(() => setSceneLive(true), 2600)
-    return () => window.clearTimeout(t)
-  }, [])
-
   // KABUM!: explosão no mesmo instante em que o letreiro bate no diagrama (en-kabum: 760ms).
   useEffect(() => {
     if (line.visual !== 'reveal') return
@@ -128,12 +119,8 @@ export function IntroScreen({
       {/* Ponte "subindo à superfície": a pedra da mina desce e some enquanto o salão do relógio desce
           do alto para o lugar (a câmera sobe da mina para o salão). */}
       <div aria-hidden="true" className="en-hall-in absolute inset-0">
-        <SceneBackdrop preset="clockhall" intensity={0.65} dim={0.5} staticOnly={!sceneLive} />
+        <SalaoRelogio arte="salao" />
       </div>
-      {/* Mármore, não noite: tira ~80% da saturação do salão (o céu índigo do preset vira grafite).
-          A noite violeta fica só como resto de luz. Fica FORA da camada animada (en-hall-in), para a
-          mistura não ser refeita junto com a animação. Candidato ao kit: `tone="marble"` no SceneBackdrop. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#7a7a7a] opacity-80 mix-blend-saturation" />
       <div aria-hidden="true" className="en-surface pointer-events-none absolute inset-0 z-[1] overflow-hidden">
         <Image src="/images/prologue/mine.webp" alt="" fill sizes="100vw" className="object-cover" style={{ filter: 'grayscale(0.9) sepia(0.12) brightness(0.42) contrast(1.05)' }} />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black" />
@@ -205,8 +192,7 @@ export function IntroScreen({
                 <span className="block px-6 pb-3 pt-8 sm:px-8">
                   <FalaRolo>
                     <span className="block min-h-[4.5rem] text-pretty font-body text-[17px] leading-relaxed text-dv-text sm:text-lg">
-                      {line.text.slice(0, shown)}
-                      {!done && <span className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-dv-blink bg-dv-gold-bright" aria-hidden="true" />}
+                      <Digitando text={line.text} done={done} onDone={finish} charMs={CHAR_MS} cursor="bg-dv-gold-bright" />
                     </span>
                   </FalaRolo>
                   <span className="mt-3 flex items-center gap-3" aria-hidden="true">

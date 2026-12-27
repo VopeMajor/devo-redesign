@@ -73,9 +73,24 @@
   let ultPassa = 0;
   document.addEventListener('pointerover', e => { if (!fino.matches) return; const el = e.target.closest('[data-som-passa],.menu a,.bt,button'); if (!el || el.contains(e.relatedTarget)) return; const t = performance.now(); if (t - ultPassa < 70) return; ultPassa = t; SOM.tocar('passa', .32) });
 
+  /* ---------- marcas no topo da página: há janela aberta (com-veu), o Salão está às escuras (sala-escura).
+     Antes o próprio estilo procurava isso (body:has(...) com alvo "tudo") e o navegador recalculava a tela inteira a cada letra escrita numa fala ---------- */
+  { const R = document.documentElement.classList, V = document.getElementsByClassName('veu'), T = document.getElementsByClassName('so-teatro'), H = document.getElementsByClassName('sa-her');
+    const olha = () => { const v = V.length > 0, e = T.length + H.length > 0; if (R.contains('com-veu') !== v) R.toggle('com-veu', v); if (R.contains('sala-escura') !== e) R.toggle('sala-escura', e) };
+    new MutationObserver(olha).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); olha() }
+
+  /* ---------- datas: montar um formatador custa caro e as telas pedem dezenas por vez; o mesmo pedido reusa o mesmo ---------- */
+  for (const [nome, so, nunca] of [['toLocaleDateString', /^(year|month|day|weekday)$/, /^(hour|minute|second|dateStyle|timeStyle)$/], ['toLocaleString', /^(year|month|day|weekday|hour|minute|second)$/, /^(dateStyle|timeStyle)$/]]) {
+    const era = Date.prototype[nome], guarda = new Map();
+    Date.prototype[nome] = function (l, o) {
+      const ks = o ? Object.keys(o) : []; if (typeof l !== 'string' || !ks.some(k => so.test(k)) || ks.some(k => nunca.test(k)) || isNaN(this)) { if (nome !== 'toLocaleDateString' || typeof l !== 'string' || ks.join() !== 'timeZone' || isNaN(this)) return era.call(this, l, o) }
+      const k = l + JSON.stringify(o); let f = guarda.get(k); if (!f) guarda.set(k, f = new Intl.DateTimeFormat(l, o)); return f.format(this);
+    };
+  }
+
   /* ---------- partículas ---------- */
   const fx = document.createElement('canvas'); fx.className = 'fx'; fx.setAttribute('aria-hidden', 'true');
-  let P = [], W = 0, H = 0, dpr = 1, rodando = false;
+  let ritmo = 1, P = [], W = 0, H = 0, dpr = 1, rodando = false;
   const g = fx.getContext('2d');
   function medir() { dpr = Math.min(innerWidth <= 760 ? 1 : 1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; fx.width = W * dpr; fx.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0) }
   addEventListener('resize', medir);
@@ -83,12 +98,14 @@
   function cor(nome) { return CORES[nome] || (CORES[nome] = getComputedStyle(document.documentElement).getPropertyValue(nome).trim() || '#e1d6c2') }
   function laco() {
     g.clearRect(0, 0, W, H);
-    P = P.filter(p => (p.v -= p.dv) > 0);
-    for (const p of P) { p.x += p.vx; p.y += p.vy; p.vy += p.gr; p.vx *= p.at; p.vy *= p.at; g.globalAlpha = Math.max(0, Math.min(1, p.v)) * p.a; g.fillStyle = p.c;
+    P = P.filter(p => (p.v -= p.dv * ritmo) > 0);
+    for (const p of P) { p.x += p.vx * ritmo; p.y += p.vy * ritmo; p.vy += p.gr; p.vx *= p.at; p.vy *= p.at; g.globalAlpha = Math.max(0, Math.min(1, p.v)) * p.a; g.fillStyle = p.c;
       if (p.f === 'l') { g.save(); g.translate(p.x, p.y); g.rotate(Math.atan2(p.vy, p.vx)); g.fillRect(-p.r * 3, -.6, p.r * 6, 1.2); g.restore() } else if (p.f === 'q') { g.save(); g.translate(p.x, p.y); g.rotate(p.x * .05); g.fillRect(-p.r, -p.r, p.r * 2, p.r * 2); g.restore() } else { g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill() } }
     g.globalAlpha = 1;
-    if (P.length) requestAnimationFrame(laco); else rodando = false;
+    if (P.length) espia(); else rodando = false;
   }
+  // só poeira no ar (lenta e miúda): 24 quadros por segundo bastam; com faísca, todos
+  const espia = () => { if (P.some(p => p.at < 1 || p.gr)) { ritmo = 1; requestAnimationFrame(laco) } else { ritmo = 2.5; setTimeout(() => requestAnimationFrame(laco), 26) } };
   const liga = () => { if (!rodando) { rodando = true; requestAnimationFrame(laco) } };
   const temFx = () => { if (!fx.isConnected) { document.body.append(fx); medir() } };   // na Casa em pixel a barra não é montada
   function estoura(x, y, n = 46, c) { temFx(); if (calmo.matches) return; const cs = c ? [c] : [cor('--fio'), cor('--ouro'), '#ffffff'];
@@ -298,7 +315,9 @@
     // celular baixo (ex.: 360×640): a página que não couber encolhe inteira, sem cortar nem rolar
     // encaixe: encolhe a página até a altura que aparece na tela caber. Mede de novo a cada volta (offsetHeight × zoom; ignora a animação de entrada), porque
     // o que depende da largura (espaços quadrados) cresce quando a página encolhe; --z deixa os alvos com 44 px.
-    const encaixa = () => {
+    let jaMedida = ''; const medida = () => [tr.clientHeight, tr.clientWidth, cel.matches, ...pgs.map(g => g.offsetHeight + '.' + g.scrollHeight)].join();   // nada mudou desde o último encaixe: não refaz a conta (ela remonta a página até 5 vezes)
+    const encaixa = () => { if (medida() === jaMedida) return; encaixaJa(); jaMedida = medida() };
+    const encaixaJa = () => {
       pgs.forEach(g => { g.style.zoom = ''; g.style.removeProperty('--z'); g.classList.remove('aperta'); g.style.maxHeight = '' }); if (!cel.matches) return; const h = tr.clientHeight;
       pgs.forEach(g => {
         const cs = getComputedStyle(g), mg = parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);

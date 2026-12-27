@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { playSfx } from '@/lib/devo/audio'
 import { cn } from '@/lib/utils'
 import { GlyphArrow, GlyphDiamond, toRoman } from '../kit/glyphs'
@@ -21,13 +21,49 @@ function pauseAfter(ch: string | undefined) {
   return 0
 }
 
-export function useTypewriter(text: string, charMs = 28) {
-  // O progresso fica preso ao texto: ao trocar de fala, começa do zero no mesmo render (sem "piscar" pronto).
+/** O estado da fala na tela: só "terminou de escrever". Quem escreve letra por letra é o `Digitando`. */
+export function useTypewriter(text: string) {
+  const [pronto, setPronto] = useState<string | null>(null)
+  const done = !text || pronto === text
+  const finish = useCallback(() => setPronto(text), [text])
+  return { done, finish }
+}
+
+/**
+ * A máquina de escrever. Só ESTE pedacinho se redesenha a cada letra: a cena, o retrato e a caixa ficam quietos
+ * (antes a tela inteira era refeita 36 vezes por segundo). O texto que falta já ocupa o lugar dele, invisível: a caixa
+ * nasce do tamanho final e nada pula enquanto a pessoa lê.
+ */
+export function Digitando({
+  text,
+  done,
+  onDone,
+  charMs = 28,
+  cursor = 'bg-dv-porcelain',
+  rico,
+}: {
+  text: string
+  done: boolean
+  onDone: () => void
+  charMs?: number
+  /** Cor do cursor. */
+  cursor?: string
+  /** Texto com marcas: desenha as primeiras `n` letras (o texto sem marcas é o `text`). */
+  rico?: (n: number) => ReactNode
+}) {
   const [state, setState] = useState({ text, shown: 0 })
-  const shown = state.text === text ? state.shown : 0
-  const done = shown >= text.length
+  const shown = done ? text.length : state.text === text ? state.shown : 0
+  const marca = useRef<HTMLSpanElement>(null)
+  const fim = useRef(onDone)
+  useEffect(() => {
+    fim.current = onDone
+  })
   useEffect(() => {
     if (done) return
+    if (shown >= text.length) {
+      fim.current()
+      return
+    }
     const prev = text[shown - 1]
     const next = text[shown]
     const id = window.setTimeout(
@@ -39,7 +75,38 @@ export function useTypewriter(text: string, charMs = 28) {
     )
     return () => window.clearTimeout(id)
   }, [shown, done, text, charMs])
-  return { shown, done, finish: () => setState({ text, shown: text.length }) }
+  // fala mais alta que a caixa: o rolo acompanha a linha que está sendo escrita
+  useEffect(() => {
+    const m = marca.current
+    const rolo = m?.closest('.devo-scroll')
+    if (!m || !rolo || done || rolo.scrollHeight <= rolo.clientHeight + 2) return
+    const falta = m.getBoundingClientRect().bottom + 6 - rolo.getBoundingClientRect().bottom
+    if (shown < 2 || Math.abs(falta) > 8) rolo.scrollTop += falta
+  }, [shown, done])
+  const risco = !done && <span ref={marca} aria-hidden="true" className={cn('absolute ml-0.5 mt-1 inline-block h-4 w-[2px] animate-dv-blink', cursor)} />
+  if (rico)
+    return (
+      <span className="grid">
+        <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+          {rico(text.length)}
+        </span>
+        <span className="col-start-1 row-start-1">
+          {rico(shown)}
+          {risco}
+        </span>
+      </span>
+    )
+  return (
+    <>
+      {text.slice(0, shown)}
+      {risco}
+      {!done && (
+        <span aria-hidden="true" className="invisible">
+          {text.slice(shown)}
+        </span>
+      )}
+    </>
+  )
 }
 
 export type PlateTone = 'cobalt' | 'gold' | 'void' | 'system'
@@ -143,7 +210,8 @@ export function DialogueShell({
 
 /**
  * Escolha como tira: índice romano de impacto, texto em serifa, entra em cascata pela direita.
- * Estados: hover/foco (filete cobalto, desliza), pressionado (escala), ação (itálico + selo).
+ * Estados: hover/foco (o filete acende e o texto avança), pressionado, ação (itálico + selo).
+ * A tira é reta e NÃO se mexe com o cursor em cima: se ela anda, o cursor cai fora na beirada e a borda fica piscando.
  */
 export function ChoiceStrip({
   index,
@@ -168,9 +236,7 @@ export function ChoiceStrip({
       onMouseEnter={() => playSfx('hover')}
       style={{ '--dv-cut': '12px' } as CSSProperties}
       className={cn(
-        'group relative isolate flex min-h-12 w-full items-stretch text-left transition-transform duration-[220ms] ease-out',
-        'dv-focus hover:translate-x-1 focus-visible:translate-x-1 active:scale-[0.98]',
-        index % 2 === 1 ? 'rotate-[0.4deg]' : '-rotate-[0.4deg]',
+        'group dv-focus relative isolate flex min-h-12 w-full items-stretch text-left active:brightness-125',
       )}
     >
       <span
@@ -183,7 +249,7 @@ export function ChoiceStrip({
       <span
         aria-hidden="true"
         className={cn(
-          'dv-cut-diag dv-sheen absolute inset-px -z-10 overflow-hidden transition-colors duration-[220ms]',
+          'dv-cut-diag absolute inset-px -z-10 overflow-hidden transition-colors duration-[220ms]',
           muted ? 'bg-dv-ink' : 'bg-[linear-gradient(90deg,var(--dv-ink-3),var(--dv-ink-2)_40%,var(--dv-ink))] group-hover:bg-[linear-gradient(90deg,var(--dv-ink-4),var(--dv-ink-2)_60%)] group-hover:shadow-[inset_3px_0_0_var(--dv-amethyst)] group-focus-visible:shadow-[inset_3px_0_0_var(--dv-amethyst)]',
         )}
         style={{ '--dv-cut': '11.6px' } as CSSProperties}
@@ -200,7 +266,7 @@ export function ChoiceStrip({
       <span aria-hidden="true" className="my-2.5 w-px bg-dv-line-strong" />
       <span
         className={cn(
-          'flex flex-1 items-center gap-2 py-2.5 pl-3.5 pr-4 font-body text-[16px] leading-snug',
+          'flex flex-1 items-center gap-2 py-2.5 pl-3.5 pr-4 font-body text-[16px] leading-snug transition-transform duration-[220ms] ease-out group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transform-none',
           muted ? 'font-display text-[13px] uppercase tracking-[0.24em] text-dv-text-2' : 'text-dv-text',
           action && 'italic text-dv-gold-bright',
         )}

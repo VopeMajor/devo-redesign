@@ -60,8 +60,10 @@
     };
     A.onclick = () => { if (p) { p--; SOM.tocar('passa', .5); poe() } }; Z.onclick = () => { if (p < pags.length - 1) { p++; SOM.tocar('passa', .5); poe() } };
     let lg = 0, al = 0; const ro = new ResizeObserver(() => { const w = cx.clientWidth, h = cx.clientHeight; if (w === lg && h === al) return; lg = w; al = h; requestAnimationFrame(() => mede('fica')) }); ro.observe(cx);
-    const muda = () => mede('fica'); cel.addEventListener('change', muda); mede();
-    return { mede, p: () => p, noFim: () => cel.matches && !rola ? !pags.length || p === pags.length - 1 : L.scrollHeight - L.clientHeight - L.scrollTop < 40, solta() { ro.disconnect(); cel.removeEventListener('change', muda) } };
+    const muda = () => mede('fica'); cel.addEventListener('change', muda);
+    /* a 1ª medida espera as outras caixas da tela serem escritas (ainda antes de aparecer): medir uma por uma refazia a página inteira a cada caixa e travava a abertura */
+    let largou = false; if (doFim || cabe) mede(); else queueMicrotask(() => largou || mede());
+    return { mede, p: () => p, noFim: () => cel.matches && !rola ? !pags.length || p === pags.length - 1 : L.scrollHeight - L.clientHeight - L.scrollTop < 40, solta() { largou = true; ro.disconnect(); cel.removeEventListener('change', muda) } };
   }
   const lista = (itens, cls = '', rot = '') => `<div class="pp"><ul class="pp-l ${cls}" ${rot ? `aria-label="${rot}"` : ''}>${itens.join('')}</ul><div class="pp-n lt-n" hidden></div></div>`;
 

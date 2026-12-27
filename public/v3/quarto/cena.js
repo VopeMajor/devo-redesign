@@ -169,19 +169,25 @@
   let travado = true;   // janela aberta ou trocando de cômodo (começa travado até o primeiro cômodo carregar)
   addEventListener('keydown', e => {
     if (travado || (e.target.closest && e.target.closest('input,textarea'))) return;
+    if (e.key === 'Shift') shift = true;
     const d = TECLA[e.code]; if (d && P.auto) { e.preventDefault(); return }   // ainda chegando ao cômodo (~1 s)
-    if (d) { segura.add(d); P.rota = null; P.depois = null; pendente = null; mexeuJogador = true; e.preventDefault(); somPasso.liga(); return }
+    if (d) { segura.add(d); P.rota = null; P.depois = null; P.pressa = false; pendente = null; mexeuJogador = true; e.preventDefault(); somPasso.liga(); return }
     if (e.code === 'KeyE' || ((e.code === 'Enter' || e.code === 'Space') && (e.target === document.body || e.target === cv))) { e.preventDefault(); if (!e.repeat) examina() }
   });
-  addEventListener('keyup', e => { const d = TECLA[e.code]; if (d) segura.delete(d) });
-  addEventListener('blur', () => segura.clear());
+  addEventListener('keyup', e => { if (e.key === 'Shift') shift = false; const d = TECLA[e.code]; if (d) segura.delete(d) });
+  addEventListener('blur', () => { segura.clear(); shift = false });
+  /* correr: Shift no teclado; no celular, o botão fica ligado até tocar de novo (e o aparelho lembra) */
+  let shift = false, corrida = false; try { corrida = localStorage.getItem('v3-correr') === '1' } catch {}
+  const btCorre = $('#correr'), pintaCorre = () => { btCorre.setAttribute('aria-pressed', corrida ? 'true' : 'false') }; pintaCorre();
+  btCorre.addEventListener('click', () => { corrida = !corrida; try { localStorage.setItem('v3-correr', corrida ? '1' : '0') } catch {} SOM.tocar(corrida ? 'toque' : 'passa', .4); pintaCorre(); ANIMA.acorda() });
+  const correndo = () => !P.auto && !emCena && !guiado && !atravessando && (shift || corrida || P.pressa);
   document.querySelectorAll('.cruz button').forEach(b => {
     const d = b.dataset.d;
-    b.addEventListener('pointerdown', e => { e.preventDefault(); if (atravessando || travado) return; dedoNaCruz = performance.now(); if (P.auto) { b.setPointerCapture(e.pointerId); b.classList.add('on'); SOM.tocar('passa', .2); return } b.setPointerCapture(e.pointerId); segura.add(d); P.rota = null; P.depois = null; pendente = null; mexeuJogador = true; b.classList.add('on'); somPasso.liga() });
+    b.addEventListener('pointerdown', e => { e.preventDefault(); if (atravessando || travado) return; dedoNaCruz = performance.now(); if (P.auto) { b.setPointerCapture(e.pointerId); b.classList.add('on'); SOM.tocar('passa', .2); return } b.setPointerCapture(e.pointerId); segura.add(d); P.rota = null; P.depois = null; P.pressa = false; pendente = null; mexeuJogador = true; b.classList.add('on'); somPasso.liga() });
     const solta = () => { segura.delete(d); b.classList.remove('on') };
     b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta); b.addEventListener('lostpointercapture', solta);
     b.addEventListener('contextmenu', e => e.preventDefault());
-    b.addEventListener('click', () => { if (performance.now() - dedoNaCruz < 1500 || atravessando || travado || P.auto) return; segura.add(d); P.rota = null; P.depois = null; pendente = null; mexeuJogador = true; setTimeout(() => segura.delete(d), 300) });   // Enter, Espaço ou toque do leitor de tela: um passo curto
+    b.addEventListener('click', () => { if (performance.now() - dedoNaCruz < 1500 || atravessando || travado || P.auto) return; segura.add(d); P.rota = null; P.depois = null; P.pressa = false; pendente = null; mexeuJogador = true; setTimeout(() => segura.delete(d), 300) });   // Enter, Espaço ou toque do leitor de tela: um passo curto
   });
   // o objeto sob o ponto: se duas caixas se cruzam, vale quem está na frente (a base mais baixa); empate, a menor
   function sob(x, y) { let m = null, mb = -1, ma = 1e9; for (const [id, o] of Object.entries(OBJ)) if (!o.chao && dentro(o.caixa, x, y)) { const b = o.caixa[3], a = (o.caixa[2] - o.caixa[0]) * (o.caixa[3] - o.caixa[1]); if (b > mb || (b === mb && a < ma)) { mb = b; ma = a; m = id } } return m }
@@ -200,8 +206,9 @@
     mexeuJogador = true;
     if (P.auto) { pendente = [x, y]; alvoChao([x, y]); return }   // chegando: vira o destino
     pendente = null;
-    const rota = caminho(P.x, P.y, x, y); if (rota) { P.rota = rota; P.depois = null; alvoChao(rota[rota.length - 1]) }
+    const rota = caminho(P.x, P.y, x, y); if (rota) { P.rota = rota; P.depois = null; const ag = performance.now(); P.pressa = ag - toqueChao < 380; toqueChao = ag; alvoChao(rota[rota.length - 1]) }   // dois toques seguidos no chão: vai correndo
   });
+  let toqueChao = -1e9;
   cv.addEventListener('pointermove', e => { if (!SIS.fino.matches) return; const [x, y] = cenaXY(e); const em = sob(x, y); cv.style.cursor = em ? 'pointer' : 'default'; if (sobre !== em) { sobre = em; if (CID === 'sala') marcasPos() } });
   cv.addEventListener('pointerleave', () => { if (sobre) { sobre = null; if (CID === 'sala') marcasPos() } });
   let sobre = null, marcaChao = null;
@@ -214,24 +221,32 @@
     if (P.auto) { pendente = id; return }
     pendente = null; mexeuJogador = true;
     const o = OBJ[id];
-    if (dentro(o.zona, P.x, P.y)) { P.r = o.olha; examina(id); return }
+    if (dentro(o.zona, P.x, P.y) || deLonge(o)) { P.rota = null; P.depois = null; examina(id); return }
     const rota = caminho(P.x, P.y, o.alvo[0], o.alvo[1]); if (!rota) return;
-    P.rota = rota; P.depois = id; alvoChao(o.alvo);
+    P.rota = rota; P.depois = id; P.pressa = true; alvoChao(o.alvo);
   }
   $('#acao').addEventListener('click', () => examina());
 
   /* ---------- examinar ---------- */
   let perto = null;
   // se duas zonas se cruzam, fica o objeto cujo ponto de parada está mais perto
-  function quemPerto() { if (P.auto) return null; let m = null, md = 1e9; for (const [id, o] of Object.entries(OBJ)) if (dentro(o.zona, P.x, P.y) && (!o.livre || o.livre()) && (!o.exigeOlhar || P.r === o.olha)) { const d = Math.hypot(P.x - o.alvo[0], P.y - o.alvo[1]); if (d < md) { md = d; m = id } } return m }
+  /* na Casa, ver já basta: janelas e falas se abrem de onde você estiver (tocando no objeto, ou com E no mais próximo).
+     Passagens, porta, lareira, tapete e gente continuam no lugar delas: tocar leva você até lá, correndo */
+  const faz = o => !!(o.abre || o.diz || o.vai || o.sai || o.pega || o.atende || o.hospede || o.link);
+  const deLonge = o => !C.fora && !emCena && !!(o.abre || o.diz) && !(o.vai || o.sai || o.pega || o.atende || o.hospede || o.link);
+  const paraOnde = o => { const dx = (o.caixa[0] + o.caixa[2]) / 2 - P.x, dy = o.caixa[3] - P.y; return Math.abs(dx) > Math.abs(dy) * 1.2 ? (dx < 0 ? 1 : 2) : dy < 0 ? 3 : 0 };
+  const ALCANCE = 74;
+  function quemPerto() { const m = naZona(); if (m || P.auto || C.fora || emCena) return m; let r = null, md = ALCANCE; for (const [id, o] of Object.entries(OBJ)) { if (!faz(o) || (o.livre && !o.livre())) continue; const c = o.caixa, dx = Math.max(c[0] - P.x, 0, P.x - c[2]), dy = Math.max(c[1] - P.y, 0, P.y - c[3]), d = Math.hypot(dx, dy) + (paraOnde(o) === P.r ? 0 : 16) + (id === perto ? -4 : 0); if (d < md) { md = d; r = id } } return r }
+  function naZona() { if (P.auto) return null; let m = null, md = 1e9; for (const [id, o] of Object.entries(OBJ)) if (dentro(o.zona, P.x, P.y) && (!o.livre || o.livre()) && (!o.exigeOlhar || P.r === o.olha)) { const d = Math.hypot(P.x - o.alvo[0], P.y - o.alvo[1]); if (d < md) { md = d; m = id } } return m }
   const anuncia = t => { const oe = $('#ondeEstou'); oe.textContent = ''; requestAnimationFrame(() => { oe.textContent = t }) };
   // o aviso dourado do Sistema (visível); quem lê a tela ouve o mesmo texto uma vez só, pelo #ondeEstou
   function aviso(t) { SIS.toast(t); setTimeout(marcasPos, 350); const u = $('#toasts').lastElementChild; if (u) u.setAttribute('aria-hidden', 'true') }
   const de = o => /^(o|a|os|as) /.test(o.n) ? 'd' + o.n : 'de ' + o.n;
-  function examina(id = perto) {
+  function examina(id = perto, chegou) {
     if (!travado && !id) { SOM.tocar('passa', .2); anuncia(C.nada); return }
     if (!id || travado) return; const o = OBJ[id];
-    P.r = o.olha; P.anda = false; segura.clear();
+    const aqui = dentro(o.zona, P.x, P.y); if (!aqui && !chegou && !deLonge(o)) { vaiAte(id); return }
+    P.r = aqui || chegou ? o.olha : paraOnde(o); P.anda = false; P.rota = null; P.depois = null; segura.clear();
     if (o.atende) { atende(); return }
     if (o.hospede) { falaHospede(); return }
     if (o.vai || o.sai) { atravessa(id); return }
@@ -674,14 +689,14 @@
       if (segura.size && !emCena && !atravessando && !guiado) { if (segura.has('esq')) dx -= 1; if (segura.has('dir')) dx += 1; if (segura.has('cima')) dy -= 1; if (segura.has('baixo')) dy += 1 }
       else if (P.rota && P.rota.length) {
         const [tx, ty] = P.rota[0]; const ex = tx - P.x, ey = ty - P.y, d = Math.hypot(ex, ey);
-        if (d < 1.2) { P.x = tx; P.y = ty; P.rota.shift(); if (!P.rota.length) { P.rota = null; if (P.depois) { const id = P.depois; P.depois = null; if (OBJ[id]) { P.r = OBJ[id].olha; perto = quemPerto() || perto; examina(id) } } } }
+        if (d < 1.2) { P.x = tx; P.y = ty; P.rota.shift(); if (!P.rota.length) { P.rota = null; P.pressa = false; if (P.depois) { const id = P.depois; P.depois = null; if (OBJ[id]) { P.r = OBJ[id].olha; perto = quemPerto() || perto; examina(id, true) } } } }
         else { dx = ex / d; dy = ey / d }
       }
     }
     const m = Math.hypot(dx, dy);
     if (m > 0) {
       dx /= m; dy /= m;
-      const vMax = VEL * (P.auto && !emCena ? .8 : 1), ac = vMax / TEMPO.acel;
+      const corre = correndo(), vMax = VEL * (P.auto && !emCena ? .8 : corre ? 1.9 : 1), ac = vMax / TEMPO.acel;
       let resta = Infinity; if (!segura.size && P.rota && !atravessando) { resta = 0; let px = P.x, py = P.y; for (const [qx, qy] of P.rota) { resta += Math.hypot(qx - px, qy - py); px = qx; py = qy } }   // saindo por uma passagem: não freia, some andando
       P.vel = Math.min(P.vel + ac * dt, vMax, Math.sqrt(2 * ac * resta) + 4);
       const v = P.vel * dt, x0 = P.x, y0 = P.y;
@@ -692,7 +707,8 @@
       if (livreAqui(P.x + dx * v, P.y)) { P.x += dx * v; mexeu = true }
       if (livreAqui(P.x, P.y + dy * v)) { P.y += dy * v; mexeu = true }
       if (!mexeu && P.rota) { P.rota = null; P.depois = null }
-      P.anda = mexeu; if (mexeu) J.dist += Math.hypot(P.x - x0, P.y - y0); else { J.dist = 0; P.vel = 0 }
+      P.anda = mexeu; if (mexeu) J.dist += Math.hypot(P.x - x0, P.y - y0) * (corre ? .72 : 1);   // correndo, a passada é mais larga
+      else { J.dist = 0; P.vel = 0 }
       // pisar numa passagem andando para dentro dela também atravessa (como um evento de tocar no RPG Maker); encostar também
       if (!travado && !P.auto) for (const [id, o] of Object.entries(OBJ)) if (o.pisa && o.pisa(P, dx, dy)) { atravessa(id); break }
     } else { P.anda = false; J.dist = 0; P.vel = 0 }
@@ -794,7 +810,7 @@
     if (emCena) { if (clarao.classList.contains('vai') && NPC[QV]) { clarao.style.setProperty('--es', ES); clarao.style.left = Math.round((ondeLuz[0] - camX) * ES) + 'px'; clarao.style.top = Math.round((ondeLuz[1] - camY) * ES) + 'px' } }
     if (marcaChao) { marcaChao.t += dt; if (marcaChao.t >= .6) marcaChao = null }   // a marca do clique some no tempo, desenhando ou não
     if (P.anda) marcasSob();
-    const p = ALCAPAO.correndo || QUEDA.correndo ? perto : quemPerto(); if (p !== perto) { perto = p; acaoPinta(); marcasPos(); if (p) SOM.tocar('passa', .35) }
+    const p = ALCAPAO.correndo || QUEDA.correndo ? perto : quemPerto(); if (p !== perto) { perto = p; acaoPinta(); marcasPos(); if (p && dentro(OBJ[p].zona, P.x, P.y)) SOM.tocar('passa', .35) }
     if (travado && !atravessando && !C.sempre && /janela|com-oficina|trono-cheio/.test(document.body.className)) return;
     // com movimento reduzido nada pulsa: só redesenha quando algo mudou
     const vivoL = !calmo.matches && !FOTO, qk = vivoL ? '' : [CID, CID === 'sala' ? DECORA.chave() : 0, P.x, P.y, P.r, P.anda, J.col, J.r, camX, camY, perto, sobre, faisca.length, brilho, versaoFolha, atravessando, marcaChao ? Math.round(marcaChao.t * 20) : -1, Object.values(NPC).map(n => n.ator.chave + (n.folha ? 1 : 0)).join('/')].join();

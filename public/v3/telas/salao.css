@@ -309,7 +309,7 @@ body:has(.t-salao.so-teatro) :is(.barra,.menu,.doca,#menu,.trilho){opacity:0;tra
 .sa-her .cd-sobre:not(.furo) .he-luz{opacity:0!important;visibility:hidden;transition:none}
 /* sala escura atrás do teatro, também no tema claro */
 html .t-salao.so-teatro .sa-teatro{background:radial-gradient(60% 70% at 50% 42%,#1c1719,#0a090b 78%)!important}
-.t-salao.so-teatro .sa-teatro::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a090b,transparent 17%)}body:has(.t-salao.so-teatro) .fundo{background:#0a090b!important}body:has(.t-salao.so-teatro) .fundo>*,body:has(.t-salao.so-teatro) .fundo::after{display:none}
+.t-salao.so-teatro .sa-teatro::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a090b,transparent 17%)}body:has(.t-salao.so-teatro) .fundo{background:#0a090b!important}html.sala-escura .fundo>*,html.sala-escura .fundo::after{display:none}
 /* no celular, quando fala do relogio, a luz fica no relogio e ele encolhe para nao tapar a data */
 @media (max-width:760px) and (orientation:portrait){.conta .he-foco{display:none}.conta .he-fig.perto{height:27.5vh;bottom:calc(var(--cxh,230px)*.5 - 12.6vh)}}
 /* quando ele mostra um painel, o relógio do palco apaga atrás dele; na fala da contagem, a faixa da Gala sai de cena */
@@ -329,6 +329,13 @@ body .sa-her .cd-sobre:not(.mostra):not(.furo)::before{content:"";position:fixed
 body:has(.sa-her) header.barra{visibility:hidden}
 @media (min-width:761px){body:has(.sa-her .conta) .t-salao :is(.sa-pn,.sa-abas){visibility:hidden}}
 /* atras da conversa toda, a mesma sala escura */
-body:has(.sa-her) .fundo{background:#0a090b!important}body:has(.sa-her) .fundo>*,body:has(.sa-her) .fundo::after{display:none}
+body:has(.sa-her) .fundo{background:#0a090b!important}
 html:has(body .sa-her),body:has(.sa-her){background:#0a090b!important}body:has(.sa-her) .t-salao .sa-teatro{background:#0a090b!important}
 body:has(.sa-her) .t-salao .sa-teatro::after{background:linear-gradient(#0a090b,transparent 17%),linear-gradient(0deg,#0a090b,transparent 22%)!important}
+
+/* computador: o Herdeiro não passeia pela tela a cada fala. Fica à esquerda do começo ao fim; só a luz muda de lugar */
+@media (min-width:761px) and (min-height:561px){.sa-her .cd-sobre .he-fig,.sa-her .cd-sobre .he-foco,body:has(.t-salao.so-teatro) .sa-her :is(.he-fig,.he-foco){left:26%}
+.sa-her .cd-sobre .au-caixa.sis-janela{left:calc((100vw - 440px)/2 + 20px);width:min(820px,calc(100vw - 520px))}
+.sa-her .cd-sobre .he-cx{--pe:calc(var(--cxh,206px)*.5 + 26px)}}
+/* a contagem vai para o lado livre, para ele não ficar na frente do número de que está falando */
+@media (min-width:761px) and (min-height:561px){body:has(.sa-her .conta) .t-salao :is(.sa-teatro,#saPl){translate:23vw 0!important}body:has(.sa-her .conta) .t-salao .sa-teatro{-webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%)}}

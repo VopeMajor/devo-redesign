@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 import { useAdvanceKeys } from '../hooks'
 import { useBackHandler } from '../use-back-handler'
 import { GlyphDiamond, GlyphHourglass, GlyphKeyhole } from '../kit/glyphs'
-import { AdvanceIndicator, ChoiceHeader, ChoiceStrip, DialogueShell, FalaRolo, SpeakerPlate, VnTopBar, useTypewriter } from '../intro/vn'
+import { AdvanceIndicator, ChoiceHeader, ChoiceStrip, DialogueShell, Digitando, FalaRolo, SpeakerPlate, VnTopBar, useTypewriter } from '../intro/vn'
 import { callName, useDevo } from '../state/devo-store'
 import { usePlayerText } from '../state/player-text'
 import { aplicarEfeito, concluirCena, escolher, lerCena, salvarPasso } from './cliente'
@@ -232,7 +232,7 @@ export function CenaDialogo({
   const tempoDe = (k?: string) => (k && dados?.tempos[k] !== undefined ? formatTempo(dados.tempos[k]) : '')
   const resolver = (t: string) => pt(t).replaceAll('{tempo}', tempoDe(respostas ? `${respostas.escolha}:${respostas.opcao}` : atual?.id))
   const texto = atual && (atual.tipo === 'fala' || atual.tipo === 'narra' || atual.tipo === 'pensa') ? resolver(atual.texto) : ''
-  const { shown, done, finish } = useTypewriter(textoPlano(texto), 26)
+  const { done, finish } = useTypewriter(textoPlano(texto))
 
   const avancar = useCallback(() => {
     if (!atual || ocupado || saindo) return
@@ -348,7 +348,7 @@ export function CenaDialogo({
             aria-label={texto && !done ? 'Mostrar texto completo' : 'Continuar'}
             className={cn('en-box-in dv-focus relative block w-full text-left', atual.tipo === 'fala' && 'mt-6')}
           >
-            <Caixa passo={atual} texto={texto} shown={shown} done={done || !texto} nome={nome} elenco={elenco} resolver={resolver} />
+            <Caixa passo={atual} texto={texto} finish={finish} done={done || !texto} nome={nome} elenco={elenco} resolver={resolver} />
           </button>
         )}
 
@@ -384,7 +384,7 @@ export function CenaDialogo({
 function Caixa({
   passo,
   texto,
-  shown,
+  finish,
   done,
   nome,
   elenco,
@@ -392,13 +392,13 @@ function Caixa({
 }: {
   passo: Passo
   texto: string
-  shown: number
+  finish: () => void
   done: boolean
   nome: string
   elenco: Record<string, MembroElenco>
   resolver: (t: string) => string
 }) {
-  const cursor = !done && <span aria-hidden="true" className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-dv-blink bg-dv-porcelain" />
+  const escrita = <Digitando text={textoPlano(texto)} done={done} onDone={finish} charMs={26} rico={(n) => <TextoRico texto={texto} shown={n} />} />
   switch (passo.tipo) {
     case 'fala': {
       const eu = passo.quem === 'jogador'
@@ -410,8 +410,7 @@ function Caixa({
           <span className="block px-6 pb-3 pt-7">
             <FalaRolo>
               <span aria-live="polite" className="block min-h-[3.25rem] text-pretty font-body text-[17px] leading-relaxed text-dv-text">
-                <TextoRico texto={texto} shown={shown} />
-                {cursor}
+                {escrita}
               </span>
             </FalaRolo>
             <span className="mt-1.5 flex justify-end">
@@ -429,8 +428,7 @@ function Caixa({
             <span className="flex-1">
               <FalaRolo>
                 <span aria-live="polite" className="block min-h-[3.25rem] text-pretty text-center font-body text-[17px] italic leading-relaxed text-dv-text-2">
-                  <TextoRico texto={texto} shown={shown} />
-                  {cursor}
+                  {escrita}
                 </span>
               </FalaRolo>
               <span className="mt-1 flex justify-center">
@@ -452,9 +450,8 @@ function Caixa({
             <FalaRolo>
               <span aria-live="polite" className="block min-h-[3.25rem] text-pretty font-body text-[17px] italic leading-relaxed text-dv-text">
                 <span aria-hidden="true" className="mr-0.5 font-display text-[22px] leading-none text-dv-gold/70">“</span>
-                <TextoRico texto={texto} shown={shown} />
+                {escrita}
                 {done && <span aria-hidden="true" className="ml-0.5 font-display text-[22px] leading-none text-dv-gold/70">”</span>}
-                {cursor}
               </span>
             </FalaRolo>
             <span className="mt-1 flex justify-end">

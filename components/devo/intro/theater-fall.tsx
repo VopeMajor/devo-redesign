@@ -354,7 +354,7 @@ export function FallActors({ phase, rim, parede, luz, tremor, aoCeder }: { phase
       if (!calmo && antes < CEDE && C.t >= CEDE) { cedeu.current?.(); for (const e of [tremor.current, luz.current]) e?.animate([[0, 0], [-1.5, 1.2], [1.6, -1.2], [-0.9, 0.8], [0.5, 0.4], [0, 0]].map(([a, b]) => ({ transform: `translate(${a}%, ${b}%)` })), { duration: 420, easing: 'ease-out' }) }
       const t = fixo ?? (calmo ? (phase === 'trip' ? CEDE - 0.1 : 9) : C.t)
       if (a && b && cx && img?.complete && img.naturalWidth) {
-        const W = a.clientWidth, A = a.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2), xa = a.getContext('2d')!, xb = b.getContext('2d')!
+        const W = a.clientWidth, A = a.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 1.5), xa = a.getContext('2d')!, xb = b.getContext('2d')!
         if (medida !== `${W}x${A}`) { medida = `${W}x${A}`; H = null; for (const c of [a, b]) { c.width = Math.round(W * dpr); c.height = Math.round(A * dpr) } }
         // onde o desenho do cenário está agora, em pontos do palco (object-cover)
         const ra = a.getBoundingClientRect(), ri = img.getBoundingClientRect(), k = W / ra.width, iw = ri.width * k, ih = ri.height * k

@@ -11,7 +11,7 @@
 [data-cam="ordem"]>.cf-cena .cf-ceu img{transform:translateX(calc((100vw - var(--w))*.95))}
 .cf-fig{position:absolute;bottom:-2vh;height:84.7vh;width:auto;max-width:none;transition:transform 1.1s var(--fr),opacity .7s}
 .cf-fig.cia{left:84px}.cf-fig.ord{right:0}
-.cf-fig{animation:cfResp 7s ease-in-out 12 alternate}.cf-fig.ord{animation-delay:-3s}[data-cam="companhia"] .cf-fig.ord,[data-cam="ordem"] .cf-fig.cia,body:has(.veu) :is(.cf-fig,.cf-trilha button::before){animation-play-state:paused}@keyframes cfResp{to{translate:0 -5px}}
+.cf-fig{animation:cfResp 7s ease-in-out 12 alternate}.cf-fig.ord{animation-delay:-3s}[data-cam="companhia"] .cf-fig.ord,[data-cam="ordem"] .cf-fig.cia,html.com-veu :is(.cf-fig,.cf-trilha button::before){animation-play-state:paused}@keyframes cfResp{to{translate:0 -5px}}
 [data-olha="companhia"] .cf-fig.ord,[data-olha="ordem"] .cf-fig.cia{opacity:.35}[data-olha="companhia"] .cf-fig.cia,[data-olha="ordem"] .cf-fig.ord{transform:scale(1.025);transform-origin:50% 100%}
 [data-cam="companhia"]>.cf-cena .cia{transform:translateX(3vw) scale(1.06);transform-origin:50% 100%}[data-cam="companhia"]>.cf-cena .ord{transform:translateX(46vw);opacity:0}
 [data-cam="ordem"]>.cf-cena .ord{transform:translateX(-4vw) scale(1.06);transform-origin:50% 100%}[data-cam="ordem"]>.cf-cena .cia{transform:translateX(-46vw);opacity:0}

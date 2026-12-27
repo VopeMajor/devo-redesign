@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 import { useAdvanceKeys } from '../hooks'
 import { GlyphKeyhole, toRoman } from '../kit/glyphs'
 import { useFalaAncora } from '../kit/npc-anchor'
-import { AdvanceIndicator, ChoiceHeader, ChoiceStrip, DialogueShell, FalaRolo, SpeakerPlate, useTypewriter } from '../intro/vn'
+import { AdvanceIndicator, ChoiceHeader, ChoiceStrip, DialogueShell, Digitando, FalaRolo, SpeakerPlate, useTypewriter } from '../intro/vn'
 import { SoundToggle } from '../shared/sound-toggle'
 import { PocoCena } from './poco-cena'
 import { MoedaPoco } from './poco-itens'
@@ -64,7 +64,7 @@ export function PocoNeblina({
   // Fala corrente: a resposta na fila tem prioridade; senão o próprio nó (fala ou aviso da moeda).
   const fala: NeblinaFala | null = fila?.falas[0] ?? (no.tipo === 'fala' ? { quem: no.quem, texto: no.texto } : no.tipo === 'moeda' ? { quem: 'sistema', texto: no.texto } : null)
   const texto = fala ? generoTexto(fala.texto, genero) : ''
-  const { shown, done, finish } = useTypewriter(texto, fala?.quem === 'sistema' ? 12 : CHAR_MS)
+  const { done, finish } = useTypewriter(texto)
 
   // Nó da moeda: o servidor entrega o Dracma (uma vez só) antes de a fala poder avançar.
   const pediu = useRef(false)
@@ -195,8 +195,7 @@ export function PocoNeblina({
                       quem === 'sistema' && 'text-center font-display text-[15px] not-italic uppercase tracking-[0.12em] text-dv-gold-bright',
                     )}
                   >
-                    {texto.slice(0, shown)}
-                    {!done && <span aria-hidden="true" className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-dv-blink bg-dv-gold-bright" />}
+                    <Digitando text={texto} done={done} onDone={finish} charMs={quem === 'sistema' ? 12 : CHAR_MS} cursor="bg-dv-gold-bright" />
                   </span>
                 </FalaRolo>
                 <span className="mt-3 flex items-center gap-3" aria-hidden="true">

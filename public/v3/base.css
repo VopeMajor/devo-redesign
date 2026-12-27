@@ -137,8 +137,8 @@ html[data-tema="claro"] .menu .bola{box-shadow:0 0 0 1px rgba(128,121,109,.35),0
 .veu{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(6,6,7,.5);backdrop-filter:blur(2px);animation:veuEntra .25s var(--ease) both}
 @keyframes veuEntra{from{opacity:0}}
 @keyframes aparece{from{opacity:0}}
-body:has(.veu) :is(.nucleo .gira,.nucleo .gira2,.abismo .anel){animation-play-state:paused}
-body:has(.veu) :is(.no.quente button,.galo .estado,.tempo i,.fundo .chao i,.jan,.abismo .corda>g)::after,body:has(.veu) :is(.galo .estado,.abismo .corda>g)::before,body:has(.veu) :is(.fundo .chao i,.abismo .corda>g){animation-play-state:paused}
+html.com-veu :is(.nucleo .gira,.nucleo .gira2,.abismo .anel){animation-play-state:paused}
+html.com-veu :is(.no.quente button,.galo .estado,.tempo i,.fundo .chao i,.jan,.abismo .corda>g)::after,html.com-veu :is(.galo .estado,.abismo .corda>g)::before,html.com-veu :is(.fundo .chao i,.abismo .corda>g){animation-play-state:paused}
 html[data-tema="claro"] .veu{background:rgba(214,212,209,.45)}
 
 /* avisos dourados (recompensas) */

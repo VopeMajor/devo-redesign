@@ -371,3 +371,7 @@
   .en-act-band, .en-act-text { animation: en-act-calmo 2000ms linear both !important; }
   .en-act-band { transform: skewX(-16deg); }
 }
+
+/* camada do palco fora de cena: não é pintada e nada nela se mexe */
+.en-dorme { visibility: hidden; }
+.en-dorme, .en-dorme * { animation-play-state: paused !important; }

@@ -198,7 +198,7 @@ ${[['leiloes', 'Leilões'], ['mercado', 'Mercado'], ['anuncios', 'Anúncios'], [
       function corta(id, sel) { const B = cx(id), mede = () => {
           const L = B.querySelector('.pp-l'), N = B.querySelector('.pp-n'); if (!B.clientWidth || !L) return; const some = N.hidden; if (cel.matches) N.hidden = false; const alt = L.clientHeight; N.hidden = some;
           B.querySelectorAll(sel).forEach(n => { const x = n.querySelector('.x'), q = n.hidden; n.hidden = false; n.style.removeProperty('--lc'); for (let k = +getComputedStyle(x).getPropertyValue('--lc') || 4; k; k--) { n.style.setProperty('--lc', k); n.classList.remove('cortado'); if (x.scrollHeight > x.clientHeight + 3) n.classList.add('cortado'); if (!cel.matches || n.offsetHeight <= alt) break } n.hidden = q })
-        }; cortes[id]?.disconnect(); (cortes[id] = new ResizeObserver(mede)).observe(B); mede() }
+        }; cortes[id]?.disconnect(); (cortes[id] = new ResizeObserver(mede)).observe(B); queueMicrotask(() => viva && mede()) }
 
       /* ---------- Anúncios ---------- */
       function anuncios() { const rola = guardaRol('anuncios');

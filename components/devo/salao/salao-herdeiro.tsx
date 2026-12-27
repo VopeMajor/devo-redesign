@@ -9,7 +9,7 @@ import { HERDEIRO_APRESENTACAO, HERDEIRO_POSES, salaoTexto, semMarcas, trechos, 
 import { useAdvanceKeys } from '../hooks'
 import { toRoman } from '../kit/glyphs'
 import { NpcAnchor } from '../kit/npc-anchor'
-import { AdvanceIndicator, DialogueShell, FalaRolo, SpeakerPlate, useTypewriter } from '../intro/vn'
+import { AdvanceIndicator, DialogueShell, Digitando, FalaRolo, SpeakerPlate, useTypewriter } from '../intro/vn'
 import { SoundToggle } from '../shared/sound-toggle'
 import { SalaoCena } from './salao-cena'
 import { ContadorSalao } from './salao-contador'
@@ -51,7 +51,7 @@ export function SalaoHerdeiro({
   const fala = HERDEIRO_APRESENTACAO[index]
   const texto = salaoTexto(fala.texto, genero, nome)
   const plano = semMarcas(texto)
-  const { shown, done, finish } = useTypewriter(plano, CHAR_MS)
+  const { done, finish } = useTypewriter(plano)
   const total = HERDEIRO_APRESENTACAO.length
 
   const advance = useCallback(() => {
@@ -149,16 +149,24 @@ export function SalaoHerdeiro({
             <span className="block px-6 pb-3 pt-8">
               <FalaRolo>
                 <span aria-live="polite" className="block min-h-[6.2rem] text-pretty font-body text-[17px] leading-relaxed text-dv-porcelain">
-                  {trechos(texto, shown).map((p, i) =>
-                    p.forte ? (
-                      <strong key={i} className="font-display font-semibold uppercase tracking-[0.08em] text-dv-gold-bright">
-                        {p.t}
-                      </strong>
-                    ) : (
-                      <span key={i}>{p.t}</span>
-                    ),
-                  )}
-                  {!done && <span aria-hidden="true" className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-dv-blink bg-dv-gold-bright" />}
+                  <Digitando
+                    text={plano}
+                    done={done}
+                    onDone={finish}
+                    charMs={CHAR_MS}
+                    cursor="bg-dv-gold-bright"
+                    rico={(n) =>
+                      trechos(texto, n).map((p, i) =>
+                        p.forte ? (
+                          <strong key={i} className="font-display font-semibold uppercase tracking-[0.08em] text-dv-gold-bright">
+                            {p.t}
+                          </strong>
+                        ) : (
+                          <span key={i}>{p.t}</span>
+                        ),
+                      )
+                    }
+                  />
                 </span>
               </FalaRolo>
               <span className="mt-3 flex items-center gap-3" aria-hidden="true">

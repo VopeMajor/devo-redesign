@@ -4,7 +4,7 @@ import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { playSfx } from '@/lib/devo/audio'
 import type { Arte, Efeito, Ilustracao, NpcRef, Opcao, Passo } from '@/lib/devo/torres/tipos'
 import { cn } from '@/lib/utils'
-import { AdvanceIndicator, ChoiceHeader, ChoiceStrip, DialogueShell, FalaRolo, SpeakerPlate, useTypewriter } from '../intro/vn'
+import { AdvanceIndicator, ChoiceHeader, ChoiceStrip, DialogueShell, Digitando, FalaRolo, SpeakerPlate, useTypewriter } from '../intro/vn'
 import { FrameCorners, GlyphDiamond, Kicker, Lantern, NpcAnchor } from '../kit'
 import { usePlayerText } from '../state/player-text'
 import { MAPA_W, starPath, TorreArte, TorresDefs } from './arte'
@@ -131,7 +131,7 @@ export function Cena({ passos, npc, titulo, kicker, fundo = 'torre', arteFundo =
   }
 
   const texto = passo && 'texto' in passo && typeof passo.texto === 'string' ? say(passo.texto) : ''
-  const tw = useTypewriter(texto, 24)
+  const tw = useTypewriter(texto)
   const ehEscolha = passo?.tipo === 'escolha'
   const ehBloco = passo?.tipo === 'bloco'
 
@@ -319,7 +319,7 @@ export function Cena({ passos, npc, titulo, kicker, fundo = 'torre', arteFundo =
                     passo.tipo === 'fala' && 'text-dv-text',
                   )}
                 >
-                  <Falado texto={texto.slice(0, tw.shown)} />
+                  <Digitando text={texto} done={tw.done} onDone={tw.finish} charMs={24} rico={(n) => <Falado texto={texto.slice(0, n)} />} />
                 </span>
               </FalaRolo>
               <span className="mt-1 flex justify-end">
