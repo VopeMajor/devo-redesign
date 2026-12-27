@@ -1,5 +1,5 @@
 -- Visitantes da Casa (Rup, 26/12/2026): quem bate à porta, vínculos, presentes, decorações e a loja.
--- Depende de fundacao, casa e casa-mapa. Idempotente. Começa DESLIGADO (visitantes.regras → ativo: false).
+-- Depende de fundacao, casa e casa-mapa. Idempotente. Aberto a todos desde 27/12/2026; para voltar a ser só da equipe: visitantes.regras → "fechado": true.
 -- Os presentes e as decorações usam o kind 'outro' de propósito: um kind novo quebraria a casa-migration ao rodar o banco de novo.
 
 CREATE TABLE IF NOT EXISTS casa_porta (
@@ -68,8 +68,10 @@ CREATE TABLE IF NOT EXISTS casa_compras (
 CREATE INDEX IF NOT EXISTS casa_compras_player_idx ON casa_compras (player_id, em DESC);
 
 INSERT INTO devo_config (key, value, provisional, note) VALUES
-  ('visitantes.regras', '{"ativo": false, "natal": false}', true, 'Visitantes da Casa: ligar, evento de Natal, preços e números que o texto do Rup deixa em aberto.')
+  ('visitantes.regras', '{"natal": false}', true, 'Visitantes da Casa: fechar (fechado), evento de Natal, preços e números que o texto do Rup deixa em aberto.')
 ON CONFLICT (key) DO NOTHING;
+-- o interruptor antigo não vale mais
+UPDATE devo_config SET value = value - 'ativo' WHERE key = 'visitantes.regras' AND value ? 'ativo';
 
 INSERT INTO item_defs (key, kind, name, description, rarity, stackable, meta) VALUES
   ('presente:casquinha-de-sorvete', 'outro', 'Casquinha de Sorvete', 'Uma casquinha deliciosa de sorvete sabor chocolate. Está um pouco derretida, mas ainda parece bastante apetitosa.', 'comum', true, '{"presente": "casquinha-de-sorvete"}'),

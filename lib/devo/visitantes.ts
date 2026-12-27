@@ -43,7 +43,7 @@ export const FAVORITO = { extra: 20, porSemana: 2 }
 export const CICLO_MIN = 120
 
 export type Regras = {
-  /** Desligado, ninguém bate e a loja não abre (só a equipe testa). */
+  /** Aberto a todos desde 27/12/2026 (pedido do dono). `fechado: true` em devo_config volta a deixar só a equipe. */
   ativo: boolean
   natal: boolean
   /** Preços em minutos do pulso. */
@@ -58,7 +58,7 @@ export type Regras = {
 }
 /** PROVISÓRIO: o texto não traz estes números. O Owner muda em devo_config `visitantes.regras`. */
 export const REGRAS_PADRAO: Regras = {
-  ativo: false, natal: false,
+  ativo: true, natal: false,
   precos: { basico: 30, regular: 120, premium: 360, perfeito: 720, especial: 240, decoracao: 600 },
   negativos: [-25, -50, -100],
   baixa: [1, 6], media: [10, 20],
@@ -73,7 +73,7 @@ export function lerRegras(v: unknown): Regras {
   const pr = ehObj(o.precos) ? o.precos : {}, fr = ehObj(o.frequencia) ? o.frequencia : {}
   const ng = Array.isArray(o.negativos) && o.negativos.length === 3 && o.negativos.every((x) => Number.isInteger(x) && x < 0) && o.negativos[0] > o.negativos[1] && o.negativos[1] > o.negativos[2]
   return {
-    ativo: o.ativo === true, natal: o.natal === true,
+    ativo: o.fechado !== true, natal: o.natal === true,
     precos: Object.fromEntries(Object.entries(d.precos).map(([k, p]) => [k, dentro(pr[k], p, 1, 43_200)])) as Regras['precos'],
     negativos: ng ? (o.negativos as Regras['negativos']) : d.negativos,
     baixa: faixa(o.baixa, d.baixa), media: faixa(o.media, d.media),

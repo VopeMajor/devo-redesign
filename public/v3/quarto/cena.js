@@ -625,11 +625,12 @@
     if (CID === 'sala') { if (hospede()) hospeda(); proximaVisita() }
   }
   let entrou = false;
-  // o telefone só existe para quem já pode receber visitas: vira a mesinha do candelabro em objeto de uso
+  // o telefone só existe para quem já pode receber visitas: vira a mesinha do candelabro em objeto de uso.
+  // `fixa`: no celular ele nasce fora do quadro, então a etiqueta fica presa na borda, com nome, como as saídas
   let decoBloq = [];
   const decora = () => { if (CID !== 'sala') return; BLOQ = BLOQ.filter(b => !decoBloq.includes(b)); decoBloq = DECORA.bloq(); { const v = C.bloq.find(b => b[0] === 384 && b[1] === 250); if (v) { BLOQ = BLOQ.filter(b => b !== v); if (!DECORA.tem('poltrona-de-veludo')) decoBloq.push(v) } } BLOQ.push(...decoBloq); DECORA.carrega() };
   addEventListener('decoracoes', () => { decora(); grade(); if (CID === 'sala' && !livre(P.x, P.y) && !P.auto) { [P.x, P.y] = [270, 226]; J.x = P.x; J.y = P.y } quadroAnt = ''; ANIMA.acorda() });
-  const aparelho = () => { decora(); if (CID === 'sala' && VISITANTES.D) OBJ.mesinha = { ...OBJ.mesinha, ancora: [310, 124], rot: 'Telefone', n: 'o telefone', acao: 'Usar o telefone', ir: 'Ir até o telefone', marca: true, abre: 'telefone' } };
+  const aparelho = () => { decora(); if (CID === 'sala' && VISITANTES.D) OBJ.mesinha = { ...OBJ.mesinha, ancora: [310, 124], rot: 'Telefone', n: 'o telefone', acao: 'Usar o telefone', ir: 'Ir até o telefone', marca: true, fixa: true, abre: 'telefone' } };
   // as etiquetas sobre os objetos e os botões "ir direto" (refeitos quando alguém chega à sala ou vai embora)
   function etiquetas() {
     const lista = Object.entries(OBJ), foi = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.ir : null, texto = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
@@ -807,14 +808,19 @@
       el.style.transform = `translate(${x}px,${y}px)`; el._r = [x - meia + 6, y - alto + 8, x + meia - 6, y];
       { const m = (a + c) / 2, al = !saida ? '' : m > camX + VW - 6 ? 'd' : m < camX + 6 ? 'e' : ''; if (el.dataset.alem !== al) el.dataset.alem = al }   // o lugar está fora do quadro: a seta diz para que lado
     }
-    // na sala pelo celular, os destinos fora do quadro ficam numa faixa só no topo, e a cena guarda as placas do que se vê
+    // na sala pelo celular, os destinos fora do quadro ficam em fileiras no topo, e a cena guarda as placas do que se vê
     if (CID === 'sala' && innerWidth <= 760) {
-      const l = [...marcas.children].filter(e => e.dataset.alem && e._r), W = VW * ES, tot = l.reduce((s, e) => s + (e.offsetWidth || 110) + 6, 6);
-      if (l.length && tot <= W) { let a = 6, b = W - 6; for (const e of l.sort((p, q) => q._r[0] - p._r[0])) { const w = e.offsetWidth || 110, h = e.offsetHeight || 28, dir = e.dataset.alem === 'd', x = dir ? b - w : a; if (dir) b = x - 6; else a = x + w + 6; e._r = [x, 6, x + w, 6 + h]; e.style.transform = `translate(${Math.round(x + w / 2)}px,${6 + h}px)` } }
+      const todas = [...marcas.children].filter(e => e._r), l = todas.filter(e => e.dataset.alem), vistas = todas.filter(e => !e.dataset.alem && !e.classList.contains('fora')), W = VW * ES;
+      // cada lado enche a sua fileira a partir da borda; o que não cabe (ou cairia sobre a placa de algo à vista) desce para a de baixo. As saídas vêm antes do telefone
+      for (const lado of ['d', 'e']) { let u = 6, y = 6;
+        for (const e of l.filter(e => e.dataset.alem === lado).sort((p, q) => !!OBJ[p.dataset.o].fixa - !!OBJ[q.dataset.o].fixa || (lado === 'd' ? OBJ[q.dataset.o].ancora[0] - OBJ[p.dataset.o].ancora[0] : OBJ[p.dataset.o].ancora[0] - OBJ[q.dataset.o].ancora[0]))) {
+          const w = e.offsetWidth || 110, h = e.offsetHeight || 28, em = () => { const x = lado === 'd' ? W - u - w : u; return [x, y, x + w, y + h] };
+          for (let n = 0; n < 4; n++) { const r = em(); if (!(u > 6 && u + w > W * .66) && !vistas.some(o => r[0] < o._r[2] + 6 && r[2] > o._r[0] - 6 && r[1] < o._r[3] + 6 && r[3] > o._r[1] - 6)) break; u = 6; y += h + 6 }
+          const r = em(); e._r = r; e.style.transform = `translate(${Math.round(r[0] + w / 2)}px,${Math.round(r[3])}px)`; u += w + 6 } }
     }
     // o lugar fora do quadro cede: a etiqueta dele sobe (ou desce) até não encostar em nenhuma outra
     const vis = [...marcas.children].filter(e => e._r && !e.classList.contains('fora')), bate = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] + 6 && a[3] > b[1] - 6;
-    for (const el of vis) { if (!el.dataset.alem) continue;
+    for (const el of vis) { if (!el.dataset.alem && !(el.dataset.o === 'mesinha' && !el.classList.contains('on'))) continue;   // o telefone, sempre com nome, também cede à placa de quem está perto
       for (const o of vis) { if (o === el || (o.dataset.alem && vis.indexOf(o) > vis.indexOf(el)) || !bate(el._r, o._r)) continue;
         const [a, , c] = el._r, h = el.offsetHeight || 28, cima = o._r[1] - 6, y = cima - h > sobHud(a, c) + 4 ? cima : o._r[3] + 6 + h; el._r = [a, y - h, c, y]; el.style.transform = `translate(${Math.round((a + c) / 2)}px,${Math.round(y)}px)` } }
     // debaixo de um aviso a etiqueta espera a vez

@@ -92,7 +92,7 @@ const timer = async (id) => Number((await q("SELECT data->>'timerEndsAt' AS t FR
 const karma = async (id) => Number((await q('SELECT karma FROM players WHERE id = $1', [id]))[0].karma)
 const pontos = async (id, npc) => Number((await q('SELECT pontos FROM casa_vinculos WHERE player_id = $1 AND npc = $2', [id, npc]))[0]?.pontos ?? 0)
 const relogio = (id, horas) => q("UPDATE player_saves SET data = jsonb_set(data, '{timerEndsAt}', to_jsonb($2::bigint)) WHERE player_id = $1", [id, Date.now() + horas * 3600_000])
-const REG = { ativo: true, natal: false }
+const REG = { ativo: false, natal: false } // o 'ativo' antigo, ainda gravado no banco, não fecha mais nada
 const regras = (v) => q("UPDATE devo_config SET value = $1::jsonb WHERE key = 'visitantes.regras'", [JSON.stringify(v)])
 /** Põe um NPC dentro da casa, já numa conversa escolhida. */
 const poe = async (id, npc, poss, caminho = []) => {
@@ -136,7 +136,7 @@ await test('trancado: sem a Casa, e com o sistema desligado para jogador', async
   assert((await A.get('/api/visitantes')).json.liberado === false, 'sem a Casa')
   assert((await A.faz('atender')).status === 403, 'ação sem a Casa')
   await q("INSERT INTO player_unlocks (player_id, flag, source) VALUES ($1, 'galo_casa', 'owner') ON CONFLICT DO NOTHING", [A.id])
-  await regras({ ativo: false })
+  await regras({ fechado: true })
   assert((await A.get('/api/visitantes')).json.liberado === false, 'desligado')
   assert((await A.faz('comprar', { tipo: 'presente', item: 'maca-vermelha', idem: 'compra-0001' })).status === 403, 'loja desligada')
   await regras(REG)
@@ -262,7 +262,7 @@ await test('acabaram as conversas: fala curta; entradas inválidas são recusada
   for (const [ac, x] of [['nada', {}], ['constructor', {}], ['favoritar', { npc: 'constructor' }], ['comprar', { tipo: 'presente', item: 'x', idem: 'abcdef' }], ['comprar', { tipo: 'presente', item: 'maca-vermelha' }]]) assert((await A.faz(ac, x)).status === 400, `${ac} ${JSON.stringify(x)}`)
 })
 
-await q("UPDATE devo_config SET value = $1::jsonb WHERE key = 'visitantes.regras'", [JSON.stringify(antes ?? { ativo: false, natal: false })])
+await q("UPDATE devo_config SET value = $1::jsonb WHERE key = 'visitantes.regras'", [JSON.stringify(antes ?? { natal: false })])
 console.log(`\nVisitantes: ${passed} ok, ${failures.length} falha(s)${failures.length ? `: ${failures.join(' · ')}` : ''}`)
 await db.end()
 process.exit(failures.length ? 1 : 0)
