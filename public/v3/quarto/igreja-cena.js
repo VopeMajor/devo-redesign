@@ -154,14 +154,14 @@
     erick: { rot: 'Erick', n: 'Erick Zorak', acao: 'Falar', verbo: 'falar', ir: 'Falar com Erick Zorak', abre: 'erick', olha: 2, lado: 84 },
     sair: { rot: 'Sair', n: 'a porta da Catedral', acao: 'Sair', verbo: 'sair', ir: 'Sair da Catedral (volta para casa)', sai: true, fixa: true, zona: [M - 44, 484, M + 44, 508], olha: 0, alvo: [M, 498], caixa: [M - 44, 486, M + 44, 510], ancora: [M, 508], pisa: (P, dx, dy) => dy > .5 && P.y > 503 && Math.abs(P.x - M) < 46 },
   };
-  /* o Grande Fragmento Arcano, meio escondido atrás da coluna do canto (Rup, 27/12): há um só, do primeiro que achar, sem aviso nenhum além do brilho */
+  /* o Grande Fragmento Arcano, meio escondido atrás da coluna do canto (Rup, 27/12): uma vez por pessoa, sem aviso nenhum além do brilho */
   const FR = [667, 335]; let tFr = 0, pegando = false;
   const brilho = { rot: '', n: 'algo no chão', marca: false, zona: [636, 318, 667, 356], olha: 2, alvo: [656, 338], caixa: [658, 322, 672, 338], ancora: [663, 320],
     async pega() {
       if (pegando) return; pegando = true; const t = '“Hm? O que é isso brilhando?”'; SOM.tocar('brilho', .5); SIS.toast(t); QUARTO.trava(true);
       const pede = I.fragmento(); await espera(1500); QUARTO.trava(false); const r = await pede; pegando = false;   // a rede lenta não prende ninguém: só o segundo pedido espera
       if (!r.ok) { SIS.toast(r.erro); return }
-      delete QUARTO.OBJ.brilho; delete obj.brilho; if (r.novo) { tFr = SIS.calmo.matches ? 0 : performance.now(); SOM.tocar('premio', .6); const m = 'Você encontrou: Grande Fragmento Arcano'; SIS.toast(m) } else if (r.levado) SIS.toast('Alguém chegou antes. Não há mais nada aqui.'); QUARTO.acorda();
+      delete QUARTO.OBJ.brilho; delete obj.brilho; if (r.novo) { tFr = SIS.calmo.matches ? 0 : performance.now(); SOM.tocar('premio', .6); const m = 'Você encontrou: Grande Fragmento Arcano'; SIS.toast(m) } QUARTO.acorda();
     } };
   function fragmento(g, t, vivo) {
     const [x, y] = FR, some = tFr ? lim((performance.now() - tFr) / 900) : 0; if (!obj.brilho && (!tFr || some >= 1)) return;
