@@ -42,10 +42,11 @@ window.JAN = (() => {
 
   /* ---------- peças trancadas: dá para provar; para gravar, precisa ser sua ---------- */
   const CAD = '<svg class="cad" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.200 11V8a4.800 4.800 0 0 1 9.600 0v3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.500 10.500h15v7.200L12 22.500l-7.500-4.800z" fill="currentColor"/><path d="M12 13.200l1.700 1.900-1 .9.700 3h-2.800l.7-3-1-.9z" fill="var(--vidro2)"/></svg>';
-  const usadas = ap => [ap.corte, ...(ap.acess || [])], VIA = { poco: ['No Poço', 'Só sai no Poço dos Milagres'], evento: ['Em evento', 'Só vem de evento'] };
+  const usadas = ap => [ap.corte, ...(ap.mecha ? ['mecha-' + ap.mecha] : []), ...(ap.acess || [])], VIA = { poco: ['No Poço', 'Só sai no Poço dos Milagres'], evento: ['Em evento', 'Só vem de evento'] };
+  const pecaDe = (c, x) => c.id === 'corte' || c.id === 'acess' ? x : c.id === 'mecha' ? 'mecha-' + x : '';   // a cor Rosa e o acessório Rosa têm o mesmo nome
   const trancada = (ctx, x, antes) => ctx.pecas.find(p => p.id === x && !p.tem && !usadas(antes).includes(x));
   const presaEm = (ctx, ap, antes) => usadas(ap).map(x => trancada(ctx, x, antes)).find(Boolean) || null;
-  const horas = m => fmtTempo(m).replace(/ 00min$/, ''), preco = p => p.via === 'tempo' ? horas(p.minutos) : VIA[p.via][0], nomePeca = x => NOMES.corte[x] || NOMES.acess[x];
+  const horas = m => fmtTempo(m).replace(/ 00min$/, ''), preco = p => p.via === 'tempo' ? horas(p.minutos) : VIA[p.via][0], nomePeca = x => NOMES.corte[x] || NOMES.acess[x] || `Mecha · ${NOMES.mecha[x.slice(6)]}`;
   function custoPeca(ctx, p) {
     if (p.via !== 'tempo') return { falta: true, html: `<span class="k">${nomePeca(p.id)}</span><b class="trc">${CAD}${VIA[p.via][0]}</b><small>${VIA[p.via][1]}. Dá para provar, não para gravar.</small>` };
     const falta = ctx.tempo() - p.minutos <= ctx.reserva;
@@ -56,9 +57,9 @@ window.JAN = (() => {
   /* as opções de uma aba, com a miniatura de cada uma sobre o que a pessoa já escolheu. `vale()` diz se a aba ainda é esta */
   async function pintaOpcoes(lista, c, ap, antes, ctx, vale) {
     lista.setAttribute('aria-multiselectable', c.varios ? 'true' : 'false'); lista.dataset.aba = c.id;
-    const nomes = NOMES[c.nomes || c.id], vals = c.vals(ap).filter(x => { const p = trancada(ctx, x, antes); return !p || !p.fora });
+    const nomes = NOMES[c.nomes || c.id], vals = c.vals(ap).filter(x => { const p = trancada(ctx, pecaDe(c, x), antes); return !p || !p.fora });
     lista.style.setProperty('--cols', { 2: 2, 3: 3, 4: 4, 5: 5, 6: 3 }[vals.length] || 4);
-    lista.innerHTML = vals.map(x => { const p = trancada(ctx, x, antes), k = c.cor && c.cor(x); return `<div role="option" tabindex="-1" data-v="${x}" aria-selected="${c.tem(ap, x)}"${p ? ' class="presa"' : ''}><span class="mini"></span><span class="nome">${nomes[x] || 'Igual ao outro'}</span>${p ? `<span class="tr">${CAD}<span class="so-leitor">Trancado: </span>${preco(p)}</span>` : ''}${k ? `<i class="amostra" style="--c:rgb(${k})"></i>` : ''}</div>` }).join('');
+    lista.innerHTML = vals.map(x => { const p = trancada(ctx, pecaDe(c, x), antes), k = c.cor && c.cor(x); return `<div role="option" tabindex="-1" data-v="${x}" aria-selected="${c.tem(ap, x)}"${p ? ' class="presa"' : ''}><span class="mini"></span><span class="nome">${nomes[x] || 'Igual ao outro'}</span>${p ? `<span class="tr">${CAD}<span class="so-leitor">Trancado: </span>${preco(p)}</span>` : ''}${k ? `<i class="amostra" style="--c:rgb(${k})"></i>` : ''}</div>` }).join('');
     const alvo = () => lista.querySelector('[aria-selected=true]') || lista.firstElementChild; alvo().tabIndex = 0;
     requestAnimationFrame(() => { arruma(lista); centra(lista, alvo(), false) });
     await Promise.all([...lista.children].map(async el => {
@@ -255,7 +256,7 @@ window.JAN = (() => {
     catch (e) { SOM.tocar('erro'); avisa(J, e.message || 'Não deu para desbloquear agora. Tente de novo.') }
     corpo.inert = false; J.removeAttribute('aria-busy'); requestAnimationFrame(() => { if (!b.disabled) b.focus({ preventScroll: true }) });
   }
-  function marcaLivre(lista, x) { const o = lista.querySelector(`[data-v="${x}"].presa`); if (o && !lista._ctx) { const t = o.querySelector('.tr'); o.classList.remove('presa'); o.classList.add('livre'); t && t.remove() } }
+  function marcaLivre(lista, x) { const o = lista.querySelector(`[data-v="${x.replace(/^mecha-/, '')}"].presa`); if (o && !lista._ctx) { const t = o.querySelector('.tr'); o.classList.remove('presa'); o.classList.add('livre'); t && t.remove() } }
 
   /* ============ o GUARDA-ROUPA ============ */
   function guarda(ctx) {

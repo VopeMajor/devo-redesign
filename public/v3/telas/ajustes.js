@@ -55,6 +55,7 @@
     <div><dt>Tempo</dt><dd id="ajTempo"></dd></div>
   </dl>
   <div class="aj-linha aj-at"><div class="txt"><strong>Falar com a equipe<b class="n" id="ajAtN" hidden></b></strong><small>Dúvida, problema, denúncia ou sugestão.</small></div><button type="button" class="bt mini" id="ajAt" aria-label="Abrir: falar com a equipe"><span>Abrir</span></button></div>
+  <div class="aj-linha aj-at" id="ajCtL"${PONTE.d.contas ? '' : ' hidden'}><div class="txt"><strong>Trocar de conta</strong><small>As contas guardadas neste aparelho.</small></div><button type="button" class="bt mini" id="ajCt" aria-label="Abrir: trocar de conta"><span>Abrir</span></button></div>
   <p class="aj-nota">Ao voltar à tela inicial, o seu progresso fica salvo.</p>
   <div class="acao"><button type="button" class="bt" id="ajSair"><span>Tela inicial</span></button></div>
 </section>`;
@@ -106,8 +107,9 @@
       pintaApp();
       const pintaInterface = () => { el.querySelector('#ajInterface').textContent = cel.matches ? 'Smartphone' : 'Área de trabalho' };
       pintaInterface(); cel.addEventListener('change', pintaInterface);
-      const pintaN = () => { el.querySelector('#ajCartas').textContent = PONTE.d.cartas; el.querySelector('#ajTrocas').textContent = PONTE.d.trocas; const n = PONTE.d.sac, b = el.querySelector('#ajAtN'); b.hidden = !n; b.textContent = n; b.setAttribute('aria-hidden', 'true'); el.querySelector('#ajAt').setAttribute('aria-label', `Abrir: falar com a equipe${n ? `. ${n} ${n === 1 ? 'resposta nova' : 'respostas novas'}` : ''}`); pintaApp() }; pintaN(); document.addEventListener('ponte', pintaN);
+      const pintaN = () => { el.querySelector('#ajCartas').textContent = PONTE.d.cartas; el.querySelector('#ajTrocas').textContent = PONTE.d.trocas; const n = PONTE.d.sac, b = el.querySelector('#ajAtN'); b.hidden = !n; el.querySelector('#ajCtL').hidden = !PONTE.d.contas; b.textContent = n; b.setAttribute('aria-hidden', 'true'); el.querySelector('#ajAt').setAttribute('aria-label', `Abrir: falar com a equipe${n ? `. ${n} ${n === 1 ? 'resposta nova' : 'respostas novas'}` : ''}`); pintaApp() }; pintaN(); document.addEventListener('ponte', pintaN);
       el.querySelector('#ajAt').onclick = () => { SOM.tocar('toque'); SIS.atendimento() };
+      el.querySelector('#ajCt').onclick = () => { SOM.tocar('toque'); SIS.contas() };
       el.querySelector('#ajLimpa').onclick = () => { SOM.tocar('toque'); if (SIS.limpaAvisos) SIS.limpaAvisos(); SIS.toast('Central de avisos <strong>limpa</strong>') };
 
       // ---------- sessão ----------

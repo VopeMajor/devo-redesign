@@ -19,7 +19,7 @@ export async function temaDaConta(playerId: string): Promise<Tema | null | undef
   }
 }
 
-const APRESENTAVEIS: readonly unknown[] = ['galo', 'simon', 'erick', 'javali', 'rato', 'coruja', 'melissa', 'herdeiro', 'xisto', 'telas'] // 'telas': o guia do botão "Todas as telas" (telas/guia-telas.js)
+const APRESENTAVEIS: readonly unknown[] = ['galo', 'simon', 'erick', 'javali', 'rato', 'coruja', 'melissa', 'herdeiro', 'xisto', 'telas', 'guia'] // 'guia': o do botão "Todas as telas" (telas/guia-telas.js); 'telas': a marca antiga, que se gastava sem o guia aparecer
 
 /** O personagem já se apresentou a esta pessoa (public/v3/apresenta.js): não entra de novo. */
 export async function guardarApresentado(playerId: string, quem: unknown) {

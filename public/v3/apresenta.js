@@ -85,5 +85,5 @@ window.APRESENTA = (() => {
       bt.focus({ preventScroll: true });
     }
   }
-  return { mostra, prepara, ja, G, anota, visto: q => vistos.has(q) || locais().includes(q) };   // anota/visto: também o guia dos quadradinhos ('telas')
+  return { mostra, prepara, ja, G, anota, visto: q => vistos.has(q) || locais().includes(q) };   // anota/visto: também o guia dos quadradinhos ('guia')
 })();

@@ -30,6 +30,8 @@ export function LandingScreen({
   onStart,
   onContinue,
   onSignOut,
+  outraConta,
+  onOutraConta,
   veiled = false,
 }: {
   playerName: string | null
@@ -41,6 +43,9 @@ export function LandingScreen({
   onStart: () => void
   onContinue: () => void
   onSignOut?: () => void
+  /** Outra conta guardada neste aparelho (Owner e Anfitrião): voltar a ela sem digitar a senha. */
+  outraConta?: string
+  onOutraConta?: () => void
 }) {
   const [awake, setAwake] = useState(false)
   const [elapsed, setElapsed] = useState(0)
@@ -177,6 +182,11 @@ export function LandingScreen({
                 </>
               )}
             </p>
+          )}
+          {outraConta && (
+            <button type="button" onClick={onOutraConta} className="dv-focus animate-dv-fade -mt-2 inline-flex min-h-11 max-w-full items-center px-2 text-[13px] text-dv-text-2 underline decoration-dv-line-strong underline-offset-4 hover:text-dv-text">
+              Entrar como {outraConta}
+            </button>
           )}
 
           {/* Relógio do pulso: 72h — "bilhete" com filetes dourados que se abrem do centro. */}

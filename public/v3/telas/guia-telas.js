@@ -1,10 +1,11 @@
 /* O guia dos quadradinhos: na primeira visita ao Início, o botão "Todas as telas" se abre e mostra o que mora ali, com o cadeado
-   nas que ainda estão trancadas. Uma vez por conta (APRESENTA.anota('telas')). Depois disso o desenho do botão só dá uma volta de vez em
+   nas que ainda estão trancadas. Uma vez por conta (APRESENTA.anota('guia')),
+   e só conta como visto quando a pessoa responde ao guia: abrir o painel sozinha não o gasta. Depois disso o desenho do botão só dá uma volta de vez em
    quando, até a pessoa abrir o painel pela primeira vez.
    Para a equipe rever: /v3?guia */
 (function () {
   if (!window.DESK) return;   // dentro de uma janela ao lado não há esse botão
-  const { SOM, ICONE, calmo } = SIS, q = new URLSearchParams(location.search), prova = q.has('guia'), CHAVE = 'telas', ABRIU = 'devo-guia-abriu';
+  const { SOM, ICONE, calmo } = SIS, q = new URLSearchParams(location.search), prova = q.has('guia'), CHAVE = 'guia', ABRIU = 'devo-guia-abriu:' + (window.DE_QUEM || '');
   // o que não aparece no Início, na ordem em que sai do botão: três perto, cinco longe
   const PERTO = ['votos', 'calendario', 'trocas'], LONGE = ['corporacoes', 'igreja', 'torres', 'salao', 'jogos'], RESERVA = ['inventario', 'pulso', 'ajustes'];
   const NO_INICIO = ['status', 'cartas', 'arcanos', 'poco', 'casa', 'mensagens', 'conflito', 'ranking'];
@@ -27,7 +28,7 @@
   }
 
   function mostra(alvo) {
-    if (G) return; feito = true; if (!prova) APRESENTA.anota(CHAVE);
+    if (G) return; feito = true;
     const vis = DESK.lista(), DE = Object.fromEntries(vis.map(x => [x.k, x])), n = vis.filter(x => !NO_INICIO.includes(x.k)).length;
     const pega = (l, m) => { const o = l.filter(k => DE[k]); while (o.length < m) { const r = RESERVA.find(k => DE[k] && !usadas.has(k) && !o.includes(k)); if (!r) break; o.push(r) } o.forEach(k => usadas.add(k)); return o }, usadas = new Set();
     const aneis = [pega(PERTO, 3), pega(LONGE, 5)], presas = aneis.flat().some(k => DE[k].presa) || vis.some(x => x.presa && !NO_INICIO.includes(x.k));
@@ -64,7 +65,7 @@
     J.tabIndex = -1; J.focus({ preventScroll: true });
 
     function some(volta) {
-      if (!G || G.v !== v) return false; const g = G; G = null; clearTimeout(g.t1); clearTimeout(g.t2); g.fim(); g.solta(); SIS.inerte(false); v.inert = true; v.classList.remove('veu'); v.classList.add('sai'); if (!volta) v.classList.add('ja');
+      if (!G || G.v !== v) return false; const g = G; G = null; if (!prova) APRESENTA.anota(CHAVE); clearTimeout(g.t1); clearTimeout(g.t2); g.fim(); g.solta(); SIS.inerte(false); v.inert = true; v.classList.remove('veu'); v.classList.add('sai'); if (!volta) v.classList.add('ja');
       setTimeout(() => v.remove(), calmo.matches ? 0 : volta ? 620 : 240); chama(); return true;
     }
     function fecha() { if (!some(true)) return; SOM.tocar('fecha', .7); const b = botao(); b && b.focus({ preventScroll: true }) }
@@ -77,9 +78,9 @@
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fecha(); return }
       if (e.key !== 'Tab') return; const f = [...v.querySelectorAll('button')], k = f.indexOf(document.activeElement); e.preventDefault(); f[(k < 0 ? (e.shiftKey ? f.length - 1 : 0) : k + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
     };
-    new MutationObserver((_, o) => { if (v.isConnected) return; o.disconnect(); if (G && G.v === v) { clearTimeout(G.t1); clearTimeout(G.t2); G.fim(); G = null; chama() } }).observe(document.body, { childList: true });   // a tela mudou por baixo e levou o véu
+    new MutationObserver((_, o) => { if (v.isConnected) return; o.disconnect(); if (G && G.v === v) { clearTimeout(G.t1); clearTimeout(G.t2); G.fim(); G = null; feito = false; chama() } }).observe(document.body, { childList: true });   // a tela mudou por baixo e levou o véu
   }
   /** o painel foi aberto: ninguém mais precisa ser chamado */
-  SIS.guiaAbriu = () => { try { localStorage.setItem(ABRIU, '1') } catch {} if (!prova && !APRESENTA.visto(CHAVE)) APRESENTA.anota(CHAVE); feito = true; clearTimeout(tm); chama() };
+  SIS.guiaAbriu = () => { try { localStorage.setItem(ABRIU, '1') } catch {} clearTimeout(tm); chama() };
   if (SIS.atual()) agenda();
 })();

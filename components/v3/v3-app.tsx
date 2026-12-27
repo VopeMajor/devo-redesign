@@ -53,6 +53,7 @@ import { useDevoEngine } from '@/components/devo/os/use-devo-engine'
 import { AVISO_GALO_TITULO, NarrativaHost, useNarrativa } from '@/components/devo/progressao/narrativa-host'
 import { SISTEMAS } from '@/components/devo/progressao/sistemas'
 import { useAcesso } from '@/components/devo/progressao/use-acesso'
+import { abreOutra, entraConta, listaContas, temContas, tiraConta, trocaConta } from '@/lib/devo/contas-cliente'
 import { callName, DevoProvider, nextId, useDevo, postSave } from '@/components/devo/state/devo-store'
 import { RESGATAR, ResgateCartas } from '@/components/devo/state/resgate-cartas'
 import { CenasGatilho } from '@/components/devo/torres/gatilho'
@@ -366,10 +367,10 @@ type Alvo = { tipo: 'diario' } | { tipo: 'evento'; eventoId: string }
 type Aviso = { id: string; app: string; titulo: string; corpo: string; tom?: string; em: number; visita: boolean }
 
 /** `capa`: o v3 está aberto a todos, e sair volta para a página inicial com `?capa` (sem ela, a página inicial traria de volta para cá). */
-export function V3App({ capa = false, tema = null, cartas = [], ...props }: { capa?: boolean; /** As cartas criadas na Mesa que estão no jogo. */ cartas?: CartaCriada[]; tema?: 'claro' | 'escuro' | 'aparelho' | null; initialPlayerName: string | null; initialCharacterName: string | null; initialSave: SaveData | null }) {
+export function V3App({ conta, capa = false, tema = null, cartas = [], ...props }: { conta: string; capa?: boolean; /** As cartas criadas na Mesa que estão no jogo. */ cartas?: CartaCriada[]; tema?: 'claro' | 'escuro' | 'aparelho' | null; initialPlayerName: string | null; initialCharacterName: string | null; initialSave: SaveData | null }) {
   useState(() => registraCartas(cartas)) // antes de qualquer tela olhar o catálogo
   return (
-    <DevoProvider {...props}>
+    <DevoProvider conta={conta} {...props}>
       <NarrativaHost cartaoFlutuante={false} cerimoniaPropria cenasDeFora={CHAMADAS}>
         <Palco capa={capa} tema={tema} />
       </NarrativaHost>
@@ -416,6 +417,9 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
   const eu = acesso.eu
   // Owner e Anfitrião já têm a Sala aberta: só marca como visto
   const equipe = !!eu?.acesso.total
+  // numa conta de jogador aberta por alguém da equipe, a troca de conta continua nos Ajustes para dar para voltar
+  const [contasAqui, setContasAqui] = useState(false)
+  useEffect(() => setContasAqui(temContas()), [])
   useEffect(() => {
     if (equipe && state.arcadeReveal) dispatch({ type: 'ARCADE_REVEAL_DONE' })
   }, [equipe, state.arcadeReveal, dispatch])
@@ -610,6 +614,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
     galo: narrativa.galoDisponivel,
     javali: state.javaliMet,
     sac: eu?.sac ?? 0,
+    contas: equipe || contasAqui,
     genero: genderForm(state.profile.gender) === 'f' ? 'a' : 'o',
     travas: Object.fromEntries(SISTEMAS.map((s) => [DO_JOGO[s.id] ?? s.id, travaDe(s.id)] as const).filter(([k, t]) => t && k !== 'status')),
     // o que acabou de abrir e ainda espera a cerimônia da porta (telas/cerimonia.js); as Virtudes moram no Status e vão junto
@@ -1169,6 +1174,13 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
         } catch {
           return { ok: false, rede: true, erro: 'Sem resposta do servidor. Confira a conexão.' }
         }
+      },
+      contas: async (c: { op: 'lista' | 'trocar' | 'entrar' | 'tirar'; id?: string; nome?: string; senha?: string }) => {
+        const salva = () => postSave(noSair.current, 5000)
+        const r = await (c.op === 'lista' ? listaContas() : c.op === 'tirar' ? tiraConta(String(c.id)) : c.op === 'trocar' ? trocaConta(String(c.id), salva) : entraConta(String(c.nome ?? ''), String(c.senha ?? ''), salva))
+        // a janela mostra o nome por um instante antes de a página abrir de novo
+        if (r.ok && (c.op === 'trocar' || c.op === 'entrar')) window.setTimeout(abreOutra, 900)
+        return r
       },
       corp: async (c: { action: string; [k: string]: unknown }) => {
         if (!NA_CORP.has(c.action)) return { ok: false, erro: 'Ação desconhecida.' }

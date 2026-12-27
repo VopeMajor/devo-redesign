@@ -2,7 +2,7 @@
 
 import { showSystemNotification } from '@/lib/devo/pwa'
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import { makeOwned, semKitAntigo, starterInventory } from '@/lib/devo/cards'
 import { EMPTY_PROFILE, appearanceChangesFor, appearanceOf, changeAppearanceIn, type Appearance, type PlayerProfile } from '@/lib/devo/appearances'
 import { PULSE_START_HOURS } from '@/lib/devo/pulse'
@@ -428,14 +428,34 @@ function toSave(state: DevoState): SaveData {
   }
 }
 
+/**
+ * De quem é o progresso desta página. Vai junto no salvamento: se a conta do aparelho mudou (trocar de conta, outra aba),
+ * o servidor recusa em vez de gravar o progresso de uma pessoa na conta de outra, e a página abre de novo na conta certa.
+ */
+let contaDoSave: string | null = null
+let segurado = false
+/** Durante a troca de conta nada é salvo: o cookie já pode ser o da outra. */
+export const seguraSave = (sim: boolean) => {
+  segurado = sim
+}
+
 export function postSave(state: DevoState, prazo?: number) {
+  if (segurado) return Promise.resolve(null)
   return fetch('/api/save', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...(contaDoSave ? { 'x-devo-conta': contaDoSave } : {}) },
     body: JSON.stringify(toSave(state)),
     keepalive: true,
     signal: prazo ? AbortSignal.timeout?.(prazo) : undefined,
-  }).catch(() => null)
+  })
+    .then((r) => {
+      if (r.status === 409 && !segurado) {
+        segurado = true
+        window.location.reload()
+      }
+      return r
+    })
+    .catch(() => null)
 }
 
 /** Grava o progresso no servidor pouco depois de cada mudança e ao sair da página. */
@@ -467,15 +487,21 @@ function useAutosave(state: DevoState) {
 
 export function DevoProvider({
   children,
+  conta = null,
   initialPlayerName = null,
   initialCharacterName = null,
   initialSave = null,
 }: {
   children: ReactNode
+  /** O id de quem abriu a página (servidor). Nulo em quem ainda vai se registrar. */
+  conta?: string | null
   initialPlayerName?: string | null
   initialCharacterName?: string | null
   initialSave?: SaveData | null
 }) {
+  useState(() => {
+    if (typeof window !== 'undefined') contaDoSave = conta
+  })
   const [state, dispatch] = useReducer(reducer, undefined, () => hydrate(initialPlayerName, initialSave, initialCharacterName))
   useAutosave(state)
   const notify = useCallback<DevoContextValue['notify']>((item) => {

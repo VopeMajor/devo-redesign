@@ -33,6 +33,7 @@
     mesa: c => P.mesa(c),
     conflito: async c => { const r = limpa(await P.conflito(c)); PONTE.d = limpa(P.estado()); return r },
     sac: async c => limpa(await P.sac(c)),
+    contas: async c => limpa(await P.contas(c)),
     corp: async c => { const r = limpa(await P.corp(c)); PONTE.d = limpa(P.estado()); return r },
     catedral: async c => limpa(await P.catedral(c)), torre: async c => limpa(await P.torre(c)),
     // os visitantes da Casa: quem bate, a conversa, os presentes, o vínculo e as decorações

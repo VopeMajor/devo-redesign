@@ -1,6 +1,7 @@
 // Teste de servidor do personagem (peças por Tempo, Poço ou evento), do tema da conta, das apresentações e da foto dos anúncios.
 // Uso: DATABASE_URL=... DEVO_URL=http://localhost:3000 node scripts/dev/personagem-test.mjs
 import { randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import pg from 'pg'
 
 const BASE = process.env.DEVO_URL ?? 'http://localhost:3000'
@@ -102,8 +103,8 @@ await test('contas', async () => {
   await poeHoras(j1, 20)
 })
 
-await test('peças: as onze no catálogo, com imagem servida, e nenhuma de quem acabou de chegar', async () => {
-  const p = await pecas(j1); eq(Object.keys(p).length, 11, 'onze'); assert(Object.values(p).every((x) => !x.tem && !x.fora), JSON.stringify(p))
+await test('peças: as vinte e oito no catálogo, com imagem servida, e nenhuma de quem acabou de chegar', async () => {
+  const p = await pecas(j1); eq(Object.keys(p).length, 28, 'vinte e oito'); assert(Object.values(p).every((x) => !x.tem && !x.fora), JSON.stringify(p))
   for (const id of Object.keys(p)) for (const t of [96, 256]) eq((await fetch(`${BASE}/images/cosmeticos/personagem/${id}-${t}.webp`)).status, 200, `${id} ${t}`)
   eq(Object.values(await pecas(owner)).every((x) => x.tem), true, 'o Owner usa todas')
   eq((await q("SELECT key FROM item_defs WHERE key LIKE 'cosmetico:personagem-%' AND meta->>'poco' = 'true'")).length, 4, 'quatro no Poço')
@@ -126,11 +127,17 @@ await test('peças: paga uma vez, mesmo com pedido repetido ou dois ao mesmo tem
 
 await test('personagem: peça trancada não se grava; a comprada sim; as opções novas voltam iguais', async () => {
   const salva = (x) => mapa(j1, { action: 'boneco.salvar', boneco: { ...B, ...x }, idem: randomUUID() })
-  eq((await salva({ corte: 'moicano' })).status, 403, 'moicano'); eq((await salva({ acess: ['coroa'] })).status, 403, 'coroa')
+  eq((await salva({ corte: 'moicano' })).status, 403, 'moicano'); eq((await salva({ acess: ['coroa'] })).status, 403, 'coroa'); eq((await salva({ corte: 'volumoso' })).status, 403, 'volumoso'); for (const m of ['pontas', 'raiz', 'metade', 'frente']) eq((await salva({ mecha: m, cor2: 'rosa' })).status, 403, `mecha ${m}`)
+  const p0 = await relogio(j1); for (const p of ['volumoso', 'mecha-pontas']) ok200(await mapa(j1, { action: 'peca.desbloquear', peca: p, idem: randomUUID() }), p); eq(p0 - (await relogio(j1)), 5 * H, 'penteado de quatro horas e mecha de uma')
   const r = await salva({ corte: 'tranc' }); eq(r.status, 400, 'penteado desconhecido')
   const novo = { corte: 'volumoso', olhar: 'felino', mecha: 'pontas', cor2: 'rosa', tinta: 'noite', acess: ['laco'] }
   ok200(await salva(novo), 'gravar'); const v = (await j1.get('/api/casa/mapa')).json.boneco
   for (const [k, x] of Object.entries(novo)) eq(v[k], x, k)
+  // a cor da mecha é livre; outra mecha é outra peça; quem já usa continua usando
+  eq((await salva({ ...novo, mecha: 'raiz' })).status, 403, 'outra mecha')
+  await q("DELETE FROM player_items WHERE player_id = $1 AND item_key LIKE '%volumoso'", [j1.id]); ok200(await salva({ ...novo, cor2: 'azul' }), 'só a cor'); await q('UPDATE casa_aparencia SET aparencia = $2 WHERE player_id = $1', [j1.id, JSON.stringify({ v3: { boneco: v, espelho: true } })])
+  const sql = readFileSync(new URL('../penteados-migration.sql', import.meta.url), 'utf8'); await db.query(sql); await db.query(sql)
+  eq((await pecas(j1)).volumoso.tem, true, 'a atualização do banco devolve o que a pessoa já usava'); await poeHoras(j1, 20)
   const t0 = await relogio(j1); ok200(await salva({ ...novo, acess: [] }), 'tirar acessório'); eq(await relogio(j1), t0, 'acessório é grátis')
   const u = await salva({ ...novo, acess: [], corte: 'curto' }); ok200(u, 'trocar cabelo'); eq(t0 - (await relogio(j1)), H, 'o espelho custa uma hora depois da primeira')
 })

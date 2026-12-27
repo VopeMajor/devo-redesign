@@ -7,6 +7,7 @@ import { PrologueScreen } from './intro/prologue-screen'
 import { LandingScreen } from './landing/landing-screen'
 import { AccessScreen, type AccessMode } from './naming/access-screen'
 import { authClient } from '@/lib/auth-client'
+import { abreOutra, listaContas, marcaContas, temContas, trocaConta } from '@/lib/devo/contas-cliente'
 
 const AUTO_START_KEY = 'devo_auto_start'
 import { DevoOS } from './os/devo-os'
@@ -44,12 +45,14 @@ const CURTAIN_STYLE: Record<string, CurtainOptions> = {
 const JOURNEY_CURTAIN: Record<string, JourneyCurtainTone> = { 'Deadly Vote': 'vote', Saindo: 'night' }
 
 export function DevoExperience({
+  conta = null,
   initialPlayerName,
   initialCharacterName = null,
   initialSave,
   v3 = false,
   cartas = [],
 }: {
+  conta?: string | null
   initialPlayerName: string | null
   initialCharacterName?: string | null
   initialSave: SaveData | null
@@ -60,8 +63,8 @@ export function DevoExperience({
 }) {
   useState(() => registraCartas(cartas)) // antes de qualquer tela olhar o catálogo
   return (
-    <DevoProvider initialPlayerName={initialPlayerName} initialCharacterName={initialCharacterName} initialSave={initialSave}>
-      <DevoRoot v3={v3} />
+    <DevoProvider conta={conta} initialPlayerName={initialPlayerName} initialCharacterName={initialCharacterName} initialSave={initialSave}>
+      <DevoRoot v3={v3} conta={conta} />
       <BackExitHint />
       <TelaEntrada />
     </DevoProvider>
@@ -100,7 +103,7 @@ function VaiAoV3() {
   )
 }
 
-function DevoRoot({ v3 }: { v3: boolean }) {
+function DevoRoot({ v3, conta }: { v3: boolean; conta: string | null }) {
   const { state, dispatch } = useDevo()
   // Cortina única (kit/transition): ação em 850ms, some em 1800ms, ignora cliques duplos.
   const { curtain, run } = useCurtain()
@@ -149,8 +152,22 @@ function DevoRoot({ v3 }: { v3: boolean }) {
 
   const signOut = useCallback(async () => {
     await authClient.signOut()
+    marcaContas(false)
     window.location.reload()
   }, [])
+
+  // quem trocou de conta para experimentar outra (Owner e Anfitrião) volta por aqui, mesmo sem ter chegado ao Sistema
+  const [voltaPara, setVoltaPara] = useState<{ id: string; nome: string } | null>(null)
+  useEffect(() => {
+    if (!conta || !temContas()) return
+    void listaContas().then((r) => {
+      const c = r.ok ? (r.contas ?? []).filter((x) => !x.atual && !x.fora) : []
+      setVoltaPara(c.find((x) => x.cargo === 'owner' || x.cargo === 'anfitriao') ?? c[0] ?? null)
+    })
+  }, [conta])
+  const voltaConta = useCallback(async () => {
+    if (voltaPara && (await trocaConta(voltaPara.id)).ok) abreOutra()
+  }, [voltaPara])
 
   const exitToLanding = useCallback(() => {
     stopMusic()
@@ -172,6 +189,8 @@ function DevoRoot({ v3 }: { v3: boolean }) {
           veiled={naming !== null}
           onStart={start}
           onSignOut={state.playerName ? signOut : undefined}
+          outraConta={voltaPara?.nome}
+          onOutraConta={voltaConta}
           onContinue={() => {
             if (!state.playerName) {
               setNaming('login')

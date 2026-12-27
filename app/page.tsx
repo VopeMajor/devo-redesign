@@ -28,5 +28,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const q = await searchParams
   const aberto = v3Aberto()
   if (aberto && chegouAoSistema(save) && !('capa' in q) && !('antigo' in q)) redirect('/v3')
-  return <DevoExperience v3={aberto} cartas={player ? await carregaCartas() : []} initialPlayerName={player?.name ?? null} initialCharacterName={characterName} initialSave={save} />
+  return <DevoExperience v3={aberto} cartas={player ? await carregaCartas() : []} conta={player?.id ?? null} initialPlayerName={player?.name ?? null} initialCharacterName={characterName} initialSave={save} />
 }

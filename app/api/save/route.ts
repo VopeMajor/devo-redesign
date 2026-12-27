@@ -11,6 +11,9 @@ import { uidsRevogados } from '@/lib/devo/inventario-server'
 export async function POST(req: Request) {
   const player = await getCurrentPlayer()
   if (!player) return Response.json({ ok: false }, { status: 401 })
+  // o progresso é de outra conta (a pessoa trocou de conta em outra aba): não grava na desta sessão
+  const de = req.headers.get('x-devo-conta')
+  if (de && de !== player.id) return Response.json({ ok: false, code: 'outra_conta' }, { status: 409 })
 
   const text = await req.text()
   if (text.length > MAX_SAVE_BYTES) return Response.json({ ok: false }, { status: 413 })

@@ -30,12 +30,16 @@ export const ACESSORIOS: Record<string, 'rosto' | 'cabeca' | 'orelhas'> = {
 }
 
 /**
- * Peças trancadas (dono, 25/12: "só podem ser desbloqueados com tempo ou no poço ou no evento"). Cada uma é um item
+ * Peças trancadas (dono, 25/12: "só podem ser desbloqueados com tempo ou no poço ou no evento"; 27/12: "que apenas
+ * alguns penteados sejam gratuitos. mechas são todas pagas, mas custam menos"). Livres: curto, raspado, lateral, médio,
+ * longo e rabo (curto e longo são os de quem chega: não podem ser trancados). A cor da mecha é livre. Cada uma é um item
  * `cosmetico:personagem-<id>`, comprada uma vez e guardada para sempre. `minutos` = preço no pulso.
  */
 export type Peca = { id: string; via: 'tempo' | 'poco' | 'evento'; minutos?: number }
 export const PECAS: Peca[] = [
-  { id: 'coques', via: 'tempo', minutos: 240 },
+  ...['coque', 'espetado', 'chiquinhas', 'chanel', 'ondulado', 'tranca'].map((id): Peca => ({ id, via: 'tempo', minutos: 120 })),
+  ...['cacheado', 'lobo', 'meio-preso', 'coques', 'rabo-lado', 'volumoso', 'cachos-longos', 'trancas'].map((id): Peca => ({ id, via: 'tempo', minutos: 240 })),
+  ...MECHAS.map((m): Peca => ({ id: `mecha-${m}`, via: 'tempo', minutos: 60 })),
   { id: 'laco', via: 'tempo', minutos: 120 },
   { id: 'escuros', via: 'tempo', minutos: 120 },
   { id: 'tapa-olho', via: 'tempo', minutos: 120 },
@@ -49,7 +53,7 @@ export const PECAS: Peca[] = [
 ]
 export const itemDaPeca = (id: string) => `cosmetico:personagem-${id}`
 /** As peças trancadas que este boneco usa. */
-export const pecasUsadas = (b: Boneco) => PECAS.filter((p) => b.corte === p.id || !!b.acess?.includes(p.id)).map((p) => p.id)
+export const pecasUsadas = (b: Boneco) => PECAS.filter((p) => b.corte === p.id || (!!b.mecha && p.id === `mecha-${b.mecha}`) || !!b.acess?.includes(p.id)).map((p) => p.id)
 const PARTES = Object.keys(BONECO_CATALOGO) as (keyof typeof BONECO_CATALOGO)[]
 
 export const BONECO_PADRAO: Boneco = { corte: 'curto', cor: 'castanho', rosto: 'menino', pele: 'clara', olhos: 'castanho', barba: 'sem', detalhes: [], roupa: 'uniforme' }

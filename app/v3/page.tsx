@@ -47,7 +47,7 @@ export default async function V3Page() {
       {V3_JS.map((f) => (
         <link key={f} rel="prefetch" as="script" href={f} />
       ))}
-      <V3App capa={v3Aberto()} tema={tema} cartas={cartas} initialPlayerName={player.name} initialCharacterName={characterName} initialSave={save} />
+      <V3App capa={v3Aberto()} tema={tema} cartas={cartas} conta={player.id} initialPlayerName={player.name} initialCharacterName={characterName} initialSave={save} />
     </>
   )
 }

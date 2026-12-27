@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth'
 import { APIError } from 'better-auth/api'
 import { username } from 'better-auth/plugins'
+import { contasDoAparelho } from '@/lib/auth-contas'
 import { pool } from '@/lib/db'
 
 export const INVITE_HEADER = 'x-devo-invite'
@@ -79,6 +80,8 @@ export const auth = betterAuth({
       displayUsernameValidator: (value) => value.trim().length > 0,
       usernameNormalization: (value) => value.trim().replace(/\s+/g, ' ').toLowerCase(),
     }),
+    // Trocar de conta nos Ajustes (Owner e Anfitrião)
+    contasDoAparelho(),
   ],
   // A request coming from the same host that serves the app (custom domain, branch URL, preview
   // iframe) is same-origin by definition, so it is trusted alongside the static list.
