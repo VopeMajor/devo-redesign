@@ -86,7 +86,7 @@ jobs:
         continue-on-error: true
       - name: Teste de servidor (Personagem, tema e foto dos anúncios)
         run: node scripts/dev/personagem-test.mjs 2>&1 | tee personagem-test.log
-      - name: Teste de servidor (Personagem, tema e foto dos anúncios)
+      - name: Teste de servidor (Trocar de conta)
         run: node scripts/dev/contas-test.mjs 2>&1 | tee contas-test.log
         continue-on-error: true
       - name: Teste de servidor (Cartas criadas na Mesa)
