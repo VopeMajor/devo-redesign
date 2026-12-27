@@ -59,7 +59,7 @@ window.JAN = (() => {
     lista.setAttribute('aria-multiselectable', c.varios ? 'true' : 'false'); lista.dataset.aba = c.id;
     const nomes = NOMES[c.nomes || c.id], vals = c.vals(ap).filter(x => { const p = trancada(ctx, pecaDe(c, x), antes); return !p || !p.fora });
     lista.style.setProperty('--cols', { 2: 2, 3: 3, 4: 4, 5: 5, 6: 3 }[vals.length] || 4);
-    lista.innerHTML = vals.map(x => { const p = trancada(ctx, pecaDe(c, x), antes), k = c.cor && c.cor(x); return `<div role="option" tabindex="-1" data-v="${x}" aria-selected="${c.tem(ap, x)}"${p ? ' class="presa"' : ''}><span class="mini"></span><span class="nome">${nomes[x] || 'Igual ao outro'}</span>${p ? `<span class="tr">${CAD}<span class="so-leitor">Trancado: </span>${preco(p)}</span>` : ''}${k ? `<i class="amostra" style="--c:rgb(${k})"></i>` : ''}</div>` }).join('');
+    lista.innerHTML = vals.map(x => { const p = trancada(ctx, pecaDe(c, x), antes), k = c.cor && c.cor(x); return `<div role="option" tabindex="-1" data-v="${x}" aria-selected="${c.tem(ap, x)}"${p ? ' class="presa"' : ''}><span class="mini"></span><span class="nome">${nomes[x] || 'Igual ao outro'}</span>${p ? `<span class="tr">${CAD}<span class="so-leitor">Trancado: </span><span${p.via === 'tempo' ? '' : ' class="onde"'}>${preco(p)}</span></span>` : ''}${k ? `<i class="amostra" style="--c:rgb(${k})"></i>` : ''}</div>` }).join('');
     const alvo = () => lista.querySelector('[aria-selected=true]') || lista.firstElementChild; alvo().tabIndex = 0;
     requestAnimationFrame(() => { arruma(lista); centra(lista, alvo(), false) });
     await Promise.all([...lista.children].map(async el => {

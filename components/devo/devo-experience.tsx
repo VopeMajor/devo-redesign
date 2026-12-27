@@ -165,9 +165,17 @@ function DevoRoot({ v3, conta }: { v3: boolean; conta: string | null }) {
       setVoltaPara(c.find((x) => x.cargo === 'owner' || x.cargo === 'anfitriao') ?? c[0] ?? null)
     })
   }, [conta])
+  const [trocando, setTrocando] = useState(false)
+  const [erroTroca, setErroTroca] = useState('')
   const voltaConta = useCallback(async () => {
-    if (voltaPara && (await trocaConta(voltaPara.id)).ok) abreOutra()
-  }, [voltaPara])
+    if (!voltaPara || trocando) return
+    setTrocando(true)
+    setErroTroca('')
+    const r = await trocaConta(voltaPara.id)
+    if (r.ok) return abreOutra()
+    setErroTroca(r.erro)
+    setTrocando(false)
+  }, [voltaPara, trocando])
 
   const exitToLanding = useCallback(() => {
     stopMusic()
@@ -191,6 +199,8 @@ function DevoRoot({ v3, conta }: { v3: boolean; conta: string | null }) {
           onSignOut={state.playerName ? signOut : undefined}
           outraConta={voltaPara?.nome}
           onOutraConta={voltaConta}
+          trocandoConta={trocando}
+          erroOutraConta={erroTroca}
           onContinue={() => {
             if (!state.playerName) {
               setNaming('login')

@@ -53,10 +53,17 @@ export const tiraConta = (id: string) => pede('tirar', { id })
 type Salva = () => Promise<{ ok: boolean } | null>
 const NAO_SALVOU = { ok: false as const, erro: 'O progresso desta conta não foi salvo, então nada mudou. Tente de novo.' }
 
+/** A resposta se perdeu no caminho: só o servidor sabe se a troca aconteceu. */
+const contaDeAgora = async () => {
+  const l = await pede('lista')
+  return l.ok ? l.contas?.find((c) => c.atual) : undefined
+}
+
 export async function trocaConta(id: string, salva?: Salva): Promise<Resposta> {
   if (salva && !(await salva())?.ok) return NAO_SALVOU
   seguraSave(true)
-  const r = await pede('trocar', { id })
+  let r = await pede('trocar', { id })
+  if (!r.ok && !r.status && (await contaDeAgora())?.id === id) r = { ok: true }
   if (r.ok) marcaContas(true)
   else seguraSave(false)
   return r
@@ -73,10 +80,12 @@ export async function entraConta(nome: string, senha: string, salva?: Salva): Pr
     return { ok: false, erro }
   }
   try {
-    const { error } = await authClient.signIn.username({ username: nome.trim().replace(/\s+/g, ' '), password: senha })
+    const { error } = await authClient.signIn.username({ username: nome.trim().replace(/\s+/g, ' '), password: senha, fetchOptions: { signal: AbortSignal.timeout?.(15000) } })
+    if (error && !error.status) throw error
     if (error) return falhou(error.status === 429 ? 'Muitas tentativas. Espere um minuto e tente de novo.' : error.status >= 500 ? 'O servidor não respondeu. Tente de novo.' : 'Nome ou senha incorretos.')
   } catch {
-    return falhou('Sem resposta do servidor. Confira a conexão.')
+    const agora = await contaDeAgora()
+    if (!agora || agora.id === volta) return falhou('Sem resposta do servidor. Confira a conexão.')
   }
   const depois = await pede('guardar', {})
   marcaContas(true)

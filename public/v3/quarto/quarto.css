@@ -804,8 +804,6 @@ html[data-tema="claro"] .cv-arte{background:radial-gradient(90% 80% at 50% 30%,#
 .guarda [hidden]{display:none!important}
 /* a peça trancada: a miniatura fica apagada atrás de uma tarja com o cadeado e o jeito de conseguir */
 .opcoes .presa{border-style:dashed}
-.opcoes .presa .mini canvas{opacity:.62;filter:saturate(.55)}
-.opcoes .presa:hover .mini canvas,.opcoes .presa[aria-selected=true] .mini canvas{opacity:1;filter:none}
 .opcoes .presa .nome{color:var(--texto2)}
 .cad{width:14px;height:14px;flex:none;color:var(--ouro)}
 .opcoes .tr{display:flex;align-items:center;justify-content:center;gap:5px;align-self:stretch;margin:0 -6px -8px;min-height:24px;padding:3px 4px;font-size:12px;font-weight:600;color:var(--texto);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ouro) 22%,transparent) 22% 78%,transparent);border-top:1px solid color-mix(in srgb,var(--ouro) 45%,transparent)}
@@ -865,3 +863,8 @@ html[data-tema="claro"] .conversa .cv-retrato{background:radial-gradient(80% 70%
 .marca.muda:not(.on):not(:hover):not(.aponta){padding:9px;gap:0;background:rgba(18,18,22,.6)}.marca.muda:not(.on):not(:hover):not(.aponta) b{display:none}
 @media (pointer:coarse){.marca.muda:not(.on)::before{content:"";position:absolute;inset:-10px}}
 .marca.muda:not(.on):not(:hover):not(.aponta){clip-path:none;border-color:transparent;background:none}.marca.muda:not(.on):not(:hover):not(.aponta) .l{box-shadow:0 0 0 2px rgba(18,18,22,.75)}
+/* a peça trancada aparece inteira e do tamanho das livres: quem avisa é o cadeado com o preço */
+.opcoes .tr{margin-top:auto}
+@media (min-width:761px) and (min-height:561px){.opcoes:not(:has(>:nth-child(6))){grid-auto-rows:auto}}
+/* no celular o cadeado mora no canto, para a peça não encolher nem ficar coberta; sem preço em horas, só o cadeado (o rodapé diz onde conseguir) */
+@media (max-width:760px),(max-height:560px){.opcoes .presa .tr{position:absolute;z-index:1;right:0;top:0;margin:0;min-height:20px;padding:2px 5px;gap:2px;font-size:12px;line-height:1;border:0;background:color-mix(in srgb,var(--ouro) 24%,var(--fundo0))}.opcoes .presa .tr .cad{width:13px;height:13px}.opcoes .presa .tr .onde{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
