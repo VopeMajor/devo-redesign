@@ -200,8 +200,8 @@
         [412, 140, 500, 164],    // o gaveteiro
         [176, 196, 331, 262],    // a mesa da Confecção (dá para passar por trás dela)
         [238, 262, 268, 281],    // o banco
-        [24, 268, 80, 302],      // o baú
-        [436, 274, 490, 304],    // o caixote
+        [24, 246, 80, 302],      // o baú
+        [436, 254, 490, 304],    // o caixote
       ],
       obj: {
         passagem: { rot: 'Sala', n: 'a passagem para a sala', acao: 'Ir à sala', verbo: 'passar', ir: 'Voltar para a sala', vai: 'sala', exigeOlhar: true, zona: [30, 164, 62, 188], olha: 3, alvo: [46, 174], caixa: [14, 50, 78, 158], ancora: [46, 44],
