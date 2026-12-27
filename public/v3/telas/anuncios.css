@@ -87,7 +87,7 @@ html[data-tema=claro] .anu-b i{box-shadow:0 0 0 1.5px #8e877d,0 0 0 3.5px #fff,0
 .anu-n .anu-pg{flex:none;gap:0;margin:0}.anu-n .anu-pg b{min-width:44px}
 .anu-n :is(.an-ctl,.an-ft):focus-visible{outline:2px solid var(--fio);outline-offset:3px}
 @media (hover:hover){.anu-n .an-ctl:hover{background:rgba(205,194,176,.16)}.anu-n .an-ft:hover i{background:#121214}}
-.anu-n.troca .an-c{animation:anTroca .24s cubic-bezier(.2,.9,.2,1)}@keyframes anTroca{from{opacity:0;transform:translateX(14px)}}
+.anu-n.troca .an-c{animation:anTroca .24s cubic-bezier(.2,.9,.2,1)}.anu-n.troca.volta .an-c{animation-name:anVolta}@keyframes anVolta{from{opacity:0;transform:translateX(-14px)}}@keyframes anTroca{from{opacity:0;transform:translateX(14px)}}
 @media (prefers-reduced-motion:reduce){.anu-n.troca .an-c{animation:none}}
 /* foto em pé, onde há largura: fica à esquerda e o texto ao lado */
 @media (min-width:761px) and (min-height:521px){.anu-n:has(.an-c.alta){width:min(700px,92vw)}.anu-n .an-c.alta{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 26px}.anu-n .alta .an-ft{grid-row:1/3;margin:0}.anu-n .alta .an-ft img{max-height:min(380px,54dvh);max-width:270px}}
@@ -107,3 +107,10 @@ html[data-tema=claro] .anu-b i{box-shadow:0 0 0 1.5px #8e877d,0 0 0 3.5px #fff,0
 /* na janela da Mesa os parágrafos perdem a margem e o título ganha medida própria: aqui valem os da placa */
 .anu-m.anu-q .an-c>p{margin:11px 0 0!important}.anu-m.anu-q h2{height:auto!important;top:0!important;translate:none!important;transform:none!important;min-height:0;padding:0!important}
 @media (max-height:520px) and (orientation:landscape){.anu-m.anu-q .an-c>p{margin-top:5px!important}.anu-m.anu-q h2{align-self:start}}
+/* 1º passe dos revisores: chapa fechada no escuro, botões longe da filigrana, selo maior, a prévia com a moldura */
+html[data-tema=escuro] .jan.anu-n{background:radial-gradient(ellipse 80% 70% at 50% 20%,rgba(107,101,91,.32),transparent 72%),#1b1b1f}
+.anu-n .an-pe{padding-inline:9px}.anu-q .an-cab .ex{width:36px;height:36px}.anu-q.anu-m .an-cab .ex{width:30px;height:30px}
+.anu-m{--osc:44px;padding:6px 26px 20px;background:#fff;box-shadow:0 0 0 1px var(--fio-fraco),0 6px 18px rgba(20,20,24,.12)}html[data-tema=escuro] .anu-m{background:#232328}.anu-m .an-ctl{display:flex;margin-left:auto;color:var(--texto3)}.anu-m .an-ctl svg{width:26px;height:12px}.anu-m small~.an-ctl{margin-left:10px}
+.anu-m .an-ft{box-shadow:0 0 0 1px rgba(20,20,24,.55),0 4px 10px rgba(8,8,10,.2)}
+@media (min-width:761px) and (min-height:521px){.anu-n .alta .an-ft img{max-height:min(330px,48dvh)}.anu-n .alta p{font-size:18px}}
+@media (max-height:520px) and (orientation:landscape){.anu-m{--osc:32px;padding:3px 20px 10px}.anu-m .an-cab{min-height:36px}.anu-m .an-ft img{max-height:98px}.anu-n .an-pe .bt[data-f]:has(+.bt:not([hidden])){flex:0 0 150px}}
