@@ -520,3 +520,5 @@ html[data-tema="claro"] :where(.t-trocas) .folha{box-shadow:0 10px 18px rgba(71,
   .t-trocas .slot{--cw:82px}.t-trocas .mesa{margin-top:10px;padding:10px 14px}.t-trocas .estado-s{margin-top:8px}.t-trocas .rot-cs{margin:10px 0 6px}
   .t-trocas .minhas img{aspect-ratio:90/96}.t-trocas .acoes .botoes{margin-top:10px}.t-trocas .topo-c h2{font-size:32px}
 }
+
+@media (max-width:760px){.t-trocas .msgs-c{flex:none!important}.t-trocas .canal .msgs{flex:none;height:min(44dvh,380px);max-height:none;overflow-y:auto;overscroll-behavior:contain}}
