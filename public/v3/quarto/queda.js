@@ -141,7 +141,14 @@ window.QUEDA = (() => {
       return assenta(c);
     }
     const f1 = caindo(5, 0, [118, 150], [70, 104], [24, 6], [-10, 14]), f2 = caindo(6, 1, [66, 98], [122, 158], [8, -14], [-26, -4]), f3 = caindo(5, 2, [140, 112], [138, 108], [30, 12], [-30, -12]);
-    POSE = { passo: q(1, 3)[0], abre: tropeca(), mergulho: [.35, .65, .85, 1].map(mergulha), cai: [0, 1, 2, 3, 4, 5, 6, 7].map(n => gira([f1, f2, f3][(n >> 1) % 3], n)), deita: deita(6), deitaAbre: deita(4), levanta: senta(4, .5), senta: senta(4), sentaPisca: senta(6) };
+    /* curvada sobre a argola do alçapão, de perfil: o tronco tomba no quadril, a cabeça vai junto e o braço estica até ela */
+    function puxa(n, bx, by) {
+      const [c, g] = tela(112, 96); g.drawImage(parte(4, 2, CINT - 1, 96), 0, 0);
+      const r = n * Math.PI / 180, ox = 40 + Math.sin(r) * 20, oy = CINT + 1 - Math.cos(r) * 20, a = Math.atan2(-(bx - ox), by - oy) * 180 / Math.PI;
+      roda1(g, parte(4, 2, OMBRO - 1, CINT + 3), 40, CINT + 1, n, 40, CINT + 1); g.drawImage(cabeca(4, 2), Math.round(Math.sin(r) * 26) , Math.round((1 - Math.cos(r)) * 26) + 2);
+      membro(g, bra[0][1], ox, oy, a, a); return c;
+    }
+    POSE = { puxa: [puxa(40, 72, 69), puxa(33, 72, 66)], passo: q(1, 3)[0], abre: tropeca(), mergulho: [.35, .65, .85, 1].map(mergulha), cai: [0, 1, 2, 3, 4, 5, 6, 7].map(n => gira([f1, f2, f3][(n >> 1) % 3], n)), deita: deita(6), deitaAbre: deita(4), levanta: senta(4, .5), senta: senta(4), sentaPisca: senta(6) }; return POSE;
   }
 
   /* ---------- o filme: o que cobre a cena inteira ---------- */
@@ -182,6 +189,8 @@ window.QUEDA = (() => {
     let nb = null; const ac = () => SOM.ligado ? SOM.ctx() : null;
     const ruido = (a, t, dur, f0, f1, vol, q = .8, tipo = 'lowpass') => { if (!nb) { nb = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1 } const s = a.createBufferSource(), f = a.createBiquadFilter(), v = a.createGain(), T = a.currentTime + t; s.buffer = nb; s.loop = true; f.type = tipo; f.Q.value = q; f.frequency.setValueAtTime(f0, T); f.frequency.exponentialRampToValueAtTime(f1, T + dur); v.gain.setValueAtTime(.0001, T); v.gain.exponentialRampToValueAtTime(vol, T + dur * .3); v.gain.exponentialRampToValueAtTime(.0001, T + dur); s.connect(f).connect(v).connect(a.destination); s.start(T); s.stop(T + dur + .05); return v };
     const baque = (a, t, f, vol) => { const o = a.createOscillator(), v = a.createGain(), T = a.currentTime + t; o.frequency.setValueAtTime(f, T); o.frequency.exponentialRampToValueAtTime(f * .4, T + .22); v.gain.setValueAtTime(vol, T); v.gain.exponentialRampToValueAtTime(.0001, T + .3); o.connect(v).connect(a.destination); o.start(T); o.stop(T + .32) };
+    // ferro: dois parciais desafinados que morrem depressa
+    const ferro = (a, t, f, vol, dur) => { for (const [m, k] of [[1, 1], [1.52, .5], [2.76, .28]]) { const o = a.createOscillator(), v = a.createGain(), T = a.currentTime + t; o.type = 'triangle'; o.frequency.value = f * m; v.gain.setValueAtTime(vol * k, T); v.gain.exponentialRampToValueAtTime(.0001, T + dur / m); o.connect(v).connect(a.destination); o.start(T); o.stop(T + dur + .02) } };
     let vivos = [];
     return {
       tropeca() { const a = ac(); if (a) { baque(a, 0, 150, .16); ruido(a, .02, .16, 900, 300, .07) } },
@@ -189,6 +198,11 @@ window.QUEDA = (() => {
       vento() { const a = ac(); if (a) vivos.push(ruido(a, 0, 2, 1500, 170, .2, 1.4, 'bandpass')) },
       passa() { const a = ac(); if (a) ruido(a, 0, .8, 200, 1700, .24) },
       chao() { const a = ac(); if (a) { baque(a, 0, 92, .34); ruido(a, 0, .22, 500, 120, .16) } },
+      // o tapete arrastando na madeira, o rolo que assenta, a argola de ferro e o cadeado que segura a tampa
+      pano(d) { const a = ac(); if (a) vivos.push(ruido(a, 0, d, 520, 900, .1, .6), ruido(a, .06, d * .9, 2400, 1700, .022, .8, 'bandpass')) },
+      batePano() { const a = ac(); if (a) { baque(a, 0, 84, .13); ruido(a, 0, .2, 620, 160, .09) } },
+      argola() { const a = ac(); if (a) { ferro(a, 0, 1480, .035, .22); ferro(a, .05, 2210, .02, .16) } },
+      trinco() { const a = ac(); if (a) { baque(a, 0, 118, .2); ruido(a, 0, .12, 700, 240, .1); for (const [t, f, v] of [[.012, 1960, .06], [.07, 2540, .045], [.13, 1720, .035]]) { ferro(a, t, f, v, .12); ruido(a, t, .035, 4200, 2600, v * .9, 1.2, 'bandpass') } } },
       cala() { const a = SOM.ctx(false); if (a) for (const v of vivos) { v.gain.cancelScheduledValues(a.currentTime); v.gain.setTargetAtTime(0, a.currentTime, .05) } vivos = [] },
     };
   })();
@@ -269,5 +283,5 @@ window.QUEDA = (() => {
   }
   const lareira = () => { if (!QUARTO.EU.lareira) return cai(); if (PONTE.d.travas && PONTE.d.travas.torres) { SOM.tocar('erro', .5); SIS.toast(PONTE.d.travas.torres); return } atravessa() };
 
-  return { prepara, fogo, faiscas, luz, tapete, boca, lareira, get contra() { return contra }, get filme() { return filme }, get correndo() { return correndo }, get caiu() { return acabouDeCair }, chegou() { acabouDeCair = false }, poses, get POSE() { return POSE }, campo };
+  return { tela, suave, espera, som, cobre, prepara, fogo, faiscas, luz, tapete, boca, lareira, get contra() { return contra }, get filme() { return filme }, get correndo() { return correndo }, get caiu() { return acabouDeCair }, chegou() { acabouDeCair = false }, poses, get POSE() { return POSE }, campo };
 })();

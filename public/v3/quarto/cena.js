@@ -184,7 +184,7 @@
     b.addEventListener('click', () => { if (performance.now() - dedoNaCruz < 1500 || atravessando || travado || P.auto) return; segura.add(d); P.rota = null; P.depois = null; pendente = null; mexeuJogador = true; setTimeout(() => segura.delete(d), 300) });   // Enter, Espaço ou toque do leitor de tela: um passo curto
   });
   // o objeto sob o ponto: se duas caixas se cruzam, vale quem está na frente (a base mais baixa); empate, a menor
-  function sob(x, y) { let m = null, mb = -1, ma = 1e9; for (const [id, o] of Object.entries(OBJ)) if (dentro(o.caixa, x, y)) { const b = o.caixa[3], a = (o.caixa[2] - o.caixa[0]) * (o.caixa[3] - o.caixa[1]); if (b > mb || (b === mb && a < ma)) { mb = b; ma = a; m = id } } return m }
+  function sob(x, y) { let m = null, mb = -1, ma = 1e9; for (const [id, o] of Object.entries(OBJ)) if (!o.chao && dentro(o.caixa, x, y)) { const b = o.caixa[3], a = (o.caixa[2] - o.caixa[0]) * (o.caixa[3] - o.caixa[1]); if (b > mb || (b === mb && a < ma)) { mb = b; ma = a; m = id } } return m }
   function cenaXY(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / ES + camX, (e.clientY - r.top) / ES + camY] }
   // o dedo que cai rente a uma etiqueta vale como toque nela (8 px de folga; entre duas, a mais próxima)
   function placaPerto(e) {
@@ -210,7 +210,7 @@
   // o atalho tocado enquanto uma fala ainda se fecha vale assim que os controles voltam
   function irAte(id, k = 0) { if (!travado) { ANIMA.acorda(); vaiAte(id) } else if (k < 15 && !emCena && !document.body.classList.contains('janela')) setTimeout(() => irAte(id, k + 1), 100) }
   function vaiAte(id) {
-    if (!OBJ[id]) return;
+    if (!OBJ[id] || OBJ[id].livre && !OBJ[id].livre()) return;
     if (P.auto) { pendente = id; return }
     pendente = null; mexeuJogador = true;
     const o = OBJ[id];
@@ -223,7 +223,7 @@
   /* ---------- examinar ---------- */
   let perto = null;
   // se duas zonas se cruzam, fica o objeto cujo ponto de parada está mais perto
-  function quemPerto() { if (P.auto) return null; let m = null, md = 1e9; for (const [id, o] of Object.entries(OBJ)) if (dentro(o.zona, P.x, P.y) && (!o.exigeOlhar || P.r === o.olha)) { const d = Math.hypot(P.x - o.alvo[0], P.y - o.alvo[1]); if (d < md) { md = d; m = id } } return m }
+  function quemPerto() { if (P.auto) return null; let m = null, md = 1e9; for (const [id, o] of Object.entries(OBJ)) if (dentro(o.zona, P.x, P.y) && (!o.livre || o.livre()) && (!o.exigeOlhar || P.r === o.olha)) { const d = Math.hypot(P.x - o.alvo[0], P.y - o.alvo[1]); if (d < md) { md = d; m = id } } return m }
   const anuncia = t => { const oe = $('#ondeEstou'); oe.textContent = ''; requestAnimationFrame(() => { oe.textContent = t }) };
   // o aviso dourado do Sistema (visível); quem lê a tela ouve o mesmo texto uma vez só, pelo #ondeEstou
   function aviso(t) { SIS.toast(t); setTimeout(marcasPos, 350); const u = $('#toasts').lastElementChild; if (u) u.setAttribute('aria-hidden', 'true') }
@@ -645,7 +645,7 @@
   // as etiquetas e os botões "ir direto" (refeitos quando alguém chega à sala ou vai embora)
   function etiquetas() {
     const lista = Object.entries(OBJ), foi = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.ir : null, texto = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-    const at = lista.filter(([, o]) => o.ir).map(([k, o]) => `<button data-ir="${k}">${texto(o.ir)}</button>`).join(''), ms = lista.filter(([k, o]) => o.marca !== false && (o.vai || o.sai || k === 'porta' || (CID === 'torre' && k === 'escada'))).map(([k, o]) => `<div class="marca" data-o="${k}" aria-hidden="true"><span class="l"></span><b>${texto(o.rot)}</b><kbd>E</kbd></div>`).join('');
+    const at = lista.filter(([, o]) => o.ir && (!o.livre || o.livre())).map(([k, o]) => `<button data-ir="${k}">${texto(o.ir)}</button>`).join(''), ms = lista.filter(([k, o]) => o.marca !== false && (o.vai || o.sai || k === 'porta' || (CID === 'torre' && k === 'escada'))).map(([k, o]) => `<div class="marca" data-o="${k}" aria-hidden="true"><span class="l"></span><b>${texto(o.rot)}</b><kbd>E</kbd></div>`).join('');
     if ($('#atalhos')._h !== at) { $('#atalhos')._h = at; $('#atalhos').innerHTML = at; $('#atalhos').querySelectorAll('[data-ir]').forEach(b => { b.onclick = () => irAte(b.dataset.ir); if (b.dataset.ir === foi) b.focus({ preventScroll: true }) }) }
     if (marcas._h !== ms) { marcas._h = ms; marcas.innerHTML = ms }
   }
