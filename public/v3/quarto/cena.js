@@ -181,8 +181,8 @@
     pendente = null;
     const rota = caminho(P.x, P.y, x, y); if (rota) { P.rota = rota; P.depois = null; alvoChao(rota[rota.length - 1]) }
   });
-  cv.addEventListener('pointermove', e => { if (!SIS.fino.matches) return; const [x, y] = cenaXY(e); const em = sob(x, y); cv.style.cursor = em ? 'pointer' : 'default'; sobre = em });
-  cv.addEventListener('pointerleave', () => { sobre = null });
+  cv.addEventListener('pointermove', e => { if (!SIS.fino.matches) return; const [x, y] = cenaXY(e); const em = sob(x, y); cv.style.cursor = em ? 'pointer' : 'default'; if (sobre !== em) { sobre = em; if (CID === 'sala') marcasPos() } });
+  cv.addEventListener('pointerleave', () => { if (sobre) { sobre = null; if (CID === 'sala') marcasPos() } });
   let sobre = null, marcaChao = null;
   function alvoChao(p) { marcaChao = { x: p[0], y: p[1], t: 0 } }
   let pendente = null, mexeuJogador = false, dedoNaCruz = 0;   // pedido feito durante a chegada: cumpre quando o boneco termina de entrar
@@ -310,7 +310,7 @@
       const q = $('#tempoQ'); q.classList.remove('sobe'); void q.offsetWidth; q.classList.add('sobe');
     },
     tempoCai: () => { seguraTempo = false; pintaTempo(); const q = $('#tempoQ'); q.classList.remove('cai', 'sobe'); void q.offsetWidth; q.classList.add('cai') },
-    senta: async () => { await jogadorVai([[368, 246]], 2) },   // perto da poltrona
+    senta: async () => { await jogadorVai([DECORA.tem('poltrona-de-veludo') ? [340, 262] : [368, 246]], 2) },   // perto da poltrona
     escurece: () => escuro(.6, 1600),
     sonho: () => apaga(1, 1600),
     campainha: async () => { apaga(0, 900); somCena.campainha(); await espera(700); vira(1) },
@@ -353,7 +353,7 @@
     let q = naPorta(); if (emCena || travado) return;
     if (q === 'visitante') { travado = true; const t = setTimeout(() => aviso('Abrindo…'), 800); await VISITANTES.traz(); clearTimeout(t); travado = false; if (CID !== 'sala' || emCena) return; q = naPorta() }   // quem está lá fora agora, não quem estava
     if (q === 'visitante') return recebe(true); if (q) return abreVisita(q);
-    porta(); hospeda(); proximaVisita();
+    visitas(fichaHospede() || {}); porta(); hospeda(); proximaVisita();
   }
   const espera1 = f => new Promise(ok => { const v = (k = 0) => f() || k > 80 ? ok(!!f()) : setTimeout(v, 100, k + 1); v() });
   async function abreVisita(quem = 'galo') {
@@ -460,7 +460,7 @@
       palco: async id => { if (SO_EFEITO.has(id)) { PALCO[id](); return atual } if (atual) { adianta(); await atual } if (!emCena) return; pressa = false; atual = Promise.resolve(PALCO[id] && PALCO[id]()); return atual },
       pronto: () => Promise.resolve(atual), adianta, painelMudou: () => { painelOff = null },
       fecha: async () => {
-        const inteira = ctxCena.completa, ignorou = ctxCena.saida === 'ignorou'; olhoFecha(); adianta(); await atual; await Promise.race([voando, new Promise(ok => setTimeout(ok, 8000))]).catch(() => {});   // saiu com um pedido no ar: a sala segue o que o servidor disser
+        const inteira = ctxCena.completa, ignorou = ctxCena.saida === 'ignorou'; olhoFecha(); adianta(); await atual; const lenta = setTimeout(() => aviso('Aguarde…'), 800); await Promise.race([voando, new Promise(ok => setTimeout(ok, 8000))]).catch(() => {}); clearTimeout(lenta);   // saiu com um pedido no ar: a sala segue o que o servidor disser
         atual = null; foco = null; pressa = false; seguraTempo = false; pintaTempo();
         emCena = false; conversando = false; travado = false; document.body.classList.remove('em-cena');
         const ficou = VISITANTES.dentro();
@@ -475,7 +475,7 @@
   }
   // falar com quem está na sala: a conversa que ficou no meio, ou o que fazer com a visita
   function falaHospede() {
-    const v = VISITANTES.dentro(); if (!v) return hospeda();
+    const v = VISITANTES.dentro(); if (!v) return hospeda(); if (!NPC[v.npc]) visitas(fichaHospede() || {});
     if (v.conversa && !v.conversa.fim) return recebe(false);
     let vai = null; const Oq = VISITANTES.artigo(v.npc);
     return encena(v.npc, [{ m: `${VISITANTES.maius(Oq)} está na sua sala.`, pose: 'neutro', logo: true }, { id: 'menu', esc: [{ op: 'presente', t: 'Dar um presente', acao: true }, { op: 'tchau', t: 'Despedir-se', acao: true }, { op: 'nada', t: 'Deixar para depois', acao: true }] }], {
@@ -515,7 +515,7 @@
   }
   // uma tela da versão atual abriu por cima: a cena para; ao voltar, confere quem ainda está na porta
   const coberta = () => document.documentElement.classList.contains('coberto');
-  document.addEventListener('ponte-volta', () => { quadroAnt = ''; ANIMA.acorda(); setTimeout(() => { if (!emCena && !document.querySelector('.veu,.of-sobre')) travado = false }, 700); traz().catch(() => {}).then(() => { if (!emCena && !document.querySelector('.veu,.of-sobre')) travado = false; porta(); marcasPos(); acaoPinta(); ANIMA.acorda() }) });
+  document.addEventListener('ponte-volta', () => { quadroAnt = ''; ANIMA.acorda(); setTimeout(() => { if (!emCena && !document.querySelector('.veu,.of-sobre')) travado = false }, 700); traz().catch(() => {}).then(() => { if (!emCena && !document.querySelector('.veu,.of-sobre')) travado = false; if (CID === 'sala' && !emCena && !travado) { const h = hospede(); if (h ? !NPC[h.npc] || !OBJ.hospede : OBJ.hospede) { visitas(fichaHospede() || {}); hospeda() } } porta(); marcasPos(); acaoPinta(); ANIMA.acorda() }) });
   document.addEventListener('ponte', () => { if (CID === 'sala' && !emCena && !!OBJ.porta.atende !== !!naPorta()) { porta(); marcasPos(); acaoPinta() } });
 
   function abreJanela(o) {
@@ -613,9 +613,9 @@
   let entrou = false;
   // o telefone só existe para quem já pode receber visitas: vira a mesinha do candelabro em objeto de uso
   let decoBloq = [];
-  const decora = () => { if (CID !== 'sala') return; BLOQ = BLOQ.filter(b => !decoBloq.includes(b)); decoBloq = DECORA.bloq(); BLOQ.push(...decoBloq); DECORA.carrega() };
+  const decora = () => { if (CID !== 'sala') return; BLOQ = BLOQ.filter(b => !decoBloq.includes(b)); decoBloq = DECORA.bloq(); { const v = C.bloq.find(b => b[0] === 384 && b[1] === 250); if (v) { BLOQ = BLOQ.filter(b => b !== v); decoBloq.push(DECORA.tem('poltrona-de-veludo') ? [440, 250, 482, 268] : v) } } BLOQ.push(...decoBloq); DECORA.carrega() };
   addEventListener('decoracoes', () => { decora(); grade(); if (CID === 'sala' && !livre(P.x, P.y) && !P.auto) { [P.x, P.y] = [270, 226]; J.x = P.x; J.y = P.y } quadroAnt = ''; ANIMA.acorda() });
-  const aparelho = () => { decora(); if (CID === 'sala' && VISITANTES.D) OBJ.mesinha = { ...OBJ.mesinha, rot: 'Telefone', n: 'o telefone', acao: 'Usar o telefone', ir: 'Ir até o telefone', marca: true, abre: 'telefone' } };
+  const aparelho = () => { decora(); if (CID === 'sala' && VISITANTES.D) OBJ.mesinha = { ...OBJ.mesinha, ancora: [310, 124], rot: 'Telefone', n: 'o telefone', acao: 'Usar o telefone', ir: 'Ir até o telefone', marca: true, abre: 'telefone' } };
   // as etiquetas sobre os objetos e os botões "ir direto" (refeitos quando alguém chega à sala ou vai embora)
   function etiquetas() {
     const lista = Object.entries(OBJ), foi = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.ir : null, texto = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
@@ -737,7 +737,7 @@
     for (const n of Object.values(NPC)) if (n.folha && !n.oculto) fila.push({ y: n.ator.y, f: () => { g.globalAlpha = n.alfa ?? 1; pinta(n.ator, n.folha, n.pes, n.ator.x, n.ator.y); g.globalAlpha = 1 } });
     // os móveis que ficam na frente de quem passa atrás deles: redesenha só os pedaços do móvel, na ordem certa
     for (const m of C.frenteDe || []) fila.push({ y: m.base, f: () => { for (const r of m.rects) { const [a, b, c, e] = r; if (CID === 'sala' && DECORA.some(r)) continue; g.drawImage(fundo, a, b, c - a, e - b, a, b, c - a, e - b) } } });
-    if (CID === 'sala') fila.push(...DECORA.fila(g, t, vivo));
+    if (CID === 'sala') fila.push(...DECORA.fila(g, t, vivo, P));
     fila.sort((a, b) => a.y - b.y).forEach(q => q.f());
     if (FOLHA && brilho > 0) { brilho = Math.max(0, brilho - 1.1 * DT); if (vivo) for (let k = 0; k < 2; k++) faisca.push({ x: P.x - 14 + Math.random() * 28, y: P.y - PES[P.r] + 20 + Math.random() * 70, v: 1 }) }
     // faíscas (ao trocar de aparência ou de roupa)
@@ -784,6 +784,7 @@
     if (!marcas.children.length) return;
     for (const el of marcas.children) {
       const o = OBJ[el.dataset.o]; if (!o) continue;
+      el.classList.toggle('on', perto === el.dataset.o); el.classList.toggle('aponta', sobre === el.dataset.o); el.classList.toggle('muda', CID === 'sala' && !(o.vai || o.sai || o.fixa) && el.dataset.o !== 'porta');   // antes de medir: a placa aberta é mais larga que o losango
       const W = VW * ES, meia = (el.offsetWidth || 120) / 2 + 6;
       const [ca, cb, cc] = o.caixa, saida = !!(o.vai || o.sai || o.fixa), lo = Math.max(ca, camX + 12), hi = Math.min(cc, camX + VW - 12), ax = saida ? o.ancora[0] : lo > hi ? Math.max(ca, Math.min(cc, camX + VW / 2)) : Math.max(lo, Math.min(hi, o.ancora[0])), t = saida ? 0 : Math.min(1, Math.abs(o.ancora[0] - ax) / 24), ay = o.ancora[1] + (Math.max(o.ancora[1], cb + 26) - o.ancora[1]) * t;   // âncora fora da câmera: vai para o meio da parte visível do objeto
       const x0 = Math.round((ax + (o.desvio || 0) - camX) * ES) + (o.lado && (o.ancora[1] - camY) * ES < (el.offsetHeight || 28) + 8 ? o.lado : 0), x = Math.max(meia, Math.min(W - meia, x0));   // a etiqueta não sai da tela
@@ -791,7 +792,11 @@
       const [a, , c] = o.caixa, vis = Math.max(0, Math.min(c, camX + VW) - Math.max(a, camX)) / (c - a); if (saida) el.classList.remove('fora'); else if (vis < .25) el.classList.add('fora'); else if (vis > .35) el.classList.remove('fora');   // some abaixo de 25% à vista e volta acima de 35% (com folga, para não piscar)   // as saídas ficam sempre à vista, presas na borda
       el.style.transform = `translate(${x}px,${y}px)`; el._r = [x - meia + 6, y - alto + 8, x + meia - 6, y];
       { const m = (a + c) / 2, al = !saida ? '' : m > camX + VW - 6 ? 'd' : m < camX + 6 ? 'e' : ''; if (el.dataset.alem !== al) el.dataset.alem = al }   // o lugar está fora do quadro: a seta diz para que lado
-      el.classList.toggle('on', perto === el.dataset.o);
+    }
+    // na sala pelo celular, os destinos fora do quadro ficam numa faixa só no topo, e a cena guarda as placas do que se vê
+    if (CID === 'sala' && innerWidth <= 760) {
+      const l = [...marcas.children].filter(e => e.dataset.alem && e._r), W = VW * ES, tot = l.reduce((s, e) => s + (e.offsetWidth || 110) + 6, 6);
+      if (l.length && tot <= W) { let a = 6, b = W - 6; for (const e of l.sort((p, q) => q._r[0] - p._r[0])) { const w = e.offsetWidth || 110, h = e.offsetHeight || 28, dir = e.dataset.alem === 'd', x = dir ? b - w : a; if (dir) b = x - 6; else a = x + w + 6; e._r = [x, 6, x + w, 6 + h]; e.style.transform = `translate(${Math.round(x + w / 2)}px,${6 + h}px)` } }
     }
     // o lugar fora do quadro cede: a etiqueta dele sobe (ou desce) até não encostar em nenhuma outra
     const vis = [...marcas.children].filter(e => e._r && !e.classList.contains('fora')), bate = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] + 6 && a[3] > b[1] - 6;
@@ -809,6 +814,7 @@
     document.body.classList.toggle('sob-cruz', innerHeight <= 560 && a < 180 && d > VH * ES - 180);
     for (const el of marcas.children) { const q = el._r, s = !!q && q[0] < c && q[2] > a && q[1] < d && q[3] > b, h = el.offsetHeight || 28, y = s && d + 12 + h < VH * ES ? Math.round(d + 12 + h - q[3]) : 0; if (el._d !== y) { el._d = y; el.style.marginTop = y ? y + 'px' : '' } el.classList.toggle('sob', s && !y) }   // a etiqueta que cairia sobre o personagem desce para baixo dos pés
   }
+  for (const q of ['pointerover', 'pointerout']) marcas.addEventListener(q, () => { if (CID === 'sala') requestAnimationFrame(() => { if (C) marcasPos() }) });
   marcas.addEventListener('pointerdown', e => { const m = e.target.closest('.marca'); if (!m || travado) return; e.preventDefault(); vaiAte(m.dataset.o) });
   function acaoPinta() {
     if (linkPronto && linkPronto !== perto) linkPronto = null;   // saiu de perto: volta a ser só examinar

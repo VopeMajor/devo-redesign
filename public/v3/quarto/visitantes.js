@@ -54,13 +54,15 @@ window.VISITANTES = (() => {
       const o = esc[i];
       if (id === 'porta') {
         if (o.op === 'ignorar') { const r = await pede('encerrar'); return r.ok ? { ok: true } : r }
-        const r = await pede('atender', { npc }); if (!r.ok) return r;
+        const r = await pede('atender', { npc });
+        // quem estava no olho mágico deu lugar a outra pessoa: a cena se encerra e a campainha toca para quem chegou
+        if (!r.ok) { await traz(); const q = porta(); if (q && q.npc === npc) return r; o.resp = [{ n: PONTE.cru(r.erro) }, { fim: 'trocou' }]; return { ok: true } }
         o.resp = [{ palco: 'simonPorta', n: 'A porta é aberta gradualmente.', espera: true }, ...conversa(cv())]; return { ok: true };
       }
       const antes = vinculo(npc), n = cv().n; api.segura(true);
       let r = await pede('responder', { n, opcao: o.i });
       // a resposta pode ter sido gravada sem a tela saber (rede caiu no meio): confere e segue de onde o servidor está
-      if (!r.ok) { await traz(); const q = porta(); if (!(q && q.npc === npc && q.estado === 'dentro' && q.conversa && q.conversa.n > n)) { api.segura(false); return r } r = { ok: true } }
+      if (!r.ok) { await traz(); const q = porta(); if (!(q && q.npc === npc && q.estado === 'dentro' && q.conversa && q.conversa.n > n)) { api.segura(false); return r } r = await pede('responder', { n, opcao: o.i }); if (!r.ok) r = { ok: true } }
       const c = cv(), feita = c.feitas[c.feitas.length - 1], av = avisos(npc, r.efeito, antes, vinculo(npc));
       if (!(r.efeito && r.efeito.minutos)) api.segura(false);
       o.resp = [...feita.r.map(linha), ...av, ...(c.fim ? [] : [mesa(c)])]; return { ok: true };

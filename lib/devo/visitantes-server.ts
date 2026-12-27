@@ -29,7 +29,7 @@ const chaveD = (id: string) => `decoracao:${id}`
 /** Janelas antigas demais não mudam o resultado: só a última visita fica. */
 const MAX_JANELAS = 48
 
-type Conversa = { poss: string | null; caminho: number[]; fim: boolean; curta?: string }
+type Conversa = { poss: string | null; caminho: number[]; fim: boolean; curta?: string; ultimo?: Awaited<ReturnType<typeof aplica>> | null }
 type Porta = { npc: string | null; estado: 'espera' | 'dentro'; conversa: Conversa | null; verificado_em: Date; chegou_em: Date | null }
 type Vinculo = { npc: string; pontos: number; vistas: string[]; favorito: boolean }
 
@@ -249,7 +249,9 @@ export async function responder(playerId: string, input: { n?: unknown; opcao?: 
     if (!npc || !cv || !p) throw new RecordError('A conversa já acabou.', 409)
     const n = Number(input.n), op = Number(input.opcao)
     if (!Number.isInteger(n) || !Number.isInteger(op) || n < 0 || op < 0) throw new RecordError('Resposta inválida.')
-    if (n < cv.caminho.length && cv.caminho[n] === op) return { ...(await vista(c, playerId, porta, regras)), efeito: null }
+    if (n < cv.caminho.length && cv.caminho[n] === op)
+      // pedido repetido: não vale de novo, mas quem perdeu a resposta ainda precisa saber o que ganhou ou perdeu
+      return { ...(await vista(c, playerId, porta, regras)), efeito: n === cv.caminho.length - 1 ? (cv.ultimo ?? null) : null }
     if (n !== cv.caminho.length || cv.fim) throw new RecordError('A conversa já passou daí.', 409)
     const e = noCaminho(p, [...cv.caminho, op])
     if (!e) throw new RecordError('Resposta inválida.')
@@ -257,6 +259,7 @@ export async function responder(playerId: string, input: { n?: unknown; opcao?: 
     cv.caminho.push(op)
     cv.fim = !e.segue
     const efeito = e.e ? await aplica(c, playerId, npc, e.e, `visita:${playerId}:${p.id}`, regras) : null
+    cv.ultimo = efeito
     if (cv.fim) await run(c, 'UPDATE casa_vinculos SET vistas = array_append(vistas, $3) WHERE player_id = $1 AND npc = $2 AND NOT ($3 = ANY(vistas))', [playerId, npc, p.id])
     await grava(c, playerId, porta)
     return { ...(await vista(c, playerId, porta, regras)), efeito }

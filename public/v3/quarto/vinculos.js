@@ -81,7 +81,8 @@ window.VINCULOS = (() => {
       const q = b.closest('[data-npc]').dataset.npc, v = VISITANTES.vinculo(q), f = D().favoritos; if (b.dataset.vai) return;
       if (v.favorito) return erro(W, `${v.nome} já é favorito até o fim da semana.`); if (f.usados >= f.max) return erro(W, `Os ${f.max} favoritos desta semana já foram escolhidos.`);
       // vale a semana inteira e não se desfaz: pede um segundo toque
-      if (!b.dataset.certeza) { const t = `Toque de novo para confirmar: ${v.nome} fica favorito até o fim da semana.`; b.dataset.certeza = 1; b.classList.add('certeza'); setTimeout(() => { delete b.dataset.certeza; b.classList.remove('certeza') }, 6000); SOM.tocar('toque', .4); return SIS.toast(esc(t), 'vinculos') }
+      if (b.dataset.certeza && performance.now() - b.dataset.certeza < 350) return;   // um clique duplo não confirma
+      if (!b.dataset.certeza) { const t = `Toque de novo para confirmar: ${v.nome} fica favorito até o fim da semana.`; b.dataset.certeza = performance.now(); b.classList.add('certeza'); setTimeout(() => { delete b.dataset.certeza; b.classList.remove('certeza') }, 6000); SOM.tocar('toque', .4); return SIS.toast(esc(t), 'vinculos') }
       b.dataset.vai = 1; const r = await VISITANTES.pede('favoritar', { npc: q }); delete b.dataset.vai; if (!r.ok) return erro(W, r.erro); if (!W.viva) return;
       SOM.tocar('confirma', .6); pinta(); const n = $(`[data-npc="${q}"] .vc-fav`, J); n.classList.add('nova'); n.focus({ preventScroll: true }); W.diz(`${v.nome} agora é favorito.`);
     }
@@ -108,10 +109,10 @@ window.VINCULOS = (() => {
     }
     function pinta(ini = F ? F.i : 0) {
       pg = grupos().flatMap(([n, l, c]) => paginasDe(l, n, c)); if (!acha()) sel = null; $('.vc-trilho', J).innerHTML = pg.map(p => prateleiras(p, dar)).join('');
-      $$('.lj-obj', J).forEach(b => b.onclick = () => { if (sel === b.dataset.id) return; sel = b.dataset.id; SOM.tocar('toque', .4); mostra(true) });
+      $$('.lj-obj', J).forEach(b => b.onclick = () => { if (sel === b.dataset.id) return; sel = b.dataset.id; SOM.tocar('toque', .4); mostra(true); W.diz(`${$('.lj-txt h3', ficha).textContent}. ${$('.lj-txt p', ficha).textContent} ${$$('.lj-txt li', ficha).map(l => l.textContent.replace(/([+−])/, ', $1')).join('. ')}`) });
       F = folhas(vit, pg.length, k => { $('.lj-placa b', J).textContent = pg[k] ? pg[k].nome : ''; if (F && pg[k]) W.diz(`${pg[k].nome}: ${pg[k].itens.map(x => PONTE.cru(x.nome)).join(', ')}`); if (pg[k] && !pg[k].itens.some(x => x.id === sel)) { sel = pg[k].itens[0].id; mostra(true) } }, Math.min(ini, Math.max(0, pg.length - 1))); mostra();
     }
-    const qual = () => cel() ? 1 : deitado() ? 2 : 0; let modo = qual(); const re = () => { if (W.viva && qual() !== modo) { modo = qual(); pinta(0) } }; addEventListener('resize', re); pinta(0);
+    const qual = () => cel() ? (matchMedia('(max-width:760px) and (max-height:720px)').matches ? 3 : 1) : deitado() ? 2 : 0; let modo = qual(); const re = () => { if (W.viva && qual() !== modo) { modo = qual(); pinta(0) } }; addEventListener('resize', re); pinta(0);
     return { pinta, mostra, zera() { sel = null; pinta(0) }, solta: () => removeEventListener('resize', re) };
   }
 
@@ -126,7 +127,7 @@ window.VINCULOS = (() => {
       const b = $('.bt', pe); b.onclick = async () => {
         if (vai) return; vai = true; W.prende(); b.disabled = true;
         const r = tem ? await VISITANTES.pede('decorar', { decoracao: x.id, posta: !x.posta }) : await VISITANTES.pede('comprar', { tipo: deco ? 'decoracao' : 'presente', item: x.id, idem: x.idem ||= crypto.randomUUID() });
-        vai = false; if (r.ok && deco) dispatchEvent(new Event('decoracoes')); if (!W.solta()) return; if (!r.ok) { b.disabled = false; b.focus({ preventScroll: true }); return erro(W, r.erro) }
+        vai = false; if (r.ok && deco) dispatchEvent(new Event('decoracoes')); if (!r.ok) erro(W, r.erro); if (!W.solta()) return; if (!r.ok) { b.disabled = false; b.focus({ preventScroll: true }); return }
         SOM.tocar(tem ? 'toque' : 'confirma', .6); pinta(); SIS.pintaTempo && SIS.pintaTempo();
         const o = $(`.lj-obj[data-id="${x.id}"]`, W.J); if (o && !calmo.matches) { o.classList.add('foi'); setTimeout(() => o.classList.remove('foi'), 900) } const nb = $('.lj-pe .bt:not(:disabled)', W.J) || o; nb && nb.focus({ preventScroll: true });
         W.diz(tem ? (x.posta ? `${x.nome}: guardada.` : `${x.nome}: na sala.`) : `${x.nome}: ${deco ? 'comprada' : 'comprado'}. Menos ${horas(x.preco)} de Tempo.`);
@@ -144,7 +145,7 @@ window.VINCULOS = (() => {
     let E = null; const W = janela(`vc-loja vc-dar${meus().length <= (cel() ? 3 : 4) ? ' poucos' : ''}`, 'Presente', `para ${esc(quem(npc))}`, ESTANTE(''), r => { E.solta(); fecha(r || null) });
     E = estante(W, { dar: true, grupos: () => [['Os seus presentes', meus(), 4]], acao: (pe, x) => {
       const outro = x.q === 'perfeito' && x.para !== npc; pe.innerHTML = `<span class="k">${outro ? 'É de outra pessoa' : 'Você tem'}<b>${outro ? '' : x.tem}</b></span><button class="bt sim"${outro ? ' disabled' : ''}>Entregar</button>`;
-      const b = $('.bt', pe); b.onclick = async () => { if (vai) return; vai = true; W.prende(); b.disabled = true; const antes = VISITANTES.vinculo(npc), r = await VISITANTES.pede('presentear', { presente: x.id, idem: x.idem ||= crypto.randomUUID() }); vai = false; if (r.ok) return W.pronto(VISITANTES.agradece(npc, r, antes)); if (!W.solta()) return; b.disabled = false; b.focus({ preventScroll: true }); erro(W, r.erro) };
+      const b = $('.bt', pe); b.onclick = async () => { if (vai) return; vai = true; W.prende(); b.disabled = true; const antes = VISITANTES.vinculo(npc), r = await VISITANTES.pede('presentear', { presente: x.id, idem: x.idem ||= crypto.randomUUID() }); vai = false; if (r.ok) return W.pronto(VISITANTES.agradece(npc, r, antes)); erro(W, r.erro); if (!W.solta()) return; b.disabled = false; b.focus({ preventScroll: true }) };
     } });
   }
   return { telefone, loja, presentes };
