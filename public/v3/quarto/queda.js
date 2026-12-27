@@ -94,7 +94,7 @@ window.QUEDA = (() => {
       }
       h.putImageData(o, 0, 0); g.drawImage(c, 0, 0);
     }
-    const SAP = 88, sapF = [parte(4, 0, SAP, 96, 28, 40), parte(4, 0, SAP, 96, 41, 54)], sapP = parte(4, 2, SAP, 96), meio = img => { const d = img.getContext('2d').getImageData(0, SAP, 80, 1).data; let a = 80, b = 0; for (let x = 0; x < 80; x++) if (d[x * 4 + 3] > 128) { a = Math.min(a, x); b = Math.max(b, x) } return b ? (a + b + 1) / 2 : 40 };
+    const SAP = 88, sapF = [parte(4, 0, SAP, 96, 28, 40), parte(4, 0, SAP, 96, 41, 54)], meio = img => { const d = img.getContext('2d').getImageData(0, SAP, 80, 1).data; let a = 80, b = 0; for (let x = 0; x < 80; x++) if (d[x * 4 + 3] > 128) { a = Math.min(a, x); b = Math.max(b, x) } return b ? (a + b + 1) / 2 : 40 };
     const vai = ([x, y], gr, n) => { const r = gr * Math.PI / 180; return [x - Math.sin(r) * n, y + Math.cos(r) * n] };   // 0 é para baixo, -90 para a direita
     const calca = (g, sap, tor, gr) => roda1(g, sap, tor[0], tor[1], gr, meio(sap), SAP + 1);
     // de frente, caindo: [ombro, cotovelo] de cada braço, e [coxa, canela] de cada perna
@@ -116,17 +116,20 @@ window.QUEDA = (() => {
       return c;
     }
     // tropeçando: o corpo já vai, os braços abrem e uma sola aparece
-    function tropeca() { const [c, g] = tela(96, 96); g.drawImage(parte(1, 3, CINT, 96), 8, 0); membro(g, bra[1][0], 43, 51, 88, 118); membro(g, bra[1][1], 56, 51, -66, -100); g.drawImage(tronco(3), 8, 1); g.drawImage(cabeca(4, 3), 8, 3); return c }
+    function tropeca() { const [c, g] = tela(96, 96); g.drawImage(parte(1, 3, CINT, 96, 28, 54), 8, 0); membro(g, bra[1][0], 43, 51, 88, 118); membro(g, bra[1][1], 56, 51, -66, -100); g.drawImage(tronco(3), 8, 1); g.drawImage(cabeca(4, 3), 8, 3); return c }
     /* no chão da torre: de costas no chão, vista de lado (a folha de perfil deitada). Sentar é levantar só o tronco: as pernas ficam onde estão */
     const perfil = col => { const [r, g] = tela(96, 40); g.save(); g.translate(0, 40); g.rotate(-Math.PI / 2); g.drawImage(F, col * 80 + 20, 2 * 96, 40, 96, 0, 0, 40, 96); g.restore(); return r };
     const sombraDe = img => { const [c, g] = tela(96, 40); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(12,8,20,.62)'; g.fillRect(0, 0, 96, 40); return c };
     const piso = img => { const d = img.getContext('2d').getImageData(0, 0, 96, 40).data; let y = 39; for (; y > 0; y--) for (let x = 0; x < 96; x++) if (d[(y * 96 + x) * 4 + 3] > 128) return y; return 39 };
     const assenta = c => { const [r, g] = tela(112, 96); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(12,8,20,.6)'; g.fillRect(0, 0, 112, 96); const [o, h] = tela(112, 96); h.save(); h.beginPath(); h.rect(0, 86, 112, 10); h.clip(); h.drawImage(r, 0, 2); h.restore(); h.drawImage(c, 0, 0); return o };   // a sombra rente, só onde toca o chão
     const QX = 70, QY = 87;   // o quadril no chão: as pernas são as mesmas deitada, levantando e sentada
-    const pernas = g => {   // a de trás esticada no chão, com a ponta do pé para cima; a da frente com o joelho dobrado e a sola no chão
-      const L = [QX - 1, QY + 2], tl = [QX + 19, QY + 3], jo = [QX + 11, QY - 9], to = [QX + 14, QY + 1];
-      pecas(g, [[[L, tl], 5, 3.8]], true); calca(g, sapP, tl, -90);
-      pecas(g, [[[[QX - 2, QY + 1], jo, to], 5.2, 3.8]]); calca(g, sapP, to, 0);
+    // o sapato de lado, com a sola no chão: a cor sai do sapato da própria roupa
+    const COURO = (() => { const d = parte(4, 2, 89, 95).getContext('2d').getImageData(0, 0, 80, 96).data, c = []; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) c.push([d[i], d[i + 1], d[i + 2]]); c.sort((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2]); return [.05, .45, .9].map(f => c[Math.floor(c.length * f)]) })();
+    const sapato = (g, x, longe) => ['.ooooo....', 'olllloo...', 'ommmllloo.', 'ommmmmmmlo', 'oooooooooo'].forEach((l, j) => [...l].forEach((q, i) => { if (q === '.') return; const c = COURO['oml'.indexOf(q)], f = longe ? .78 : 1; g.fillStyle = `rgb(${c.map(v => Math.round(v * f))})`; g.fillRect(Math.round(x) - 4 + i, 90 + j, 1, 1) }));
+    const pernas = g => {   // as duas dobradas, com a sola no chão: a de trás mais baixa e mais à frente
+      const L = [QX - 1, QY + 1], jl = [QX + 21, QY - 8], tl = [QX + 27, QY + 1], jo = [QX + 13, QY - 13], to = [QX + 14, QY + 1];
+      pecas(g, [[[L, jl, tl], 4.8, 3.6]], true); sapato(g, tl[0], true);
+      pecas(g, [[[[QX - 2, QY + 1], jo, to], 5.2, 3.8]]); sapato(g, to[0]);
     };
     function deita(col) {
       const p = perfil(col), [c, g] = tela(112, 96), so = (x0, x1) => { const [k, h] = tela(96, 40); h.drawImage(p, x0, 0, x1 - x0, 40, x0, 0, x1 - x0, 40); return k }, cab = so(0, OMBRO), cor = so(OMBRO, CINT + 1), yc = 94 - piso(cab), yt = 94 - piso(cor) - 1;
