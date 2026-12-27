@@ -38,7 +38,7 @@
     const lado = n => n < 0 ? 'Caos' : 'Ordem', dado = x => x.karma ? `${Math.abs(x.karma)} ${lado(x.karma)}` : '';
     function karma(c, quem) {
       const st = { p: 0 }, l = () => M.aceitos(c), FIM = x => x.d ? M.DEC[x.d] : 'Sem decisão';
-      const lista = { tit: 'Karma do caso', nome: 'karma', vivo: true, html: () => `<p class="me-tx sc-i">O Karma leva a pessoa para a Ordem ou para o Caos. Ela não vê o número nem quem deu.</p><div class="fr-li">${pagina(l(), x => nav(`data-i="${x.id}"`, hex(x), M.chama(x), (M.conta(x) ? `<small class="me-ct">${esc(M.conta(x))}</small>` : '') + sm(FIM(x)), dado(x), x.karma < 0 ? 'sa-c' : 'sa-o'), st, vazio('Ninguém aceito neste caso'))}</div>`, pe: () => FECHA, toque(d, b, V) { if (comum(d, b, V, st)) return; if (d.i) V.abre(um(l().find(x => x.id === +d.i)), `[data-i="${d.i}"]`) } };
+      const lista = { tit: 'Karma do caso', nome: 'karma', vivo: true, html: () => `<p class="me-tx sc-i">O Karma leva a pessoa para a Ordem ou para o Caos. Ela não vê o número nem quem deu.</p><div class="fr-li">${pagina(l(), x => nav(`data-i="${x.id}"`, hex(x), M.chama(x), (M.conta(x) ? `<small class="me-ct"><span class="so-leitor">Conta: </span>${esc(M.conta(x))}</small>` : '') + sm(FIM(x)), dado(x), x.karma < 0 ? 'sa-c' : 'sa-o'), st, vazio('Ninguém aceito neste caso'))}</div>`, pe: () => FECHA, toque(d, b, V) { if (comum(d, b, V, st)) return; if (d.i) V.abre(um(l().find(x => x.id === +d.i)), `[data-i="${d.i}"]`) } };
       return sala(quem ? um(quem) : lista, X.mudou);
       function um(x) {
         const rotulo = f => !f.l ? 'Dar Karma' : `Dar ${f.n || '…'} para ${f.l < 0 ? 'o Caos' : 'a Ordem'}`;

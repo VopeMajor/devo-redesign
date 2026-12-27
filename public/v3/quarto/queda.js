@@ -66,10 +66,15 @@ window.QUEDA = (() => {
     const bra = [0, 3].map(l => { const d = parte(4, l, 0, 96).getContext('2d').getImageData(0, 0, 80, 96).data; return [braco(d, 0), braco(d, 1)] });
     const membro = (g, [c1, c2], x, y, a, b) => { const r = a * Math.PI / 180; roda1(g, c2, x - Math.sin(r) * 11, y + Math.cos(r) * 11, b, 4, 1); roda1(g, c1, x, y, a, 4, 2) };
     const cabeca = (col, lin) => parte(col, lin, 0, OMBRO);
-    // o cabelo levado para cima pelo vento da queda: mechas que saem do alto da cabeça, na cor dela
+    // o cabelo levado pelo vento da queda: os lados sobem e quatro mechas grossas curvam para o mesmo lado, na cor dela
     function vento(img, n) {
-      const [c, g] = tela(96, 96); g.drawImage(img, 8, 0); const d = img.getContext('2d').getImageData(0, 0, 80, 50).data;
-      for (let x = 26; x < 56; x++) { let y = 0; while (y < 40 && d[(y * 80 + x) * 4 + 3] < 128) y++; if (y >= 36) continue; const k = (Math.sin(x * 1.1 + n * 2.3) + Math.sin(x * .47 + n)) / 2, h = Math.round(2 + Math.max(0, k) * 9), m = ((y + 3) * 80 + x) * 4, z = (y * 80 + x) * 4; g.fillStyle = `rgb(${d[m]},${d[m + 1]},${d[m + 2]})`; g.fillRect(x + 8, y - h + 1, 1, h + 2); g.fillStyle = `rgb(${d[z]},${d[z + 1]},${d[z + 2]})`; g.fillRect(x + 8, y - h, 1, 1) }
+      const [c, g] = tela(96, 96), d = img.getContext('2d').getImageData(0, 0, 80, 50).data, a = (x, y) => d[(y * 80 + x) * 4 + 3] > 128, cor = (x, y) => { const i = (y * 80 + x) * 4; return `rgb(${d[i]},${d[i + 1]},${d[i + 2]})` };
+      for (let x = 0; x < 80; x++) { const s = Math.max(0, Math.abs(x - 40) - 9); g.drawImage(img, x, 0, 1, OMBRO, x + 8, -Math.round(s * .75), 1, OMBRO) }
+      const lado = n & 1 ? -1 : 1;
+      for (const [x0, l, h] of [[29, 5, 7], [35, 6, 11], [42, 6, 9], [48, 5, 6]]) {
+        let y = 0; while (y < 40 && !a(x0 + 2, y)) y++; if (y > 34) continue; y -= Math.round(Math.max(0, Math.abs(x0 + 2 - 40) - 9) * .75);
+        const alto = Math.round(h * .8) + (n + x0) % 2; for (let j = -3; j < alto; j++) { const k = Math.max(0, j / alto), w = Math.max(1, Math.round(l * (1 - k * k * .9))), x = x0 + 8 + Math.round(lado * k * k * 5 + (l - w) / 2), yy = Math.min(44, Math.max(0, y + 5)); g.fillStyle = cor(x0 + 2, yy); g.fillRect(x, y - j, w, 1); if (w > 1 || j === alto - 1) { g.fillStyle = cor(x0 + 2, Math.max(0, y + Math.round(Math.max(0, Math.abs(x0 + 2 - 40) - 9) * .75))); g.fillRect(lado > 0 ? x : x + w - 1, y - j, 1, 1) } }
+      }
       return c;
     }
     // de frente, caindo: [ombro, cotovelo] de cada braço e o ângulo de cada perna
@@ -82,11 +87,11 @@ window.QUEDA = (() => {
     /* de costas, caindo para dentro do fogo: a cabeça desce atrás dos ombros (ela vai na frente), o tronco encurta,
        e as solas sobem e crescem, porque são o que fica mais perto de quem olha */
     function mergulha(k) {
-      const [c, g] = tela(96, 96), q = Math.round(k * 15), alt = Math.round((CINT - OMBRO + 2) * (1 - k * .5)), base = 74 - Math.round(k * 5), top = base - alt, tr = tronco(3), a = 128 - k * 34, b = 150 - k * 34;
-      membro(g, bra[1][0], 43, top + 4, a, b); membro(g, bra[1][1], 56, top + 4, -a, -b);
-      g.drawImage(cabeca(4, 3), 0, 0, 80, OMBRO, 8, top - OMBRO + 2 + q, 80, OMBRO); g.drawImage(tr, 0, OMBRO - 1, 80, CINT - OMBRO + 2, 8, top, 80, alt);
-      const pern = [parte(1, 3, CINT, 96, 26, 42), parte(3, 3, CINT, 96, 40, 58)], corta = Math.round(k * 9);
-      for (const [img, x, v] of [[pern[0], 46, 6 + k * 14], [pern[1], 53, -6 - k * 14]]) { g.save(); g.translate(x, base); g.rotate(v * Math.PI / 180); g.drawImage(img, 0, CINT + corta, 80, 25 - corta, -x + 8, 0, 80, 25 - corta); g.restore() }
+      const [c, g] = tela(96, 96), q = Math.round(k * 21), alt = Math.round((CINT - OMBRO + 2) * (1 - k * .5)), corta = Math.round(k * 9), base = 94 - (25 - corta) + Math.round(k * 2), top = base - alt, a = 150 + k * 32;
+      if (k < .5) { membro(g, bra[1][0], 45, top + 5, a, 176); membro(g, bra[1][1], 54, top + 5, -a, -176) }
+      g.drawImage(cabeca(4, 3), 0, 0, 80, OMBRO, 8, top - OMBRO + 2 + q, 80, OMBRO); g.drawImage(tronco(3), 0, OMBRO - 1, 80, CINT - OMBRO + 2, 8, top, 80, alt);
+      const pern = [parte(1, 3, CINT, 96, 26, 42), parte(3, 3, CINT, 96, 40, 58)];
+      for (const [img, x, v, sobe] of [[pern[0], 46, 4 + k * 12, 0], [pern[1], 53, -8 - k * 14, Math.round(4 * k)]]) { g.save(); g.translate(x, base); g.rotate(v * Math.PI / 180); g.drawImage(img, 0, CINT + corta, 80, 25 - corta, -x + 8, -sobe, 80, 25 - corta); g.restore() }
       return c;
     }
     // tropeçando: o corpo já vai, os braços abrem e uma sola aparece
@@ -95,14 +100,21 @@ window.QUEDA = (() => {
     const perfil = col => { const [r, g] = tela(96, 40); g.save(); g.translate(0, 40); g.rotate(-Math.PI / 2); g.drawImage(F, col * 80 + 20, 2 * 96, 40, 96, 0, 0, 40, 96); g.restore(); return r };
     const sombraDe = img => { const [c, g] = tela(96, 40); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(12,8,20,.62)'; g.fillRect(0, 0, 96, 40); return c };
     const piso = img => { const d = img.getContext('2d').getImageData(0, 0, 96, 40).data; let y = 39; for (; y > 0; y--) for (let x = 0; x < 96; x++) if (d[(y * 96 + x) * 4 + 3] > 128) return y; return 39 };
-    function deita(col) { const p = perfil(col), [c, g] = tela(96, 96), y = 94 - piso(p); g.drawImage(sombraDe(p), 0, 0, 96, 40, 0, y + 2, 96, 40); g.drawImage(p, 0, y); return c }
+    // a perna de perfil em dois pedaços, coxa e canela com o sapato: 0 é para baixo, -90 é para a direita
+    const coxa = parte(4, 2, CINT - 1, 85), canela = parte(4, 2, 82, 96), JOE = 83;
+    const perna = (g, x, y, a, b, longe) => { const [c, h] = tela(96, 96), r = a * Math.PI / 180; roda1(h, canela, x - Math.sin(r) * (JOE - CINT), y + Math.cos(r) * (JOE - CINT), b, 40, JOE); roda1(h, coxa, x, y, a, 40, CINT); if (longe) { h.globalCompositeOperation = 'source-atop'; h.fillStyle = 'rgba(12,6,14,.34)'; h.fillRect(0, 0, 96, 96) } g.drawImage(c, 0, 0) };
+    const assenta = c => { const [r, g] = tela(96, 96); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(12,8,20,.6)'; g.fillRect(0, 0, 96, 96); const [o, h] = tela(96, 96); h.save(); h.beginPath(); h.rect(0, 86, 96, 10); h.clip(); h.drawImage(r, 0, 2); h.restore(); h.drawImage(c, 0, 0); return o };   // a sombra rente, só onde toca o chão
+    const QX = 70, QY = 87;   // o quadril no chão: as pernas são as mesmas deitada, levantando e sentada
+    const pernas = (g, sentada) => { if (sentada) { perna(g, QX, QY, -90, -90, true); perna(g, QX + 3, QY + 1, -112, -4) } else { perna(g, QX, QY - 2, -138, -4, true); perna(g, QX, QY, -90, -90) } };
+    function deita(col) {
+      const p = perfil(col), [c, g] = tela(96, 96), so = (x0, x1) => { const [k, h] = tela(96, 40); h.drawImage(p, x0, 0, x1 - x0, 40, x0, 0, x1 - x0, 40); return k }, cab = so(0, OMBRO), cor = so(OMBRO, CINT + 1), yc = 94 - piso(cab), yt = 94 - piso(cor) - 1;
+      pernas(g); g.drawImage(cor, OMBRO + 1, 0, 3, 40, OMBRO - 5, yt, 6, 40); g.drawImage(cor, 0, yt); g.drawImage(cab, 0, yc); return assenta(c);
+    }
     function senta(col, k = 1) {   // k: do chão (0) ao tronco em pé (1)
-      const p = perfil(4), [c, g] = tela(96, 96), y = 94 - piso(p), hx = 66, hy = 86;
-      g.drawImage(sombraDe(p), 58, 0, 38, 40, 58, y + 2, 38, 40); g.drawImage(p, CINT - 2, 0, 96 - CINT + 2, 40, CINT - 2, y, 96 - CINT + 2, 40);
-      roda1(g, parte(col, 2, 0, CINT + 2), hx, hy, -90 * (1 - k), 40, CINT - 1); return c;
+      const [c, g] = tela(96, 96); pernas(g, true); roda1(g, parte(col, 2, 0, CINT + 2), QX, QY + 2, -90 * (1 - k), 40, CINT - 1); return assenta(c);
     }
     const f1 = caindo(5, 0, [118, 150], [70, 104], 20, 8), f2 = caindo(6, 1, [66, 98], [122, 158], 6, 24), f3 = caindo(5, 2, [140, 112], [138, 108], 26, 26);
-    POSE = { passo: q(1, 3)[0], abre: tropeca(), mergulho: [0, .35, .7, 1].map(mergulha), cai: [0, 1, 2, 3, 4, 5, 6, 7].map(n => gira([f1, f2, f3][(n >> 1) % 3], n)), deita: deita(6), deitaAbre: deita(4), levanta: senta(4, .5), senta: senta(4), sentaPisca: senta(6) };
+    POSE = { passo: q(1, 3)[0], abre: tropeca(), mergulho: [.35, .65, .85, 1].map(mergulha), cai: [0, 1, 2, 3, 4, 5, 6, 7].map(n => gira([f1, f2, f3][(n >> 1) % 3], n)), deita: deita(6), deitaAbre: deita(4), levanta: senta(4, .5), senta: senta(4), sentaPisca: senta(6) };
   }
 
   /* ---------- o filme: o que cobre a cena inteira ---------- */
@@ -112,13 +124,16 @@ window.QUEDA = (() => {
      cima; tunel: o meio abre e as chamas correm para cima dos lados; frio: a cor vai do fogo à noite da torre */
   function campo(W, H, t, { nivel = 1, tunel = 0, frio = 0, corre = 1, cheio = false, de = null }) {
     if (!buf || buf.width !== W || buf.height !== H) { [buf, bg] = tela(W, H); im = bg.createImageData(W, H); tCh = -1e4 }
-    if (t - tCh < (W > 300 ? 64 : 48)) return buf; tCh = t; const d = im.data, P = FOGO.map((c, i) => c.map((v, j) => Math.round(frio < .5 ? v + (VINHO[i][j] - v) * frio * 2 : VINHO[i][j] + (FRIO[i][j] - VINHO[i][j]) * (frio * 2 - 1)))), M = Math.max(W, 220);
+    if (t - tCh < (W > 300 ? 64 : 48)) return buf; tCh = t; const d = im.data, P = FOGO.map((c, i) => c.map((v, j) => Math.round(frio < .5 ? v + (VINHO[i][j] - v) * frio * 2 : VINHO[i][j] + (FRIO[i][j] - VINHO[i][j]) * (frio * 2 - 1)))), M = Math.max(W, 220), maxi = frio < .5 ? 6 - lim(frio / .14) * 2 : 4 + lim((frio - .5) / .2) * 2, chao = de ? de[1] + 14 + Math.max(0, nivel - .34) * H * 2.2 : H;
     for (let y = 0; y < H; y++) { const sobe = t * .001 * corre * 5.2, onda = Math.sin(y / 17 + t / 190) * 1.1, dy = de ? (y - de[1]) / H : 0, ry = de ? (dy > 0 ? dy * .95 : dy * .8) : 0;
       for (let x = 0; x < W; x++) {
         const u = (x - W / 2) / M * 2, n = macio(x / 9 + onda * .32, y / 48 + sobe) * .62 + macio(x / 4.6 + onda * .5, y / 21 + sobe * 1.7) * .38, i = (y * W + x) * 4;
-        let v = tunel ? (Math.abs(u) * 1.55 - .32) * tunel + (n - .42) * 1.5 + (1 - tunel) * .9 : Math.min(.98, (nivel * 1.25 - Math.hypot((x - de[0]) / M * 1.15, ry)) * 3.2) + (n - .5) * 1.9;
-        if (v <= .2 && !cheio && !tunel && nivel < 1) { d[i + 3] = 0; continue }
-        const c = P[lim(Math.floor(v * 4.4), 0, 6)]; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+        let v, miolo = 1;
+        if (tunel) v = (Math.abs(u) * 1.55 - .32) * tunel + (n - .42) * 1.5 + (1 - tunel) * .9;
+        else { const r = Math.hypot((x - de[0]) / M * 1.15, ry); miolo = (nivel * 1.25 - r) * 3.2 - Math.max(0, y - chao - (macio(x / 7, 3) - .5) * (10 + nivel * 60) + Math.abs(x - de[0]) * .16) * (.09 - .05 * Math.min(1, nivel * 1.4)); v = Math.min(.98, miolo) + (n - .5) * 1.9 + Math.max(0, .55 - r * 3.4) * (nivel < 1 ? 1 : 0) * Math.min(1, Math.max(0, miolo * 3)) }
+        // nasce da boca e sobe; por dentro é sempre fechada, e só a borda de fora deixa ver a sala
+        if (!cheio && !tunel && nivel < 1.2 && (miolo < .6 ? v <= .42 : false)) { d[i + 3] = 0; continue }
+        const c = P[lim(Math.floor(v * 4.4 * maxi / 6), 0, 6)]; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
       } }
     bg.putImageData(im, 0, 0); return buf;
   }
@@ -126,7 +141,7 @@ window.QUEDA = (() => {
   // a pessoa no meio do fogo: contraluz, com um fio de brasa na borda
   function vulto(g, c, x, y, e, frio, escuro) {
     tg.globalCompositeOperation = 'copy'; tg.drawImage(c, 0, 0); tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = `rgba(${frio > .5 ? '16,12,34' : '62,8,12'},${escuro})`; tg.fillRect(0, 0, 112, 112);
-    const [b, h] = vulto.b ||= tela(112, 112); h.globalCompositeOperation = 'copy'; h.drawImage(c, 0, 0); h.globalCompositeOperation = 'destination-out'; for (const n of [1, 2, 3, 5]) h.drawImage(c, 0, -n); h.globalCompositeOperation = 'source-in'; h.fillStyle = frio > .5 ? '#a893b8' : '#ffb52e'; h.fillRect(0, 0, 112, 112); tg.drawImage(b, 0, 0); tg.globalCompositeOperation = 'source-over';
+    const [b, h] = vulto.b ||= tela(112, 112); h.globalCompositeOperation = 'copy'; h.drawImage(c, 0, 0); h.globalCompositeOperation = 'destination-out'; for (const n of [1, 2, 3, 5, 8, 12, 17, 23, 30]) h.drawImage(c, 0, -n); h.globalCompositeOperation = 'source-in'; h.fillStyle = frio > .5 ? '#a893b8' : '#ffb52e'; h.fillRect(0, 0, 112, 112); tg.drawImage(b, 0, 0); tg.globalCompositeOperation = 'source-over';
     const w = Math.round(112 * e); g.imageSmoothingEnabled = false; g.drawImage(tmp, Math.round(x - w / 2), Math.round(y - w / 2), w, w);
   }
   function brasas(g, W, H, t, n, frio, forte) {
@@ -159,7 +174,7 @@ window.QUEDA = (() => {
   let dobra = 0;
   function tapete(g) {
     if (dobra <= 0) return; const h = dobra * 6, x = 216;
-    for (let i = 0; i < 50; i++) { const u = (i + .5) / 50, y = 211 + Math.round(Math.sin(u * 7 + .6) * 1.4), a = Math.round(h * Math.pow(Math.sin(u * Math.PI), .7)); if (a < 1) continue; g.fillStyle = 'rgba(18,2,5,.5)'; g.fillRect(x + i, y + 1, 1, 2); g.fillStyle = '#4f0a12'; g.fillRect(x + i, y + 1 - a, 1, a); g.fillStyle = '#8a161c'; g.fillRect(x + i, y + 1 - a, 1, Math.ceil(a * .6)); g.fillStyle = '#c23a24'; g.fillRect(x + i, y - a, 1, 1); if ((i * 5 + (i >> 2)) % 9 < 2) { g.fillStyle = '#d8701e'; g.fillRect(x + i, y + 1 - Math.ceil(a * .55), 1, 2) } }
+    for (let i = 0; i < 50; i++) { const u = (i + .5) / 50, y = 211 + Math.round(Math.sin(u * 7 + .6) * 1.4), a = Math.round(h * Math.pow(Math.sin(u * Math.PI), .7)); if (a < 1) continue; g.fillStyle = 'rgba(18,2,5,.5)'; g.fillRect(x + i, y + 1, 1, 2); g.fillStyle = '#4f0a12'; g.fillRect(x + i, y + 1 - a, 1, a); g.fillStyle = '#8a161c'; g.fillRect(x + i, y + 1 - a, 1, Math.ceil(a * .6)); g.fillStyle = '#c23a24'; g.fillRect(x + i, y - a, 1, 1); const m = (i + 4) % 17; if (a > 2 && m < 7) { g.fillStyle = '#d8701e'; g.fillRect(x + i, y + 1 - Math.ceil(a * (.35 + .4 * Math.sin(m / 6 * Math.PI))), 1, 1) } }
   }
 
   async function cai() {
@@ -171,7 +186,7 @@ window.QUEDA = (() => {
     QUARTO.EU.lareira = true; acabouDeCair = true; let falha = null, chegou = false;
     const torre = Promise.race([TORRE.traz('imperador', true).then(() => QUARTO.arte('torre')), espera(12000).then(() => { throw new Error('a torre demorou') })]).catch(e => { falha = e }).then(() => { chegou = true });   // os dados e a pintura
     cobre(true); QUARTO.anuncia('Você tropeça no tapete e cai no fogo da lareira.');
-    const pula = document.createElement('button'); pula.type = 'button'; pula.className = 'queda-pula'; pula.textContent = 'Pular'; const adianta = () => { pulou = true; som.cala() }; pula.onclick = adianta;
+    const pula = document.createElement('button'); pula.type = 'button'; pula.className = 'queda-pula'; pula.textContent = 'Pular'; const adianta = () => { pulou = true; pula.classList.add('off'); som.cala() }; pula.onclick = adianta;
     const tecla = e => { if (e.key === 'Tab') { e.preventDefault(); pula.focus() } else if (e.key === 'Escape') { e.preventDefault(); adianta() } }, solta = SIS.camada(adianta); document.addEventListener('keydown', tecla);
     if (!calmo.matches) { document.body.append(pula); setTimeout(() => pula.classList.add('on'), 700) }
     let nivel = 0, corpo = null, esc = 1, alto = 1, dy = 0;
@@ -183,7 +198,7 @@ window.QUEDA = (() => {
       // a chama sai da boca da lareira e a recebe: a pessoa só some quando já está coberta
       const boca1 = () => { const c = QUARTO.camera(); return [240 - c.x, 158 - c.y] }; filme = (g, t, W, H) => { if (nivel > 0) g.drawImage(campo(W, H, t, { nivel, corre: .95, de: boca1() }), 0, 0) };
       if (!pulou) som.engole(); J.mergulha = true;
-      await roda(560, k => { const q = k * k; veste(POSE.mergulho[Math.min(3, Math.floor(k * 4.4))]); esc = 1 - .3 * q; P.y = 207 - 34 * k * (1.3 - .3 * k); dy = -Math.round(Math.sin(k * Math.PI) * 6); nivel = lim((k - .5) / .5) * .26; QUARTO.cola() });
+      await roda(560, k => { const q = k * k; veste(POSE.mergulho[Math.min(3, Math.floor(k * 6))]); if (k > .45) J.semSombra = true; esc = 1 - .3 * q; P.y = 207 - 34 * k * (1.3 - .3 * k); dy = 0; nivel = lim((k - .5) / .5) * .26; QUARTO.cola() });
       await roda(200, k => { nivel = .26 + .24 * k }); veste(tela(1, 1)[0]); await roda(380, k => { nivel = .5 + k * .75 });
     }
     // tudo é fogo: o cômodo troca por trás
@@ -199,7 +214,7 @@ window.QUEDA = (() => {
     // só escurece quando a torre está pronta; até lá as brasas frias continuam correndo, sem ninguém preso no preto
     est.so = true; est.tunel = 1; est.frio = 1; pula.classList.toggle('off', pulou); while (!chegou) { QUARTO.acorda(); await espera(40) }
     const pulouAntes = pulou; pulou = false; if (!calmo.matches) await roda(pulouAntes ? 160 : 420, k => { est.preto = k }); est.preto = 1; pulou = pulou || pulouAntes;
-    J.mergulha = false; veste(null); dobra = 0; forca = null; agito = 0; contra = false; esc = alto = 1; dy = 0;
+    J.mergulha = J.semSombra = false; veste(null); dobra = 0; forca = null; agito = 0; contra = false; esc = alto = 1; dy = 0;
     const encerra = () => { filme = null; J.pose = null; J.semSombra = false; solta(); document.removeEventListener('keydown', tecla); pula.remove(); cobre(false); correndo = false; som.cala() };
     // já abriu: se a torre não vier, o mapa recebe quem caiu
     try { if (falha || !COMODOS.torre) throw falha; await QUARTO.entra('torre', 'queda') } catch (e) { console.error(e); encerra(); QUARTO.linkSai('torres', 'O mapa das Torres'); return }
