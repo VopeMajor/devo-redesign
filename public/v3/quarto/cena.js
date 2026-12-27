@@ -672,7 +672,7 @@
       if (segura.size && !emCena && !atravessando && !guiado) { if (segura.has('esq')) dx -= 1; if (segura.has('dir')) dx += 1; if (segura.has('cima')) dy -= 1; if (segura.has('baixo')) dy += 1 }
       else if (P.rota && P.rota.length) {
         const [tx, ty] = P.rota[0]; const ex = tx - P.x, ey = ty - P.y, d = Math.hypot(ex, ey);
-        if (d < 1.2) { P.x = tx; P.y = ty; P.rota.shift(); if (!P.rota.length) { P.rota = null; if (P.depois) { const id = P.depois; P.depois = null; P.r = OBJ[id].olha; perto = quemPerto() || perto; examina(id) } } }
+        if (d < 1.2) { P.x = tx; P.y = ty; P.rota.shift(); if (!P.rota.length) { P.rota = null; if (P.depois) { const id = P.depois; P.depois = null; if (OBJ[id]) { P.r = OBJ[id].olha; perto = quemPerto() || perto; examina(id) } } } }
         else { dx = ex / d; dy = ey / d }
       }
     }
