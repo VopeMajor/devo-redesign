@@ -102,7 +102,7 @@ export type CatedralPayload =
       /** já passou pela primeira visita até o fim (o destino aparece com o nome) */
       descoberta: boolean
       oferendas: Record<OferendaId, number>
-      /** o Grande Fragmento Arcano ainda está atrás da coluna */
+      /** o Grande Fragmento Arcano ainda está atrás da coluna (ninguém o achou) */
       fragmento: boolean
       equipe: boolean
       /** null: o banco ainda não tem a tabela das preces */

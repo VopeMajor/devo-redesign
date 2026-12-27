@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
  * POST /api/catedral { action }:
  *   'visita.fim' { fim: 'altar'|'casa', escolhas? } → { descoberta, caos, oferendas }
  *   'visita.caos' → { caos } (o Karma da escolha "este lugar era especial", na hora em que a cena mostra)
- *   'fragmento' → { novo } (o Grande Fragmento Arcano atrás da coluna: um por jogador)
+ *   'fragmento' → { novo } (o Grande Fragmento Arcano atrás da coluna: um só, do primeiro que achar; `levado` se alguém chegou antes)
  *   'ritual' { oferenda, idem, forca? } → { oferenda, resultado, restam } (forca: só a equipe, para testar)
  *   'orar' { prece: 'saude'|'estab'|'rel', idem, forca? } → { prece, atendida, ganho, viraMs, timeDeltaMs } (uma por dia de Brasília)
  */

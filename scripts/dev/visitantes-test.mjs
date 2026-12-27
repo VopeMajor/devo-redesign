@@ -254,7 +254,18 @@ await test('presentes: gosto, fora do gosto, valor fixo, favorito +20%, dois por
   assert((await A.faz('presentear', { presente: 'arvore-de-natal', idem: 'da-ninguem' })).status === 409, 'sem ninguém em casa')
 })
 
-await test('Catedral: o Grande Fragmento atrás da coluna sai uma vez só, e só para quem já conhece a Catedral', async () => {
+await test('Catedral: há um só Grande Fragmento atrás da coluna, do primeiro jogador que achar', async () => {
+  await q("UPDATE item_ledger SET idem_key = 'velho:' || id || ':' || idem_key WHERE idem_key LIKE 'catedral:fragmento-escondido:%'")
+  const B = await signUp(`Vis${sfx}f`, await convite('F'))
+  const C = await signUp(`Vis${sfx}g`, await convite('G'))
+  for (const x of [B, C]) {
+    await q("INSERT INTO player_unlocks (player_id, flag, source) VALUES ($1, 'galo_casa', 'owner') ON CONFLICT DO NOTHING", [x.id])
+    await q("INSERT INTO casa_visitas (player_id, npc, resultado) VALUES ($1, 'catedral', 'atendeu')", [x.id])
+  }
+  const de = (x) => x.req('POST', '/api/catedral', { action: 'fragmento' })
+  // o Anfitrião olha e pega o dele sem tirar o dos jogadores
+  await q("UPDATE players SET role = 'anfitriao' WHERE id = $1", [C.id])
+  assert((await de(C)).json.novo === true, 'Anfitrião pega')
   const pega = () => A.req('POST', '/api/catedral', { action: 'fragmento' })
   const tem = async () => Number((await q("SELECT COALESCE(SUM(quantity), 0) AS n FROM player_items WHERE player_id = $1 AND item_key = 'grande_fragmento_arcano'", [A.id]))[0].n)
   const antes = await tem()
@@ -262,8 +273,17 @@ await test('Catedral: o Grande Fragmento atrás da coluna sai uma vez só, e só
   assert((await A.get('/api/catedral')).json.fragmento === false, 'sem a Catedral nem aparece')
   await q("INSERT INTO casa_visitas (player_id, npc, resultado) VALUES ($1, 'catedral', 'atendeu')", [A.id])
   assert((await A.get('/api/catedral')).json.fragmento === true, 'está lá')
-  const dois = await Promise.all([pega(), pega()])
-  assert(dois.every((r) => r.status === 200) && dois.filter((r) => r.json.novo).length === 1, JSON.stringify(dois.map((r) => r.json)))
+  const [a1, a2] = await Promise.all([pega(), pega()])
+  assert([a1, a2].every((r) => r.status === 200) && [a1, a2].filter((r) => r.json.novo).length === 1, JSON.stringify([a1.json, a2.json]))
+  assert((await B.get('/api/catedral')).json.fragmento === false, 'para o segundo jogador nem aparece')
+  const tarde = await de(B)
+  assert(tarde.status === 200 && tarde.json.novo === false && tarde.json.levado === true, `quem chega depois: ${tarde.text}`)
+  // dois jogadores no mesmo instante: só um leva
+  await q("UPDATE item_ledger SET idem_key = 'velho:' || id || ':' || idem_key WHERE idem_key LIKE 'catedral:fragmento-escondido:%' AND player_id = $1", [A.id])
+  await q("UPDATE players SET role = 'player' WHERE id = $1", [C.id])
+  await q("UPDATE item_ledger SET idem_key = 'velho:' || id || ':' || idem_key WHERE idem_key LIKE 'catedral:fragmento-escondido:%'")
+  const juntos = await Promise.all([de(B), de(C)])
+  assert(juntos.filter((r) => r.json.novo).length === 1 && juntos.filter((r) => r.json.levado).length === 1, `juntos: ${JSON.stringify(juntos.map((r) => r.json))}`)
   assert((await pega()).json.novo === false, 'de novo não')
   assert((await tem()) === antes + 1, 'um só na mochila')
   assert((await A.get('/api/catedral')).json.fragmento === false, 'sumiu')
