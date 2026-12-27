@@ -816,8 +816,10 @@
       // o lugar está fora do quadro: a seta diz para que lado. Com folga de 12 px na volta, para não ir e vir; ao trocar de lugar, a placa nasce no novo em vez de pular
       { const m = (a + c) / 2, era = el.dataset.alem, al = !saida ? '' : m > camX + VW - (era === 'd' ? 18 : 6) ? 'd' : m < camX + (era === 'e' ? 18 : 6) ? 'e' : ''; if (era !== al) { el.dataset.alem = al; if (era !== undefined && CID === 'sala' && !calmo.matches && el.animate) el.animate([{ opacity: 0 }, {}], { duration: 180, easing: 'ease-out' }) } }
     }
-    // um aviso no topo não apaga o caminho: as fileiras (e as placas presas na borda) descem para baixo dele
+    // um aviso no topo não apaga o caminho: as fileiras (e toda placa com nome) descem para baixo dele
     const mr = mundo.getBoundingClientRect(), avs = [...document.querySelectorAll('#toasts > *')].map(t => t.getBoundingClientRect()).filter(t => t.width).map(t => [t.left - mr.left, t.top - mr.top, t.right - mr.left, t.bottom - mr.top]);
+    const sobAviso = (a, c) => Math.max(0, ...avs.filter(t => a < t[2] && c > t[0]).map(t => t[3] + 2));
+    if (CID === 'sala' && avs.length) for (const el of marcas.children) { const q = el._r; if (!q || el.classList.contains('muda')) continue; const d = sobAviso(q[0], q[2]) + 4 - q[1]; if (d > 0 && sobAviso(q[0], q[2])) { el._r = [q[0], q[1] + d, q[2], q[3] + d]; el.style.transform = `translate(${Math.round((q[0] + q[2]) / 2)}px,${Math.round(q[3] + d)}px)` } }
     // na sala pelo celular, os destinos fora do quadro ficam em fileiras no topo, e a cena guarda as placas do que se vê
     if (CID === 'sala' && innerWidth <= 760) {
       const todas = [...marcas.children].filter(e => e._r), l = todas.filter(e => e.dataset.alem), vistas = todas.filter(e => !e.dataset.alem && !e.classList.contains('fora')), W = VW * ES, VAO = matchMedia('(pointer:coarse)').matches ? 16 : 6;   // para o dedo, mais espaço entre as fileiras
@@ -828,12 +830,11 @@
           for (let n = 0; n < 4; n++) { const r = em(); if (!(u > 6 && u + w > W * .66) && !vistas.some(o => r[0] < o._r[2] + 6 && r[2] > o._r[0] - 6 && r[1] < o._r[3] + 6 && r[3] > o._r[1] - 6)) break; u = 6; y += h + VAO }
           const r = em(); e._r = r; e.style.transform = `translate(${Math.round(r[0] + w / 2)}px,${Math.round(r[3])}px)`; u += w + 6 } }
     }
-    else if (CID === 'sala' && avs.length) for (const el of marcas.children) { const q = el._r, o = OBJ[el.dataset.o], v = q && o && (el.dataset.alem || o.fixa || o.vai) && avs.find(t => q[0] < t[2] && q[2] > t[0] && q[1] < t[3] + 6 && q[3] > t[1] - 6); if (v) { const d = v[3] + 6 - q[1]; el._r = [q[0], q[1] + d, q[2], q[3] + d]; el.style.transform = `translate(${Math.round((q[0] + q[2]) / 2)}px,${Math.round(q[3] + d)}px)` } }
     // o lugar fora do quadro cede: a etiqueta dele sobe (ou desce) até não encostar em nenhuma outra
     const vis = [...marcas.children].filter(e => e._r && !e.classList.contains('fora')), bate = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] + 6 && a[3] > b[1] - 6;
     for (const el of vis) { if (!el.dataset.alem && !(el.dataset.o === 'mesinha' && !el.classList.contains('on'))) continue;   // o telefone, sempre com nome, também cede à placa de quem está perto
       for (const o of vis) { if (o === el || (o.dataset.alem && vis.indexOf(o) > vis.indexOf(el)) || !bate(el._r, o._r)) continue;
-        const [a, , c] = el._r, h = el.offsetHeight || 28, cima = o._r[1] - 6, y = cima - h > sobHud(a, c) + 4 ? cima : o._r[3] + 6 + h; el._r = [a, y - h, c, y]; el.style.transform = `translate(${Math.round((a + c) / 2)}px,${Math.round(y)}px)` } }
+        const [a, , c] = el._r, h = el.offsetHeight || 28, cima = o._r[1] - 6, y = cima - h > Math.max(sobHud(a, c), sobAviso(a, c)) + (avs.length ? 1 : 4) ? cima : o._r[3] + 6 + h; el._r = [a, y - h, c, y]; el.style.transform = `translate(${Math.round((a + c) / 2)}px,${Math.round(y)}px)` } }
     // debaixo de um aviso a etiqueta espera a vez
     const T = [...document.querySelectorAll('#toasts > *')].map(t => t.getBoundingClientRect()), m = mundo.getBoundingClientRect(); for (const el of marcas.children) { const q = el._r; el.classList.toggle('tapa', !!q && T.some(t => t.width && bate([q[0] + m.left, q[1] + m.top, q[2] + m.left, q[3] + m.top], [t.left, t.top, t.right, t.bottom]))) }
     marcasSob();
