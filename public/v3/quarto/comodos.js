@@ -168,7 +168,7 @@
         g.globalCompositeOperation = 'source-over';
       },
       frente(g, t, vivo) {
-        COMODOS_FX.velas(g, t, vivo, window.DECORA && DECORA.tem('telefone') ? this.velas.filter(v => v[0] < 295 || v[0] > 322) : this.velas, 22, .13);   // o telefone toma o lugar do castiçal da mesinha
+        COMODOS_FX.velas(g, t, vivo, window.DECORA && DECORA.tem('telefone') ? this.velas.filter(v => v[0] < 295 || v[0] > 322).map(v => v[0] === 464 && DECORA.tem('poltrona-de-veludo') ? [467, 242] : v) : this.velas, 22, .13);   // o telefone toma o lugar do castiçal da mesinha
         if (vivo) COMODOS_FX.pisca(g, t, ESTRELAS);
       },
       // perto da lareira o fogo esquenta quem está na sala; subindo a escada ou entrando na passagem, escurece

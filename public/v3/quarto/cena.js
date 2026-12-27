@@ -310,7 +310,7 @@
       const q = $('#tempoQ'); q.classList.remove('sobe'); void q.offsetWidth; q.classList.add('sobe');
     },
     tempoCai: () => { seguraTempo = false; pintaTempo(); const q = $('#tempoQ'); q.classList.remove('cai', 'sobe'); void q.offsetWidth; q.classList.add('cai') },
-    senta: async () => { await jogadorVai([DECORA.tem('poltrona-de-veludo') ? [340, 262] : [368, 246]], 2) },   // perto da poltrona
+    senta: async () => { await jogadorVai([DECORA.tem('poltrona-de-veludo') ? [372, 262] : [368, 246]], 2) },   // perto da poltrona
     escurece: () => escuro(.6, 1600),
     sonho: () => apaga(1, 1600),
     campainha: async () => { apaga(0, 900); somCena.campainha(); await espera(700); vira(1) },
@@ -613,7 +613,7 @@
   let entrou = false;
   // o telefone só existe para quem já pode receber visitas: vira a mesinha do candelabro em objeto de uso
   let decoBloq = [];
-  const decora = () => { if (CID !== 'sala') return; BLOQ = BLOQ.filter(b => !decoBloq.includes(b)); decoBloq = DECORA.bloq(); { const v = C.bloq.find(b => b[0] === 384 && b[1] === 250); if (v) { BLOQ = BLOQ.filter(b => b !== v); decoBloq.push(DECORA.tem('poltrona-de-veludo') ? [440, 250, 482, 268] : v) } } BLOQ.push(...decoBloq); DECORA.carrega() };
+  const decora = () => { if (CID !== 'sala') return; BLOQ = BLOQ.filter(b => !decoBloq.includes(b)); decoBloq = DECORA.bloq(); { const v = C.bloq.find(b => b[0] === 384 && b[1] === 250); if (v) { BLOQ = BLOQ.filter(b => b !== v); if (!DECORA.tem('poltrona-de-veludo')) decoBloq.push(v) } } BLOQ.push(...decoBloq); DECORA.carrega() };
   addEventListener('decoracoes', () => { decora(); grade(); if (CID === 'sala' && !livre(P.x, P.y) && !P.auto) { [P.x, P.y] = [270, 226]; J.x = P.x; J.y = P.y } quadroAnt = ''; ANIMA.acorda() });
   const aparelho = () => { decora(); if (CID === 'sala' && VISITANTES.D) OBJ.mesinha = { ...OBJ.mesinha, ancora: [310, 124], rot: 'Telefone', n: 'o telefone', acao: 'Usar o telefone', ir: 'Ir até o telefone', marca: true, abre: 'telefone' } };
   // as etiquetas sobre os objetos e os botões "ir direto" (refeitos quando alguém chega à sala ou vai embora)
@@ -737,7 +737,7 @@
     for (const n of Object.values(NPC)) if (n.folha && !n.oculto) fila.push({ y: n.ator.y, f: () => { g.globalAlpha = n.alfa ?? 1; pinta(n.ator, n.folha, n.pes, n.ator.x, n.ator.y); g.globalAlpha = 1 } });
     // os móveis que ficam na frente de quem passa atrás deles: redesenha só os pedaços do móvel, na ordem certa
     for (const m of C.frenteDe || []) fila.push({ y: m.base, f: () => { for (const r of m.rects) { const [a, b, c, e] = r; if (CID === 'sala' && DECORA.some(r)) continue; g.drawImage(fundo, a, b, c - a, e - b, a, b, c - a, e - b) } } });
-    if (CID === 'sala') fila.push(...DECORA.fila(g, t, vivo, P));
+    if (CID === 'sala') fila.push(...DECORA.fila(g, t, vivo));
     fila.sort((a, b) => a.y - b.y).forEach(q => q.f());
     if (FOLHA && brilho > 0) { brilho = Math.max(0, brilho - 1.1 * DT); if (vivo) for (let k = 0; k < 2; k++) faisca.push({ x: P.x - 14 + Math.random() * 28, y: P.y - PES[P.r] + 20 + Math.random() * 70, v: 1 }) }
     // faíscas (ao trocar de aparência ou de roupa)

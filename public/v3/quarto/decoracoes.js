@@ -3,18 +3,18 @@
 window.DECORA = (() => {
   // [x, y] do desenho na sala; `base`: até onde vai no chão; `bloq`: o que não se atravessa
   const D = {
-    prateleira: { p: [313, 90] }, telefone: { p: [289, 112] }, 'chao-poltrona': { p: [383, 192] },
+    prateleira: { p: [313, 90] }, telefone: { p: [289, 112] }, 'chao-poltrona': { p: [376, 192] }, 'mesinha-lampiao': { p: [439, 230], base: 298, bloq: [446, 282, 484, 300] },   // a mesinha vem para a frente junto com a poltrona de veludo
     'mascara-de-porcelana': { p: [175, 33] }, 'relogio-de-parede': { p: [287, 30] }, 'cruz-de-madeira': { p: [90, 47] }, 'replica-de-espada': { p: [326, 32] },
-    'vaso-de-flores-artificiais': { p: [125, 95] }, 'coroa-de-espinhos': { p: [318, 76], prat: true }, 'incensario-de-bronze': { p: [360, 63], prat: true },
-    'estatua-de-orangotango': { p: [455, 256], base: 329, bloq: [461, 314, 503, 330] },   // no pedestal, no canto
+    'vaso-de-flores-artificiais': { p: [129, 95] }, 'coroa-de-espinhos': { p: [318, 76], prat: true }, 'incensario-de-bronze': { p: [360, 63], prat: true },
+    'estatua-de-orangotango': { p: [132, 258], base: 331, bloq: [145, 316, 189, 332] },   // no pedestal, ao lado da TV
     'tabuleiro-de-xadrez': { p: [50, 227] },
-    'poltrona-de-veludo': { p: [366, 208], base: 318, bloq: [372, 296, 434, 320] },        // de lado, virada para a TV
+    'poltrona-de-veludo': { p: [396, 169], base: 276, bloq: [402, 228, 458, 278] },        // de lado, virada para a TV, atrás da mesinha
     'televisao-de-tubo': { p: [196, 275], base: 338, bloq: [208, 320, 270, 341] },        // de costas, junto da quarta parede
     'maquina-de-fliperama': { p: [80, 106], base: 187, bloq: [90, 172, 132, 188] },       // entre a porta e a janela
   };
   const img = {}, pega = id => img[id] ||= Object.assign(new Image(), { src: `/v3/quarto/decoracoes/${id}.webp` });
   const pronta = id => { const i = pega(id); return i.complete && i.naturalWidth ? i : null };
-  const postas = () => { const d = VISITANTES.D; if (!d) return []; const l = d.decoracoes.filter(x => x.posta && D[x.id]).map(x => x.id); return [...(l.some(id => D[id].prat) ? ['prateleira'] : []), ...(l.includes('poltrona-de-veludo') ? ['chao-poltrona'] : []), 'telefone', ...l] };
+  const postas = () => { const d = VISITANTES.D; if (!d) return []; const l = d.decoracoes.filter(x => x.posta && D[x.id]).map(x => x.id); return [...(l.some(id => D[id].prat) ? ['prateleira'] : []), ...(l.includes('poltrona-de-veludo') ? ['chao-poltrona', 'mesinha-lampiao'] : []), 'telefone', ...l] };
   const poe = (g, id) => { const i = pronta(id); if (i) g.drawImage(i, D[id].p[0], D[id].p[1]) };
   const halo = (g, x, y, r, cor, a) => { g.globalCompositeOperation = 'lighter'; const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${cor},${a.toFixed(3)})`); q.addColorStop(1, `rgba(${cor},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalCompositeOperation = 'source-over' };
   const acaso = n => { const s = Math.sin(n * 127.1) * 43758.5; return s - Math.floor(s) };
@@ -22,7 +22,7 @@ window.DECORA = (() => {
   const VIDA = {
     'relogio-de-parede': (g, t) => { const a = Math.sin(t / 480) * .34, x = 301.5 + Math.sin(a) * 15, y = 58 + Math.cos(a) * 12; g.fillStyle = '#2a0f0c'; g.fillRect(293, 62, 17, 13); g.fillStyle = '#8a5a26'; for (let k = 4; k < 12; k += 1) g.fillRect(Math.round(301 + Math.sin(a) * k), 58 + k, 1, 1); g.fillStyle = '#c98a3a'; g.fillRect(Math.round(x) - 2, Math.round(y), 4, 4); g.fillStyle = '#ffdf96'; g.fillRect(Math.round(x) - 1, Math.round(y) + 1, 1, 1) },
     'incensario-de-bronze': (g, t) => { for (let k = 0; k < 5; k++) { const u = (t / 3800 + k / 5) % 1, y = 76 - u * 15, x = 372 + Math.sin(u * 6 + k * 2 + t / 1500) * (1.5 + u * 4); g.fillStyle = `rgba(236,214,196,${(.3 * (1 - u)).toFixed(3)})`; g.fillRect(Math.round(x), Math.round(y), u > .5 ? 3 : 2, 2) } },
-    'poltrona-de-veludo': (g, t, v) => { const n = v ? Math.sin(t / 900) * .02 : 0; halo(g, 377, 222, 42, '255,170,80', .18 + n); halo(g, 380, 270, 30, '255,150,70', .09 + n) },
+    'poltrona-de-veludo': (g, t, v) => { const n = v ? Math.sin(t / 900) * .02 : 0; halo(g, 407, 183, 42, '255,170,80', .18 + n); halo(g, 408, 236, 30, '255,150,70', .09 + n) },
     // de costas para quem joga: a imagem não se vê, só o clarão frio que ela joga no tapete
     'televisao-de-tubo': (g, t, v) => {
       const q = Math.floor(t / 130), c = v && acaso(Math.floor(t / 2600)) > .72 && t % 2600 < 190 ? 0 : 1, f = (v ? acaso(q) * .07 : .03) * c;   // de vez em quando a imagem cai e o clarão some
@@ -43,11 +43,10 @@ window.DECORA = (() => {
     bloq: () => postas().filter(id => D[id].bloq).map(id => D[id].bloq),
     // parede e mesas primeiro; as de chão entram na fila de quem está mais embaixo na tela
     parede(g, t, vivo) { for (const id of postas()) if (!D[id].base) { poe(g, id); if (vivo && VIDA[id] && pronta(id)) VIDA[id](g, t, vivo) } },
-    fila: (g, t, vivo, P) => postas().filter(id => D[id].base).map(id => ({ y: D[id].base, f: () => { const [x, y] = D[id].p, i = pronta(id), some = P && i && id === 'poltrona-de-veludo' && P.y < D[id].base && P.y > y + 50 && P.x > x + 4 && P.x < x + i.width - 6; g.globalAlpha = some ? .55 : 1; poe(g, id); g.globalAlpha = 1;   // quem passa atrás da poltrona continua à vista
-      if (VIDA[id] && pronta(id)) VIDA[id](g, t, vivo) } })),
+    fila: (g, t, vivo) => postas().filter(id => D[id].base).map(id => ({ y: D[id].base, f: () => { poe(g, id);if (VIDA[id] && pronta(id)) VIDA[id](g, t, vivo) } })),
     tem: id => postas().includes(id),
     // o móvel antigo que a decoração substitui não volta a ser desenhado por cima de quem passa
-    some: r => r[0] < 438 && postas().includes('poltrona-de-veludo'),
+    some: () => postas().includes('poltrona-de-veludo'),
     chave: () => postas().filter(pronta).join(),
   };
 })();
