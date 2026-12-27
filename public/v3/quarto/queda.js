@@ -141,14 +141,31 @@ window.QUEDA = (() => {
       return assenta(c);
     }
     const f1 = caindo(5, 0, [118, 150], [70, 104], [24, 6], [-10, 14]), f2 = caindo(6, 1, [66, 98], [122, 158], [8, -14], [-26, -4]), f3 = caindo(5, 2, [140, 112], [138, 108], [30, 12], [-30, -12]);
-    /* curvada sobre a argola do alçapão, de perfil: o tronco tomba no quadril, a cabeça vai junto e o braço estica até ela */
-    function puxa(n, bx, by) {
-      const [c, g] = tela(112, 96); g.drawImage(parte(4, 2, CINT - 1, 96), 0, 0);
-      const r = n * Math.PI / 180, ox = 40 + Math.sin(r) * 20, oy = CINT + 1 - Math.cos(r) * 20, a = Math.atan2(-(bx - ox), by - oy) * 180 / Math.PI;
-      roda1(g, parte(4, 2, OMBRO - 1, CINT + 3), 40, CINT + 1, n, 40, CINT + 1); g.drawImage(cabeca(4, 2), Math.round(Math.sin(r) * 26) , Math.round((1 - Math.cos(r)) * 26) + 2);
-      membro(g, bra[0][1], ox, oy, a, a); return c;
+    /* as poses do alçapão. Braço de dois pedaços que chega aonde se pede; costas em curva, com as costas da roupa vistas de lado */
+    const alcanca = (g, br, sx, sy, mx, my, dob = 1) => {
+      const l1 = 11, l2 = 13, dx = mx - sx, dy = my - sy, d = Math.max(4, Math.min(l1 + l2 - .5, Math.hypot(dx, dy))), base = Math.atan2(-dx, dy), a = Math.acos(lim((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)) * dob, r1 = base + a, ex = sx - Math.sin(r1) * l1, ey = sy + Math.cos(r1) * l1;
+      membro(g, br, sx, sy, r1 * 180 / Math.PI, Math.atan2(-(mx - ex), my - ey) * 180 / Math.PI);
+    };
+    const escurece = (c, n) => { const g = c.getContext('2d'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(20,8,8,${n})`; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; return c };
+    // de perfil, as duas mãos na argola. qx, qy: o quadril; n0, n1: o tombo das costas embaixo e em cima; col: olhos abertos (4) ou apertados (6)
+    function puxa(col, qx, qy, n0, n1, mx, my, dob) {
+      const [c, g] = tela(112, 96), r0 = n0 * Math.PI / 180, r1 = n1 * Math.PI / 180, mxX = qx + Math.sin(r0) * 11, mxY = qy - Math.cos(r0) * 11, ox = mxX + Math.sin(r1) * 11, oy = mxY - Math.cos(r1) * 11;
+      const T = tronco(3), meia = (y0, y1) => { const [k, h] = tela(80, 96); h.drawImage(T, 32, y0, 19, y1 - y0, 33, y0, 14, y1 - y0); return k };
+      const [f, h] = tela(112, 96); alcanca(h, bra[0][1], ox + 1, oy + 4, mx + 3, my - 1, dob); g.drawImage(escurece(f, .28), 0, 0);
+      const joelho = (tx, ty) => { const dx = tx - qx, dy = ty - qy, d = Math.min(21.5, Math.hypot(dx, dy)), a = Math.acos(d / 22), b = Math.atan2(dx, dy) + a; return [qx + Math.sin(b) * 11, qy + Math.cos(b) * 11] };   // o joelho sempre dobra para a frente
+      const L = [47, 88], N = [35, 88]; pecas(g, [[[[qx + 1, qy], joelho(...L), L], 5, 3.7]], true); sapato(g, L[0], true); pecas(g, [[[[qx, qy], joelho(...N), N], 5.4, 3.9]]); sapato(g, N[0]);
+      roda1(g, meia(CINT - 13, CINT + 2), qx, qy, n0, 40, CINT); roda1(g, meia(OMBRO - 1, CINT - 9), mxX, mxY, n1, 40, CINT - 11);
+      g.drawImage(cabeca(col, 2), Math.round(ox - 40 + Math.sin(r1) * 3), Math.round(oy - OMBRO + 2)); alcanca(g, bra[0][0], ox, oy + 5, mx, my, dob); return c;
     }
-    POSE = { puxa: [puxa(40, 72, 69), puxa(33, 72, 66)], passo: q(1, 3)[0], abre: tropeca(), mergulho: [.35, .65, .85, 1].map(mergulha), cai: [0, 1, 2, 3, 4, 5, 6, 7].map(n => gira([f1, f2, f3][(n >> 1) % 3], n)), deita: deita(6), deitaAbre: deita(4), levanta: senta(4, .5), senta: senta(4), sentaPisca: senta(6) }; return POSE;
+    /* agachada sobre o rolo, as duas mãos nele. frente: de quem o traz de volta, vista de frente; n: o pé que avança */
+    function empurra(frente, n) {
+      const [c, g] = tela(112, 96), l = frente ? 0 : 3, B = bra[frente ? 0 : 1], q = frente ? 80 : 79, o = frente ? 64 : 56, my = frente ? 93 : 82, sobe = [n === 1 ? 2 : 0, n === 2 ? 2 : 0], sap = [parte(4, l, SAP, 96, 28, 40), parte(4, l, SAP, 96, 41, 54)];
+      const bracos = () => { alcanca(g, B[0], 32, o + 5, frente ? 31 : 24, my, frente ? .5 : 1); alcanca(g, B[1], 50, o + 5, frente ? 50 : 58, my, frente ? -.5 : -1) };
+      pecas(g, [[[[37, q], [31, q + 3], [34, 88 - sobe[0]]], 5, 4], [[[45, q], [51, q + 3], [47, 88 - sobe[1]]], 5, 4]]); calca(g, sap[0], [34, 88 - sobe[0]], 6); calca(g, sap[1], [47, 88 - sobe[1]], -6);
+      if (!frente) bracos(); g.drawImage(tronco(l), 0, OMBRO - 1, 80, CINT - OMBRO + 2, 0, o, 80, q - o + 3); if (frente) bracos();
+      g.drawImage(cabeca(n === 1 ? 6 : 4, l), 0, o - OMBRO + 3 + (n ? 1 : 0)); return c;
+    }
+    POSE = { pega: puxa(4, 30, 77, 40, 62, 71, 65, 1), puxa: [puxa(6, 32, 71, 30, 52, 71, 61, 1), puxa(6, 31, 71, 28, 50, 70, 61, 1)], tranco: puxa(4, 31, 74, 34, 56, 71, 63, 1), empurra: [0, 1, 0, 2].map(n => empurra(false, n)), traz: [0, 1, 0, 2].map(n => empurra(true, n)), passo: q(1, 3)[0], abre: tropeca(), mergulho: [.35, .65, .85, 1].map(mergulha), cai: [0, 1, 2, 3, 4, 5, 6, 7].map(n => gira([f1, f2, f3][(n >> 1) % 3], n)), deita: deita(6), deitaAbre: deita(4), levanta: senta(4, .5), senta: senta(4), sentaPisca: senta(6) }; return POSE;
   }
 
   /* ---------- o filme: o que cobre a cena inteira ---------- */
