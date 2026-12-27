@@ -187,10 +187,10 @@ window.CEU = (() => {
   }
 
   function abre({ folha, fecha, comodo, hora = agora(), horas }) {
-    const T = HORAS[hora], deNoite = hora === 'noite';
+    const T = HORAS[hora], deNoite = hora === 'noite', hm = horas || momento();   // céu e relógios ficam na hora em que a janela abriu
     const ogiva = comodo === 'sala';   // a janela da sala termina em ponta; a do quarto é redonda
-    const v = document.createElement('div'); v.className = 'ceu-j'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'O céu pela janela'); if (deNoite) v.setAttribute('aria-describedby', 'ceuFala');
-    v.innerHTML = `<canvas role="img" aria-label="${T.diz}"></canvas><div class="ceu-cx${deNoite ? '' : ' so'}">${deNoite ? `<p id="ceuFala">${FALA}</p>` : ''}<button type="button" class="ceu-b">Sair da janela</button></div>`;
+    const v = document.createElement('div'); v.className = 'ceu-j'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'O céu pela janela'); v.setAttribute('aria-describedby', deNoite ? 'ceuCv ceuFala' : 'ceuCv');
+    v.innerHTML = `<canvas id="ceuCv" role="img" aria-label="${T.diz}"></canvas><div class="ceu-cx${deNoite ? '' : ' so'}">${deNoite ? `<p id="ceuFala">${FALA}</p>` : ''}<button type="button" class="ceu-b">Sair da janela</button></div>`;
     document.body.append(v); document.body.classList.add('janela'); const cv = v.querySelector('canvas'), g = cv.getContext('2d'), fora = ['#palco', '.barra-q', '#ctl', '#atalhos'].map(q => document.querySelector(q)).filter(Boolean); fora.forEach(n => { n.inert = true });
     let W, H, P, BT, C, L, D, M, B, N = [], hz, vw = 0, vh = 0, tR = 0, aberto = 0, lx, ly, fim = false, id = 0, ult = 0; const t0 = performance.now();
     function mede() {
@@ -211,7 +211,7 @@ window.CEU = (() => {
       g.drawImage(D.c, 0, 0);
       for (const [x, y, w, h, f] of D.luzes) { const k = vivo && f > .8 ? .75 + .25 * Math.sin(t / 300 + f * 40) : 1; g.fillStyle = `rgba(255,${176 + (f * 40 | 0)},92,${(k * .92).toFixed(2)})`; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(255,150,60,.13)'; g.fillRect(x - 1, y - 1, w + 2, h + 2) }
       // os relógios das torres marcam a hora de Brasília: o ponteiro grande em doze posições, o pequeno na hora
-      if (D.relogios.length) { const [h, m] = horas || momento(), pt = (x, y, a, l) => { for (let k = 0; k <= l; k++) g.fillRect(x + Math.round(Math.sin(a) * k), y - Math.round(Math.cos(a) * k), 1, 1) }; for (const [x, y, q] of D.relogios) { g.fillStyle = q; pt(x, y, Math.round(m / 5) * Math.PI / 6, 3); pt(x, y, Math.round((h % 12) + m / 60) * Math.PI / 6, 2) } }
+      if (D.relogios.length) { const [h, m] = hm, pt = (x, y, a, l) => { for (let k = 0; k <= l; k++) g.fillRect(x + Math.round(Math.sin(a) * k), y - Math.round(Math.cos(a) * k), 1, 1) }; for (const [x, y, q] of D.relogios) { g.fillStyle = q; pt(x, y, Math.round(m / 5) * Math.PI / 6, 3); pt(x, y, Math.round((h % 12) + m / 60) * Math.PI / 6, 2) } }
       for (const [x, y, f] of D.fumo) for (let k = 0; k < 6; k++) { const u = ((vivo ? t / 5200 : .4) + k / 6 + f) % 1; g.fillStyle = `rgba(${T.fumo},${(.26 * (1 - u)).toFixed(2)})`; g.fillRect(Math.round(x + Math.sin(u * 5 + f * 9) * 2 + u * 7), Math.round(y - 2 - u * 17), u > .4 ? 3 : 2, 2) }
       g.drawImage(M, 0, 0);
       // você, de costas, encostado no parapeito: a lua pega no lado esquerdo do cabelo
@@ -220,42 +220,60 @@ window.CEU = (() => {
     const roda = a => { if (fim) return; if (a - ult > 66) { ult = a; pinta(a) } if (!calmo.matches) id = requestAnimationFrame(roda) };
     const sai = () => { if (fim) return; fim = true; cancelAnimationFrame(id); clearTimeout(tR); solta(); removeEventListener('resize', torna); document.removeEventListener('keydown', tk, true); SOM.tocar('fecha', .4); v.classList.remove('on'); setTimeout(() => v.remove(), calmo.matches ? 0 : 320); document.body.classList.remove('janela'); fora.forEach(n => { n.inert = false }); fecha() };
     const torna = () => { clearTimeout(tR); tR = setTimeout(() => { if (v.clientWidth === vw && v.clientHeight === vh) return; mede(); pinta(performance.now()) }, 150) }, tk = e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); else if (['Escape', 'e', 'E'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) sai() } else if (e.key === 'Tab') { e.preventDefault(); b.focus() } }, solta = SIS.camada(sai), b = v.querySelector('button');
-    mede(); pinta(performance.now()); addEventListener('resize', torna); document.addEventListener('keydown', tk, true); b.onclick = e => { if (e.detail && performance.now() - aberto < 400) return; sai() };   // o segundo toque de um toque duplo não fecha
-    SOM.tocar('abre', .4); void v.offsetWidth; v.classList.add('on'); aberto = performance.now(); b.focus({ preventScroll: true }); if (!calmo.matches) id = requestAnimationFrame(roda);
+    addEventListener('resize', torna); document.addEventListener('keydown', tk, true); b.onclick = e => { if (e.detail && performance.now() - aberto < 400) return; sai() };   // o segundo toque de um toque duplo não fecha
+    SOM.tocar('abre', .4); void v.offsetWidth; v.classList.add('on'); aberto = performance.now(); b.focus({ preventScroll: true });
+    // primeiro a janela responde ao toque; a paisagem é montada dois quadros depois
+    id = requestAnimationFrame(() => { id = requestAnimationFrame(a => { mede(); pinta(a); if (!calmo.matches) id = requestAnimationFrame(roda) }) });
   }
 
   /* as janelas pequenas, dentro dos cômodos: a arte de fundo é a da noite; nas outras horas o vidro (e só ele) recebe o céu
      da hora, atrás dos caixilhos, das velas e das árvores, e a claridade entra no cômodo */
+  // e: quanto do ponto é vidro; vela: o que fica na frente dele; facho: o sol no chão (de x0 a x1, de y0 a y1)
+  const lamina = (x, y, c) => { const d = Math.abs(x - c); return y < 127 && y > 49 && d <= 6 && (y >= 61 || d <= 6.4 * ((y - 49) / 12) ** .62) };
   const VIDROS = {
-    quarto: { q: [218, 33, 293, 107], raio: 60, sol: { amanhecer: [.2, .74], dia: [.24, .24], entardecer: [.74, .74] },
-      e: (x, y, r, v, b) => Math.hypot(x - 255, y - 69.5) < 37.5 && !(x > 252 && x < 257) && (b > r - 2 || x > 256 && x < 260 && r < 60 && Math.abs(y - 68) > 3 && Math.abs(y - 69.5) < 34 || r * .3 + v * .59 + b * .11 > 120 || x > 262 && x < 279 && y > 43 && y < 60) },
-    sala: { q: [28, 34, 164, 128], c: [146, 81], raio: 46, sol: { amanhecer: [.81, .52], dia: [.82, .3], entardecer: [.926, .34] },   // o vidro em leque da porta também
-      e: (x, y, r, v, b) => b > r + 8 || x > 148 && x < 163 && y > 57 && y < 71 && (r > 120 || r < 60) || (x > 130 && x < 144 || x > 148 && x < 162) && (y > 58 && y < 77 || y > 80 && y < 102 || y > 103 && y < 127) && r < 120 && !(r > 60 && v < r * .3) },
-    oficina: { q: [254, 60, 298, 107], raio: 44, sol: { amanhecer: [.24, .5], dia: [.24, .24], entardecer: [.76, .46] }, mata: { amanhecer: ['#4a3a5c', '#2f2744'], dia: ['#4f7060', '#33504a'], entardecer: ['#5a2f4a', '#371f38'] },
+    quarto: { q: [218, 33, 293, 107], raio: 60, claro: .95, fim: 1.04, sol: { amanhecer: [.2, .74], dia: [.24, .24], entardecer: [.74, .74] }, nuvens: [[.62, .16, 46], [.02, .86, 32], [.5, .44, 36]], facho: { x0: 230, x1: 282, y0: 160, y1: 236, abre: 13, forca: .34 },
+      e: (x, y, r, v, b) => Math.hypot(x - 255, y - 69.5) < 37.5 && !(x > 252 && x < 257) && !(y > 65 && y < 70) && (b > r - 2 || x > 256 && x < 260 && r < 60 && Math.abs(y - 69.5) < 34 || r * .3 + v * .59 + b * .11 > 120 || x > 262 && x < 279 && y > 43 && y < 60) },
+    sala: { q: [28, 34, 164, 128], c: [146, 81], raio: 46, claro: .86, fim: 1.3, sol: { amanhecer: [.8, .6], dia: [.8, .3], entardecer: [.8, .56] }, nuvens: [[.86, .22, 26], [.7, .62, 26], [.84, .8, 26], [.06, .08, 30]], facho: { x0: 134, x1: 160, y0: 178, y1: 226, abre: 6, forca: .2 },   // o vidro em leque da porta também
+      e: (x, y, r, v, b) => x < 120 || y < 49 ? b > r + 8 : (lamina(x, y, 137) || lamina(x, y, 155)) && !(y > 76 && y < 81) && !(y > 101 && y < 104),
+      vela: (x, y, r, v) => x > 151 && y > 94 && (r > 160 || r > 60 && v < r * .29) },
+    oficina: { q: [254, 60, 298, 107], raio: 44, claro: .92, fim: 1.04, sol: { amanhecer: [.24, .5], dia: [.24, .24], entardecer: [.76, .46] }, nuvens: [[.6, .12, 24], [.05, .4, 22]], mata: { amanhecer: ['#7a5f7e', '#3b3050'], dia: ['#7f9f93', '#3a5a50'], entardecer: ['#94505a', '#40233c'] },
       e: (x, y, r, v, b) => (x > 254 && x < 273 || x > 277 && x < 297) && (y > 60 && y < 82 || y > 84 && y < 107) && b > r - 6, arvore: (x, y, r, v, b) => y > 84 && b < 50 },
   };
+  const FACHO = { amanhecer: ['255,176,128', .5, 1], dia: ['255,214,150', .34, .8], entardecer: ['255,146,72', -.5, 1] };   // a cor, a inclinação e o comprimento
   const casa = (() => {
-    let V = null, FD, SW, SH, hora = 'noite', visto = -1e9, arte = null;
+    let V = null, FD, SW, SH, hora = 'noite', visto = -1e9, arte = null, raio = null;
+    const liso = (a, b, x) => { const t = lim((x - a) / (b - a)); return t * t * (3 - 2 * t) };
+    // o sol que entra: um losango que foge do sol, com a sombra do caixilho no meio
+    function chao() {
+      raio = null; const F = V.facho; if (!F) return; const [cor, inc, comp] = FACHO[hora], q = cor.split(',').map(Number), y1 = Math.round(F.y0 + (F.y1 - F.y0) * comp), c = document.createElement('canvas'); c.width = SW; c.height = SH; const g = c.getContext('2d'), im = g.createImageData(SW, SH), d = im.data, m = (F.x0 + F.x1) / 2;
+      for (let y = F.y0 - 3; y < y1 + 5; y++) for (let x = 0; x < SW; x++) {
+        const t = lim((y - F.y0) / (y1 - F.y0)), dx = (y - F.y0) * inc, e = F.x0 - F.abre * t + dx, f = F.x1 + F.abre * t + dx, k = liso(-3, 4, Math.min(x - e, f - x)) * liso(-3, 5, Math.min(y - F.y0, (y1 - y) * 1.2)); if (k <= 0) continue;
+        const cruz = 1 - .62 * (1 - liso(1, 2.6, Math.abs(x - m - dx))) - .62 * (1 - liso(1, 2.4, Math.abs(t - .46) * (y1 - F.y0))), i = (y * SW + x) * 4; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = 255 * F.forca * k * Math.max(.25, cruz) * (1 - t * .45);
+      }
+      g.putImageData(im, 0, 0); raio = c;
+    }
     function monta() {
-      arte = null; if (!V || hora === 'noite') return; const T = HORAS[hora], [x0, y0, x1, y1] = V.q, W = x1 - x0, H = y1 - y0, [sx, sy] = V.sol[hora], lx = Math.round(W * sx), ly = Math.round(H * sy), R = hora === 'dia' ? 4 : 5;
-      const c = ceuClaro(W, H, H * 1.04, T, lx, ly).c, g = c.getContext('2d', { willReadFrequently: true }); g.globalCompositeOperation = 'lighter'; const h = g.createRadialGradient(lx, ly, 0, lx, ly, R * 5); h.addColorStop(0, `rgba(${T.brilho},.5)`); h.addColorStop(1, `rgba(${T.brilho},0)`); g.fillStyle = h; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; g.drawImage(sol(R, T), lx - R, ly - R);
-      [[.62, .16, .62], [.02, .86, .44], [.5, .44, .5]].forEach(([u, v, k], n) => { const L = Math.round(Math.min(W, 76) * k), A = Math.max(6, Math.round(L * .36)), m = Math.hypot(lx - W * u, ly - H * v) || 1; g.drawImage(cumulo(L, A, T, (lx - W * u) / m, (ly - H * v) / m, T.semente + n), Math.round(W * u), Math.round(H * v)) });
-      const im = g.getImageData(0, 0, W, H), d = im.data, mata = V.mata && V.mata[hora].map(q => [1, 3, 5].map(i => parseInt(q.slice(i, i + 2), 16)));
+      arte = raio = null; if (!V || hora === 'noite') return; const T = HORAS[hora], [x0, y0, x1, y1] = V.q, W = x1 - x0, H = y1 - y0, [sx, sy] = V.sol[hora], lx = Math.round(W * sx), ly = Math.round(H * sy), R = hora === 'dia' ? 4 : 5; chao();
+      const c = ceuClaro(W, H, H * V.fim, T, lx, ly).c, g = c.getContext('2d', { willReadFrequently: true }); g.globalCompositeOperation = 'lighter'; const h = g.createRadialGradient(lx, ly, 0, lx, ly, R * 5); h.addColorStop(0, `rgba(${T.brilho},.5)`); h.addColorStop(1, `rgba(${T.brilho},0)`); g.fillStyle = h; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; g.drawImage(sol(R, T), lx - R, ly - R);
+      V.nuvens.forEach(([u, v, L], n) => { const A = Math.max(6, Math.round(L * .36)), m = Math.hypot(lx - W * u, ly - H * v) || 1; g.drawImage(cumulo(L, A, T, (lx - W * u) / m, (ly - H * v) / m, T.semente + n), Math.round(W * u), Math.round(H * v)) });
+      const im = g.getImageData(0, 0, W, H), d = im.data, mata = V.mata && V.mata[hora].map(q => [1, 3, 5].map(i => parseInt(q.slice(i, i + 2), 16))), px = (X, Y, f) => { const k = (Y * SW + X) * 4; return !!f && f(X, Y, FD[k], FD[k + 1], FD[k + 2]) };
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const X = x + x0, Y = y + y0, k = (Y * SW + X) * 4, r = FD[k], v = FD[k + 1], b = FD[k + 2], i = (y * W + x) * 4; if (!V.e(X, Y, r, v, b)) { d[i + 3] = 0; continue }
-        if (V.arvore && V.arvore(X, Y, r, v, b)) { const q = mata[nuvem(X / 3, Y / 3) > .5 ? 0 : 1]; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2] } else { const cor = Math.max(0, r - 30); if (b < r && r < 120) { d[i] = Math.min(255, d[i] + cor * .7); d[i + 1] = Math.min(255, d[i + 1] + cor * .2) } const f = Y - y0 < 2 ? .8 : .94; d[i] *= f; d[i + 1] *= f; d[i + 2] *= f }   // o reflexo da vela continua no vidro
+        const X = x + x0, Y = y + y0, i = (y * W + x) * 4; if (!px(X, Y, V.e) || px(X, Y, V.vela)) { d[i + 3] = 0; continue }
+        if (V.vela && (px(X - 1, Y, V.vela) || px(X + 1, Y, V.vela) || px(X, Y - 1, V.vela) || px(X, Y + 1, V.vela))) { d[i] = 34; d[i + 1] = 14; d[i + 2] = 16; continue }   // o contorno escuro da vela contra o céu
+        if (mata && px(X, Y, V.arvore)) [d[i], d[i + 1], d[i + 2]] = mata[1]; else if (mata && Y > 84 && Y > 90 + Math.abs((X + 5) % 9 - 4) * 1.6 + (X / 9 & 1) * 3) [d[i], d[i + 1], d[i + 2]] = mata[0];   // dois planos de pinheiros
+        else { d[i] *= V.claro; d[i + 1] *= V.claro; d[i + 2] *= V.claro }
       }
       g.putImageData(im, 0, 0); arte = c;
     }
     function ve() { const t = performance.now(); if (t - visto < 5000) return; visto = t; const h = CEU.agora(); if (h !== hora) { hora = h; monta() } }
     return {
       prepara(cid, fd, sw, sh) { V = VIDROS[cid] || null; FD = fd; SW = sw; SH = sh; hora = CEU.agora(); visto = performance.now(); monta() },
-      // o vidro e a claridade em volta dele; por baixo de quem anda no cômodo
+      // o vidro, a claridade em volta dele e o sol no chão; por baixo de quem anda no cômodo
       pinta(g) {
         ve(); if (!arte) return; const [x0, y0, x1, y1] = V.q, T = HORAS[hora], [x, y] = V.c || [(x0 + x1) / 2, (y0 + y1) / 2], R = V.raio * 1.5; g.drawImage(arte, x0, y0);
-        g.globalCompositeOperation = 'lighter'; const h = g.createRadialGradient(x, y, V.raio * .4, x, y, R); h.addColorStop(0, `rgba(${T.brilho},.17)`); h.addColorStop(1, `rgba(${T.brilho},0)`); g.fillStyle = h; g.fillRect(x - R, y - R, R * 2, R * 2); g.globalCompositeOperation = 'source-over';
+        g.globalCompositeOperation = 'lighter'; const h = g.createRadialGradient(x, y, V.raio * .4, x, y, R); h.addColorStop(0, `rgba(${T.brilho},.15)`); h.addColorStop(1, `rgba(${T.brilho},0)`); g.fillStyle = h; g.fillRect(x - R, y - R, R * 2, R * 2); if (raio) g.drawImage(raio, 0, 0); g.globalCompositeOperation = 'source-over';
       },
-      get noite() { return hora === 'noite' }, get brilho() { return HORAS[hora].brilho },
+      get noite() { return hora === 'noite' },
     };
   })();
   return { abre, agora, HORAS, casa };

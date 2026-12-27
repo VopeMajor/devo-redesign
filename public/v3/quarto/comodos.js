@@ -35,9 +35,7 @@
 
   /* ---------- o Quarto (sótão) ---------- */
   {
-    let luar = null, SOL = null, ESTRELAS = [];
-    // o mesmo desenho no chão, na cor do sol da hora
-    const facho = () => { if (CEU.casa.noite) return luar; const q = '' + CEU.casa.brilho; if (!SOL || SOL.q !== q) { SOL = document.createElement('canvas'); SOL.width = luar.width; SOL.height = luar.height; SOL.q = q; const z = SOL.getContext('2d'); z.drawImage(luar, 0, 0); z.drawImage(luar, 0, 0); z.globalCompositeOperation = 'source-in'; z.fillStyle = `rgb(${q})`; z.fillRect(0, 0, SOL.width, SOL.height) } return SOL };
+    let luar = null, ESTRELAS = [];
     const POEIRA = Array.from({ length: 7 }, () => ({ x: 236 + Math.random() * 40, y: 120 + Math.random() * 60, v: .8 + Math.random() * .8, f: Math.random() * 6 }));
     C.quarto = {
       k: 'Andar de cima', n: 'O seu quarto', titulo: 'O seu quarto',
@@ -74,7 +72,7 @@
       entrada: 'sala',
       velas: [[51, 124], [316, 123], [373, 123]],
       prepara(FD, SW, SH) {
-        CEU.casa.prepara('quarto', FD, SW, SH); SOL = null;
+        CEU.casa.prepara('quarto', FD, SW, SH);
         luar = document.createElement('canvas'); luar.width = SW; luar.height = SH;
         // o luar no chão: um trapézio que abre para baixo e para antes do tapete, cantos de baixo redondos, a cruz da janela
         const L = luar.getContext('2d'), im = L.createImageData(SW, SH), d = im.data, Y0 = 160, Y1 = 205;
@@ -100,7 +98,7 @@
       },
       // por baixo dos personagens: o luar (respira devagar) e a poeira que passa nele
       atras(g, t, vivo, DT) {
-        CEU.casa.pinta(g); g.globalAlpha = vivo ? .86 + .14 * Math.sin(t / 1300) : 1; g.drawImage(facho(), 0, 0); g.globalAlpha = 1;
+        CEU.casa.pinta(g); g.globalAlpha = vivo ? .86 + .14 * Math.sin(t / 1300) : 1; if (CEU.casa.noite) g.drawImage(luar, 0, 0); g.globalAlpha = 1;
         if (vivo) for (const p of POEIRA) {
           p.y -= p.v * DT * 6; p.x += Math.sin(t / 900 + p.f) * .05; if (p.y < 100) { p.y = 186; p.x = 236 + Math.random() * 40 }
           const a = p.y > 158 ? .35 : (p.y - 100) / 58 * .35; g.fillStyle = `rgba(200,214,255,${a.toFixed(3)})`; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
