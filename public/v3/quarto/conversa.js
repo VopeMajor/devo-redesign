@@ -102,6 +102,7 @@ window.CONVERSA = (() => {
 
     /* uma fala: o personagem da cena e o retrato dizem juntos, com o mesmo roteiro; o texto acompanha.
        Com reduzir movimento o texto aparece inteiro e não se espera a boca: "Continuar" segue de primeira. */
+    ctx.ler = t => lerAlto(t);
     let pulando = false, esperando = null, inicioFala = 0;
     async function diz(quem, t, quemNome, longe, pose) {
       t = tx(t);
@@ -109,7 +110,7 @@ window.CONVERSA = (() => {
       const nm = quemNome || (quem === 'eu' ? 'Você' : ctx.nome);
       nome.textContent = nm;
       caixa.dataset.quem = quem; retratoDe(longe ? null : quem, pose); inicioFala = performance.now();
-      lerAlto(`${nm}: ${t}`);
+      lerAlto(`${ctx.leNome && ctx.leNome[quem] || nm}: ${t}`);
       if (pensa(t)) { caixa.dataset.quem = 'pensa'; texto.innerHTML = `<i class="pen">${esc(t)}</i>`; return }
       const cena = ctx.falante[quem];
       const fala1 = (s, mostra) => {
@@ -242,6 +243,7 @@ window.CONVERSA = (() => {
     }
     async function passo(p, ultimo) {
       if (fechada) return;
+      sai.hidden = !!(ctx.semSair || p.semSair);
       if (p.fim) { ctx.saida = p.fim; fecha(); return }   // uma escolha que encerra a cena
       falando = true; pulando = false; segue.hidden = false; if (ctx.aoPasso) ctx.aoPasso(p); $('span', segue).textContent = 'Continuar';
       // o que acontece na sala começa junto com o texto; "Continuar" antes do fim adianta o movimento
@@ -295,9 +297,9 @@ window.CONVERSA = (() => {
       segue.hidden = true; clearTimeout(tEsc); escCaixa.inert = false; caixa.classList.add('escolhendo');   // a caixa cresce suave (grid 0fr→1fr)
       lista.innerHTML = ops.map((t, i) => `<li><button type="button" data-i="${i}"><kbd>${i + 1}</kbd><span>${pintaTexto(partes(tx(t)).map(s => [s, s]))}</span></button></li>`).join('');
       lista.dataset.n = ops.length; lista.setAttribute('aria-label', 'Escolha o que dizer');
-      lerAlto((antes ? antes + ' ' : '') + 'Escolha o que dizer.');
+      lerAlto((antes ? antes + ' ' : '') + (ctx.leEscolha ? ctx.leEscolha() + ' ' : '') + 'Escolha o que dizer.');
       const tLista = performance.now(), i = await new Promise(ok => { lista.onclick = e => { const b = e.target.closest('button'); if (b && performance.now() - tLista > 450) ok(+b.dataset.i) };   // o toque que passou a fala não responde pela pessoa
-        escolhe = ok; lista.querySelector('button').focus({ preventScroll: true }) });
+        escolhe = ok; if (ctx.leEscolha) { lista.tabIndex = -1; lista.focus({ preventScroll: true }) } else lista.querySelector('button').focus({ preventScroll: true }) });   // numa prova nenhuma resposta aparece realçada: pareceria dica
       escolhe = null; desarma(); if (fechada) return;
       segue.hidden = false; segue.focus({ preventScroll: true });   // o foco passa ao "Continuar" ANTES de a lista sumir
       SOM.tocar('confirma', .6); escCaixa.inert = true; caixa.classList.remove('escolhendo');

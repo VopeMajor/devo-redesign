@@ -6,25 +6,31 @@ window.TRONO = (() => {
   const { SOM, calmo } = SIS, W = 512, H = 341, PE = 296, BASE = '/v3/quarto/trono/';
   const VELAS = [[212, 228], [256, 228], [299, 228]], ORDEM = [2, 0, 1], OLHOS = [245, 67];   // a última a se apagar é a do meio
   let IM = null;
-  const traz = () => IM ||= (async () => {
+  const traz = () => IM ||= Promise.race([monta(), new Promise((_, erro) => setTimeout(() => erro(new Error('demorou')), 15000))]).catch(e => { IM = null; throw e });
+  async function monta() {
     const [aceso, apagado, demonio, chama, olhos] = await Promise.all(['aceso', 'apagado', 'demonio', 'chama', 'olhos'].map(async n => { const i = new Image(); i.src = `${BASE}${n}.webp`; await i.decode(); return i }));
     // a luz de cada vela: o que a sala acesa tem a mais que a apagada, repartido pela distância até a chama
     const tela = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c }, dados = i => { const x = tela().getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); return x.getImageData(0, 0, W, H) };
-    const A = dados(aceso).data, B = dados(apagado).data, luz = VELAS.map(() => new ImageData(W, H));
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const i = (y * W + x) * 4, p = VELAS.map(([vx, vy]) => 1 / ((x - vx) ** 2 + (y - vy + 10) ** 2 + 260)), s = p[0] + p[1] + p[2];
-      for (let k = 0; k < 3; k++) { const d = luz[k].data; for (let c = 0; c < 3; c++) d[i + c] = Math.max(0, A[i + c] - B[i + c]) * p[k] / s; d[i + 3] = 255 }
-    }
+    const A = dados(aceso).data, B = dados(apagado).data, luz = VELAS.map(() => new ImageData(W, H)), p = [0, 0, 0];
+    for (let y = 0; y < H; y++) { if (y % 40 === 39) await new Promise(ok => setTimeout(ok)); for (let x = 0; x < W; x++) {   // em faixas: a tela não engasga
+      const i = (y * W + x) * 4;
+      // a chama é desenhada à parte: no lugar dela fica a luz da parede ao lado, para nada sobrar no ar quando ela se apaga
+      const f = y >= 188 && y <= 228 ? VELAS.find(v => Math.abs(x - v[0]) <= 12) : null, m = f && (x - f[0] + 13) / 26, e = f && (y * W + f[0] - 13) * 4, r = f && (y * W + f[0] + 13) * 4;
+      const dy = (y - 218) ** 2 + 260; p[0] = 1 / ((x - 212) ** 2 + dy); p[1] = 1 / ((x - 256) ** 2 + dy); p[2] = 1 / ((x - 299) ** 2 + dy); const s = p[0] + p[1] + p[2];
+      for (let k = 0; k < 3; k++) { const d = luz[k].data; for (let c = 0; c < 3; c++) d[i + c] = (f ? Math.max(0, A[e + c] - B[e + c]) * (1 - m) + Math.max(0, A[r + c] - B[r + c]) * m : Math.max(0, A[i + c] - B[i + c])) * p[k] / s; d[i + 3] = 255 }
+    } }
     return { apagado, demonio, chama, olhos, luz: luz.map(d => { const c = tela(); c.getContext('2d').putImageData(d, 0, 0); return c }) };
-  })().catch(e => { IM = null; throw e });
+  }
 
   async function abre(onde) {
     const I = await traz();
     const el = document.createElement('div'); el.className = 'trono';
-    el.innerHTML = `<div class="tr-cena" aria-hidden="true"><canvas width="${W}" height="${H}"></canvas></div><div class="tr-noite" aria-hidden="true"></div><p class="tr-cap" aria-live="polite"></p>`;
+    el.innerHTML = `<div class="tr-cena" aria-hidden="true"><canvas width="${W}" height="${H}"></canvas></div><div class="tr-noite" aria-hidden="true"></div><p class="tr-cap" aria-live="polite"></p><button type="button" class="tr-segue" hidden>Continuar</button>`; el.tabIndex = -1;
     onde.append(el); const cv = el.querySelector('canvas'), g = cv.getContext('2d'), cena = el.querySelector('.tr-cena'), cap = el.querySelector('.tr-cap');
     g.imageSmoothingEnabled = false;
     const st = { sala: [0, 0, 900], dem: [0, 0, 1800], olho: [0, 0, 700], v: VELAS.map(() => ({ f: 0, alvo: 0, fumo: -1 })) };   // [valor, alvo, ms]
+    const SOMBRA = g.createLinearGradient(0, 175, 0, 235); SOMBRA.addColorStop(0, 'rgba(0,0,0,0)'); SOMBRA.addColorStop(1, 'rgba(0,0,0,.66)');
+    const [ox, oy] = [OLHOS[0] + 11.5, OLHOS[1] + 2], CLARAO = g.createRadialGradient(ox, oy, 2, ox, oy, 26); CLARAO.addColorStop(0, 'rgba(20,120,48,.34)'); CLARAO.addColorStop(1, 'rgba(20,120,48,0)');
     let raf = 0, ult = 0, vivo = true, alto = false, t0 = performance.now();
 
     /* ---------- câmera ---------- */
@@ -34,7 +40,7 @@ window.TRONO = (() => {
       const pe = caixa ? Math.max(120, caixa.offsetTop + caixa.querySelector('.cv-jan').offsetTop) : r.height * .8;
       const quer = Math.min(cel ? r.width / 230 : r.width / W, Math.max(1, pe / 112)), es = Math.max(1, Math.floor(quer * dpr + (cel ? .02 : .5))) / dpr;
       const baixo = pe - PE * es, y = alto ? Math.max(baixo, 0) : baixo;
-      cv.style.width = W * es + 'px'; cv.style.height = H * es + 'px';
+      el.style.setProperty('--pe', pe + 'px'); cv.style.width = W * es + 'px'; cv.style.height = H * es + 'px';
       cena.style.transform = `translate3d(${Math.round(((r.width - W * es) / 2) * dpr) / dpr}px,${Math.round(y * dpr) / dpr}px,0)`;
       cena.style.setProperty('--ox', (OLHOS[0] + 11.5) * es + 'px'); cena.style.setProperty('--oy', (OLHOS[1] + 2) * es + 'px');
     }
@@ -60,13 +66,16 @@ window.TRONO = (() => {
       const q = Math.floor((now - t0) / 83);
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
       if (st.sala[0]) { g.globalAlpha = st.sala[0]; g.drawImage(I.apagado, 0, 0) }
-      if (st.dem[0]) { g.globalAlpha = st.dem[0]; g.drawImage(I.demonio, 0, 0) }
+      if (st.dem[0]) { g.globalAlpha = st.dem[0]; g.drawImage(I.demonio, 0, 0);
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = st.dem[0] * .55; g.drawImage(I.demonio, 0, 0); g.globalCompositeOperation = 'source-over';
+        g.globalAlpha = st.dem[0]; g.fillStyle = SOMBRA; g.fillRect(0, 175, W, H - 175) }   // a bandeja recua: quem manda agora é a silhueta
       g.globalCompositeOperation = 'lighter';
       st.v.forEach((v, k) => { const d = dt / (v.alvo ? 420 : 160); v.f = v.alvo > v.f ? Math.min(v.alvo, v.f + d) : Math.max(v.alvo, v.f - d); if (v.fumo >= 0) v.fumo += dt; if (v.f) { g.globalAlpha = v.f * (calmo.matches ? 1 : .92 + .08 * Math.sin(q * 1.3 + k * 2.4) * Math.sin(q * .37 + k)); g.drawImage(I.luz[k], 0, 0) } });
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
       st.v.forEach((v, k) => { if (v.f) chama(k, v, q); if (!calmo.matches) fumo(k, v, q) });
       if (st.olho[0]) {   // os olhos se abrem de uma linha até a altura inteira, e piscam devagar
         const pisca = !calmo.matches && st.olho[0] === 1 && q % 62 < 3, h = pisca ? 1 : Math.max(1, Math.round(I.olhos.height * st.olho[0]));
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = st.olho[0] * (pisca ? .4 : 1); g.fillStyle = CLARAO; g.fillRect(ox - 26, oy - 26, 52, 52); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
         g.drawImage(I.olhos, 0, 0, I.olhos.width, I.olhos.height, OLHOS[0], OLHOS[1] + ((I.olhos.height - h) >> 1), I.olhos.width, h);
       }
     }
@@ -80,19 +89,27 @@ window.TRONO = (() => {
 
     /* ---------- esperas que "Continuar" adianta ---------- */
     const pend = new Set();
-    const pausa = ms => new Promise(ok => { const f = () => { clearTimeout(id); pend.delete(f); ok() }, id = setTimeout(f, calmo.matches ? Math.min(ms, 900) : ms); pend.add(f) });
+    const pausa = (ms, ler) => new Promise(ok => { const f = () => { clearTimeout(id); pend.delete(f); ok() }, id = setTimeout(f, calmo.matches && !ler ? Math.min(ms, 900) : ms); pend.add(f) });
     let ato = Promise.resolve();
     const cala = on => el.classList.toggle('calada', on);
     async function legenda(txt, ms, grande) {
       cap.className = 'tr-cap' + (grande ? ' grande' : ''); cap.replaceChildren();
       const [a, b] = grande ? txt.split(/:\s*/) : [txt]; const s = document.createElement('span'); s.textContent = b ? `${a}:` : a; cap.append(s); if (b) { const h = document.createElement('strong'); h.textContent = b; cap.append(' ', h) }
-      void cap.offsetWidth; cap.classList.add('on'); await pausa(ms); cap.classList.remove('on'); await pausa(420);
+      void cap.offsetWidth; cap.classList.add('on'); await pausa(ms, true); cap.classList.remove('on'); await pausa(420);
     }
     const TR = {
       el, muda,
       caixa(c) { caixa = c; ro.observe(c.querySelector('.cv-jan')); cam() },
       entra: async () => { void el.offsetWidth; el.classList.add('on'); await pausa(700) },
       legenda,
+      /* o capítulo, antes de a conversa abrir: Continuar, E, Enter ou espaço adiantam; Esc e o voltar do aparelho desistem da subida */
+      async capitulo(txt) {
+        const b = el.querySelector('.tr-segue'); let desiste = false, solta = null; const sair = () => { desiste = true; solta = null; TR.adianta() };
+        const tecla = e => { if (e.repeat || e.ctrlKey || e.metaKey) return; if (e.key === 'Escape') { e.preventDefault(); desiste = true; TR.adianta() } else if (/^(e|enter| )$/i.test(e.key)) { e.preventDefault(); TR.adianta() } else if (e.key === 'Tab') { e.preventDefault(); b.focus() } };
+        document.addEventListener('keydown', tecla); solta = SIS.camada(sair); el.focus({ preventScroll: true }); b.hidden = false; b.onclick = e => { e.stopPropagation(); TR.adianta() };
+        await TR.entra(); if (!desiste) { SOM.tocar('sobe', .5); await legenda(txt, 2600, true) }
+        document.removeEventListener('keydown', tecla); if (solta) solta(); b.hidden = true; return !desiste;
+      },
       velas(n) { st.sala[0] = st.sala[1] = 1; ORDEM.forEach((k, i) => { const v = st.v[k]; v.f = v.alvo = i < 3 - n ? 0 : 1 }); muda() },
       restam: () => st.v.filter(v => v.alvo).length,
       async acende() { st.sala[1] = 1; for (const k of [0, 1, 2]) { if (!vivo) return; if (!st.v[k].alvo) { st.v[k].alvo = 1; st.v[k].fumo = -1; SOM.tocar('seleciona', .5, .62 + k * .07); muda() } await pausa(520) } },

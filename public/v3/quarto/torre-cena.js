@@ -331,9 +331,11 @@ ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini"
       const sobe = $('#faSobe', F); if (sobe) sobe.onclick = async () => {
         if (pagando) return; if (performance.now() - tAbriu < 600) { cedo(); return } pagando = true; const n = sel; sobe.setAttribute('aria-disabled', 'true'); sobe.setAttribute('aria-busy', 'true'); sobe.firstElementChild.textContent = 'Subindo…';
         if (andar(n).prova) {   // a prova: entrar não custa nada
-          TRONO.traz().catch(() => {}); const e = await PONTE.torre({ op: 'prova', torre: tid, andar: n }); pagando = false;
+          try { await TRONO.traz() } catch { pagando = false; SOM.tocar('erro', .5); SIS.toast(SEMSALAO); pintaFicha(); ($('#faSobe', F) || L.querySelector('[tabindex="0"]')).focus({ preventScroll: true }); return }   // o salão chega antes de a prova começar
+          const e = await PONTE.torre({ op: 'prova', torre: tid, andar: n }); pagando = false;
           if (e.ok) { fecha(() => prova(n, e, (k, i) => PONTE.torre({ op: 'responde', torre: tid, andar: n, pergunta: k, escolha: i }), ctx)); return }
           const b = await PONTE.busca('torres'); if (b.ok && b.d.liberado) recebe(b.d.torres.find(t => t.id === tid)); if (fechou) return;
+          if (andar(n).st === 'vencido') { fecha(() => revela(n, { chaves: 0 }, ctx)); return }   // a vitória ficou guardada e a resposta se perdeu
           SOM.tocar('erro', .5); SIS.toast(e.erro); pintaLista(); pintaFicha(); ($('#faSobe', F) || L.querySelector('[tabindex="0"]')).focus({ preventScroll: true }); return;
         }
         const r = await PONTE.torre({ op: 'sobe', torre: tid, andar: n });
@@ -344,7 +346,7 @@ ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini"
         }
         pagando = false; const antes = T.chave ? T.chave.q : 0; recebe(r.torre); fecha(() => subir(n, ctx, { chaves: Math.max(0, (T.chave ? T.chave.q : 0) - antes) }));
       };
-      const rever = $('#faRever', F); if (rever) rever.onclick = () => fecha(() => { const P = andar(sel).prova; P && P.rever ? prova(sel, { velas: 3, antes: P.rever.antes, capitulo: P.rever.capitulo, passos: [...P.rever.entrada, ...P.rever.desafio], pergunta: pergunta(P.rever, 0) }, ensaio(P.rever), ctx, true) : cena(sel, true, ctx) });
+      const rever = $('#faRever', F); if (rever) rever.onclick = async () => { if (pagando) return; if (andar(sel).prova) { pagando = true; rever.firstElementChild.textContent = 'Abrindo…'; const foi = await TRONO.traz().then(() => true, () => false); pagando = false; if (fechou) return; if (!foi) { SIS.toast(SEMSALAO); pintaFicha(); return } } fecha(() => { const P = andar(sel).prova; P && P.rever ? prova(sel, { velas: 3, antes: P.rever.antes, capitulo: P.rever.capitulo, passos: [...P.rever.entrada, ...P.rever.desafio], pergunta: pergunta(P.rever, 0) }, ensaio(P.rever), ctx, true) : cena(sel, true, ctx) }) };
       const nao = $('#faNao', F); if (nao) nao.onclick = () => { SOM.tocar('erro', .5); if (!calmo.matches) { J.animate([{ translate: '0 0' }, { translate: '-4px 0' }, { translate: '4px 0' }, { translate: '0 0' }], { duration: 260, iterations: 2 }); return } J.classList.add('nega-jan'); setTimeout(() => J.classList.remove('nega-jan'), 600) };
     }
     function tecla(e) {
@@ -365,7 +367,7 @@ ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini"
   function recebe(t) { if (t) Object.assign(T, t) }   // o estado novo desta torre, vindo do servidor
 
   /* ---------- subir: a porta acende, a íris fecha na cor da torre, a cena do andar ---------- */
-  let subindo = false;
+  let subindo = false; const SEMSALAO = 'O salão não abriu. Confira a conexão e tente de novo.';
   function subir(n, ctx, ganho) {
     QUARTO.trava(true); subindo = true;
     SOM.tocar('confirma', .7); flash = calmo.matches ? 0 : 1; portaAlvo = 1; QUARTO.acorda();
@@ -434,7 +436,7 @@ ${naCenaJa || !a.provisorio ? `<p class="quem"><span>Em destaque</span> ${esc(a.
   }
   async function prova(n, E, juiz, ctx, rever) {
     QUARTO.trava(true); subindo = true; const a = andar(n), base = await elenco([]);
-    const conversa = c => new Promise(ok => { const o = { ...base, ...c, fecha: () => ok(o) }; CONVERSA.abre(o); if (c.aberta) c.aberta() });
+    const conversa = c => new Promise(ok => { const o = { ...base, ...c, fecha: () => ok(o) }; CONVERSA.abre(o); if (c.aberta) c.aberta(o) });
     if (E.antes.length) {
       if (NPCID && QUARTO.NPC[NPCID] && !QUARTO.OBJ.npc) QUARTO.presenca(NPCID, true);
       if (NPCID && QUARTO.NPC[NPCID]) { $('#palco').inert = false; QUARTO.guia(true); await Promise.race([QUARTO.jogadorVai([[NX + 40, NY + 2]]), new Promise(ok => setTimeout(ok, 3000))]); QUARTO.guia(false); olha(QUARTO.NPC[NPCID]) }   // chega perto: os dois cabem na tela do celular
@@ -443,28 +445,36 @@ ${naCenaJa || !a.provisorio ? `<p class="quem"><span>Em destaque</span> ${esc(a.
       if (!o.completa && !pulou) { volta(ctx); return }   // desistiu antes de subir: nada começou
     }
     SOM.tocar('confirma', .7); flash = calmo.matches ? 0 : 1; portaAlvo = 1; QUARTO.acorda(); QUARTO.P.r = 3;
-    let TR; try { TR = await TRONO.abre($('#palco')) } catch { SIS.toast('O salão não abriu. Confira a conexão e tente de novo.'); volta(ctx); return }
-    document.body.classList.add('no-trono'); await TR.entra(); SOM.tocar('sobe', .5); await TR.legenda(cru(E.capitulo), 2200, true);
+    let TR; try { TR = await TRONO.abre($('#palco')) } catch { SIS.toast(SEMSALAO); volta(ctx); return }
+    document.body.classList.add('no-trono');
+    const larga = async () => { document.body.classList.remove('trono-cheio'); await TR.sai(); document.body.classList.remove('no-trono') };
+    if (!await TR.capitulo(cru(E.capitulo))) { await larga(); volta(ctx); return }
+    document.body.classList.add('trono-cheio');   // o patamar para de ser desenhado embaixo do escuro
     if (!E.passos.length) TR.velas(E.velas);
-    let fim = null, chaves = 0; const passosDe = p => [...roteiro(p.passos), { id: String(p.n), esc: p.opcoes.map(t => ({ t: tx(t), resp: [] })) }];
+    let fim = null, chaves = 0, juizo = null, ler = null; const acesas = () => { const v = TR.restam(); return v === 1 ? 'Uma vela acesa.' : `${['Nenhuma', '', 'Duas', 'Três'][v]} velas acesas.` };
+    const passosDe = p => [...roteiro(p.passos), { id: String(p.n), esc: p.opcoes.map(t => ({ t: tx(t), resp: [] })) }];
     const R = [...roteiro(E.passos), ...passosDe(E.pergunta)];
     $('#palco').inert = false;
-    await conversa({ onde: TR.el, pular: false, rotulo: `Andar ${romano(n)}, ${cru(a.t)}`, fim: 'Continuar', roteiro: R,
+    await conversa({ onde: TR.el, leNome: { voz: 'Voz desconhecida' }, leEscolha: acesas, pular: false, rotulo: `Andar ${romano(n)}, ${cru(a.t)}`, fim: 'Continuar', roteiro: R,
       falante: { ...base.falante, voz: TRONO.voz() }, elenco: { ...base.elenco, voz: { perso: {} } },
-      aberta: () => TR.caixa($('.conversa', TR.el)), palco: TR.palco, pronto: TR.pronto, adianta: TR.adianta,
+      aberta: o => { ler = o.ler; TR.caixa($('.conversa', TR.el)) }, palco: p => { if (p === 'horas') ler && ler('Algumas horas depois.'); return TR.palco(p) }, pronto: TR.pronto, adianta: TR.adianta,
       rubrica: s => { if (/vela/i.test(s)) TR.apaga() },
-      escolheu: async (id, i) => {
+      escolheu: (id, i) => juizo = (async () => {
         const r = await juiz(+id, i + 1); if (!r.ok) return r;
         const o = r.opcao - 1; R.find(p => p.id === id).esc[o].resp = roteiro(r.resposta);
         if (r.proxima) R.push(...passosDe(r.proxima));
         else {
           fim = r.fim; R.push(...roteiro(r.final));
-          if (fim === 'perdeu') R.push({ e: rever ? 'Fim da cena.' : `Nenhuma essência foi gasta. | Você pode voltar em ${falta(r.esperaMin * 60000)}` });
+          if (fim === 'perdeu') R.push({ semSair: true, e: rever ? 'Fim da cena.' : `Nenhuma essência foi gasta. | Você pode voltar em ${falta(r.esperaMin * 60000)}` });
           if (r.torre) { const q = T.chave ? T.chave.q : 0; recebe(r.torre); chaves = Math.max(0, (T.chave ? T.chave.q : 0) - q) }
         }
         return { ok: true, opcao: o };
-      } });
-    await TR.sai(); document.body.classList.remove('no-trono');
+      })() });
+    if (juizo && !fim) {   // saiu com a resposta a caminho: espera, para uma vitória não passar sem a revelação
+      const r = await Promise.race([juizo.catch(() => null), new Promise(ok => setTimeout(ok, 12000))]);
+      if (!rever && !(r && r.ok)) { const q = T.chave ? T.chave.q : 0, b = await PONTE.busca('torres'); if (b.ok && b.d.liberado) recebe(b.d.torres.find(t => t.id === tid)); if (andar(n).st === 'vencido') { fim = 'venceu'; chaves = Math.max(0, (T.chave ? T.chave.q : 0) - q) } }
+    }
+    await larga();
     if (!rever && !fim && andar(n).prova) andar(n).prova.emCurso = R.filter(p => p.esc).length > 1 || !!E.retomada;
     if (fim === 'venceu' && !rever) revela(n, { chaves }, ctx); else volta(ctx);
   }

@@ -255,9 +255,15 @@ html .revela-t .bt#rvPula{color:#f2f1ef;background:#17171b;border-color:#9f9789}
 .tr-cap.on{opacity:1}
 .tr-cap.grande span{font:600 13px/1.4 var(--fonte);letter-spacing:.3em;text-transform:uppercase;color:#9fb8a4}
 .tr-cap.grande strong{font:400 clamp(30px,5.4vw,58px)/1.12 'Noto Serif',serif;color:#efe9dc;text-wrap:balance}
-.tr-cap.grande span::after{content:"";display:block;width:132px;height:9px;margin:16px auto 0;background:linear-gradient(90deg,transparent,#5f8a68 30% 44%,transparent 44% 56%,#5f8a68 56% 70%,transparent) center/100% 1px no-repeat,conic-gradient(from 45deg at 50% 50%,#7fe08a 0 100%) center/6px 6px no-repeat}
+.tr-cap.grande strong::after{content:"";display:block;width:230px;height:24px;margin:22px auto 0;background:linear-gradient(180deg,#e6efe4,#9fb8a4 45%,#4f6f57);-webkit-mask:url(../ornamentos/divisor-centro.webp) center/contain no-repeat;mask:url(../ornamentos/divisor-centro.webp) center/contain no-repeat}
+/* com o demônio na sala, nada do cenário sobra em volta e embaixo da caixa */
+.trono::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.2s;background:linear-gradient(transparent calc(var(--pe) - 30px),#000 calc(var(--pe) + 24px))}
+.trono.devagar::after{opacity:1}
 .trono .conversa{z-index:3;transition:opacity .3s}
-.trono.calada .conversa{opacity:0}
+.trono.calada .conversa{opacity:0;pointer-events:none}
+.trono:focus,.trono .cv-escolhas:focus{outline:none}
+.tr-segue{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));z-index:3;min-height:44px;padding:0 22px;translate:-50% 0;background:none;border:0;border-bottom:1px solid #4f6f57;color:#b9cdbd;font:600 13px/1 var(--fonte);letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.tr-segue[hidden]{display:none}.tr-segue:hover{color:#efe9dc}.tr-segue:focus-visible{outline:2px solid #7fd48a;outline-offset:3px}
 .trono .conversa[data-quem="voz"] .cv-nome{color:#7fd48a}
 html[data-tema="claro"] .trono .conversa[data-quem="voz"] .cv-nome{color:#22663a}
 .trono .conversa .cv-corpo{min-height:112px}
@@ -270,6 +276,7 @@ body.no-trono .palco{z-index:30}
 .trono .conversa:not(:has(.cv-retrato[data-quem]:not([data-quem=""]))) .cv-jan{padding-top:22px}
 .tr-cena::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:15%;background:linear-gradient(transparent,#000)}
 /* cinco respostas numa lista mais baixa: as velas continuam à vista */
-@media (max-width:760px){.cv-escolhas[data-n="5"]{gap:6px}.cv-escolhas[data-n="5"] button{min-height:44px;padding-block:5px;line-height:1.25}}
-@media (max-height:500px) and (min-width:600px){.cv-escolhas[data-n="5"]{grid-template-columns:1fr 1fr;gap:4px}.cv-escolhas[data-n="5"] button{min-height:44px;padding-block:3px;font-size:14px;line-height:1.2}}
+@media (max-width:760px){.trono .cv-texto .ef{gap:4px 12px}.trono .cv-texto .ef .sep{width:100%;height:0;transform:none}.cv-escolhas[data-n="5"]{gap:6px}.cv-escolhas[data-n="5"] button{min-height:44px;padding-block:5px;line-height:1.25}}
+@media (max-height:420px){.trono .conversa .cv-jan{max-height:calc(100dvh - 20px);overflow:hidden auto}}
+@media (max-height:500px) and (min-width:480px){.trono .cv-escolhas[data-n="5"]:has(li){grid-template-columns:1fr 1fr;gap:4px}.trono .cv-escolhas[data-n="5"] button{min-height:44px;padding-block:3px;font-size:14px;line-height:1.2}.trono .conversa.escolhendo .cv-corpo{min-height:0}.trono .conversa.escolhendo .cv-jan{padding-block:12px 8px}}
 @media (prefers-reduced-motion:reduce){.trono,.tr-cena,.trono.devagar .tr-cena,.tr-cap,.trono .conversa{transition:none}.trono.fim .tr-cena canvas{transform:none;transition:none}.trono.fim .tr-noite{transition:none}}

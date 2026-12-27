@@ -795,7 +795,7 @@
     if (marcaChao) { marcaChao.t += dt; if (marcaChao.t >= .6) marcaChao = null }   // a marca do clique some no tempo, desenhando ou não
     if (P.anda) marcasSob();
     const p = ALCAPAO.correndo || QUEDA.correndo ? perto : quemPerto(); if (p !== perto) { perto = p; acaoPinta(); marcasPos(); if (p) SOM.tocar('passa', .35) }
-    if (travado && !atravessando && !C.sempre && /janela|com-oficina/.test(document.body.className)) return;
+    if (travado && !atravessando && !C.sempre && /janela|com-oficina|trono-cheio/.test(document.body.className)) return;
     // com movimento reduzido nada pulsa: só redesenha quando algo mudou
     const vivoL = !calmo.matches && !FOTO, qk = vivoL ? '' : [CID, CID === 'sala' ? DECORA.chave() : 0, P.x, P.y, P.r, P.anda, J.col, J.r, camX, camY, perto, sobre, faisca.length, brilho, versaoFolha, atravessando, marcaChao ? Math.round(marcaChao.t * 20) : -1, Object.values(NPC).map(n => n.ator.chave + (n.folha ? 1 : 0)).join('/')].join();
     if (vivoL || qk !== quadroAnt) { quadroAnt = qk; desenha(now) }
