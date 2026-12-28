@@ -42,7 +42,7 @@
  .pf{grid-template-columns:412px minmax(0,1fr)}.pf:not(.visto) .kt{align-self:start;position:sticky;top:0}.pf.visto{grid-template-columns:412px;justify-content:center}.kt.com-borda .kc{border-radius:20px}
  .pf:not(.visto) .sb p{max-height:9em;overflow:hidden}
 }
-@media (min-width:761px) and (max-height:800px){.kt{--d:116px}.kt .capa{height:140px}.kt h1{margin-top:13px;font-size:28px}.qd{margin-top:12px;padding:14px 18px 13px}.sb{margin-bottom:11px}.nums{padding-top:11px}.pe{margin-top:10px}.ac{margin-block:11px 14px}.pf:not(.visto) .sb p{max-height:6em}}
+@media (min-width:761px) and (max-height:800px){.kt{--d:116px}.kt .capa{height:140px}.kt h1{margin-top:13px;font-size:28px}.qd{margin-top:12px;padding:14px 18px 13px}.sb{margin-bottom:11px}.nums{padding-top:11px}.pe{margin-top:10px}.ac{margin-block:11px 14px}.pf:not(.visto) .sb p{max-height:7.6em}}
 @media (max-width:760px){
  .kt{--m:16px;--d:min(27vw,106px);flex:1}.pf[data-pg="1"] .kt{display:none}
  .kt .capa{flex:3 1 16vh;height:auto;min-height:92px;max-height:27vh}
@@ -53,7 +53,7 @@
  .visto .kt.com-borda{padding:9px 9px 0}
  /* a folha das cores: o cartão muda atrás dela */
  .pf.pinta .cl{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:12;flex:none;padding:10px 16px max(14px,env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--fundo0);box-shadow:0 -14px 40px rgba(0,0,0,.45);animation:sobe .24s var(--ease)}
- .pf.pinta .cl::before,.pf.pinta .cl>:not(.pcor,.cabc){display:none!important}.pinta .cabc{display:flex;align-items:center;justify-content:space-between}.cabc h2{margin:0;font:700 19px/1.2 var(--serifa)}.cabc .feito{min-height:44px;padding:0 6px;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+ .pf.pinta .cl::before,.pf.pinta .cl>:not(.pcor,.cabc,.aj){display:none!important}.pinta .cabc{display:flex;align-items:center;justify-content:space-between}.cabc h2{margin:0;font:700 19px/1.2 var(--serifa)}.cabc .feito{min-height:44px;padding:0 6px;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
  .pinta .pal{gap:9px 6px;margin-top:4px}.pinta .pal button{border:0;background:none;padding:0;gap:5px;font-size:12px;justify-items:center}.pinta .pal i{width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 1px var(--texto3)}.pinta .pal [aria-pressed="true"]{box-shadow:none}.pinta .pal [aria-pressed="true"] i{box-shadow:0 0 0 2px var(--fundo0),0 0 0 5px var(--fio)}
  .pinta .mao{margin-top:9px;padding-top:9px}.pinta .mao .fx{margin-block:-4px}
 }
@@ -67,7 +67,7 @@
 /* o banner se desfaz na cor do cartão */
 .kt .capa::after{content:"";position:absolute;inset:auto 0 -1px;height:26%;pointer-events:none;background:linear-gradient(180deg,transparent,var(--c1))}
 @media (min-width:761px){.kt.com-borda{--m:30px}.kt.com-borda .trocar{right:26px;top:26px}}
-.pil .selo{display:flex;align-items:center;gap:6px;min-height:29px;margin:0 -12px;padding:0 12px;font:inherit;color:inherit;background:none;border-radius:10px;position:relative}.selo::after{content:"";position:absolute;inset:-8px 0}
+.pil .selo{display:flex;align-items:center;gap:6px;min-height:29px;margin:0 -12px;padding:0 12px;font:inherit;color:inherit;background:none;border-radius:10px;position:relative}.selo::after{content:"";position:absolute;inset:-8px -4px}
 .curta .selo:not(.nomeia) span{display:none}.curta .corp svg{width:15px}
 .kt.espera{opacity:0}.kt{transition:opacity .16s}.visto .rec span{-webkit-line-clamp:6}
 .aj{display:none;margin:4px 0 0;font-size:13px;color:var(--texto2)}.pinta .aj:not([hidden]){display:block!important}
@@ -79,3 +79,7 @@
 @media (prefers-reduced-motion:reduce){.kt{transition:none}}
 /* texto cortado se desfaz na última linha; quem quer ler tudo toca em Ver tudo */
 .sb p.some{-webkit-mask:linear-gradient(180deg,#000 calc(100% - 1.6em),transparent);mask:linear-gradient(180deg,#000 calc(100% - 1.6em),transparent)}
+@media (max-width:760px){.rec{padding:11px 12px;font-size:14.5px}.rec .poe{font-size:14px}}
+.selo.nomeia span{max-width:none;white-space:normal}.pil li:has(.nomeia){white-space:normal}.selo:disabled{opacity:1;cursor:default}
+@media (max-height:700px){.txt form:has(.er:not(:empty)) textarea{height:84px}}
+@media (max-width:760px) and (max-height:700px){.visto .kt .capa{height:44px}.visto .sb p{line-height:1.3}.visto .qd{margin-bottom:10px;margin-top:9px;padding-block:11px 10px}.visto .kt h1{margin-top:8px}}

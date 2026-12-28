@@ -196,10 +196,10 @@ ${[['Tom', 360], ['Força', 100], ['Luz', 100]].map(([n, m], i) => `<label class
     else if (e.target.closest('[data-envia]')) { if (!aberto) return SOM.tocar('erro', .4), avisa(TRANCA, true); if (src(-2) && K.ve !== -2) { K.ve = -2; if (!eu.pend) { K.usa = -2; SOM.tocar('confirma', .5); logo({ banner: -2 }) } pinta() } else $('#arq').click() }
     else if (e.target.closest('.edt')) janela(); else if (e.target.closest('[data-edita]')) janela(e.target.closest('[data-edita]').dataset.edita);
     else if (e.target.closest('.tinta')) folhaCor(!pf.classList.contains('pinta')); else if (e.target.closest('.feito')) folhaCor(false);
-    else if (e.target.closest('.selo')) { const q = e.target.closest('.selo'), on = !q.classList.contains('nomeia'); $$('.selo').forEach(x => x.classList.remove('nomeia')); q.classList.toggle('nomeia', on) }
+    else if (e.target.closest('.selo')) { const q = e.target.closest('.selo'), on = !q.classList.contains('nomeia'); $$('.selo').forEach(x => { const o = x === q && on; x.classList.toggle('nomeia', o); x.setAttribute('aria-expanded', o) }) }
     else if (e.target.closest('.olha,.tudo')) visto(true);
     else if (e.target.closest('.fecha') || (pf.classList.contains('visto') && !e.target.closest('.kt'))) PID ? sai() : visto(false);
-    else if (e.target.closest('.sai')) $('.txt').close();
+    else if (e.target.closest('.sai')) { if (!salvando) $('.txt').close() }
     else if (b) { const i = +b.dataset.i, tr = tipo === 'banner' && !aberto; if (tipo === 'combos' || tr) K.ve = i; else { K.usa = K.ve = K.usa === i ? -1 : i; SOM.tocar(K.usa < 0 ? 'desce' : 'confirma', .5); logo(tipo === 'banner' ? { banner: K.usa } : { pecas: { [tipo]: K.usa } }) } pinta(true) } else if (a) abre(a.dataset.t); else if (v) { pag += +v.dataset.v; folha(); if (v.disabled) $(`[data-v="${-v.dataset.v}"]`).focus() }
     else if (g && +g.dataset.pg < 2) { pf.dataset.pg = g.dataset.pg; if (pf.classList.contains('pinta')) folhaCor(false, false); $$('.pgs button').forEach(x => x.setAttribute('aria-selected', x === g)); if (g.dataset.pg === '0') { if (K) K.ve = K.usa; eu.cor.ve = [...eu.cor.usa]; eu.hs = null } pinta(); selos(); corta() }
     else if (e.target.closest('.eq') && tipo === 'combos') { const c = C[K.ve], tira = K.ve === K.usa; PECAS.forEach(k => { T[k].usa = T[k].ve = tira ? -1 : c.p[k] }); if (tira) K.ve = -1; SOM.tocar(tira ? 'desce' : 'confirma', .6); solta(); guarda({ pecas: Object.fromEntries(PECAS.map(k => [k, T[k].usa])) }); pinta(true); if (tira) $('.abas [aria-selected="true"]').focus() }
@@ -208,11 +208,11 @@ ${[['Tom', 360], ['Força', 100], ['Luz', 100]].map(([n, m], i) => `<label class
   });
   // o cartão que aparece para quem toca no nome: sem os botões de editar
   // o texto cortado em tela baixa ganha um botão que abre o cartão inteiro
-  const selos = () => { const l = $('.lin'); l.classList.remove('curta'); $$('.selo').forEach(b => { b.setAttribute('aria-label', b.querySelector('span').textContent); b.classList.remove('nomeia') }); if (l.clientHeight > 42) l.classList.add('curta') };
+  const selos = () => { const l = $('.lin'); l.classList.remove('curta'); $$('.selo').forEach(b => { b.setAttribute('aria-label', b.querySelector('span').textContent); b.classList.remove('nomeia'); b.setAttribute('aria-expanded', 'false') }); if (l.clientHeight > 42) l.classList.add('curta'); $$('.selo').forEach(b => { b.disabled = !l.classList.contains('curta'); if (b.disabled) b.removeAttribute('aria-expanded') }) };
   const corta = () => { const p = $('.sb p'); const c = !olhando && p.scrollHeight > p.clientHeight + 2; $('.tudo').hidden = !c; p.classList.toggle('some', c) };
   addEventListener('resize', () => { selos(); corta() }); document.fonts.ready.then(() => { selos(); corta() });
   const visto = on => { if (PID) return; olhando = on; pinta(); pf.classList.toggle('visto', on); selos(); const c = $('.kt'); if (on) { c.setAttribute('role', 'dialog'); c.setAttribute('aria-modal', 'true') } else { c.removeAttribute('role'); c.removeAttribute('aria-modal') } corta(); quadro(.6); $(on ? '.fecha' : '.olha').focus() };
-  document.addEventListener('keydown', e => { if (document.querySelector('dialog[open]')) return; if (!pf.classList.contains('visto')) { if (e.key === 'Escape') { e.preventDefault(); if (pf.classList.contains('pinta')) return folhaCor(false); solta(); sai() } return } if (e.key === 'Escape') { e.preventDefault(); PID ? sai() : visto(false) } else if (e.key === 'Tab') { e.preventDefault(); const l = $$('.kt .selo,.kt .fecha').filter(x => x.offsetParent), n = l.indexOf(document.activeElement); l[(n + (e.shiftKey ? -1 : 1) + l.length) % l.length].focus() } });
+  document.addEventListener('keydown', e => { if (document.querySelector('dialog[open]')) return; if (!pf.classList.contains('visto')) { if (e.key === 'Escape') { e.preventDefault(); if (pf.classList.contains('pinta')) return folhaCor(false); solta(); sai() } return } if (e.key === 'Escape') { e.preventDefault(); PID ? sai() : visto(false) } else if (e.key === 'Tab') { e.preventDefault(); const l = $$('.kt .selo:not(:disabled),.kt .fecha').filter(x => x.offsetParent), n = l.indexOf(document.activeElement); l[(n + (e.shiftKey ? -1 : 1) + l.length) % l.length].focus() } });
   // no celular as cores sobem por baixo e o cartão continua à vista; no computador é a página da Coleção
   const folhaCor = (on, foco = true) => {
     if (on) { if (tipo !== 'cores') abre('cores'); if (!cel.matches) return $('.abas [aria-selected="true"]').focus() }
@@ -228,7 +228,7 @@ ${[['Tom', 360], ['Força', 100], ['Luz', 100]].map(([n, m], i) => `<label class
     if (c.form && c.maxLength > 0) { if (c.name === 'sobre' && c.value.split('\n').length > 10) { const p = c.selectionStart, l = c.value.split('\n'); c.value = l.slice(0, 10).join('\n') + ' ' + l.slice(10).join(' '); c.setSelectionRange(p, p) } conta(c) }
     else if (c.dataset.hsl) { const v = $$('[data-hsl]').map(x => +x.value); eu.hs = v; const era = tom(); eu.cor.ve[eu.cor.lado] = hex(...v); poeCor(); if (tom() !== era) pinta(); else { cartao(); cores() } }
     else if ('pos' in c.dataset) { eu.pos[mostra('banner')] = +c.value; cartao(); depressa('pos', +c.value) } });
-  let salvando = false; $('.txt form').addEventListener('submit', async e => {
+  let salvando = false; $('.txt').addEventListener('cancel', e => salvando && e.preventDefault()); $('.txt form').addEventListener('submit', async e => {
     e.preventDefault(); if (salvando) return; const f = $('.txt form'), d = $('.txt'), ok = f.querySelector('.ok'), er = f.querySelector('.er');
     const m = { recado: f.recado.value.trim(), pronomes: f.pron.value.trim(), sobre: f.sobre.value.replace(/^\n+|\s+$/g, ''), ver: Object.fromEntries($$('[data-ver]').map(b => [b.dataset.ver, b.getAttribute('aria-checked') === 'true'])) };
     er.textContent = ''; salvando = true; ok.setAttribute('aria-busy', 'true'); ok.textContent = 'Guardando…'; solta(); const foi = await guarda(m); salvando = false; ok.removeAttribute('aria-busy'); ok.textContent = 'Guardar';
