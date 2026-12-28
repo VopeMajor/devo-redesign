@@ -8,7 +8,6 @@ const BAL = [['Temporal', '#1a1730', '#efedff'], ['Fogueira', '#2a0f10', '#fff3e
   // de cantos: quatro peças do mesmo tema em volta de um corpo macio (peças nos moldes das mais procuradas do Discord e do Plato)
   ['Lobo da lua', '#1d2748', '#eef4ff'], ['Asas de fada', '#3a2146', '#fff0fb'], ['Auréola', '#322a20', '#fffaf0'], ['Alcateia', '#0f1830', '#eaf1ff'], ['Rosas negras', '#200a10', '#ffeef0'], ['Sede de sangue', '#2b050b', '#ffeceb'], ['Nunca mais', '#141a2c', '#edf2ff'], ['Raposa da aurora', '#152c38', '#eafffa'],
   ['Gata de laço', '#240f18', '#fff0f3'], ['Coelha de laço', '#43222f', '#fff2f6'], ['Diaba', '#31060f', '#ffeeee'], ['Renda vitoriana', '#19161c', '#f8f3f6'], ['Mãos de osso', '#221d1c', '#fff8ec'], ['Olhos na sombra', '#170f28', '#f4eeff'], ['Valsa', '#1a1c48', '#f1f0ff'], ['Cristaleira', '#1f2c42', '#f0f8ff']];
-BAL.length = 40;   // os de cantos (40 em diante) entram quando os desenhos ficarem prontos
 const GBL = (() => {
   // forma, linha de fora, linha clara, fundo no tema claro, desenho de dentro
   const R = [
