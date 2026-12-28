@@ -4,16 +4,13 @@ body.em-igreja .onde .n{white-space:nowrap}
 body.em-igreja #mundo{z-index:1}body.em-igreja .conversa{z-index:4}
 @media (min-width:761px){body.em-igreja #mundo{z-index:auto}}
 /* retrato na caixa */
-.cv-retrato.com-arte canvas{display:none}
-.cv-retrato[data-quem="eu"] .ig-r{display:none}
-.cv-retrato .ig-r{position:absolute;inset:0;overflow:hidden}
-.cv-retrato .ig-r img{position:absolute;left:50%;top:10px;height:552px;translate:-50% 0;image-rendering:pixelated}
 .conversa[data-quem=erick] .cv-nome{color:var(--ouro)}html[data-tema=claro] .conversa[data-quem=erick] .cv-nome{color:#7a5200}
 /* o Erick ocupando a tela */
 .ig-fig{position:absolute;inset:0;z-index:3;overflow:hidden;opacity:0;transition:opacity .4s linear;pointer-events:none;background:linear-gradient(180deg,rgba(8,5,6,.62) 45%,rgba(8,5,6,.97) 92%)}
 .ig-fig.on{opacity:1}
 .ig-fig .luz{position:absolute;inset:0;background:radial-gradient(48% 34% at 50% 30%,rgba(255,186,96,.46),rgba(190,110,50,.18) 55%,transparent)}
-.ig-fig img{position:absolute;left:50%;translate:-50% 0;image-rendering:pixelated;filter:drop-shadow(0 12px 18px #000);transition:height .5s var(--ease),top .5s var(--ease)}
+.ig-fig img{position:absolute;left:50%;transform:translateX(-50%);max-width:none;filter:drop-shadow(0 12px 18px #000)}
+.ig-fig[data-modo=perto] img{-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
 /* a janela do altar */
 .veu-t.ig-veu,html[data-tema] .veu-t.ig-veu.veu{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 body.no-altar .marcas,body.no-altar .dica-teclas{opacity:0}
@@ -64,7 +61,6 @@ html[data-tema=claro] .al-pr .ben{color:#6f4a00;--c:#b57d12}html[data-tema=claro
 .ig-dest .sistema{background-image:url(igreja/sistema.webp);background-size:cover}
 @media (min-width:761px){.veu-t.ig-veu{display:flex;align-items:center;justify-content:flex-end;padding:calc(var(--b) + 8px) 24px 16px}}
 @media (max-width:760px){
-  .cv-retrato .ig-r img{height:400px;top:2px}
   .veu-t.ig-veu.veu{padding:0 6px 6px}.veu-t .jan.sis-janela.ig-al{width:100%}
   .ig-res{padding-bottom:max(48px,env(safe-area-inset-bottom))}
   .ig-res.m h2{font-size:28px}
@@ -104,7 +100,6 @@ html[data-tema=claro] .ig-al .al-vai[disabled]{opacity:1;color:#6c665e}
   .ig-res.on{background:linear-gradient(180deg,rgba(8,5,6,0) 47%,#080506 59%)}
   .ig-res .gan{font-size:20px;gap:10px;white-space:nowrap}.ig-res .gan img{width:48px;height:48px}
 }
-.ig-fig img{top:0;height:460px;translate:none;transform-origin:50% 0;transition:transform .5s var(--ease)}
 .ig-res .cx{display:grid;justify-items:center}.ig-res .casa{margin-top:10px}
 body.em-igreja .jan{backdrop-filter:none;-webkit-backdrop-filter:none}
 .ig-al .al-ab button:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--fio)}

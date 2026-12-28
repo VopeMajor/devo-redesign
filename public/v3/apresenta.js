@@ -12,7 +12,7 @@ window.APRESENTA = (() => {
     coruja: { nome: 'Coruja', titulo: 'Guardiã das Cartas', cor: '#8c5a38', busto: true, larg: 1.11 },
     melissa: { nome: 'Melissa', titulo: 'Companhia de Despertados', cor: '#2457ff', larg: .491 },
     xisto: { nome: 'Vico Xisto', titulo: 'Associado da Companhia de Despertados', cor: '#2f4f9a', larg: .247 },
-    herdeiro: { nome: 'O Herdeiro', titulo: 'Dealer do Anfitrião da Fortuna', cor: '#94303c', arq: 'herdeiro-corpo', meio: true, larg: .567 },
+    herdeiro: { nome: 'O Herdeiro', titulo: 'Dealer do Anfitrião da Fortuna', cor: '#94303c', arq: 'herdeiro3-corpo', larg: .374 },
   };
   const arte = q => `/v3/gente/${G[q].arq || q + '-inteiro'}.webp`;
   const calmo = matchMedia('(prefers-reduced-motion:reduce)');

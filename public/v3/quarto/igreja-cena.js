@@ -315,34 +315,26 @@
   }
   const BRASA = document.createElement('canvas');
 
-  /* ---------- o retrato do Erick (pixel ilustrado, com as expressões) ---------- */
-  const POSES = ['neutro', 'livro', 'sorriso', 'suspiro', 'observando', 'interessado', 'decepcionado', 'convite'];
-  const src = (p, k = 0) => `${A}erick-${p}${k && p !== 'suspiro' ? '-pisca' : ''}.webp`;
-  const adianta = roteiro => { const l = new Set(), anda = r => { for (const p of r || []) { if (p.pose) l.add(p.pose); for (const e of p.esc || []) if (e.resp) anda(e.resp) } }; anda(roteiro); const fila = [...l].flatMap(p => [`erick-${p}.webp`, ...(p === 'suspiro' ? [] : [`erick-${p}-pisca.webp`])]), um = () => { const n = fila.shift(); if (!n) return; const i = imagem(n); if (pronta(i)) um(); else i.addEventListener('load', um, { once: true }) }; um() };   // as expressões da conversa, uma de cada vez
-  let pose = 'neutro', vivos = new Set(), tPisca = 0;
-  function pisca() {   // pisca pouco e devagar: a quietude é dele
-    clearTimeout(tPisca); if (calmo.matches || !vivos.size) return;
-    tPisca = setTimeout(() => { for (const i of vivos) i.src = src(pose, 1); setTimeout(() => { for (const i of vivos) i.src = src(pose) }, 160); pisca() }, 3500 + Math.random() * 4000);
-  }
-  function muda(p) { if (!POSES.includes(p)) return; pose = p; for (const i of vivos) i.src = src(p) }
-  function retratoArte(quem, el) {
-    if (quem === 'erick' && !fig && !voz) { if (!$('.ig-r', el)) { el.classList.add('com-arte'); const s = document.createElement('span'); s.className = 'ig-r'; const i = new Image(); i.alt = ''; i.src = src(pose); s.append(i); el.append(s); vivos.add(i); pisca() } return true }
-    if (quem === 'erick') return false;
-    return quem === 'eu' && !fig ? null : false;   // com o Erick ocupando a tela, você fala sem retrato
-  }
+  /* ---------- o Erick desenhado: no quadro da conversa ele é como os outros (gente/erick-<pose>.webp); aqui, só quando ocupa a tela ---------- */
+  const POSES = ['neutro', 'livro', 'sorriso', 'suspiro', 'observando', 'interessado', 'decepcionado', 'convite'], GENTE = '/v3/gente/erick-';
+  let pose = 'neutro';
+  const src = modo => GENTE + (modo === 'perto' ? 'g-' + pose : 'inteiro') + '.webp';
+  const adianta = roteiro => { if (!primeiraVez) return; const l = new Set(['neutro']), anda = r => { for (const p of r || []) { if (p.pose) l.add(p.pose); for (const e of p.esc || []) if (e.resp) anda(e.resp) } }; anda(roteiro); const fila = ['inteiro', ...[...l].map(p => 'g-' + p)], um = () => { const n = fila.shift(); if (!n) return; const i = new Image(); i.onload = i.onerror = um; i.src = `${GENTE}${n}.webp` }; um() };   // uma de cada vez
+  function muda(p) { if (!POSES.includes(p) || p === pose) return; pose = p; if (fig && fig.dataset.modo === 'perto') $('img', fig).src = src('perto') }
+  function retratoArte(quem) { return fig || voz ? false : null }   // com o Erick ocupando a tela (ou só a voz dele), a conversa vai sem retrato
 
   /* o Erick ocupando a tela na 1ª visita: inteiro quando aparece; depois de perto, com a caixa cobrindo da cintura para baixo */
   let fig = null, voz = false;   // voz: só se ouve, ainda não se vê quem fala
   function figura(modo) {
-    if (!modo) { if (fig) { const f = fig; fig = null; vivos.delete($('img', f)); f.classList.remove('on'); setTimeout(() => f.remove(), calmo.matches ? 0 : 420) } return }
-    if (!fig) { fig = document.createElement('div'); fig.className = 'ig-fig'; fig.setAttribute('aria-hidden', 'true'); fig.innerHTML = '<i class="luz"></i><img alt="">'; (cel() ? $('#palco') : $('#mundo')).insertBefore(fig, $('.conversa')); const i = $('img', fig); i.src = src(pose); vivos.add(i); pisca(); fig.dataset.modo = modo; i.style.transition = 'none'; medeFig(); void fig.offsetWidth; i.style.transition = ''; fig.classList.add('on'); return }   // já nasce no lugar
-    fig.dataset.modo = modo; medeFig();
+    if (!modo) { if (fig) { const f = fig; fig = null; f.classList.remove('on'); setTimeout(() => f.remove(), calmo.matches ? 0 : 420) } return }
+    if (!fig) { fig = document.createElement('div'); fig.className = 'ig-fig'; fig.setAttribute('aria-hidden', 'true'); fig.innerHTML = '<i class="luz"></i><img alt="">'; (cel() ? $('#palco') : $('#mundo')).insertBefore(fig, $('.conversa')); fig.dataset.modo = modo; $('img', fig).src = src(modo); medeFig(); void fig.offsetWidth; fig.classList.add('on'); return }
+    if (fig.dataset.modo === modo) return; const f = fig, i = $('img', f), n = new Image(); f.dataset.modo = modo; n.src = src(modo);
+    const troca = () => { if (fig !== f || f.dataset.modo !== modo) return; i.src = src(modo); medeFig(); if (!calmo.matches) i.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 340, easing: 'cubic-bezier(.2,.7,.3,1)' }) };
+    n.decode().then(troca, troca);
   }
   function medeFig() {
-    if (!fig) return; const h = fig.clientHeight, cx = $('.conversa .cv-jan'), i = $('img', fig), perto = fig.dataset.modo === 'perto';
-    const base = cel() ? 168 : 150;   // a altura comum da caixa: a figura não pula quando ela cresce
-    const k = perto ? (cel() ? 2.5 : 3) : Math.max(1, (h - base - (cel() ? 34 : 20)) / 440);
-    i.style.transform = `translate(-50%,${cel() ? (perto ? 52 : 34) : perto ? 34 : 20}px) scale(${k.toFixed(3)})`;
+    if (!fig) return; const h = fig.clientHeight, i = $('img', fig), perto = fig.dataset.modo === 'perto', base = cel() ? 168 : 150, topo = cel() ? (perto ? 44 : 34) : perto ? 14 : 20;   // base: a altura comum da caixa, para a figura não pular quando ela cresce
+    i.style.top = topo + 'px'; i.style.height = Math.max(200, h - base - topo + (perto ? 70 : 0)) + 'px';
   }
   addEventListener('resize', medeFig);
 
@@ -350,7 +342,7 @@
   const falante = () => ({ get erick() { const n = erick(); return n && n.ator }, eu: QUARTO.J });
   function fala(roteiro, extra = {}) {
     ocupado = true; adianta(roteiro); const n = erick(); if (n && !extra.quieto) olha();
-    return new Promise(ok => { const ctx = { quem: 'erick', nome: 'Erick Zorak', rotulo: 'Conversa com Erick Zorak', roteiro, genero: genero(), falante: falante(), folhas: { eu: QUARTO.FOLHA }, elenco: { erick: ANIMA.ELENCO.erick, eu: ANIMA.ELENCO.jogador }, leve: true, retratoArte, aoPasso: p => { voz = !!p.voz; if (p.pose) muda(p.pose); if (extra.passo) extra.passo(p) }, ...extra, fecha: () => { vivos = new Set(fig ? [$('img', fig)] : []); ocupado = false; ok(ctx.saida || (ctx.completa ? 'completa' : '')) } }; CONVERSA.abre(ctx) });
+    return new Promise(ok => { const ctx = { quem: 'erick', nome: 'Erick Zorak', rotulo: 'Conversa com Erick Zorak', roteiro, genero: genero(), falante: falante(), folhas: { eu: QUARTO.FOLHA }, elenco: { erick: ANIMA.ELENCO.erick, eu: ANIMA.ELENCO.jogador }, leve: true, retratoArte, aoPasso: p => { voz = !!p.voz; if (p.pose) muda(p.pose); if (extra.passo) extra.passo(p) }, ...extra, fecha: () => { ocupado = false; ok(ctx.saida || (ctx.completa ? 'completa' : '')) } }; CONVERSA.abre(ctx) });
   }
   function olha() { const n = erick(), P = QUARTO.P; if (!n) return; n.ator.olha(P.y > n.ator.y + 14 || Math.abs(P.x - n.ator.x) < 9 ? 0 : P.x < n.ator.x ? 1 : 2); P.r = P.y > n.ator.y + 26 ? 3 : P.x < n.ator.x ? 2 : 1; QUARTO.cola() }
   async function sauda() {

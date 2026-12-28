@@ -64,7 +64,7 @@
 ${TEATRO(D.aberto)}
 <section class="sa-palco" aria-label="O palco"><div class="sa-cam">
 <button type="button" class="sa-cm" id="saCal"><img src="${IMG('ic-calendario')}" alt=""><span>Calendário Devo</span></button>
-<button type="button" class="sa-cm her" id="saHer"><i><img src="/v3/herdeiro/rosto.webp" alt=""></i><span>O Herdeiro</span></button>
+<button type="button" class="sa-cm her" id="saHer"><i><img src="/v3/herdeiro/v3/rosto.webp" alt=""></i><span>O Herdeiro</span></button>
 ${equipe ? `<button type="button" class="sa-cm eq" id="saEq"><img src="${IMG('ic-mascara')}" alt=""><span>Equipe</span></button>` : ''}</div>
 <div class="sa-placar" id="saPl"></div><div class="sa-cena" id="saCe"></div></section>
 <div class="sa-abas" id="saAb"></div>
@@ -333,7 +333,7 @@ ${[['leiloes', 'Leilões'], ['mercado', 'Mercado'], ['anuncios', 'Anúncios'], [
         addEventListener('resize', luz); const F = Q('#heF'), completa = () => { clearInterval(tm); inteiro = true; F.lastChild.innerHTML = marca(FALAS[n].texto) };
         function pinta() {
           if (!S.viva()) return; const s = FALAS[n]; if (!s) return S.fecha(); mostraProx(s.foco === 'contador'); const G = Q('#heG'); G.classList.toggle('perto', n > 4); if (s.foco && s.foco !== 'contador') { cel.matches ? (s.foco !== 'leiloes' ? PG.vai({ mercado: 1, anuncios: 2, bandeja: 3 }[s.foco], false) : PG.vai(0, false)) : vaiAba(s.foco) } else if (s.foco && cel.matches) PG.vai(0, false); requestAnimationFrame(luz);
-          if (s.pose !== pose) { pose = s.pose; G.firstChild.src = Q('.he-ret img').src = `/v3/herdeiro/v2/${pose}.webp`; if (n !== de) { G.classList.remove('troca'); void G.offsetWidth; G.classList.add('troca') } const p = FALAS[n + 1]; if (p) new Image().src = `/v3/herdeiro/v2/${p.pose}.webp` }
+          if (s.pose !== pose) { pose = s.pose; G.firstChild.src = Q('.he-ret img').src = `/v3/herdeiro/v3/${pose}.webp`; if (n !== de) { G.classList.remove('troca'); void G.offsetWidth; G.classList.add('troca') } const p = FALAS[n + 1]; if (p) new Image().src = `/v3/herdeiro/v3/${p.pose}.webp` }
           Q('#heN').innerHTML = `<span class="so-leitor">Fala </span>${n + 1} de ${FALAS.length}`; Q('#heS span').textContent = n === FALAS.length - 1 ? 'Fechar' : 'Continuar'; const t = s.texto.replace(/\*\*/g, ''); F.innerHTML = '<span class="so-leitor"></span><span aria-hidden="true"></span>'; F.firstChild.textContent = t; if (calmo.matches || FOTO()) return completa();
           inteiro = false; let k = 0; clearInterval(tm); tm = setInterval(() => { k += 2; let f = k; F.lastChild.innerHTML = s.texto.split('**').map((p, i) => { const x = esc(p.slice(0, Math.max(0, f))); f -= p.length; return i % 2 ? `<strong>${x}</strong>` : x }).join(''); if (k >= t.length) completa() }, 24);
         }

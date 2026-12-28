@@ -22,10 +22,11 @@ window.CONVERSA = (() => {
     rato: 'confiante convite malicia desdem surpreso trama pensativo apresenta triste segredo sorriso irritado',
     javali: 'neutro convite trama riso pensativo desdem entediado explica furioso surpreso timido sombrio',
     simon: 'sorriso animado malicia decepcionado nervoso irritado surpreso cantando',
+    erick: 'neutro livro sorriso suspiro observando interessado decepcionado convite',
     herdeiro: 'neutro confiante desdem entediado malicia riso sorriso surpreso trama',
   };
   for (const k in GENTE) GENTE[k] = GENTE[k].split(' ');
-  const arteDe = (quem, pose) => GENTE[quem] && `/v3/${quem === 'herdeiro' ? 'herdeiro/v2/' : `gente/${quem}-`}${GENTE[quem].includes(pose) ? pose : GENTE[quem][0]}.webp`;
+  const arteDe = (quem, pose) => GENTE[quem] && `/v3/${quem === 'herdeiro' ? 'herdeiro/v3/' : `gente/${quem}-`}${GENTE[quem].includes(pose) ? pose : GENTE[quem][0]}.webp`;
 
   let aberta = null, fechaJa = null;   // fechaJa: a cena de fora encerra a conversa (falha de rede)
 
@@ -92,7 +93,7 @@ window.CONVERSA = (() => {
     }
     function retratoDe(quem, pose, pixel) {
       if (quem === 'eu' && !pixel) return eu2d(); if (quem) vezEu++;
-      const a = !ctx.retratoArte && quem && arteDe(quem, pose); if (quem) { retrato.classList.toggle('ilustrado', !!a); APRESENTA.prepara(quem) }
+      const livre = !ctx.retratoArte || ctx.retratoArte(quem, retrato) == null, a = livre && quem && arteDe(quem, pose); if (quem) { retrato.classList.toggle('ilustrado', !!a); APRESENTA.prepara(quem) }
       if (a) { if (palco) { palco.solta(); palco = null; rosto = null } quemRet = quem; retrato.dataset.quem = quem; arte(a); return }
       if (quem) arte('');
       if (quem === quemRet) return; quemRet = quem;

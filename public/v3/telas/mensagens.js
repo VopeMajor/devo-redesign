@@ -46,7 +46,7 @@
       /* o rosto ILUSTRADO do jogo, com a mesma janela do medalhão (lib/devo/npc-rostos.json), já recortado */
       function ilustrado(caixa, id) {
         if (!ROSTOS.includes(id)) return false;
-        caixa.innerHTML = `<img class="ilus" alt="" draggable="false" decoding="async" src="/v3/rostos/${id}-120.webp" srcset="/v3/rostos/${id}-120.webp 1x, /v3/rostos/${id}-180.webp 1.5x" width="60" height="60">`;   // recorte já exportado (ferramentas: rostos/ = janela de npc-rostos.json)
+        caixa.innerHTML = `<img class="ilus" alt="" draggable="false" decoding="async" src="/v3/rostos/${id === 'herdeiro' ? 'herdeiro3' : id}-120.webp" srcset="/v3/rostos/${id === 'herdeiro' ? 'herdeiro3' : id}-120.webp 1x, /v3/rostos/${id === 'herdeiro' ? 'herdeiro3' : id}-180.webp 1.5x" width="60" height="60">`;   // recorte já exportado (ferramentas: rostos/ = janela de npc-rostos.json)
         return true;
       }
       /* bolas e medalhão do celular: o rosto ilustrado; palco do computador: o mesmo rosto desenhado, em busto, na moldura de aço */
