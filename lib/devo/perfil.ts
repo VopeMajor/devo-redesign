@@ -87,4 +87,4 @@ export type MeuPerfil = PerfilPublico & {
 }
 /** O que aparece ao lado do nome numa conversa. */
 export type VisualPerfil = { id: string; pecas: CartaoPerfil['pecas']; foto: string | null }
-export type CartaoNaMesa = { aberto: boolean; vitorias: number; precisa: number; concedido: { por: string | null; em: number } | null; imagem: string | null; recado: string; sobre: string; pronomes: string; podeMexer: boolean }
+export type CartaoNaMesa = { aberto: boolean; vitorias: number; precisa: number; concedido: { por: string | null; em: number } | null; foto: string | null; imagem: string | null; recado: string; sobre: string; pronomes: string; podeMexer: boolean }

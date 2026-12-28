@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
  * O mini perfil.
  * GET  /api/perfil            → MeuPerfil;  ?pid= → PerfilPublico;  ?visuais=<id,id…> → { visuais }
  * POST { action: 'salvar', muda } → { ok, cartao };  'banner.enviar' { imagem: data URL JPEG } → { ok, cartao, bannerFoto }
- * POST (Owner, Anfitrião) 'banner.conceder' { playerId, on };  'limpar' { playerId, oQue: 'imagem' | 'textos' }
+ * POST (Owner, Anfitrião) 'banner.conceder' { playerId, on };  'limpar' { playerId, oQue: ('foto' | 'imagem' | 'recado' | 'pronomes' | 'sobre')[] }
  */
 function fail(err: unknown) {
   if (err instanceof RecordError) return Response.json({ ok: false, error: err.message }, { status: err.status })
