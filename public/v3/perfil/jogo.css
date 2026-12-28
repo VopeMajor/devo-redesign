@@ -5,17 +5,17 @@ html.alheio,html.alheio body{background:none!important}
 .cl header{align-items:center;gap:8px}.cl header #quantos{margin:0 auto 0 8px}.lk{min-height:44px;padding:0 14px;font-size:13px;font-weight:700;border:1px solid var(--vidro-borda);background:var(--vidro2)}
 .pc-b{--rc:var(--texto2)}.pc-b small{letter-spacing:.02em}.pc-b.t-combos b{margin-bottom:3px}.pban.off{opacity:.45;pointer-events:none}
 .eq[aria-busy="true"]{opacity:.7}
-.mp h1{white-space:nowrap}.mp h1 .cn{max-width:100%}.mini b,.nochat b{white-space:nowrap}.mini p{min-width:0;flex:1}
-.pil .corp span{max-width:20ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini b,.nochat b{white-space:nowrap}.mini p{min-width:0;flex:1}
+
 .avi{position:fixed;left:50%;bottom:22px;z-index:20;margin:0;max-width:min(440px,calc(100vw - 28px));padding:12px 18px;font-size:14px;font-weight:600;line-height:1.35;text-align:center;color:#17171b;background:#f4efe6;box-shadow:0 0 0 1px #17171b,0 8px 26px rgba(0,0,0,.4);transform:translate(-50%,16px);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s .2s;pointer-events:none}.avi.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .2s,transform .2s}.avi.ruim{color:#fff;background:#8d1230}
 .rec-f{width:min(400px,calc(100vw - 24px))}.rf{display:grid;gap:12px;padding:24px 26px 22px}.cort{display:block;width:min(100%,46dvh);aspect-ratio:1;margin:auto;touch-action:none;cursor:grab}.cort:active{cursor:grabbing}.cort:focus-visible{outline:2px solid var(--fio);outline-offset:3px}.rf .er{margin:0;font-size:13.5px;color:var(--alerta,#d42a4c)}.rf .er:empty{display:none}
-.nums dt{white-space:nowrap}
-@media (max-width:760px){.cl header .lk,.cl header .sair{display:none}.pgs{grid-template-columns:repeat(4,1fr) 44px}.pgs .sair{padding:0}.rf{padding:18px 16px 16px}.avi{bottom:max(14px,env(safe-area-inset-bottom))}.mp .nums dt{font-size:11.5px}}
+
+@media (max-width:760px){.cl header .lk,.cl header .sair{display:none}.pgs{grid-template-columns:repeat(4,1fr) 44px}.pgs .sair{padding:0}.rf{padding:18px 16px 16px}.avi{bottom:max(14px,env(safe-area-inset-bottom))}}
 @media (min-width:761px){.pgs .sair{display:none}}
 @media (prefers-reduced-motion:reduce){.avi,.avi.on{transition:none}}
-.mp .trocar{z-index:6;right:22px;top:22px}.ct:not(.com-borda)>.mp{z-index:2}.cl header{position:relative;z-index:5}@media (min-width:761px){.cl header{padding-right:14px}}
+.cl header{position:relative;z-index:5}@media (min-width:761px){.cl header{padding-right:14px}}
 .cl>*:not(.sis-luz),.txt>*:not(.sis-luz){position:relative;z-index:2}.txt.sis-janela{--osc:62px}
-@media (max-width:760px){.pf .sis-janela{--osc:62px}.mp .trocar{right:16px;top:16px}}
+@media (max-width:760px){.pf .sis-janela{--osc:62px}}
 @media (min-width:761px) and (max-height:900px){.nochat{display:none}.pf{padding-block:18px 14px}}
 @media (min-width:761px) and (max-height:800px){.cl .pc-b.t-combos{padding-top:6px;gap:0}.cl .cartinha{transform:scale(.86);margin:-10px 0 -8px}.cl .pc-b.t-emblemas .emb{width:88px;height:88px}.cl .abas{margin-bottom:12px}.cl .gr{gap:9px}.cl .vira{margin-top:8px}.cl .pc{margin-top:8px;padding-top:10px}}
 /* o balão tem borda trabalhada em volta: o texto fica longe dela */
@@ -28,7 +28,7 @@ html.alheio,html.alheio body{background:none!important}
 .t-banner.fora .tb{opacity:1}.t-banner.fora .tb img{filter:grayscale(.75) brightness(.42)}.pc-b.t-banner.fora .cad{box-sizing:border-box;width:30px;height:30px;padding:6px;right:12px;top:12px;color:#efe6d6;background:#121216;box-shadow:0 0 0 1px rgba(239,230,214,.35)}
 @media (max-width:760px){.pc-b.t-banner.fora .cad{width:24px;height:24px;padding:4px;right:7px;top:7px}}
 /* sem banner: o mostrador do pulso gravado na cor da pessoa */
-.semban .capa::before{content:"";position:absolute;inset:0;background:url(semban.svg) center/cover;opacity:.5}
+
 /* o título fica fora do canto de aço */
 .cl header{padding-left:26px}@media (max-width:760px){.cl header{padding-left:22px}}
 @media (min-width:761px) and (max-height:800px){.cl[data-tipo="baloes"] .gr{gap:7px 9px}.cl .t-baloes{padding-block:2px 6px}.cl .t-baloes .bl{height:66px}}
@@ -36,6 +36,6 @@ html.alheio,html.alheio body{background:none!important}
 /* quadros da mesma linha com a mesma altura, animados ou não */
 .pc-b.t-molduras{height:100%}
 /* balões com bichinho: corpo liso, com espaço em cima para quem pousa no canto */
-.alto>.fala{left:-16px;top:-25px;height:calc(100% + 39px)}.t-baloes .bl.alto{padding-top:12px}.nochat .l:has(.bl.alto){margin-top:20px}.ve .bl.com.alto,.nochat .bl.com.alto{padding:9px 18px 10px 22px}.ve .bl.alto b,.nochat .bl.alto b{padding-right:36px}.bl-m.com.alto{padding-right:18px!important;padding-left:20px!important}
+.alto>.fala{left:-16px;top:-25px;height:calc(100% + 39px)}.t-baloes .bl.alto{padding-top:12px}.nochat .l:has(.bl.alto){margin-top:20px}.nochat .bl.com.alto{padding:9px 18px 10px 22px}.nochat .bl.alto b{padding-right:36px}.bl-m.com.alto{padding-right:18px!important;padding-left:20px!important}
 /* a etiqueta desce para não tampar o bichinho nem a ponta do balão */
 .pc-b.t-baloes .us{top:auto;bottom:0;clip-path:polygon(9px 0,100% 0,100% 100%,0 100%)}

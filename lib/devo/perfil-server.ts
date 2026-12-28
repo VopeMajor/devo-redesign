@@ -24,9 +24,9 @@ async function bannerDe(id: string, role: string, concedido: boolean, c: Queryab
 
 export async function getPerfil(euId: string, pid: string): Promise<PerfilPublico | MeuPerfil> {
   if (!UUID_RE.test(pid)) throw new RecordError('Jogador inválido.')
-  const [p] = await run<{ id: string; name: string; personagem: string | null; role: string; arcano: string | null; created_at: Date; avatar_updated_at: Date | null; tem_foto: boolean; dados: unknown; banner_em: Date | null; banner_id: string | null; corp: string | null }>(
+  const [p] = await run<{ id: string; personagem: string | null; role: string; arcano: string | null; created_at: Date; avatar_updated_at: Date | null; tem_foto: boolean; dados: unknown; banner_em: Date | null; banner_id: string | null; corp: string | null }>(
     pool,
-    `SELECT p.id, p.name, nullif(btrim(coalesce(p.character_name, '')), '') AS personagem, p.role, p.arcano, p.created_at, p.avatar_updated_at, p.avatar IS NOT NULL AS tem_foto,
+    `SELECT p.id, nullif(btrim(coalesce(p.character_name, '')), '') AS personagem, p.role, p.arcano, p.created_at, p.avatar_updated_at, p.avatar IS NOT NULL AS tem_foto,
             c.dados, c.banner_em, b.id AS banner_id,
             (SELECT k.nome FROM corporacao_membros m JOIN corporacoes k ON k.id = m.corporacao_id AND k.status = 'ativa' WHERE m.player_id = p.id) AS corp
        FROM players p
@@ -45,8 +45,7 @@ export async function getPerfil(euId: string, pid: string): Promise<PerfilPublic
   const ve = (k: keyof CartaoPerfil['ver']) => eu || cartao.ver[k]
   return {
     id: p.id,
-    nome: p.personagem ?? p.name,
-    conta: p.name,
+    nome: p.personagem ?? 'Sem nome',
     cargo: publicCargo(p.role),
     foto: urlFoto(p.id, p.avatar_updated_at, p.tem_foto),
     cartao,

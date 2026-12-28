@@ -1,0 +1,69 @@
+/* O cartão do mini perfil (dono, 28/12/2026, no formato do perfil do Discord): cor de ponta a ponta, banner, foto com moldura, recado
+   em balão, nome do personagem, selos na mesma linha e um quadro com o Sobre mim e os números. Sem janela de aço em volta. */
+.kt{--texto:#fff;--texto2:rgba(255,255,255,.74);--cxa:rgba(8,3,5,.46);--lin:rgba(255,255,255,.13);--fala:#111013;--fio:#fff;--r:26px;--m:20px;--d:136px;position:relative;min-width:0;min-height:0;color:var(--texto);filter:drop-shadow(0 18px 34px rgba(0,0,0,.38))}
+.kt.dia{--texto:#1c1216;--texto2:rgba(28,18,22,.8);--cxa:rgba(255,255,255,.5);--lin:rgba(28,18,22,.16);--fala:#fffaf6;--fio:#1c1216}
+.kt>.bd{position:absolute;inset:-22px;width:calc(100% + 44px);height:calc(100% + 44px);z-index:4;pointer-events:none}
+.kc{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden;border-radius:var(--r);background:linear-gradient(180deg,var(--c1) 26%,var(--c2))}
+.kt .capa{position:relative;flex:none;height:178px;overflow:hidden;background:var(--c1);isolation:isolate}
+.kt .capa .ban{width:100%;height:100%;display:block;object-fit:cover}.kt.tinge .capa{background:var(--ban)}
+/* sem banner: a cor clareia no alto e o mostrador do pulso aparece de leve, de um lado só */
+.kt.semban .capa{background:linear-gradient(180deg,transparent 40%,var(--c1)),radial-gradient(120% 150% at 78% -10%,var(--ban),transparent 74%),var(--c1)}
+.kt.semban .capa::before{content:"";position:absolute;right:-6%;top:50%;width:62%;aspect-ratio:1;transform:translateY(-54%);background:url(semban.svg) center/cover;opacity:.3;-webkit-mask:radial-gradient(circle,#000 36%,transparent 70%);mask:radial-gradient(circle,#000 36%,transparent 70%)}
+.topo{position:relative;z-index:2;display:flex;align-items:flex-start;gap:16px;margin:calc(var(--d)*-.56) var(--m) 0 calc(var(--m) + 6px)}
+.topo .foto{--d:inherit;width:var(--d);height:var(--d)}.topo .foto img{box-shadow:0 0 0 6px var(--c1)}
+.topo canvas.chega{animation:chega .26s var(--ease)}
+.rec{position:relative;flex:1;min-width:0;margin-top:calc(var(--d)*.56 + 12px);min-height:58px;display:flex;align-items:center;padding:12px 17px;font-size:15.5px;line-height:1.4;color:var(--texto);background:var(--fala);border-radius:18px;box-shadow:0 0 0 1px var(--lin)}
+.rec span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
+.rec i{position:absolute;border-radius:50%;background:inherit}.rec i:first-child{width:22px;height:22px;left:20px;top:-11px;clip-path:inset(0 0 11px)}.rec i:nth-child(2){width:11px;height:11px;left:8px;top:-22px}
+.kt h1{margin:18px var(--m) 0 calc(var(--m) + 4px);font:700 32px/1.2 var(--serifa);white-space:nowrap;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}.kt.dia h1{filter:none}
+.kt h1 .cn{max-width:100%;justify-content:flex-start}.kt h1 .nm{margin-left:-.1em}
+.lin{display:flex;flex-wrap:wrap;align-items:center;gap:7px 9px;margin:8px var(--m) 0 calc(var(--m) + 4px);font-size:15px}
+.pron::after{content:"•";margin-left:9px;color:var(--texto2)}
+.pil{list-style:none;display:contents}.pil li{display:flex;align-items:center;gap:6px;min-height:29px;padding:0 12px;font-size:13px;font-weight:600;background:var(--cxa);border-radius:10px;white-space:nowrap;max-width:100%}
+.pil svg{width:13px;flex:none;fill:currentColor}.pil b{font:700 12px/1 var(--serifa);opacity:.85}.pil span{max-width:20ch;overflow:hidden;text-overflow:ellipsis}
+.qd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:16px var(--m) 0;padding:18px 20px 16px;background:var(--cxa);border-radius:20px}
+.qd h2,.qd dt,.qd .pe b{margin:0;font:600 13px/1.25 var(--fonte);letter-spacing:.01em;color:var(--texto2)}
+.sb{position:relative;flex:1 1 auto;min-height:0;margin-bottom:15px}.sb p{margin:9px 0 0;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.sb p b{font-weight:700}
+.poe{display:none;width:100%;text-align:left;font-size:14.5px;line-height:1.35;color:var(--texto2);background:none}.vz .poe{display:block}.vz>span,.vz>p{display:none!important}
+.rec .poe{min-height:34px}.sb .poe{margin-top:9px;min-height:52px;padding:0 14px;border:1px dashed var(--texto2);border-radius:12px}
+.nums{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;margin:0;padding:14px 0 0;border-top:1px solid var(--lin)}.nums dd{margin:3px 0 0;font:700 25px/1 var(--serifa);font-variant-numeric:tabular-nums}
+.pe{display:grid;grid-template-columns:1fr auto;gap:0 18px;margin-top:14px}.pe p{margin:0;font-size:14.5px;line-height:1.35}.pe b{display:block;margin-bottom:3px}
+.ac{flex:none;display:grid;grid-template-columns:1fr 1fr auto;gap:9px;margin:14px var(--m) 18px}
+.ac button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 15px;font-size:14.5px;font-weight:700;color:var(--texto);background:var(--cxa);border-radius:14px;box-shadow:inset 0 0 0 1px var(--lin);transition:background .16s}.ac button:hover{background:color-mix(in srgb,var(--cxa),var(--texto) 9%)}.ac svg{width:19px;flex:none}
+.ac .tinta svg{padding:0}.ac .tinta::after{content:"";width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,var(--c1) 50%,var(--c2) 50%);box-shadow:0 0 0 2px var(--texto)}.ac .tinta svg{display:none}.ac .tinta{flex-direction:row-reverse}
+.trocar,.fecha{position:absolute;right:12px;top:12px;z-index:6;width:44px;height:44px;display:grid;place-items:center;color:#fff;isolation:isolate}.trocar::before,.fecha::before{content:"";position:absolute;inset:3px;z-index:-1;border-radius:50%;background:rgba(12,8,10,.66);box-shadow:0 0 0 1px rgba(255,255,255,.3)}.trocar svg{width:19px}.fecha svg{width:16px}.fecha{display:none}
+.pf .kt button:focus-visible{outline:2px solid var(--texto);outline-offset:2px;box-shadow:none}.pf .kt :is(.trocar,.fecha):focus-visible{outline-color:#fff;border-radius:50%}
+.tudo{position:absolute;right:-8px;top:-13px;min-height:44px;padding:0 9px;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:inherit;background:none}
+.txt em{font-style:normal;font-size:12.5px;font-weight:400;color:var(--texto2)}
+.cabc{display:none}
+/* o cartão visto pelos outros */
+.pf.visto{background:rgba(6,6,8,.74);z-index:5;max-width:none}.visto :is(.cl,.pgs,.ac,.trocar){display:none!important}.visto .fecha{display:grid}.visto .qd{margin-bottom:20px}
+@media (min-width:761px){
+ .pf{grid-template-columns:412px minmax(0,1fr)}.pf:not(.visto) .kt{align-self:start;position:sticky;top:0}.pf.visto{grid-template-columns:412px;justify-content:center}.kt.com-borda .kc{border-radius:20px}
+ .pf:not(.visto) .sb p{max-height:9em;overflow:auto;scrollbar-width:thin}
+}
+@media (min-width:761px) and (max-height:800px){.kt{--d:116px}.kt .capa{height:140px}.kt h1{margin-top:13px;font-size:28px}.qd{margin-top:12px;padding:14px 18px 13px}.sb{margin-bottom:11px}.nums{padding-top:11px}.pe{margin-top:10px}.ac{margin-block:11px 14px}.pf:not(.visto) .sb p{max-height:6em}}
+@media (max-width:760px){
+ .kt{--m:16px;--d:min(31vw,122px);flex:1}.pf[data-pg="1"] .kt{display:none}
+ .kt .capa{flex:3 1 16vh;height:auto;min-height:92px;max-height:27vh}
+ .kt>.bd{inset:-9px;width:calc(100% + 18px);height:calc(100% + 18px)}.kt.com-borda .kc{border-radius:18px}.kt.com-borda{--m:20px}
+ .qd{flex:1 1 auto}
+ /* aberto por outra pessoa: sobe de baixo, com a alça, e ocupa só o que precisa */
+ .pf.visto{justify-content:flex-end;padding:0}.pf.visto .kt{display:block;flex:none;max-height:96dvh}.visto .kc{height:auto;max-height:96dvh;border-radius:26px 26px 0 0;overflow:hidden auto;scrollbar-width:none;padding-bottom:env(safe-area-inset-bottom)}.visto .kt .capa{flex:none;height:min(24vh,58vw)}.visto .kc::before{content:"";position:absolute;left:50%;top:9px;z-index:5;width:58px;height:5px;margin-left:-29px;border-radius:3px;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.25)}.visto .qd{flex:none}
+ .visto .kt.com-borda{padding:9px 9px 0}
+ /* a folha das cores: o cartão muda atrás dela */
+ .pf.pinta .cl{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:12;flex:none;padding:10px 16px max(14px,env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--fundo0);box-shadow:0 -14px 40px rgba(0,0,0,.45);animation:sobe .24s var(--ease)}
+ .pf.pinta .cl::before,.pf.pinta .cl>:not(.pcor,.cabc){display:none!important}.pinta .cabc{display:flex;align-items:center;justify-content:space-between}.cabc h2{margin:0;font:700 19px/1.2 var(--serifa)}.cabc .feito{min-height:44px;padding:0 6px;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+ .pinta .pal{gap:9px 6px;margin-top:4px}.pinta .pal button{border:0;background:none;padding:0;gap:5px;font-size:12px;justify-items:center}.pinta .pal i{width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 1px var(--texto3)}.pinta .pal [aria-pressed="true"]{box-shadow:none}.pinta .pal [aria-pressed="true"] i{box-shadow:0 0 0 2px var(--fundo0),0 0 0 5px var(--fio)}
+ .pinta .mao{margin-top:9px;padding-top:9px}.pinta .mao .fx{margin-block:-4px}
+}
+@keyframes sobe{from{transform:translateY(40px);opacity:0}}
+@media (max-width:760px) and (max-height:790px){.kt{--d:108px}.kt h1{margin-top:12px;font-size:27px}.lin{margin-top:5px}.qd{margin-top:11px;padding:13px 16px 12px}.sb{margin-bottom:10px}.sb p{margin-top:5px;font-size:14px;line-height:1.42}.nums{padding-top:10px}.nums dd{font-size:22px}.pe{margin-top:9px}.ac{margin-block:10px 13px}.ac button{min-height:46px}.pinta .pal i{width:36px;height:36px}.pinta .pal{gap:5px 6px}}
+@media (max-width:379px){.ac button{padding:0 10px;font-size:13.5px}.rec{padding:9px 13px;font-size:14px}.topo{gap:12px}.nums dt{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.topo canvas.chega,.pf.pinta .cl{animation:none}.ac button{transition:none}}
+/* o Sobre mim cede altura quando a tela é baixa; o botão abre o cartão inteiro */
+@media (max-width:760px){.pf:not(.visto) .sb{display:flex;flex-direction:column}.pf:not(.visto) .sb p{flex:0 1 auto;min-height:0;overflow:hidden}}
+@media (max-width:760px){.avi{bottom:92px}.pinta .avi{bottom:auto;top:74px}}
+/* o banner se desfaz na cor do cartão */
+.kt .capa::after{content:"";position:absolute;inset:auto 0 -1px;height:46%;pointer-events:none;background:linear-gradient(180deg,transparent,var(--c1))}
+@media (min-width:761px){.kt.com-borda{--m:30px}.kt.com-borda .trocar{right:26px;top:26px}}

@@ -6,12 +6,12 @@
 export const BANNER_VITORIAS = 10
 
 /** Quantas peças há de cada tipo (o número da peça é a posição dela nas listas de public/v3/perfil/pecas.js: só se acrescenta no fim). */
-export const PECAS_PERFIL = { molduras: 57, bordas: 16, nome: 18, emblemas: 26, baloes: 40 } as const
+export const PECAS_PERFIL = { molduras: 57, bordas: 16, nome: 18, emblemas: 26, baloes: 56 } as const
 export type PecaPerfil = keyof typeof PECAS_PERFIL
 /** Banners prontos; -1 = sem banner, -2 = a imagem que a pessoa enviou. */
 export const BANNERS_PERFIL = 8
 
-export const TEXTOS_PERFIL = { recado: 48, pronomes: 24, sobre: 190 } as const
+export const TEXTOS_PERFIL = { recado: 80, pronomes: 24, sobre: 300 } as const
 export const MOSTRA_PERFIL = ['corp', 'arcano', 'jogo', 'desde'] as const
 
 export type CartaoPerfil = {
@@ -32,7 +32,7 @@ export const CARTAO_PADRAO: CartaoPerfil = {
   banner: -1,
   tinge: {},
   pos: {},
-  cor: ['#46464e', '#121216'],
+  cor: ['#7d1519', '#2c0608'],
   recado: '',
   pronomes: '',
   sobre: '',
@@ -47,7 +47,7 @@ const limpo = (v: unknown, max: number, linhas = 1) => {
   if (typeof v !== 'string') return ''
   const t = v.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '')
   const l = t.split('\n').map((x) => x.trimEnd())
-  return [...(linhas === 1 ? l.join(' ') : [...l.slice(0, linhas - 1), l.slice(linhas - 1).join(' ')].join('\n')).trim()].slice(0, max).join('')
+  return [...(linhas === 1 ? l.join(' ') : [...l.slice(0, linhas - 1), l.slice(linhas - 1).join(' ')].join('\n')).replace(/^\n+|\s+$/g, '')].slice(0, max).join('')
 }
 
 /** Lê o que veio do banco ou do aparelho e devolve um cartão sempre válido. */
@@ -63,16 +63,15 @@ export function lerCartao(v: unknown): CartaoPerfil {
     cor: [hex(cor[0], CARTAO_PADRAO.cor[0]), hex(cor[1], CARTAO_PADRAO.cor[1])],
     recado: limpo(d.recado, TEXTOS_PERFIL.recado),
     pronomes: limpo(d.pronomes, TEXTOS_PERFIL.pronomes),
-    sobre: limpo(d.sobre, TEXTOS_PERFIL.sobre, 4),
+    sobre: limpo(d.sobre, TEXTOS_PERFIL.sobre, 10),
     ver: Object.fromEntries(MOSTRA_PERFIL.map((k) => [k, typeof ver[k] === 'boolean' ? ver[k] : CARTAO_PADRAO.ver[k]])) as CartaoPerfil['ver'],
   }
 }
 
 export type PerfilPublico = {
   id: string
-  /** Nome do personagem e, embaixo, o da conta. */
+  /** Só o nome do personagem: o da conta não sai daqui (pedido do dono, 28/12/2026). */
   nome: string
-  conta: string
   cargo: 'player' | 'dealer' | 'anfitriao'
   foto: string | null
   cartao: CartaoPerfil

@@ -984,7 +984,7 @@ export type MiniProfile = {
 
 export async function getMiniProfile(viewer: Player, pid: string): Promise<MiniProfile> {
   const [p] = await q<{ id: string; name: string; role: string; avatar_updated_at: Date | null; has_avatar: boolean }>(
-    'SELECT id, name, role, avatar_updated_at, avatar IS NOT NULL AS has_avatar FROM players WHERE id = $1',
+    "SELECT id, coalesce(nullif(btrim(character_name), ''), 'Sem nome') AS name, role, avatar_updated_at, avatar IS NOT NULL AS has_avatar FROM players WHERE id = $1",
     [pid],
   )
   if (!p) throw new ArcadeError('Jogador não encontrado.', 404)
