@@ -35,3 +35,6 @@ html.alheio,html.alheio body{background:none!important}
 
 /* quadros da mesma linha com a mesma altura, animados ou não */
 .pc-b.t-molduras{height:100%}
+/* balões: o corpo fica embaixo do quadrinho, com espaço para quem pousa em cima */
+.t-baloes .bl{padding-top:19px}.nochat .l:has(.bl.com){margin-top:26px}.ve .bl.com,.nochat .bl.com{padding:9px 18px 10px 22px}.ve .bl.com b,.nochat .bl.com b{padding-right:46px}.bl-m.com{padding-right:18px!important;padding-left:20px!important}
+@media (min-width:761px) and (max-height:800px){.cl .t-baloes .bl{padding-top:22px}}
