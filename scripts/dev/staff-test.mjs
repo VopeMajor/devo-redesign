@@ -314,6 +314,12 @@ await test('Horas na mão: Anfitrião dá a quem está zerado, com motivo, uma v
   assert(ficha.json.pulso?.dar && ficha.json.pulso.ultima?.min === 360 && ficha.json.pulso.ultima.motivo === pede.motivo, `ficha: ${JSON.stringify(ficha.json.pulso)}`)
   ok200(await owner.post('/api/staff', { ...pede, minutos: 60, idem: `horas2-${sfx}` }), 'owner, pulso correndo')
   assert(Math.abs((await pulso()) - 7) < 0.05, `soma ao que já corre: ${await pulso()}`)
+  // com o jogo aberto, o Tempo guardado chega sem recarregar, e uma vez só
+  const antes = await pulso()
+  const veio = await j2.post('/api/eu', { action: 'tempo.resgatar' })
+  assert(veio.status === 200 && veio.json.timeDeltaMs > 6 * 36e5, `tempo.resgatar: ${veio.text}`)
+  assert(Math.abs((await pulso()) - antes) < 0.05, 'resgatar não cria nem perde Tempo')
+  assert((await j2.post('/api/eu', { action: 'tempo.resgatar' })).json.timeDeltaMs === 0, 'a segunda busca não traz nada')
   // recompensa em Tempo para quem está zerado também conta de agora
   await q('UPDATE arcade_profiles SET time_pending_ms = 0 WHERE player_id = $1', [j2.id])
   await zera(30)
