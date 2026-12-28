@@ -3,11 +3,13 @@
 .gp-e{display:inline-block;width:19px;height:19px;margin-left:5px;vertical-align:-4px}
 .co-ini.gp+div b .nm,.co-pf b .nm{font-size:1.14em;line-height:1.2;filter:none;animation:none}.co-ini.gp+div b .nm::before,.co-ini.gp+div b .nm::after{animation:none}
 .co-msg b .nm{animation:none!important;filter:none;font-size:1.14em;line-height:1.2}.co-msg b .nm::before,.co-msg b .nm::after{animation:none!important}.co-msg b .nm-falha::before,.co-msg b .nm-falha::after{display:none}
-.co-msg>div.gp-bal{padding:9px 18px 9px 22px!important}.co-msg>div.gp-bal.pinto{background:none!important;clip-path:none!important}.co-msg>div.gp-bal.pinto::before{display:none}.gp-b{position:absolute;left:-16px;top:-34px;z-index:-1;width:calc(100% + 28px);height:calc(100% + 48px);opacity:0}.pinto>.gp-b{opacity:1}
-.co-msg>div.gp-bal.pinto :is(p,time,b small){color:var(--bt)!important}.co-msg.eu>div.gp-bal .gp-b{transform:scaleX(-1);left:-12px}.co-msg.eu>div.gp-bal{padding:15px 22px 9px 18px!important}
-/* o nome abre espaço para quem pousa no canto */
-.co-msg>div.gp-bal b{padding-right:52px}.co-msg.eu>div.gp-bal b{padding-right:0;padding-left:52px}.co-msg.eu>div.gp-bal:not(:has(b)) p{min-width:44px}
-.co-msg:has(.gp-bal){margin-block:24px 6px}
+.co-msg>div.gp-bal{padding:15px 46px 13px 22px!important}.co-msg>div.gp-bal.pinto{background:none!important;clip-path:none!important}.co-msg>div.gp-bal.pinto::before{display:none}.gp-b{position:absolute;left:-14px;top:-14px;z-index:-1;width:calc(100% + 28px);height:calc(100% + 28px);opacity:0}.pinto>.gp-b{opacity:1}
+.co-msg>div.gp-bal.pinto :is(p,time,b small){color:var(--bt)!important}.co-msg.eu>div.gp-bal .gp-b{transform:scaleX(-1)}.co-msg.eu>div.gp-bal{padding-right:22px!important;padding-left:46px!important}
+.co-msg:has(.gp-bal){margin-block:6px}
+.co-msg>div.gp-bal[data-bal="6"]{padding-top:22px!important}
+/* balões com bichinho: o corpo é liso e sobra espaço em cima para quem pousa no canto; o nome abre lugar para ele */
+.co-msg>div.gp-bal.alto{padding:9px 18px 9px 22px!important}.alto>.gp-b{left:-16px;top:-25px;height:calc(100% + 39px)}.co-msg.eu>div.gp-bal.alto{padding:9px 22px 9px 18px!important}.co-msg.eu>div.gp-bal.alto .gp-b{left:-12px}
+.co-msg>div.gp-bal.alto b{padding-right:38px}.co-msg.eu>div.gp-bal.alto b{padding-right:0;padding-left:38px}.co-msg:has(.gp-bal.alto){margin-block:18px 6px}
 .co-pfb{display:flex;align-items:center;gap:12px;min-width:0;padding:0;text-align:left;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.co-msg .co-pfb{align-self:flex-start;flex:none}.co-pfb:focus-visible{outline:2px solid var(--fio);outline-offset:4px}
 /* a borda e a moldura passam do tamanho da mensagem: a lista guarda a sobra e não rola para o lado */
 .co-fl .pp-l:has(.gp-bal,.gp-m){overflow-x:hidden;padding-inline:9px 14px;padding-bottom:16px}.co-msg:has(.gp-bal){gap:17px!important}

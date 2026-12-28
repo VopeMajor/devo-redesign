@@ -1,13 +1,16 @@
 /* Balões de mensagem (dono, 28/12/2026: "veja balões de chat do plato e do ragnarok origin"). Corpo liso com forma própria e rabinho,
    desenhado aqui; no canto de cima pousa um personagem e no de baixo um objeto (bal/<k>-a.webp e -b.webp). Tudo em 2D, sem laço.
+   Os 16 primeiros são os de borda ornada (GBLA, em emblemas.js), mantidos a pedido do dono; os de bicho começam no 16.
    A ordem é guardada no servidor: balão novo entra sempre no FIM. BAL[k] = [nome, fundo, cor do texto no escuro]. */
-const BAL = [['Temporal', '#1d1a35', '#f1eeff'], ['Fogueira', '#2c1110', '#fff3e6'], ['Firmamento', '#141a3a', '#eef1ff'], ['Vitral', '#2a1620', '#fff4e4'], ['Selo azul', '#13234a', '#eaf1ff'], ['Poção', '#271a3a', '#f7efff'], ['Sangria', '#2b0813', '#ffeef0'], ['Jardim', '#321320', '#fff1f2'], ['Ferraria', '#1f2126', '#f2f3f6'], ['Terminal', '#08202b', '#e4fbff'], ['Lapidado', '#36102a', '#ffeef6'], ['Caco', '#1d2430', '#f2f7ff'], ['Mecanismo', '#2a1d12', '#fff6e4'], ['Sussurro', '#0f2a2c', '#eafffb'], ['Couro de cobra', '#2a2110', '#fff6de'], ['Totalidade', '#150d0d', '#fff0dc'],
+const BAL = [['Temporal', '#1a1730', '#efedff'], ['Fogueira', '#2a0f10', '#fff3e6'], ['Firmamento', '#151233', '#f1eeff'], ['Vitral', '#241a14', '#fff7ea'], ['Selo azul', '#0f1b38', '#eaf1ff'], ['Poção', '#0f2110', '#f0ffe6'], ['Sangria', '#26070d', '#ffeef0'], ['Jardim', '#240d14', '#fff1f2'], ['Ferraria', '#1b1c21', '#f2f3f6'], ['Terminal', '#07161f', '#e9fbff'], ['Lapidado', '#2a0814', '#ffeef1'], ['Caco', '#191b26', '#f6f8ff'], ['Mecanismo', '#21170f', '#fff8ea'], ['Sussurro', '#06201f', '#e8fffb'], ['Couro de cobra', '#211708', '#fff6e2'], ['Totalidade', '#120a0a', '#fff3e4'],
   ['Gato da lua', '#22335a', '#eef5ff'], ['Corvo mensageiro', '#2a1822', '#ffeef2'], ['Fantasminha', '#2f2450', '#f6f0ff'], ['Rato da sorte', '#1e3226', '#f2faf0'], ['Coelho das horas', '#47202f', '#fff0f5'], ['Morcego', '#211f3d', '#f1eeff'], ['Sapo coroado', '#17382e', '#ecfff2'], ['Galo da manhã', '#3d2611', '#fff6e2']];
 const GBL = (() => {
   // forma, linha de fora, linha clara, fundo no tema claro, desenho de dentro
-  const R = [['nuvem', '#8b7fe0', '#cfc7ff', '#efecff', 'chuva'], ['chama', '#ee6a24', '#ffc36a', '#fff0e0', 'brasas'], ['placa', '#d9b765', '#fff0c0', '#edf0ff', 'estrelas'], ['arco', '#c98a3c', '#ffe0a0', '#fff2e6', 'losangos'], ['carta', '#5b86e6', '#e9dcc0', '#eaf1ff', 'envelope'], ['redondo', '#9a72d8', '#e0c4ff', '#f5edff', 'bolhas'], ['gotas', '#c81e40', '#ff8a9c', '#ffecee', 'nada'], ['placa', '#d2496a', '#ffc2cc', '#fff0f2', 'galhos'], ['corte', '#8d929c', '#eceff4', '#eff1f4', 'rebites'], ['tela', '#2ea6c4', '#a4f1ff', '#e4f8fc', 'linhas'], ['gema', '#e04a90', '#ffc4de', '#ffeaf4', 'facetas'], ['caco', '#9fb4d0', '#ffffff', '#eff5fc', 'riscos'], ['corte', '#b98638', '#ffe0a0', '#fff4e0', 'engrenagem'], ['nuvem', '#6fcfc4', '#d6fff8', '#e6faf6', 'nevoa'], ['redondo', '#c69a3c', '#ffe6a4', '#fdf4dc', 'escamas'], ['placa', '#e2822c', '#ffe0ac', '#fff1e0', 'raios'],
-    ['pixel', '#7f9fd8', '#ffffff', '#edf4ff', 'pontos'], ['pixel', '#c22a48', '#ffd9df', '#ffeff1', 'pontos'], ['pixel', '#9c84d6', '#ffffff', '#f5f0ff', 'pontos'], ['pixel', '#6fa27c', '#f0fff2', '#eef8f0', 'pontos'], ['pixel', '#ee93ac', '#ffffff', '#fff0f4', 'pontos'], ['pixel', '#7d6cc0', '#e6e0ff', '#f1eeff', 'pontos'], ['pixel', '#7cc49a', '#f0fff5', '#ecfaf1', 'pontos'], ['pixel', '#e6b552', '#fffbe8', '#fff7e4', 'pontos']];
-  const M = [16, 34, 12, 14], acaso = n => { const v = Math.sin(n * 91.7 + 4.1) * 43758.5; return v - Math.floor(v) };
+  const R = [
+    ['pixel', '#7f9fd8', '#ffffff', '#edf4ff', 'pontos'], ['pixel', '#c22a48', '#ffd9df', '#ffeff1', 'pontos'], ['pixel', '#9c84d6', '#ffffff', '#f5f0ff', 'pontos'], ['pixel', '#6fa27c', '#f0fff2', '#eef8f0', 'pontos'], ['pixel', '#ee93ac', '#ffffff', '#fff0f4', 'pontos'], ['pixel', '#7d6cc0', '#e6e0ff', '#f1eeff', 'pontos'], ['pixel', '#7cc49a', '#f0fff5', '#ecfaf1', 'pontos'], ['pixel', '#e6b552', '#fffbe8', '#fff7e4', 'pontos'],
+    // formas lisas, para os balões com personagem
+    ['nuvem', '#8b7fe0', '#cfc7ff', '#efecff', 'chuva'], ['chama', '#ee6a24', '#ffc36a', '#fff0e0', 'brasas'], ['placa', '#d9b765', '#fff0c0', '#edf0ff', 'estrelas'], ['arco', '#c98a3c', '#ffe0a0', '#fff2e6', 'losangos'], ['carta', '#5b86e6', '#e9dcc0', '#eaf1ff', 'envelope'], ['redondo', '#9a72d8', '#e0c4ff', '#f5edff', 'bolhas'], ['gotas', '#c81e40', '#ff8a9c', '#ffecee', 'nada'], ['placa', '#d2496a', '#ffc2cc', '#fff0f2', 'galhos'], ['corte', '#8d929c', '#eceff4', '#eff1f4', 'rebites'], ['tela', '#2ea6c4', '#a4f1ff', '#e4f8fc', 'linhas'], ['gema', '#e04a90', '#ffc4de', '#ffeaf4', 'facetas'], ['caco', '#9fb4d0', '#ffffff', '#eff5fc', 'riscos'], ['corte', '#b98638', '#ffe0a0', '#fff4e0', 'engrenagem'], ['nuvem', '#6fcfc4', '#d6fff8', '#e6faf6', 'nevoa'], ['redondo', '#c69a3c', '#ffe6a4', '#fdf4dc', 'escamas'], ['placa', '#e2822c', '#ffe0ac', '#fff1e0', 'raios']];
+  const M = [16, 25, 12, 14], ANTIGOS = 16, acaso = n => { const v = Math.sin(n * 91.7 + 4.1) * 43758.5; return v - Math.floor(v) };
   /* o contorno do corpo; o rabinho sai do lado esquerdo, na altura do nome */
   function forma(f, l, t, r, b) {
     const p = new Path2D(), w = r - l, h = b - t, ry = Math.min(t + 24, b - 8), rab = () => { p.lineTo(l, ry + 4); p.quadraticCurveTo(l - 3, ry - 5, l - 11, ry - 9); p.quadraticCurveTo(l - 4, ry - 10, l, ry - 9) };
@@ -59,7 +62,7 @@ const GBL = (() => {
   const im = (k, l) => { const n = k + l; if (!IM.has(n)) { const i = new Image(); i.pronta = 0; i.vez = new Promise(ok => { i.onload = () => { i.pronta = 1; ok() }; i.onerror = () => ok() }); i.src = `/v3/perfil/bal/${n}.webp${q}`; IM.set(n, i) } return IM.get(n) };
   /* desenha já e, quando o personagem termina de chegar, desenha de novo sozinho */
   function pinta(x, k, t, esc, dn, dia = document.documentElement.classList.contains('claro')) {
-    if (!R[k]) return; const c = x.canvas, cl = dia, [f, cor, luz, fundo, de] = R[k], px = f === 'pixel', W = c.width / esc, H = c.height / esc, [ML, MT, MR, MB] = M, l = ML, tp = MT, r = W - MR, b = H - MB, p = forma(f, l, tp, r, b);
+    if (k < ANTIGOS) return typeof GBLA === 'function' && (x.setTransform(1, 0, 0, 1, 0, 0), x._bal = '', GBLA(x, k, t, esc)); if (!R[k - ANTIGOS]) return; const c = x.canvas, cl = dia, [f, cor, luz, fundo, de] = R[k - ANTIGOS], px = f === 'pixel', W = c.width / esc, H = c.height / esc, [ML, MT, MR, MB] = M, l = ML, tp = MT, r = W - MR, b = H - MB, p = forma(f, l, tp, r, b);
     x._bal = [k, c.width, c.height, cl] + ''; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.setTransform(esc, 0, 0, esc, 0, 0); x.lineJoin = px ? 'miter' : 'round'; x.lineCap = px ? 'butt' : 'round';
     x.save(); x.shadowColor = cl ? 'rgba(60,48,40,.28)' : 'rgba(0,0,0,.5)'; x.shadowBlur = 7 * esc; x.shadowOffsetY = 2.5 * esc; x.fillStyle = cl ? fundo : BAL[k][1]; x.fill(p); x.restore();
     x.save(); x.clip(p); const g = x.createLinearGradient(0, tp, 0, b); if (px) { x.fillStyle = cl ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.07)'; x.fillRect(l, tp, r - l, 7) } else { g.addColorStop(0, cl ? 'rgba(255,255,255,.75)' : luz + '2e'); g.addColorStop(.45, cl ? 'rgba(255,255,255,.2)' : luz + '00'); g.addColorStop(1, cor + (cl ? '2a' : '30')); x.fillStyle = g; x.fillRect(0, 0, W, H) }
@@ -69,9 +72,9 @@ const GBL = (() => {
     x.strokeStyle = cl ? 'rgba(40,28,30,.85)' : '#0b0a0d'; x.lineWidth = px ? 1.6 : 1.4; x.stroke(p);
     // o enfeite do canto de baixo e quem pousa em cima
     const A = im(k, '-a'), B = im(k, '-b'); x.imageSmoothingQuality = 'high'; const curto = r - l < 120;
-    if (B.pronta) { const h = 27, w = h * B.naturalWidth / B.naturalHeight, z = Math.min(1, 30 / w); x.drawImage(B, l - 9, b - 17 + h * (1 - z) / 2, w * z, h * z) }
-    if (A.pronta) { let h = curto ? 40 : 48, w = h * A.naturalWidth / A.naturalHeight; if (w > 66) { h *= 66 / w; w = 66 } x.drawImage(A, r - w + 7, tp + 15 - h, w, h) }
+    if (B.pronta) { const h = 21, w = h * B.naturalWidth / B.naturalHeight, z = Math.min(1, 24 / w); x.drawImage(B, l - 7, b - 13 + h * (1 - z) / 2, w * z, h * z) }
+    if (A.pronta) { let h = curto ? 27 : 30, w = h * A.naturalWidth / A.naturalHeight; if (w > 42) { h *= 42 / w; w = 42 } x.drawImage(A, r - w + 4, tp + 9 - h, w, h) }
     if (!dn && !(A.pronta && B.pronta)) { const eh = x._bal; Promise.all([A.vez, B.vez]).then(() => x._bal === eh && pinta(x, k, t, esc, 1, dia)) }
   }
-  pinta.M = M; return pinta;
+  return pinta;
 })();
