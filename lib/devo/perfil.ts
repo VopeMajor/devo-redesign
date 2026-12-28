@@ -6,7 +6,7 @@
 export const BANNER_VITORIAS = 10
 
 /** Quantas peças há de cada tipo (o número da peça é a posição dela nas listas de public/v3/perfil/pecas.js: só se acrescenta no fim). */
-export const PECAS_PERFIL = { molduras: 57, bordas: 16, nome: 18, emblemas: 26, baloes: 56 } as const
+export const PECAS_PERFIL = { molduras: 57, bordas: 16, nome: 18, emblemas: 26, baloes: 40 } as const
 export type PecaPerfil = keyof typeof PECAS_PERFIL
 /** Banners prontos; -1 = sem banner, -2 = a imagem que a pessoa enviou. */
 export const BANNERS_PERFIL = 8
