@@ -307,8 +307,7 @@ export function playSfx(kind: Sfx) {
       noise(0.6, { gain: 0.05, freq: 6000, q: 2, delay: 0.1, sweepTo: 3000 })
       break
     case 'hover':
-      tone(1400, 0.05, { gain: 0.018, type: 'triangle' })
-      break
+      break // passar o cursor não faz som (dono, 28/12)
     case 'crush':
       noise(0.35, { gain: 0.32, freq: 260, q: 0.8, sweepTo: 90 })
       noise(0.18, { gain: 0.22, freq: 900, q: 2, delay: 0.03, sweepTo: 300 })

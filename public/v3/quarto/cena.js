@@ -119,15 +119,17 @@
   const P = { x: 0, y: 0, r: 0, vel: 0, anda: false, rota: null, depois: null, auto: false };
   // os quadros (passo, piscar, respirar) vêm do motor único, com os mesmos tempos de todo personagem do jogo
   const J = ANIMA.ator({ nome: 'Você', cintura: 68, sombra: false, x: 0, y: 0, dir: 0 });
-  let FOLHA = null, PES = [94, 94, 94, 94], versaoFolha = 0, quadroAnt = '';
+  let FOLHA = null, ALTA = null, PES = [94, 94, 94, 94], versaoFolha = 0, quadroAnt = '';
   async function vestir() {
     // valores que não existem no catálogo voltam ao padrão
     try { const M = await BONECO.carregaMeta() || BONECO.META, ok = { corte: M.cortes, rosto: M.rostos, barba: M.barbas, roupa: M.roupas, pele: Object.keys(M.peles), cor: Object.keys(M.cores), olhos: Object.keys(M.olhos) }; for (const k in ok) if (!ok[k].includes(EU.ap[k])) EU.ap[k] = BONECO.PADRAO[k];
-      const L = M.camadas, vale = { olhar: L.rosto, olho2: M.olhos, cor2: M.cores, tinta: L.tintas, mecha: { pontas: 1, raiz: 1, metade: 1, frente: 1 } }; for (const k in vale) if (EU.ap[k] != null && !Object.hasOwn(vale[k], EU.ap[k])) delete EU.ap[k];
+      const L = M.camadas, vale = { olhar: L.rosto, olho2: M.olhos, cor2: M.cores, tinta: L.tintas, mecha: { pontas: 1, raiz: 1, metade: 1, frente: 1 }, altura: { baixa: 1, media: 1 }, sobr: RETRATO.SOBR }; for (const k in vale) if (EU.ap[k] != null && !Object.hasOwn(vale[k], EU.ap[k])) delete EU.ap[k];
       if (EU.ap.mecha && !EU.ap.cor2) delete EU.ap.mecha; if (EU.ap.acess) { EU.ap.acess = EU.ap.acess.filter(x => Object.hasOwn(L.acess, x)); if (!EU.ap.acess.length) delete EU.ap.acess } } catch {}
     // aparência guardada que não existe mais (ou folha que não carrega): volta para a padrão, o jogo não fica preso
     let c; try { c = await BONECO.canvas(EU.ap, true) } catch { EU.ap = { ...BONECO.PADRAO }; c = await BONECO.canvas(EU.ap, true) }
+    ALTA = EU.ap.altura ? await BONECO.canvas({ ...EU.ap, altura: undefined }, true).catch(() => c) : c;   // as quedas montam o corpo pelas medidas da estatura alta
     PES = pes(c);
+    ANIMA.ELENCO.jogador.rosto = [41, 12 + BONECO.desce(EU.ap)];
     FOLHA = c; J.folha = c; J.chave = ''; versaoFolha++;
   }
   // a linha dos pés de cada vista (o último pixel do quadro parado)
@@ -302,6 +304,7 @@
       porta() { ruido(0, .55, .22, 420); tom(70, .5, .35, .25, 'triangle') },
       fecha() { tom(62, 0, .4, .3, 'triangle'); ruido(0, .12, .2, 900) },
       campainha() { tom(784, 0, 1.1, .16); tom(622, .45, 1.4, .16) },
+      lata() { ruido(0, .05, .2, 3200); tom(980, .01, .07, .1, 'triangle'); ruido(.09, .55, .07, 6200) },   // o estalo do anel e o gás
       luz() { for (const t of [.14, .45]) ruido(t, .05, .14, 2400) },   // no mesmo instante das duas quedas da luz
     };
   })();
@@ -367,6 +370,7 @@
     },
     galoInvade: async () => { foco = olhaGalo; await galoVai([[300, 214], [300, 203], [330, 196], [400, 197], [440, 206]], 2); vira(2) },   // passa por trás de você, meio corpo acima, rumo à cozinha
     galoCozinha: async () => { foco = olhaGalo; await galoVai([[482, 198], [482, 178]], 3); await galoMostra(false); foco = null },
+    lata: () => { somCena.lata() },
     galoVolta: async () => {
       foco = olhaGalo; galoEm(482, 178, 0); await galoMostra(true);
       await galoVai([[482, 204], [430, 214], [330, 220], [308, 234]], 2); vira(1); foco = null;
@@ -386,8 +390,8 @@
     simonVolta: async () => { foco = olhaGalo; galoEm(482, 178, 0); await galoMostra(true); await galoVai([[482, 200], [330, 199], [300, 203], [84, 212], [56, 218]], 2); vira(1); foco = null },
     simonSai: async () => { await galoVai([[52, 186]], 3); await galoMostra(false); somCena.fecha() },
   });
-  const SEM_MONTAR = new Set(['portaAtras', 'tempo', 'tempoCai', 'revela', 'luzPisca']);   // ao retomar, som e clarão não se repetem (a campainha acende a sala: monta, muda)
-  const SO_EFEITO = new Set(['portaAtras', 'escurece', 'sonho', 'luzPisca', 'tempo', 'tempoCai']);
+  const SEM_MONTAR = new Set(['portaAtras', 'tempo', 'tempoCai', 'revela', 'luzPisca', 'lata']);   // ao retomar, som e clarão não se repetem (a campainha acende a sala: monta, muda)
+  const SO_EFEITO = new Set(['portaAtras', 'escurece', 'sonho', 'luzPisca', 'tempo', 'tempoCai', 'lata']);
   noite.addEventListener('animationend', () => noite.classList.remove('pisca'));
   noite.addEventListener('transitionend', () => { if (noite.style.opacity === '0') noiteViva = false });   // os furos de luz acompanham a câmera até a noite sumir de vez
   // quem bate: o Galo vem para a visita da noite; o Simon é o primeiro a visitar a Casa
@@ -916,5 +920,5 @@
     for (const ev of ['keydown', 'pointerdown', 'pointermove', 'click', 'resize', 'focus']) addEventListener(ev, () => ANIMA.acorda(), { capture: true, passive: true });
     document.body.classList.add('pronto');
   }).catch(e => { console.error(e); if (!document.body.classList.contains('pronto')) PONTE.cenaPronta(e && e.name === 'Error' && e.message ? e.message : naTorre ? 'A torre não respondeu.' : naIgreja ? 'A Catedral não respondeu.' : 'A Casa não respondeu.') });   // a página de fora oferece tentar de novo
-  window.QUARTO = { segura(on) { seguraTempo = !!on; pintaTempo() }, arte, abreVisita, guia(on) { guiado = !!on }, jogadorVai: (p, d) => jogadorVai(p, d), camera: () => ({ x: camX, y: camY, ES, VW, VH }), corta: () => { camera(true); marcasPos(); quadroAnt = '' }, refaz: () => grade(), presenca, cola: () => { J.x = P.x; J.y = P.y; J.dir = P.r; quadroAnt = ''; ANIMA.acorda() }, caminho: (x, y) => caminho(P.x, P.y, x, y), passo: (...a) => somPasso.passo(...a), ligaPasso: () => somPasso.liga(), P, J, get OBJ() { return OBJ }, livre: (x, y) => livre(x, y), EU, get C() { return C }, get CID() { return CID }, NPC, entra, get FOLHA() { return FOLHA }, traz, trava(on) { travado = !!on; if (on) { segura.clear(); P.rota = null; P.anda = false } else { ANIMA.acorda(); cv.focus({ preventScroll: true }) } }, linkSai: (u, r) => linkSai(u, r), anuncia: t => anuncia(t), acorda: () => { quadroAnt = ''; ANIMA.acorda() } };
+  window.QUARTO = { EU, segura(on) { seguraTempo = !!on; pintaTempo() }, arte, abreVisita, guia(on) { guiado = !!on }, jogadorVai: (p, d) => jogadorVai(p, d), camera: () => ({ x: camX, y: camY, ES, VW, VH }), corta: () => { camera(true); marcasPos(); quadroAnt = '' }, refaz: () => grade(), presenca, cola: () => { J.x = P.x; J.y = P.y; J.dir = P.r; quadroAnt = ''; ANIMA.acorda() }, caminho: (x, y) => caminho(P.x, P.y, x, y), passo: (...a) => somPasso.passo(...a), ligaPasso: () => somPasso.liga(), P, J, get OBJ() { return OBJ }, livre: (x, y) => livre(x, y), EU, get C() { return C }, get CID() { return CID }, NPC, entra, get FOLHA() { return FOLHA }, get ALTA() { return ALTA || FOLHA }, traz, trava(on) { travado = !!on; if (on) { segura.clear(); P.rota = null; P.anda = false } else { ANIMA.acorda(); cv.focus({ preventScroll: true }) } }, linkSai: (u, r) => linkSai(u, r), anuncia: t => anuncia(t), acorda: () => { quadroAnt = ''; ANIMA.acorda() } };
 })();

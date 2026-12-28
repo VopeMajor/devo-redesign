@@ -184,3 +184,6 @@ body:has(.ch-vn) #toasts .notif:not(.perigo){visibility:hidden}
 @media (max-height:520px) and (min-width:560px){.ch-pes.longe{animation-name:chLongeD}}@keyframes chLongeD{0%{transform:none}to{transform:translate(-7vw,calc(32px - var(--rodas))) scale(.42)}}
 @media (max-width:760px) and (orientation:portrait){.ch-pes.longe{animation-name:chLongeP}}@keyframes chLongeP{0%{transform:none}to{transform:translate(var(--vao,-21vw),calc(var(--cxb,var(--cxh,248px)) + 16px - var(--rodas))) scale(.42)}}
 @media (max-width:760px) and (max-height:700px) and (orientation:portrait){.ch-pes.longe{--vao:-23vw}}
+
+/* antes de a Melissa aparecer não há recorte da figura: sem isto, a luz virava um retângulo azul */
+.ch-veu .ml-fig:not(.liga,.desliga)>:is(em,i,b){visibility:hidden}

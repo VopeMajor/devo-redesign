@@ -84,11 +84,19 @@ window.BONECO = (() => {
       if (quadro) veste(ap, o, out.width, 0, 0, quadro[0], quadro[1], classe, M2 && M2.out.data, O2 && O2.out.data);
       else for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) veste(ap, o, out.width, c * W, r * H, r, c, classe, M2 && M2.out.data, O2 && O2.out.data);
     }
+    abaixa(ap.altura, o, out.width, quadro ? 1 : 8, quadro ? 1 : 4);
     if (quente) for (let i = 0; i < o.length; i += 4) {   // a luz das velas do quarto sobre o boneco (a arte aprovada não muda)
       if (!o[i + 3]) continue;
       o[i] = o[i] * .92 + 20.4; o[i + 1] = o[i + 1] * .93 * .92 + 15.2; o[i + 2] = o[i + 2] * .82 * .92 + 9.6;
     }
     return out;
+  }
+  /* a estatura (dono, 28/12): a alta é o desenho como veio, do tamanho do Simon; a média e a baixa perdem linhas inteiras do tronco e das
+     pernas, e o resto desce. Nada é esticado: a cabeça, os pés no chão e os pixels ficam do mesmo tamanho. */
+  const LINHAS = { media: [56, 72, 76, 81], baixa: [53, 57, 61, 70, 73, 76, 79, 82] };
+  function abaixa(altura, o, larg, cols, lins) {
+    const fora = LINHAS[altura]; if (!fora) return; const D = new Uint32Array(o.buffer, o.byteOffset, o.length / 4);
+    for (let r = 0; r < lins; r++) { let de = H - 1; for (let y = H - 1; y >= 0; y--) { while (fora.includes(de)) de--; const p = (r * H + y) * larg; if (de >= 0) D.copyWithin(p, (r * H + de) * larg, (r * H + de) * larg + cols * W); else D.fill(0, p, p + cols * W); de-- } }
   }
   /* as camadas por cima de um quadro, na ordem do pecas.py: tinta da roupa, mecha, segundo olho, rosto, detalhes e acessórios.
      x0, y0 = o canto do quadro em o; r = vista (0 frente, 1 e 2 de lado, 3 costas); c = coluna (5 e 7 falam, 6 e 7 piscam) */
@@ -154,5 +162,5 @@ window.BONECO = (() => {
     const f = await canvas(ap), c = document.createElement('canvas'); c.width = W * 3; c.height = H * 4; const g = c.getContext('2d');
     g.drawImage(f, 4 * W, 0, W, H * 4, 0, 0, W, H * 4); g.drawImage(f, W, 0, W, H * 4, 2 * W, 0, W, H * 4); solta(); return c;
   }
-  return { W, H, PADRAO, folhaStatus, carregaMeta, pinta, canvas, solta, get META() { return META } };
+  return { W, H, PADRAO, desce: ap => (LINHAS[ap && ap.altura] || []).length, folhaStatus, carregaMeta, pinta, canvas, solta, get META() { return META } };
 })();

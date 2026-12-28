@@ -127,7 +127,7 @@ async function passouDoTutorial(q: Queryable, playerId: string): Promise<boolean
 
 export async function getRecord(playerId: string): Promise<RecordPayload> {
   const [me] = (
-    await pool.query<{ role: string; avatar_updated_at: Date | null }>('SELECT role, avatar_updated_at FROM players WHERE id = $1', [playerId])
+    await pool.query<{ role: string; avatar_updated_at: Date | null }>('SELECT role, CASE WHEN avatar IS NULL THEN NULL ELSE avatar_updated_at END AS avatar_updated_at FROM players WHERE id = $1', [playerId])
   ).rows
   if (!me) throw new RecordError('Registro não encontrado.', 404)
   const passou = await passouDoTutorial(pool, playerId)

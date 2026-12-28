@@ -16,6 +16,7 @@ import {
   transferDealer,
 } from '@/lib/devo/permissoes-server'
 import { darHoras, pulsoDe } from '@/lib/devo/horas-server'
+import { cartaoNaMesa } from '@/lib/devo/perfil-server'
 import { aplicarMedida, encerrarMedida, medidasDe, situacoes } from '@/lib/devo/moderacao-server'
 import { ITEM_KINDS, type ItemKind, type ItemRarity } from '@/lib/devo/progresso'
 import { listConfig, ownerAdjustKarma, ownerSetUnlock, setConfig } from '@/lib/devo/progresso-server'
@@ -86,8 +87,8 @@ export async function GET(req: Request) {
       case 'jogador':
 {
         const ficha = await getPlayerSummary(player.id, p('id') ?? '', p('nivel') === 'completo' ? 'completo' : 'resumido')
-        const [medidas, pulso] = await Promise.all([medidasDe(player.id, ficha.id), requireActor(player.id).then((a) => pulsoDe(a, ficha.id))])
-        return Response.json({ ...ficha, ...medidas, pulso })
+        const [medidas, pulso, cartao] = await Promise.all([medidasDe(player.id, ficha.id), requireActor(player.id).then((a) => pulsoDe(a, ficha.id)), cartaoNaMesa(player.id, ficha.id)])
+        return Response.json({ ...ficha, ...medidas, pulso, cartao })
       }
       case 'log':
         return Response.json({ log: await listAdminLog(player.id, { action: p('acao'), targetId: p('alvo'), limit: Number(p('limit') ?? 100) }) })

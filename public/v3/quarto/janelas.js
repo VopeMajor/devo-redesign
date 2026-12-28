@@ -15,6 +15,8 @@ window.JAN = (() => {
     mecha: { sem: 'Sem mecha', pontas: 'Pontas', raiz: 'Raiz', metade: 'Metade', frente: 'Frente' },
     tinta: { original: 'Original', vinho: 'Vinho', noite: 'Noite', musgo: 'Musgo', ametista: 'Ametista', cinza: 'Cinza', terra: 'Terra', marfim: 'Marfim' },
     acess: { oculos: 'Óculos', escuros: 'Lentes escuras', 'tapa-olho': 'Tapa-olho', mascara: 'Meia máscara', brincos: 'Brincos', presilhas: 'Presilhas', laco: 'Laço', rosa: 'Rosa', cartola: 'Cartola', chifres: 'Chifres', coroa: 'Coroa' },
+    sobr: { serena: 'Serena', firme: 'Firme', reta: 'Reta', arqueada: 'Arqueada', marcante: 'Marcante', fina: 'Fina' },
+    altura: { baixa: 'Baixa', media: 'Média', alta: 'Alta' },
     roupa: { uniforme: 'Uniforme', casual: 'Casual gótico', social: 'Social' },
   };
   // o que cada camada mostra na miniatura (recorte do quadro parado de frente, em px do quadro 80×96) e o zoom
@@ -33,12 +35,14 @@ window.JAN = (() => {
     { id: 'cor2', nome: 'Cor da mecha', aba: 'Cor da mecha', num: 'VIII', corte: [18, 6, 44, 40], z: 2, nomes: 'cor', vals: ap => Object.keys(M().cores).filter(x => x !== ap.cor), tem: igualA('cor2'), poe: (ap, x) => ({ ...ap, mecha: ap.mecha || 'pontas', cor2: x }), cor: x => rgb(M().cores[x][3]) },
     { id: 'barba', nome: 'Barba', num: 'IX', corte: [28, 34, 26, 14], z: 4, vals: () => M().barbas, tem: igualA('barba'), poe: troca('barba') },
     { id: 'detalhes', nome: 'Detalhes', num: 'X', corte: [28, 32, 26, 14], z: 4, varios: true, vals: () => ['sardas', 'pinta', 'olheiras', ...Object.keys(M().camadas.det)], tem: (ap, x) => ap.detalhes.includes(x), poe: (ap, x) => ({ ...ap, detalhes: ap.detalhes.includes(x) ? ap.detalhes.filter(d => d !== x) : [...ap.detalhes, x].sort() }), so: (ap, x) => ({ ...ap, detalhes: [x] }) },
+    { id: 'sobr', nome: 'Sobrancelha', num: 'XI', corte: [150, 190, 340, 170], z: .3, desenho: true, vals: () => Object.keys(RETRATO.SOBR), tem: (ap, x) => (ap.sobr || (RETRATO.sexoDe(ap, PONTE.d.genero) === 'f' ? 'serena' : 'firme')) === x, poe: troca('sobr') },
+    { id: 'altura', nome: 'Altura', num: 'XII', corte: [12, 2, 58, 94], z: 1, vals: () => ['baixa', 'media', 'alta'], tem: (ap, x) => (ap.altura || 'alta') === x, poe: (ap, x) => x === 'alta' ? sem(ap, 'altura') : { ...ap, altura: x } },
   ];
   const ARMARIO = [
     { id: 'tinta', nome: 'Cor da roupa', corte: [20, 42, 40, 44], z: 2, vals: () => ['original', ...Object.keys(M().camadas.tintas)], tem: (ap, x) => (ap.tinta || 'original') === x, poe: (ap, x) => x === 'original' ? sem(ap, 'tinta') : { ...ap, tinta: x }, cor: x => M().camadas.tintas[x] && rgb(M().camadas.tintas[x][2]) },
     { id: 'acess', nome: 'Acessórios', corte: [18, 10, 46, 40], z: 2, varios: true, vals: () => ACESS, tem: (ap, x) => (ap.acess || []).includes(x), poe: (ap, x) => { const tinha = (ap.acess || []).includes(x), fica = (ap.acess || []).filter(a => a !== x && (tinha || LUGAR[a] !== LUGAR[x])), l = ACESS.filter(a => fica.includes(a) || (a === x && !tinha)); return l.length ? { ...ap, acess: l } : sem(ap, 'acess') }, so: (ap, x) => ({ ...ap, acess: [x] }) },
   ];
-  const CHAVES = ['corte', 'cor', 'rosto', 'pele', 'olhos', 'barba', 'detalhes', 'roupa', 'olhar', 'olho2', 'mecha', 'cor2', 'tinta', 'acess'], marca = ap => JSON.stringify(CHAVES.map(k => ap[k] ?? null)), copia = ap => ({ ...ap, detalhes: [...(ap.detalhes || [])].sort() });
+  const CHAVES = ['corte', 'cor', 'rosto', 'pele', 'olhos', 'barba', 'detalhes', 'roupa', 'olhar', 'olho2', 'mecha', 'cor2', 'tinta', 'acess', 'altura', 'sobr'], marca = ap => JSON.stringify(CHAVES.map(k => ap[k] ?? null)), copia = ap => ({ ...ap, detalhes: [...(ap.detalhes || [])].sort() });
 
   /* ---------- peças trancadas: dá para provar; para gravar, precisa ser sua ---------- */
   const CAD = '<svg class="cad" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.200 11V8a4.800 4.800 0 0 1 9.600 0v3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.500 10.500h15v7.200L12 22.500l-7.500-4.800z" fill="currentColor"/><path d="M12 13.200l1.700 1.900-1 .9.700 3h-2.800l.7-3-1-.9z" fill="var(--vidro2)"/></svg>';
@@ -63,7 +67,8 @@ window.JAN = (() => {
     const alvo = () => lista.querySelector('[aria-selected=true]') || lista.firstElementChild; alvo().tabIndex = 0;
     requestAnimationFrame(() => { arruma(lista); centra(lista, alvo(), false) });
     await Promise.all([...lista.children].map(async el => {
-      const im = await frente((c.so || c.poe)(ap, el.dataset.v)); if (!vale() || !el.isConnected) return;
+      const im = c.desenho ? await RETRATO.quadro({ ...(c.so || c.poe)(ap, el.dataset.v), corte: 'raspado' }, PONTE.d.genero).catch(() => null) : await frente((c.so || c.poe)(c.id === 'altura' ? ap : sem(ap, 'altura'), el.dataset.v)); if (!vale() || !el.isConnected || !im) return;
+      if (c.desenho) { const cv = document.createElement('canvas'), [x, y, w, h] = c.corte; cv.width = 204; cv.height = 102; const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, x, y, w, h, 0, 0, 204, 102); cv.className = 'liso'; el.querySelector('.mini').append(cv); return }
       el.querySelector('.mini').append(corte(im, 0, 0, c.corte, c.z));
     }));
     if (!vale()) return;
@@ -160,6 +165,7 @@ window.JAN = (() => {
       <g class="escala">${Array.from({ length: 24 }, (_, i) => { const a = i / 24 * 6.283; return `<line x1="${150 + Math.cos(a) * 141}" y1="${196 + Math.sin(a) * 177}" x2="${150 + Math.cos(a) * (i % 6 ? 136 : 130)}" y2="${196 + Math.sin(a) * (i % 6 ? 172 : 166)}"/>` }).join('')}</g>
     </svg>
     <canvas id="espBon" width="80" height="96"></canvas>
+    <span class="esp-ret" id="espRet" role="img" aria-label="Como você aparece nas conversas"></span>
     <i class="brilho-vidro" aria-hidden="true"></i>
     <div class="giro"><button class="bt-giro" id="espEsq" aria-label="Girar para a esquerda">${ICONE.voltar}</button><span id="espVista" aria-hidden="true">De frente</span><span class="so-leitor" id="espVistaLe" aria-live="polite"></span><button class="bt-giro" id="espDir" aria-label="Girar para a direita">${ICONE.seta}</button></div>
   </figure>
@@ -175,7 +181,9 @@ window.JAN = (() => {
     const J = v.firstElementChild, bon = $('#espBon', J), lista = $('#espOp', J);
     const VISTAS = [0, 2, 3, 1], NV = ['De frente', 'Direita', 'De costas', 'Esquerda'];
     const E = ANIMA.ator({ nome: 'Reflexo', cintura: 68, sombra: false, x: 40, y: ANIMA.PE, dir: 0 });   // pisca e respira como no Quarto
-    let pedido = 0; async function redesenha() { const n = ++pedido, im = await sheet(ap); if (n !== pedido) return; E.folha = emCanvas(im); desenhaBon() }
+    let pedido = 0; const ret = $('#espRet', J);
+    async function retrato() { const n = pedido, s = await RETRATO.de(ap, PONTE.d.genero); if (n !== pedido || !ret.isConnected) return; ret.hidden = !s; if (s) { const i = new Image(); i.alt = ''; i.src = s; await i.decode().catch(() => {}); if (n === pedido) ret.replaceChildren(i) } }
+    async function redesenha() { const n = ++pedido; retrato(); const im = await sheet(ap); if (n !== pedido) return; E.folha = emCanvas(im); desenhaBon() }
     function desenhaBon() { if (E.dir !== VISTAS[vista]) E.olha(VISTAS[vista]); ANIMA.atualiza(E, 0, performance.now()); if (E.folha) poe(bon, E) }
     let tmMeio = 0;
     function gira(d, user = true) { vista = (vista + d + 4) % 4; if (!calmo.matches) { E.movido = true; E.dist = ANIMA.TEMPO.passo; clearTimeout(tmMeio); tmMeio = setTimeout(() => { E.movido = false; E.dist = 0; desenhaBon() }, ANIMA.TEMPO.meioPasso) }   // meio passo ao virar, como no Status

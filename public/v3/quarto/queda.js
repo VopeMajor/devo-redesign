@@ -238,7 +238,7 @@ window.QUEDA = (() => {
   /* denovo: quem já abriu as Torres salta por vontade própria (sem o tapete), cai do mesmo jeito e chega ao mapa delas (Rup, 27/12) */
   async function cai(denovo = false) {
     if (correndo) return; correndo = true; pulou = false; QUARTO.trava(true); forca = 1.2; if (denovo) cobre(true); else SOM.tocar('toque', .5);
-    const { P, J } = QUARTO, F = QUARTO.FOLHA; poses(F); const x0 = P.x, y0 = P.y; P.r = 3; P.anda = false;
+    const { P, J } = QUARTO, F = QUARTO.ALTA; poses(F); const x0 = P.x, y0 = P.y; P.r = 3; P.anda = false;
     const veste1 = c => { J.pose = c && (g => g.drawImage(c, 0, 0)) }, ida = calmo.matches ? null : roda(420, k => { P.x = x0 + (241 - x0) * suave(k); P.y = y0 + (211 - y0) * suave(k); P.r = 3; veste1(k > .2 && k < .55 ? POSE.passo : null); QUARTO.cola() });
     const r = denovo ? { ok: true } : await PONTE.torre({ op: 'lareira' }); await ida;
     if (!r.ok) { forca = null; correndo = false; J.pose = null; QUARTO.cola(); QUARTO.trava(false); SIS.toast(r.erro); return }

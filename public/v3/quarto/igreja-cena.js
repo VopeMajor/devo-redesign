@@ -328,8 +328,7 @@
   function retratoArte(quem, el) {
     if (quem === 'erick' && !fig && !voz) { if (!$('.ig-r', el)) { el.classList.add('com-arte'); const s = document.createElement('span'); s.className = 'ig-r'; const i = new Image(); i.alt = ''; i.src = src(pose); s.append(i); el.append(s); vivos.add(i); pisca() } return true }
     if (quem === 'erick') return false;
-    if (quem !== 'eu' || fig) return false;   // você fala sem retrato: a cena já mostra você
-    return false;
+    return quem === 'eu' && !fig ? null : false;   // com o Erick ocupando a tela, você fala sem retrato
   }
 
   /* o Erick ocupando a tela na 1ª visita: inteiro quando aparece; depois de perto, com a caixa cobrindo da cintura para baixo */

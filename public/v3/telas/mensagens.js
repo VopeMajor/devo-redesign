@@ -8,18 +8,19 @@
   const FIOS = () => PONTE.d.fios;
   const hora = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') };
   const figura = m => m.fig ? `<img class="fig" src="/v3/figurinhas/${m.fig}.webp" alt="Figurinha" width="120" height="120">` : `<p>${m.t}</p>`;
-  const ROSTOS = ['rato', 'galo', 'coruja', 'herdeiro'], SPRITES = ['rato', 'galo', 'coruja'];
+  const ROSTOS = ['rato', 'galo', 'coruja', 'herdeiro'];
 
-  /* o retrato do Herdeiro: a arte normal dele numa moldura oval de aço, em camadas (aro largo, filetes, contas, florões e losangos) */
-  const QUADRO = (() => {
+  /* o retrato de quem conversa, no computador: a arte normal numa moldura oval de aço, em camadas (aro largo, filetes, contas, florões e losangos) */
+  const BUSTO = { rato: 'rato-confiante', galo: 'galo-neutro', coruja: 'coruja-neutro', herdeiro: 'herdeiro3-neutro' };
+  const QUADRO = id => {
     const em = (g, rx, ry) => { const a = g * Math.PI / 180; return [(100 + Math.cos(a) * rx).toFixed(1), (124 + Math.sin(a) * ry).toFixed(1)] };
     const contas = Array.from({ length: 60 }, (_, i) => { const [x, y] = em(i * 6 + 3, 84.5, 107.5); return `<circle cx="${x}" cy="${y}" r="1.35"/>` }).join('');
     const los = (x, y, w, h) => `<path class="q-l" d="M${x} ${y - h}L${+x + w} ${y}L${x} ${+y + h}L${x - w} ${y}Z"/>`;
-    return `<svg class="quadro" viewBox="0 0 200 250" aria-hidden="true"><defs><linearGradient id="qA" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#f3f1ed"/><stop offset=".28" stop-color="#8d8a85"/><stop offset=".5" stop-color="#dcd9d3"/><stop offset=".74" stop-color="#5d5a56"/><stop offset="1" stop-color="#c9c5be"/></linearGradient><radialGradient id="qF" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#5a4a45"/><stop offset=".6" stop-color="#2b2322"/><stop offset="1" stop-color="#141111"/></radialGradient><radialGradient id="qS" cx=".5" cy=".45" r=".56"><stop offset=".74" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></radialGradient><clipPath id="qC"><ellipse cx="100" cy="124" rx="78" ry="101"/></clipPath></defs>
-<ellipse cx="100" cy="124" rx="78" ry="101" fill="url(#qF)"/><g clip-path="url(#qC)"><image href="/images/npc/herdeiro/neutro.webp" x="-71" y="6" width="342" height="304"/><ellipse cx="100" cy="124" rx="78" ry="101" fill="url(#qS)"/></g>
+    return `<svg class="quadro q-${id}" viewBox="0 0 200 250" aria-hidden="true"><defs><linearGradient id="qA" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#f3f1ed"/><stop offset=".28" stop-color="#8d8a85"/><stop offset=".5" stop-color="#dcd9d3"/><stop offset=".74" stop-color="#5d5a56"/><stop offset="1" stop-color="#c9c5be"/></linearGradient><radialGradient id="qF" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#5a4a45"/><stop offset=".6" stop-color="#2b2322"/><stop offset="1" stop-color="#141111"/></radialGradient><radialGradient id="qS" cx=".5" cy=".45" r=".56"><stop offset=".74" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></radialGradient><clipPath id="qC"><ellipse cx="100" cy="124" rx="78" ry="101"/></clipPath></defs>
+<ellipse cx="100" cy="124" rx="78" ry="101" fill="url(#qF)"/><g clip-path="url(#qC)"><image href="/v3/gente/${BUSTO[id]}.webp" x="5" y="36" width="190" height="190" preserveAspectRatio="xMidYMax slice"/><ellipse cx="100" cy="124" rx="78" ry="101" fill="url(#qS)"/></g>
 <ellipse cx="100" cy="124" rx="84.5" ry="107.5" fill="none" stroke="#1b1918" stroke-width="15"/><ellipse cx="100" cy="124" rx="84.5" ry="107.5" fill="none" stroke="url(#qA)" stroke-width="12"/><ellipse cx="100" cy="124" rx="84.5" ry="107.5" fill="none" stroke="#24211f" stroke-width="5"/><g fill="#e9e6e0">${contas}</g><ellipse cx="100" cy="124" rx="78.4" ry="101.4" fill="none" stroke="#f1eee8" stroke-width=".8"/><ellipse cx="100" cy="124" rx="90.6" ry="113.6" fill="none" stroke="#f1eee8" stroke-width=".7" opacity=".8"/>
 <image class="q-o" href="/v3/ornamentos/divisor-centro.webp" x="48" y="221" width="104" height="26" preserveAspectRatio="xMidYMid meet"/><image class="q-o" href="/v3/ornamentos/divisor-centro.webp" x="62" y="4" width="76" height="19" preserveAspectRatio="xMidYMid meet"/>${los(100, 234, 4.5, 6.5)}${los(100, 13, 3.4, 5)}</svg>`;
-  })();
+  };
 
   SIS.telas.mensagens = {
     montar(el) {
@@ -48,11 +49,10 @@
         caixa.innerHTML = `<img class="ilus" alt="" draggable="false" decoding="async" src="/v3/rostos/${id}-120.webp" srcset="/v3/rostos/${id}-120.webp 1x, /v3/rostos/${id}-180.webp 1.5x" width="60" height="60">`;   // recorte já exportado (ferramentas: rostos/ = janela de npc-rostos.json)
         return true;
       }
-      /* bolas e medalhão do celular: o rosto ilustrado; palco do computador: o sprite em pixel de corpo inteiro (3x) */
+      /* bolas e medalhão do celular: o rosto ilustrado; palco do computador: o mesmo rosto desenhado, em busto, na moldura de aço */
       function rosto(caixa, n, grande) {
         if ((!grande || celular()) && ilustrado(caixa, n.id)) return null;
-        if (grande && SPRITES.includes(n.id) && window.SIS_RETRATO) { const r = SIS_RETRATO(caixa, n.id, innerWidth > 1000 ? 3 : 2); if (r) return r }
-        if (grande && n.id === 'herdeiro') { caixa.innerHTML = QUADRO; return null }   // sem boneco em pixel: o retrato dele, na parede
+        if (grande && BUSTO[n.id]) { caixa.innerHTML = QUADRO(n.id); return null }
         caixa.innerHTML = n.sinal ? '<span class="sinal">?</span>' : '<span class="silhueta"></span>'; return null;
       }
       const solta = r => { if (r && r.palco && r.palco.solta) r.palco.solta() };

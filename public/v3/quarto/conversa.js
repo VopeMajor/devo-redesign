@@ -82,7 +82,16 @@ window.CONVERSA = (() => {
     }
     // as expressões da cena chegam antes de serem precisas
     if (ctx.roteiro) { const l = new Set(), acha = ps => ps.forEach(p => { if (p.g) { const s = arteDe(p.quem || ctx.quem, p.pose); if (s) l.add(s) } if (p.esc) p.esc.forEach(o => o.resp && acha(o.resp)) }); acha(ctx.roteiro); l.forEach(s => { new Image().src = s }) }
-    function retratoDe(quem, pose) {
+    let vezEu = 0; const meuRetrato = () => window.RETRATO && window.QUARTO && QUARTO.EU ? RETRATO.de(QUARTO.EU.ap, ctx.genero) : Promise.resolve(null);
+    meuRetrato();
+    // você também aparece desenhado, com o que escolheu no espelho; se o desenho não vier, fica o busto em pixel
+    function eu2d() {
+      if (ctx.retratoArte && ctx.retratoArte('eu', retrato) === false) return retratoDe('eu', '', true);
+      const v = ++vezEu; retrato.classList.add('ilustrado'); if (palco) { palco.solta(); palco = null; rosto = null } if (quemRet !== 'eu') { arte(''); quemRet = 'eu' } retrato.dataset.quem = 'eu';
+      meuRetrato().then(s => { if (v !== vezEu || quemRet !== 'eu' || fechada) return; if (s) arte(s); else { quemRet = ''; retratoDe('eu', '', true) } });
+    }
+    function retratoDe(quem, pose, pixel) {
+      if (quem === 'eu' && !pixel) return eu2d(); if (quem) vezEu++;
       const a = !ctx.retratoArte && quem && arteDe(quem, pose); if (quem) { retrato.classList.toggle('ilustrado', !!a); APRESENTA.prepara(quem) }
       if (a) { if (palco) { palco.solta(); palco = null; rosto = null } quemRet = quem; retrato.dataset.quem = quem; arte(a); return }
       if (quem) arte('');

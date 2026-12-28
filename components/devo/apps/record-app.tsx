@@ -1,5 +1,6 @@
 'use client'
 
+import { querAbaRecord } from '@/lib/devo/mesa-aba'
 import { Link2, Lock, MapPin } from 'lucide-react'
 import { type CSSProperties, useCallback, useState } from 'react'
 import {
@@ -95,7 +96,7 @@ export function RecordApp() {
   const nav = useOsNav()
   const votes = useDeadlyVotes()
   const data = useRecordData(votes.record?.avatarVersion ?? null)
-  const [tab, setTab] = useState<Tab>('record')
+  const [tab, setTab] = useState<Tab>(() => ({ diario: 'diario', convites: 'invites' }) [querAbaRecord()] as Tab | undefined ?? 'record')
   const [selected, setSelected] = useState<string | null>(null)
   const [colecao, setColecao] = useState(false)
   const molduraAv = useMinhaMolduraAvatar()

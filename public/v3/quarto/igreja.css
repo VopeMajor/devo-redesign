@@ -5,6 +5,7 @@ body.em-igreja #mundo{z-index:1}body.em-igreja .conversa{z-index:4}
 @media (min-width:761px){body.em-igreja #mundo{z-index:auto}}
 /* retrato na caixa */
 .cv-retrato.com-arte canvas{display:none}
+.cv-retrato[data-quem="eu"] .ig-r{display:none}
 .cv-retrato .ig-r{position:absolute;inset:0;overflow:hidden}
 .cv-retrato .ig-r img{position:absolute;left:50%;top:10px;height:552px;translate:-50% 0;image-rendering:pixelated}
 .conversa[data-quem=erick] .cv-nome{color:var(--ouro)}html[data-tema=claro] .conversa[data-quem=erick] .cv-nome{color:#7a5200}

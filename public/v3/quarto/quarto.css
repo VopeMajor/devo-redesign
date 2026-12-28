@@ -901,3 +901,13 @@ body.em-queda :is(.barra-q,#ctl,.marcas,.dica-teclas,.hud-t){opacity:0;pointer-e
 @media (pointer:fine) and (min-width:761px){.correr{display:none}}
 @media (max-width:760px){.acao{min-width:132px;padding:0 12px}}
 @media (max-width:760px) and (orientation:landscape){.correr{margin-left:auto;margin-right:12px}}
+
+/* 28/12: o retrato desenhado dentro do espelho (é assim que a pessoa aparece nas conversas) e as miniaturas de sobrancelha */
+.esp-ret{position:absolute;right:2px;bottom:58px;width:88px;height:88px;border-radius:50%;overflow:hidden;background:linear-gradient(#ece7dd,#cfc8bb);box-shadow:0 0 0 1px var(--fio),0 0 0 4px var(--vidro2),0 0 0 5px var(--fio),0 6px 14px rgba(0,0,0,.35);pointer-events:none}
+html[data-tema="escuro"] .esp-ret{background:linear-gradient(#3a3940,#1d1d21)}
+.esp-ret[hidden]{display:none}.esp-ret img{width:128%;margin:2% 0 0 -14%;display:block}
+.opcoes .mini canvas.liso{image-rendering:auto;width:100%;height:auto}.opcoes [role=option]:has(.liso){overflow:hidden}
+@media (max-width:760px),(max-height:560px){.esp-ret{width:64px;height:64px;right:-62px;bottom:auto;top:4px}}
+@media (min-width:761px) and (min-height:561px){.espelho .camadas{grid-template-columns:repeat(6,minmax(0,1fr))}.espelho .camadas [role=tab]{letter-spacing:.01em;padding-inline:2px}}
+@media (max-width:760px) and (orientation:portrait){.espelho .opcoes.cabe{grid-auto-columns:minmax(0,1fr);overflow-x:hidden}.espelho .opcoes.cabe::after{display:none}}
+@media (max-width:760px) and (max-height:700px){.esp-ret{width:54px;height:54px;right:-64px;top:-2px}}

@@ -19,7 +19,7 @@ window.ALCAPAO = (() => {
   async function examina() {
     if (correndo) return; correndo = true; pulou = false; prepara(); QUARTO.trava(true); SOM.tocar('toque', .4);
     try { await img.decode() } catch { img = null; correndo = false; QUARTO.trava(false); SIS.toast('O tapete não carregou. Tente de novo.'); return }
-    const { P, J } = QUARTO, F = QUARTO.FOLHA, POSE = QUEDA.poses(F); QUARTO.anuncia('Você enrola o tapete. Debaixo dele há um alçapão trancado com um cadeado.');
+    const { P, J } = QUARTO, F = QUARTO.ALTA, POSE = QUEDA.poses(F); QUARTO.anuncia('Você enrola o tapete. Debaixo dele há um alçapão trancado com um cadeado.');
     const fim = () => { quadro = -1; J.pose = null; J.desvio = 0; J.semSombra = false; P.x = 208; P.y = 274; P.r = 0; QUARTO.cola(); QUARTO.corta(); correndo = false; QUARTO.trava(false) };
     if (calmo.matches) {   // sem movimento: o alçapão aparece, o trinco soa e o tapete volta
       quadro = ABERTO; P.x = 214; P.y = 262; P.r = 2; QUARTO.cola(); QUARTO.corta(); som.trinco(); let sai; const cedo = e => { if (!e || e.key === 'Escape') { if (e) e.preventDefault(); sai() } }, larga = SIS.camada(() => cedo()); document.addEventListener('keydown', cedo); await Promise.race([espera(2200), new Promise(ok => { sai = ok })]); larga(); document.removeEventListener('keydown', cedo); fim(); return;

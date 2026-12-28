@@ -7,6 +7,10 @@ export type Boneco = {
   corte: string; cor: string; rosto: string; pele: string; olhos: string; barba: string; detalhes: string[]; roupa: string
   /** As opções de 25/12 só existem no registro quando escolhidas: um boneco antigo continua igual, byte a byte. */
   olhar?: string; olho2?: string; mecha?: string; cor2?: string; tinta?: string; acess?: string[]
+  /** Estatura (dono, 28/12: baixa, média e alta; a alta é a do Simon). Sem nada = alta, a de todos até aqui. */
+  altura?: string
+  /** Sobrancelha: só aparece no retrato desenhado (no pixel ela não cabe). Sem nada = serena na moça, firme no rapaz. */
+  sobr?: string
 }
 
 export const BONECO_CATALOGO = {
@@ -21,6 +25,8 @@ export const BONECO_CATALOGO = {
 const DETALHES = ['olheiras', 'pinta', 'sardas', 'corado', 'cicatriz', 'curativo', 'batom', 'lagrima']
 const OLHARES = ['sereno', 'felino', 'redondo', 'severo', 'gentil', 'sorriso', 'vazio', 'dama']
 const MECHAS = ['pontas', 'raiz', 'metade', 'frente']
+const ALTURAS = ['baixa', 'media']
+const SOBRANCELHAS = ['serena', 'firme', 'reta', 'arqueada', 'marcante', 'fina']
 const TINTAS = ['vinho', 'noite', 'musgo', 'ametista', 'cinza', 'terra', 'marfim']
 /** Onde cada acessório fica: no máximo um por lugar. */
 export const ACESSORIOS: Record<string, 'rosto' | 'cabeca' | 'orelhas'> = {
@@ -72,7 +78,7 @@ export function lerBoneco(v: unknown): Boneco | null {
   }
   if (!Array.isArray(o.detalhes) || o.detalhes.some((d) => !DETALHES.includes(d))) return null
   out.detalhes = DETALHES.filter((d) => (o.detalhes as string[]).includes(d))
-  for (const [k, l] of [['olhar', OLHARES], ['olho2', BONECO_CATALOGO.olhos], ['mecha', MECHAS], ['cor2', BONECO_CATALOGO.cor], ['tinta', TINTAS]] as const) {
+  for (const [k, l] of [['olhar', OLHARES], ['olho2', BONECO_CATALOGO.olhos], ['mecha', MECHAS], ['cor2', BONECO_CATALOGO.cor], ['tinta', TINTAS], ['altura', ALTURAS], ['sobr', SOBRANCELHAS]] as const) {
     if (o[k] === undefined) continue
     if (typeof o[k] !== 'string' || !(l as readonly string[]).includes(o[k])) return null
     out[k] = o[k]
@@ -91,7 +97,7 @@ export function lerBoneco(v: unknown): Boneco | null {
 
 /** O espelho mudou alguma coisa? (roupa, cor da roupa e acessórios são do guarda-roupa) */
 export const mudouNoEspelho = (a: Boneco, b: Boneco) =>
-  PARTES.some((k) => k !== 'roupa' && a[k] !== b[k]) || a.detalhes.join() !== b.detalhes.join() || (['olhar', 'olho2', 'mecha', 'cor2'] as const).some((k) => a[k] !== b[k])
+  PARTES.some((k) => k !== 'roupa' && a[k] !== b[k]) || a.detalhes.join() !== b.detalhes.join() || (['olhar', 'olho2', 'mecha', 'cor2', 'altura', 'sobr'] as const).some((k) => a[k] !== b[k])
 export const mudouNaRoupa = (a: Boneco, b: Boneco) => a.roupa !== b.roupa || a.tinta !== b.tinta || (a.acess ?? []).join() !== (b.acess ?? []).join()
 
 /** De quem já tinha o avatar da versão anterior: o boneco começa parecido com ele. */

@@ -69,9 +69,7 @@
   })();
   // contorno de foco só para quem está usando o teclado (html.tecla): com o dedo ou o mouse, abrir uma janela não acende nada
   document.addEventListener('keydown', e => { if (!e.metaKey && !e.ctrlKey && !e.altKey) document.documentElement.classList.add('tecla') }, true); document.addEventListener('pointerdown', () => document.documentElement.classList.remove('tecla'), true);
-  // passar o mouse por um alvo: um tique baixinho (só com mouse, no máximo um a cada 70 ms)
-  let ultPassa = 0;
-  document.addEventListener('pointerover', e => { if (!fino.matches) return; const el = e.target.closest('[data-som-passa],.menu a,.bt,button'); if (!el || el.contains(e.relatedTarget)) return; const t = performance.now(); if (t - ultPassa < 70) return; ultPassa = t; SOM.tocar('passa', .32) });
+  // passar o cursor por cima não faz som (dono, 28/12)
 
   /* ---------- marcas no topo da página: há janela aberta (com-veu), o Salão está às escuras (sala-escura).
      Antes o próprio estilo procurava isso (body:has(...) com alvo "tudo") e o navegador recalculava a tela inteira a cada letra escrita numa fala ---------- */
@@ -143,6 +141,7 @@
   const EST = {
     tempoEscala: 24 * 60,
     get nome() { return PONTE.d.nome }, get papel() { return PONTE.d.cargo }, get fragmentos() { return PONTE.d.fragmentos },
+    get foto() { return PONTE.d.foto || null },
     get tempoMin() { return Math.max(0, Math.floor((PONTE.d.fim - Date.now()) / 60000)) },
     get estagio() { return PONTE.d.arcano ? PONTE.d.arcano.estagio : 0 },
     get estagioTx() { const a = PONTE.d.arcano; return a && !(window.CER && CER.preso('arcanos')) ? `Estágio ${ROM[a.estagio] || a.estagio}` : '' },
@@ -185,6 +184,7 @@
   function vai(nome, primeira) {
     // o Pulso é uma janela do Status: abre lá, e o endereço fica no Status
     if (nome === 'pulso') { history.replaceState(null, '', '#status'); SIS.pedePulso = true; if (atual === 'status') { document.dispatchEvent(new CustomEvent('pulso')); return } nome = 'status' }
+    if (nome === 'perfil') { history.replaceState(null, '', '#' + (atual || 'inicio')); setTimeout(perfil); if (atual) return; nome = 'inicio' }
     if (!TELAS[nome] && nome !== 'inicio' && NOMES[nome]) { if (atual) history.replaceState(null, '', '#' + atual); PONTE.abre(nome); if (atual) return }   // ainda não chegou ao v3: abre a versão atual por cima
     if (!TELAS[nome]) nome = 'inicio'; if (nome === atual) return;
     const miolo = $('#miolo'); if (!miolo) return;   // o quadro ainda está nascendo: montar() lê o endereço
@@ -217,8 +217,19 @@
     telaEl.getAnimations({ subtree: true }).forEach(a => { try { if (a.effect.target.closest('[data-estreia]')) return; if (a.effect.getComputedTiming().endTime !== Infinity) a.finish() } catch {} });   // refeita: nada entra de novo
     if (dentro) ((id && document.getElementById(id)) || (hr && telaEl.querySelector(`[href="${hr}"]`)) || (kf && telaEl.querySelector(kf)) || telaEl.querySelector('h1')).focus({ preventScroll: true });
   }
-  document.addEventListener('ponte', () => { SOM.poe(PONTE.d.som); document.dispatchEvent(new CustomEvent('som')); pintaEu(); pintaTempo(); document.dispatchEvent(new CustomEvent('tempo')); refaz() });
+  document.addEventListener('ponte', () => { SOM.poe(PONTE.d.som); document.dispatchEvent(new CustomEvent('som')); pintaEu(); pintaRosto(); pintaTempo(); document.dispatchEvent(new CustomEvent('tempo')); refaz() });
   const pintaEu = () => { const n = $('.barra .nome'); if (n) n.innerHTML = `<span>${EST.nome}</span>${EST.estagioTx ? ` <small>${EST.estagioTx}</small>` : ''}` };
+  let rostoV = 0; const SEM_FOTO = '<svg class="sem-foto" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="44" r="22"/><path d="M14 120c0-28 20-46 46-46s46 18 46 46z" opacity=".8"/></svg>';
+  function pintaRosto() { const r = $('#rostoEu'); if (!r || rostoV === EST.foto) return; rostoV = EST.foto; r.innerHTML = rostoV ? `<img src="${rostoV}" alt="">` : SEM_FOTO; const i = r.querySelector('img'); if (i) i.onerror = () => { r.innerHTML = SEM_FOTO } }
+  /* o mini perfil abre por cima de tudo, numa página dele (app/v3/perfil): o meu, com as peças, ou o cartão de alguém (pid) */
+  let pfV = null;
+  function perfil(pid = '') {
+    if (pfV) return; const volta = document.activeElement, cobria = !!document.querySelector('.veu:not(.sai) .jan:not([hidden]),.veu:not(.sai) [role=dialog]'), v = pfV = document.createElement('iframe'); let foi = false, tira;
+    v.className = 'pf-quadro'; v.title = pid ? 'Perfil de jogador' : 'O seu perfil'; v.src = `/v3/perfil?tema=${document.documentElement.dataset.tema}${pid ? `&pid=${encodeURIComponent(pid)}` : ''}`;
+    const fecha = depois => { if (foi) return; foi = true; pfV = null; tira(); SOM.tocar('fecha', .6); if (!cobria) inerte(false); v.classList.add('sai'); setTimeout(() => v.remove(), calmo.matches ? 0 : 180); if (volta && volta.isConnected) volta.focus({ preventScroll: true }); if (typeof depois === 'function') depois() };
+    window.PERFIL_FORA = { som: SOM, fecha: () => fecha(), antiga: aba => fecha(() => aba === 'convites' && ['Dealer', 'Anfitrião', 'Owner'].includes(EST.papel) ? PONTE.antiga('mesa', 'convites') : PONTE.antiga('record', aba)), foto: () => PONTE.recarrega('votos'), mudou: () => document.dispatchEvent(new CustomEvent('perfil')) };
+    inerte(true); SOM.tocar('abre', .6); document.body.append(v); v.addEventListener('load', () => v.contentWindow && v.contentWindow.focus()); tira = camada(() => fecha());
+  }
   /* as janelas da tela se abrem como as do sistema: linha no meio que se estende e abre na altura, em cascata */
   function desdobra(el) {
     if (calmo.matches) return;
@@ -233,8 +244,8 @@
   }
   addEventListener('hashchange', () => vai(location.hash.slice(1)));
   // ir a uma tela por código ou por link: a que ainda não chegou ao v3 abre por cima, sem deixar um passo morto no voltar
-  const ir = k => { if (k === 'pulso') { SIS.pedePulso = true; if (atual === 'status') document.dispatchEvent(new CustomEvent('pulso')); else PONTE.depois(() => { location.hash = '#status' }); return } if (!TELAS[k] && k !== 'inicio' && NOMES[k]) PONTE.abre(k); else PONTE.depois(() => { location.hash = '#' + k }) };
-  document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return; const k = a.getAttribute('href').slice(1); if (!TELAS[k] && k !== 'inicio' && NOMES[k]) { e.preventDefault(); k === 'pulso' ? ir(k) : PONTE.abre(k) } });
+  const ir = k => { if (k === 'perfil') return perfil(); if (k === 'pulso') { SIS.pedePulso = true; if (atual === 'status') document.dispatchEvent(new CustomEvent('pulso')); else PONTE.depois(() => { location.hash = '#status' }); return } if (!TELAS[k] && k !== 'inicio' && NOMES[k]) PONTE.abre(k); else PONTE.depois(() => { location.hash = '#' + k }) };
+  document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return; const k = a.getAttribute('href').slice(1); if (!TELAS[k] && k !== 'inicio' && NOMES[k]) { e.preventDefault(); k === 'pulso' || k === 'perfil' ? ir(k) : PONTE.abre(k) } });
   // o que muda numa janela ao lado (tema, som, Tempo) muda nas outras na mesma hora
   addEventListener('storage', e => {
     if (e.key === TEMA_K) { const t = temaSalvo(); if (t !== document.documentElement.dataset.tema) { document.documentElement.dataset.tema = t; document.dispatchEvent(new CustomEvent('tema', { detail: t })) } }
@@ -273,7 +284,7 @@
     addEventListener('pageshow', e => { if (e.persisted) document.querySelectorAll('.link').forEach(n => n.remove()) });
     // o rosto do jogador na barra: o sprite do Quarto (sistema/retratos.js), se carregou
     // a foto de perfil será a que o jogador escolher; até lá, o ícone padrão de perfil (pedido do dono, 20/12)
-    if (EST.foto) $('#rostoEu').innerHTML = `<img src="${EST.foto}" alt="">`; else $('#rostoEu').innerHTML = '<svg class="sem-foto" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="44" r="22"/><path d="M14 120c0-28 20-46 46-46s46 18 46 46z" opacity=".8"/></svg>';
+    pintaRosto();
     (SIS.aoMontar || []).forEach(f => f());
     vai(location.hash.slice(1) || 'inicio', true);
     PONTE.pronto();
@@ -331,5 +342,5 @@
     tela.classList.add('com-paginas'); if (atual) tr.scrollTo({ left: atual * tr.clientWidth, behavior: 'instant' });   // a tela se refez: fica na mesma página
     return { vai, encaixa, solta: () => { cel.removeEventListener('change', papeis); tr.removeEventListener('scroll', rola); cancelAnimationFrame(q); ro.disconnect(); tEnc.forEach(clearTimeout); removeEventListener("resize", encaixa) } };
   }
-  window.SIS = { camada, refaz, ir, fora: url => { location.href = url }, desdobra, atual: () => atual, irFoco: () => { irFoco = true }, trocaTema, temaPref, inerte, paginas, $, calmo, fino, SOM, estoura, poeira, raios, ICONE, EST, fmtTempo, pintaTempo, ganhaTempo, toast, abrir, fechar, telas: TELAS, vai, montar, cor };
+  window.SIS = { camada, perfil, refaz, ir, fora: url => { location.href = url }, desdobra, atual: () => atual, irFoco: () => { irFoco = true }, trocaTema, temaPref, inerte, paginas, $, calmo, fino, SOM, estoura, poeira, raios, ICONE, EST, fmtTempo, pintaTempo, ganhaTempo, toast, abrir, fechar, telas: TELAS, vai, montar, cor };
 })();

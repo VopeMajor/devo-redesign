@@ -3,7 +3,7 @@
 import { pedeMesa } from '@/lib/devo/virtudes-aba'
 import { pedePoco } from '@/lib/devo/poco-aba'
 import { NEBLINA } from '@/lib/devo/poco-neblina'
-import { pedeSecaoMesa } from '@/lib/devo/mesa-aba'
+import { pedeAbaRecord, pedeSecaoMesa } from '@/lib/devo/mesa-aba'
 import { pedeTorre, SAIU_DA_TORRE } from '@/lib/devo/torres-porta'
 import { CENA_GALO_TORRES } from '@/lib/devo/torres/galo'
 import type { EntrarProva, ResponderProva, SubirResposta, TorreEstado, TorresPayload } from '@/lib/devo/torres/tipos'
@@ -72,7 +72,7 @@ import './v3.css'
  */
 
 /** Telas que o quadro já tem. As outras abrem a versão atual. */
-const NO_V3 = new Set(['inicio', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas', 'poco', 'torres', 'casa', 'oficina', 'corporacoes', 'salao', 'jogos', 'conflito', 'ranking', 'mesa'])
+const NO_V3 = new Set(['inicio', 'perfil', 'calendario', 'ajustes', 'avisos', 'status', 'mensagens', 'cartas', 'inventario', 'arcanos', 'votos', 'trocas', 'poco', 'torres', 'casa', 'oficina', 'corporacoes', 'salao', 'jogos', 'conflito', 'ranking', 'mesa'])
 /** Nome da tela no v3 → id do sistema no jogo (os outros são iguais). */
 const PARA_JOGO: Record<string, string> = { status: 'virtudes', votos: 'record', perfil: 'record', igreja: 'casa', oficina: 'casa' }
 const DO_JOGO: Record<string, string> = { virtudes: 'status', record: 'votos', pulso: 'status' }
@@ -127,6 +127,7 @@ const NA_MESA: Record<string, Set<string>> = {
   record: new Set(['create', 'edit', 'status', 'group', 'admission', 'decision', 'entryPrizes', 'apply', 'red', 'karma']),
   staff: new Set(['horas.dar', 'recompensa.propor', 'recompensa.aprovar', 'recompensa.rejeitar', 'recompensa.cancelar', 'recompensa.entregar', 'recompensa.desfazer', 'autorizacao.conceder', 'autorizacao.revogar', 'cargo.definir', 'medida.aplicar', 'medida.encerrar', 'dealer.transferir', 'desbloqueio.definir']),
   cosmeticos: new Set(['plano.criar', 'plano.editar', 'plano.aprovar', 'plano.rejeitar', 'plano.cancelar', 'plano.distribuir', 'admin.salvar', 'admin.asset', 'admin.conceder', 'admin.revogar']),
+  perfil: new Set(['banner.conceder', 'limpar']),
   poco: new Set(['premio.salvar', 'premio.ativar', 'premio.remover', 'pesos.salvar', 'secao.item']),
   'casa-inteira': new Set(['ajuste.salvar', 'ciclo.salvar', 'receita.salvar', 'receita.apagar', 'anuncio.salvar', 'anuncio.tirar']),
   salao: new Set(['avaliacao.lote', 'avaliacao.anuncio', 'evento.salvar', 'evento.remover', 'relogio.abrir', 'relogio.fechar', 'calendario.salvar', 'lote.editar', 'lote.cancelar']),
@@ -636,6 +637,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
     calErro: !d && !!cal.error,
     votosEm: votos.em,
     votosTuto: !!votes.record?.soTutorial,
+    foto: votes.record?.avatarVersion ? `/api/record/avatar?v=${votes.record.avatarVersion}` : null,
     votosErro: votos.em || !votes.error ? null : votes.error.name === 'TypeError' ? 'Sem resposta do servidor. Confira a conexão.' : votes.error.message,
     som: !mudo,
     ambiente,
@@ -916,6 +918,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
         if (k === 'torres') pedeTorre(aba ?? '')
         if (k === 'poco') pedePoco(aba === 'moedas' ? 'moedas' : 'cena')
         if (k === 'mesa') pedeSecaoMesa(aba ?? 'casos')
+        if (k === 'record') pedeAbaRecord(aba ?? '')
         setCima(k)
       },
       busca: async (k: string) => {
