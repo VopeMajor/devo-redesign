@@ -157,6 +157,8 @@ export async function sendNotification(
   const body = await encryptPayload(subscription.keys, enc.encode(payload))
   const res = await fetch(subscription.endpoint, {
     method: 'POST',
+    // um serviço de avisos parado não pode segurar quem está jogando
+    signal: AbortSignal.timeout(4000),
     headers: {
       Authorization: await vapidAuthorization(subscription.endpoint, options.vapidDetails),
       'Content-Encoding': 'aes128gcm',
