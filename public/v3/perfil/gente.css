@@ -10,3 +10,4 @@
 .co-msg>div.gp-bal[data-bal="6"]{padding-top:22px!important}
 /* a borda e a moldura passam do tamanho da mensagem: a lista guarda a sobra e não rola para o lado */
 .co-fl .pp-l:has(.gp-bal,.gp-m){overflow-x:hidden;padding-inline:9px 14px;padding-bottom:16px}.co-msg:has(.gp-bal){gap:17px!important}
+@media (max-width:760px){.co-msg .co-pfb{position:relative}.co-msg .co-pfb::after{content:"";position:absolute;inset:-6px}}

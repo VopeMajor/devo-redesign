@@ -23,3 +23,15 @@ html.alheio,html.alheio body{background:none!important}
 /* o rodapé da coleção não passa por baixo dos cantos de aço */
 .cl .pc{padding-left:54px}.cl .pc>h2,.cl .pc>h3,.cl .pc>p{grid-column:1}
 @media (max-width:760px){.cl .pc{padding-left:30px;padding-bottom:4px}}
+.pgs>div{display:contents}
+/* banner trancado: apagado, com o cadeado numa placa */
+.t-banner.fora .tb{opacity:1}.t-banner.fora .tb img{filter:grayscale(.75) brightness(.42)}.pc-b.t-banner.fora .cad{box-sizing:border-box;width:30px;height:30px;padding:6px;right:12px;top:12px;color:#efe6d6;background:#121216;box-shadow:0 0 0 1px rgba(239,230,214,.35)}
+@media (max-width:760px){.pc-b.t-banner.fora .cad{width:24px;height:24px;padding:4px;right:7px;top:7px}}
+/* sem banner: o mostrador do pulso gravado na cor da pessoa */
+.semban .capa::before{content:"";position:absolute;inset:0;background:url(semban.svg) center/cover;opacity:.5}
+/* o título fica fora do canto de aço */
+.cl header{padding-left:26px}@media (max-width:760px){.cl header{padding-left:22px}}
+@media (min-width:761px) and (max-height:800px){.cl[data-tipo="baloes"] .gr{gap:7px 9px}.cl .t-baloes{padding-block:2px 6px}.cl .t-baloes .bl{height:66px}}
+
+/* quadros da mesma linha com a mesma altura, animados ou não */
+.pc-b.t-molduras{height:100%}

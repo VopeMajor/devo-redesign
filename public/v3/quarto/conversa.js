@@ -87,8 +87,8 @@ window.CONVERSA = (() => {
     // você também aparece desenhado, com o que escolheu no espelho; se o desenho não vier, fica o busto em pixel
     function eu2d() {
       if (ctx.retratoArte && ctx.retratoArte('eu', retrato) === false) return retratoDe('eu', '', true);
-      const v = ++vezEu; retrato.classList.add('ilustrado'); if (palco) { palco.solta(); palco = null; rosto = null } if (quemRet !== 'eu') { arte(''); quemRet = 'eu' } retrato.dataset.quem = 'eu';
-      meuRetrato().then(s => { if (v !== vezEu || quemRet !== 'eu' || fechada) return; if (s) arte(s); else { quemRet = ''; retratoDe('eu', '', true) } });
+      const v = ++vezEu; retrato.classList.add('ilustrado'); if (palco) { palco.solta(); palco = null; rosto = null } const troca = quemRet !== 'eu'; quemRet = 'eu'; const demora = troca && setTimeout(() => v === vezEu && quemRet === 'eu' && !fechada && arte(''), 200); retrato.dataset.quem = 'eu';
+      meuRetrato().then(s => { clearTimeout(demora); if (v !== vezEu || quemRet !== 'eu' || fechada) return; if (s) arte(s); else { quemRet = ''; retratoDe('eu', '', true) } });
     }
     function retratoDe(quem, pose, pixel) {
       if (quem === 'eu' && !pixel) return eu2d(); if (quem) vezEu++;

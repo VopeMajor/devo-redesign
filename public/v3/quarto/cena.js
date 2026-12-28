@@ -131,6 +131,7 @@
     PES = pes(c);
     ANIMA.ELENCO.jogador.rosto = [41, 12 + BONECO.desce(EU.ap)];
     FOLHA = c; J.folha = c; J.chave = ''; versaoFolha++;
+    (window.requestIdleCallback || (f => setTimeout(f, 900)))(() => RETRATO.de(EU.ap, PONTE.d.genero));   // o seu desenho fica pronto antes da primeira conversa
   }
   // a linha dos pés de cada vista (o último pixel do quadro parado)
   function pes(c) {

@@ -35,7 +35,7 @@ window.JAN = (() => {
     { id: 'cor2', nome: 'Cor da mecha', aba: 'Cor da mecha', num: 'VIII', corte: [18, 6, 44, 40], z: 2, nomes: 'cor', vals: ap => Object.keys(M().cores).filter(x => x !== ap.cor), tem: igualA('cor2'), poe: (ap, x) => ({ ...ap, mecha: ap.mecha || 'pontas', cor2: x }), cor: x => rgb(M().cores[x][3]) },
     { id: 'barba', nome: 'Barba', num: 'IX', corte: [28, 34, 26, 14], z: 4, vals: () => M().barbas, tem: igualA('barba'), poe: troca('barba') },
     { id: 'detalhes', nome: 'Detalhes', num: 'X', corte: [28, 32, 26, 14], z: 4, varios: true, vals: () => ['sardas', 'pinta', 'olheiras', ...Object.keys(M().camadas.det)], tem: (ap, x) => ap.detalhes.includes(x), poe: (ap, x) => ({ ...ap, detalhes: ap.detalhes.includes(x) ? ap.detalhes.filter(d => d !== x) : [...ap.detalhes, x].sort() }), so: (ap, x) => ({ ...ap, detalhes: [x] }) },
-    { id: 'sobr', nome: 'Sobrancelha', num: 'XI', corte: [150, 190, 340, 170], z: .3, desenho: true, vals: () => Object.keys(RETRATO.SOBR), tem: (ap, x) => (ap.sobr || (RETRATO.sexoDe(ap, PONTE.d.genero) === 'f' ? 'serena' : 'firme')) === x, poe: troca('sobr') },
+    { id: 'sobr', nome: 'Sobrancelha', num: 'XI', corte: [290, 290, 188, 94], z: .3, desenho: true, vals: () => Object.keys(RETRATO.SOBR), tem: (ap, x) => (ap.sobr || (RETRATO.sexoDe(ap, PONTE.d.genero) === 'f' ? 'serena' : 'firme')) === x, poe: troca('sobr') },
     { id: 'altura', nome: 'Altura', num: 'XII', corte: [12, 2, 58, 94], z: 1, vals: () => ['baixa', 'media', 'alta'], tem: (ap, x) => (ap.altura || 'alta') === x, poe: (ap, x) => x === 'alta' ? sem(ap, 'altura') : { ...ap, altura: x } },
   ];
   const ARMARIO = [
@@ -54,7 +54,7 @@ window.JAN = (() => {
   function custoPeca(ctx, p) {
     if (p.via !== 'tempo') return { falta: true, html: `<span class="k">${nomePeca(p.id)}</span><b class="trc">${CAD}${VIA[p.via][0]}</b><small>${VIA[p.via][1]}. Dá para provar, não para gravar.</small>` };
     const falta = ctx.tempo() - p.minutos <= ctx.reserva;
-    return { falta, html: `<span class="k">${nomePeca(p.id)} · fica para sempre</span><b class="carmim">${falta ? `Falta Tempo · ${horas(p.minutos)}` : `−${horas(p.minutos)} de Tempo`}</b><small>Você tem ${fmtTempo(ctx.tempo())}${falta && ctx.reserva ? `; precisam sobrar ${fmtTempo(ctx.reserva)}` : ''}</small>` };
+    return { falta, html: `<span class="k">${nomePeca(p.id)} · fica para sempre</span><b class="carmim">${falta ? `Falta Tempo · ${horas(p.minutos)}` : `−${horas(p.minutos)} de Tempo`}</b><small>Você tem ${fmtTempo(ctx.tempo())}${falta && ctx.reserva ? `; é preciso ficar com ${fmtTempo(ctx.reserva)}` : ''}</small>` };
   }
 
   const poeHtml = (n, h) => { if (n._h !== h) { n._h = h; n.innerHTML = h } };   // o leitor de tela só ouve quando o texto muda
@@ -67,8 +67,8 @@ window.JAN = (() => {
     const alvo = () => lista.querySelector('[aria-selected=true]') || lista.firstElementChild; alvo().tabIndex = 0;
     requestAnimationFrame(() => { arruma(lista); centra(lista, alvo(), false) });
     await Promise.all([...lista.children].map(async el => {
-      const im = c.desenho ? await RETRATO.quadro({ ...(c.so || c.poe)(ap, el.dataset.v), corte: 'raspado' }, PONTE.d.genero).catch(() => null) : await frente((c.so || c.poe)(c.id === 'altura' ? ap : sem(ap, 'altura'), el.dataset.v)); if (!vale() || !el.isConnected || !im) return;
-      if (c.desenho) { const cv = document.createElement('canvas'), [x, y, w, h] = c.corte; cv.width = 204; cv.height = 102; const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, x, y, w, h, 0, 0, 204, 102); cv.className = 'liso'; el.querySelector('.mini').append(cv); return }
+      const im = c.desenho ? await RETRATO.testa(ap, PONTE.d.genero, el.dataset.v, c.corte).catch(() => null) : await frente((c.so || c.poe)(c.id === 'altura' ? ap : sem(ap, 'altura'), el.dataset.v)); if (!vale() || !el.isConnected || !im) return;
+      if (c.desenho) { im.className = 'liso'; el.querySelector('.mini').append(im); return }
       el.querySelector('.mini').append(corte(im, 0, 0, c.corte, c.z));
     }));
     if (!vale()) return;
@@ -182,7 +182,7 @@ window.JAN = (() => {
     const VISTAS = [0, 2, 3, 1], NV = ['De frente', 'Direita', 'De costas', 'Esquerda'];
     const E = ANIMA.ator({ nome: 'Reflexo', cintura: 68, sombra: false, x: 40, y: ANIMA.PE, dir: 0 });   // pisca e respira como no Quarto
     let pedido = 0; const ret = $('#espRet', J);
-    async function retrato() { const n = pedido, s = await RETRATO.de(ap, PONTE.d.genero); if (n !== pedido || !ret.isConnected) return; ret.hidden = !s; if (s) { const i = new Image(); i.alt = ''; i.src = s; await i.decode().catch(() => {}); if (n === pedido) ret.replaceChildren(i) } }
+    async function retrato() { const n = pedido; if (ret.firstChild) await new Promise(ok => setTimeout(ok, 160)); if (n !== pedido) return; const s = await RETRATO.de(ap, PONTE.d.genero); if (n !== pedido || !ret.isConnected) return; ret.hidden = !s; if (s) { const i = new Image(); i.alt = ''; i.src = s; await i.decode().catch(() => {}); if (n === pedido) ret.replaceChildren(i) } }
     async function redesenha() { const n = ++pedido; retrato(); const im = await sheet(ap); if (n !== pedido) return; E.folha = emCanvas(im); desenhaBon() }
     function desenhaBon() { if (E.dir !== VISTAS[vista]) E.olha(VISTAS[vista]); ANIMA.atualiza(E, 0, performance.now()); if (E.folha) poe(bon, E) }
     let tmMeio = 0;
@@ -205,7 +205,7 @@ window.JAN = (() => {
     function pintaRodape() {
       const m = mudou(), presa = presaEm(ctx, ap, antes); $('#espVolta', J).disabled = !m; $('#espOk span', J).textContent = presa ? 'Desbloquear' : 'Gravar';
       if (presa) { const q = custoPeca(ctx, presa); poeHtml($('#espCusto', J), q.html); $('#espOk', J).disabled = q.falta; return }
-      const falta = custa && ctx.tempo() - custa <= ctx.reserva, tem = `<small>Você tem ${fmtTempo(ctx.tempo())}${falta && ctx.reserva ? `; precisam sobrar ${fmtTempo(ctx.reserva)}` : ''}</small>`;
+      const falta = custa && ctx.tempo() - custa <= ctx.reserva, tem = `<small>Você tem ${fmtTempo(ctx.tempo())}${falta && ctx.reserva ? `; é preciso ficar com ${fmtTempo(ctx.reserva)}` : ''}</small>`;
       poeHtml($('#espCusto', J), falta ? `<span class="k">Custo · 1h de Tempo</span><b class="carmim">Falta Tempo</b>${tem}` : custa ? `<span class="k">Custo</span><b class="carmim">−1h de Tempo</b>${tem}` : `<span class="k">Primeira vez</span><b class="ouro">Grátis</b><small>Depois, cada mudança custa 1h de Tempo</small>`);
       $('#espOk', J).disabled = !m || falta;
     }
