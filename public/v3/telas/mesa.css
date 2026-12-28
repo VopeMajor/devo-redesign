@@ -348,3 +348,4 @@ html:not(.tecla) :is(.t-mesa,.me-veu) :focus-visible:not(input,textarea,select){
 .t-mesa small.me-ct,.me-dlg small.me-ct{display:block;font-size:12px;line-height:1.3;color:var(--texto2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr-gt button>span,.fr-pq>span{flex:1;min-width:0;display:block}.fr-gt button>span b,.fr-pq>span b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* no painel escuro da pessoa escolhida, o nome da conta em tom claro nos dois temas */
 .t-mesa .me-pn small.me-ct,.t-mesa .me-vale small.me-ct{color:#d1cec9}
+@media (max-width:380px){.fr-pe [data-seg] small{font-size:11.5px;letter-spacing:-.02em;white-space:nowrap}}

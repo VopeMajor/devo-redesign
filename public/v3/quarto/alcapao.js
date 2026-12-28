@@ -29,9 +29,9 @@ window.ALCAPAO = (() => {
     const tecla = e => { if (e.key === 'Tab') { e.preventDefault(); pula.focus() } else if (e.key === 'Escape') { e.preventDefault(); adianta() } }, larga = SIS.camada(adianta); document.addEventListener('keydown', tecla);
     document.body.append(pula); setTimeout(() => pula.classList.add('on'), 500);
     // os passos de quem anda ou empurra: a folha da pessoa; `baixa` dobra um pouco o corpo sobre o rolo
-    const passo = (lin, col, baixa = 0) => { J.pose = g => g.drawImage(F, col * 80, lin * 96, 80, 96, 0, baixa, 80, 96 - baixa) };
+    const passo = (lin, col, baixa = 0) => { J.pose = g => g.drawImage(F, col * 80, lin * 96, 80, 96, 0, baixa + Math.round(94 - 94 * QUEDA.porte()), 80, Math.round(96 * QUEDA.porte()) - baixa) };
     let pisou = 0; const anda = (x, y, ms, lin, baixa) => { const x0 = P.x, y0 = P.y, n = Math.max(2, Math.round(ms / 150)); P.r = lin; pisou = -1; return roda(ms, k => { P.x = x0 + (x - x0) * k; P.y = y0 + (y - y0) * k; const q = Math.floor(k * n); if (q !== pisou && k < 1) { pisou = q; if (q % 2) QUARTO.passo(.05, 480) } passo(lin, k < 1 ? q % 4 : 4, baixa); QUARTO.cola() }) };
-    const veste = (c, dx = 0, dy = 0) => { J.pose = g => g.drawImage(c, dx, dy) }, som1 = (n, ...a) => { if (!pulou) som[n](...a) };
+    const veste = (c, dx = 0, dy = 0) => { J.pose = g => g.drawImage(c, dx, dy + Math.round(94 - 94 * QUEDA.porte()), c.width, Math.round(c.height * QUEDA.porte())) }, som1 = (n, ...a) => { if (!pulou) som[n](...a) };
     // vai até a beira, à esquerda do alçapão, agacha e empurra o rolo na direção da lareira; os pés seguem no chão já descoberto
     await anda(208, 274, 60 + Math.hypot(P.x - 208, P.y - 274) * 9, P.x > 210 ? 1 : 2); await roda(90, () => passo(3, 4)); await roda(170, () => veste(POSE.empurra[0]));
     som1('pano', 1.15); const ps = () => { P.y = ROLO[quadro] + RAIO[quadro] + 7 };
