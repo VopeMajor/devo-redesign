@@ -33,37 +33,24 @@ window.VINCULOS = (() => {
   }
   const SETA = (l, r) => `<button class="vc-seta ${l}" aria-label="${r}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${l === 'a' ? 'M15.500 4L8 12l7.500 8' : 'M8.500 4L16 12l-7.500 8'}" fill="none" stroke="currentColor" stroke-width="2"/><path d="${l === 'a' ? 'M18.500 12l-2-2.500-2 2.500 2 2.500z' : 'M5.500 12l2-2.500 2 2.500-2 2.500z'}" fill="currentColor"/></svg></button>`;
 
-  /* ---------- o colar: uma conta por nível. O centro é Indiferente; à direita a afinidade, à esquerda a hostilidade ---------- */
-  function colar(v) {
-    const E = v.escala, n = E.length, c = E.findIndex(x => x.id === 'indiferente'), meu = E.findIndex(x => x.id === v.nivel);
-    const X = k => 18 + 264 * k / (n - 1), Y = x => 20 + 36 * (1 - ((x - 150) / 132) ** 2);
-    // até onde a corrente acende: entre a conta de agora e a próxima, na proporção das Essências
-    const x0 = X(c); let x1 = x0; const em = k => E[k].em; if (v.pontos > 0) { x1 = X(n - 1); for (let k = c; k < n - 1; k++) if (v.pontos < em(k + 1)) { x1 = X(k) + (X(k + 1) - X(k)) * (v.pontos - em(k)) / (em(k + 1) - em(k)); break } } else if (v.pontos < 0) { x1 = X(0); for (let k = c; k > 0; k--) if (v.pontos > em(k - 1)) { x1 = X(k) + (X(k - 1) - X(k)) * (v.pontos - em(k)) / (em(k - 1) - em(k)); break } }
-    const arco = (a, b) => { const p = []; for (let i = 0; i <= 40; i++) { const x = a + (b - a) * i / 40; p.push(`${x.toFixed(1)} ${Y(x).toFixed(1)}`) } return 'M' + p.join('L') };
-    const oct = (x, y, r, g = 22.5) => Array.from({ length: 8 }, (_, i) => { const a = (g + i * 45) * Math.PI / 180; return [+(x + Math.cos(a) * r).toFixed(2), +(y + Math.sin(a) * r).toFixed(2)] });
-    const P = l => 'M' + l.map(p => p.join(' ')).join('L') + 'z';
-    // cada nível é uma pedra lapidada no engaste de latão: rubi na afinidade, ônix em estrela na hostilidade, marfim no centro
-    const conta = k => {
-      const x = X(k), y = Y(x), on = k === c || (k > c ? k <= meu : k >= meu), neg = k < c, r = k === meu ? 13 : k === c ? 10.5 : 9.5, fora = oct(x, y, r), mesa = oct(x, y, r * .56);
-      const lado = i => P([fora[i], fora[(i + 1) % 8], mesa[(i + 1) % 8], mesa[i]]), garra = [45, 135, 225, 315].map(a => { const q = a * Math.PI / 180; return `<circle class="gr" cx="${(x + Math.cos(q) * (r + 1.2)).toFixed(1)}" cy="${(y + Math.sin(q) * (r + 1.2)).toFixed(1)}" r="1.900"/>` }).join('');
-      const pontas = Array.from({ length: 16 }, (_, i) => { const a = i * 22.5 * Math.PI / 180, q = i % 2 ? r * .62 : r * (i % 4 ? 1.12 : 1.5); return [+(x + Math.cos(a) * q).toFixed(2), +(y + Math.sin(a) * q).toFixed(2)] });
-      const pedra = neg ? `<path class="f" d="${P(pontas)}"/><path class="e" d="M${pontas[4]}L${x} ${y}L${pontas[2]}L${pontas[3]}zM${pontas[0]}L${x} ${y}L${pontas[14]}L${pontas[15]}zM${pontas[12]}L${x} ${y}L${pontas[10]}L${pontas[11]}zM${pontas[8]}L${x} ${y}L${pontas[6]}L${pontas[7]}z"/><circle class="gr" cx="${x}" cy="${y}" r="2.200"/>`
-        : `<path class="eng" d="${P(oct(x, y, r + 2.4))}"/><path class="f" d="${P(fora)}"/><path class="e" d="${lado(0)}${lado(1)}${lado(2)}"/><path class="l" d="${lado(4)}${lado(5)}"/><path class="g" d="${fora.map((p, i) => `M${p.join(' ')}L${mesa[i].join(' ')}`).join('')}${P(mesa)}"/><path class="b" d="M${mesa[5]}L${mesa[4]}L${(x - r * .1).toFixed(1)} ${(y - r * .12).toFixed(1)}z"/>${garra}`;
-      return `<g class="ct${on ? ' on' : ''}${neg ? ' neg' : ''}${k === c ? ' meio' : ''}${k === meu ? ' meu' : ''}" style="--i:${Math.abs(k - c)}"><ellipse class="s" cx="${x + 1}" cy="${y + 2.6}" rx="${r + 2}" ry="${r + 1.500}"/>${pedra}${k === meu ? `<path class="p" d="M${x - 5} ${y + r + 4}h10l2.500 3.500-7.500 10-7.500-10z"/><path class="p2" d="M${x - 7.5} ${y + r + 7.5}h15M${x - 2.5} ${y + r + 7.5}l2.500 10 2.500-10-2.500-3.500z"/>` : ''}</g>`;
-    };
-    // continhas de latão enfiadas entre as pedras
-    let grao = ''; for (let k = 0; k < n - 1; k++) for (const u of [.36, .5, .64]) { const x = X(k) + (X(k + 1) - X(k)) * u; grao += `<circle class="gr" cx="${x.toFixed(1)}" cy="${Y(x).toFixed(1)}" r="${u === .5 ? 2.6 : 1.7}"/>` }
-    return `<svg class="colar" viewBox="0 0 300 98" aria-hidden="true"><path class="fio" d="${arco(X(0), X(n - 1))}"/>${x1 !== x0 ? `<path class="vivo${x1 < x0 ? ' neg' : ''}" pathLength="1" d="${arco(x0, x1)}"/>` : ''}${grao}${E.map((_, k) => k).sort((a, b) => (a === meu) - (b === meu)).map(conta).join('')}</svg>`;
-  }
+  /* ---------- o selo de cera da classe: borda derretida, anel de contas, campo raiado e a letra em relevo ---------- */
+  const CERA = { E: ['#d8c8a4', '#a08b62', '#5f4d2e', '#fff6dd'], D: ['#c98a52', '#8f5528', '#4a270f', '#f8d3a4'], C: ['#aab4c0', '#6c7886', '#343d48', '#f3f8ff'], B: ['#eec257', '#b27f1d', '#5d3d07', '#fff2bf'], A: ['#dc3355', '#96102f', '#470414', '#ffc2cd'], S: ['#4b4058', '#211a2b', '#08060b', '#f0c869'] };
+  const selo = k => {
+    const [a, b, c, d] = CERA[k], T = Math.PI * 2, pt = (r, t) => `${(50 + Math.cos(t) * r).toFixed(1)} ${(50 + Math.sin(t) * r).toFixed(1)}`;
+    const cera = 'M' + Array.from({ length: 72 }, (_, i) => { const t = i / 72 * T; return pt(43.5 + 1.9 * Math.sin(t * 5 + 1) + 1.3 * Math.sin(t * 9 + 2.2) + .7 * Math.sin(t * 17), t) }).join('L') + 'z';
+    const raios = Array.from({ length: 32 }, (_, i) => `M${pt(i % 2 ? 19 : 16, i / 32 * T)}L${pt(27, i / 32 * T)}`).join(''), contas = Array.from({ length: 24 }, (_, i) => { const [x, y] = pt(32.2, i / 24 * T).split(' '); return `<circle cx="${x}" cy="${y}" r="1.7"/>` }).join('');
+    const pontas = [0, 1, 2, 3].map(i => { const t = i * T / 4 - T / 4, [x, y] = [pt(32.2, t), pt(36.4, t)]; return `M${pt(28.4, t)}L${pt(32.2, t - .11)}L${y}L${pt(32.2, t + .11)}zM${x}` }).join('');
+    return `<svg class="vc-selo" viewBox="0 0 100 100" aria-hidden="true"><path d="${cera}" transform="translate(1.500 3)" fill="rgba(50,25,15,.35)"/><path d="${cera}" fill="${b}" stroke="${c}" stroke-width="1.600"/><path d="M14 38A38 38 0 0 1 60 11.500" fill="none" stroke="${d}" stroke-width="3" stroke-linecap="round" opacity=".75"/><path d="M88 56A39 39 0 0 1 47 89" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" opacity=".55"/><circle cx="50" cy="50" r="36.500" fill="${c}"/><circle cx="50" cy="50.900" r="35.600" fill="${a}"/><circle cx="50" cy="50" r="28.400" fill="${c}"/><circle cx="50" cy="50.800" r="27.400" fill="${b}"/><path d="${raios}" stroke="${a}" stroke-width="1.100" opacity=".8"/><g fill="${d}" stroke="${c}" stroke-width=".7">${contas}<path d="${pontas}"/></g><text x="50" y="65.600" fill="${c}">${k}</text><text x="50" y="64" fill="${d}">${k}</text></svg>`;
+  };
   const retrato = q => q === 'herdeiro' ? '/v3/herdeiro/v2/neutro.webp' : `/v3/gente/${q}-neutro.webp`;
   const ESTRELA = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="e1" d="M20 2.500l4.700 11.300 12.300 1-9.400 8 2.900 12L20 28.300 9.500 34.800l2.900-12-9.400-8 12.300-1z"/><path class="e2" d="M20 8.500l2.900 7.400 8 .7-6.100 5.200 1.900 7.800L20 25.400zM20 8.500v16.900"/><path class="e3" d="M12 17.500l3-.4M13.500 21l2.500-1.200M13.500 28l2-4"/></svg>';
-  const frase = v => v.pontos < 0 ? `${v.pontos} Essências` : `${v.pontos} ${v.pontos === 1 ? 'Essência' : 'Essências'}`;
+  // da pessoa, a agenda só conta o nome e a classe: o resto se descobre convivendo
   function cartao(v) {
-    const n = esc(v.nome), falta = v.proximo && v.proximo.em - v.pontos;
-    return `<article class="vc-cartao" data-npc="${v.npc}" aria-label="${n}"><div class="vc-topo"><figure><img class="r-${v.npc}" src="${retrato(v.npc)}" alt="" draggable="false"></figure><div><h3>${n}</h3><p class="cls">Classe <b>${v.classe}</b></p><p class="tr">${v.tracos.map(t => `<span>${esc(t)}</span>`).join('')}</p></div>
-      <button class="vc-fav" aria-pressed="${v.favorito}" aria-label="Favorito da semana: ${n}">${ESTRELA}</button></div>
-      ${colar(v)}<p class="nv"><b>${esc(v.nivelNome)}</b><span>${frase(v)}</span></p><p class="vc-falta">${v.pontos >= 0 && v.proximo ? `${falta === 1 ? 'Falta 1 Essência' : `Faltam ${falta} Essências`} para ${esc(v.proximo.nome)}` : v.pontos < 0 ? 'A relação azedou. Presentes ainda ajudam.' : 'O vínculo mais alto.'}</p></article>`;
+    const n = esc(v.nome);
+    return `<article class="vc-cartao" data-npc="${v.npc}" aria-label="${n}"><button class="vc-fav" aria-pressed="${v.favorito}" aria-label="Favorito da semana: ${n}">${ESTRELA}</button><figure><img class="r-${v.npc}" src="${retrato(v.npc)}" alt="" draggable="false"></figure><h3>${n}</h3><button class="vc-cls" aria-label="Classe ${v.classe}. Ver a tabela das classes">${selo(v.classe)}<span>Classe <b>${v.classe}</b></span></button></article>`;
   }
+  const RARO = { A: 'Só com decoração especial', S: 'Não vem por sorteio' };
+  const tabela = cs => `<section class="vc-tab" aria-label="Tabela das classes"><div class="vc-expl"><h3>As classes</h3><p>Quanto mais alta a classe, mais Essências o vínculo pede e mais rara é a visita.</p></div><table><thead><tr><th scope="col">Classe</th><th scope="col">Essências</th><th scope="col">Visita</th></tr></thead><tbody>${cs.map(c => `<tr><th scope="row">${selo(c.id)}<span class="so-leitor">Classe ${c.id}</span></th><td>${c.vezes ? `${c.vezes}×` : '<span class="nd">?</span>'}</td><td>${c.chance ? `${c.chance}%` : `<small>${RARO[c.id] || ''}</small>`}</td></tr>`).join('')}</tbody></table></section>`;
 
   /* ---------- o telefone ---------- */
   function telefone({ fecha }) {
@@ -71,11 +58,11 @@ window.VINCULOS = (() => {
     const W = janela('vc-tel', 'Telefone', 'vínculos', `<aside class="vc-lado"><div class="vc-fone" aria-hidden="true"><img src="/v3/quarto/img/tel-corpo.webp" alt="" draggable="false"><img class="disco" src="/v3/quarto/img/tel-disco.webp" alt="" draggable="false"></div><p class="vc-favs"></p><button class="vc-visita"><small>Presentes e decorações</small><b>Antiquário</b><i>Ligar para a loja</i></button></aside><div class="vc-livro"><div class="vc-trilho"></div>${SETA('a', 'Página anterior')}${SETA('b', 'Próxima página')}<div class="vc-pontos" aria-hidden="true"></div></div>`, () => { removeEventListener('resize', refaz); abrir ? abrir() : fecha() });
     const J = W.J, livro = $('.vc-livro', J); let F = null, modo = null;
     function pinta() {
-      const vs = D() ? D().vinculos : [], f = D() ? D().favoritos : { usados: 0, max: 2, extra: 20 }, por = porFolha(), gr = []; for (let i = 0; i < vs.length; i += por) gr.push(vs.slice(i, i + por)); if (!gr.length) gr.push([]);
-      const ini = F ? Math.min(F.i, gr.length - 1) : 0; modo = por; livro.classList.toggle('pe', por === 1);
-      $('.vc-trilho', J).innerHTML = gr.map((g, k) => `<div class="vc-folha">${g.length ? g.map(cartao).join('') : '<div class="vc-vazio"><b>Nenhum nome anotado</b><p>Quem visitar a sua Casa entra nesta agenda.</p></div>'}${por === 2 && g.length < 2 ? `<div class="vc-vazio">${g.length ? '<i aria-hidden="true"></i><p>Espaço para o próximo nome.</p>' : ''}</div>` : ''}</div>`).join('');
+      const vs = D() ? D().vinculos : [], f = D() ? D().favoritos : { usados: 0, max: 2, extra: 20 }, por = porFolha(), gr = []; for (let i = 0; i < vs.length; i += por) gr.push(vs.slice(i, i + por)); if (!gr.length) gr.push([]); const tb = D() && D().classes ? 1 : 0, total = gr.length + tb;
+      const ini = F ? Math.min(F.i, total - 1) : 0; modo = por; livro.classList.toggle('pe', por === 1);
+      $('.vc-trilho', J).innerHTML = gr.map((g, k) => `<div class="vc-folha">${g.length ? g.map(cartao).join('') : '<div class="vc-vazio"><b>Nenhum nome anotado</b><p>Quem visitar a sua Casa entra nesta agenda.</p></div>'}${por === 2 && g.length < 2 ? `<div class="vc-vazio">${g.length ? '<i aria-hidden="true"></i><p>Espaço para o próximo nome.</p>' : ''}</div>` : ''}</div>`).join('') + (tb ? `<div class="vc-folha so">${tabela(D().classes)}</div>` : '');
       $('.vc-favs', J).innerHTML = `<b>${f.usados} de ${f.max}</b> favoritos da semana<small>+${f.extra}% de Essências</small>`;
-      $$('.vc-fav', J).forEach(b => b.onclick = () => favorita(b)); F = folhas(livro, gr.length, k => { if (F) W.diz(gr[k].map(v => PONTE.cru(v.nome)).join(' e ')) }, ini);
+      $$('.vc-fav', J).forEach(b => b.onclick = () => favorita(b)); $$('.vc-cls', J).forEach(b => b.onclick = () => { SOM.tocar('toque', .4); F.vai(total - 1) }); F = folhas(livro, total, k => { if (F) W.diz(gr[k] ? gr[k].map(v => PONTE.cru(v.nome)).join(' e ') : 'Tabela das classes') }, ini);
     }
     async function favorita(b) {
       const q = b.closest('[data-npc]').dataset.npc, v = VISITANTES.vinculo(q), f = D().favoritos; if (b.dataset.vai) return;

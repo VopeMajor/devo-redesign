@@ -10,7 +10,7 @@ import { type Queryable, run, txAs } from './fundacao-db'
 import { consumeItem, creditMinutes, grantItem } from './inventario-server'
 import { requireActor } from './permissoes-server'
 import { adjustKarma, getConfig, hasUnlock } from './progresso-server'
-import { chances, CICLO_MIN, type Decoracao, DECORACOES, encaixe, escala, FAVORITO, GANHO, lerRegras, limiarDesgosto, nivelDe, NIVEL_NOME, NPCS, type Presente, PRESENTES, proximo, type Regras, somaPontos, sorteia } from './visitantes'
+import { chances, CICLO_MIN, type Classe, CLASSES, type Decoracao, DECORACOES, encaixe, FAVORITO, GANHO, lerRegras, limiarDesgosto, nivelDe, NIVEL_NOME, NPCS, type Presente, PRESENTES, type Regras, somaPontos, sorteia } from './visitantes'
 import { type Escolha, type Efeito, FALAS, type Linha, naForma, noCaminho } from './visitantes-falas'
 import { poseCurta, poseDe } from './visitantes-poses'
 
@@ -127,10 +127,11 @@ async function formaDe(c: PoolClient, playerId: string): Promise<'o' | 'a' | nul
   return s?.g === 'Feminino' ? 'a' : s?.g === 'Masculino' ? 'o' : null
 }
 
+/** Traços, próximo nível e o que cada um aceita (amizade, namoro) são segredo: não saem do servidor (dono, 27/12). */
 function vistaVinculo(npc: string, v: Vinculo | undefined, r: Regras) {
   const pontos = v?.pontos ?? 0
   const nivel = nivelDe(npc, pontos, r)
-  return { npc, nome: NPCS[npc].nome, classe: NPCS[npc].classe, tracos: NPCS[npc].tracos, pontos, nivel, nivelNome: NIVEL_NOME[nivel], proximo: proximo(npc, pontos), escala: escala(npc, r), favorito: v?.favorito ?? false }
+  return { npc, nome: NPCS[npc].nome, classe: NPCS[npc].classe, pontos, nivel, nivelNome: NIVEL_NOME[nivel], favorito: v?.favorito ?? false }
 }
 
 async function vista(c: PoolClient, playerId: string, porta: Porta, regras: Regras) {
@@ -145,6 +146,7 @@ async function vista(c: PoolClient, playerId: string, porta: Porta, regras: Regr
     proxima: porta.verificado_em.getTime() + CICLO_MIN * 60_000,
     // sempre na ordem do elenco: favoritar não pode embaralhar a agenda
     vinculos: Object.keys(NPCS).filter((n) => vs.has(n) && !NPCS[n].oculto).map((n) => vistaVinculo(n, vs.get(n), regras)),
+    classes: (Object.keys(CLASSES) as Classe[]).map((id) => ({ id, ...CLASSES[id] })),
     favoritos: { usados: [...vs.values()].filter((v) => v.favorito).length, max: FAVORITO.porSemana, extra: FAVORITO.extra },
     // o que a pessoa já tem aparece mesmo fora de época
     presentes: PRESENTES.filter((p) => loja(p) || tem.has(chaveP(p.id))).map((p) => ({ ...p, preco: regras.precos[p.q], venda: loja(p), tem: tem.get(chaveP(p.id)) ?? 0 })),
