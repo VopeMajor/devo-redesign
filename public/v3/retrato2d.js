@@ -63,7 +63,7 @@ window.RETRATO = (() => {
       if (B) {
         const x = p % N, y = (p / N) | 0, fio = Math.sin(x * .23) * 9 + Math.sin(x * .61 + 1.7) * 6, u = x + y * .12, k = Math.floor(u / 31 + .35 * Math.sin(u * .021)), v = u / 31 + .35 * Math.sin(u * .021) - k, alt = Math.sin(k * 12.9898) * 43758.5453, sorte = alt - Math.floor(alt);
         if (ap.mecha === 'pontas') m = grampo((y - (a + (z - a) * .6 + (sorte - .5) * 84 + 34 * (1 - Math.pow(Math.abs(v * 2 - 1), 1.5)))) / 3); else if (ap.mecha === 'raiz') m = grampo((a + (z - a) * .2 + fio * .8 - y) / 10);
-        else if (ap.mecha === 'metade') m = x > costura[y] ? 1 : 0; else m = y < 420 ? Math.max(...[-1, 1].map(s => grampo((15 - Math.abs(x - 384 - s * (46 + (y - a) * .13))) / 3))) : 0;
+        else if (ap.mecha === 'metade') m = x > costura[y] ? 1 : 0; else { const y0 = a + (300 - a) * .07, t = grampo((y - y0) / 110), l = (3 + 12 * t) * (1 - grampo((y - 338) / 44)); m = y > y0 && y < 382 ? Math.max(...[-1, 1].map(s => grampo((l - Math.abs(x - 384 - s * (40 + 26 * Math.pow(grampo((y - y0) / 200, 0, 2), 1.4) + 4 * Math.sin(y * .045 + s)))) / 3))) : 0 }
       }
       for (let q = 0; q < 3; q++) o[i + q] = m ? mistura(A[L * 3 + q], B[L * 3 + q], m) : A[L * 3 + q];
     }
@@ -101,7 +101,8 @@ window.RETRATO = (() => {
   /* por trás do corpo: o cabelo escurecido fecha a fresta entre a mecha e o ombro e dá contorno aos lados raspados */
   function fundoCabelo(cabelo, corpo, ap, M) {
     const c = tela(), g = c.getContext('2d'), b = tela(), h = b.getContext('2d'), roda = (x, im, r) => { for (let k = 0; k < 12; k++) x.drawImage(im, r * Math.cos(k * .5236), r * Math.sin(k * .5236)) };
-    roda(g, cabelo, 5); roda(g, cabelo, 9); roda(h, corpo, 5); roda(h, corpo, 9); g.globalCompositeOperation = 'destination-in'; g.drawImage(b, 0, 0); g.clearRect(0, 0, N, 520);
+    for (const im of [cabelo, corpo]) roda(g, im, 3);   // engorda e volta: só as frestas finas entre os dois ficam cheias
+    h.fillRect(0, 0, N, N); h.globalCompositeOperation = 'destination-out'; h.drawImage(c, 0, 0); g.globalCompositeOperation = 'destination-out'; roda(g, b, 3.4); g.drawImage(b, 0, 0); g.clearRect(0, 0, N, 520);
     g.globalCompositeOperation = 'source-over'; if (ap.corte === 'raspado' || ap.corte === 'lateral') roda(g, cabelo, 1.2);
     g.globalCompositeOperation = 'source-in'; g.fillStyle = `rgb(${(M.cores[ap.cor] || M.cores.castanho)[0].map(v => Math.round(v * .55))})`; g.fillRect(0, 0, N, N); return c;
   }
