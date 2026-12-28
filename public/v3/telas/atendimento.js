@@ -10,12 +10,12 @@
   /* o que foi escrito fica guardado enquanto o jogo está aberto; o número do envio só muda quando o texto muda ou o pedido entra */
   const FIG = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 6.5h4l1.6-2.3h6.8L17 6.5h4v13H3z" fill="currentColor" fill-opacity=".12"/><circle cx="12" cy="12.8" r="4.1"/><circle cx="12" cy="12.8" r="1.7" fill="currentColor" stroke="none"/><path d="M18 9.2h.9"/></svg>';
   /* a foto é refeita no aparelho antes de sair: fica leve e perde o local onde foi tirada */
-  async function reduz(arq, lados = [1600, 1200, 900, 640], teto = 530000) {
-    const u = URL.createObjectURL(arq);
+  async function reduz(campo, lados = [1600, 1200, 900, 640], teto = 530000) {
+    reduz.erro = '';
     try {
-      const im = new Image(); im.src = u; await im.decode();
+      const im = await IMAGEM.pega(campo);
       for (const lado of lados) { const k = Math.min(1, lado / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k)); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(im, 0, 0, cv.width, cv.height); for (const q of [.86, .74, .6]) { const d = cv.toDataURL('image/jpeg', q); if (d.length < teto) return d } }
-    } catch {} finally { URL.revokeObjectURL(u) } return null;
+    } catch (e) { reduz.erro = e.message } return null;
   }
   const img = (src, cls = 'at-im') => `<button type="button" class="${cls}" data-ver aria-label="Ver a foto inteira"><img src="${src}" alt="Foto anexada" loading="lazy" decoding="async"></button>`;
   const FOTO = m => m.foto ? img(m.local || `/api/sac/foto?m=${encodeURIComponent(m.id)}`) : '';
@@ -24,15 +24,23 @@
   const RASC = {}, rasc = (k, zero) => RASC[k] ||= { ...zero, idem: novoN() };
 
   SIS.atendimento = () => {
-    let vista = null, lista = null, erroL = '', tLe = 0, p = 0, vez = 0;
-    const S = CD.sobre({ cls: 'at-veu', rotulo: 'Atendimento', trava: true, andares: true, foco: '#atT', aoFechar: () => clearInterval(tLe),
+    const VV = parent.visualViewport; let vista = null, lista = null, erroL = '', tLe = 0, p = 0, vez = 0;
+    const S = CD.sobre({ cls: 'at-veu', rotulo: 'Atendimento', trava: true, andares: true, foco: '#atT', aoFechar: () => { clearInterval(tLe); VV?.removeEventListener('resize', cabe); VV?.removeEventListener('scroll', cabe); removeEventListener('resize', cabe) },
       html: `<section class="at-jn sis-janela">${CD.LUZ}<button type="button" class="at-vt" aria-label="Voltar" hidden>${ICONE.voltar}</button><h2 id="atT" tabindex="-1"></h2><button type="button" class="at-x" aria-label="Fechar">×</button><div class="at-c"></div><p class="at-er" id="atE" role="alert"></p><input type="file" class="at-arq" accept="image/*" hidden><p class="so-leitor" role="status"></p><div class="at-pe"></div></section>` });
     const J = S.J, $ = q => J.querySelector(q), C = $('.at-c'), fala = t => { const r = $('[role=status]'); r.textContent = ''; requestAnimationFrame(() => r.textContent = t) }, erra = (t, foco) => { $('.at-er').innerHTML = t; J.querySelectorAll('[aria-invalid]').forEach(n => { n.removeAttribute('aria-invalid'); n.removeAttribute('aria-describedby') }); if (t) SOM.tocar('erro', .4); const n = foco && $(foco); if (!n) return; const a = n.closest('[role=radiogroup]') || n; a.setAttribute('aria-invalid', 'true'); a.setAttribute('aria-describedby', 'atE'); n.focus({ preventScroll: true }) };
+    /* o teclado do celular: a janela fica no pedaço de tela que sobra, e aperta o que é acessório para o campo continuar inteiro */
+    function cabe() {
+      const V = J.closest('.at-veu'); if (!V || !S.viva()) return;
+      const P = parent, k = P.innerWidth / innerWidth || 1, fora = VV && VV.scale < 1.05 && VV.height < P.innerHeight - 90 && VV.height / k >= 280, h = fora ? VV.height / k : innerHeight, tc = innerWidth <= 760 && h < 520 && (fora || innerWidth < 521);
+      const alt = fora || tc ? Math.min(h - 12, 640) + 'px' : '', mudou = alt !== J.style.height; J.classList.toggle('tc', tc); J.classList.toggle('cabe', !!alt);
+      V.style.inset = fora ? `${VV.offsetTop / k}px 0 auto 0` : ''; V.style.height = fora ? h + 'px' : ''; J.style.height = alt; const l = $('.at-cv'); if (mudou && tc && l) l.scrollTop = l.scrollHeight;
+    }
+    VV?.addEventListener('resize', cabe); VV?.addEventListener('scroll', cabe); addEventListener('resize', cabe); cabe();
     /* envio: enquanto não se sabe se o anterior entrou, o número dele não muda, e o servidor barra a repetição */
     const mexeu = f => { if (!f.duvida) f.idem = novoN() }, soube = (f, r) => { if (r && !r.rede) { f.duvida = false; if (r.ok || /^O pedido anterior já entrou/.test(PONTE.cru(r.erro))) f.idem = novoN() } };
     /* a foto: o mesmo seletor serve ao pedido novo e à conversa */
     let paraFoto = null; const Arq = $('.at-arq'), anexo = f => f.foto ? `<div class="at-fo">${img(f.foto, 'at-mi')}<span>Foto anexada</span><button type="button" data-tira aria-label="Tirar a foto">×</button></div>` : '';
-    Arq.onchange = async () => { const a = Arq.files[0]; let q = paraFoto; Arq.value = ''; if (!a || !q || q.f.prep) return; q.f.prep = true; erra(''); fala('Preparando a foto'); q.b()?.setAttribute('aria-busy', 'true'); const d = await reduz(a); q.f.prep = false; if (!S.viva()) return; if (paraFoto?.f === q.f) q = paraFoto; q.b()?.removeAttribute('aria-busy'); if (d) { q.f.foto = d; mexeu(q.f) } if (q !== paraFoto || !q.aqui()) return; if (!d) return erra('Essa imagem não abriu. Tente outra foto.'); SOM.tocar('confirma', .5); fala('Foto anexada'); q.pinta(true) };
+    Arq.onchange = async () => { const a = Arq.files[0]; let q = paraFoto; if (!a) return; if (!q || q.f.prep) { Arq.value = ''; return } q.f.prep = true; erra(''); fala('Preparando a foto'); q.b()?.setAttribute('aria-busy', 'true'); const d = await reduz(Arq); q.f.prep = false; if (!S.viva()) return; if (paraFoto?.f === q.f) q = paraFoto; q.b()?.removeAttribute('aria-busy'); if (d) { q.f.foto = d; mexeu(q.f) } if (q !== paraFoto || !q.aqui()) return; if (!d) return erra(reduz.erro || 'Essa imagem não abriu. Tente outra foto.'); SOM.tocar('confirma', .5); fala('Foto anexada'); q.pinta(true) };
     $('.at-x').onclick = S.fecha; $('.at-vt').onclick = () => J._esc?.();
     const poe = (nome, tit, corpo, pe, sobe, foco = '#atT') => { vista = nome; $('#atT').innerHTML = tit; C.className = 'at-c v-' + nome; C.innerHTML = corpo; $('.at-pe').innerHTML = pe; $('.at-pe').hidden = !pe; erra(''); J._esc = sobe || null; $('.at-vt').hidden = !sobe; if (foco) $(foco)?.focus({ preventScroll: true }) };
     /* um pedido de cada vez; o botão mostra que está indo e o texto fica se falhar */
@@ -60,7 +68,7 @@
       $('[data-ir]').onclick = async e => {
         if (!f.tipo) return erra('Escolha o motivo.', '[role=radio]'); if (f.assunto.trim().length < 3) return erra('Dê um assunto ao pedido.', '#atA'); if (f.prep) return erra('A foto ainda está sendo preparada.'); if (f.texto.trim().length < 2 && !f.foto) return erra('Escreva a mensagem.', '#atM');
         if (oc) return $('[aria-busy=true]') ? undefined : erra('O envio anterior ainda está indo. Espere um instante.'); const foi = [f.tipo, f.assunto, f.texto, f.foto].join('|'); f.duvida = true; const r = await pede(e.currentTarget, { op: 'abrir', tipo: f.tipo, assunto: f.assunto, texto: f.texto, idem: f.idem, ...(f.foto ? { foto: f.foto } : {}) }); soube(f, r); if (!r.ok) return aqui() ? erra(r.erro) : SIS.toast(r.erro);
-        if ([f.tipo, f.assunto, f.texto, f.foto].join('|') === foi) delete RASC.novo; SOM.tocar('confirma', .7); if (innerHeight >= 480 || !aqui()) SIS.toast('Enviado para a equipe'); else fala('Enviado para a equipe'); if (!S.viva()) return; p = 0; if (!aqui()) { if (paraFoto?.f === f) escreve(); return leLista() } await leLista(); if (aqui()) conversa(r.id) };
+        if ([f.tipo, f.assunto, f.texto, f.foto].join('|') === foi) delete RASC.novo; SOM.tocar('confirma', .7); if (innerHeight >= 480 && !J.classList.contains('tc') || !aqui()) SIS.toast('Enviado para a equipe'); else fala('Enviado para a equipe'); if (!S.viva()) return; p = 0; if (!aqui()) { if (paraFoto?.f === f) escreve(); return leLista() } await leLista(); if (aqui()) conversa(r.id) };
     }
 
     /* ---------- a conversa ---------- */
