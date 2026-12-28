@@ -56,7 +56,7 @@ window.RETRATO = (() => {
   function pintaCabelo(im, ap, M, faixa) {
     const d = pixels(im), o = d.data, A = tomCabelo(M.cores[ap.cor] || M.cores.castanho), B = ap.mecha && ap.cor2 && M.cores[ap.cor2] ? tomCabelo(M.cores[ap.cor2]) : null;
     let costura = null; if (B && ap.mecha === 'metade') costura = risca(o);
-    const F = B && ['franja', 'raiz'].includes(ap.mecha) && faixa ? pixels(faixa).data : null;   // a franja e a raiz foram desenhadas em cada cabelo
+    const F = B && ['frente', 'raiz'].includes(ap.mecha) && faixa ? pixels(faixa).data : null;   // a franja e a raiz foram desenhadas em cada cabelo
     const preso = { rabo: [146, 152, 146, 262, 7], coque: [146, 146, 138, 262, 16], coques: [146, 112, 138, 262, 9], 'meio-preso': [118, 200, 158, 270, 7] }[ap.corte];   // cabelo preso: a raiz nasce no couro cabeludo, não no coque
     let a = N, z = 0; if (B) for (let y = 0; y < N; y++) for (let x = 0; x < N; x += 4) if (o[(y * N + x) * 4 + 3] > 128) { if (y < a) a = y; z = y }
     for (let p = 0, i = 0; p < N * N; p++, i += 4) {
@@ -139,7 +139,7 @@ window.RETRATO = (() => {
   async function desenha(ap, s, soRosto) {
     await BONECO.carregaMeta(); const M = BONECO.META, roupa = ap.roupa || 'uniforme', ac = ap.acess || [], corpo = `corpo-${s}-${roupa}`;
     const barba = ap.barba && ap.barba !== 'sem' ? ap.barba : null;
-    const [im, mk, cab, faixa, ol, olm, bar, ...pecas] = await Promise.all([imagem(corpo), imagem(corpo + '-m'), imagem(`cabelo-${s}-${ap.corte}`), ['franja', 'raiz'].includes(ap.mecha) && ap.cor2 && ap.corte !== 'raspado' ? imagem(`cabelo-${s}-${ap.corte}-${ap.mecha === 'raiz' ? 'r' : 'f'}`).catch(() => null) : null, ap.olhar ? imagem(`olhos-${s}-${ap.olhar}`) : null, ap.olhar ? imagem(`olhos-${s}-${ap.olhar}-m`) : null, barba ? imagem('peca-' + barba) : null, ...ac.map(a => imagem('peca-' + a))]);
+    const [im, mk, cab, faixa, ol, olm, bar, ...pecas] = await Promise.all([imagem(corpo), imagem(corpo + '-m'), imagem(`cabelo-${s}-${ap.corte}`), ['frente', 'raiz'].includes(ap.mecha) && ap.cor2 && ap.corte !== 'raspado' ? imagem(`cabelo-${s}-${ap.corte}-${ap.mecha === 'raiz' ? 'r' : 'f'}`).catch(() => null) : null, ap.olhar ? imagem(`olhos-${s}-${ap.olhar}`) : null, ap.olhar ? imagem(`olhos-${s}-${ap.olhar}-m`) : null, barba ? imagem('peca-' + barba) : null, ...ac.map(a => imagem('peca-' + a))]);
     const c = tela(), g = c.getContext('2d'); let cp, masc = null;
     if (ol) {   // os olhos do rosto escolhido entram no lugar dos de sempre, com a máscara deles
       const a = tela(), b = tela(), ga = a.getContext('2d'), gb = b.getContext('2d'); ga.drawImage(im, 0, 0, N, N); gb.drawImage(mk, 0, 0, N, N); ga.drawImage(ol, 0, 0, N, N);
