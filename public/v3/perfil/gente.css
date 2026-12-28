@@ -19,3 +19,6 @@
 /* a mensagem que sobe para fora da lista some aos poucos; o fim de um balão não fica solto embaixo do título */
 .co-fl .pp-l:has(.gp-bal,.co-msg){padding-top:26px;-webkit-mask:linear-gradient(transparent 12px,rgba(0,0,0,.35) 30px,#000 50px)!important;mask:linear-gradient(transparent 12px,rgba(0,0,0,.35) 30px,#000 50px)!important}
 .co-msg{transition:opacity .18s}.co-msg.ponta{opacity:0}
+
+/* o aro aparece em volta da inicial também com moldura só de enfeite */
+.co-ini.gp:has(.gp-m){box-shadow:0 0 0 1.5px color-mix(in srgb,var(--texto) 42%,transparent)!important}
