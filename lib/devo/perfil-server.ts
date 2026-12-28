@@ -146,16 +146,16 @@ const daMesaAlta = async (atorId: string, c: Queryable = pool) => {
 export async function cartaoNaMesa(atorId: string, pid: string): Promise<CartaoNaMesa | null> {
   const ator = await requireActor(atorId)
   try {
-    const [r] = await run<{ role: string; dados: unknown; banner_em: Date | null; por_id: string | null; por: string | null; por_role: string | null; banner_id: string | null }>(
+    const [r] = await run<{ role: string; foto_em: Date | null; dados: unknown; banner_em: Date | null; por_id: string | null; por: string | null; por_role: string | null; banner_id: string | null }>(
       pool,
-      `SELECT p.role, c.dados, c.banner_em, a.id AS por_id, a.name AS por, a.role AS por_role, b.id AS banner_id
+      `SELECT p.role, CASE WHEN p.avatar IS NOT NULL THEN coalesce(p.avatar_updated_at, p.created_at) END AS foto_em, c.dados, c.banner_em, a.id AS por_id, a.name AS por, a.role AS por_role, b.id AS banner_id
          FROM players p LEFT JOIN perfil_cartoes c ON c.player_id = p.id LEFT JOIN players a ON a.id = c.banner_por LEFT JOIN perfil_banners b ON b.player_id = p.id WHERE p.id = $1`,
       [pid],
     )
     if (!r) return null
     const { aberto, vitorias, precisa, concedido: porItem } = await bannerDe(pid, r.role, !!r.banner_em)
     const { recado, sobre, pronomes } = lerCartao(r.dados)
-    return { aberto, vitorias, precisa, concedido: r.banner_em ? { por: autorVisivel(ator, r.por_id, r.por, r.por_role).nome, em: r.banner_em.getTime() } : porItem ? { por: null, em: 0 } : null, imagem: urlBanner(r.banner_id), recado, sobre, pronomes, podeMexer: seesAllSystems(ator.cargo) }
+    return { aberto, vitorias, precisa, concedido: r.banner_em ? { por: autorVisivel(ator, r.por_id, r.por, r.por_role).nome, em: r.banner_em.getTime() } : porItem ? { por: null, em: 0 } : null, foto: r.foto_em ? `/api/arcade?view=avatar&pid=${pid}&v=${r.foto_em.getTime()}` : null, imagem: urlBanner(r.banner_id), recado, sobre, pronomes, podeMexer: seesAllSystems(ator.cargo) }
   } catch (e) {
     if (['42P01', '42703'].includes((e as { code?: string })?.code ?? '')) return null
     throw e
@@ -179,16 +179,24 @@ export async function concederBanner(atorId: string, pid: unknown, on: boolean) 
   })
 }
 
-/** Tira do ar a imagem enviada e, se pedido, os textos do cartão. */
+/** O que a Mesa pode tirar do perfil de alguém; 'imagem' é a do banner. */
+const RETIRA = ['foto', 'imagem', 'recado', 'pronomes', 'sobre'] as const
+/** Tira do ar só o que foi escolhido (dono, 28/12). 'textos', das versões abertas de antes, vale pelos três textos. */
 export async function limparCartao(atorId: string, pid: unknown, oQue: unknown) {
   await daMesaAlta(atorId)
-  if (typeof pid !== 'string' || !UUID_RE.test(pid) || (oQue !== 'imagem' && oQue !== 'textos')) throw new RecordError('Pedido inválido.')
+  const pedido = oQue === 'textos' ? ['recado', 'pronomes', 'sobre'] : Array.isArray(oQue) ? oQue : [oQue], sai = RETIRA.filter((k) => pedido.includes(k))
+  if (typeof pid !== 'string' || !UUID_RE.test(pid) || !sai.length || pedido.some((k) => !RETIRA.includes(k as (typeof RETIRA)[number]))) throw new RecordError('Escolha o que retirar.')
   await txAs(atorId, async (c) => {
-    const [r] = await run<{ dados: unknown }>(c, 'SELECT dados FROM perfil_cartoes WHERE player_id = $1 FOR UPDATE', [pid])
-    if (!r) return
-    const era = lerCartao(r.dados)
-    if (oQue === 'imagem') await run(c, 'DELETE FROM perfil_banners WHERE player_id = $1', [pid])
-    await grava(c, pid, oQue === 'imagem' ? { ...era, banner: era.banner === -2 ? -1 : era.banner } : { ...era, recado: '', pronomes: '', sobre: '' })
-    await run(c, 'INSERT INTO admin_log (actor_id, action, target_id, data) VALUES ($1, $2, $3, $4)', [atorId, `perfil.${oQue}.removido`, pid, JSON.stringify(oQue === 'textos' ? { recado: era.recado, pronomes: era.pronomes, sobre: era.sobre } : {})])
+    if (!(await run(c, 'SELECT 1 FROM players WHERE id = $1', [pid])).length) throw new RecordError('Jogador não encontrado.', 404)
+    if (sai.includes('foto')) await run(c, 'UPDATE players SET avatar = NULL, avatar_updated_at = now() WHERE id = $1 AND avatar IS NOT NULL', [pid])
+    if (sai.includes('imagem')) await run(c, 'DELETE FROM perfil_banners WHERE player_id = $1', [pid])
+    const [r] = await run<{ dados: unknown }>(c, 'SELECT dados FROM perfil_cartoes WHERE player_id = $1 FOR UPDATE', [pid]), textos: Record<string, string> = {}
+    if (r) {
+      const novo = lerCartao(r.dados)
+      if (sai.includes('imagem') && novo.banner === -2) novo.banner = -1
+      for (const k of ['recado', 'pronomes', 'sobre'] as const) if (sai.includes(k)) [textos[k], novo[k]] = [novo[k], '']
+      await grava(c, pid, novo)
+    }
+    await run(c, 'INSERT INTO admin_log (actor_id, action, target_id, data) VALUES ($1, $2, $3, $4)', [atorId, 'perfil.retirado', pid, JSON.stringify({ sai, ...textos })])
   })
 }
