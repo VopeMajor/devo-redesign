@@ -109,6 +109,7 @@
 <p class="er" role="alert"></p><div class="bts"><button type="button" class="sai">Cancelar</button><button type="submit" class="ok">Guardar</button></div></form></dialog>
 <dialog class="txt rec-f sis-janela" aria-labelledby="ftT">${LUZ}<div class="rf"><h2 id="ftT">A sua foto</h2><canvas class="cort" width="560" height="560" tabindex="0" role="img" aria-label="Recorte da foto. Arraste ou use as setas para posicionar."></canvas><label class="fx"><span>Tamanho</span><input type="range" min="100" max="400" value="100" data-zoom></label><p class="er" role="alert"></p><div class="bts"><button type="button" data-f="outra">Escolher outra</button><button type="button" class="ok" data-f="ok">Usar esta foto</button><button type="button" data-f="tira">Tirar a foto</button><button type="button" data-f="sai">Cancelar</button></div></div></dialog>`;
   if (PID) pf.classList.add('visto');
+  const papel = k => (papel.j ||= window.PAPEIS({ pf, pede, avisa, SOM, LUZ, esc, FORA })).abre(k);   // Diário e Convites (papeis.js)
   const cx = c => c && c.getContext('2d'), previa = [cx($('#grande canvas')), cx($('.mini .foto canvas'))], chat = cx($('.nochat .foto canvas')), bdG = cx($('.kt>.bd')), bdM = cx($('.mini>.bd')), falas = $$('.fala').map(cx); let grade = [], ems = [];
   const comEmb = (h, k) => `<span class="cn">${h}${k < 0 ? '' : `<canvas class="em" width="96" height="96" data-k="${k}" role="img" aria-label="Emblema ${T.emblemas.L[k][0]}"></canvas>`}</span>`;
   // no cartão aparece a prévia do tipo aberto; o resto é o que está em uso
@@ -186,7 +187,7 @@ ${[['Tom', 360], ['Força', 100], ['Luz', 100]].map(([n, m], i) => `<label class
   };
   const abre = k => { eu.cor.ve = [...eu.cor.usa]; if (T[tipo]) T[tipo].ve = T[tipo].usa; tipo = k; if (T[k]) { T[k].ve = T[k].usa; pag = Math.max(0, Math.floor(T[k].ve / PP())) } folha() };
   pf.addEventListener('click', e => {
-    if (e.target.closest('.sair')) return solta(), sai(); const an = e.target.closest('[data-antiga]') || e.target.closest('.pgs [data-pg="2"],.pgs [data-pg="3"]'); if (an) return solta(), FORA && FORA.antiga(an.dataset.antiga || (an.dataset.pg === '2' ? 'diario' : 'convites')); if (e.target.closest('.trocar')) return trocaFoto();
+    if (e.target.closest('.sair')) return solta(), sai(); const an = e.target.closest('[data-antiga]') || e.target.closest('.pgs [data-pg="2"],.pgs [data-pg="3"]'); if (an) { const k = an.dataset.antiga || (an.dataset.pg === '2' ? 'diario' : 'convites'); solta(); SOM.tocar('toque', .45); return k === 'convites' && FORA && FORA.equipe ? FORA.convites() : papel(k) } if (e.target.closest('.trocar')) return trocaFoto();
     if (e.target.closest('.rec-f')) return; if (e.target.closest('button') && !e.target.closest('.eq,.fecha,.sai')) SOM.tocar('toque', .45);
     const b = e.target.closest('[data-i]'), g = e.target.closest('.pgs [data-pg]'), a = e.target.closest('[data-t]'), v = e.target.closest('[data-v]'), K = T[tipo];
     const pl = e.target.closest('[data-pal]'), ld = e.target.closest('[data-lado]'), sw = e.target.closest('.lig');

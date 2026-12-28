@@ -346,8 +346,8 @@ ${[['leiloes', 'Leilões'], ['mercado', 'Mercado'], ['anuncios', 'Anúncios'], [
       Promise.all([document.fonts?.ready, ...[...el.querySelectorAll('.sa-teatro img,.sa-cam img,.cpp img'), cort].map(i => i.decode().catch(() => { }))]).then(mostra); depois(mostra, 6000);
       document.fonts?.ready.then(() => viva && mede()); depois(mede, 700);
       if (!D.apresentado) comArte(() => depois(() => livre(() => herdeiro()), 1300));
-      lePresas(); confere(); const tC = setInterval(() => { if (!document.documentElement.classList.contains('coberto') && !D.trancada && (D.aberto || ++calma % 3 === 0)) confere() }, 15000); let calma = 0; document.addEventListener('ponte-volta', confere); document.addEventListener('ponte-volta', lePresas);
-      return () => { viva = false; clearInterval(rel); clearInterval(tC); document.removeEventListener('ponte-volta', confere); document.removeEventListener('ponte-volta', lePresas); ts.forEach(clearTimeout); soltas.forEach(f => f()); Object.values(P).forEach(p => p.solta()); PG.solta(); [aprs, S0].forEach(x => { if (x) { x.limpa(); x.v.remove() } }); aprs = S0 = null };
+      lePresas(); confere(); const tC = setInterval(() => { if (!document.documentElement.classList.contains('coberto') && !D.trancada && (D.aberto || ++calma % 3 === 0)) confere() }, 15000), calaC = PONTE.ouve('salao', () => { if (!document.documentElement.classList.contains('coberto') && !D.trancada) { confere(); lePresas() } }); let calma = 0; document.addEventListener('ponte-volta', confere); document.addEventListener('ponte-volta', lePresas);
+      return () => { viva = false; clearInterval(rel); clearInterval(tC); calaC(); document.removeEventListener('ponte-volta', confere); document.removeEventListener('ponte-volta', lePresas); ts.forEach(clearTimeout); soltas.forEach(f => f()); Object.values(P).forEach(p => p.solta()); PG.solta(); [aprs, S0].forEach(x => { if (x) { x.limpa(); x.v.remove() } }); aprs = S0 = null };
     }
   };
 })();

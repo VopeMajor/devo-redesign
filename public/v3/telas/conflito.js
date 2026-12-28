@@ -245,7 +245,7 @@
       }
       if (PERDIDOS.size) depois(() => recupera(D), 600);
       const bate = () => { const r = $('#cfRel'), a = $('#cfAp'); if (r) r.textContent = ate(D.temporada.acaba); if (a) a.textContent = ate(apuraEm()); if (document.hidden || J0 || el.classList.contains('carimba')) return; if (perdeu || hora() !== estado) pergunta() };
-      tk = setInterval(bate, 20000); const vira = () => Math.max(1e3, Math.min(sabado(agora()), D.temporada.acaba > agora() ? D.temporada.acaba : Infinity) - agora()) + 500 + Math.random() * 2500; let tm = setTimeout(function m() { bate(); tm = setTimeout(m, Math.min(6 * 36e5, vira())) }, Math.min(6 * 36e5, vira())); const volta = () => { if (!document.hidden) bate() }; document.addEventListener('visibilitychange', volta);
-      return () => { viva = false; solta(); clearInterval(tk); clearTimeout(tm); ts.forEach(clearTimeout); destranca(); el.removeEventListener('keydown', aoTeclar); document.removeEventListener('visibilitychange', volta); if (J0) { J0.fecha(); J0 = null } };
+      tk = setInterval(bate, 20000); const calaK = PONTE.ouve('conflito', () => { if (J0 || document.hidden || el.classList.contains('carimba')) perdeu = true; else pergunta() }); const vira = () => Math.max(1e3, Math.min(sabado(agora()), D.temporada.acaba > agora() ? D.temporada.acaba : Infinity) - agora()) + 500 + Math.random() * 2500; let tm = setTimeout(function m() { bate(); tm = setTimeout(m, Math.min(6 * 36e5, vira())) }, Math.min(6 * 36e5, vira())); const volta = () => { if (!document.hidden) bate() }; document.addEventListener('visibilitychange', volta);
+      return () => { viva = false; solta(); clearInterval(tk); calaK(); clearTimeout(tm); ts.forEach(clearTimeout); destranca(); el.removeEventListener('keydown', aoTeclar); document.removeEventListener('visibilitychange', volta); if (J0) { J0.fecha(); J0 = null } };
   }
 })();

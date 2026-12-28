@@ -89,7 +89,7 @@
         if (novas.length && quieto) { fala(novas.length === 1 ? 'Equipe: ' + PONTE.cru(novas[0].texto) : `${novas.length} respostas da equipe`); SOM.tocar('aviso', .5); if (!fundo) SIS.toast('A equipe respondeu') }
         const ult = falas.filter(m => m.equipe).at(-1)?.em || 0; if (r.chamado.novo && ult > visto) { visto = ult; PONTE.sac({ op: 'lido', id, ate: ult }) }
       };
-      monta(); clearInterval(tLe); tLe = setInterval(() => { if (!aqui()) return clearInterval(tLe); if (!document.hidden && !oc) le(true) }, 15000); le();
+      monta(); clearInterval(tLe); tLe = setInterval(() => { if (!aqui()) return clearInterval(tLe); if (!document.hidden && !oc) le(true) }, 15000); const calaS = PONTE.ouve('sac', () => { if (!aqui()) return calaS(); if (!document.hidden && !oc) le(true) }); le();
     }
 
     J.addEventListener('click', e => { const b = e.target.closest('button'), d = b?.dataset; if (!b || b.getAttribute('aria-disabled') === 'true') return; if ('ver' in d) verFoto(b); else if ('foto' in d) { if (paraFoto && b.getAttribute('aria-busy') !== 'true') Arq.click() } else if ('tira' in d) { const q = paraFoto; q.f.foto = ''; mexeu(q.f); SOM.tocar('passa', .5); fala('Foto retirada'); q.pinta(true) } else if ('novo' in d) { SOM.tocar('toque'); clearInterval(tLe); escreve() } else if (d.i) { SOM.tocar('passa', .5); conversa(d.i) } else if (d.p) { p += +d.p; SOM.tocar('passa', .5); pintaLista(`[data-p="${d.p}"]`) } else if ('de' in d) { erroL = ''; pintaLista('#atT'); leLista() } });

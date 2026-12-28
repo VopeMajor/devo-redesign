@@ -35,6 +35,6 @@ export const V3_PARTIDAS: Record<string, ReturnType<typeof partida>> = {
 /** O mini perfil (app/v3/perfil). */
 export const V3_PERFIL = {
   fontes: V3_FONTES,
-  css: ['base', 'telas/moldura', 'perfil/nomes', 'perfil/perfil', 'perfil/jogo', 'perfil/cartao'].map(noCss),
-  js: ['perfil/luz', 'perfil/bordas', 'perfil/bordas-2', 'perfil/emblemas', 'perfil/baloes', 'perfil/perfil'].map(noJs),
+  css: ['base', 'telas/moldura', 'perfil/nomes', 'perfil/perfil', 'perfil/jogo', 'perfil/cartao', 'perfil/papeis'].map(noCss),
+  js: ['perfil/luz', 'perfil/bordas', 'perfil/bordas-2', 'perfil/emblemas', 'perfil/baloes', 'perfil/papeis', 'perfil/perfil'].map(noJs),
 }

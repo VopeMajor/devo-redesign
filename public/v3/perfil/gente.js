@@ -24,6 +24,6 @@
   function balao(id, b) { const x = tem(id); if (!x || x.pecas.baloes < 0 || b.classList.contains('gp-bal')) return; b.dataset.bal = x.pecas.baloes; b.classList.add('gp-bal'); b.classList.toggle('alto', x.pecas.baloes >= 16); const c = document.createElement('canvas'); c.className = 'gp-b'; c.setAttribute('aria-hidden', 'true'); b.prepend(c); TAM.observe(b); VE.observe(b) }
   const tira = b => { const c = b.querySelector(':scope>.gp-b'); if (c) c.remove(); b.classList.remove('gp-bal', 'pinto', 'alto'); b.style.removeProperty('--bt'); delete b.dataset.bal; b._visto = 0; TAM.unobserve(b); VE.unobserve(b) };
   const revestir = () => document.dispatchEvent(new CustomEvent('gente'));   // quem mostra gente veste de novo
-  document.addEventListener('perfil', () => { V.clear(); revestir() }); document.addEventListener('tema', revestir);
+  document.addEventListener('perfil', () => { V.clear(); revestir() }); document.addEventListener('tema', revestir); PONTE.ouve('gente', () => { if (V.size) { V.clear(); revestir() } });
   SIS.gente = { pega, face, nome, balao, tem, tira };
 })();

@@ -59,6 +59,15 @@
     limpaAvisos: () => P.limpaAvisos(), som: on => P.som(on), musica: () => P.musica(), ambiente: v => P.ambiente(v),
     instala: () => P.instala(), notificacoes: () => P.notificacoes(), testa: () => P.testa(),
   };
+  /* tempo real: o jogo entrega os assuntos que mudaram no servidor ('sinal'); a tela diz quais lhe interessam. Mudanças juntas viram
+     uma releitura só. Devolve quem desliga */
+  PONTE.ouve = (assuntos, f) => {
+    let t = 0; const l = assuntos.split(' '), g = e => { if (!e.detail.some(k => l.includes(k))) return; clearTimeout(t); t = setTimeout(f, 120, e.detail) };
+    document.addEventListener('sinal', g); return () => { clearTimeout(t); document.removeEventListener('sinal', g) };
+  };
+  let mexi = 0; for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => { const a = Date.now(); if (a - mexi > 5000) { mexi = a; FORA.dispatchEvent(new Event('devo-mexeu')) } }, { capture: true, passive: true });
+  // o que é da pessoa (itens, desbloqueios, Virtudes) refaz a tela em que se está, se nada estiver aberto por cima dela
+  const MEUS = new Set(['status', 'arcanos', 'inventario']); PONTE.ouve('eu', () => { if (window.SIS && SIS.atual && MEUS.has(SIS.atual()) && !document.querySelector('.veu')) document.dispatchEvent(new CustomEvent('ponte-volta')) });
   /* carta criada na Mesa com o jogo aberto: o catálogo troca no lugar, e quem guarda um índice dele (POR, CT…) refaz o seu em aoCat */
   PONTE.aoCat = []; let catV = PONTE.d.catV;
   const cataloga = () => { if (PONTE.d.catV === catV) return; catV = PONTE.d.catV; const n = limpa(P.catalogo()); for (const k of ['cartas', 'colecoes']) PONTE.cat[k].splice(0, PONTE.cat[k].length, ...n[k]); PONTE.aoCat.forEach(f => f()) };
