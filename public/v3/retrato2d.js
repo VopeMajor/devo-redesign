@@ -53,11 +53,10 @@ window.RETRATO = (() => {
     let j = 0; for (let n = 1; n < W; n++) if (C[(N - 1) * W + n] < C[(N - 1) * W + j]) j = n;
     const S = new Int16Array(N); for (let y = N - 1; y >= 0; y--) { S[y] = M0 - R + j; j += D[y * W + j] } return S;
   }
-  function pintaCabelo(im, ap, M) {
+  function pintaCabelo(im, ap, M, faixa) {
     const d = pixels(im), o = d.data, A = tomCabelo(M.cores[ap.cor] || M.cores.castanho), B = ap.mecha && ap.cor2 && M.cores[ap.cor2] ? tomCabelo(M.cores[ap.cor2]) : null;
-    let costura = null, F = null; if (B && ap.mecha === 'metade') costura = risca(o);
-    // a mecha da franja corre entre duas linhas do próprio desenho e acaba onde a franja acaba
-    if (B && ap.mecha === 'franja') { const r = x => { const S = risca(o, x, 15), Q = new Float32Array(N); for (let y = 0; y < N; y++) { let t = 0, n = 0; for (let k = -22; k < 23; k++) { const z = S[y + k]; if (z !== undefined) { const w = 23 - Math.abs(k); t += z * w; n += w } } Q[y] = t / n } return Q }; F = [[r(322), r(354)], [r(414), r(446)]]; const fim = new Int16Array(N).fill(N); for (let x = 280; x < 490; x++) { let v = 0; for (let y = 0; y < N; y++) { const q = o[(y * N + x) * 4 + 3] > 128; if (q) v = 1; else if (v && y > 200) { fim[x] = y; break } } } F.fim = fim }
+    let costura = null; if (B && ap.mecha === 'metade') costura = risca(o);
+    const F = B && ap.mecha === 'franja' && faixa ? pixels(faixa).data : null;   // a mecha da franja foi desenhada em cada cabelo
     let a = N, z = 0; if (B) for (let y = 0; y < N; y++) for (let x = 0; x < N; x += 4) if (o[(y * N + x) * 4 + 3] > 128) { if (y < a) a = y; z = y }
     for (let p = 0, i = 0; p < N * N; p++, i += 4) {
       if (!o[i + 3]) continue; const R = o[i], G = o[i + 1], b = o[i + 2]; if (Math.max(R, G, b) - Math.min(R, G, b) > 46) continue;   // elásticos e fitas ficam como são
@@ -65,7 +64,7 @@ window.RETRATO = (() => {
       if (B) {
         const x = p % N, y = (p / N) | 0, fio = Math.sin(x * .23) * 9 + Math.sin(x * .61 + 1.7) * 6, u = x + y * .12, k = Math.floor(u / 31 + .35 * Math.sin(u * .021)), v = u / 31 + .35 * Math.sin(u * .021) - k, alt = Math.sin(k * 12.9898) * 43758.5453, sorte = alt - Math.floor(alt);
         if (ap.mecha === 'pontas') m = grampo((y - (a + (z - a) * .6 + (sorte - .5) * 84 + 34 * (1 - Math.pow(Math.abs(v * 2 - 1), 1.5)))) / 3); else if (ap.mecha === 'raiz') m = grampo((a + (z - a) * .2 + fio * .8 - y) / 10);
-        else if (ap.mecha === 'metade') m = x > costura[y] ? 1 : 0; else { const t = grampo((y - a - 14) / 130), g = 17 * (1 - Math.sqrt(t)), c = grampo((y - F.fim[x] + 70) / 70) * 4; m = y < F.fim[x] && y < 400 ? grampo(Math.max(...F.map(([e, d]) => Math.min(x - e[y], d[y] - x) - g - c)) + .5) : 0 }
+        else if (ap.mecha === 'metade') m = x > costura[y] ? 1 : 0; else if (F) m = F[i + 3] / 255; else if (ap.corte === 'raspado') m = grampo(15 - Math.abs(Math.abs(x - 384) - 46 - (y - a) * .12));   // sem franja: duas faixas tingidas na máquina
       }
       for (let q = 0; q < 3; q++) o[i + q] = m ? mistura(A[L * 3 + q], B[L * 3 + q], m) : A[L * 3 + q];
     }
@@ -108,7 +107,25 @@ window.RETRATO = (() => {
     g.globalCompositeOperation = 'source-over'; if (ap.corte === 'raspado' || ap.corte === 'lateral') roda(g, cabelo, 1.2);
     g.globalCompositeOperation = 'source-in'; g.fillStyle = `rgb(${(M.cores[ap.cor] || M.cores.castanho)[0].map(v => Math.round(v * .55))})`; g.fillRect(0, 0, N, N); return c;
   }
-  const ORDEM = ['mascara', 'tapa-olho', 'oculos', 'escuros', 'brincos'];   // estes ficam por baixo da franja; os outros, por cima do cabelo
+  const ORDEM = ['mascara', 'tapa-olho', 'oculos', 'escuros'];   // estes ficam por baixo da franja; os outros, por cima do cabelo
+
+  /* no alto da cabeça a pele nunca passa do contorno do cabelo */
+  function apara(corpo, cabelo) {
+    const h = cabelo.getContext('2d').getImageData(0, 0, N, 300).data, g = corpo.getContext('2d'), d = g.getImageData(0, 0, N, 300), o = d.data, ve = p => h[p * 4 + 3] > 150;
+    for (let y = 0; y < 262; y++) { let a = 0, z = N - 1; while (a < N && !ve(y * N + a)) a++; while (z > a && !ve(y * N + z)) z--; for (let x = 0; x < N; x++) if (x < a + 1 || x > z - 1) o[(y * N + x) * 4 + 3] = 0 }
+    for (let x = 230; x < 540; x++) for (let y = 0; y < 262 && !ve(y * N + x); y++) o[(y * N + x) * 4 + 3] = 0;
+    g.putImageData(d, 0, 0);
+  }
+  /* com a cartola, o cabelo só aparece da aba para baixo; dos lados dela ele desce em curva */
+  function sobCartola(cabelo, chapeu) {
+    const h = pixels(chapeu).data, g = cabelo.getContext('2d'), d = g.getImageData(0, 0, N, N), o = d.data, F = new Int16Array(N).fill(-1); let a = N, z = 0;
+    for (let x = 0; x < N; x++) for (let y = N - 1; y >= 0; y--) if (h[(y * N + x) * 4 + 3] > 200) { F[x] = y; if (x < a) a = x; if (x > z) z = x; break }
+    for (let x = 0; x < N; x++) { const e = x < a ? a - x : x > z ? x - z : 0, f = Math.round(e ? F[x < a ? a : z] - 12 + e * e * .016 : F[x] - 5); for (let y = 0; y < f && y < N; y++) o[(y * N + x) * 4 + 3] = 0;
+      if (e) for (let y = f; y < f + 3 + (e * .03 | 0) && y < N; y++) { const i = (y * N + x) * 4; for (let q = 0; q < 3; q++) o[i + q] *= .3 } }   // o corte ganha contorno
+    g.putImageData(d, 0, 0);
+  }
+  /* as peças foram desenhadas no rosto do rapaz: no da menina a orelha acaba mais em cima; e o laço é menor que o desenho */
+  const poePeca = (g, a, im, s) => { if (a === 'brincos' && s === 'f') return g.drawImage(im, 0, -23, N, N); if (a === 'laco') g.drawImage(im, 384 * .3, 236 * .3, N * .7, N * .7); else g.drawImage(im, 0, 0, N, N) };
 
   /* um ponto de luz em cada íris: sem ele o olhar do rapaz fica apagado */
   function reflexo(c, mask) {
@@ -121,14 +138,14 @@ window.RETRATO = (() => {
   async function desenha(ap, s, soRosto) {
     await BONECO.carregaMeta(); const M = BONECO.META, roupa = ap.roupa || 'uniforme', ac = ap.acess || [], corpo = `corpo-${s}-${roupa}`;
     const barba = ap.barba && ap.barba !== 'sem' ? ap.barba : null;
-    const [im, mk, cab, ol, olm, bar, ...pecas] = await Promise.all([imagem(corpo), imagem(corpo + '-m'), imagem(`cabelo-${s}-${ap.corte}`), ap.olhar ? imagem(`olhos-${s}-${ap.olhar}`) : null, ap.olhar ? imagem(`olhos-${s}-${ap.olhar}-m`) : null, barba ? imagem('peca-' + barba) : null, ...ac.map(a => imagem('peca-' + a))]);
+    const [im, mk, cab, faixa, ol, olm, bar, ...pecas] = await Promise.all([imagem(corpo), imagem(corpo + '-m'), imagem(`cabelo-${s}-${ap.corte}`), ap.mecha === 'franja' && ap.cor2 && ap.corte !== 'raspado' ? imagem(`cabelo-${s}-${ap.corte}-f`) : null, ap.olhar ? imagem(`olhos-${s}-${ap.olhar}`) : null, ap.olhar ? imagem(`olhos-${s}-${ap.olhar}-m`) : null, barba ? imagem('peca-' + barba) : null, ...ac.map(a => imagem('peca-' + a))]);
     const c = tela(), g = c.getContext('2d'); let cp;
     if (ol) {   // os olhos do rosto escolhido entram no lugar dos de sempre, com a máscara deles
       const a = tela(), b = tela(), ga = a.getContext('2d'), gb = b.getContext('2d'); ga.drawImage(im, 0, 0, N, N); gb.drawImage(mk, 0, 0, N, N); ga.drawImage(ol, 0, 0, N, N);
       gb.globalCompositeOperation = 'source-over'; gb.drawImage(olm, 0, 0, N, N); cp = pintaCorpo(a, b, ap, M, s);
     } else cp = pintaCorpo(im, mk, ap, M, s);
     if (s === 'm' && !['vazio', 'sorriso', 'dama'].includes(ap.olhar)) reflexo(cp, ol ? olm : mk);
-    const cabelo = pintaCabelo(cab, ap, M); g.drawImage(fundoCabelo(cabelo, cp, ap, M), 0, 0); g.drawImage(cp, 0, 0);
+    const cabelo = pintaCabelo(cab, ap, M, faixa); apara(cp, cabelo); if (ac.includes('cartola')) for (const x of [cabelo, cp]) sobCartola(x, pecas[ac.indexOf('cartola')]); g.drawImage(fundoCabelo(cabelo, cp, ap, M), 0, 0); g.drawImage(cp, 0, 0);
     detalhes(g, ap, s, M);
     if (bar) { const b = pintaCabelo(bar, { cor: ap.cor }, M); g.globalAlpha = barba === 'barba-rala' ? .5 : 1; g.drawImage(b, 0, 0); g.globalAlpha = 1 }
     if (soRosto) return c;
@@ -139,8 +156,8 @@ window.RETRATO = (() => {
       g.globalCompositeOperation = 'multiply'; g.drawImage(h, 0, 0); g.globalCompositeOperation = 'source-over' }
     ac.forEach((a, i) => { if (ORDEM.includes(a)) g.drawImage(pecas[i], 0, 0, N, N) });
     g.drawImage(cabelo, 0, 0);
-    ac.forEach((a, i) => { if (!ORDEM.includes(a)) g.drawImage(pecas[i], 0, 0, N, N) });
-    { const d = pixels(cab).data; let b = 384; for (let y = 0; y < 560; y += 3) for (let x = 0; x < N - 384; x++) if (d[(y * N + x) * 4 + 3] > 90 || d[(y * N + N - 1 - x) * 4 + 3] > 90) { if (x < b) b = x; break } c.lado = Math.max(s === 'f' ? 566 : LADO, Math.min(N, N - 2 * b + 26)); let t = 0; while (t < 120 * N && d[t * 4 + 3] < 90) t++; c.alto = Math.max(0, Math.min(84, (t / N | 0) - 14)) }   // coque, rabo e volume pedem mais céu
+    ac.forEach((a, i) => { if (!ORDEM.includes(a)) poePeca(g, a, pecas[i], s) });
+    { const e = tela(), h = e.getContext('2d'); h.drawImage(cabelo, 0, 0); ac.forEach((a, i) => { if (!ORDEM.includes(a)) poePeca(h, a, pecas[i], s) }); const d = h.getImageData(0, 0, N, N).data; let b = 384; for (let y = 0; y < 560; y += 3) for (let x = 0; x < N - 384; x++) if (d[(y * N + x) * 4 + 3] > 90 || d[(y * N + N - 1 - x) * 4 + 3] > 90) { if (x < b) b = x; break } c.lado = Math.max(s === 'f' ? 566 : LADO, Math.min(N, N - 2 * b + 26)); let t = 0; while (t < 120 * N && d[t * 4 + 3] < 90) t++; c.alto = Math.max(0, Math.min(84, (t / N | 0) - 14)) }   // coque, rabo e volume pedem mais céu
     return c;
   }
   async function quadro(ap, genero) {
