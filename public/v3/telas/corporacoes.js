@@ -43,6 +43,10 @@
 
   /* no celular nada rola para baixo: a lista vira páginas que cabem na caixa; no computador rola dentro da janela.
      doFim: as últimas primeiro (chat). rola: arrasta para cima e para baixo também no celular (pedido do dono, só o chat). Devolve { mede, solta }. */
+  let FILA = null; const juntas = m => {
+    if (FILA) return FILA.push(m); FILA = [m];
+    queueMicrotask(() => queueMicrotask(() => { const f = FILA.filter(m => m.viva()); FILA = null; if (f.length) for (let k = 0; k < f[0].passos.length; k++) f.forEach(m => m.passos[k]()) }));   // depois de tudo o que já esperava a vez (o corte dos textos vem antes)
+  };
   function emPaginas(cx, { doFim = false, rot = 'Página', ini = 0, cabe = 0, rola = false } = {}) {
     const L = cx.querySelector('.pp-l'), N = cx.querySelector('.pp-n'); if (!L || !N) return { mede() { }, p: () => 0, solta() { } };
     let pags = [], p = ini; const its = () => [...L.children];
@@ -51,18 +55,25 @@
     N.innerHTML = `<button type="button" class="lt-b" aria-label="${doFim ? 'Mensagens anteriores' : rot + ' anterior'}">${ICONE.voltar}</button><span class="lt-p" aria-live="polite"></span><button type="button" class="lt-b" aria-label="${doFim ? 'Mensagens mais recentes' : 'Próxima ' + rot.toLowerCase()}">${ICONE.seta}</button>`;
     const [A, , Z] = N.children;
     const poe = () => { its().forEach((n, i) => n.hidden = pags.length > 1 && !(i >= pags[p][0] && i <= pags[p][1])); N.hidden = pags.length < 2; N.children[1].textContent = `${p + 1} / ${pags.length}`; A.setAttribute('aria-disabled', p === 0); Z.setAttribute('aria-disabled', p === pags.length - 1) };
-    const mede = ir => {
-      its().forEach(n => n.hidden = false); N.hidden = true;
-      if (!cel.matches || rola) { pags = []; if (L.scrollHeight > L.clientHeight + 4) L.tabIndex = 0; else L.removeAttribute('tabindex'); if (doFim && ir !== 'fica') L.scrollTop = L.scrollHeight; return }
-      const gap = parseFloat(getComputedStyle(L).rowGap) || 0, hs = its().map(n => n.offsetHeight), corta = alt => { const r = []; let a = 0, s = 0; const seq = doFim ? [...hs.keys()].reverse() : [...hs.keys()]; let ini = seq[0]; seq.forEach((i, k) => { const h = hs[i] + (s ? gap : 0); if (s && s + h > alt) { r.push([ini, seq[k - 1]]); ini = i; s = hs[i] } else s += h }); if (hs.length) r.push([ini, seq[seq.length - 1]]); return doFim ? r.map(([x, y]) => [y, x]).reverse() : r };
-      const alt = L.clientHeight; if (!alt || !hs.length) return; pags = corta(alt); if (pags.length > 1) { N.hidden = false; pags = getComputedStyle(N).display === 'none' ? [[0, hs.length - 1]] : corta(L.clientHeight) }
-      p = ir === 'fim' || (doFim && ir !== 'fica') ? pags.length - 1 : Math.min(p, pags.length - 1); poe();
-    };
+    /* a medida em passos (escreve, lê, escreve, lê, escreve): na abertura todas as listas da tela dão o mesmo passo juntas, e o navegador só refaz a página uma vez por passo */
+    let hs = [], gap = 0, fim = false; const corta = alt => { const r = []; let s = 0; const seq = doFim ? [...hs.keys()].reverse() : [...hs.keys()]; let ini = seq[0]; seq.forEach((i, k) => { const h = hs[i] + (s ? gap : 0); if (s && s + h > alt) { r.push([ini, seq[k - 1]]); ini = i; s = hs[i] } else s += h }); if (hs.length) r.push([ini, seq[seq.length - 1]]); return doFim ? r.map(([x, y]) => [y, x]).reverse() : r };
+    const passos = [
+      () => { fim = false; its().forEach(n => n.hidden = false); N.hidden = true },
+      ir => {
+        lg = cx.clientWidth; al = cx.clientHeight;
+        if (!cel.matches || rola) { fim = true; pags = []; if (L.scrollHeight > L.clientHeight + 4) L.tabIndex = 0; else L.removeAttribute('tabindex'); if (doFim && ir !== 'fica') L.scrollTop = L.scrollHeight; return }
+        gap = parseFloat(getComputedStyle(L).rowGap) || 0; hs = its().map(n => n.offsetHeight); const alt = L.clientHeight; if (!alt || !hs.length) { fim = true; return } pags = corta(alt);
+      },
+      () => { if (!fim && pags.length > 1) N.hidden = false },
+      () => { if (!fim && pags.length > 1) pags = getComputedStyle(N).display === 'none' ? [[0, hs.length - 1]] : corta(L.clientHeight) },
+      ir => { if (fim) return; p = ir === 'fim' || (doFim && ir !== 'fica') ? pags.length - 1 : Math.min(p, pags.length - 1); poe() },
+    ];
+    let lg = 0, al = 0; const mede = ir => passos.forEach(f => f(ir));
     A.onclick = () => { if (p) { p--; SOM.tocar('passa', .5); poe() } }; Z.onclick = () => { if (p < pags.length - 1) { p++; SOM.tocar('passa', .5); poe() } };
-    let lg = 0, al = 0; const ro = new ResizeObserver(() => { const w = cx.clientWidth, h = cx.clientHeight; if (w === lg && h === al) return; lg = w; al = h; requestAnimationFrame(() => mede('fica')) }); ro.observe(cx);
+    const ro = new ResizeObserver(() => { const w = cx.clientWidth, h = cx.clientHeight; if (w === lg && h === al) return; requestAnimationFrame(() => mede('fica')) }); ro.observe(cx);
     const muda = () => mede('fica'); cel.addEventListener('change', muda);
     /* a 1ª medida espera as outras caixas da tela serem escritas (ainda antes de aparecer): medir uma por uma refazia a página inteira a cada caixa e travava a abertura */
-    let largou = false; if (doFim || cabe) mede(); else queueMicrotask(() => largou || mede());
+    let largou = false; if (doFim || cabe) mede(); else juntas({ passos, viva: () => !largou });
     return { mede, p: () => p, noFim: () => cel.matches && !rola ? !pags.length || p === pags.length - 1 : L.scrollHeight - L.clientHeight - L.scrollTop < 40, solta() { largou = true; ro.disconnect(); cel.removeEventListener('change', muda) } };
   }
   const lista = (itens, cls = '', rot = '') => `<div class="pp"><ul class="pp-l ${cls}" ${rot ? `aria-label="${rot}"` : ''}>${itens.join('')}</ul><div class="pp-n lt-n" hidden></div></div>`;

@@ -71,8 +71,8 @@ html[data-tema="claro"] :where(.t-votos) .slots b.ok{background:linear-gradient(
 .toast .desfaz{pointer-events:auto;margin-left:auto;min-height:44px;padding:0 6px 0 14px;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ouro)}
 :where(.t-votos) .abertos button:active,:where(.t-votos) .casos button:active{filter:brightness(1.15);transition-duration:.08s}
 :where(.dv-veu) .nq{white-space:nowrap}
-:where(.t-votos) .slots b.chega{transform-origin:left;animation:enche .28s var(--ease) both}
-@keyframes enche{from{transform:skewX(-20deg) scaleX(0)}to{transform:skewX(-20deg) scaleX(1)}}
+:where(.t-votos) .slots b.chega{transform-origin:left;animation:dvEnche .28s var(--ease) both}
+@keyframes dvEnche{from{transform:skewX(-20deg) scaleX(0)}to{transform:skewX(-20deg) scaleX(1)}}
 
 /* briefing e ficha */
 :where(.t-votos,.dv-veu) .brief{position:relative;margin:18px 0 0;padding:12px 16px 12px 22px;background:linear-gradient(90deg,var(--fio-fraco),transparent 120%)}

@@ -159,8 +159,8 @@ ${[['leiloes', 'Leilões'], ['mercado', 'Mercado'], ['anuncios', 'Anúncios'], [
 <div class="pl-v"><small>${l.maior ? l.lances === 1 ? 'Único lance' : `Maior de ${l.lances} lances` : 'Lance mínimo'}</small><b>${T(l.maior || l.min)}</b></div>${l.meu ? `<p class="pl-m">Você recebe<b>${T(liq(l.maior || l.min, l.com))}</b></p>` : bt('saLa', l.lidero ? 'Aumentar' : 'Dar lance', l.lidero ? '' : 'sim')}</div>` + fila;
           $('#saCt').onclick = () => janela('carta', l); const b = $('#saLa'); if (b) b.onclick = () => janela('lance', l);
         }
-        C.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => escolhe(+b.dataset.lt, '#saCe [data-lt="' + b.dataset.lt + '"]')); if ($('#saOu')) $('#saOu').onclick = () => janela('outros'); const Fi = C.querySelector('.sa-fila'); if (Fi) { Fi.scrollLeft = fx; const at = Fi.querySelector('[aria-pressed="true"]'); if (at && ir) at.scrollIntoView({ inline: 'nearest', block: 'nearest' }) }
-        if (velha && $('.sa-ped')) { velha.removeAttribute('id'); velha.tabIndex = -1; velha.setAttribute('aria-hidden', 'true'); velha.className = 'sa-ct velha ' + (ir > 0 ? 'vai-e' : 'vai-d'); $('.sa-ped').append(velha); depois(() => velha.remove(), 240) } mede();
+        C.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => escolhe(+b.dataset.lt, '#saCe [data-lt="' + b.dataset.lt + '"]')); if ($('#saOu')) $('#saOu').onclick = () => janela('outros'); const Fi = C.querySelector('.sa-fila'); if (Fi) { if (fx) Fi.scrollLeft = fx; const at = Fi.querySelector('[aria-pressed="true"]'); if (at && ir) at.scrollIntoView({ inline: 'nearest', block: 'nearest' }) }
+        if (velha && $('.sa-ped')) { velha.removeAttribute('id'); velha.tabIndex = -1; velha.setAttribute('aria-hidden', 'true'); velha.className = 'sa-ct velha ' + (ir > 0 ? 'vai-e' : 'vai-d'); $('.sa-ped').append(velha); depois(() => velha.remove(), 240) } if (!emLote) mede();
       }
       /* a arte grande de cada lote chega antes da troca, para a carta nunca entrar vazia */
       depois(() => navigator.connection?.saveData || naVista().forEach(l => { const c = CARTA(l.c); [ARTEG(c), LAM(c.r)].forEach(u => new Image().src = u) }), 2500);
@@ -197,7 +197,12 @@ ${[['leiloes', 'Leilões'], ['mercado', 'Mercado'], ['anuncios', 'Anúncios'], [
       const cortes = {}; soltas.push(() => Object.values(cortes).forEach(o => o.disconnect()));
       function corta(id, sel) { const B = cx(id), mede = () => {
           const L = B.querySelector('.pp-l'), N = B.querySelector('.pp-n'); if (!B.clientWidth || !L) return; const some = N.hidden; if (cel.matches) N.hidden = false; const alt = L.clientHeight; N.hidden = some;
-          B.querySelectorAll(sel).forEach(n => { const x = n.querySelector('.x'), q = n.hidden; n.hidden = false; n.style.removeProperty('--lc'); for (let k = +getComputedStyle(x).getPropertyValue('--lc') || 4; k; k--) { n.style.setProperty('--lc', k); n.classList.remove('cortado'); if (x.scrollHeight > x.clientHeight + 3) n.classList.add('cortado'); if (!cel.matches || n.offsetHeight <= alt) break } n.hidden = q })
+          // todos os itens dão o mesmo passo juntos: medir um por um refazia a página a cada item
+          let ns = [...B.querySelectorAll(sel)].map(n => ({ n, x: n.querySelector('.x'), q: n.hidden })); const todos = ns; ns.forEach(o => { o.n.hidden = false; o.n.style.removeProperty('--lc') }); ns.forEach(o => { o.k = +getComputedStyle(o.x).getPropertyValue('--lc') || 4 });
+          while (ns.length) {
+            ns.forEach(o => { o.n.style.setProperty('--lc', o.k); o.n.classList.remove('cortado') }); ns.forEach(o => { o.c = o.x.scrollHeight > o.x.clientHeight + 3 }); ns.forEach(o => { if (o.c) o.n.classList.add('cortado') });
+            if (!cel.matches) break; ns = ns.filter(o => o.n.offsetHeight > alt && --o.k);
+          } todos.forEach(o => { o.n.hidden = o.q })
         }; cortes[id]?.disconnect(); (cortes[id] = new ResizeObserver(mede)).observe(B); queueMicrotask(() => viva && mede()) }
 
       /* ---------- Anúncios ---------- */
@@ -221,7 +226,8 @@ ${[['leiloes', 'Leilões'], ['mercado', 'Mercado'], ['anuncios', 'Anúncios'], [
         B.querySelectorAll('[data-br]').forEach(b => b.onclick = async () => { if (repique()) return; const l = D.meus.find(x => x.num === +b.dataset.br), r = l && await faz({ action: 'bandeja.retirar', loteId: l.id }, b); if (!r) return; if (r.ok) SOM.tocar('fecha', .6); aviso(r.ok ? 'A carta e a taxa voltaram para você.' : r.erro); viva && $('#saEn').focus({ preventScroll: true }) });
       }
       const mudaB = () => { anuncios(); bandeja() }; baixa.addEventListener('change', mudaB); soltas.push(() => baixa.removeEventListener('change', mudaB));
-      function tudo() { placar(); cena(); leiloes(); mercado(); anuncios(); bandeja(); vaiAba(aba) }
+      let emLote = false;
+      function tudo() { emLote = true; placar(); cena(); emLote = false; leiloes(); mercado(); anuncios(); bandeja(); vaiAba(aba); mede() }   // escreve tudo e mede uma vez só
 
       /* ================= janelas ================= */
       const TIT = { resultado: 'Resultado da edição', retirar: 'Retirar anúncio', lance: 'Dar lance', carta: 'No palco', outros: 'Outros lotes', comprar: 'Comprar no Mercado', vender: 'Vender no Mercado', enviar: 'Enviar à Bandeja', anunciar: 'Anunciar', aviso: 'Anunciar no Salão das Máscaras', calendario: 'Calendário Devo', equipe: 'Equipe' };

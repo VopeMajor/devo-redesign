@@ -233,6 +233,7 @@
     inerte(true); SOM.tocar('abre', .6); document.body.append(v); v.addEventListener('load', () => v.contentWindow && v.contentWindow.focus()); tira = camada(() => fecha());
   }
   /* as janelas da tela se abrem como as do sistema: linha no meio que se estende e abre na altura, em cascata */
+  const ENCAIXES = new Map();   // o encaixe que cada página pediu da última vez: ao voltar a ela, já começa certo
   function desdobra(el) {
     if (calmo.matches) return;
     const js = [...new Set([...el.querySelectorAll('.sis-luz,.luz')].map(n => n.parentElement))].filter(j => j && !j.closest('.veu,[data-sem-desdobra]') && !j.classList.contains('jan'));
@@ -332,12 +333,18 @@
     const encaixa = () => { if (medida() === jaMedida) return; encaixaJa(); jaMedida = medida() };
     const encaixaJa = () => {
       pgs.forEach(g => { g.style.zoom = ''; g.style.removeProperty('--z'); g.classList.remove('aperta'); g.style.maxHeight = '' }); if (!cel.matches) return; const h = tr.clientHeight;
-      pgs.forEach(g => {
-        const cs = getComputedStyle(g), mg = parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
-        let z = 1;
-        for (let k = 0; k < 5; k++) { const vis = (g.offsetHeight + mg) * z; if (vis <= h + 1) break; z = Math.max(.8, z * (h - 2) / vis); g.style.zoom = z.toFixed(3); g.style.setProperty('--z', z.toFixed(3)); if (z === .8) break }
-        if (z === .8 && (g.offsetHeight + mg) * z > h + 6) { g.classList.add('aperta'); g.style.maxHeight = Math.floor(h / z - mg) + 'px' }   // último recurso: tela baixíssima ou zoom de 200%
-      });
+      // todas as páginas são lidas juntas e escritas juntas a cada volta: medir e escrever uma por uma refazia a tela inteira a cada passo
+      const L = pgs.map(g => { const cs = getComputedStyle(g); return { g, mg: parseFloat(cs.marginTop) + parseFloat(cs.marginBottom), alt: g.offsetHeight, z: 1 } });
+      L.forEach(x => { x.k = [tela.className.split(' ')[1], x.g.id || pgs.indexOf(x.g), x.alt, h, tr.clientWidth].join(); x.lembra = ENCAIXES.get(x.k) });
+      let falta = L;
+      for (let k = 0; k < 5 && falta.length; k++) {
+        falta = falta.filter(x => { const vis = (x.alt + x.mg) * x.z; if (vis <= h + 1) return false; x.nz = k === 0 && x.lembra || Math.max(.8, x.z * (h - 2) / vis); return true });
+        falta.forEach(x => { x.z = x.nz; x.g.style.zoom = x.z.toFixed(3); x.g.style.setProperty('--z', x.z.toFixed(3)) });
+        falta = falta.filter(x => x.z > .8); falta.forEach(x => { x.alt = x.g.offsetHeight });
+      }
+      L.forEach(x => { if (x.z < 1) { ENCAIXES.size > 200 && ENCAIXES.clear(); ENCAIXES.set(x.k, x.z) } });
+      const ap = L.filter(x => x.z === .8).filter(x => (x.g.offsetHeight + x.mg) * .8 > h + 6);
+      ap.forEach(x => { x.g.classList.add('aperta'); x.g.style.maxHeight = Math.floor(h / x.z - x.mg) + 'px' });   // último recurso: tela baixíssima ou zoom de 200%
     };
     const ro = new ResizeObserver(() => requestAnimationFrame(encaixa)); ro.observe(tr); const tEnc = [60, 400, 900].map(t => setTimeout(encaixa, t)); addEventListener("resize", encaixa); pgs.forEach(g => ro.observe(g));   // de novo depois que a tela anterior sai; a página também: conteúdo que chega depois (grade, imagens) refaz o encaixe
     cel.addEventListener('change', papeis); atual = cel.matches && tela._pg || 0; papeis();
