@@ -1,0 +1,20 @@
+/* Diário e Convites do mini perfil: a mesma janela dos textos, uma folha por vez */
+.pa{display:grid;gap:13px;padding:26px 28px 24px}.pa h2:focus{outline:none}.pa .er{margin:0}.pa .bts.um{grid-template-columns:1fr}.pa button{transition:background-color .15s,transform .12s}.pa button:active{transform:scale(.98)}
+.pa .ab,.pa .nd{margin:0;font-size:14.5px;line-height:1.45;color:var(--texto2)}.pa .ab b{color:var(--texto)}.pa .nd{padding:22px 0;text-align:center;font-size:15px}
+.pa .vira{margin:0}
+.cap{display:grid;grid-template-columns:84px 1fr;gap:4px 16px;align-items:center;padding:16px 16px 18px;background:var(--vidro2);border:1px solid var(--vidro-borda)}
+.cap>img{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}.cap small{font-size:13px;color:var(--texto2)}.cap h3{margin:3px 0 0;font:700 20px/1.2 var(--serifa)}
+.cap .tx{grid-column:1/-1;max-height:min(34dvh,280px);margin-top:10px;padding-top:12px;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--vidro-borda)}.cap .tx:focus-visible{outline:2px solid var(--fio);outline-offset:3px}.cap .tx p{margin:0 0 .7em;font:500 16px/1.55 var(--serifa)}.cap .tx p:last-child{margin:0}.cap .br{font-style:italic!important;color:var(--texto2)}
+.cap.vz{padding:22px 18px}.cap.vz p{margin:0;font-size:15px;line-height:1.45}
+.ger{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}.ger button{min-height:48px;padding:0 20px;font-weight:700;color:#fff;background:var(--carmim-bt,#b8193b);border:0}
+.cvs{display:grid;gap:8px;margin:0;padding:0;list-style:none}.cvs li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;min-height:64px;padding:8px 8px 8px 14px;background:var(--vidro2);border:1px solid var(--vidro-borda)}
+.cvs b{font-size:16px;letter-spacing:.05em}.cvs small{grid-row:2;font-size:13px;line-height:1.3;color:var(--texto2);overflow-wrap:anywhere}.cvs span,.cvs i{grid-column:2;grid-row:1/3}.cvs span{display:flex;gap:6px}.cvs span button{min-height:46px;padding:0 12px;font-size:13.5px;font-weight:700;border:1px solid var(--vidro-borda);background:var(--fundo0)}.cvs span .ok{color:#fff;background:var(--carmim-bt,#b8193b);border:0}
+.cvs .us b{font-weight:600;color:var(--texto2);text-decoration:line-through}.cvs i{padding-right:8px;font-style:normal;font-size:13px;color:var(--texto2)}.cvs .novo{box-shadow:inset 3px 0 0 var(--fio)}
+.pa [aria-busy="true"]{opacity:.6}
+@media (max-width:760px){.pa{gap:10px;padding:18px 16px 16px}.cap{grid-template-columns:64px 1fr;padding:12px 14px 14px}.cap>img{width:64px;height:64px}.cvs li{padding-left:12px}.cvs span button{padding:0 10px}}
+@media (max-width:420px){.cvs li{grid-template-columns:1fr}.cvs small{grid-row:auto}.cvs span,.cvs i{grid-column:1;grid-row:auto}.cvs span{margin-top:5px}.cvs span button{flex:1;min-height:44px}}
+@media (prefers-reduced-motion:reduce){.pa button{transition:none}.pa button:active{transform:none}}
+/* os cantos de aço passam um pouco da janela: quem rola, se precisar, é o miolo (senão o computador mostra barras) */
+.txt.sis-janela{overflow:visible}.txt>form,.txt>.rf,.txt>.pa{max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+html:not(.claro) .txt.sis-janela{background:linear-gradient(var(--fundo0),var(--fundo0)),#101014}
+.txt>.pa{padding:30px 30px 32px}.pa>h2{padding-left:22px}@media (max-width:760px){.txt>.pa{padding:24px 20px 26px}}

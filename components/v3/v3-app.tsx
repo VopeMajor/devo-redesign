@@ -3,7 +3,7 @@
 import { pedeMesa } from '@/lib/devo/virtudes-aba'
 import { pedePoco } from '@/lib/devo/poco-aba'
 import { NEBLINA } from '@/lib/devo/poco-neblina'
-import { pedeAbaRecord, pedeSecaoMesa } from '@/lib/devo/mesa-aba'
+import { pedeSecaoMesa } from '@/lib/devo/mesa-aba'
 import { pedeTorre, SAIU_DA_TORRE } from '@/lib/devo/torres-porta'
 import { CENA_GALO_TORRES } from '@/lib/devo/torres/galo'
 import type { EntrarProva, ResponderProva, SubirResposta, TorreEstado, TorresPayload } from '@/lib/devo/torres/tipos'
@@ -62,6 +62,7 @@ import { useMarcaVisto, useTravaDe } from '@/components/v2/acesso'
 import { voltarJanela } from '@/components/v2/voltar'
 import { adiantaPartida } from '@/components/devo/arcade/partida-adianta'
 import { contaFim, type FimDePartida } from './partida-fim'
+import { useSinais } from './tempo-real'
 import './v3.css'
 
 /**
@@ -162,7 +163,10 @@ const TRAZ_JOGO: Record<string, () => Promise<unknown>> = {
 const NO_DIALOGO: Record<string, string> = { escolher: 'escolha', efeito: 'efeito', concluir: 'concluir' }
 /** As fases da mesa de trocas, no nome que o quadro usa. */
 const FASE_TROCA: Record<TradeSession['stage'], string> = { placing: 'escolhe', waiting: 'espera', negotiating: 'negocia', revealing: 'revela', done: 'feita', abandoned: 'vazia' }
+/** Quando esta página pediu alguma mudança pela última vez: o sinal do que ela mesma fez não refaz a tela em que se está. */
+let fezEm = 0
 async function comPrazo(url: string, init?: RequestInit, ms = PEDIDO_MS) {
+  if (init?.method === 'POST') fezEm = Date.now()
   const c = new AbortController()
   const t = window.setTimeout(() => c.abort(), ms)
   try {
@@ -918,7 +922,8 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
         if (k === 'torres') pedeTorre(aba ?? '')
         if (k === 'poco') pedePoco(aba === 'moedas' ? 'moedas' : 'cena')
         if (k === 'mesa') pedeSecaoMesa(aba ?? 'casos')
-        if (k === 'record') pedeAbaRecord(aba ?? '')
+        // o Record antigo saiu de cena (dono, 28/12): o perfil, o Diário e os Convites são do mini perfil
+        if (k === 'record') return agora.current.abre('perfil')
         setCima(k)
       },
       busca: async (k: string) => {
@@ -1659,6 +1664,25 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
       delete w.DEVO_PONTE
     }
   }, [ponte])
+
+  /* ---- tempo real: o que mudou no servidor chega em segundos (components/v3/tempo-real.ts) ---- */
+  const recarregaAnuncios = anuncios.mutate
+  useSinais((mudou) => {
+    const a = agora.current
+    const tem = (...k: string[]) => k.some((x) => mudou.has(x))
+    if (tem('votos')) void a.recarregaVotos()
+    if (tem('calendario')) void a.recarregaCal()
+    if (tem('calendario', 'config')) void recarregaAnuncios()
+    if (tem('eu', 'sac', 'config')) void a.recarregaEu().catch(() => undefined)
+    if (tem('tempo')) window.dispatchEvent(new Event(RESGATAR))
+    // o que é meu e fui eu que mudei agora há pouco: a tela já mostrou, e refazê-la cortaria a animação
+    const detail = [...mudou].filter((k) => k !== 'eu' || Date.now() - fezEm > 6000)
+    if (detail.length) for (const q of [quadro, quadroLugar]) {
+      const doc = q.current?.contentDocument
+      const w = q.current?.contentWindow as (Window & { CustomEvent: typeof CustomEvent }) | null | undefined
+      if (doc && w) doc.dispatchEvent(new w.CustomEvent('sinal', { detail }))
+    }
+  })
 
   /* ---- a equipe respondeu no Atendimento: um aviso por resposta nova, também se a página recarregar ---- */
   const sac = eu?.sac

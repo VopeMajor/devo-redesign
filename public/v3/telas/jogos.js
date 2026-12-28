@@ -347,7 +347,7 @@ ${conta([['Seu Tempo agora', T(EST.tempoMin)], ['Depois da aposta', T(Math.max(0
       }
       let lendo = false; const confere = async () => { if (document.hidden || ocupado || lendo || jogando || !viva) return; lendo = true; const era = D, mudou = await busca(); lendo = false; if (viva && !jogando && mudou && D !== era) chega(era) };
       const rel = setInterval(() => { if (!viva || document.hidden || jogando) return; const ag = AG(); el.querySelectorAll('[data-ate]').forEach(n => { const t = falta(+n.dataset.ate - ag); if (n.textContent !== t) n.textContent = t }); if (D.ev.map(e => status(e)).join() !== assina) { comFoco(tudo); if (S0 && S0.repinta) S0.repinta(); depois(confere, 1200) } else if (ag >= D.zera && ag % 10000 < 1000) confere() }, 1000);
-      const tC = setInterval(() => { if (!document.documentElement.classList.contains('coberto')) confere() }, 25000); document.addEventListener('ponte-volta', confere); soltas.push(() => { clearInterval(tC); document.removeEventListener('ponte-volta', confere) });
+      const tC = setInterval(() => { if (!document.documentElement.classList.contains('coberto')) confere() }, 25000), calaC = PONTE.ouve('jogos', () => document.documentElement.classList.contains('coberto') || confere()); document.addEventListener('ponte-volta', confere); soltas.push(() => { clearInterval(tC); calaC(); document.removeEventListener('ponte-volta', confere) });
       const noTempo = () => el.classList.toggle('critico', EST.tempoMin <= CRITICO); document.addEventListener('tempo', noTempo); soltas.push(() => document.removeEventListener('tempo', noTempo));
 
       /* ================= o Javali apresenta a Sala: fala da própria cadeira ================= */
