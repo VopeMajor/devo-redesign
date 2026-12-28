@@ -72,9 +72,11 @@ const GBL = (() => {
     x.strokeStyle = luz; x.globalAlpha = cl ? .95 : .5; x.lineWidth = px ? 12 : 10.5; x.stroke(p); x.globalAlpha = 1; x.strokeStyle = cl ? fundo : BAL[k][1]; x.lineWidth = px ? 6 : 8.4; if (!px) x.stroke(p); x.strokeStyle = cor; x.lineWidth = px ? 6 : 5; x.stroke(p); x.restore();
     x.strokeStyle = cl ? 'rgba(40,28,30,.85)' : '#0b0a0d'; x.lineWidth = px ? 1.6 : 1.4; x.stroke(p);
     // o enfeite do canto de baixo e quem pousa em cima
-    const A = im(k, '-a'), B = im(k, '-b'); x.imageSmoothingQuality = 'high'; const curto = r - l < 120;
+    const A = im(k, '-a'), B = im(k, '-b'); x.imageSmoothingQuality = 'high'; const curto = r - l < 120; if (!cl) { x.shadowColor = 'rgba(255,240,222,.75)'; x.shadowBlur = 2.4 * esc }   // bicho escuro em balão escuro ganha um fio de luz
+   
     if (B.pronta) { const h = 21, w = h * B.naturalWidth / B.naturalHeight, z = Math.min(1, 24 / w); x.drawImage(B, l - 7, b - 13 + h * (1 - z) / 2, w * z, h * z) }
     if (A.pronta) { let h = curto ? 27 : 30, w = h * A.naturalWidth / A.naturalHeight; if (w > 42) { h *= 42 / w; w = 42 } x.drawImage(A, r - w + 4, tp + 9 - h, w, h) }
+    x.shadowColor = 'transparent';
     if (!dn && !(A.pronta && B.pronta)) { const eh = x._bal; Promise.all([A.vez, B.vez]).then(() => x._bal === eh && pinta(x, k, t, esc, 1, dia)) }
   }
   return pinta;

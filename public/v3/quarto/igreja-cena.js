@@ -318,8 +318,8 @@
   /* ---------- o Erick desenhado: no quadro da conversa ele é como os outros (gente/erick-<pose>.webp); aqui, só quando ocupa a tela ---------- */
   const POSES = ['neutro', 'livro', 'sorriso', 'suspiro', 'observando', 'interessado', 'decepcionado', 'convite'], GENTE = '/v3/gente/erick-';
   let pose = 'neutro';
-  const src = modo => GENTE + (modo === 'perto' ? 'g-' + pose : 'inteiro') + '.webp';
-  const adianta = roteiro => { if (!primeiraVez) return; const l = new Set(['neutro']), anda = r => { for (const p of r || []) { if (p.pose) l.add(p.pose); for (const e of p.esc || []) if (e.resp) anda(e.resp) } }; anda(roteiro); const fila = ['inteiro', ...[...l].map(p => 'g-' + p)], um = () => { const n = fila.shift(); if (!n) return; const i = new Image(); i.onload = i.onerror = um; i.src = `${GENTE}${n}.webp` }; um() };   // uma de cada vez
+  const src = modo => GENTE + (modo === 'perto' ? 'g-' + pose : 'inteiro2') + '.webp';
+  const adianta = roteiro => { if (!primeiraVez) return; const l = new Set(['neutro']), anda = r => { for (const p of r || []) { if (p.pose) l.add(p.pose); for (const e of p.esc || []) if (e.resp) anda(e.resp) } }; anda(roteiro); const fila = ['inteiro2', ...[...l].map(p => 'g-' + p)], um = () => { const n = fila.shift(); if (!n) return; const i = new Image(); i.onload = i.onerror = um; i.src = `${GENTE}${n}.webp` }; um() };   // uma de cada vez
   function muda(p) { if (!POSES.includes(p) || p === pose) return; pose = p; if (fig && fig.dataset.modo === 'perto') $('img', fig).src = src('perto') }
   function retratoArte(quem) { return fig || voz ? false : null }   // com o Erick ocupando a tela (ou só a voz dele), a conversa vai sem retrato
 

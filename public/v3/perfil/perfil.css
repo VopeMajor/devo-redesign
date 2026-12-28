@@ -203,3 +203,5 @@ html[data-tema="claro"] .ct .capa{-webkit-mask:linear-gradient(#000 78%,transpar
 .t-molduras .us{top:auto;bottom:0}
 .tudo{top:-8px}.t-molduras .us{left:0;right:0;text-align:center;clip-path:none;padding:4px 0}.t-molduras:has(.us) small{visibility:hidden}
 .t-banner.envia{align-self:stretch}
+
+.t-baloes b{position:relative;top:1px}
