@@ -3672,3 +3672,8 @@ CREATE TABLE IF NOT EXISTS perfil_banners (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS perfil_banners_id_uidx ON perfil_banners (id);
 
+-- O banner como recompensa da Mesa: quem ganha o item pode usar o banner.
+INSERT INTO item_defs (key, kind, name, description, rarity, stackable, meta)
+VALUES ('cosmetico:perfil-banner', 'cosmetico', 'Banner do mini perfil', 'Libera o banner do mini perfil. Escolha a imagem no Perfil, em Coleção.', 'raro', false, '{"categoria":"perfil","origem":"evento"}'::jsonb)
+ON CONFLICT (key) DO NOTHING;
+

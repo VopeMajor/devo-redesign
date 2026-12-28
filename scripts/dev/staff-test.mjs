@@ -327,6 +327,21 @@ await test('Horas na mão: Anfitrião dá a quem está zerado, com motivo, uma v
   assert(Math.abs((await pulso()) - 2) < 0.05, `recompensa: ${await pulso()}`)
 })
 
+await test('Anfitrião usa qualquer cosmético; o banner entra como recompensa e abre para quem ganhou', async () => {
+  const usa = (s) => s.post('/api/cosmeticos', { action: 'equipar', slot: 'emblema', key: 'cosmetico:emblema-olho-destino' })
+  ok200(await usa(anf), 'anfitrião equipa sem ter')
+  assert((await usa(j2)).status === 403, 'jogador sem o item')
+  const itens = (await owner.get('/api/staff?view=itens')).json.itens
+  assert(itens.some((i) => i.key === 'cosmetico:perfil-banner' && i.active), 'banner na lista de recompensas')
+  const banner = async () => (await owner.get(`/api/staff?view=jogador&id=${j2.id}`)).json.cartao
+  assert(!(await banner()).aberto, 'começa trancado')
+  ok200(await owner.post('/api/staff', { action: 'recompensa.propor', tipo: 'externa', origem: 'Teste', destinatarioId: j2.id, recurso: 'item', chave: 'cosmetico:perfil-banner', quantidade: 1, justificativa: 'Teste do banner', aprovar: true, entregar: true }), 'entrega o banner')
+  const c = await banner()
+  assert(c.aberto && c.concedido, `abriu: ${JSON.stringify(c)}`)
+  ok200(await owner.post('/api/perfil', { action: 'banner.conceder', playerId: j2.id, on: false }), 'recolhe')
+  assert(!(await banner()).aberto, 'recolher tira também o item')
+})
+
 await test('Mudar cargo com a tela velha: o servidor recusa e nada muda', async () => {
   const [{ role }] = await q('SELECT role FROM players WHERE id = $1', [j1.id])
   const r = await owner.post('/api/staff', { action: 'cargo.definir', playerId: j1.id, cargo: 'anfitriao', visto: { cargo: role === 'dealer' ? 'player' : 'dealer' } })

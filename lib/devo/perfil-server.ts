@@ -4,21 +4,38 @@ import { arcanoInfo, isArcano } from './virtudes'
 import { autorVisivel, normalizeCargo, publicCargo, seesAllSystems } from './cargos'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs } from './fundacao-db'
+import { consumeItem, itemBalance } from './inventario-server'
 import { BANNER_VITORIAS, type CartaoNaMesa, CARTAO_PADRAO, type CartaoPerfil, lerCartao, type MeuPerfil, type PerfilPublico, type VisualPerfil } from './perfil'
 import { requireActor } from './permissoes-server'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const JPEG_RE = /^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/
 const MAX_BANNER = 400_000
+/** O banner como recompensa: quem tem este item no inventário pode usar o banner. */
+const ITEM_BANNER = 'cosmetico:perfil-banner'
+let bannerNoCatalogo = false
+/** Põe o item no catálogo (bancos que já existiam): a Mesa o oferece ao propor uma recompensa. */
+export async function garanteItemBanner() {
+  if (bannerNoCatalogo) return
+  await run(
+    pool,
+    `INSERT INTO item_defs (key, kind, name, description, rarity, stackable, meta)
+     VALUES ($1, 'cosmetico', 'Banner do mini perfil', 'Libera o banner do mini perfil. Escolha a imagem no Perfil, em Coleção.', 'raro', false, '{"categoria":"perfil","origem":"evento"}'::jsonb)
+     ON CONFLICT (key) DO NOTHING`,
+    [ITEM_BANNER],
+  )
+  bannerNoCatalogo = true
+}
 const urlBanner = (id: string | null) => (id ? `/api/perfil/banner?id=${id}` : null)
 const urlFoto = (id: string, em: Date | null, tem: boolean) => (tem ? `/api/arcade?view=avatar&pid=${id}&v=${em?.getTime() ?? 1}` : null)
 
 const vitoriasDe = async (id: string, c: Queryable = pool) =>
   Number((await run<{ n: string }>(c, "SELECT count(*) AS n FROM deadly_vote_entries WHERE player_id = $1 AND outcome = 'sobreviveu'", [id]))[0]?.n ?? 0)
 
-/** O banner só vale com 10 vitórias, com a concessão da equipe ou para quem tem tudo liberado (Owner e Anfitrião). */
-async function bannerDe(id: string, role: string, concedido: boolean, c: Queryable = pool) {
+/** O banner só vale com 10 vitórias, com a concessão da equipe (direta ou como recompensa) ou para quem tem tudo liberado (Owner e Anfitrião). */
+async function bannerDe(id: string, role: string, daEquipe: boolean, c: Queryable = pool) {
   const vitorias = await vitoriasDe(id, c)
+  const concedido = daEquipe || (await itemBalance(id, ITEM_BANNER, c)) > 0
   return { aberto: concedido || vitorias >= BANNER_VITORIAS || seesAllSystems(normalizeCargo(role)), vitorias, precisa: BANNER_VITORIAS, concedido }
 }
 
@@ -136,9 +153,9 @@ export async function cartaoNaMesa(atorId: string, pid: string): Promise<CartaoN
       [pid],
     )
     if (!r) return null
-    const { aberto, vitorias, precisa } = await bannerDe(pid, r.role, !!r.banner_em)
+    const { aberto, vitorias, precisa, concedido: porItem } = await bannerDe(pid, r.role, !!r.banner_em)
     const { recado, sobre, pronomes } = lerCartao(r.dados)
-    return { aberto, vitorias, precisa, concedido: r.banner_em ? { por: autorVisivel(ator, r.por_id, r.por, r.por_role).nome, em: r.banner_em.getTime() } : null, imagem: urlBanner(r.banner_id), recado, sobre, pronomes, podeMexer: seesAllSystems(ator.cargo) }
+    return { aberto, vitorias, precisa, concedido: r.banner_em ? { por: autorVisivel(ator, r.por_id, r.por, r.por_role).nome, em: r.banner_em.getTime() } : porItem ? { por: null, em: 0 } : null, imagem: urlBanner(r.banner_id), recado, sobre, pronomes, podeMexer: seesAllSystems(ator.cargo) }
   } catch (e) {
     if (['42P01', '42703'].includes((e as { code?: string })?.code ?? '')) return null
     throw e
@@ -156,6 +173,8 @@ export async function concederBanner(atorId: string, pid: unknown, on: boolean) 
        ON CONFLICT (player_id) DO UPDATE SET banner_por = EXCLUDED.banner_por, banner_em = EXCLUDED.banner_em`,
       [pid, on ? atorId : null, on ? new Date() : null],
     )
+    const tem = on ? 0 : await itemBalance(pid, ITEM_BANNER, c)
+    if (tem > 0) await consumeItem({ playerId: pid, item: ITEM_BANNER, quantidade: tem, motivo: 'banner_recolhido', atorId }, c)
     await run(c, 'INSERT INTO admin_log (actor_id, action, target_id, data) VALUES ($1, $2, $3, $4)', [atorId, on ? 'perfil.banner.concedido' : 'perfil.banner.recolhido', pid, '{}'])
   })
 }
