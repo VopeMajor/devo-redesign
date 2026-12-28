@@ -10,7 +10,7 @@ const GBL = (() => {
   const R = [
     ['pixel', '#7f9fd8', '#ffffff', '#edf4ff', 'pontos'], ['pixel', '#c22a48', '#ffd9df', '#ffeff1', 'pontos'], ['pixel', '#9c84d6', '#ffffff', '#f5f0ff', 'pontos'], ['pixel', '#6fa27c', '#f0fff2', '#eef8f0', 'pontos'], ['pixel', '#ee93ac', '#ffffff', '#fff0f4', 'pontos'], ['pixel', '#7d6cc0', '#e6e0ff', '#f1eeff', 'pontos'], ['pixel', '#7cc49a', '#f0fff5', '#ecfaf1', 'pontos'], ['pixel', '#e6b552', '#fffbe8', '#fff7e4', 'pontos'],
     // formas lisas, para os balões com personagem
-    ['nuvem', '#8b7fe0', '#cfc7ff', '#efecff', 'chuva'], ['chama', '#ee6a24', '#ffc36a', '#fff0e0', 'brasas'], ['placa', '#d9b765', '#fff0c0', '#edf0ff', 'estrelas'], ['arco', '#c98a3c', '#ffe0a0', '#fff2e6', 'losangos'], ['carta', '#5b86e6', '#e9dcc0', '#eaf1ff', 'envelope'], ['redondo', '#9a72d8', '#e0c4ff', '#f5edff', 'bolhas'], ['gotas', '#c81e40', '#ff8a9c', '#ffecee', 'nada'], ['placa', '#d2496a', '#ffc2cc', '#fff0f2', 'galhos'], ['corte', '#8d929c', '#eceff4', '#eff1f4', 'rebites'], ['tela', '#2ea6c4', '#a4f1ff', '#e4f8fc', 'linhas'], ['gema', '#e04a90', '#ffc4de', '#ffeaf4', 'facetas'], ['caco', '#9fb4d0', '#ffffff', '#eff5fc', 'riscos'], ['corte', '#b98638', '#ffe0a0', '#fff4e0', 'engrenagem'], ['nuvem', '#6fcfc4', '#d6fff8', '#e6faf6', 'nevoa'], ['redondo', '#c69a3c', '#ffe6a4', '#fdf4dc', 'escamas'], ['placa', '#e2822c', '#ffe0ac', '#fff1e0', 'raios']];
+    ['nuvem', '#8b7fe0', '#cfc7ff', '#efecff', 'chuva'], ['chama', '#ee6a24', '#ffc36a', '#fff0e0', 'brasas'], ['placa', '#d9b765', '#fff0c0', '#edf0ff', 'estrelas'], ['arco', '#c98a3c', '#ffe0a0', '#fff2e6', 'losangos'], ['carta', '#5b86e6', '#e9dcc0', '#eaf1ff', 'envelope'], ['redondo', '#9a72d8', '#e0c4ff', '#f5edff', 'bolhas'], ['gotas', '#c81e40', '#ff8a9c', '#ffecee', 'nada'], ['placa', '#d2496a', '#ffc2cc', '#fff0f2', 'galhos'], ['corte', '#8d929c', '#eceff4', '#eff1f4', 'rebites'], ['tela', '#2ea6c4', '#a4f1ff', '#e4f8fc', 'linhas'], ['gema', '#e04a90', '#ffc4de', '#ffeaf4', 'facetas'], ['caco', '#9fb4d0', '#ffffff', '#eff5fc', 'riscos'], ['dentada', '#b98638', '#ffe0a0', '#fff4e0', 'engrenagem'], ['nuvem', '#6fcfc4', '#d6fff8', '#e6faf6', 'nevoa'], ['escama', '#c69a3c', '#ffe6a4', '#fdf4dc', 'escamas'], ['placa', '#e2822c', '#ffe0ac', '#fff1e0', 'raios']];
   const M = [16, 25, 12, 14], ANTIGOS = 16, acaso = n => { const v = Math.sin(n * 91.7 + 4.1) * 43758.5; return v - Math.floor(v) };
   /* o contorno do corpo; o rabinho sai do lado esquerdo, na altura do nome */
   function forma(f, l, t, r, b) {
@@ -23,6 +23,13 @@ const GBL = (() => {
       p.lineTo(l + c, b); p.quadraticCurveTo(l, b, l, b - c); rab(); p.lineTo(l, t + c); p.quadraticCurveTo(l, t, l + c, t);
     } else if (f === 'placa') {
       const c = 9; p.moveTo(l + c, t); p.lineTo(r - c, t); p.quadraticCurveTo(r - c, t + c, r, t + c); p.lineTo(r, b - c); p.quadraticCurveTo(r - c, b - c, r - c, b); p.lineTo(l + c, b); p.quadraticCurveTo(l + c, b - c, l, b - c); rab(); p.lineTo(l, t + c); p.quadraticCurveTo(l + c, t + c, l + c, t);
+    } else if (f === 'dentada') {   // roda dentada: dentes retos em cima e embaixo
+      const c = 9, n = Math.max(4, Math.round((w - 2 * c) / 15)), s = (w - 2 * c) / n, d = 3.6; p.moveTo(l + c, t);
+      for (let k = 0; k < n; k++) { const x = l + c + s * k; p.lineTo(x + s * .24, t); p.lineTo(x + s * .34, t - d); p.lineTo(x + s * .66, t - d); p.lineTo(x + s * .76, t) } p.lineTo(r - c, t); p.lineTo(r, t + c); p.lineTo(r, b - c); p.lineTo(r - c, b);
+      for (let k = n; k > 0; k--) { const x = l + c + s * k; p.lineTo(x - s * .24, b); p.lineTo(x - s * .34, b + d); p.lineTo(x - s * .66, b + d); p.lineTo(x - s * .76, b) } p.lineTo(l + c, b); p.lineTo(l, b - c); rab(); p.lineTo(l, t + c); p.closePath();
+    } else if (f === 'escama') {   // couro: a barra de baixo termina em escamas
+      const c = 13, n = Math.max(4, Math.round((w - 2 * c) / 14)), s = (w - 2 * c) / n; p.moveTo(l + c, t); p.lineTo(r - c, t); p.quadraticCurveTo(r, t, r, t + c); p.lineTo(r, b - c); p.quadraticCurveTo(r, b, r - c, b);
+      for (let k = n; k > 0; k--) { const x = l + c + s * k; p.bezierCurveTo(x, b + 5, x - s * .3, b + 6.5, x - s * .5, b + 7.5); p.bezierCurveTo(x - s * .7, b + 6.5, x - s, b + 5, x - s, b) } p.quadraticCurveTo(l, b, l, b - c); rab(); p.lineTo(l, t + c); p.quadraticCurveTo(l, t, l + c, t);
     } else if (f === 'corte' || f === 'gema') {
       const c = f === 'gema' ? Math.min(15, h / 3) : 9; p.moveTo(l + c, t); p.lineTo(r - c, t); p.lineTo(r, t + c); p.lineTo(r, b - c); p.lineTo(r - c, b); p.lineTo(l + c, b); p.lineTo(l, b - c); rab(); p.lineTo(l, t + Math.min(c, 11)); p.closePath();
     } else if (f === 'caco') {
@@ -71,10 +78,11 @@ const GBL = (() => {
     // duas linhas: a de cor, por dentro da borda, e um fio claro
     x.strokeStyle = luz; x.globalAlpha = cl ? .95 : .5; x.lineWidth = px ? 12 : 10.5; x.stroke(p); x.globalAlpha = 1; x.strokeStyle = cl ? fundo : BAL[k][1]; x.lineWidth = px ? 6 : 8.4; if (!px) x.stroke(p); x.strokeStyle = cor; x.lineWidth = px ? 6 : 5; x.stroke(p); x.restore();
     x.strokeStyle = cl ? 'rgba(40,28,30,.85)' : '#0b0a0d'; x.lineWidth = px ? 1.6 : 1.4; x.stroke(p);
+    if (de === 'rebites') for (let a = l + 26; a < r - 40; a += 24) for (const y of [tp + 2.6, b - 2.6]) { x.fillStyle = '#2a2c33'; x.beginPath(); x.arc(a, y, 2.7, 0, 7); x.fill(); x.fillStyle = '#e9edf4'; x.beginPath(); x.arc(a - .5, y - .5, 1.5, 0, 7); x.fill() }   // placa de ferro rebitada
     // o enfeite do canto de baixo e quem pousa em cima
     const A = im(k, '-a'), B = im(k, '-b'); x.imageSmoothingQuality = 'high'; const curto = r - l < 120; if (!cl) { x.shadowColor = 'rgba(255,240,222,.75)'; x.shadowBlur = 2.4 * esc }   // bicho escuro em balão escuro ganha um fio de luz
    
-    if (B.pronta) { const h = 21, w = h * B.naturalWidth / B.naturalHeight, z = Math.min(1, 24 / w); x.drawImage(B, l - 7, b - 13 + h * (1 - z) / 2, w * z, h * z) }
+    if (B.pronta) { const h = 21, w = h * B.naturalWidth / B.naturalHeight, z = Math.min(1, 24 / w); x.drawImage(B, l - 13, b - 10 + h * (1 - z) / 2, w * z, h * z) }
     if (A.pronta) { let h = curto ? 27 : 30, w = h * A.naturalWidth / A.naturalHeight; if (w > 42) { h *= 42 / w; w = 42 } x.drawImage(A, r - w + 4, tp + 9 - h, w, h) }
     x.shadowColor = 'transparent';
     if (!dn && !(A.pronta && B.pronta)) { const eh = x._bal; Promise.all([A.vez, B.vez]).then(() => x._bal === eh && pinta(x, k, t, esc, 1, dia)) }
