@@ -30,8 +30,10 @@
     const J = S.J, $ = q => J.querySelector(q), C = $('.at-c'), fala = t => { const r = $('[role=status]'); r.textContent = ''; requestAnimationFrame(() => r.textContent = t) }, erra = (t, foco) => { $('.at-er').innerHTML = t; J.querySelectorAll('[aria-invalid]').forEach(n => { n.removeAttribute('aria-invalid'); n.removeAttribute('aria-describedby') }); if (t) SOM.tocar('erro', .4); const n = foco && $(foco); if (!n) return; const a = n.closest('[role=radiogroup]') || n; a.setAttribute('aria-invalid', 'true'); a.setAttribute('aria-describedby', 'atE'); n.focus({ preventScroll: true }) };
     /* o teclado do celular: a janela fica no pedaço de tela que sobra, e aperta o que é acessório para o campo continuar inteiro */
     function cabe() {
-      const V = J.closest('.at-veu'); if (!V || !S.viva()) return; const P = parent, k = P.innerWidth / innerWidth || 1, fora = VV && VV.scale < 1.05 && VV.height < P.innerHeight - 90, h = fora ? VV.height / k : innerHeight, tc = innerWidth <= 760 && h < 520 && (fora || innerWidth < 521);
-      J.classList.toggle('tc', tc); V.style.inset = fora ? `${VV.offsetTop / k}px 0 auto 0` : ''; V.style.height = fora ? h + 'px' : ''; J.style.height = tc ? h - 12 + 'px' : ''; const l = $('.at-cv'); if (tc && l) l.scrollTop = l.scrollHeight;
+      const V = J.closest('.at-veu'); if (!V || !S.viva()) return;
+      const P = parent, k = P.innerWidth / innerWidth || 1, fora = VV && VV.scale < 1.05 && VV.height < P.innerHeight - 90 && VV.height / k >= 280, h = fora ? VV.height / k : innerHeight, tc = innerWidth <= 760 && h < 520 && (fora || innerWidth < 521);
+      const alt = fora || tc ? Math.min(h - 12, 640) + 'px' : '', mudou = alt !== J.style.height; J.classList.toggle('tc', tc); J.classList.toggle('cabe', !!alt);
+      V.style.inset = fora ? `${VV.offsetTop / k}px 0 auto 0` : ''; V.style.height = fora ? h + 'px' : ''; J.style.height = alt; const l = $('.at-cv'); if (mudou && tc && l) l.scrollTop = l.scrollHeight;
     }
     VV?.addEventListener('resize', cabe); VV?.addEventListener('scroll', cabe); addEventListener('resize', cabe); cabe();
     /* envio: enquanto não se sabe se o anterior entrou, o número dele não muda, e o servidor barra a repetição */
@@ -66,7 +68,7 @@
       $('[data-ir]').onclick = async e => {
         if (!f.tipo) return erra('Escolha o motivo.', '[role=radio]'); if (f.assunto.trim().length < 3) return erra('Dê um assunto ao pedido.', '#atA'); if (f.prep) return erra('A foto ainda está sendo preparada.'); if (f.texto.trim().length < 2 && !f.foto) return erra('Escreva a mensagem.', '#atM');
         if (oc) return $('[aria-busy=true]') ? undefined : erra('O envio anterior ainda está indo. Espere um instante.'); const foi = [f.tipo, f.assunto, f.texto, f.foto].join('|'); f.duvida = true; const r = await pede(e.currentTarget, { op: 'abrir', tipo: f.tipo, assunto: f.assunto, texto: f.texto, idem: f.idem, ...(f.foto ? { foto: f.foto } : {}) }); soube(f, r); if (!r.ok) return aqui() ? erra(r.erro) : SIS.toast(r.erro);
-        if ([f.tipo, f.assunto, f.texto, f.foto].join('|') === foi) delete RASC.novo; SOM.tocar('confirma', .7); if (innerHeight >= 480 || !aqui()) SIS.toast('Enviado para a equipe'); else fala('Enviado para a equipe'); if (!S.viva()) return; p = 0; if (!aqui()) { if (paraFoto?.f === f) escreve(); return leLista() } await leLista(); if (aqui()) conversa(r.id) };
+        if ([f.tipo, f.assunto, f.texto, f.foto].join('|') === foi) delete RASC.novo; SOM.tocar('confirma', .7); if (innerHeight >= 480 && !J.classList.contains('tc') || !aqui()) SIS.toast('Enviado para a equipe'); else fala('Enviado para a equipe'); if (!S.viva()) return; p = 0; if (!aqui()) { if (paraFoto?.f === f) escreve(); return leLista() } await leLista(); if (aqui()) conversa(r.id) };
     }
 
     /* ---------- a conversa ---------- */
