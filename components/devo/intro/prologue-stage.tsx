@@ -501,7 +501,7 @@ export function PrologueStage({
 
       {/* Grão de papel e vinheta */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-[-10%] opacity-[0.03] [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:3px_3px]" />
-      <div aria-hidden="true" className={cn('pointer-events-none absolute inset-0', letterbox ? 'shadow-[inset_0_0_180px_60px_rgba(0,0,0,0.85)]' : 'bg-[radial-gradient(ellipse_78%_70%_at_50%_46%,transparent_52%,rgba(0,0,0,0.74))]')} />
+      <div aria-hidden="true" className={cn('pointer-events-none absolute inset-0', letterbox ? 'bg-[linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.42)_min(60px,8%),rgba(0,0,0,.12)_min(110px,17%),transparent_min(150px,25%)),linear-gradient(270deg,rgba(0,0,0,.72),rgba(0,0,0,.42)_min(60px,8%),rgba(0,0,0,.12)_min(110px,17%),transparent_min(150px,25%)),linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.42)_min(60px,8%),rgba(0,0,0,.12)_min(110px,17%),transparent_min(150px,25%)),linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.42)_min(60px,8%),rgba(0,0,0,.12)_min(110px,17%),transparent_min(150px,25%))]' : 'bg-[radial-gradient(ellipse_78%_70%_at_50%_46%,transparent_52%,rgba(0,0,0,0.74))]')} />
     </div>
   )
 }

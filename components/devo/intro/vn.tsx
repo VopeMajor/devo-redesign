@@ -60,7 +60,7 @@ export function Digitando({
   })
   useEffect(() => {
     if (done) return
-    if (shown >= text.length) {
+    if (shown >= text.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       fim.current()
       return
     }
@@ -266,7 +266,7 @@ export function ChoiceStrip({
       <span aria-hidden="true" className="my-2.5 w-px bg-dv-line-strong" />
       <span
         className={cn(
-          'flex flex-1 items-center gap-2 py-2.5 pl-3.5 pr-4 font-body text-[16px] leading-snug transition-transform duration-[220ms] ease-out group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transform-none',
+          'flex flex-1 items-center gap-2 py-2.5 pl-3.5 pr-4 font-body text-[16px] leading-snug transition-transform duration-[220ms] ease-out group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:translate-none motion-reduce:transition-none',
           muted ? 'font-display text-[13px] uppercase tracking-[0.24em] text-dv-text-2' : 'text-dv-text',
           action && 'italic text-dv-gold-bright',
         )}

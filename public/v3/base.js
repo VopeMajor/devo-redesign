@@ -105,7 +105,7 @@
     if (P.length) espia(); else rodando = false;
   }
   // só poeira no ar (lenta e miúda): 24 quadros por segundo bastam; com faísca, todos
-  const espia = () => { if (P.some(p => p.at < 1 || p.gr)) { ritmo = 1; requestAnimationFrame(laco) } else { ritmo = 2.5; setTimeout(() => requestAnimationFrame(laco), 26) } };
+  const espia = () => { if (P.some(p => p.at < 1 || p.gr)) { ritmo = 1; requestAnimationFrame(laco) } else { ritmo = 2; setTimeout(() => requestAnimationFrame(laco), 26) } };
   const liga = () => { if (!rodando) { rodando = true; requestAnimationFrame(laco) } };
   const temFx = () => { if (!fx.isConnected) { document.body.append(fx); medir() } };   // na Casa em pixel a barra não é montada
   function estoura(x, y, n = 46, c) { temFx(); if (calmo.matches) return; const cs = c ? [c] : [cor('--fio'), cor('--ouro'), '#ffffff'];

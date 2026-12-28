@@ -201,13 +201,15 @@
   cv.addEventListener('pointerdown', e => {
     if (travado) return; somPasso.liga();
     const [x, y] = cenaXY(e);
-    const placa = e.pointerType === 'mouse' ? null : placaPerto(e); if (placa) { vaiAte(placa); return }
-    const em = sob(x, y); if (em) { vaiAte(em); return }
+    const placa = e.pointerType === 'mouse' ? null : placaPerto(e); if (placa) { aoSoltar(placa); return }
+    const em = sob(x, y); if (em) { if (e.pointerType === 'mouse') vaiAte(em); else aoSoltar(em); return }
     mexeuJogador = true;
     if (P.auto) { pendente = [x, y]; alvoChao([x, y]); return }   // chegando: vira o destino
     pendente = null;
     const rota = caminho(P.x, P.y, x, y); if (rota) { P.rota = rota; P.depois = null; const ag = performance.now(); P.pressa = ag - toqueChao < 380; toqueChao = ag; alvoChao(rota[rota.length - 1]) }   // dois toques seguidos no chão: vai correndo
   });
+  // no dedo, a janela só nasce depois de soltar: senão o mesmo toque apertaria um botão dela
+  function aoSoltar(id) { const f = ev => { cv.removeEventListener('pointerup', f); cv.removeEventListener('pointercancel', f); if (ev.type === 'pointerup') setTimeout(() => irAte(id), 50) }; cv.addEventListener('pointerup', f); cv.addEventListener('pointercancel', f) }
   let toqueChao = -1e9;
   cv.addEventListener('pointermove', e => { if (!SIS.fino.matches) return; const [x, y] = cenaXY(e); const em = sob(x, y); cv.style.cursor = em ? 'pointer' : 'default'; if (sobre !== em) { sobre = em; if (CID === 'sala') marcasPos() } });
   cv.addEventListener('pointerleave', () => { if (sobre) { sobre = null; if (CID === 'sala') marcasPos() } });
@@ -236,7 +238,7 @@
   const deLonge = o => !C.fora && !emCena && !!(o.abre || o.diz) && !(o.vai || o.sai || o.pega || o.atende || o.hospede || o.link);
   const paraOnde = o => { const dx = (o.caixa[0] + o.caixa[2]) / 2 - P.x, dy = o.caixa[3] - P.y; return Math.abs(dx) > Math.abs(dy) * 1.2 ? (dx < 0 ? 1 : 2) : dy < 0 ? 3 : 0 };
   const ALCANCE = 74;
-  function quemPerto() { const m = naZona(); if (m || P.auto || C.fora || emCena) return m; let r = null, md = ALCANCE; for (const [id, o] of Object.entries(OBJ)) { if (!faz(o) || (o.livre && !o.livre())) continue; const c = o.caixa, dx = Math.max(c[0] - P.x, 0, P.x - c[2]), dy = Math.max(c[1] - P.y, 0, P.y - c[3]), d = Math.hypot(dx, dy) + (paraOnde(o) === P.r ? 0 : 16) + (id === perto ? -4 : 0); if (d < md) { md = d; r = id } } return r }
+  function quemPerto() { const m = naZona(); if (m || P.auto || C.fora || emCena) return m; let r = null, md = ALCANCE; for (const [id, o] of Object.entries(OBJ)) { if (!faz(o) || o.vai || o.sai || (o.livre && !o.livre())) continue; const c = o.caixa, dx = Math.max(c[0] - P.x, 0, P.x - c[2]), dy = Math.max(c[1] - P.y, 0, P.y - c[3]), d = Math.hypot(dx, dy) + (paraOnde(o) === P.r ? 0 : 16) + (id === perto ? -4 : 0); if (d < md) { md = d; r = id } } return r }
   function naZona() { if (P.auto) return null; let m = null, md = 1e9; for (const [id, o] of Object.entries(OBJ)) if (dentro(o.zona, P.x, P.y) && (!o.livre || o.livre()) && (!o.exigeOlhar || P.r === o.olha)) { const d = Math.hypot(P.x - o.alvo[0], P.y - o.alvo[1]); if (d < md) { md = d; m = id } } return m }
   const anuncia = t => { const oe = $('#ondeEstou'); oe.textContent = ''; requestAnimationFrame(() => { oe.textContent = t }) };
   // o aviso dourado do Sistema (visível); quem lê a tela ouve o mesmo texto uma vez só, pelo #ondeEstou

@@ -26,6 +26,7 @@ html[data-tema="claro"] .palco::before{background:radial-gradient(ellipse 70% 60
 .mundo{position:relative;opacity:0;transform:scale(.985);transition:opacity .5s,transform .7s var(--ease)}
 body.pronto .mundo{opacity:1;transform:none}
 .mundo::before,.mundo::after{content:"";position:absolute;width:26px;height:26px;border:2px solid var(--fio);pointer-events:none;z-index:2}
+body.pronto.com-oficina .mundo{opacity:0;transition:opacity .3s .2s}
 .mundo::before{left:-8px;top:-8px;border-right:0;border-bottom:0}
 .mundo::after{right:-8px;bottom:-8px;border-left:0;border-top:0}
 body.cam .mundo::before,body.cam .mundo::after{display:none}
