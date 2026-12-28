@@ -34,7 +34,7 @@ window.VINCULOS = (() => {
   const SETA = (l, r) => `<button class="vc-seta ${l}" aria-label="${r}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${l === 'a' ? 'M15.500 4L8 12l7.500 8' : 'M8.500 4L16 12l-7.500 8'}" fill="none" stroke="currentColor" stroke-width="2"/><path d="${l === 'a' ? 'M18.500 12l-2-2.500-2 2.500 2 2.500z' : 'M5.500 12l2-2.500 2 2.500-2 2.500z'}" fill="currentColor"/></svg></button>`;
 
   /* ---------- o selo de cera da classe: borda derretida, anel de contas, campo raiado e a letra em relevo ---------- */
-  const CERA = { E: ['#d8c8a4', '#a08b62', '#5f4d2e', '#fff6dd'], D: ['#c98a52', '#8f5528', '#4a270f', '#f8d3a4'], C: ['#aab4c0', '#6c7886', '#343d48', '#f3f8ff'], B: ['#eec257', '#b27f1d', '#5d3d07', '#fff2bf'], A: ['#dc3355', '#96102f', '#470414', '#ffc2cd'], S: ['#4b4058', '#211a2b', '#08060b', '#f0c869'] };
+  const CERA = { E: ['#cdbb92', '#7a6640', '#443618', '#fff6dd'], D: ['#c98a52', '#7a4620', '#40200b', '#f8d3a4'], C: ['#a4afbc', '#5a6572', '#2b333d', '#f3f8ff'], B: ['#e6b545', '#8a5f10', '#4a2f04', '#fff2bf'], A: ['#dc3355', '#96102f', '#470414', '#ffc2cd'], S: ['#4b4058', '#211a2b', '#08060b', '#f0c869'] };
   const selo = k => {
     const [a, b, c, d] = CERA[k], T = Math.PI * 2, pt = (r, t) => `${(50 + Math.cos(t) * r).toFixed(1)} ${(50 + Math.sin(t) * r).toFixed(1)}`;
     const cera = 'M' + Array.from({ length: 72 }, (_, i) => { const t = i / 72 * T; return pt(43.5 + 1.9 * Math.sin(t * 5 + 1) + 1.3 * Math.sin(t * 9 + 2.2) + .7 * Math.sin(t * 17), t) }).join('L') + 'z';
@@ -47,22 +47,27 @@ window.VINCULOS = (() => {
   // da pessoa, a agenda só conta o nome e a classe: o resto se descobre convivendo
   function cartao(v) {
     const n = esc(v.nome);
-    return `<article class="vc-cartao" data-npc="${v.npc}" aria-label="${n}"><button class="vc-fav" aria-pressed="${v.favorito}" aria-label="Favorito da semana: ${n}">${ESTRELA}</button><figure><img class="r-${v.npc}" src="${retrato(v.npc)}" alt="" draggable="false"></figure><h3>${n}</h3><button class="vc-cls" aria-label="Classe ${v.classe}. Ver a tabela das classes">${selo(v.classe)}<span>Classe <b>${v.classe}</b></span></button></article>`;
+    return `<article class="vc-cartao" data-npc="${v.npc}" aria-label="${n}"><button class="vc-fav" aria-pressed="${v.favorito}" aria-label="Favorito da semana: ${n}">${ESTRELA}</button><figure><img class="r-${v.npc}" src="${retrato(v.npc)}" alt="" draggable="false"></figure>${selo(v.classe)}<h3>${n}</h3><button class="vc-cls" aria-label="Classe ${v.classe}. Ver a tabela das classes"><span>Classe <b>${v.classe}</b></span></button></article>`;
   }
   const RARO = { A: 'Só com decoração especial', S: 'Não vem por sorteio' };
-  const tabela = cs => `<section class="vc-tab" aria-label="Tabela das classes"><div class="vc-expl"><h3>As classes</h3><p>Quanto mais alta a classe, mais Essências o vínculo pede e mais rara é a visita.</p></div><table><thead><tr><th scope="col">Classe</th><th scope="col">Essências</th><th scope="col">Visita</th></tr></thead><tbody>${cs.map(c => `<tr><th scope="row">${selo(c.id)}<span class="so-leitor">Classe ${c.id}</span></th><td>${c.vezes ? `${c.vezes}×` : '<span class="nd">?</span>'}</td><td>${c.chance ? `${c.chance}%` : `<small>${RARO[c.id] || ''}</small>`}</td></tr>`).join('')}</tbody></table></section>`;
+  const tabela = cs => `<section class="vc-tab" aria-label="Tabela das classes"><div class="vc-expl"><h3 tabindex="-1">As classes</h3><p class="curta">Classe mais alta: mais Essências, visita mais rara.</p><p>Quanto mais alta a classe, mais Essências o vínculo pede e mais rara é a visita.</p></div><table><thead><tr><th scope="col">Classe</th><th scope="col">Essências</th><th scope="col">Chance<span class="de"> de visita</span></th></tr></thead><tbody>${cs.map(c => `<tr><th scope="row">${selo(c.id)}<span class="so-leitor">Classe ${c.id}</span></th><td>${c.vezes ? `${c.vezes}×` : '<span class="nd" aria-hidden="true">?</span><span class="so-leitor">Ainda não se sabe</span>'}</td><td>${c.chance ? `${c.chance}%` : `<small class="obs">${RARO[c.id] || ''}</small>`}</td></tr>`).join('')}</tbody></table></section>`;
 
   /* ---------- o telefone ---------- */
   function telefone({ fecha }) {
     let abrir = null; const D = () => VISITANTES.D;
     const W = janela('vc-tel', 'Telefone', 'vínculos', `<aside class="vc-lado"><div class="vc-fone" aria-hidden="true"><img src="/v3/quarto/img/tel-corpo.webp" alt="" draggable="false"><img class="disco" src="/v3/quarto/img/tel-disco.webp" alt="" draggable="false"></div><p class="vc-favs"></p><button class="vc-visita"><small>Presentes e decorações</small><b>Antiquário</b><i>Ligar para a loja</i></button></aside><div class="vc-livro"><div class="vc-trilho"></div>${SETA('a', 'Página anterior')}${SETA('b', 'Próxima página')}<div class="vc-pontos" aria-hidden="true"></div></div>`, () => { removeEventListener('resize', refaz); abrir ? abrir() : fecha() });
-    const J = W.J, livro = $('.vc-livro', J); let F = null, modo = null;
+    const J = W.J, livro = $('.vc-livro', J); let F = null, modo = null, origem = null, indo = 0;
     function pinta() {
       const vs = D() ? D().vinculos : [], f = D() ? D().favoritos : { usados: 0, max: 2, extra: 20 }, por = porFolha(), gr = []; for (let i = 0; i < vs.length; i += por) gr.push(vs.slice(i, i + por)); if (!gr.length) gr.push([]); const tb = D() && D().classes ? 1 : 0, total = gr.length + tb;
       const ini = F ? Math.min(F.i, total - 1) : 0; modo = por; livro.classList.toggle('pe', por === 1);
       $('.vc-trilho', J).innerHTML = gr.map((g, k) => `<div class="vc-folha">${g.length ? g.map(cartao).join('') : '<div class="vc-vazio"><b>Nenhum nome anotado</b><p>Quem visitar a sua Casa entra nesta agenda.</p></div>'}${por === 2 && g.length < 2 ? `<div class="vc-vazio">${g.length ? '<i aria-hidden="true"></i><p>Espaço para o próximo nome.</p>' : ''}</div>` : ''}</div>`).join('') + (tb ? `<div class="vc-folha so">${tabela(D().classes)}</div>` : '');
       $('.vc-favs', J).innerHTML = `<b>${f.usados} de ${f.max}</b> favoritos da semana<small>+${f.extra}% de Essências</small>`;
-      $$('.vc-fav', J).forEach(b => b.onclick = () => favorita(b)); $$('.vc-cls', J).forEach(b => b.onclick = () => { SOM.tocar('toque', .4); F.vai(total - 1) }); F = folhas(livro, total, k => { if (F) W.diz(gr[k] ? gr[k].map(v => PONTE.cru(v.nome)).join(' e ') : 'Tabela das classes') }, ini);
+      $$('.vc-fav', J).forEach(b => b.onclick = () => favorita(b)); $$('.vc-cls', J).forEach(b => b.onclick = () => { origem = F.i; indo = 1; SOM.tocar('toque', .4); F.vai(total - 1) }); origem = null; indo = 0;
+      // do selo à tabela e de volta à mesma pessoa: só a folha de chegada é lida e recebe o foco
+      const seta = $('.vc-seta.a', J), rotulo = () => seta.setAttribute('aria-label', origem !== null && F && F.i === total - 1 ? `Voltar para ${gr[origem].map(v => PONTE.cru(v.nome)).join(' e ')}` : 'Página anterior');
+      F = folhas(livro, total, k => { if (!F) return; if (indo && k !== (indo === 1 ? total - 1 : origem)) return; const era = indo, de = origem; indo = 0; if (k === total - 1 && era) $('.vc-expl h3', J).focus({ preventScroll: true }); else if (era) { origem = null; $$('.vc-folha', J)[de].querySelector('.vc-cls').focus({ preventScroll: true }) } else if (k !== total - 1) origem = null;
+        setTimeout(rotulo); W.diz(gr[k] ? gr[k].map(v => PONTE.cru(v.nome)).join(' e ') : 'Tabela das classes') }, ini);
+      const antes = seta.onclick; seta.onclick = () => { if (origem !== null && F.i === total - 1) { indo = 2; SOM.tocar('toque', .4); F.vai(origem) } else antes() }; rotulo();
     }
     async function favorita(b) {
       const q = b.closest('[data-npc]').dataset.npc, v = VISITANTES.vinculo(q), f = D().favoritos; if (b.dataset.vai) return;
