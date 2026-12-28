@@ -13,6 +13,7 @@ export const RESGATAR = 'devo-resgatar'
  * Salão, Calendário…) e põe no save. Antes só a Casa, o Salão, o Calendário e as Corporações buscavam, então
  * uma carta concedida pela equipe ficava presa até o jogador abrir uma dessas telas. Agora roda no jogo todo:
  * ao entrar, ao voltar para a aba, a cada 90 s com a aba visível e sempre que /api/eu acusa cartas pendentes.
+ * O Tempo guardado no servidor (horas dadas pela Mesa, prêmios) vem junto, nas mesmas horas: antes só entrava ao recarregar.
  * O uid `dlv-<id>` é o mesmo das outras telas, então nada duplica.
  */
 export function ResgateCartas() {
@@ -20,7 +21,31 @@ export function ResgateCartas() {
   const { data } = useEu()
   const ocupado = useRef(false)
 
+  const buscandoTempo = useRef(false)
+  const denovo = useRef(false)
+  const tempo = useCallback(async () => {
+    // pedido durante outro: o que está no ar pode ter saído antes do crédito, então busca mais uma vez no fim
+    if (buscandoTempo.current) return void (denovo.current = true)
+    buscandoTempo.current = true
+    try {
+      const r = await fetch('/api/eu', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'tempo.resgatar' }) })
+      const j = (await r.json().catch(() => null)) as { ok?: boolean; timeDeltaMs?: number } | null
+      const ms = (r.ok && j?.ok && j.timeDeltaMs) || 0
+      if (ms) dispatch({ type: 'ADD_TIME', ms })
+      if (ms >= 60_000) notify({ appId: 'pulso', title: 'Chegou Tempo para você', body: 'Já está contando no seu pulso.' })
+    } catch {
+      // rede instável: tenta de novo na próxima vez
+    } finally {
+      buscandoTempo.current = false
+      if (denovo.current) {
+        denovo.current = false
+        void tempo()
+      }
+    }
+  }, [dispatch, notify])
+
   const resgatar = useCallback(async () => {
+    void tempo()
     if (ocupado.current) return
     ocupado.current = true
     try {
@@ -41,7 +66,7 @@ export function ResgateCartas() {
     } finally {
       ocupado.current = false
     }
-  }, [dispatch, notify])
+  }, [dispatch, notify, tempo])
 
   useEffect(() => {
     void resgatar()

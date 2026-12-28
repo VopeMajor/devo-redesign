@@ -1,4 +1,5 @@
 import { getCurrentPlayer } from '@/app/actions/player'
+import { drainTime } from '@/lib/devo/arcade/server'
 import { RecordError } from '@/lib/devo/errors'
 import { claimCards, readInventory } from '@/lib/devo/inventario-server'
 import { ITEM_KINDS, type ItemKind } from '@/lib/devo/progresso'
@@ -11,6 +12,7 @@ export const dynamic = 'force-dynamic'
  * GET  /api/eu                         → EuPayload (cargo, inventário, desbloqueios, destino, convites, cartas pendentes)
  * GET  /api/eu?parte=inventario&tipo=moeda,essencia → { inventario }
  * POST /api/eu { action: 'cartas.resgatar' } → { ok, cartas: CardDelivery[] } (o cliente põe no save)
+ * POST /api/eu { action: 'tempo.resgatar' }  → { ok, timeDeltaMs } (o Tempo que o servidor guardou; o cliente soma ao pulso)
  */
 
 function fail(err: unknown) {
@@ -40,6 +42,7 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null
   try {
     if (body?.action === 'cartas.resgatar') return Response.json({ ok: true, cartas: await claimCards(player.id) })
+    if (body?.action === 'tempo.resgatar') return Response.json({ ok: true, timeDeltaMs: await drainTime(player.id) })
     return Response.json({ ok: false, error: 'Ação desconhecida.' }, { status: 400 })
   } catch (err) {
     return fail(err)
