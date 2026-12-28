@@ -199,7 +199,6 @@ export function can<A extends Acao>(ator: Ator | null | undefined, acao: A, alvo
     case 'karma.ajustar':
     case 'item.conceder':
     case 'cargo.ver_owner':
-    case 'cosmetico.equipar_qualquer':
     case 'catalogo.editar':
     case 'config.editar':
     case 'autorizacao.gerenciar':
@@ -214,6 +213,7 @@ export function can<A extends Acao>(ator: Ator | null | undefined, acao: A, alvo
     case 'dv.tutorial':
     case 'karma.caso':
     case 'horas.dar':
+    case 'cosmetico.equipar_qualquer':
     case 'sac.atender':
     case 'equipe.ver':
     case 'salao.relogio':

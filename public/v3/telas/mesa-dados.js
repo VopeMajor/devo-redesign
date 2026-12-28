@@ -75,7 +75,7 @@
   const soSemana = r => r && (/\d{4}-\d\d-\d\d/.exec(r)?.[0] || r);   // a autorização guarda "Semana AAAA-MM-DD"; vazia = qualquer semana
   const POE = {
     pessoas(d) { eu = d.eu; fotos = d.fotos; perso = d.personagens || {}; comArcano = new Set(d.comArcano); autorizado = d.semanas.map(soSemana); M.NOVATOS = d.novatos; M.QUEM = d.nome; M.EU = d.nome; UID.forEach((id, i) => id && pid(id, G[i][0])) },
-    itens(d) { ITENS.splice(0, ITENS.length, ...d.itens.map(i => [i.key, i.kind, i.name])) },
+    itens(d) { ITENS.splice(0, ITENS.length, ...d.itens.map(i => [i.key, i.kind, i.name, i.active])) },
     jogadores(d) { d.jogadores.forEach(j => pid(j.id, j.name)) },
     equipe(d) { anfId = {}; ANFS.splice(0, ANFS.length, ...d.equipe.filter(p => p.cargo === 'anfitriao').map(p => { anfId[p.name] = p.id; return p.name })) },
     casos(d) {

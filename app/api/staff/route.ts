@@ -16,7 +16,7 @@ import {
   transferDealer,
 } from '@/lib/devo/permissoes-server'
 import { darHoras, pulsoDe } from '@/lib/devo/horas-server'
-import { cartaoNaMesa } from '@/lib/devo/perfil-server'
+import { cartaoNaMesa, garanteItemBanner } from '@/lib/devo/perfil-server'
 import { aplicarMedida, encerrarMedida, medidasDe, situacoes } from '@/lib/devo/moderacao-server'
 import { ITEM_KINDS, type ItemKind, type ItemRarity } from '@/lib/devo/progresso'
 import { listConfig, ownerAdjustKarma, ownerSetUnlock, setConfig } from '@/lib/devo/progresso-server'
@@ -97,6 +97,7 @@ export async function GET(req: Request) {
       case 'itens': {
         const ator = await requireActor(player.id)
         requireCan(ator, 'dv.criar') // equipe escolhe itens ao propor recompensas
+        await garanteItemBanner()
         const kind = p('tipo')
         return Response.json({ itens: await listItemDefs((ITEM_KINDS as string[]).includes(kind ?? '') ? (kind as ItemKind) : undefined) })
       }
