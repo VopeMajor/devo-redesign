@@ -337,7 +337,7 @@ body:has(.sa-her) .t-salao .sa-teatro::after{background:linear-gradient(#0a090b,
 @media (min-width:761px) and (min-height:561px){.sa-her .cd-sobre .he-fig,.sa-her .cd-sobre .he-foco,body:has(.t-salao.so-teatro) .sa-her :is(.he-fig,.he-foco){left:26%}
 .sa-her .cd-sobre .au-caixa.sis-janela{left:calc((100vw - 440px)/2 + 20px);width:min(820px,calc(100vw - 520px))}
 .sa-her .cd-sobre .he-cx{--pe:calc(var(--cxh,206px)*.5 + 26px)}}
-@media (min-width:761px) and (max-width:1099px) and (min-height:561px){.sa-her .cd-sobre .au-caixa.sis-janela{left:50%;width:calc(100vw - 120px)}}
+@media (min-width:761px) and (max-width:1099px) and (min-height:561px){.sa-her .cd-sobre .au-caixa.sis-janela{left:50%;width:calc(100vw - 16px)}}
 /* a contagem vai para o lado livre, para ele não ficar na frente do número de que está falando */
 @media (min-width:761px) and (min-height:561px){body:has(.sa-her .conta) .t-salao :is(.sa-teatro,#saPl){translate:23vw 0!important}body:has(.sa-her .conta) .t-salao .sa-teatro{-webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%)}}
 

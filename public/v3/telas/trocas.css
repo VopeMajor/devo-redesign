@@ -528,3 +528,5 @@ html[data-tema="claro"] :where(.t-trocas) .folha{box-shadow:0 10px 18px rgba(71,
 /* a frase do Herdeiro fica acima do canto da moldura */
 @media (min-width:761px) and (min-height:600px){.t-trocas .protocolo .herdeiro{padding-bottom:4px}}
 @media (min-width:761px) and (min-height:900px){.t-trocas{align-content:center;grid-template-rows:minmax(0,820px)}}
+/* tela baixa: sem altura para a frase, ficam so as regras */
+@media (min-width:761px) and (max-height:700px){.t-trocas .pe-pro{display:none}}
