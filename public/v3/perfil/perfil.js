@@ -29,7 +29,16 @@
     ['Coelho das horas', 'px-coelho', 'ee93ac', [232,277,60,319,178,32,835,684,56,890,592,28,728,832,22,458,894,18]],
     ['Morcego', 'px-morcego', '7d6cc0', [152,576,58,171,693,30,757,784,60,669,865,32,887,419,24,445,892,22]],
     ['Sapo coroado', 'px-sapo', '7cc49a', [706,202,58,605,137,30,168,637,54,200,739,28,894,566,24,393,879,20]],
-    ['Galo da manhã', 'px-galo', 'e6b552', [706,202,60,605,137,32,168,637,52,200,739,28,896,552,26,406,883,20]]], NL = T.molduras.L.length, NE = EMB.length;
+    ['Galo da manhã', 'px-galo', 'e6b552', [706,202,60,605,137,32,168,637,52,200,739,28,896,552,26,406,883,20]],
+    // de luz, com um bicho e um ramo: a estrela acende nos pontos mais claros
+    ['Mariposa da lua', 'lz-mariposa', '9db8ff', [240,196,58,500,868,40,772,770,44,176,470,30,860,640,30]],
+    ['Corvo da chave', 'lz-corvo', '8f6bff', [180,300,56,300,150,44,575,850,46,765,700,48,240,520,30]],
+    ['Cervo da mata', 'lz-cervo', '3fdc9a', [190,250,54,430,90,40,520,905,34,870,690,42,163,560,30]],
+    ['Carpa e lótus', 'lz-carpa', 'ff7a68', [360,130,52,180,330,40,700,790,54,850,660,34,560,156,30]],
+    ['Dragão das nuvens', 'lz-dragao', 'ffc46b', [240,110,52,170,330,42,840,690,44,700,800,36,500,156,30]],
+    ['Lobo das rosas', 'lz-lobo', 'ff5f86', [400,90,50,170,280,38,480,860,46,805,700,48,160,540,30]],
+    ['Água-viva', 'lz-medusa', '8fd0ff', [300,120,60,130,420,34,640,840,40,850,620,38,560,158,30]],
+    ['Relógio das borboletas', 'lz-relogio', 'bcd0ff', [280,190,58,120,330,30,430,870,52,820,670,44,700,800,34]]], NL = T.molduras.L.length, NE = EMB.length;
   const imE = [], tintaE = k => imE[k] ||= (() => { const i = new Image(); i.src = `/v3/perfil/e-${EMT[k][1]}.webp`; i.decode().then(() => { ems.forEach(x => x.ok = 0); grade.forEach((g, n) => g && tipo === 'emblemas' && n === k + NE && mini(n, .6)); quadro(.6) }).catch(() => 0); return i })();
   const GEM = (x, k, t) => { if (k < NE) return GE(x, k, t); const i = tintaE(k - NE), c = x.canvas; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); if (i.complete && i.naturalWidth) { x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height) } };
   const imT = [], cheg = []; const tinta = k => imT[k] ||= (() => { const i = new Image(); i.src = `/v3/perfil/m-${TINTA[k][1]}.webp`; cheg.push(i.decode().then(() => { chat.eh = null; quadro(.6); grade.forEach((g, n) => g && tipo === 'molduras' && n === k + NL && mini(n, .6)) }).catch(() => 0)); return i })(); TINTA.forEach(m => T.molduras.L.push([m[0], m[3] ? 1 : 0]));
