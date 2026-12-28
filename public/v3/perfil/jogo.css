@@ -1,4 +1,6 @@
 /* o que o mini perfil ganhou ao entrar no jogo: abrir, fechar, avisos, o recorte da foto e o banner trancado */
+/* sem isto, no tema escuro o navegador fecha o fundo de preto e o jogo some atrás do cartão */
+html.alheio{color-scheme:normal!important}
 html.alheio,html.alheio body{background:none!important}
 .esp{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;font-size:15px;color:#f4efe6;background:rgba(6,6,8,.74)}.esp p{margin:0}.esp div{display:flex;gap:10px}.esp button{min-height:46px;padding:0 18px;font-weight:700;color:#f4efe6;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.08)}
 .sair{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid var(--vidro-borda);background:var(--vidro2)}.sair svg{width:17px}

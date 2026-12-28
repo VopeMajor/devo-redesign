@@ -85,16 +85,19 @@
       /* ---------- miniperfil ---------- */
       function perfil(x) {
         if (J0) return; const p = D.pessoas[x.pid];
-        const O = J0 = CD.sobre({ cls: 'rk-veu', rotulo: 'Perfil de ' + PONTE.cru(x.nome), foco: '#rkPn', aoFechar() { J0 = null }, html: `<section class="rk-pf sis-janela">${CD.LUZ}<header><i class="rk-hx" aria-hidden="true">${rosto(x)}</i><div><h2 id="rkPn" tabindex="-1">${x.nome}</h2><p>${x.eu ? 'Você' : 'Participante'}</p><p>ID.Record <b>${p.rec}</b></p></div></header><div class="sis-div" aria-hidden="true"></div><h3>${fim ? 'Resultado na temporada' : 'Nesta temporada'}</h3><dl>${CAT.map((c, i) => { const y = p.r[i] && { pos: p.r[i][0], v: p.r[i][1] }; return `<div class="${c.id === C.id ? 'on' : ''}"><dt>${IC[c.id]}${c.curto}</dt><dd>${y ? `<b>${y.pos}º</b><span>${valor(c, y.v)}</span>` : '<span>Sem registro</span>'}</dd></div>` }).join('')}</dl><button type="button" class="bt" id="rkOx"><span>Fechar</span></button></section>` });
+        const O = J0 = CD.sobre({ cls: 'rk-veu', rotulo: 'Perfil de ' + PONTE.cru(x.nome), foco: '#rkPn', aoFechar() { J0 = null }, html: `<section class="rk-pf sis-janela">${CD.LUZ}<header><button type="button" class="rk-mp" aria-label="Ver o mini perfil de ${x.nome}"><i class="rk-hx" aria-hidden="true">${rosto(x)}</i></button><div><h2 id="rkPn" tabindex="-1">${x.nome}</h2><p>${x.eu ? 'Você' : 'Participante'}</p><p>ID.Record <b>${p.rec}</b></p></div></header><div class="sis-div" aria-hidden="true"></div><h3>${fim ? 'Resultado na temporada' : 'Nesta temporada'}</h3><dl>${CAT.map((c, i) => { const y = p.r[i] && { pos: p.r[i][0], v: p.r[i][1] }; return `<div class="${c.id === C.id ? 'on' : ''}"><dt>${IC[c.id]}${c.curto}</dt><dd>${y ? `<b>${y.pos}º</b><span>${valor(c, y.v)}</span>` : '<span>Sem registro</span>'}</dd></div>` }).join('')}</dl><div class="rk-bts"><button type="button" class="bt rk-mp"><span>Mini perfil</span></button><button type="button" class="bt" id="rkOx"><span>Fechar</span></button></div></section>` });
+        O.J.querySelectorAll('.rk-mp').forEach(b => b.onclick = () => SIS.perfil(x.pid));
         O.J.querySelector('#rkOx').onclick = O.fecha;
       }
 
       /* ---------- ligações ---------- */
       depois(() => CAT.forEach(c => tabela(c.id).slice(0, 3).forEach(x => { if (x.foto) new Image().src = x.foto })), 900); fim = acabou(); el.classList.toggle('fim', fim); relogio(); podio('chega'); pinta();
       const PG = SIS.paginas(el, [[$('#rkP'), 'Pódio', { ordem: 0 }], [$('#rkL'), 'Lista', { ordem: 1 }]]);
+      /* a foto abre o mini perfil; o resto da ficha, o resultado na temporada (dono, 28/12). Na lista a foto é pequena: vale também a beirada até o número */
+      const naFoto = (e, n) => { if (!e.detail) return false; if (e.target.closest('.rk-ft')) return true; const h = n.querySelector('.rk-hx'); return !!h && e.clientX <= h.getBoundingClientRect().right + 5 };
       el.addEventListener('click', e => {
         const c = e.target.closest('[data-c]'), n = e.target.closest('[data-n]'), d = e.target.closest('[data-d]'), m = e.target.closest('.rk-eu');
-        if (c) troca(c.dataset.c); else if (n) { SOM.tocar('toque'); perfil(L()[+n.dataset.n]) } else if (d) vira(+d.dataset.d); else if (m) meu();
+        if (c) troca(c.dataset.c); else if (n) { const x = L()[+n.dataset.n]; if (naFoto(e, n)) return SIS.perfil(x.pid); SOM.tocar('toque'); perfil(x) } else if (d) vira(+d.dataset.d); else if (m) meu();
       });
       /* a sua placa leva até você: no pódio, a ficha brilha; na lista, abre a sua página */
       let tB = 0; const apaga = () => { clearTimeout(tB); tB = depois(() => $$('.brilha').forEach(n => n.classList.remove('brilha')), 1900) }, acende = p => { if (!p) return; $('#rkPod').classList.remove('chega', 'volta'); p.classList.remove('brilha'); void p.offsetWidth; p.classList.add('brilha'); apaga() };
