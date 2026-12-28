@@ -9,11 +9,11 @@
 /* sem banner: a cor clareia no alto e o mostrador do pulso aparece de leve, de um lado só */
 .kt.semban .capa{background:linear-gradient(180deg,transparent 40%,var(--c1)),radial-gradient(120% 150% at 78% -10%,var(--ban),transparent 74%),var(--c1)}
 .kt.semban .capa::before{content:"";position:absolute;right:-6%;top:50%;width:62%;aspect-ratio:1;transform:translateY(-54%);background:url(semban.svg) center/cover;opacity:.3;-webkit-mask:radial-gradient(circle,#000 36%,transparent 70%);mask:radial-gradient(circle,#000 36%,transparent 70%)}
-.topo{position:relative;z-index:2;display:flex;align-items:flex-start;gap:16px;margin:calc(var(--d)*-.56) var(--m) 0 calc(var(--m) + 6px)}
+.topo{position:relative;z-index:2;display:flex;align-items:flex-start;gap:12px;margin:calc(var(--d)*-.56) var(--m) 0 calc(var(--m) + 6px)}
 .topo .foto{--d:inherit;width:var(--d);height:var(--d)}.topo .foto img{box-shadow:0 0 0 6px var(--c1)}
 .topo canvas.chega{animation:chega .26s var(--ease)}
 .rec{position:relative;flex:1;min-width:0;margin-top:calc(var(--d)*.56 + 12px);min-height:58px;display:flex;align-items:center;padding:12px 17px;font-size:15.5px;line-height:1.4;color:var(--texto);background:var(--fala);border-radius:18px;box-shadow:0 0 0 1px var(--lin)}
-.rec span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
+.rec span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
 .rec i{position:absolute;border-radius:50%;background:inherit}.rec i:first-child{width:22px;height:22px;left:20px;top:-11px;clip-path:inset(0 0 11px)}.rec i:nth-child(2){width:11px;height:11px;left:8px;top:-22px}
 .kt h1{margin:18px var(--m) 0 calc(var(--m) + 4px);font:700 32px/1.2 var(--serifa);white-space:nowrap;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}.kt.dia h1{filter:none}
 .kt h1 .cn{max-width:100%;justify-content:flex-start}.kt h1 .nm{margin-left:-.1em}
@@ -25,7 +25,7 @@
 .qd h2,.qd dt,.qd .pe b{margin:0;font:600 13px/1.25 var(--fonte);letter-spacing:.01em;color:var(--texto2)}
 .sb{position:relative;flex:1 1 auto;min-height:0;margin-bottom:15px}.sb p{margin:9px 0 0;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.sb p b{font-weight:700}
 .poe{display:none;width:100%;text-align:left;font-size:14.5px;line-height:1.35;color:var(--texto2);background:none}.vz .poe{display:block}.vz>span,.vz>p{display:none!important}
-.rec .poe{min-height:34px}.sb .poe{margin-top:9px;min-height:52px;padding:0 14px;border:1px dashed var(--texto2);border-radius:12px}
+.rec .poe{min-height:44px;margin-block:-8px}.sb .poe{margin-top:9px;min-height:52px;padding:0 14px;border:1px dashed var(--texto2);border-radius:12px}
 .nums{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;margin:0;padding:14px 0 0;border-top:1px solid var(--lin)}.nums dd{margin:3px 0 0;font:700 25px/1 var(--serifa);font-variant-numeric:tabular-nums}
 .pe{display:grid;grid-template-columns:1fr auto;gap:0 18px;margin-top:14px}.pe p{margin:0;font-size:14.5px;line-height:1.35}.pe b{display:block;margin-bottom:3px}
 .ac{flex:none;display:grid;grid-template-columns:1fr 1fr auto;gap:9px;margin:14px var(--m) 18px}
@@ -40,13 +40,13 @@
 .pf.visto{background:rgba(6,6,8,.74);z-index:5;max-width:none}.visto :is(.cl,.pgs,.ac,.trocar){display:none!important}.visto .fecha{display:grid}.visto .qd{margin-bottom:20px}
 @media (min-width:761px){
  .pf{grid-template-columns:412px minmax(0,1fr)}.pf:not(.visto) .kt{align-self:start;position:sticky;top:0}.pf.visto{grid-template-columns:412px;justify-content:center}.kt.com-borda .kc{border-radius:20px}
- .pf:not(.visto) .sb p{max-height:9em;overflow:auto;scrollbar-width:thin}
+ .pf:not(.visto) .sb p{max-height:9em;overflow:hidden}
 }
 @media (min-width:761px) and (max-height:800px){.kt{--d:116px}.kt .capa{height:140px}.kt h1{margin-top:13px;font-size:28px}.qd{margin-top:12px;padding:14px 18px 13px}.sb{margin-bottom:11px}.nums{padding-top:11px}.pe{margin-top:10px}.ac{margin-block:11px 14px}.pf:not(.visto) .sb p{max-height:6em}}
 @media (max-width:760px){
- .kt{--m:16px;--d:min(31vw,122px);flex:1}.pf[data-pg="1"] .kt{display:none}
+ .kt{--m:16px;--d:min(27vw,106px);flex:1}.pf[data-pg="1"] .kt{display:none}
  .kt .capa{flex:3 1 16vh;height:auto;min-height:92px;max-height:27vh}
- .kt>.bd{inset:-9px;width:calc(100% + 18px);height:calc(100% + 18px)}.kt.com-borda .kc{border-radius:18px}.kt.com-borda{--m:20px}
+ .kt>.bd{inset:-9px;width:calc(100% + 18px);height:calc(100% + 18px)}.kt.com-borda .kc{border-radius:18px}.kt.com-borda{--m:26px}.kt.com-borda .ac{margin-bottom:28px}
  .qd{flex:1 1 auto}
  /* aberto por outra pessoa: sobe de baixo, com a alça, e ocupa só o que precisa */
  .pf.visto{justify-content:flex-end;padding:0}.pf.visto .kt{display:block;flex:none;max-height:96dvh}.visto .kc{height:auto;max-height:96dvh;border-radius:26px 26px 0 0;overflow:hidden auto;scrollbar-width:none;padding-bottom:env(safe-area-inset-bottom)}.visto .kt .capa{flex:none;height:min(24vh,58vw)}.visto .kc::before{content:"";position:absolute;left:50%;top:9px;z-index:5;width:58px;height:5px;margin-left:-29px;border-radius:3px;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.25)}.visto .qd{flex:none}
@@ -58,12 +58,24 @@
  .pinta .mao{margin-top:9px;padding-top:9px}.pinta .mao .fx{margin-block:-4px}
 }
 @keyframes sobe{from{transform:translateY(40px);opacity:0}}
-@media (max-width:760px) and (max-height:790px){.kt{--d:108px}.kt h1{margin-top:12px;font-size:27px}.lin{margin-top:5px}.qd{margin-top:11px;padding:13px 16px 12px}.sb{margin-bottom:10px}.sb p{margin-top:5px;font-size:14px;line-height:1.42}.nums{padding-top:10px}.nums dd{font-size:22px}.pe{margin-top:9px}.ac{margin-block:10px 13px}.ac button{min-height:46px}.pinta .pal i{width:36px;height:36px}.pinta .pal{gap:5px 6px}}
+@media (max-width:760px) and (max-height:790px){.kt{--d:98px}.kt h1{margin-top:12px;font-size:27px}.lin{margin-top:5px}.qd{margin-top:11px;padding:13px 16px 12px}.sb{margin-bottom:10px}.sb p{margin-top:5px;font-size:14px;line-height:1.42}.nums{padding-top:10px}.nums dd{font-size:22px}.pe{margin-top:9px}.ac{margin-block:10px 13px}.ac button{min-height:46px}.pinta .pal i{width:36px;height:36px}.pinta .pal{gap:5px 6px}}
 @media (max-width:379px){.ac button{padding:0 10px;font-size:13.5px}.rec{padding:9px 13px;font-size:14px}.topo{gap:12px}.nums dt{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.topo canvas.chega,.pf.pinta .cl{animation:none}.ac button{transition:none}}
 /* o Sobre mim cede altura quando a tela é baixa; o botão abre o cartão inteiro */
 @media (max-width:760px){.pf:not(.visto) .sb{display:flex;flex-direction:column}.pf:not(.visto) .sb p{flex:0 1 auto;min-height:0;overflow:hidden}}
-@media (max-width:760px){.avi{bottom:92px}.pinta .avi{bottom:auto;top:74px}}
+@media (max-width:760px){.avi{bottom:auto;top:74px}}
 /* o banner se desfaz na cor do cartão */
-.kt .capa::after{content:"";position:absolute;inset:auto 0 -1px;height:46%;pointer-events:none;background:linear-gradient(180deg,transparent,var(--c1))}
+.kt .capa::after{content:"";position:absolute;inset:auto 0 -1px;height:26%;pointer-events:none;background:linear-gradient(180deg,transparent,var(--c1))}
 @media (min-width:761px){.kt.com-borda{--m:30px}.kt.com-borda .trocar{right:26px;top:26px}}
+.pil .selo{display:flex;align-items:center;gap:6px;min-height:29px;margin:0 -12px;padding:0 12px;font:inherit;color:inherit;background:none;border-radius:10px;position:relative}.selo::after{content:"";position:absolute;inset:-8px 0}
+.curta .selo:not(.nomeia) span{display:none}.curta .corp svg{width:15px}
+.kt.espera{opacity:0}.kt{transition:opacity .16s}.visto .rec span{-webkit-line-clamp:6}
+.aj{display:none;margin:4px 0 0;font-size:13px;color:var(--texto2)}.pinta .aj:not([hidden]){display:block!important}
+.txt .er{margin:0;color:var(--texto);font-weight:600}.txt .er:empty{display:none}
+@media (min-width:761px){.kt.com-borda .ac{margin-bottom:34px}.kt.com-borda .qd{padding-inline:18px}}
+/* com a folha das cores aberta, as duas cores cabem na parte que se vê */
+@media (max-width:760px){.pf.pinta .kc{background:linear-gradient(180deg,var(--c1) 14%,var(--c2) 44vh)}}
+@media (max-width:760px) and (max-height:790px){.pf.pinta .kc{background:linear-gradient(180deg,var(--c1) 12%,var(--c2) 34vh)}}
+@media (prefers-reduced-motion:reduce){.kt{transition:none}}
+/* texto cortado se desfaz na última linha; quem quer ler tudo toca em Ver tudo */
+.sb p.some{-webkit-mask:linear-gradient(180deg,#000 calc(100% - 1.6em),transparent);mask:linear-gradient(180deg,#000 calc(100% - 1.6em),transparent)}

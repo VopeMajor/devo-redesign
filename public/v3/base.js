@@ -227,10 +227,10 @@
     if (pfV) return; const volta = document.activeElement, cobria = !!document.querySelector('.veu:not(.sai) .jan:not([hidden]),.veu:not(.sai) [role=dialog]'), v = pfV = document.createElement('iframe'); let foi = false, tira;
     v.className = 'pf-quadro'; v.title = pid ? 'Perfil de jogador' : 'O seu perfil'; v.src = `/v3/perfil?tema=${document.documentElement.dataset.tema}${pid ? `&pid=${encodeURIComponent(pid)}` : ''}`;
     const fecha = depois => { if (foi) return; foi = true; pfV = null; tira(); SOM.tocar('fecha', .6); if (!cobria) inerte(false); v.classList.add('sai'); const fila = v.contentWindow && v.contentWindow.ESPERA ? v.contentWindow.ESPERA() : null;
-      setTimeout(() => { v.style.display = 'none'; Promise.race([fila, new Promise(ok => setTimeout(ok, 8000))]).finally(() => v.remove()) }, calmo.matches ? 0 : 180);   // o que ainda está sendo guardado termina antes de a página sumir
+      setTimeout(() => { v.style.display = 'none'; Promise.race([fila, new Promise(ok => setTimeout(ok, v.contentWindow && v.contentWindow.SOBE && v.contentWindow.SOBE() ? 60000 : 8000))]).finally(() => v.remove()) }, calmo.matches ? 0 : 180);   // o que ainda está sendo guardado termina antes de a página sumir
       if (volta && volta.isConnected) volta.focus({ preventScroll: true }); if (typeof depois === 'function') depois() };
-    window.PERFIL_FORA = { som: SOM, fecha: () => fecha(), antiga: aba => fecha(() => aba === 'convites' && ['Dealer', 'Anfitrião', 'Owner'].includes(EST.papel) ? PONTE.antiga('mesa', 'convites') : PONTE.antiga('record', aba)), foto: () => PONTE.recarrega('votos'), mudou: () => document.dispatchEvent(new CustomEvent('perfil')) };
-    inerte(true); SOM.tocar('abre', .6); document.body.append(v); v.addEventListener('load', () => v.contentWindow && v.contentWindow.focus()); tira = camada(() => fecha());
+    window.PERFIL_FORA = { som: SOM, avisa: x => SIS.toast(x), fecha: () => fecha(), antiga: aba => fecha(() => aba === 'convites' && ['Dealer', 'Anfitrião', 'Owner'].includes(EST.papel) ? PONTE.antiga('mesa', 'convites') : PONTE.antiga('record', aba)), foto: () => PONTE.recarrega('votos'), mudou: () => document.dispatchEvent(new CustomEvent('perfil')) };
+    inerte(true); SOM.tocar('abre', .6); document.body.append(v); v.addEventListener('load', () => v.contentWindow && v.contentWindow.focus()); const volto = () => { if (v.contentWindow && v.contentWindow.VOLTA && v.contentWindow.VOLTA()) tira = camada(volto); else fecha() }; tira = camada(volto);
   }
   /* as janelas da tela se abrem como as do sistema: linha no meio que se estende e abre na altura, em cascata */
   const ENCAIXES = new Map();   // o encaixe que cada página pediu da última vez: ao voltar a ela, já começa certo
