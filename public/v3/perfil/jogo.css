@@ -47,3 +47,12 @@ html.alheio,html.alheio body{background:none!important}
 @media (max-width:760px){.mini .bl-m.com.alto{white-space:nowrap}.mini .bl-m.com.alto[data-bal="48"]{padding-right:36px!important;font-size:12.5px}}
 .mini .bl-m.com.alto[data-bal="51"]{padding-right:32px!important}
 @media (max-width:760px) and (max-height:700px){.cl .pc>h3{font-size:15px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.cl .pc .eq{min-width:92px;margin-right:8px;letter-spacing:.05em}.pc-b.t-baloes b,.pc-b.t-baloes strong,.pc-b.t-baloes em{font-size:11px}.pc-b.t-baloes .us{font-size:9px;padding:2px 4px 2px 8px}}
+/* celular: a página leva quantas fileiras couberem (perfil.js, `lota`). Toda moldura é animada: o rodapé já diz isso, e a linha vira espaço para mais peças */
+@media (max-width:760px){.t-molduras small{display:none}.pc-b.t-baloes b{white-space:nowrap;letter-spacing:-.01em}.cl .vira{margin-top:8px}}
+@media (max-width:760px) and (max-height:790px){.cl .mini{padding-block:11px}.cl .pc h3{font-size:16.5px;line-height:1.12}.cl[data-tipo="baloes"] .pc p{white-space:nowrap;font-size:12px;letter-spacing:-.01em}.cl .pc-b.t-baloes{padding-bottom:4px}.cl .t-baloes .bl{height:58px}.cl .mini[data-tipo="baloes"]>p,.cl .mini[data-tipo="combos"]>p{padding-top:3px}.cl .pc-b.t-emblemas .emb{width:60px;height:60px}}
+@media (max-width:760px) and (max-height:700px){.cl .mini{padding-block:7px}.cl .mini .foto{--d:68px}.cl .t-baloes .bl{height:56px}}
+/* a faixa "Em uso" tem lugar próprio embaixo do nome; nomes compridos das bordas ficam longe do contorno */
+@media (max-width:760px){.pc-b.t-molduras{padding-bottom:17px}.pc-b.t-molduras .us{padding:0;font-size:10px;line-height:14px}.pc-b.t-bordas b{font-size:11px;letter-spacing:-.02em}}
+/* rodapé dos balões: a frase cede espaço, o botão não sai da margem */
+@media (max-width:760px){.cl .pc{grid-template-columns:minmax(0,1fr) auto}.cl[data-tipo="baloes"] .pc p{white-space:normal;letter-spacing:0}.cl[data-tipo="baloes"] .pc{column-gap:10px}}
+@media (max-width:760px) and (max-height:790px){.cl[data-tipo="baloes"] .pc p{white-space:nowrap;font-size:11px;letter-spacing:-.02em}.cl[data-tipo="baloes"] .pc .eq{min-width:98px}}
