@@ -32,7 +32,7 @@ const urlFoto = (id: string, em: Date | null, tem: boolean) => (tem ? `/api/arca
 const vitoriasDe = async (id: string, c: Queryable = pool) =>
   Number((await run<{ n: string }>(c, "SELECT count(*) AS n FROM deadly_vote_entries WHERE player_id = $1 AND outcome = 'sobreviveu'", [id]))[0]?.n ?? 0)
 
-/** O banner só vale com 10 vitórias, com a concessão da equipe (direta ou como recompensa) ou para quem tem tudo liberado (Owner e Anfitrião). */
+/** O banner só vale com 5 vitórias, com a concessão da equipe (direta ou como recompensa) ou para quem tem tudo liberado (Owner e Anfitrião). */
 async function bannerDe(id: string, role: string, daEquipe: boolean, c: Queryable = pool) {
   const vitorias = await vitoriasDe(id, c)
   const concedido = daEquipe || (await itemBalance(id, ITEM_BANNER, c)) > 0
@@ -60,10 +60,12 @@ export async function getPerfil(euId: string, pid: string): Promise<PerfilPublic
   if (!eu && !banner.aberto) cartao.banner = -1
   const a = isArcano(p.arcano) ? arcanoInfo(p.arcano) : null
   const ve = (k: keyof CartaoPerfil['ver']) => eu || cartao.ver[k]
+  const cargo = publicCargo(p.role, cartao.cargo)
+  delete cartao.cargo
   return {
     id: p.id,
     nome: p.personagem ?? 'Sem nome',
-    cargo: publicCargo(p.role),
+    cargo,
     foto: urlFoto(p.id, p.avatar_updated_at, p.tem_foto),
     cartao,
     bannerFoto: eu || cartao.banner === -2 ? urlBanner(p.banner_id) : null,
@@ -71,7 +73,7 @@ export async function getPerfil(euId: string, pid: string): Promise<PerfilPublic
     arcano: a && ve('arcano') ? { numero: a.numeral, nome: a.titulo.replace(/^Arcano d(?:a|o|as|os|e) /, ''), chave: p.arcano! } : null,
     desde: ve('desde') ? p.created_at.getTime() : null,
     eu,
-    ...(eu ? { banner } : {}),
+    ...(eu ? { banner, escolheCargo: normalizeCargo(p.role) === 'owner' } : {}),
   }
 }
 
@@ -104,6 +106,7 @@ export async function salvarCartao(id: string, muda: unknown) {
     const era = lerCartao(r.dados)
     const junta = (k: 'pecas' | 'tinge' | 'pos' | 'ver') => ({ ...era[k], ...(m[k] && typeof m[k] === 'object' ? (m[k] as object) : {}) })
     const novo = lerCartao({ ...era, ...m, pecas: junta('pecas'), tinge: junta('tinge'), pos: junta('pos'), ver: junta('ver') })
+    if (normalizeCargo(r.role) !== 'owner') delete novo.cargo
     if (novo.banner !== -1 && novo.banner !== era.banner) {
       if (!(await bannerDe(id, r.role, !!r.banner_em, c)).aberto) throw new RecordError(`O banner abre com ${BANNER_VITORIAS} vitórias em Deadly Vote.`, 403)
       if (novo.banner === -2 && !r.banner_id) throw new RecordError('Envie a imagem primeiro.')

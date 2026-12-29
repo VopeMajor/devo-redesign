@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { pool } from '@/lib/db'
 import { GAMES, type GameId } from './arcade/games'
 import { MIN_WEEK_GAMES, weekKey, weekStartMs } from './arcade/server'
-import { type Ator, autorVisivel, can, publicCargo } from './cargos'
+import { type Ator, autorVisivel, can, publicCargo, seesAllSystems } from './cargos'
 import {
   ASSET_URL_RE,
   CRITERIO_LABEL,
@@ -152,9 +152,9 @@ export async function visuais(idsRaw: string[]): Promise<Visual[]> {
           WHEN p.role IN ('owner', 'admin') AND EXISTS (SELECT 1 FROM item_defs d WHERE d.key = pc.${col} AND d.active) THEN pc.${col}
           WHEN EXISTS (SELECT 1 FROM player_items i JOIN item_defs d ON d.key = i.item_key WHERE i.player_id = p.id AND i.item_key = pc.${col} AND d.active AND ${POSSE_VALIDA}) THEN pc.${col}
      END AS ${col}`
-  const rows = await run<{ id: string; role: string; foto: Date | null; tem_foto: boolean } & Record<CosSlot, string | null>>(
+  const rows = await run<{ id: string; role: string; escolhido: string | null; foto: Date | null; tem_foto: boolean } & Record<CosSlot, string | null>>(
     pool,
-    `SELECT p.id, p.role, p.avatar_updated_at AS foto, p.avatar IS NOT NULL AS tem_foto,
+    `SELECT p.id, p.role, (SELECT k.dados->>'cargo' FROM perfil_cartoes k WHERE k.player_id = p.id) AS escolhido, p.avatar_updated_at AS foto, p.avatar IS NOT NULL AS tem_foto,
             ${(Object.values(SLOT_COL) as string[]).map(valido).join(', ')}
        FROM players p LEFT JOIN player_cosmetics pc ON pc.player_id = p.id
       WHERE p.id = ANY($1::uuid[])`,
@@ -169,7 +169,7 @@ export async function visuais(idsRaw: string[]): Promise<Visual[]> {
     bal: r.balao,
     ef: r.efeito,
     borda: r.borda,
-    anfitriao: publicCargo(r.role) === 'anfitriao',
+    anfitriao: seesAllSystems(publicCargo(r.role, r.escolhido)),
   }))
 }
 

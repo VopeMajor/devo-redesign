@@ -290,6 +290,15 @@ await test('payload público sem cargo de Owner (visuais, chat, miniperfil); Anf
   assert(linha && (linha.role === 'anfitriao' || linha.role === undefined) && !chat.text.includes('"owner"'), `chat: ${JSON.stringify(linha)}`)
   const mp = await j1.get(`/api/arcade?view=profile&pid=${owner.id}`)
   assert(mp.json.role === 'anfitriao' && !mp.text.includes('"owner"'), `miniperfil: ${mp.text.slice(0, 200)}`)
+  // o Owner escolhe que cargo mostrar; os outros não escolhem, e a escolha não aparece para ninguém
+  for (const cargo of ['player', 'dealer', 'owner', 'anfitriao']) {
+    ok200(await owner.req('POST', '/api/perfil', { action: 'salvar', muda: { cargo } }), `owner escolhe ${cargo}`)
+    const cartao = await j1.get(`/api/perfil?pid=${owner.id}`)
+    assert(cartao.json.cargo === cargo && cartao.json.cartao.cargo === undefined, `cartão com ${cargo}: ${cartao.text.slice(0, 200)}`)
+    assert((await j1.get(`/api/arcade?view=profile&pid=${owner.id}`)).json.role === cargo, `miniperfil com ${cargo}`)
+  }
+  ok200(await j1.req('POST', '/api/perfil', { action: 'salvar', muda: { cargo: 'owner' } }), 'jogador manda cargo')
+  assert((await j2.get(`/api/perfil?pid=${j1.id}`)).json.cargo === 'player', 'jogador não escolhe cargo')
 })
 
 await test('catálogo: só o Owner cria/edita; Anfitrião e jogador recebem 403', async () => {

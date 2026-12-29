@@ -16,8 +16,8 @@ export const CARGOS: Cargo[] = ['owner', 'anfitriao', 'dealer', 'player']
 /** Rótulos para telas internas. Nunca use `CARGO_LABEL.owner` em interface pública. */
 export const CARGO_LABEL: Record<Cargo, string> = { owner: 'Owner', anfitriao: 'Anfitrião', dealer: 'Dealer', player: 'Jogador' }
 
-/** Cargo que pode aparecer em payload público: Owner aparece como Anfitrião (decisão do dono, 29/12). */
-export type CargoPublico = Exclude<Cargo, 'owner'>
+/** Cargo que aparece em payload público. O Owner escolhe o seu; sem escolha, aparece como Anfitrião (decisão do dono, 29/12). */
+export type CargoPublico = Cargo
 
 /** Lê qualquer valor (inclusive o antigo 'admin') e devolve um cargo válido. */
 export function normalizeCargo(raw: unknown): Cargo {
@@ -25,10 +25,14 @@ export function normalizeCargo(raw: unknown): Cargo {
   return (CARGOS as unknown[]).includes(raw) ? (raw as Cargo) : 'player'
 }
 
-/** Use em TODO payload público (perfil, miniperfil, ranking, chat, listas de participantes). */
-export function publicCargo(raw: unknown): CargoPublico {
+/**
+ * Use em TODO payload público (perfil, miniperfil, ranking, chat, listas de participantes).
+ * `escolhido` = perfil_cartoes.dados->>'cargo'. Só o Owner escolhe: nos outros cargos o valor é ignorado.
+ */
+export function publicCargo(raw: unknown, escolhido?: unknown): CargoPublico {
   const c = normalizeCargo(raw)
-  return c === 'owner' ? 'anfitriao' : c
+  if (c !== 'owner') return c
+  return (CARGOS as unknown[]).includes(escolhido) ? (escolhido as Cargo) : 'anfitriao'
 }
 
 /** Equipe que opera Deadly Votes. */

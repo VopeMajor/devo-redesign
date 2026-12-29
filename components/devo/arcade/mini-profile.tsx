@@ -21,8 +21,8 @@ export const BORDER_META: Record<BorderTier, { label: string; color: string; glo
   dealer: { label: 'Borda Dealer', color: 'var(--dv-amethyst-text)', glow: '#c2b9ec66' },
 }
 
-// O servidor nunca envia 'owner' aqui (publicCargo em lib/devo/cargos.ts).
-const ROLE_LABEL: Record<string, string> = { player: 'Participante', dealer: 'Dealer', anfitriao: 'Anfitrião' }
+// 'owner' só chega aqui quando o próprio Owner escolhe mostrar (publicCargo em lib/devo/cargos.ts).
+const ROLE_LABEL: Record<string, string> = { player: 'Participante', dealer: 'Dealer', anfitriao: 'Anfitrião', owner: 'Owner' }
 
 const OpenProfileContext = createContext<((pid: string) => void) | null>(null)
 

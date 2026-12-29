@@ -1,9 +1,11 @@
+import { CARGOS, type CargoPublico } from './cargos'
+
 /**
  * O mini perfil (dono, 28/12/2026): sem raridade e sem trava, tudo de graça. Só o banner precisa ser aberto:
- * 10 vitórias em Deadly Vote, ou quando o Owner ou um Anfitrião concede.
+ * 5 vitórias em Deadly Vote (eram 10; mudou em 29/12), ou quando o Owner ou um Anfitrião concede.
  * A arte e os nomes das peças ficam em public/v3/perfil; aqui só o que o servidor confere.
  */
-export const BANNER_VITORIAS = 10
+export const BANNER_VITORIAS = 5
 
 /** Quantas peças há de cada tipo (o número da peça é a posição dela nas listas de public/v3/perfil/pecas.js: só se acrescenta no fim). */
 export const PECAS_PERFIL = { molduras: 69, bordas: 16, nome: 18, emblemas: 26, baloes: 56 } as const
@@ -25,6 +27,8 @@ export type CartaoPerfil = {
   pronomes: string
   sobre: string
   ver: Record<(typeof MOSTRA_PERFIL)[number], boolean>
+  /** O cargo que o Owner escolheu mostrar. Nunca sai para outra pessoa: o que vale em público é PerfilPublico.cargo. */
+  cargo?: CargoPublico
 }
 
 export const CARTAO_PADRAO: CartaoPerfil = {
@@ -65,6 +69,7 @@ export function lerCartao(v: unknown): CartaoPerfil {
     pronomes: limpo(d.pronomes, TEXTOS_PERFIL.pronomes),
     sobre: limpo(d.sobre, TEXTOS_PERFIL.sobre, 10),
     ver: Object.fromEntries(MOSTRA_PERFIL.map((k) => [k, typeof ver[k] === 'boolean' ? ver[k] : CARTAO_PADRAO.ver[k]])) as CartaoPerfil['ver'],
+    ...((CARGOS as unknown[]).includes(d.cargo) ? { cargo: d.cargo as CargoPublico } : {}),
   }
 }
 
@@ -72,7 +77,7 @@ export type PerfilPublico = {
   id: string
   /** Só o nome do personagem: o da conta não sai daqui (pedido do dono, 28/12/2026). */
   nome: string
-  cargo: 'player' | 'dealer' | 'anfitriao'
+  cargo: CargoPublico
   foto: string | null
   cartao: CartaoPerfil
   bannerFoto: string | null
@@ -84,6 +89,8 @@ export type PerfilPublico = {
 export type MeuPerfil = PerfilPublico & {
   /** O banner está aberto? `vitorias` de `precisa`; `concedido` pela equipe. */
   banner: { aberto: boolean; vitorias: number; precisa: number; concedido: boolean }
+  /** Só o Owner escolhe que cargo mostrar. */
+  escolheCargo: boolean
 }
 /** O que aparece ao lado do nome numa conversa. */
 export type VisualPerfil = { id: string; pecas: CartaoPerfil['pecas']; foto: string | null }

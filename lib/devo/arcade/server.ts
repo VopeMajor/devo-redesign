@@ -885,22 +885,25 @@ const CHAT_BOT_LINES = [
   'ninguém passa a bomba como eu',
 ]
 
+/** O cargo que o Owner escolheu mostrar (publicCargo ignora nos outros). */
+const ESCOLHIDO = "(SELECT k.dados->>'cargo' FROM perfil_cartoes k WHERE k.player_id = p.id) AS escolhido"
+
 export async function getChat(channel: string) {
   const now = Date.now()
   // A mesa (canal "lobby") não tem chat próprio: é o registro somente-leitura das falas recentes das partidas.
   if (channel === 'lobby') {
-    const rows = await q<{ id: string; author: string; body: string; created_at: Date; player_id: string | null; role: string | null }>(
-      `SELECT c.id, c.author, c.body, c.created_at, c.player_id, p.role FROM arcade_chat c LEFT JOIN players p ON p.id = c.player_id
+    const rows = await q<{ id: string; author: string; body: string; created_at: Date; player_id: string | null; role: string | null; escolhido: string | null }>(
+      `SELECT c.id, c.author, c.body, c.created_at, c.player_id, p.role, ${ESCOLHIDO} FROM arcade_chat c LEFT JOIN players p ON p.id = c.player_id
        WHERE c.channel LIKE 'match-%' AND c.body NOT LIKE '::%' AND c.created_at > now() - interval '${LIVE_CHAT_MINUTES} minutes'
        ORDER BY c.created_at DESC LIMIT 40`,
     )
     return rows
-      .map((r) => ({ id: String(r.id), author: r.author, body: r.body, at: r.created_at.getTime(), bot: false, pid: r.player_id ?? undefined, role: r.role ? publicCargo(r.role) : undefined }))
+      .map((r) => ({ id: String(r.id), author: r.author, body: r.body, at: r.created_at.getTime(), bot: false, pid: r.player_id ?? undefined, role: r.role ? publicCargo(r.role, r.escolhido) : undefined }))
       .sort((a, b) => a.at - b.at)
   }
   const live = channel.startsWith('match-')
-  const base = 'SELECT c.id, c.author, c.body, c.created_at, c.player_id, p.role FROM arcade_chat c LEFT JOIN players p ON p.id = c.player_id WHERE c.channel = $1'
-  const rows = await q<{ id: string; author: string; body: string; created_at: Date; player_id: string | null; role: string | null }>(
+  const base = `SELECT c.id, c.author, c.body, c.created_at, c.player_id, p.role, ${ESCOLHIDO} FROM arcade_chat c LEFT JOIN players p ON p.id = c.player_id WHERE c.channel = $1`
+  const rows = await q<{ id: string; author: string; body: string; created_at: Date; player_id: string | null; role: string | null; escolhido: string | null }>(
     live
       ? `${base} AND c.created_at > now() - interval '${LIVE_CHAT_MINUTES} minutes' ORDER BY c.created_at DESC LIMIT 60`
       : `${base} ORDER BY c.created_at DESC LIMIT 40`,
@@ -921,7 +924,7 @@ export async function getChat(channel: string) {
       }).filter((m) => m.at <= now)
     : []
   return [
-    ...rows.map((r) => ({ id: String(r.id), author: r.author, body: r.body, at: r.created_at.getTime(), bot: false, pid: r.player_id ?? undefined, role: r.role ? publicCargo(r.role) : undefined })),
+    ...rows.map((r) => ({ id: String(r.id), author: r.author, body: r.body, at: r.created_at.getTime(), bot: false, pid: r.player_id ?? undefined, role: r.role ? publicCargo(r.role, r.escolhido) : undefined })),
     ...virtual,
   ]
     .sort((a, b) => a.at - b.at)
@@ -983,8 +986,8 @@ export type MiniProfile = {
 }
 
 export async function getMiniProfile(viewer: Player, pid: string): Promise<MiniProfile> {
-  const [p] = await q<{ id: string; name: string; role: string; avatar_updated_at: Date | null; has_avatar: boolean }>(
-    "SELECT id, coalesce(nullif(btrim(character_name), ''), 'Sem nome') AS name, role, avatar_updated_at, avatar IS NOT NULL AS has_avatar FROM players WHERE id = $1",
+  const [p] = await q<{ id: string; name: string; role: string; avatar_updated_at: Date | null; has_avatar: boolean; escolhido: string | null }>(
+    `SELECT p.id, coalesce(nullif(btrim(p.character_name), ''), 'Sem nome') AS name, p.role, p.avatar_updated_at, p.avatar IS NOT NULL AS has_avatar, ${ESCOLHIDO} FROM players p WHERE p.id = $1`,
     [pid],
   )
   if (!p) throw new ArcadeError('Jogador não encontrado.', 404)
@@ -1008,9 +1011,9 @@ export async function getMiniProfile(viewer: Player, pid: string): Promise<MiniP
     ).catch(() => []),
   ])
   const rank = board.find((r) => r.isMe)?.rank ?? null
-  // Payload público: o Owner aparece como Anfitrião, com a mesma borda de equipe. Ver lib/devo/cargos.ts.
-  const role = publicCargo(p.role)
-  const staff = role === 'dealer' || role === 'anfitriao'
+  // Payload público: o Owner aparece com o cargo que escolheu (de início, Anfitrião). Ver lib/devo/cargos.ts.
+  const role = publicCargo(p.role, p.escolhido)
+  const staff = role !== 'player'
   const border: BorderTier = staff ? 'dealer' : rank === 1 ? 'ouro' : rank && rank <= 3 ? 'prata' : rank && rank <= 10 ? 'azul' : 'padrao'
   return {
     id: p.id,

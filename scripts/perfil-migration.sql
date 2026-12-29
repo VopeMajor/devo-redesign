@@ -1,11 +1,11 @@
--- O mini perfil (dono, 28/12/2026): tudo é de graça, menos o banner, que abre com 10 vitórias em Deadly Vote
+-- O mini perfil (dono, 28/12/2026): tudo é de graça, menos o banner, que abre com 5 vitórias em Deadly Vote
 -- ou quando o Owner ou um Anfitrião concede. Idempotente: pode rodar de novo sem perder nada. Depende de fundacao.
 
 -- O cartão de cada pessoa: peças em uso, cores, textos e o que mostrar (validado em lib/devo/perfil.ts).
 CREATE TABLE IF NOT EXISTS perfil_cartoes (
   player_id uuid PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
   dados jsonb NOT NULL DEFAULT '{}'::jsonb,
-  -- banner concedido pela equipe, antes das 10 vitórias
+  -- banner concedido pela equipe, antes das 5 vitórias
   banner_por uuid REFERENCES players(id) ON DELETE SET NULL,
   banner_em timestamptz,
   atualizado_em timestamptz NOT NULL DEFAULT now(),
