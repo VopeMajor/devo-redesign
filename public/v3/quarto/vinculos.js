@@ -49,7 +49,7 @@ window.VINCULOS = (() => {
     const n = esc(v.nome);
     return `<article class="vc-cartao" data-npc="${v.npc}" aria-label="${n}"><button class="vc-fav" aria-pressed="${v.favorito}" aria-label="Favorito da semana: ${n}">${ESTRELA}</button><figure><img class="r-${v.npc}" src="${retrato(v.npc)}" alt="" draggable="false"></figure>${selo(v.classe)}<h3>${n}</h3><button class="vc-cls" aria-label="Classe ${v.classe}. Ver a tabela das classes"><span>Classe <b>${v.classe}</b></span></button></article>`;
   }
-  const RARO = { A: 'Só com decoração especial', S: 'Não vem por sorteio' };
+  const RARO = { A: 'Via critério especial', S: '???' };
   const tabela = cs => `<section class="vc-tab" aria-label="Tabela das classes"><div class="vc-expl"><h3 tabindex="-1">As classes</h3><p class="curta">Classe mais alta: mais Essências, visita mais rara.</p><p>Quanto mais alta a classe, mais Essências o vínculo pede e mais rara é a visita.</p></div><table><thead><tr><th scope="col">Classe</th><th scope="col">Essências</th><th scope="col">Chance<span class="de"> de visita</span></th></tr></thead><tbody>${cs.map(c => `<tr><th scope="row">${selo(c.id)}<span class="so-leitor">Classe ${c.id}</span></th><td>${c.vezes ? `${c.vezes}×` : '<span class="nd" aria-hidden="true">?</span><span class="so-leitor">Ainda não se sabe</span>'}</td><td>${c.chance ? `${c.chance}%` : `<small class="obs">${RARO[c.id] || ''}</small>`}</td></tr>`).join('')}</tbody></table></section>`;
 
   /* ---------- o telefone ---------- */

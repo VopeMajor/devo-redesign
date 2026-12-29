@@ -194,6 +194,8 @@ await test('cadastro das contas de teste (save com a Sala de Jogos revelada)', a
     const r = await S[k].post('/api/save', save())
     assert(r.status === 200, `save de ${k}: ${r.status}`)
   }
+  // a conta e o personagem têm nomes diferentes: só o do personagem pode sair (P e Q têm personagens de mesmo nome)
+  for (const k of CONTAS) await q('UPDATE players SET character_name = $2 WHERE id = $1', [S[k].id, k === 'p' || k === 'q' ? `Gemeo ${sfx}` : `Persona ${k}`])
   const [{ n }] = await q("SELECT count(*)::int AS n FROM player_saves WHERE player_id = ANY($1) AND (data->>'arcadeUnlocked')::boolean", [CONTAS.map((k) => S[k].id)])
   assert(n === CONTAS.length, `todas com arcadeUnlocked (veio ${n})`)
   const d = await S.a.view('dashboard')
@@ -575,6 +577,127 @@ await test('apostas: confronto já decidido recusa; aposta cobrada uma vez (repe
     assert(m === 0, 'nenhuma aposta gravada no confronto decidido')
   } finally {
     await cancelarEvento(ev)
+  }
+})
+
+/* ------------------------------------------------------------- Só o nome do personagem é público */
+const vaza = (texto) => CONTAS.filter((k) => texto.includes(S[k].name))
+await test('nome da conta não sai: sala, painel, ranking, chat e apostas mostram só o personagem', async () => {
+  const { roomId, viewB } = await parear(A, B, 'chess')
+  assert(viewB.me.name === 'Persona b' && viewB.opponent.name === 'Persona a', `sala: ${JSON.stringify([viewB.me, viewB.opponent])}`)
+  await A.arcade('chat', { channel: `room:${roomId}`, body: 'oi' })
+  await A.arcade('leave', { roomId })
+  const ev = await criarEvento({ opens: -7200, closes: -3600, starts: -600, ends: 7200, locked: true })
+  try {
+    const [duel] = await q('INSERT INTO arcade_duels (event_id, slot, a_name, b_name, a_rating, b_rating) VALUES ($1, 1, $2, $3, 1000, 1000) RETURNING id', [ev, P.name, Q.name])
+    const board = await X.view('bets')
+    assert(board.text.includes(`Gemeo ${sfx} II`), 'personagens de mesmo nome se distinguem no confronto')
+    const r = await X.arcade('bet', { duelId: duel.id, pick: `Gemeo ${sfx} II`, amount: 10 })
+    assert(r.status === 200, `aposta pelo nome do personagem: ${r.status} ${r.text.slice(0, 200)}`)
+    const [g] = await q('SELECT pick_name FROM arcade_bets WHERE duel_id = $1', [duel.id])
+    assert(g.pick_name === Q.name, `a aposta caiu em quem foi escolhido (${g.pick_name})`)
+    for (const v of ['/api/arcade?view=dashboard', '/api/arcade?view=bets', '/api/arcade?view=stats', `/api/arcade?view=event&id=${ev}`, '/api/arcade?view=chat&channel=lobby', '/api/ranking', '/api/record']) {
+      const t = await X.get(v)
+      assert(!vaza(t.text).length, `${v} mostra o nome da conta de: ${vaza(t.text)}`)
+    }
+  } finally {
+    await cancelarEvento(ev)
+  }
+})
+await test('na Mesa, o Dealer não recebe o nome da conta; o Anfitrião recebe', async () => {
+  try {
+    await q("UPDATE players SET role = 'anfitriao' WHERE id = $1", [Y.id])
+    await q("UPDATE players SET role = 'dealer', supervisor_id = $2 WHERE id = $1", [T.id, Y.id])
+    for (const v of ['/api/staff?view=pessoas', '/api/staff?view=recompensas', '/api/record?view=staff']) {
+      const t = await T.get(v)
+      assert(t.status === 200, `${v}: ${t.status} ${t.text.slice(0, 160)}`)
+      assert(!vaza(t.text.replaceAll(T.name, '')).length, `${v} mostra ao Dealer a conta de: ${vaza(t.text)}`)
+    }
+    const lista = await T.get(`/api/staff?view=jogadores&q=${encodeURIComponent(P.name)}`)
+    assert(lista.status === 403 || !vaza(lista.text).length, `a lista de jogadores mostra ao Dealer: ${lista.text.slice(0, 200)}`)
+    await q("UPDATE players SET role = 'anfitriao', supervisor_id = NULL WHERE id = $1", [T.id])
+    const t = await T.get(`/api/staff?view=jogadores&q=${encodeURIComponent(P.name)}`)
+    assert(t.text.includes(P.name) && (await T.get('/api/staff?view=pessoas')).text.includes(`Gemeo ${sfx}`), `o Anfitrião vê a conta e o personagem: ${t.status} ${t.text.slice(0, 300)}`)
+  } finally {
+    await q("UPDATE players SET role = 'player', supervisor_id = NULL WHERE id = ANY($1)", [[T.id, Y.id]])
+  }
+})
+
+/* ------------------------------------------------------------- Quem cai não segura o outro */
+const caiHa = (roomId, lado, seg) => q(`UPDATE arcade_rooms SET ${lado}_seen = now() - ($2::int * interval '1 second') WHERE id = $1`, [roomId, seg])
+await test('queda: o outro é avisado, com o prazo, e o aviso some quando a pessoa volta', async () => {
+  const { roomId } = await parear(C, D, 'chess')
+  try {
+    await iniciadaHa(roomId, 60)
+    await caiHa(roomId, 'a', 10)
+    let v = await D.arcade('room', { roomId })
+    assert(v.json.status === 'active' && v.json.oppFora > 30_000 && v.json.oppFora <= 35_000, `faltam uns 35 s (${v.json.oppFora})`)
+    await C.arcade('room', { roomId })
+    v = await D.arcade('room', { roomId })
+    assert(v.json.oppFora === null, `voltou (${v.json.oppFora})`)
+    await caiHa(roomId, 'a', 46)
+    v = await D.arcade('room', { roomId })
+    assert(v.json.status === 'finished' && v.json.finish.result === 'win', `vitória de quem ficou (${v.json.status})`)
+  } finally {
+    await D.arcade('leave', { roomId })
+  }
+})
+await test('queda no Blefe: a vez de quem caiu passa em segundos; a de quem está presente espera os 25 s', async () => {
+  const { roomId } = await parear(E, F, 'bluff')
+  try {
+    await iniciadaHa(roomId, 60)
+    await q("UPDATE arcade_rooms SET state = state || jsonb_build_object('turn', 'a', 'turnAt', $2::bigint, 'holdUntil', $2::bigint) WHERE id = $1", [roomId, Date.now() - 6000])
+    await caiHa(roomId, 'a', 1)
+    let v = await F.arcade('room', { roomId })
+    assert(v.json.state.turn === 'a', 'presente há 1 s: ainda é a vez dele')
+    await caiHa(roomId, 'a', 8)
+    v = await F.arcade('room', { roomId })
+    assert(v.json.state.turn === 'b' && v.json.status === 'active', `a mesa andou (${v.json.state.turn})`)
+  } finally {
+    await F.arcade('leave', { roomId })
+  }
+})
+await test('queda na Bomba Quente: quem caiu corre sozinho, e dá para passar a bomba mesmo sem posição dele', async () => {
+  const { roomId } = await parear(G, H, 'hot-bomb')
+  const rodada = (dono) => q("UPDATE arcade_rooms SET a_live = NULL, state = state || jsonb_build_object('holder', $2::text, 'passAt', $3::bigint, 'comeca', $3::bigint, 'explodeAt', $4::bigint) WHERE id = $1", [roomId, dono, Date.now() - 5000, Date.now() + 60_000])
+  try {
+    await iniciadaHa(roomId, 60)
+    await caiHa(roomId, 'a', 1)
+    await rodada('b')
+    let v = await H.arcade('room', { roomId, act: { type: 'tag', x: -4, y: 3 } })
+    assert(v.json.state.holder === 'a', 'passou a quem ainda não tinha mandado posição')
+    await caiHa(roomId, 'a', 6)
+    const onde = []
+    for (let i = 0; i < 40 && (await sala(roomId)).state.holder === 'a'; i++) {
+      v = await H.arcade('room', { roomId, act: { type: 'pos', x: 4, y: 3, h: 0 } })
+      onde.push(v.json.oppLive)
+      await sleep(120)
+    }
+    assert(onde.some((o) => o && o.x > -3), `correu atrás (${JSON.stringify(onde.at(-1))})`)
+    assert((await sala(roomId)).state.holder === 'b', 'e devolveu a bomba')
+    // sem a bomba, foge e nunca sai da plataforma
+    for (let i = 0; i < 12; i++) {
+      v = await H.arcade('room', { roomId, act: { type: 'pos', x: v.json.oppLive.x, y: v.json.oppLive.y, h: 0 } })
+      assert(Math.hypot(v.json.oppLive.x, v.json.oppLive.y) <= 9.01, 'dentro da plataforma')
+      await sleep(100)
+    }
+  } finally {
+    await H.arcade('leave', { roomId })
+  }
+})
+await test('queda no meio de um pedido: a sala trancada se solta sozinha em 3 s', async () => {
+  const { roomId } = await parear(A, B, 'chess')
+  const preso = await db.connect()
+  preso.on('error', () => {})
+  try {
+    await preso.query("BEGIN; SET LOCAL idle_in_transaction_session_timeout = '3s'")
+    await preso.query('SELECT 1 FROM arcade_rooms WHERE id = $1 FOR UPDATE', [roomId])
+    const t = Date.now()
+    const v = await B.arcade('room', { roomId })
+    assert(v.status === 200 && Date.now() - t < 6000, `respondeu em ${Date.now() - t} ms (${v.status})`)
+  } finally {
+    preso.release(new Error('solta'))
+    await B.arcade('leave', { roomId })
   }
 })
 

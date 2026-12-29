@@ -117,6 +117,8 @@ await test('regras puras: chances somam até 100, níveis por classe, limites da
   const p = (id) => PRESENTES.find((y) => y.id === id)
   assert(encaixe('galo', p('maca-vermelha')) === 'normal' && encaixe('herdeiro', p('maca-vermelha')) === 'incompativel' && encaixe('herdeiro', p('notas-fiscais')) === 'perfeito' && encaixe('galo', p('notas-fiscais')) === null && encaixe('galo', p('caneta-de-ouro')) === 'normal', 'encaixe dos presentes')
   assert(lerRegras({ precos: { basico: -3 }, negativos: [1, 2, 3] }).precos.basico === R.precos.basico, 'config torta usa o padrão')
+  assert(naForma('[Galo encara o jogador.]', 'a') === '[Galo encara a jogadora.]' && naForma('[Galo encara o jogador.]', 'o').includes('o jogador'), 'o jogador / a jogadora')
+  for (const f of ['o', 'a']) assert(!/\([ao]\)|\(sua\)|\/sua/.test(naForma(JSON.stringify(FALAS), f)), `sobrou forma dupla em ${f}: ${(naForma(JSON.stringify(FALAS), f).match(/.{12}(\([ao]\)|\(sua\)|\/sua)/) || [])[0]}`)
   assert(naForma('Tsk, bastardo(a). Seu/sua… seu(sua) irmã(o) um(a) perdedor(a)', 'a') === 'Tsk, bastarda. Sua… sua irmã uma perdedora', naForma('Tsk, bastardo(a). Seu/sua… seu(sua) irmã(o) um(a) perdedor(a)', 'a'))
 })
 

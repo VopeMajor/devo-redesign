@@ -1,3 +1,4 @@
+import { nomesDaMesa } from '@/lib/devo/nomes-server'
 import { getCurrentPlayer } from '@/app/actions/player'
 import {
   applyVoteResults,
@@ -41,7 +42,7 @@ export async function GET(req: Request) {
   if (!player) return Response.json({ ok: false, error: 'Sessão ausente.' }, { status: 401 })
   try {
     // ?view=staff → Mesa do Dealer (todos os votos com inscritos); exige Dealer/Admin.
-    if (new URL(req.url).searchParams.get('view') === 'staff') return Response.json(await getStaffBoard(player.id))
+    if (new URL(req.url).searchParams.get('view') === 'staff') return Response.json(await nomesDaMesa(player.id, await getStaffBoard(player.id)))
     return Response.json(await getRecord(player.id))
   } catch (err) {
     return fail(err)

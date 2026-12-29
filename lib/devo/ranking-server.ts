@@ -1,4 +1,5 @@
 import 'server-only'
+import { personagemSql } from './nomes-server'
 import { pool } from '@/lib/db'
 import { recordIdFor } from './deadly-votes'
 import { run } from './fundacao-db'
@@ -34,8 +35,8 @@ async function tabela(cat: Categoria, t: Temporada): Promise<Linha[]> {
   // o Tempo é mostrado em horas cheias: quem ainda não fez uma hora não aparece
   const rows = await run<{ pid: string; nome: string | null; v: string }>(
     pool,
-    `SELECT x.pid, p.name AS nome, x.v FROM (${CONTAS[cat]}) x JOIN players p ON p.id = x.pid
-      WHERE NOT p.is_test AND x.v >= ${cat === 'tempo' ? 3_600_000 : 1} ORDER BY x.v DESC, x.em, p.name, x.pid`,
+    `SELECT x.pid, ${personagemSql()} AS nome, x.v FROM (${CONTAS[cat]}) x JOIN players p ON p.id = x.pid
+      WHERE NOT p.is_test AND x.v >= ${cat === 'tempo' ? 3_600_000 : 1} ORDER BY x.v DESC, x.em, x.pid`,
     [new Date(t.comeca), new Date(t.acaba)],
   )
   return rows.map((r) => ({ pid: r.pid, nome: r.nome ?? 'Sem nome', v: cat === 'tempo' ? Math.floor(Number(r.v) / 3_600_000) : Number(r.v) }))
@@ -69,7 +70,7 @@ export async function getRanking(playerId: string) {
   )
   // a própria pessoa sempre vem, mesmo sem registro: a placa dela mostra a foto
   if (!pessoas[playerId]) {
-    const [p] = await run<{ nome: string | null }>(pool, 'SELECT name AS nome FROM players WHERE id = $1', [playerId])
+    const [p] = await run<{ nome: string | null }>(pool, `SELECT ${personagemSql()} AS nome FROM players p WHERE p.id = $1`, [playerId])
     poe({ pid: playerId, nome: p?.nome ?? 'Sem nome' })
   }
   const fotos = await run<{ id: string; em: Date | null }>(pool, 'SELECT id, avatar_updated_at AS em FROM players WHERE id = ANY($1) AND avatar IS NOT NULL', [Object.keys(pessoas)])

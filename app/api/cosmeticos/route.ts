@@ -1,3 +1,4 @@
+import { nomesDaMesa } from '@/lib/devo/nomes-server'
 import { getCurrentPlayer } from '@/app/actions/player'
 import {
   adminCatalogo,
@@ -77,7 +78,7 @@ export async function GET(req: Request) {
       case 'posse':
         return Response.json(await possePessoa(player.id, p('jogador') ?? ''))
       case 'planos':
-        return Response.json(await listarPlanos(player.id))
+        return Response.json(await nomesDaMesa(player.id, await listarPlanos(player.id)))
       default:
         return Response.json({ ok: false, error: 'Visão desconhecida.' }, { status: 400 })
     }

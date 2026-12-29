@@ -564,3 +564,27 @@ html[data-tema="claro"] .t-mensagens .conv .palco svg.quadro{filter:drop-shadow(
 @media (min-width:1001px) and (max-height:830px){.t-mensagens .conv{padding-bottom:44px}.t-mensagens .conv .pe{padding-right:38px}.t-mensagens .opcoes .fim{font-size:15px}.t-mensagens .linha-msg{padding-bottom:26px}.t-mensagens .canais .trancado p span{display:none}}
 @media (min-width:761px) and (max-width:1000px){.t-mensagens .linha-msg .eu .quem{letter-spacing:.06em;white-space:nowrap}}
 @media (min-width:1001px) and (max-height:760px){.t-mensagens .conv .topo .k{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.t-mensagens .conv{grid-template-rows:84px minmax(0,1fr) auto}.t-mensagens .conv .palco,.t-mensagens .conv .palco>.cx{height:clamp(150px,calc(100dvh - 494px),330px)}}
+
+/* 29/12: balões menores. Quem fala só se apresenta uma vez; as falas seguintes dele entram sem o cabeçalho, só com a hora */
+.t-mensagens .linha-msg{gap:8px}
+.t-mensagens .linha-msg .ele .placa{padding:2px 26px 11px;width:fit-content;min-width:min(300px,100%)}
+.t-mensagens .linha-msg .cabec{padding:6px 0 4px;margin-bottom:5px}
+.t-mensagens .linha-msg .cabec .ex{width:18px;height:18px}
+.t-mensagens .linha-msg .ele .placa .orn{--os:32px}
+.t-mensagens .linha-msg .ele .placa p{font-size:16px;line-height:1.38}
+.t-mensagens .linha-msg .ele+.ele .placa{padding:8px 60px 9px 22px;min-width:0}
+.t-mensagens .linha-msg .ele+.ele .placa::before{display:none}
+.t-mensagens .linha-msg .ele+.ele .placa .orn{--os:18px}
+.t-mensagens .linha-msg .ele+.ele .cabec{position:absolute;right:14px;bottom:8px;margin:0;padding:0;border:0;font-size:0;letter-spacing:0}
+.t-mensagens .linha-msg .ele+.ele .cabec time{font-size:11px}
+.t-mensagens .linha-msg .ele+.ele .cabec>:not(time){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.t-mensagens .linha-msg .eu .placa{padding:6px 16px 7px 22px}
+.t-mensagens .linha-msg .eu .quem{margin-bottom:1px;font-size:11px}
+.t-mensagens .linha-msg .eu p{font-size:15px;line-height:1.35}
+@media (max-width:760px){
+  .t-mensagens .linha-msg{padding-top:12px}
+  .t-mensagens .linha-msg .ele .placa{padding:2px 18px 9px;min-width:min(240px,100%)}
+  .t-mensagens .linha-msg .ele+.ele .placa{padding:7px 54px 8px 16px}
+  .t-mensagens .linha-msg .cabec{letter-spacing:.14em}
+  .t-mensagens .linha-msg.rolou{-webkit-mask:linear-gradient(transparent 0 8px,#000 26px);mask:linear-gradient(transparent 0 8px,#000 26px)}
+}

@@ -40,7 +40,7 @@ window.VISITA_NOITE = (() => {
     { g: 'Aqui é o Galo. Tipo Galo Capone! Cheguei pra fazer você pirar de novo, sacou?', pose: 'confiante' },
     { g: 'Dessa vez, eu vim ensinar uma coisa. Mas não é pra você.', pose: 'piscadela' },
     { id: 'para-quem', esc: ['Não é para mim?', 'Não sei se entendi.', 'Outra pessoa...?'] },
-    { g: 'Shhh... Cala a boquinha. Já vai começar. Deixa o mano ou a mana aí se concentrar.', pose: 'malicia' },
+    { g: 'Shhh... Cala a boquinha. Já vai começar. Deixa {o mano|a mana} aí se concentrar.', pose: 'malicia' },
     { palco: 'luzPisca', n: 'A luz pisca.' },
     { sis: { titulo: 'Sistema de Karma', pars: [
       'O Karma representa as consequências das ações de um indivíduo sobre o mundo, como uma espécie de ressonância moral. No mundo comum, há quem acredite em sua existência e quem a considere mera superstição. Para um Record, entretanto, o Karma é uma força objetivamente difícil de ignorar, pois existem evidências claras de que ele realmente existe.',

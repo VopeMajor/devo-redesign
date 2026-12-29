@@ -1,5 +1,5 @@
 import type { PoolClient } from 'pg'
-import { pool } from '@/lib/db'
+import { ateOFim, pool } from '@/lib/db'
 import { publicCargo } from '../cargos'
 import { karmaDaPartida } from '../conflito-server'
 import { anotaTempo } from '../temporada-server'
@@ -59,18 +59,25 @@ export async function q<T = Row>(text: string, params: unknown[] = [], client?: 
   return res.rows as T[]
 }
 
-export async function tx<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {
+export function tx<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {
+  return ateOFim(transacao(fn))
+}
+
+async function transacao<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {
   const c = await pool.connect()
+  let quebrou: Error | undefined
   try {
-    await c.query('BEGIN')
+    // se este pedido morrer no caminho, o banco solta a linha em 3 s: a queda de um não segura a sala do outro
+    await c.query("BEGIN; SET LOCAL idle_in_transaction_session_timeout = '3s'")
     const out = await fn(c)
     await c.query('COMMIT')
     return out
   } catch (err) {
-    await c.query('ROLLBACK')
+    // conexão perdida: o ROLLBACK também falha, e ela não volta para o uso
+    await c.query('ROLLBACK').catch((e: Error) => (quebrou = e))
     throw err
   } finally {
-    c.release()
+    c.release(quebrou)
   }
 }
 

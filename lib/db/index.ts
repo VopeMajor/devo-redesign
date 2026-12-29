@@ -93,5 +93,15 @@ function facade<T extends object>(proto: object, resolve: () => T): T {
   })
 }
 
+/**
+ * Leva o trabalho até o fim mesmo que o aparelho de quem pediu caia: sem isto o Worker para no meio, e a transação
+ * aberta deixa a linha da sala trancada para o outro jogador.
+ */
+export function ateOFim<T>(p: Promise<T>): Promise<T> {
+  const ctx = cloudflareRequest()?.ctx as { waitUntil?: (p: Promise<unknown>) => void } | undefined
+  ctx?.waitUntil?.(p.catch(() => {}))
+  return p
+}
+
 export const pool: Pool = facade<Pool>(Pool.prototype, getPool)
 export const db: Db = facade<Db>(Object.prototype, getDb)

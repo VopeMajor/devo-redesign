@@ -164,10 +164,11 @@ export function bluffPass(s: BluffState, side: Side, now: number, auto = false) 
 }
 
 /** Jogada automática quando o tempo do turno acaba: descarta uma carta (a verdadeira, se tiver). */
-export function bluffTimeout(s: BluffState, now: number) {
-  if (s.winner !== null || now < Math.max(s.turnAt, s.holdUntil) + BLUFF_TURN_MS + BLUFF_GRACE_MS) return false
+/** `prazo` menor: quem caiu não faz o outro esperar os 25 s da vez. */
+export function bluffTimeout(s: BluffState, now: number, prazo = BLUFF_TURN_MS) {
+  if (s.winner !== null || now < Math.max(s.turnAt, s.holdUntil) + prazo + BLUFF_GRACE_MS) return false
   const side = s.turn
-  const at = Math.max(s.turnAt, s.holdUntil) + BLUFF_TURN_MS
+  const at = Math.max(s.turnAt, s.holdUntil) + prazo
   if (bluffPending(s)) return bluffPass(s, side, at, true)
   const hand = s.hands[side]
   const pick = hand.find((c) => c.r === s.rk) ?? farthest(hand, s.rk)

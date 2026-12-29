@@ -25,21 +25,21 @@
 
   /* ---------- a sala: uma consulta a cada `ms`, com o que o jogo tiver para contar; `ja()` manda na hora ----------
      `bate()` devolve a ação do momento; `chega(sala)` recebe só a resposta mais nova; `cai(on)` avisa que a conexão foi ou voltou; `some()`, que a sala não existe mais. */
-  function sala({ ms = 500, bate, chega, cai, some }) {
-    let vez = 0, valeu = 0, fim = false, fora = false, desvio = D.desvio, preso = false, t = 0, sumiu = 0, hora = 0, tc = 0;
+  function sala({ ms = 500, bate, chega, cai, some, falta }) {
+    let vez = 0, valeu = 0, fim = false, fora = false, desvio = D.desvio, preso = false, t = 0, sumiu = 0, hora = 0, tc = 0, abertos = 0, dito = '';
     const base = Date.now() - performance.now(), agora = () => performance.now() + base + desvio;
-    /* um tropeço só não é queda: avisa depois de 0,8 s sem resposta boa */
-    const caiu = on => { if (on) { if (!fora && !tc) tc = setTimeout(() => { tc = 0; if (!fim) { fora = true; cai(true) } }, navigator.onLine === false ? 0 : 800) } else { clearTimeout(tc); tc = 0; if (fora) { fora = false; cai(false) } } };
+    /* um tropeço só não é queda: avisa depois de 2,5 s sem resposta boa */
+    const caiu = on => { if (on) { if (!fora && !tc) tc = setTimeout(() => { tc = 0; if (!fim) { fora = true; cai(true) } }, navigator.onLine === false ? 0 : 2500) } else { clearTimeout(tc); tc = 0; if (fora) { fora = false; cai(false) } } };
     async function manda() {
-      const n = ++vez; let act; try { act = bate() } catch (e) { console.error(e) }
+      const n = ++vez; abertos++; let act; try { act = bate() } catch (e) { console.error(e) }
       try {
-        const r = await pede('/api/arcade', { action: 'room', roomId: D.sala, act }); if (r.finish && r.finish.timeDeltaMs) FORA.credita(r.finish.timeDeltaMs); if (fim) return; sumiu = 0;
+        const r = await pede('/api/arcade', { action: 'room', roomId: D.sala, act }, 6000); if (r.finish && r.finish.timeDeltaMs) FORA.credita(r.finish.timeDeltaMs); if (fim) return; sumiu = 0;
         /* o relógio: antes da largada vale a resposta que chegou mais depressa; depois só anda para a frente, se o aparelho dormiu. Resposta lenta o faria voltar */
         const d = r.serverNow - (performance.now() + base); if (preso ? d - desvio > 1500 : d > desvio) desvio = d;
-        caiu(navigator.onLine === false); /* dois pedidos podem se cruzar no caminho: vale a ordem em que o servidor respondeu */ if (r.serverNow < hora) return; hora = r.serverNow; valeu = Math.max(valeu, n); if (r.status === 'finished' || r.status === 'cancelled') { fim = true; clearTimeout(t) } if (r.status === 'cancelled') return some(); chega(r);
-      } catch (e) { if (fim) return; if (e.status === 404 || e.status === 403 || e.status === 401) { if (++sumiu > 2) { fim = true; clearTimeout(t); return some() } } if (n >= valeu) caiu(true) }
+        caiu(navigator.onLine === false); /* dois pedidos podem se cruzar no caminho: vale a ordem em que o servidor respondeu */ if (r.serverNow < hora) return; hora = r.serverNow; valeu = Math.max(valeu, n); if (r.status === 'finished' || r.status === 'cancelled') { fim = true; clearTimeout(t) } if (r.status === 'cancelled') return some(); chega(r); const s = r.status === 'active' && r.oppFora != null ? Math.ceil(r.oppFora / 1000) : 0, f = s ? `${NOME} caiu. Se não voltar em ${s} s, a vitória é sua.` : ''; if (falta && f !== dito) { const novo = !dito !== !f; dito = f; falta(f, novo) }
+      } catch (e) { if (fim) return; if (e.status === 404 || e.status === 403 || e.status === 401) { if (++sumiu > 2) { fim = true; clearTimeout(t); return some() } } if (n >= valeu) caiu(true) } finally { abertos-- }
     }
-    const gira = () => { if (fim) return; const q = performance.now(); manda().finally(() => { if (!fim) t = setTimeout(gira, Math.max(60, ms - (performance.now() - q))) }) };
+    const gira = () => { if (fim) return; if (abertos > 2) return void (t = setTimeout(gira, 300)); const q = performance.now(); /* resposta presa na rede não segura as seguintes: passado 1,2 s, pergunta de novo (até três ao mesmo tempo) */ Promise.race([manda(), new Promise(ok => setTimeout(ok, 1200))]).finally(() => { if (!fim) t = setTimeout(gira, Math.max(60, ms - (performance.now() - q))) }) };
     const rede = () => { if (navigator.onLine === false) caiu(true); else manda() }, viu = () => { if (!document.hidden && !fim) manda() }; addEventListener('online', rede); addEventListener('offline', rede); document.addEventListener('visibilitychange', viu); gira();
     return { agora, ja: () => { if (!fim) manda() }, firma: () => { preso = true }, para: () => { fim = true; clearTimeout(t) }, get acabou() { return fim } };
   }
@@ -50,7 +50,7 @@
     async function busca() {
       try {
         const { messages } = await pede(url); if (!vivo) return;
-        for (const m of messages) { if (vistos.has(m.id)) continue; vistos.add(m.id); const meu = m.author === eu(); if (m.body.startsWith('::')) { if (!primeira && !meu) reage(m.body.slice(2)); continue } if (meu) { const i = minhas.indexOf(m.body); if (i >= 0) { minhas.splice(i, 1); continue } } chega(meu ? 'Você' : m.author, m.body, meu, primeira) }
+        for (const m of messages) { if (vistos.has(m.id)) continue; vistos.add(m.id); const meu = m.author === eu() && (!m.pid || m.pid !== D.pid); if (m.body.startsWith('::')) { if (!primeira && !meu) reage(m.body.slice(2)); continue } if (meu) { const i = minhas.indexOf(m.body); if (i >= 0) { minhas.splice(i, 1); continue } } chega(meu ? 'Você' : m.author, m.body, meu, primeira) }
         primeira = false;
       } catch { } if (vivo) t = setTimeout(busca, document.hidden ? 8000 : 2200);
     }
@@ -61,7 +61,7 @@
   let pfV = null;
   function perfil(pid) {
     if (pfV || !pid) return; const volta = document.activeElement, v = pfV = document.createElement('iframe'), J = document.getElementById('mesa'); let tema = 'claro'; try { tema = localStorage.getItem('devo-sis-tema') || tema } catch { }
-    const fecha = () => { if (pfV !== v) return; pfV = null; J.inert = false; SOM.tocar('fecha', .6); v.classList.add('sai'); setTimeout(() => v.remove(), calmo.matches ? 0 : 180); (volta && volta.isConnected ? volta : J).focus({ preventScroll: true }) };
+    const fecha = () => { if (pfV !== v) return; pfV = null; J.inert = false; SOM.tocar('fecha', .6); v.classList.add('sai'); setTimeout(() => v.remove(), calmo.matches ? 0 : 180); (volta && volta.isConnected && !volta.closest('[inert]') ? volta : J.querySelector('[role=dialog]') || J).focus({ preventScroll: true }) };
     v.className = 'pf-quadro'; v.title = 'Perfil de jogador'; v.src = `/v3/perfil?tema=${tema === 'escuro' ? 'escuro' : 'claro'}&pid=${encodeURIComponent(pid)}`; window.PERFIL_FORA = { som: SOM, fecha }; perfil.fecha = fecha;
     J.inert = true; SOM.tocar('abre', .6); document.body.append(v); v.addEventListener('load', () => v.contentWindow && v.contentWindow.focus());
   }

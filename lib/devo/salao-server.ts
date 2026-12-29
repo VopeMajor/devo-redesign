@@ -1,4 +1,5 @@
 import 'server-only'
+import { personagemSql } from './nomes-server'
 import { randomUUID } from 'node:crypto'
 import type { PoolClient } from 'pg'
 import { pool } from '@/lib/db'
@@ -300,7 +301,7 @@ type LoteRow = {
 const LOTE_SELECT = `
   SELECT l.id, l.numero, l.seller_id, l.card_id, l.card_rarity, l.contrato, l.status, l.edicao, l.lance_minimo, l.incremento,
          l.valor_final, l.repasse, l.vencedor_id, l.taxa_divulgacao, l.comissao_pct, l.nota, l.created_at,
-         coalesce(nullif(p.character_name, ''), p.name) AS vendedor,
+         ${personagemSql()} AS vendedor,
          top.valor AS maior, top.player_id AS maior_de,
          (SELECT count(*) FROM salao_lances x WHERE x.lote_id = l.id) AS n_lances,
          (SELECT max(valor) FROM salao_lances x WHERE x.lote_id = l.id AND x.player_id = $1) AS meu_lance
@@ -352,7 +353,7 @@ type OfertaRow = {
 
 const OFERTA_SELECT = `
   SELECT o.id, o.seller_id, o.card_id, o.card_rarity, o.preco, o.status, o.comprador_id, o.repasse, o.created_at,
-         coalesce(nullif(p.character_name, ''), p.name) AS vendedor
+         ${personagemSql()} AS vendedor
     FROM salao_mercado o JOIN players p ON p.id = o.seller_id`
 
 function oferta(r: OfertaRow, me: string): SalaoOferta {
@@ -386,7 +387,7 @@ type AnuncioRow = {
 
 const ANUNCIO_SELECT = `
   SELECT a.id, a.autor_id, a.tipo, a.titulo, a.texto, a.corporacao, a.custo, a.status, a.created_at, a.expira_at,
-         coalesce(nullif(p.character_name, ''), p.name) AS autor
+         ${personagemSql()} AS autor
     FROM salao_anuncios a LEFT JOIN players p ON p.id = a.autor_id`
 
 function anuncio(r: AnuncioRow, me: string): SalaoAnuncio {

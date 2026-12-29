@@ -24,7 +24,7 @@ html[data-tema="claro"] .ar-aro{background:linear-gradient(150deg,#6d675d,#42404
 .lamina{position:absolute;left:50%;top:50%;width:9.4%;aspect-ratio:985/1514;margin:-7.22% 0 0 -4.7%;padding:0;transform:rotate(var(--a)) translateY(calc(var(--raio,280px) * -1))}
 .lamina::after{content:"";position:absolute;inset:-6px -5px}
 .lamina .ct{transition:transform .3s var(--ease),filter .3s;filter:drop-shadow(0 4px 5px rgba(0,0,0,.45))}
-.lamina.velado .ct .fg{filter:grayscale(1) brightness(1.02) contrast(1.08);opacity:.8}.lamina.velado .ct::before{background:radial-gradient(72% 52% at 50% 44%,#38373a,#212124 70%)}.lamina.velado .ct .ml{filter:brightness(.92) saturate(.6)}
+.lamina .ct .fg{left:6%;width:88%;top:11%;height:72%;filter:brightness(1.3) contrast(1.06)}.lamina.velado .ct .fg{filter:grayscale(1) brightness(1.5) contrast(1.05);opacity:.92}.lamina.velado .ct::before{background:radial-gradient(72% 52% at 50% 44%,#38373a,#212124 70%)}.lamina.velado .ct .ml{filter:brightness(.92) saturate(.6)}
 .lamina.seu .ct{filter:drop-shadow(0 0 5px var(--ouro)) drop-shadow(0 0 10px color-mix(in srgb,var(--ouro) 60%,transparent))}
 .lamina.orig:not([aria-selected="true"])::before{content:"";position:absolute;z-index:2;left:50%;top:-14px;width:9px;height:12px;margin-left:-4.5px;clip-path:polygon(50% 100%,0 40%,50% 0,100% 40%);background:linear-gradient(135deg,#ffd0d8,var(--carmim) 55%,#7a0a22)}
 .lamina[aria-selected="true"] .ct{transform:scale(1.2)}

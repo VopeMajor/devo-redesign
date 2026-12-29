@@ -46,7 +46,7 @@ window.CONVERSA = (() => {
         <p class="cv-texto"></p>
         <p class="so-leitor cv-le" aria-live="polite"></p>
         <div class="cv-esc-caixa" inert><ol class="cv-escolhas"></ol></div>
-        <div class="cv-pe"><button class="cv-segue" type="button"><span>Continuar</span><kbd>E</kbd></button><button class="cv-sai" type="button">${ctx.roteiro && !ctx.leve ? 'Sair da cena' : 'Sair da conversa'}</button>${ctx.pular ? '<button class="cv-pula" type="button" title="Só Owner e Anfitrião">Pular</button>' : ''}</div>
+        <div class="cv-pe"><button class="cv-segue" type="button"><span>Continuar</span><kbd>E</kbd></button><button class="cv-sai" type="button">Sair<span class="cv-qual"> da ${ctx.roteiro && !ctx.leve ? 'cena' : 'conversa'}</span></button>${ctx.pular ? '<button class="cv-pula" type="button" title="Só Owner e Anfitrião">Pular</button>' : ''}</div>
       </div></section>`;
     // computador: dentro da moldura da cena; celular: no pé da tela, sobre a faixa dos controles
     const largo = matchMedia('(min-width:761px)').matches;
@@ -93,7 +93,7 @@ window.CONVERSA = (() => {
       meuRetrato().then(s => { clearTimeout(demora); if (v !== vezEu || quemRet !== 'eu' || fechada) return; if (s) { arte(s); lupa.hidden = false } else { quemRet = ''; retratoDe('eu', '', true) } });
     }
     function retratoDe(quem, pose, pixel) {
-      if (quem === 'eu' && !pixel) return eu2d(); if (quem) { vezEu++; lupa.hidden = true }
+      if (quem === 'eu' && !pixel) return eu2d(); if (quem) vezEu++; if (document.activeElement === lupa) segue.focus({ preventScroll: true }); lupa.hidden = true;
       const livre = !ctx.retratoArte || ctx.retratoArte(quem, retrato) == null, a = livre && quem && arteDe(quem, pose); if (quem) { retrato.classList.toggle('ilustrado', !!a); APRESENTA.prepara(quem) }
       if (a) { if (palco) { palco.solta(); palco = null; rosto = null } quemRet = quem; retrato.dataset.quem = quem; arte(a); return }
       if (quem) arte('');

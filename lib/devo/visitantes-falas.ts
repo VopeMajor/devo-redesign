@@ -259,13 +259,14 @@ const HERDEIRO: Falas = {
 /** Só quem tem falas escritas visita. Os outros entram quando o texto deles chegar. */
 export const FALAS: Record<string, Falas> = { galo: GALO, herdeiro: HERDEIRO }
 
-/** "bastardo(a)", "seu(sua)", "seu/sua", "irmã(o)" na forma do perfil; sem forma definida, fica como o Rup escreveu. */
+/** "bastardo(a)", "seu(sua)", "seu/sua", "irmã(o)" na forma do perfil; e "o jogador" vira "a jogadora". */
 export function naForma(t: string, forma: 'o' | 'a' | null): string {
   if (!forma) return t
   return t
     .replace(/(seu)(?:\(sua\)|\/sua)/gi, (_, s: string) => (forma === 'o' ? s : s[0] === 'S' ? 'Sua' : 'sua'))
     .replace(/irmã\(o\)/g, forma === 'o' ? 'irmão' : 'irmã')
     .replace(/\bum\(a\)/g, forma === 'o' ? 'um' : 'uma')
+    .replace(/\bo jogador\b/g, forma === 'o' ? 'o jogador' : 'a jogadora')
     .replace(/dor\(a\)/g, forma === 'o' ? 'dor' : 'dora')
     .replace(/o\(a\)/g, forma)
 }

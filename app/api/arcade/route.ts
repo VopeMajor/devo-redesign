@@ -17,6 +17,7 @@ import {
   startTutorial,
 } from '@/lib/devo/arcade/server'
 import { joinDuel, leaveRoom, pollRoom, queueCasual } from '@/lib/devo/arcade/rooms'
+import { contaDaAposta, nomesDaSala } from '@/lib/devo/nomes-server'
 import { getAvatar } from '@/lib/devo/record-server'
 
 export const dynamic = 'force-dynamic'
@@ -40,18 +41,18 @@ export async function GET(req: Request) {
   const url = new URL(req.url)
   const view = url.searchParams.get('view')
   try {
-    if (view === 'dashboard') return Response.json(await getDashboard(player))
-    if (view === 'bets') return Response.json(await getBetBoard(player))
-    if (view === 'stats') return Response.json(await getPlayerStats(player))
+    if (view === 'dashboard') return Response.json(await nomesDaSala(await getDashboard(player)))
+    if (view === 'bets') return Response.json(await nomesDaSala(await getBetBoard(player)))
+    if (view === 'stats') return Response.json(await nomesDaSala(await getPlayerStats(player)))
     if (view === 'event') {
       const id = url.searchParams.get('id') ?? ''
       if (!/^[0-9a-f-]{36}$/i.test(id)) throw new ArcadeError('ID inválido.')
-      return Response.json(await getEvent(player, id))
+      return Response.json(await nomesDaSala(await getEvent(player, id)))
     }
     if (view === 'chat') {
       const channel = url.searchParams.get('channel') ?? 'lobby'
       if (!CHANNEL_RE.test(channel)) throw new ArcadeError('Canal inválido.')
-      return Response.json({ messages: await getChat(channel), serverNow: Date.now() })
+      return Response.json({ messages: await nomesDaSala(await getChat(channel)), serverNow: Date.now() })
     }
     if (view === 'profile') {
       const pid = url.searchParams.get('pid') ?? ''
@@ -86,45 +87,45 @@ export async function POST(req: Request) {
   try {
     switch (body.action) {
       case 'register':
-        return Response.json(await registerEntry(player, s('eventId')))
+        return Response.json(await nomesDaSala(await registerEntry(player, s('eventId'))))
       case 'bet':
-        return Response.json(await placeBet(player, s('duelId'), s('pick'), Number(body.amount), Number(body.odds) || 0))
+        return Response.json(await nomesDaSala(await placeBet(player, s('duelId'), await contaDaAposta(s('duelId'), s('pick')), Number(body.amount), Number(body.odds) || 0)))
       case 'tutorial': {
         const gameId = s('gameId')
         if (!isGameId(gameId)) throw new ArcadeError('Jogo inválido.')
-        return Response.json(await startTutorial(player, gameId))
+        return Response.json(await nomesDaSala(await startTutorial(player, gameId)))
       }
       case 'queue': {
         const gameId = s('gameId')
         if (!isGameId(gameId)) throw new ArcadeError('Jogo inválido.')
-        return Response.json(await queueCasual(player, gameId))
+        return Response.json(await nomesDaSala(await queueCasual(player, gameId)))
       }
       case 'duel':
-        return Response.json(await joinDuel(player, s('eventId')))
+        return Response.json(await nomesDaSala(await joinDuel(player, s('eventId'))))
       case 'room': {
         const roomId = s('roomId')
         if (!UUID_RE.test(roomId)) throw new ArcadeError('Sala inválida.')
-        return Response.json(await pollRoom(player, roomId, body.act))
+        return Response.json(await nomesDaSala(await pollRoom(player, roomId, body.act)))
       }
       case 'leave': {
         const roomId = s('roomId')
         if (!UUID_RE.test(roomId)) throw new ArcadeError('Sala inválida.')
-        return Response.json(await leaveRoom(player, roomId, body.soEspera === true))
+        return Response.json(await nomesDaSala(await leaveRoom(player, roomId, body.soEspera === true)))
       }
       case 'finish':
         return Response.json(
-          await finishMatch(player, s('matchId'), {
+          await nomesDaSala(await finishMatch(player, s('matchId'), {
             result: s('result'),
             score: Number(body.score),
             stats: typeof body.stats === 'object' && body.stats ? (body.stats as Record<string, number>) : undefined,
-          }),
+          })),
         )
       case 'claim':
-        return Response.json(await claimReward(player))
+        return Response.json(await nomesDaSala(await claimReward(player)))
       case 'chat': {
         const channel = s('channel') || 'lobby'
         if (!CHANNEL_RE.test(channel)) throw new ArcadeError('Canal inválido.')
-        return Response.json(await postChat(player, channel, s('body')))
+        return Response.json(await nomesDaSala(await postChat(player, channel, s('body'))))
       }
       case 'settings':
         return Response.json(await saveSettings(player, (body.settings as Record<string, unknown>) ?? {}))

@@ -66,7 +66,7 @@ window.APRESENTA = (() => {
         <p class="apr-eco" aria-hidden="true"><span>${esc(nome)}</span><span>${esc(nome)}</span></p>
         <div class="apr-fig" aria-hidden="true"><b class="s2"></b><b class="s1"></b><img src="${src}" alt=""></div>
         <div class="apr-placa"><svg viewBox="0 0 900 260" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="${borda(1553, 900, 260)}"/><path class="h" d="${hachura(977, 900, 260, 30)}"/></svg>
-          <h2 aria-hidden="true">${letras}</h2><p><span>${esc(titulo)}</span></p></div>
+          <div class="apr-tx"><h2 aria-hidden="true">${letras}</h2><p><span><svg viewBox="0 0 900 120" preserveAspectRatio="none" aria-hidden="true"><path d="${borda(3371, 900, 120)}"/></svg><b>${esc(titulo)}</b></span></p></div></div>
         <p class="so-leitor" role="status"></p>
         <button type="button" class="bt sim apr-ok"><span>Continuar</span></button>`;
       V.style.setProperty('--img', `url("${src}")`); document.body.append(V);

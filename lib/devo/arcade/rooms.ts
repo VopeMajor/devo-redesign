@@ -13,6 +13,9 @@ const COUNTDOWN_MS = 6500
 /** Quem precisa de mais tempo entre formar a sala e valer: a Fuga mostra os comandos, o Blefe as regras, e os dois ainda contam 3, 2, 1. */
 const LARGADA_MS: Partial<Record<GameId, number>> = { chess: 10_000, 'ink-run': 10_000, bluff: 13_000, 'hot-bomb': 12_000 }
 const ABANDON_MS = 45_000 // celular bloqueado ou outra aba por alguns segundos não vira derrota
+/** Sem notícia há este tempo, o jogador caiu: a partida joga por ele até voltar ou até o prazo de abandono, e o outro não fica parado. */
+const FORA_MS = 5000
+const BLEFE_FORA_MS = 2500
 const WAIT_FRESH_MS = 12_000
 /** Relógio total por jogador (10 min). Só corre na vez de quem joga; para quando ele faz o lance. */
 const CHESS_MOVE_MS = 600_000
@@ -226,6 +229,66 @@ export async function acertaSalas(playerId: string) {
   }
 }
 
+/** Há quanto tempo não se sabe deste lado (0 antes da largada). */
+function semNoticia(room: RoomRow, s: Side, now: number) {
+  const start = room.started_at?.getTime() ?? now
+  return Math.max(0, now - Math.max((s === 'a' ? room.a_seen : room.b_seen)?.getTime() ?? start, start))
+}
+
+/** Onde cada um nasce na plataforma (public/v3/telas/bomba-regras.js) e os obstáculos dela. */
+const BOMBA_NASCE = { a: { x: -4, y: 3 }, b: { x: 4, y: 3 } }
+const BOMBA_POSTES = [{ x: 0, y: 0, r: 1.3 }, ...[0, 1, 2, 3, 4].map((i) => ({ x: Math.cos((i / 5) * 6.283 + 0.3) * 5.6, y: Math.sin((i / 5) * 6.283 + 0.3) * 5.6, r: 1.2 }))]
+const ondeEsta = (room: RoomRow, s: Side) => (s === 'a' ? room.a_live : room.b_live) ?? { ...BOMBA_NASCE[s], h: 0, t: 0 }
+
+/** Bomba Quente: quem caiu corre sozinho. Com a bomba, vai atrás do outro e passa ao encostar; sem ela, foge. */
+async function pilotoDaBomba(c: PoolClient, room: RoomRow, s: BombState, side: Side, now: number) {
+  if (s.phase !== 'play' || now < (s.comeca ?? s.passAt)) return
+  const p = ondeEsta(room, side)
+  const o = ondeEsta(room, other(side))
+  const dt = p.t ? Math.min(0.4, (now - p.t) / 1000) : 0.1
+  if (dt < 0.08) return
+  let vx = o.x - p.x
+  let vy = o.y - p.y
+  const d = Math.hypot(vx, vy) || 0.01
+  const caca = s.holder === side
+  if (!caca) {
+    // foge em curva, puxado para o meio perto da beira
+    const beira = Math.hypot(p.x, p.y) / 9
+    ;[vx, vy] = [-vx / d + (vy / d) * 0.7 - p.x * 0.18 * beira, -vy / d - (vx / d) * 0.7 - p.y * 0.18 * beira]
+  }
+  const m = Math.hypot(vx, vy) || 1
+  const passo = Math.min((caca ? 4.9 : 4.2) * dt, caca ? Math.max(0, d - 0.9) : 9)
+  let q = naPlataforma(p.x + (vx / m) * passo, p.y + (vy / m) * passo)
+  for (const b of BOMBA_POSTES) {
+    const e = Math.hypot(q.x - b.x, q.y - b.y)
+    // contorna: sai do poste já de lado, para não ficar empurrando
+    if (e < b.r && e > 0) {
+      const g = Math.atan2(q.y - b.y, q.x - b.x) + 0.25
+      q = naPlataforma(b.x + Math.cos(g) * b.r, b.y + Math.sin(g) * b.r)
+    }
+  }
+  const live = { ...q, h: 0, t: now }
+  if (side === 'a') room.a_live = live
+  else room.b_live = live
+  await guardaPos(c, room.id, side, live)
+  if (caca && Math.hypot(o.x - q.x, o.y - q.y) < 1.3 && now >= s.passAt + BOMB_PASS_COOLDOWN_MS + 600 && now < s.explodeAt) {
+    passaBomba(s, side, now)
+    await saveState(c, room)
+  }
+}
+const guardaPos = (c: PoolClient, id: string, side: Side, live: Record<string, number>) => q(`UPDATE arcade_rooms SET ${side}_live = $2 WHERE id = $1`, [id, live], c)
+
+function passaBomba(s: BombState, side: Side, now: number) {
+  s.holder = other(side)
+  s.passAt = now
+  s.passes[side] += 1
+  s.score[side] += 20
+  if (s.explodeAt - now < 2000) {
+    s.clutch[side] += 1
+    s.score[side] += 100
+  }
+}
+
 async function tick(c: PoolClient, room: RoomRow, now: number) {
   if (room.status !== 'active' || !room.started_at) return
   const start = room.started_at.getTime()
@@ -254,11 +317,12 @@ async function tick(c: PoolClient, room: RoomRow, now: number) {
   }
   if (room.game_id === 'bluff') {
     const s = room.state as unknown as BluffState
-    if (!bluffTimeout(s, now)) return
+    if (!bluffTimeout(s, now, semNoticia(room, s.turn, now) > FORA_MS ? BLEFE_FORA_MS : undefined)) return
     if (s.winner) return finalize(c, room, s.winner, 'tempo')
     return saveState(c, room)
   }
   const s = room.state as BombState
+  for (const x of ['a', 'b'] as Side[]) if (semNoticia(room, x, now) > FORA_MS) await pilotoDaBomba(c, room, s, x, now)
   if (s.phase === 'play' && now >= s.explodeAt) {
     const winner = other(s.holder)
     s.phase = 'boom'
@@ -391,26 +455,20 @@ async function applyAction(c: PoolClient, room: RoomRow, side: Side, action: Act
     const live = { ...naPlataforma(action.x, action.y), h: Number.isFinite(action.h) ? Math.min(6, Math.max(0, action.h)) : 0, t: now }
     if (side === 'a') room.a_live = live
     else room.b_live = live
-    await q(`UPDATE arcade_rooms SET ${side}_live = $2 WHERE id = $1`, [room.id, live], c)
+    await guardaPos(c, room.id, side, live)
     return
   }
   if (action.type === 'tag') {
-    if (s.phase !== 'play' || s.holder !== side || now < s.passAt + BOMB_PASS_COOLDOWN_MS || now >= s.explodeAt || !room.a_live || !room.b_live) return
+    if (s.phase !== 'play' || s.holder !== side || now < s.passAt + BOMB_PASS_COOLDOWN_MS || now >= s.explodeAt) return
     // Pedido que ficou preso na rede não passa a bomba depois que os dois já se separaram.
     if (Number.isFinite(action.em) && now - action.em! > 3000) return
     // Tolerância maior que o toque visual (1.1) para absorver a latência do polling.
-    const eu = Number.isFinite(action.x) && Number.isFinite(action.y) ? naPlataforma(action.x!, action.y!) : side === 'a' ? room.a_live : room.b_live
-    const ele = side === 'a' ? room.b_live : room.a_live
+    const eu = Number.isFinite(action.x) && Number.isFinite(action.y) ? naPlataforma(action.x!, action.y!) : ondeEsta(room, side)
+    // quem caiu antes de mandar a primeira posição continua onde nasceu: dá para passar a bomba a ele
+    const ele = ondeEsta(room, other(side))
     const d = Math.hypot(eu.x - ele.x, eu.y - ele.y)
     if (d > 2.8) return
-    s.holder = other(side)
-    s.passAt = now
-    s.passes[side] += 1
-    s.score[side] += 20
-    if (s.explodeAt - now < 2000) {
-      s.clutch[side] += 1
-      s.score[side] += 100
-    }
+    passaBomba(s, side, now)
     return saveState(c, room)
   }
 }
@@ -426,6 +484,7 @@ function estadoPara(room: RoomRow, side: Side): Record<string, unknown> {
 
 function view(room: RoomRow, side: Side, now: number) {
   const opp = other(side)
+  const fora = room.status === 'active' ? semNoticia(room, opp, now) : 0
   return {
     id: room.id,
     status: room.status,
@@ -440,6 +499,8 @@ function view(room: RoomRow, side: Side, now: number) {
     startedAt: room.started_at?.getTime() ?? null,
     serverNow: now,
     state: estadoPara(room, side),
+    /** o outro caiu: quanto falta (ms) para a vitória por abandono; null enquanto ele está */
+    oppFora: fora > FORA_MS ? Math.max(0, ABANDON_MS - fora) : null,
     oppLive: opp === 'a' ? room.a_live : room.b_live,
     result: room.result
       ? { winner: room.result.winner, reason: room.result.reason, mine: room.result[side], oppScore: room.result[side]?.oppScore ?? 0 }

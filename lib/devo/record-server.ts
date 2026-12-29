@@ -1,3 +1,4 @@
+import { personagemSql } from './nomes-server'
 import type { PoolClient } from 'pg'
 import { pool } from '@/lib/db'
 import { cartaExiste, getCardPeso } from './cards'
@@ -103,7 +104,7 @@ function toVote(r: VoteRow): DeadlyVote {
 const VOTE_COUNTS = `(SELECT count(*) FROM deadly_vote_entries c WHERE c.vote_id = v.id AND c.admission <> 'recusada') AS participants,
               (SELECT count(*) FROM deadly_vote_entries c WHERE c.vote_id = v.id AND c.outcome = 'sobreviveu') AS survivors,
               (SELECT count(*) FROM deadly_vote_entries c WHERE c.vote_id = v.id AND c.outcome = 'eliminado') AS eliminated,
-              (SELECT CASE WHEN h.role = 'owner' THEN NULL ELSE h.name END FROM players h WHERE h.id = v.created_by) AS host,
+              (SELECT CASE WHEN h.role = 'owner' THEN NULL ELSE ${personagemSql('h')} END FROM players h WHERE h.id = v.created_by) AS host,
               (v.whatsapp_url IS NOT NULL) AS has_group, v.location, v.admission,
               to_jsonb(v)->>'dif_valor' AS dif_valor, to_jsonb(v)->>'dif_naipe' AS dif_naipe, to_jsonb(v)->>'red_coringa_em' AS red_em`
 
@@ -565,7 +566,8 @@ export async function pessoasDaMesa(playerId: string) {
   return {
     eu: ator.id,
     nome: eu[0]?.name ?? '',
-    personagens: Object.fromEntries(personagens.map((r) => [r.id, r.n])) as Record<string, string>,
+    // o Dealer só conhece o personagem, que já vai no lugar do nome
+    personagens: dea ? {} : Object.fromEntries(personagens.map((r) => [r.id, r.n])) as Record<string, string>,
     fotos: Object.fromEntries(fotos.map((r) => [r.id, r.em.getTime()])) as Record<string, number>,
     comArcano: arcanos.map((r) => r.id),
     novatos: novatos[0]?.n ?? 0,

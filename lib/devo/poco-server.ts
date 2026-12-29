@@ -1,4 +1,5 @@
 import 'server-only'
+import { personagemSql } from './nomes-server'
 import { createHash, createHmac, randomBytes } from 'node:crypto'
 import type { PoolClient } from 'pg'
 import { pool } from '@/lib/db'
@@ -251,7 +252,7 @@ function baldeInfo(b: BaldeRow): PocoBalde {
 async function letreiro(q: Queryable): Promise<PocoLetreiro[]> {
   const rows = await run<{ nome: string; item: string; rarity: ItemRarity; categoria: PocoCategoria; quando: Date }>(
     q,
-    `SELECT coalesce(nullif(p.character_name, ''), p.name) AS nome, d.name AS item, d.rarity, g.categoria, g.girado_at AS quando
+    `SELECT ${personagemSql()} AS nome, d.name AS item, d.rarity, g.categoria, g.girado_at AS quando
        FROM poco_giros g
        JOIN players p ON p.id = g.player_id
        JOIN item_defs d ON d.key = g.item_key

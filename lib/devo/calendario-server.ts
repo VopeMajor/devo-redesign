@@ -1,4 +1,5 @@
 import 'server-only'
+import { personagemSql } from './nomes-server'
 import type { PoolClient } from 'pg'
 import { pool } from '@/lib/db'
 import { drainTime } from './arcade/server'
@@ -156,7 +157,7 @@ type EventoRow = {
 }
 
 const EVENTO_SELECT = `SELECT e.id, e.titulo, e.descricao, to_char(e.inicio, 'YYYY-MM-DD') AS inicio, to_char(e.fim, 'YYYY-MM-DD') AS fim,
-    e.anual, e.enfase, e.arte, e.checkin, e.updated_at, coalesce(nullif(p.character_name, ''), p.name) AS autor, p.role = 'owner' AS da_alta
+    e.anual, e.enfase, e.arte, e.checkin, e.updated_at, ${personagemSql()} AS autor, p.role = 'owner' AS da_alta
   FROM calendario_eventos e LEFT JOIN players p ON p.id = e.criado_por`
 
 function checkinDe(v: unknown): CheckinEvento | null {

@@ -1,4 +1,5 @@
 import 'server-only'
+import { personagemSql } from './nomes-server'
 import { randomInt } from 'node:crypto'
 import type { PoolClient } from 'pg'
 import { pool } from '@/lib/db'
@@ -58,7 +59,7 @@ import { publicarRecrutamento, uidsNoSalao } from './salao-server'
 
 const MOTIVO_TRANCADO = 'A Companhia de Despertados ainda não entrou em contato. Corporações abrem depois da chamada da Melissa.'
 const MIN = 60_000
-const NOME = "coalesce(nullif(p.character_name, ''), p.name)"
+const NOME = personagemSql()
 
 /* ------------------------------------------------------------------ Configuração (PROVISÓRIA, editável pelo Owner) */
 

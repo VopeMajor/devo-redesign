@@ -1,4 +1,5 @@
 import 'server-only'
+import { personagemSql } from './nomes-server'
 import { randomInt, randomUUID } from 'node:crypto'
 import type { PoolClient } from 'pg'
 import { pool } from '@/lib/db'
@@ -241,7 +242,7 @@ async function livro(playerId: string, receitas: Receita[]) {
   ).catch(() => [])
   const rows = await run<{ receita_id: string; player_id: string; nome: string; em: Date }>(
     pool,
-    `SELECT d.receita_id, d.player_id, p.name AS nome, d.em
+    `SELECT d.receita_id, d.player_id, ${personagemSql()} AS nome, d.em
        FROM confeccao_descobertas d JOIN players p ON p.id = d.player_id
       WHERE d.player_id = $1 OR ($2::uuid IS NOT NULL AND d.player_id IN (SELECT player_id FROM corporacao_membros WHERE corporacao_id = $2))
       ORDER BY (d.player_id = $1) DESC, d.em`,

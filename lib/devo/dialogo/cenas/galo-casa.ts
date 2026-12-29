@@ -58,7 +58,7 @@ export const CENA_GALO_CASA: Cena = {
     galo('Aqui é o Galo. Tipo Galo Capone! Cheguei pra fazer você pirar de novo, sacou?', 'confiante'),
     galo('Dessa vez, eu vim ensinar uma coisa. Mas não é pra você.', 'piscadela'),
     escolha('para-quem', ['Não é para mim?', 'Não sei se entendi.', 'Outra pessoa...?']),
-    galo('Shhh... Cala a boquinha. Já vai começar. Deixa o mano ou a mana aí se concentrar.', 'malicia'),
+    galo('Shhh... Cala a boquinha. Já vai começar. Deixa {o mano|a mana} aí se concentrar.', 'malicia'),
     narra('A luz pisca.', { fx: 'luz-pisca', som: 'luz', palco: { npc: null } }),
     sistema(
       'Sistema de Karma',

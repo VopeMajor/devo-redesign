@@ -162,7 +162,7 @@ export const PROVAS: Record<string, Prova> = {
       { tipo: 'narra', texto: 'O que vai acontecer agora?' },
       { tipo: 'fala', quem: 'voz', texto: 'Vejo que você conseguiu triunfar.' },
       { tipo: 'fala', quem: 'voz', texto: 'Nunca me perdoarei pelo código que um dia escolhi seguir. Naquela época, ser justo parecia a coisa certa.' },
-      { tipo: 'fala', quem: 'voz', texto: 'Continue seu caminho, Viajante. Não permita que nada neste mundo sombrio retire essa estranha vontade que o move.' },
+      { tipo: 'fala', quem: 'voz', texto: 'Continue seu caminho, Viajante. Não permita que nada neste mundo sombrio retire essa estranha vontade que {o|a} move.' },
       { tipo: 'fala', quem: 'voz', texto: 'E até logo. Quando nos encontrarmos novamente, eu e você não seremos os mesmos.' },
     ],
   },

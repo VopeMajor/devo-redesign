@@ -21,6 +21,7 @@ import { aplicarMedida, encerrarMedida, medidasDe, situacoes } from '@/lib/devo/
 import { ITEM_KINDS, type ItemKind, type ItemRarity } from '@/lib/devo/progresso'
 import { listConfig, ownerAdjustKarma, ownerSetUnlock, setConfig } from '@/lib/devo/progresso-server'
 import { gravarCalendarioAntigo } from '@/lib/devo/salao-server'
+import { nomesDaMesa } from '@/lib/devo/nomes-server'
 import { pessoasDaMesa } from '@/lib/devo/record-server'
 import {
   approveReward,
@@ -68,16 +69,16 @@ export async function GET(req: Request) {
         return Response.json({ historico: await supervisionHistory(player.id, p('dealer') ?? '') })
       case 'recompensas':
         return Response.json({
-          recompensas: await listRewards(player.id, {
+          recompensas: await nomesDaMesa(player.id, await listRewards(player.id, {
             status: (p('status') as RecompensaStatus | null) ?? null,
             voteId: p('voto'),
             destinatarioId: p('destinatario'),
-          }),
+          })),
         })
       case 'pessoas':
-        return Response.json(await pessoasDaMesa(player.id))
+        return Response.json(await nomesDaMesa(player.id, await pessoasDaMesa(player.id)))
       case 'recompensa':
-        return Response.json({ historico: await rewardHistory(player.id, p('id') ?? '') })
+        return Response.json({ historico: await nomesDaMesa(player.id, await rewardHistory(player.id, p('id') ?? '')) })
       case 'jogadores':
 {
         const jogadores = await listJogadores(player.id, p('q'))
@@ -148,7 +149,7 @@ export async function POST(req: Request) {
           id: await proposeReward(me, proposta(b) as PropostaInput, { aprovar: b.aprovar === true, entregar: b.entregar === true, idem: b.idem }),
         })
       case 'recompensa.editar':
-        return Response.json({ ok: true, recompensa: await editReward(me, str(b.id), proposta(b)) })
+        return Response.json({ ok: true, recompensa: await nomesDaMesa(me, await editReward(me, str(b.id), proposta(b))) })
       case 'recompensa.aprovar':
         await approveReward(me, str(b.id), { nota: str(b.nota) || null, entregar: b.entregar === true, rev: b.rev })
         break

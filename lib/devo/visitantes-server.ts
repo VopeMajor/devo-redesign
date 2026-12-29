@@ -11,6 +11,7 @@ import { consumeItem, creditMinutes, grantItem } from './inventario-server'
 import { requireActor } from './permissoes-server'
 import { adjustKarma, getConfig, hasUnlock } from './progresso-server'
 import { chances, CICLO_MIN, type Classe, CLASSES, type Decoracao, DECORACOES, encaixe, FAVORITO, GANHO, lerRegras, limiarDesgosto, nivelDe, NIVEL_NOME, NPCS, type Presente, PRESENTES, type Regras, somaPontos, sorteia } from './visitantes'
+import { genderForm } from './player-name'
 import { type Escolha, type Efeito, FALAS, type Linha, naForma, noCaminho } from './visitantes-falas'
 import { poseCurta, poseDe } from './visitantes-poses'
 
@@ -121,10 +122,10 @@ function vistaConversa(npc: string, cv: Conversa | null, tem: boolean, forma: 'o
   return { n: cv.caminho.length, abre: linhas(p.abre), feitas, opcoes: cv.fim ? [] : opcoes(lista, tem).map((x) => ({ ...x, t: nf(x.t) })), fim: cv.fim }
 }
 
-/** A forma do perfil, para "bastardo(a)" e "seu/sua". Quem não disse fica com o texto como o Rup escreveu. */
-async function formaDe(c: PoolClient, playerId: string): Promise<'o' | 'a' | null> {
+/** A forma do perfil, para "bastardo(a)" e "seu/sua". Quem não disse segue a regra das outras falas (player-name.ts): nunca aparecem as duas formas. */
+async function formaDe(c: PoolClient, playerId: string): Promise<'o' | 'a'> {
   const [s] = await run<{ g: string | null }>(c, "SELECT data->'profile'->>'gender' AS g FROM player_saves WHERE player_id = $1", [playerId])
-  return s?.g === 'Feminino' ? 'a' : s?.g === 'Masculino' ? 'o' : null
+  return genderForm(s?.g) === 'f' ? 'a' : 'o'
 }
 
 /** Traços, próximo nível e o que cada um aceita (amizade, namoro) são segredo: não saem do servidor (dono, 27/12). */
