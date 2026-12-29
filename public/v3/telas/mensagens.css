@@ -616,6 +616,8 @@ html[data-tema="claro"] .t-mensagens .conv .palco svg.quadro{filter:drop-shadow(
 @media (max-height:520px) and (min-width:521px){.mct-f{display:grid;grid-template-columns:96px 1fr 1fr;gap:0 18px;align-items:center}.mct-f .orbe{grid-row:1/3;width:92px;height:92px;padding:6px}.mct-f .at-cp{grid-column:2/4;margin-top:0}.mct-nt{grid-column:2/4}.mct-f .at-pe{grid-column:1/4;flex-direction:row;justify-content:center;margin-top:10px}.mct-f .at-pe .bt{width:auto;min-width:200px}}
 /* nome comprido: cabe menor no cabeçalho (duas linhas no celular), na lista e na faixa da mensagem */
 .t-mensagens .conv .topo{min-width:0}
-.t-mensagens .canais .l1 b.lg{font-size:15.5px;letter-spacing:-.01em}@media (min-width:761px){.t-mensagens .canais .l1 b.lg{font-size:14.5px;letter-spacing:-.02em}}
+.t-mensagens .canais .l1 b.xl{font-size:15.5px;letter-spacing:-.01em}@media (min-width:761px){.t-mensagens .canais .l1 b.xl{font-size:14.5px;letter-spacing:-.02em}}
 .t-mensagens .conv .cabec .de{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:12px}
 @media (max-width:760px){.t-mensagens .conv .id .nn .n.lg{font-size:18px;line-height:1.1;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;padding-block:2px}}
+@media (max-width:760px){.t-mensagens .conv .id .nn{gap:0}.t-mensagens .conv .pena{margin-right:-6px}.t-mensagens .conv .id .nn .n.md{font-size:21px}}
+.t-mensagens .conv .id .s{text-wrap:balance}

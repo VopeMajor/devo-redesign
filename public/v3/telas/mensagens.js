@@ -5,7 +5,7 @@
   /* A conversa mora no jogo (save do jogador): aqui só se desenha PONTE.d.fios e se avisa o que o jogador escolheu.
      Os textos já chegam limpos pela ponte; quem escreve com textContent usa PONTE.cru(). */
   let ultimo = null;   // a última conversa aberta: voltar à tela volta a ela
-  const FIOS = () => PONTE.d.fios, lg = nome => [...PONTE.cru(nome)].length > 12 ? ' lg' : '';   // nome comprido: letra menor
+  const FIOS = () => PONTE.d.fios, lg = nome => { const n = [...PONTE.cru(nome)].length; return n > 12 ? ' lg xl' : n > 8 ? ' lg' : n > 6 ? ' md' : '' };   // nome comprido: letra menor
   const hora = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') };
   const figura = m => m.fig ? `<img class="fig" src="/v3/figurinhas/${m.fig}.webp" alt="Figurinha" width="120" height="120">` : `<p>${m.t}</p>`;
   const ROSTOS = ['rato', 'galo', 'coruja', 'herdeiro'];

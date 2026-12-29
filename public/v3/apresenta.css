@@ -81,3 +81,4 @@
 /* a sombra de papel some aos poucos, sem ponta solta; a manga ganha um fio de luz contra o vermelho */
 .apr.meio .apr-fig b{-webkit-mask:var(--img) center/100% 100% no-repeat,linear-gradient(172deg,#000 40%,transparent 62%)!important;-webkit-mask-composite:source-in!important;mask:var(--img) center/100% 100% no-repeat,linear-gradient(172deg,#000 40%,transparent 62%)!important;mask-composite:intersect!important}
 @media (max-aspect-ratio:1/1){.apr.meio .apr-fig img{filter:drop-shadow(1.5px 0 0 #f0d9b0) drop-shadow(0 0 1px rgba(240,217,176,.7))}}
+.apr-tx p b{display:inline-block;text-wrap:balance}
