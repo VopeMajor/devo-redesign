@@ -90,6 +90,7 @@ type Action =
   | { type: 'THREAD_TYPING'; threadId: string; typing: boolean }
   | { type: 'THREAD_READ'; threadId: string }
   | { type: 'THREAD_ANSWER'; threadId: string; choiceId: string }
+  | { type: 'CONTACT_NAME'; threadId: string; name?: string }
   | { type: 'ROOMS_SHUFFLE' }
   | { type: 'TRADE_ENTER'; roomId: string }
   | { type: 'TRADE_PLACE'; uid: string }
@@ -254,6 +255,8 @@ function reducer(state: DevoState, action: Action): DevoState {
       return { ...state, threads: state.threads.map((t) => (t.id === action.threadId ? { ...t, typing: action.typing } : t)) }
     case 'THREAD_READ':
       return { ...state, threads: state.threads.map((t) => (t.id === action.threadId ? { ...t, unread: 0 } : t)) }
+    case 'CONTACT_NAME':
+      return { ...state, threads: state.threads.map((t) => (t.id === action.threadId ? { ...t, salvo: action.name } : t)) }
     case 'THREAD_ANSWER':
       return {
         ...state,
@@ -394,12 +397,12 @@ function hydrate(playerName: string | null, save: SaveData | null, characterName
     threads: [
       ...base.threads.map((t) => {
         const s = savedThreads.get(t.id)
-        return s ? { ...t, messages: s.messages, unread: s.unread, answered: s.answered } : t
+        return s ? { ...t, messages: s.messages, unread: s.unread, answered: s.answered, salvo: s.salvo } : t
       }),
       // Contatos ganhos na narrativa (ex.: t-galo) não estão na lista inicial.
       ...save.threads
         .filter((s) => !base.threads.some((t) => t.id === s.id) && /^t-[a-z0-9-]+$/.test(s.id))
-        .map((s) => ({ id: s.id, npcId: s.id.slice(2), messages: s.messages, unread: s.unread, typing: false, answered: s.answered })),
+        .map((s) => ({ id: s.id, npcId: s.id.slice(2), messages: s.messages, unread: s.unread, typing: false, answered: s.answered, salvo: s.salvo })),
     ],
   }
 }
@@ -424,7 +427,7 @@ function toSave(state: DevoState): SaveData {
     sistemasVistos: state.sistemasVistos,
     desbloqueiosVistos: state.desbloqueiosVistos,
     devolveuCartas: state.devolveuCartas,
-    threads: state.threads.map((th) => ({ id: th.id, messages: th.messages, unread: th.unread, answered: th.answered })),
+    threads: state.threads.map((th) => ({ id: th.id, messages: th.messages, unread: th.unread, answered: th.answered, salvo: th.salvo })),
   }
 }
 

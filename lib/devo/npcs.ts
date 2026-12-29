@@ -115,12 +115,12 @@ export function portraitFrameProps(npc: string, pose?: string, crop: 'bust' | 'f
 /** Nome e papel de cada membro do elenco (rótulos acessíveis). */
 export const ELENCO_INFO: Record<PortraitNpc, { name: string; title: string }> = {
   melissa: { name: 'Melissa', title: 'Companhia de Despertados' },
-  galo: { name: 'O Galo', title: 'Anfitrião do Arcano do Imperador' },
-  herdeiro: { name: 'O Herdeiro', title: 'Dealer do Anfitrião da Fortuna' },
-  javali: { name: 'Javali', title: 'Anfitrião da Sala de Jogos' },
-  rato: { name: 'O Rato', title: 'Anfitrião do Arcano da Fortuna' },
+  galo: { name: 'Galo', title: 'Anfitrião do Arcano do Imperador' },
+  herdeiro: { name: 'Herdeiro', title: 'Líder Dealer do Anfitrião do Carro' },
+  javali: { name: 'Javali', title: 'Anfitrião do Arcano da Fortuna' },
+  rato: { name: 'Rato', title: 'Anfitrião do Arcano do Carro' },
   coruja: { name: 'Coruja', title: 'Guardiã das Cartas' },
-  corvo: { name: 'O Corvo', title: 'Anfitrião' },
+  corvo: { name: 'Corvo', title: 'Anfitrião' },
 }
 
 /**
@@ -158,8 +158,8 @@ export type NpcDef = {
 export const NPCS: Record<string, NpcDef> = {
   herdeiro: {
     id: 'herdeiro',
-    name: 'O Herdeiro',
-    title: 'Dealer do Anfitrião da Fortuna',
+    name: 'Herdeiro',
+    title: 'Líder Dealer do Anfitrião do Carro',
     portraitStyle: 'cutout',
     choices: [
       {
@@ -187,8 +187,8 @@ export const NPCS: Record<string, NpcDef> = {
   },
   rato: {
     id: 'rato',
-    name: 'O Rato',
-    title: 'Anfitrião do Arcano da Fortuna',
+    name: 'Rato',
+    title: 'Anfitrião do Arcano do Carro',
     portraitStyle: 'cutout',
     choices: [
       {
@@ -267,7 +267,7 @@ export const NPCS: Record<string, NpcDef> = {
  */
 NPCS.galo = {
   id: 'galo',
-  name: 'O Galo',
+  name: 'Galo',
   title: 'Anfitrião',
   portraitStyle: 'cutout',
   hidden: true,

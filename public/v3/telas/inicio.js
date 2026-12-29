@@ -61,7 +61,7 @@
         ['cartas', 'Cartas', D.cartas ? `${D.cartas} na coleção` : 'Nenhuma ainda'],
         ['arcanos', 'Arcanos', D.arcano ? `${EST.arcanoNome} · Estágio ${ROM[D.arcano.estagio] || D.arcano.estagio}` : 'Os vinte e dois'],
         ['poco', 'Poço', 'Moedas e balde'],
-        D.galo ? ['casa', 'Casa', 'O Galo na porta', 'q'] : ['casa', 'Casa', 'Confecção e Pacotes'],
+        D.galo ? ['casa', 'Casa', 'Galo na porta', 'q'] : ['casa', 'Casa', 'Confecção e Pacotes'],
         ['mensagens', 'Mensagens', msgs ? pl(msgs, 'nova', 'novas') : 'Conversas', msgs ? 'n' : ''],
       ];
       const ck = `

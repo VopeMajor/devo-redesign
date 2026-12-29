@@ -14,7 +14,7 @@ export const CENA_GALO_CASA: Cena = {
   capitulo: 'Karma',
   cenario: 'casa-noite',
   requer: 'galo_casa',
-  elenco: { galo: { nome: 'O Galo', npc: 'galo', titulo: 'Anfitrião' } },
+  elenco: { galo: { nome: 'Galo', npc: 'galo', titulo: 'Anfitrião' } },
   passos: [
     narra('Relações são complicadas.', { palco: { cenario: 'escuro' } }),
     narra('É difícil saber quando alguém gosta ou não de você.'),
@@ -100,7 +100,7 @@ export const CENA_GALO_CASA: Cena = {
     galo('Hahaha! Você não tem lá muita opção...', 'riso'),
     escolha('opcao', ['...', 'Perdão?', 'Uau.', 'Por mim tudo bem.']),
     galo('Eh, tô indo!', 'sorriso'),
-    efeito('contato-galo', [{ tipo: 'contato', npc: 'galo' }], 'Novo contato em Mensagens · O Galo'),
+    efeito('contato-galo', [{ tipo: 'contato', npc: 'galo' }], 'Novo contato em Mensagens · Galo'),
     narra('O Galo caminha até a porta.', { som: 'passos' }),
     galo('Sabe onde me encontrar, não é? Olhe para o céu. Adeus.', 'confiante'),
     narra('A porta se fecha.', { som: 'porta', fx: 'porta-fecha', palco: { npc: null } }),

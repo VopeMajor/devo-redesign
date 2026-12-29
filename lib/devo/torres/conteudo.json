@@ -251,7 +251,7 @@
       "descricao": "A torre-palácio do Galo, Anfitrião do Arcano do Imperador. Cada andar vencido entrega uma chave do Imperador.",
       "npc": {
         "id": "galo",
-        "nome": "O Galo",
+        "nome": "Galo",
         "titulo": "Anfitrião do Arcano do Imperador",
         "pose": "confiante"
       },

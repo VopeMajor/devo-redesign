@@ -19,6 +19,7 @@ import { arteDaCarta } from '@/lib/devo/cartas-arte'
 import { PULSE_CRITICAL_MS } from '@/lib/devo/pulse'
 import type { SaveData } from '@/lib/devo/save'
 import type { NotificationItem, TradeSession } from '@/lib/devo/types'
+import { nomeDeContato } from '@/lib/devo/save'
 import { availableChoices, getNpc, isAcao, semAsteriscos, STICKER_PREFIX } from '@/lib/devo/npcs'
 import { withName } from '@/lib/devo/player-name'
 import { partnerReply } from '@/lib/devo/trade-bots'
@@ -512,6 +513,12 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
           espera += 300
         }
       },
+      /** Guarda o contato com o nome que a pessoa escolheu; vazio (ou o próprio nome) volta ao original. */
+      contato: (k: string, nome: string) => {
+        const t = fio(k)
+        const n = nomeDeContato(nome)
+        if (t) dispatch({ type: 'CONTACT_NAME', threadId: t.id, name: n === getNpc(k).name ? undefined : n })
+      },
       /** Entrega de uma vez o que ainda falta desta resposta. */
       adianta: (k: string) => {
         const f = filas.current.get(k)
@@ -612,7 +619,9 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
         const n = getNpc(t.npcId)
         return {
           id: t.npcId,
-          nome: n.name,
+          nome: t.salvo ?? n.name,
+          original: n.name,
+          salvo: !!t.salvo,
           titulo: n.title,
           sinal: n.portraitStyle === 'blend',
           fim: n.doneText ?? null,

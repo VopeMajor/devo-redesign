@@ -76,7 +76,7 @@ window.VISITA_NOITE = (() => {
     { g: 'Hahaha! Você não tem lá muita opção...', pose: 'riso' },
     { id: 'opcao', esc: ['...', 'Perdão?', 'Uau.', 'Por mim tudo bem.'] },
     { g: 'Eh, tô indo!', pose: 'sorriso' },
-    { efeito: 'contato-galo', e: 'Novo contato em Mensagens · O Galo', cartao: { icone: 'msg', rot: 'Novo contato · Mensagens', grande: 'O Galo' } },
+    { efeito: 'contato-galo', e: 'Novo contato em Mensagens · Galo', cartao: { icone: 'msg', rot: 'Novo contato · Mensagens', grande: 'Galo' } },
     { palco: 'galoPorta', n: 'O Galo caminha até a porta.' },
     { g: 'Sabe onde me encontrar, não é? Olhe para o céu. Adeus.', pose: 'confiante', espera: true },
     { palco: 'portaFecha', n: 'A porta se fecha.' },

@@ -64,7 +64,7 @@
 ${TEATRO(D.aberto)}
 <section class="sa-palco" aria-label="O palco"><div class="sa-cam">
 <button type="button" class="sa-cm" id="saCal"><img src="${IMG('ic-calendario')}" alt=""><span>Calendário Devo</span></button>
-<button type="button" class="sa-cm her" id="saHer"><i><img src="/v3/herdeiro/v3/rosto.webp" alt=""></i><span>O Herdeiro</span></button>
+<button type="button" class="sa-cm her" id="saHer"><i><img src="/v3/herdeiro/v3/rosto.webp" alt=""></i><span>Herdeiro</span></button>
 ${equipe ? `<button type="button" class="sa-cm eq" id="saEq"><img src="${IMG('ic-mascara')}" alt=""><span>Equipe</span></button>` : ''}</div>
 <div class="sa-placar" id="saPl"></div><div class="sa-cena" id="saCe"></div></section>
 <div class="sa-abas" id="saAb"></div>
@@ -325,7 +325,7 @@ ${[['leiloes', 'Leilões'], ['mercado', 'Mercado'], ['anuncios', 'Anúncios'], [
       function herdeiro(de = 0) {
         if (aprs) return; const antes = aba; let n = de, tm = 0, inteiro = true, pose = '';
         APRESENTA.prepara('herdeiro');
-        const S = aprs = CD.sobre({ cls: 'au-veu sa-her', trava: true, rotulo: 'O Herdeiro apresenta o Salão', foco: '#heS', aoFechar: () => { S.limpa(); aprs = null; el.classList.remove('so-teatro', 'so-painel'); mostraProx(false); proximo(); if (!D.apresentado) { D.apresentado = true; PONTE.salao({ action: 'apresentacao.concluir' }) } if (n >= FALAS.length) APRESENTA.mostra('herdeiro'); vaiAba(antes); if (cel.matches) PG.vai(0, false) }, html: `<i class="he-luz" id="heL" aria-hidden="true"></i><button type="button" class="au-pula" id="heP">Pular</button><div class="he-cx" aria-hidden="true"><i class="he-foco"></i><div class="he-fig" id="heG"><img alt=""></div></div><section class="au-caixa sis-janela">${CD.LUZ}<i class="he-ret" aria-hidden="true"><b><img alt=""></b></i><p class="au-nome">O Herdeiro</p><p class="au-fala" id="heF" aria-live="polite"></p><div class="au-pe"><span class="he-n" id="heN"></span>${bt('heS', 'Continuar', 'sim')}</div></section>` });
+        const S = aprs = CD.sobre({ cls: 'au-veu sa-her', trava: true, rotulo: 'O Herdeiro apresenta o Salão', foco: '#heS', aoFechar: () => { S.limpa(); aprs = null; el.classList.remove('so-teatro', 'so-painel'); mostraProx(false); proximo(); if (!D.apresentado) { D.apresentado = true; PONTE.salao({ action: 'apresentacao.concluir' }) } if (n >= FALAS.length) APRESENTA.mostra('herdeiro'); vaiAba(antes); if (cel.matches) PG.vai(0, false) }, html: `<i class="he-luz" id="heL" aria-hidden="true"></i><button type="button" class="au-pula" id="heP">Pular</button><div class="he-cx" aria-hidden="true"><i class="he-foco"></i><div class="he-fig" id="heG"><img alt=""></div></div><section class="au-caixa sis-janela">${CD.LUZ}<i class="he-ret" aria-hidden="true"><b><img alt=""></b></i><p class="au-nome">Herdeiro</p><p class="au-fala" id="heF" aria-live="polite"></p><div class="au-pe"><span class="he-n" id="heN"></span>${bt('heS', 'Continuar', 'sim')}</div></section>` });
         S.limpa = () => { clearInterval(tm); ro2.disconnect(); removeEventListener('resize', luz) };
         const Q = s => S.J.querySelector(s), Cx = Q('.au-caixa'), ro2 = new ResizeObserver(() => S.J.style.setProperty('--cxh', Cx.offsetHeight + 'px')); ro2.observe(Cx); const marca = t => t.split('**').map((p, i) => i % 2 ? `<strong>${esc(p)}</strong>` : esc(p)).join('');
         const alvo = f => !f ? null : f === 'contador' ? $('#saPl') : pn(f);

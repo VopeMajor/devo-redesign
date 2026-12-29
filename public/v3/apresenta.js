@@ -4,15 +4,15 @@
 window.APRESENTA = (() => {
   // nomes e papéis: lib/devo/npcs.ts (ELENCO_INFO), a cena do Simon e a da Catedral. busto: ainda não há desenho de corpo inteiro
   const G = {
-    galo: { nome: 'O Galo', titulo: 'Anfitrião do Arcano do Imperador', cor: '#b23a2c', busto: true, larg: .957 },
+    galo: { nome: 'Galo', titulo: 'Anfitrião do Arcano do Imperador', cor: '#b23a2c', busto: true, larg: .957 },
     simon: { nome: 'Simon', titulo: 'O carteiro', cor: '#b48a3e', larg: .281 },
     erick: { nome: 'Erick Zorak', titulo: 'Bispo da Catedral de Damasco', cor: '#8f8796', larg: .35 },
-    javali: { nome: 'Javali', titulo: 'Anfitrião da Sala de Jogos', cor: '#c98a22', busto: true, larg: 1.07 },
-    rato: { nome: 'O Rato', titulo: 'Anfitrião do Arcano da Fortuna', cor: '#9c3040', busto: true, mao: true, larg: 1.17 },
+    javali: { nome: 'Javali', titulo: 'Anfitrião do Arcano da Fortuna', cor: '#c98a22', busto: true, larg: 1.07 },
+    rato: { nome: 'Rato', titulo: 'Anfitrião do Arcano do Carro', cor: '#9c3040', busto: true, mao: true, larg: 1.17 },
     coruja: { nome: 'Coruja', titulo: 'Guardiã das Cartas', cor: '#8c5a38', busto: true, larg: 1.11 },
     melissa: { nome: 'Melissa', titulo: 'Companhia de Despertados', cor: '#2457ff', larg: .491 },
     xisto: { nome: 'Vico Xisto', titulo: 'Associado da Companhia de Despertados', cor: '#2f4f9a', larg: .247 },
-    herdeiro: { nome: 'O Herdeiro', titulo: 'Dealer do Anfitrião da Fortuna', cor: '#94303c', arq: 'herdeiro3-corpo', larg: .374 },
+    herdeiro: { nome: 'Herdeiro', titulo: 'Líder Dealer do Anfitrião do Carro', cor: '#94303c', arq: 'herdeiro3-corpo', larg: .374 },
   };
   const arte = q => `/v3/gente/${G[q].arq || q + '-inteiro'}.webp`;
   const calmo = matchMedia('(prefers-reduced-motion:reduce)');

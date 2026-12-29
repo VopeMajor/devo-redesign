@@ -31,7 +31,7 @@
     abre: k => PONTE.depois(() => P.abre(k)),
     viu: k => P.viu(k), galo: () => PONTE.depois(() => P.galo()), sair: () => P.sair(), titulo: t => P.titulo(t),
     ambienteEntra: () => P.ambienteEntra(),
-    conversa: k => P.conversa(k, JANELA), pergunta: (k, c) => P.pergunta(k, c), adianta: k => P.adianta(k),
+    conversa: k => P.conversa(k, JANELA), pergunta: (k, c) => P.pergunta(k, c), adianta: k => P.adianta(k), contato: (k, nome) => { P.contato(k, nome) },
     texto: t => limpa(P.texto(t)), corujaVista: () => P.corujaVista(),
     antiga: (k, aba) => PONTE.depois(() => P.antiga(k, aba)), busca: async k => limpa(await P.busca(k)), arcano: async c => limpa(await P.arcano(c)), avatar: async () => { const b = await P.avatar(); return b && BONECO.folhaStatus(b) },
     troca: c => P.troca(c), reflexao: n => P.reflexao(n), poco: async c => limpa(await P.poco(c)),

@@ -91,7 +91,7 @@ ${st === 'ocupada' ? `<g><rect x="22" y="98" width="56" height="16" rx="1.5" fil
   <div class="corpo">
     <ol class="regras">${PROTOCOLO.map((r, k) => `<li><span class="rn" aria-hidden="true">${ROM[k + 1]}</span><span>${r}</span></li>`).join('')}</ol>
     <div class="pe-pro"><div class="sis-div" aria-hidden="true"></div>
-    <figure class="herdeiro"><blockquote>“Uma troca às cegas é um teste de caráter.”</blockquote><figcaption>— O Herdeiro</figcaption></figure></div>
+    <figure class="herdeiro"><blockquote>“Uma troca às cegas é um teste de caráter.”</blockquote><figcaption>— Herdeiro</figcaption></figure></div>
   </div>
 </section>`;
         h1(); el.querySelectorAll('.porta').forEach((b, k) => vestePorta(b, S[k].n, estadoDe(S[k].s, tranca)));

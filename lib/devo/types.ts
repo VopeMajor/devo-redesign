@@ -99,6 +99,8 @@ export type Thread = {
   typing: boolean
   /** Escolhas de diálogo já feitas; as respostas ficam travadas. */
   answered: string[]
+  /** Nome com que o jogador salvou este contato; ausente = o nome do personagem. */
+  salvo?: string
 }
 
 export type RoomStatus = 'livre' | 'ocupada' | 'sua'

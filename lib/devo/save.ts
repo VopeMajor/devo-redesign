@@ -7,7 +7,16 @@ export type SavedThread = {
   messages: ChatMessage[]
   unread: number
   answered: string[]
+  /** Nome com que o jogador salvou o contato. */
+  salvo?: string
 }
+
+/** O nome de um contato: uma linha só, sem caracteres invisíveis, até 24 letras. Vazio = o nome original. */
+export const CONTATO_MAX = 24
+export const nomeDeContato = (v: unknown): string | undefined =>
+  typeof v === 'string'
+    ? [...v.replace(/[\p{Cc}\p{Cs}\p{Zl}\p{Zp}\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, CONTATO_MAX).join('').trim().replace(/^[^\p{L}\p{N}\p{P}\p{S}]+$/u, '') || undefined
+    : undefined
 
 /** Onde o jogador parou na encenação inicial (prólogo → tutorial). Some quando ele chega ao sistema. */
 export type StoryProgress = {
@@ -98,6 +107,7 @@ export function sanitizeSave(raw: unknown): SaveData | null {
           messages: messages(t.messages),
           unread: Math.max(0, Math.min(999, Math.floor(num(t.unread)))),
           answered: Array.isArray(t.answered) ? t.answered.filter((a): a is string => typeof a === 'string').slice(0, 50) : [],
+          salvo: nomeDeContato(t.salvo),
         }))
     : []
   return {

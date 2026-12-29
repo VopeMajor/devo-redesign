@@ -403,7 +403,7 @@ function Protocol() {
       </ol>
       <figure className="mt-5 border-t border-dv-line pt-4">
         <blockquote className="font-body text-[15px] italic leading-relaxed text-dv-text-2">“Uma troca às cegas é um teste de caráter.”</blockquote>
-        <figcaption className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-dv-text-3">— O Herdeiro</figcaption>
+        <figcaption className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-dv-text-3">— Herdeiro</figcaption>
       </figure>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 opacity-[0.07]">
         <LaceEdge tone="porcelain" side="bottom" height={14} />

@@ -71,7 +71,7 @@
       ['ranking', 'Ranking', () => D().temporada ? 'Da temporada' : 'Fora de temporada', 0, 'temporada posição'],
       ['conflito', 'Conflito', () => { const t = D().temporada; return !t ? 'Fora de temporada' : t.lado ? { companhia: 'Companhia', ordem: 'Ordem' }[t.lado] : t.encerrada ? 'Temporada encerrada' : 'Escolha um lado' }, () => !!D().temporada && !D().temporada.lado && !D().temporada.encerrada, 'evento karma companhia ordem']]],
     ['Lugares', [
-      ['casa', 'Casa', () => D().galo ? 'O Galo na porta' : 'Confecção e Pacotes', () => D().galo, 'quarto oficina sala confecção'],
+      ['casa', 'Casa', () => D().galo ? 'Galo na porta' : 'Confecção e Pacotes', () => D().galo, 'quarto oficina sala confecção'],
       ['igreja', 'Igreja', () => 'Catedral de Damasco', 0, 'catedral damasco prece oferenda altar'],
       ['poco', 'Poço', () => 'Moedas e balde', 0, 'milagres moedas dracma gacha balde'],
       ['torres', 'Torres', () => 'Andares e essências', 0, 'ruptura essências chaves andares'],
