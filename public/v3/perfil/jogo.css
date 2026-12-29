@@ -43,7 +43,7 @@ html.alheio,html.alheio body{background:none!important}
 .pc-b.t-baloes .us{top:auto;bottom:0;clip-path:polygon(9px 0,100% 0,100% 100%,0 100%)}
 /* celular baixo: o aviso de onde a peça aparece cabe numa linha */
 @media (max-width:760px) and (max-height:700px){.cl[data-tipo="baloes"] .pc p{white-space:nowrap;font-size:12px;letter-spacing:-.01em}}
-.mini .bl-m.com.alto[data-bal="48"],.nochat .bl.com.alto[data-bal="48"]{padding-right:42px!important}.mini .bl-m.com.alto:is([data-bal="49"],[data-bal="54"]),.nochat .bl.com.alto:is([data-bal="49"],[data-bal="54"]){padding-right:30px!important}
+.mini .bl-m.com.alto[data-bal="48"],.nochat .bl.com.alto[data-bal="48"]{padding-right:42px!important}.mini .bl-m.com.alto[data-bal="8"],.nochat .bl.com.alto[data-bal="8"]{padding-right:36px!important}.mini .bl-m.com.alto:is([data-bal="49"],[data-bal="54"]),.nochat .bl.com.alto:is([data-bal="49"],[data-bal="54"]){padding-right:30px!important}
 @media (max-width:760px){.mini .bl-m.com.alto{white-space:nowrap}.mini .bl-m.com.alto[data-bal="48"]{padding-right:36px!important;font-size:12.5px}}
 .mini .bl-m.com.alto[data-bal="51"]{padding-right:32px!important}
 @media (max-width:760px) and (max-height:700px){.cl .pc>h3{font-size:15px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.cl .pc .eq{min-width:92px;margin-right:8px;letter-spacing:.05em}.pc-b.t-baloes b,.pc-b.t-baloes strong,.pc-b.t-baloes em{font-size:11px}.pc-b.t-baloes .us{font-size:9px;padding:2px 4px 2px 8px}}

@@ -15,7 +15,7 @@
     molduras: { rot: 'Molduras', um: 'moldura', pp: 8, usa: -1, L: MOLDURAS.map(n => [n, 1]) },
     nome: { rot: 'Nome', um: 'letra', pp: 8, usa: -1, L: NOMES.map(n => [n[0], n[2], n[1]]) },
     bordas: { rot: 'Bordas', um: 'borda', pp: 8, usa: -1, L: BORDA.map(n => [n, 1]) },
-    emblemas: { rot: 'Emblemas', um: 'emblema', pp: 8, usa: -1, L: [...EMB.map(e => [e[0], 1]), ...EMT.map(e => [e[0], 0])] },
+    emblemas: { rot: 'Emblemas', um: 'emblema', pp: 8, usa: -1, L: [...EMB, ...EMT].map(e => [e[0], 0]) },
     baloes: { rot: 'Balões', um: 'balão', pp: 8, usa: -1, L: BAL.map(b => [b[0], 0]) },
     banner: { rot: 'Banner', um: 'banner', pp: 8, usa: -1, L: BAN.map(b => [b[0], 0, b[1]]) }, cores: { rot: 'Cores', um: 'cor', pp: 8, usa: 0, L: [] }, combos: { rot: 'Combos', um: 'combo', pp: 8, usa: -1, L: [] }
   };
@@ -51,9 +51,9 @@
     ['Coroa de cristal', 'cristal', 'cfe0ff', [300,90,34,716,90,34,70,706,42,942,788,46]],
     ['Valsa das borboletas', 'borboletas', '9fc4ff', [122,683,42,305,98,34,744,110,30,926,488,28]],
     ['Viúva-negra', 'viuva', 'ff5068', [785,112,34,709,212,28,780,297,36]],
-    ['Senhor dos mortos', 'morto']], NL = T.molduras.L.length, NE = EMB.length;
-  const imE = [], tintaE = k => imE[k] ||= (() => { const i = new Image(); i.src = `/v3/perfil/e-${EMT[k][1]}.webp`; i.decode().then(() => { ems.forEach(x => x.ok = 0); grade.forEach((g, n) => g && tipo === 'emblemas' && n === k + NE && mini(n, .6)); quadro(.6) }).catch(() => 0); return i })();
-  const GEM = (x, k, t) => { if (k < NE) return GE(x, k, t); const i = tintaE(k - NE), c = x.canvas; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); if (i.complete && i.naturalWidth) { x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height) } };
+    ['Senhor dos mortos', 'morto']], NL = T.molduras.L.length, EMA = [...EMB, ...EMT];
+  const imE = [], tintaE = k => imE[k] ||= (() => { const i = new Image(); i.src = `/v3/perfil/t-${EMA[k][1]}.webp`; i.decode().then(() => { ems.forEach(x => x.ok = 0); grade.forEach((g, n) => g && tipo === 'emblemas' && n === k && mini(n, .6)); quadro(.6) }).catch(() => 0); return i })();
+  const GEM = (x, k, t) => { const i = tintaE(k), c = x.canvas; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); if (i.complete && i.naturalWidth) { x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height) } };
   const imT = [], cheg = []; const tinta = k => imT[k] ||= (() => { const i = new Image(); i.src = `/v3/perfil/m-${TINTA[k][1]}.webp`; cheg.push(i.decode().then(() => { chat.eh = null; quadro(.6); grade.forEach((g, n) => g && tipo === 'molduras' && n === k + NL && mini(n, .6)) }).catch(() => 0)); return i })(); TINTA.forEach(m => T.molduras.L.push([m[0], m[3] ? 1 : 0]));
   // a tela da moldura é 1024/700 da foto; as de luz foram desenhadas para 1,4
   // o brilho das molduras com estrelas: cada uma acende por menos de um segundo, em vezes diferentes do laço
