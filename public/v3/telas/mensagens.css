@@ -586,5 +586,6 @@ html[data-tema="claro"] .t-mensagens .conv .palco svg.quadro{filter:drop-shadow(
   .t-mensagens .linha-msg .ele .placa{padding:2px 18px 9px;min-width:min(240px,100%)}
   .t-mensagens .linha-msg .ele+.ele .placa{padding:7px 54px 8px 16px}
   .t-mensagens .linha-msg .cabec{letter-spacing:.14em}
-  .t-mensagens .linha-msg.rolou{-webkit-mask:linear-gradient(transparent 0 8px,#000 26px);mask:linear-gradient(transparent 0 8px,#000 26px)}
+  .t-mensagens .linha-msg.rolou{-webkit-mask:linear-gradient(transparent 0 12px,#000 36px);mask:linear-gradient(transparent 0 12px,#000 36px)}
 }
+@media (max-width:760px){.t-mensagens .conv .topo small{letter-spacing:.08em}.t-mensagens .conv .pe:has(.opcoes .fim) .k{margin-bottom:2px}.t-mensagens .conv .pe:has(.opcoes .fim) .opcoes .fim{padding:2px 4px;font-size:14px}.t-mensagens .conv .pe:has(.opcoes .fim){padding-top:8px}}

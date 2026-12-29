@@ -52,3 +52,6 @@
 .ft .abre .bq-dois{column-gap:14px}
 /* computador baixo: a dica fica acima da cabeça de quem corre, com a seta ao lado */
 @media(max-height:820px){.ft.pc .ft-dica{top:110px;grid-auto-flow:column;align-items:center;gap:18px}.ft.pc .ft-dica b{font-size:54px;-webkit-text-stroke-width:9px}.ft.pc .ft-dica svg{width:60px;height:40px}}
+/* 29/12: quem caiu é avisado embaixo da barra das posições, fora da pista; a dica da vez desce uma linha */
+.ft.empe .bq-cai{bottom:auto!important;top:calc(var(--st) + 140px);padding:8px 34px 12px;font-size:17px}.ft.empe:has(.bq-cai:not(:empty)) .bq-msg.faixa{top:calc(var(--st) + 206px)!important}
+.ft.empe:has(.bq-cai:not(:empty)) .ft-dica{top:calc(var(--st) + 214px);gap:8px}

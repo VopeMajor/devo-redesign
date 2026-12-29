@@ -53,18 +53,20 @@ window.RETRATO = (() => {
     let j = 0; for (let n = 1; n < W; n++) if (C[(N - 1) * W + n] < C[(N - 1) * W + j]) j = n;
     const S = new Int16Array(N); for (let y = N - 1; y >= 0; y--) { S[y] = M0 - R + j; j += D[y * W + j] } return S;
   }
+  const ABRE = { rabo: 1, moicano: 1, lateral: 1, ondulado: .82, 'meio-preso': .82 }, LISO = ['longo', 'medio', 'chanel'];   // as mechas da frente descem ao lado do rosto, como no boneco; no cabelo liso, até as pontas
   function pintaCabelo(im, ap, M, faixa) {
     const d = pixels(im), o = d.data, A = tomCabelo(M.cores[ap.cor] || M.cores.castanho), B = ap.mecha && ap.cor2 && M.cores[ap.cor2] ? tomCabelo(M.cores[ap.cor2]) : null;
     let costura = null; if (B && ap.mecha === 'metade') costura = risca(o);
     const F = B && ['frente', 'raiz'].includes(ap.mecha) && faixa ? pixels(faixa).data : null;   // a franja e a raiz foram desenhadas em cada cabelo
     const preso = { rabo: [146, 152, 146, 262, 7], coque: [146, 146, 138, 262, 16], coques: [146, 112, 138, 262, 9], 'meio-preso': [118, 200, 158, 270, 7] }[ap.corte];   // cabelo preso: a raiz nasce no couro cabeludo, não no coque
+    const abre = ABRE[ap.corte] || .66, desce = ap.mecha === 'frente' && LISO.includes(ap.corte) ? new Uint8Array(N) : null;
     let a = N, z = 0; if (B) for (let y = 0; y < N; y++) for (let x = 0; x < N; x += 4) if (o[(y * N + x) * 4 + 3] > 128) { if (y < a) a = y; z = y }
     for (let p = 0, i = 0; p < N * N; p++, i += 4) {
       if (!o[i + 3]) continue; const R = o[i], G = o[i + 1], b = o[i + 2]; if (Math.max(R, G, b) - Math.min(R, G, b) > 46) continue;   // elásticos e fitas ficam como são
       let L = (R * 77 + G * 150 + b * 29) >> 8, m = 0; if (o[i + 3] < 236) L = Math.min(L, 34);   // a beirada do recorte é contorno, nunca fio claro
       if (B) {
         const x = p % N, y = (p / N) | 0, fio = Math.sin(x * .23) * 9 + Math.sin(x * .61 + 1.7) * 6, u = x + y * .12, k = Math.floor(u / 31 + .35 * Math.sin(u * .021)), v = u / 31 + .35 * Math.sin(u * .021) - k, alt = Math.sin(k * 12.9898) * 43758.5453, sorte = alt - Math.floor(alt);
-        if (ap.mecha === 'pontas') m = grampo((y - (a + (z - a) * (z - a < 420 ? .46 : .58) + (sorte - .5) * 70 + 34 * (1 - Math.pow(Math.abs(v * 2 - 1), 1.5)))) / 3); else if (F) m = F[i + 3] / 255; else if (ap.mecha === 'raiz') { const y0 = preso ? preso[0] : a, w = (x - 384) / (y - y0 + 230), q = y - y0 - Math.min((z - a) * .1, 34) + Math.abs(x - 384) * .12, f = (n, k) => { const u = w * n + k, c = Math.floor(u), r = Math.sin(c * 91.7 + k * 7.3) * 43758.5, h = r - Math.floor(r), g = u - c, b = g < .3 + h * .4 ? g / (.3 + h * .4) : (1 - g) / (.7 - h * .4); return (6 + 52 * h) * b * b }, l = grampo((q - 14 - .75 * f(17, .37) - .6 * f(29, 5.81)) / 62); m = 1 - l * l * (3 - 2 * l); if (preso) m *= grampo((1 - Math.hypot((x - 384) / preso[1], (y - preso[3]) / preso[2])) * preso[4]) }   // esfumado curto que entra pelos fios
+        if (ap.mecha === 'pontas') m = grampo((y - (a + (z - a) * (z - a < 420 ? .46 : .58) + (sorte - .5) * 70 + 34 * (1 - Math.pow(Math.abs(v * 2 - 1), 1.5)))) / 3); else if (F) m = F[ap.mecha === 'frente' ? (y * N + Math.round(384 + (x - 384) * abre)) * 4 + 3 : i + 3] / 255, desce && Math.abs(x - 384) > 74 && (m > .5 ? desce[x] = desce[768 - x] = 1 : desce[x] && (m = 1)); else if (ap.mecha === 'raiz') { const y0 = preso ? preso[0] : a, w = (x - 384) / (y - y0 + 230), q = y - y0 - Math.min((z - a) * .1, 34) + Math.abs(x - 384) * .12, f = (n, k) => { const u = w * n + k, c = Math.floor(u), r = Math.sin(c * 91.7 + k * 7.3) * 43758.5, h = r - Math.floor(r), g = u - c, b = g < .3 + h * .4 ? g / (.3 + h * .4) : (1 - g) / (.7 - h * .4); return (6 + 52 * h) * b * b }, l = grampo((q - 14 - .75 * f(17, .37) - .6 * f(29, 5.81)) / 62); m = 1 - l * l * (3 - 2 * l); if (preso) m *= grampo((1 - Math.hypot((x - 384) / preso[1], (y - preso[3]) / preso[2])) * preso[4]) }   // esfumado curto que entra pelos fios
         else if (ap.mecha === 'metade') m = x > costura[y] ? 1 : 0; else if (ap.corte === 'raspado') { const e = x > 384 ? x - 452 - (y - a) * .42 : 1e3; m = grampo(5.5 - Math.min(Math.abs(e), Math.abs(e - 21))) }   // sem franja: dois riscos finos de máquina, tingidos
       }
       for (let q = 0; q < 3; q++) o[i + q] = m ? mistura(A[L * 3 + q], B[L * 3 + q], m) : A[L * 3 + q];
@@ -122,22 +124,15 @@ window.RETRATO = (() => {
   /* o lado é o do boneco em pixel (dono, 29/12). Estas peças e este corte foram desenhados do outro lado: entram espelhados */
   const ESPELHADA = new Set(['tapa-olho', 'rosa']), vira = im => { const c = tela(), g = c.getContext('2d'); g.translate(N, 0); g.scale(-1, 1); g.drawImage(im, 0, 0, N, N); return c };
   /* peças inteiras postas no cabelo: [ponto da peça que encosta, onde encosta, tamanho, giro, altura se for outra] */
-  const DE_LADO = { laco: [384, 360, 482, 178, .27, .34], cartola: [384, 560, 452, 178, .28, .24], presilhas: [384, 392, 296, 272, .16, 0, .23], chifres: [384, 190, 384, 172, .95, 0, 1.12] };
+  const DE_LADO = { laco: [384, 360, 482, 178, .27, .34], cartola: [384, 560, 452, 178, .28, .24], presilhas: [384, 392, 296, 272, .16, 0, .23], chifres: [384, 190, 384, 172, .84, 0, 1.02] };
   const NO_CORTE = { raspado: { chifres: [384, 190, 384, 176, .8, 0, .98], presilhas: [384, 392, 318, 206, .1, .1, .16] } };
-  /* mechas do próprio cabelo por cima da base: a peça fica presa, não colada. `antes` é o desenho sem a peça */
-  function prende(g, antes, x, y, larg, r) {
-    const n = Math.max(3, Math.round(larg / 15)), p = larg / n; const alvo = g, tufo = tela(); g = tufo.getContext('2d'); g.save(); g.translate(x, y); g.rotate(r); const f = new Path2D(); f.moveTo(-larg / 2 - 4, 22);
-    for (let i = 0; i < n; i++) { const a = -larg / 2 + i * p, h = 9 + 7 * Math.abs(Math.sin(i * 2.4 + larg)); f.quadraticCurveTo(a + p * .1, -h * .5, a + p * .62, -h); f.quadraticCurveTo(a + p * .6, -h * .1, a + p, 3) } f.lineTo(larg / 2 + 4, 22); f.closePath();
-    const m = g.getTransform(); g.clip(f); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(antes, 0, 0); g.setTransform(m); g.globalCompositeOperation = 'source-atop'; /* o contorno só existe onde há fio */ g.lineWidth = 3.4; g.strokeStyle = 'rgba(28,12,14,.72)'; g.save(); g.beginPath(); g.rect(-larg, -40, larg * 2, 46); g.clip(); g.stroke(f); g.restore(); g.restore(); alvo.drawImage(tufo, 0, 0);
-  }
   function poeDeLado(g, a, im, s, alto, corte) {   // `alto`: o quanto o cabelo volumoso levanta o que fica em cima dele
-    const antes = corte && corte !== 'raspado' && a === 'chifres' ? tela() : null; if (antes) antes.getContext('2d').drawImage(g.canvas, 0, 0); const [cx, cy, x, y, k, r, ky = k] = (NO_CORTE[corte] || {})[a] || DE_LADO[a], b = tela(), h = b.getContext('2d'), poe = (q, i, dx, dy) => { q.save(); q.translate(x + dx, y + dy + (s === 'f' ? -4 : 0) - (alto && a !== 'presilhas' ? 66 : 0)); q.rotate(r); q.scale(k, ky); q.drawImage(i, -cx, -cy, N, N); q.restore() };
+    const [cx, cy, x, y, k, r, ky = k] = (NO_CORTE[corte] || {})[a] || DE_LADO[a], b = tela(), h = b.getContext('2d'), poe = (q, i, dx, dy) => { q.save(); q.translate(x + dx, y + dy + (s === 'f' ? -4 : 0) - (alto && a !== 'presilhas' ? 66 : 0)); q.rotate(r); q.scale(k, ky); q.drawImage(i, -cx, -cy, N, N); q.restore() };
     h.drawImage(im, 0, 0, N, N); h.globalCompositeOperation = 'source-in'; h.fillStyle = 'rgba(20,8,16,.5)'; h.fillRect(0, 0, N, N);
     g.save(); g.globalCompositeOperation = 'source-atop'; poe(g, b, 3, 9); g.restore(); poe(g, im, 0, 0);
-    if (antes) { const d = (s === 'f' ? -4 : 0) - (alto ? 66 : 0); for (const l of [-1, 1]) prende(g, antes, 384 + l * CH_X, y + d - 2, 40, l * .3) }
   }
   /* as peças foram desenhadas no rosto do rapaz: no da menina a orelha acaba mais em cima */
-  const CH_X = 106, mexe = (g, im, x, y, k, dy) => { g.save(); g.translate(x, y + dy); g.scale(k, k); g.drawImage(im, -x, -y, N, N); g.restore() };
+  const mexe = (g, im, x, y, k, dy) => { g.save(); g.translate(x, y + dy); g.scale(k, k); g.drawImage(im, -x, -y, N, N); g.restore() };
   const aro = (im, cor, n) => { const c = tela(), h = c.getContext('2d'); for (let i = 0; i < 12; i++) h.drawImage(im, n * Math.cos(i * .5236), n * Math.sin(i * .5236), N, N); h.globalCompositeOperation = 'source-in'; h.fillStyle = cor; h.fillRect(0, 0, N, N); return c };
   const poePeca = (g, a, im, s, alto, corte) => { if (DE_LADO[a]) return poeDeLado(g, a, im, s, alto, corte);
     if (a === 'coroa') return mexe(g, im, 384, 236, .7, -24 - (alto ? 40 : 0));   // do tamanho da do boneco, pousada no alto
