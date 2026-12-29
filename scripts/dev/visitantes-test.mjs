@@ -238,7 +238,7 @@ await test('presentes: gosto, fora do gosto, valor fixo, favorito +20%, dois por
   await poe(A.id, 'herdeiro', null)
   await da('notas-fiscais'); await da('microfone-dourado'); await da('casquinha-de-sorvete')
   const perf = (await A.faz('presentear', { presente: 'notas-fiscais', idem: 'da-notas' })).json
-  assert(perf.encaixe === 'perfeito' && perf.essencia >= 70 && perf.essencia <= 110 && FALAS.herdeiro.perfeito.includes(perf.fala), JSON.stringify(perf).slice(0, 160))
+  assert(perf.encaixe === 'perfeito' && perf.essencia >= 70 && perf.essencia <= 110 && ['o', 'a'].some((f) => FALAS.herdeiro.perfeito.some((x) => naForma(x, f) === perf.fala)), JSON.stringify(perf).slice(0, 160))
   const rep = (await A.faz('presentear', { presente: 'notas-fiscais', idem: 'da-notas' })).json
   assert(rep.ok && rep.essencia === perf.essencia && rep.fala === perf.fala && (await pontos(A.id, 'herdeiro')) === perf.essencia, 'repetido')
   assert((await A.faz('presentear', { presente: 'microfone-dourado', idem: 'da-micro' })).status === 409, 'perfeito de outro')
