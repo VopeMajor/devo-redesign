@@ -22,3 +22,7 @@
 
 /* o aro aparece em volta da inicial também com moldura só de enfeite */
 .co-ini.gp:has(.gp-m){box-shadow:0 0 0 1.5px color-mix(in srgb,var(--texto) 42%,transparent)!important}
+/* laço, rabo de coelha e borboleta pousam no canto de baixo: a hora e o fim do texto passam longe deles */
+.co-msg>div.gp-bal.alto[data-bal="48"]{padding-right:42px!important}.co-msg>div.gp-bal.alto:is([data-bal="49"],[data-bal="54"]){padding-right:30px!important}
+.co-msg.eu>div.gp-bal.alto[data-bal="48"]{padding-left:42px!important;padding-right:18px!important}.co-msg.eu>div.gp-bal.alto:is([data-bal="49"],[data-bal="54"]){padding-left:30px!important;padding-right:18px!important}
+.co-msg.eu>div.gp-bal.alto[data-bal="51"]{padding-left:32px!important}
