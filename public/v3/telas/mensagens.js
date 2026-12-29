@@ -5,7 +5,7 @@
   /* A conversa mora no jogo (save do jogador): aqui só se desenha PONTE.d.fios e se avisa o que o jogador escolheu.
      Os textos já chegam limpos pela ponte; quem escreve com textContent usa PONTE.cru(). */
   let ultimo = null;   // a última conversa aberta: voltar à tela volta a ela
-  const FIOS = () => PONTE.d.fios, lg = nome => { const n = [...PONTE.cru(nome)].length; return n > 12 ? ' lg xl' : n > 8 ? ' lg' : n > 6 ? ' md' : '' };   // nome comprido: letra menor
+  const FIOS = () => PONTE.d.fios, lg = nome => { const n = [...PONTE.cru(nome)].length; return n > 16 ? ' lg xl xxl' : n > 12 ? ' lg xl' : n > 8 ? ' lg' : n > 6 ? ' md' : '' };   // nome comprido: letra menor
   const hora = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') };
   const figura = m => m.fig ? `<img class="fig" src="/v3/figurinhas/${m.fig}.webp" alt="Figurinha" width="120" height="120">` : `<p>${m.t}</p>`;
   const ROSTOS = ['rato', 'galo', 'coruja', 'herdeiro'];
@@ -78,7 +78,7 @@
         const cl = nova ? ' nova' : '';
         if (m.de === 'aviso') return `<li class="aviso-c${cl}">${m.t}</li>`;
         if (m.de === 'eu') return `<li class="eu${cl}"><div class="placa"><span class="quem">${m.fig ? 'Você enviou' : 'Você perguntou'} · <time>${hora(m.em)}</time></span>${figura(m)}</div></li>`;
-        return `<li class="ele${cl}"><article class="placa"><span class="luz" aria-hidden="true"><span class="orn cab"></span></span><div class="cabec"><span class="ex" aria-hidden="true">${SIS_ORN.alerta}</span>Mensagem<span class="de"><span class="so-leitor"> de </span>${n.nome}</span><time>${hora(m.em)}</time><span class="ctl" aria-hidden="true">— ×</span></div>${figura(m)}</article></li>`;
+        return `<li class="ele${cl}"><article class="placa"><span class="luz" aria-hidden="true"><span class="orn cab"></span></span><div class="cabec"><span class="ex" aria-hidden="true">${SIS_ORN.alerta}</span><span class="rot">Mensagem</span><span class="de${lg(n.nome)}"><span class="so-leitor"> de </span>${n.nome}</span><time>${hora(m.em)}</time><span class="ctl" aria-hidden="true">— ×</span></div>${figura(m)}</article></li>`;
       }
       function ficha(f, n) {   // a placa de status do contato (dados do próprio fio)
         const u = f.msgs.at(-1);
@@ -124,20 +124,20 @@
       /* o contato ganhou outro nome: troca onde ele está escrito, sem refazer a conversa */
       function renomeia(f) {
         nomeVisto = f.nome; const cru = PONTE.cru(f.nome); const h = conv.querySelector('#convNome'); h.textContent = cru; h.className = 'n' + lg(f.nome); conv.querySelector('#fio').setAttribute('aria-label', `Histórico da conversa com ${cru}`);
-        conv.querySelectorAll('.ele .cabec .de').forEach(d => { d.lastChild.data = cru });
+        conv.querySelectorAll('.ele .cabec .de').forEach(d => { d.lastChild.data = cru; d.className = 'de' + lg(f.nome) });
       }
       /* salvar o contato com o nome que quiser: só esta pessoa vê, e vai no progresso dela */
       function contato(id) {
         const f = fioDe(id); if (!f) return; SOM.tocar('toque', .5);
         const S = CD.sobre({ cls: 'at-veu mct-veu', rotulo: 'Salvar contato', foco: '#ctaN', html: `<section class="at-jn mct-jn sis-janela">${CD.LUZ}<h2>Salvar contato</h2><button type="button" class="at-x" aria-label="Fechar">×</button><form class="mct-f" novalidate>
   <span class="orbe" aria-hidden="true"><span class="cx"></span></span>
-  <label class="at-cp"><span>Nome do contato<small aria-hidden="true"></small></span><input id="ctaN" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="ctaD"></label>
+  <label class="at-cp"><span>Nome do contato<small aria-hidden="true"></small></span><input id="ctaN" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="ctaD"></label>
   <p class="mct-nt" id="ctaD">Só você vê este nome.</p>
   <div class="at-pe"><button type="submit" class="bt sim"><span>Salvar</span></button><button type="button" class="mct-or"${f.salvo ? '' : ' hidden'}>Voltar para ${f.original}</button></div></form></section>` });
-        const J = S.J, N = J.querySelector('#ctaN'), conta = () => { J.querySelector('.at-cp small').textContent = `${[...N.value].length}/24` };
+        const J = S.J, N = J.querySelector('#ctaN'), conta = () => { const l = [...N.value]; if (l.length > 24) N.value = l.slice(0, 24).join(''); J.querySelector('.at-cp small').textContent = `${[...N.value].length}/24` };
         if (!ilustrado(J.querySelector('.cx'), id)) J.querySelector('.cx').innerHTML = f.sinal ? '<span class="sinal">?</span>' : '<span class="silhueta"></span>';
         N.value = PONTE.cru(f.nome); N.placeholder = PONTE.cru(f.original); conta(); N.oninput = conta; N.select();
-        const guarda = nome => { PONTE.contato(id, nome); SOM.tocar('confirma', .6); S.fecha() };
+        const guarda = nome => { PONTE.contato(id, nome); SOM.tocar('confirma', .6); S.fecha(); const av = el.querySelector('#avisoLeitor'); av.textContent = ''; setTimeout(() => { const c = fioDe(id); if (av.isConnected && c) av.textContent = `Contato salvo como ${PONTE.cru(c.nome)}` }, 350) };
         J.querySelector('.at-x').onclick = () => S.fecha(); J.querySelector('.mct-or').onclick = () => guarda(''); J.querySelector('form').onsubmit = e => { e.preventDefault(); guarda(N.value) };
       }
       function estadoEspera(f) {

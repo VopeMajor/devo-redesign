@@ -15,7 +15,7 @@
     /* toque duplo ou Enter segurado não confirmam nada na janela que acabou de nascer */
     v.addEventListener('click', e => { if (e.detail && e.isTrusted && performance.now() - nasceu < 350) { e.preventDefault(); e.stopPropagation() } }, true);
     v.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && e.repeat && e.target.closest('button')) { e.preventDefault(); return }
+      if (e.key === 'Enter' && e.repeat && e.target.closest('button,input')) { e.preventDefault(); return }
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) (J._esc || fecha)(); return }
       if (e.key !== 'Tab') return;
       const f = [...J.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea,[tabindex="0"]')].filter(n => n.offsetParent && !n.closest('[inert]') && n.tabIndex >= 0 && getComputedStyle(n).visibility !== 'hidden'); if (!f.length) { e.preventDefault(); return }
