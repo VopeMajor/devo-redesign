@@ -351,3 +351,5 @@ html.com-veu .t-status .palco *,html.com-veu .t-status .palco *::before,html.com
 /* 29/12: o Tempo cresce sem teto e cabe na caixa; os naipes do gráfico legíveis no computador */
 @media (max-width:760px){.t-status .numeros strong{font-size:15px}.t-status .numeros div{padding-left:4px;padding-right:4px}}
 @media (min-width:761px){.t-status .virtudes .eixos text{font-size:15px;letter-spacing:.06em}}
+.t-status .numeros{grid-template-columns:1.35fr .85fr .8fr}
+@media (max-width:760px){.t-status .numeros{grid-template-columns:1.25fr 1.08fr .8fr}.t-status .numeros small{letter-spacing:.04em}}

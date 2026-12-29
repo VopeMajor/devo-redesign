@@ -105,6 +105,8 @@
         const fio = conv.querySelector('#fio'), ult = [...fio.querySelectorAll('li.eu')].at(-1);
         // abre mostrando a sua última pergunta e a resposta inteira, nunca uma caixa cortada pela metade
         fio.scrollTop = ult ? ult.getBoundingClientRect().top - fio.getBoundingClientRect().top + fio.scrollTop - parseFloat(getComputedStyle(fio).paddingTop) + 4 : fio.scrollHeight;
+        if (fio.scrollHeight - fio.clientHeight - fio.scrollTop < 90) fio.scrollTop = fio.scrollHeight;   // sobra pouco: mostra o fim da última fala em vez de cortá-la
+        { let noFim = fio.scrollHeight - fio.clientHeight - fio.scrollTop < 4; fio.addEventListener('scroll', () => noFim = fio.scrollHeight - fio.clientHeight - fio.scrollTop < 4, { passive: true }); const ro = new ResizeObserver(() => { if (!fio.isConnected) return ro.disconnect(); if (noFim) fio.scrollTop = fio.scrollHeight }); ro.observe(fio); fio.lastElementChild && ro.observe(fio.lastElementChild) }   // a letra termina de carregar ou o rodapé muda de altura: continua no fim
         const rolou = () => fio.classList.toggle('rolou', fio.scrollTop > 4); fio.addEventListener('scroll', rolou, { passive: true }); rolou();
         fio.onclick = () => adianta();
         if (doToque) (cel ? conv.querySelector('.volta') : lista.querySelector(`[data-f="${id}"]`))?.focus();
