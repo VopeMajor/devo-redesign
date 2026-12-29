@@ -318,8 +318,10 @@ export async function revogarCosmetico(atorId: string, playerId: string, key: st
     const ator = await requireActor(atorId, c)
     requireCan(ator, 'item.conceder')
     await exigeCosmetico(c, key)
-    if (!(await run(c, 'SELECT 1 FROM player_items WHERE player_id = $1 AND item_key = $2 AND quantity > 0', [playerId, key])).length) throw new RecordError('Esta pessoa não tem este cosmético.', 409)
-    await consumeItem({ playerId, item: key, quantidade: 1, motivo: 'owner_revogou', ref: str(motivo, 120) || null, atorId: ator.id }, c)
+    const [r] = await run<{ quantity: string }>(c, 'SELECT quantity FROM player_items WHERE player_id = $1 AND item_key = $2 AND quantity > 0 FOR UPDATE', [playerId, key])
+    // uma recompensa pode ter entregue mais de um: revogar tira todos
+    if (!r) throw new RecordError('Esta pessoa não tem este cosmético.', 409)
+    await consumeItem({ playerId, item: key, quantidade: Number(r.quantity), motivo: 'owner_revogou', ref: str(motivo, 120) || null, atorId: ator.id }, c)
     await run(
       c,
       `UPDATE player_cosmetics SET

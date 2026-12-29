@@ -1008,7 +1008,7 @@ export async function getMiniProfile(viewer: Player, pid: string): Promise<MiniP
     ).catch(() => []),
   ])
   const rank = board.find((r) => r.isMe)?.rank ?? null
-  // Payload público: o Owner aparece como Jogador comum (sem borda de equipe). Ver lib/devo/cargos.ts.
+  // Payload público: o Owner aparece como Anfitrião, com a mesma borda de equipe. Ver lib/devo/cargos.ts.
   const role = publicCargo(p.role)
   const staff = role === 'dealer' || role === 'anfitriao'
   const border: BorderTier = staff ? 'dealer' : rank === 1 ? 'ouro' : rank && rank <= 3 ? 'prata' : rank && rank <= 10 ? 'azul' : 'padrao'

@@ -73,9 +73,9 @@ banco. O antigo `'admin'` virou `'owner'` (em `players` e `invite_codes`; `norma
 ### Owner nunca é público
 
 - **Todo payload público** (perfil, miniperfil, ranking, chat, listas de participantes, Record) passa o cargo por
-  `publicCargo(role)` → Owner sai como `'player'`. Anfitrião e Dealer podem aparecer.
-- Já aplicado: chat e miniperfil da Sala de Jogos (`lib/devo/arcade/server.ts`; Owner também não ganha borda de
-  equipe), anfitrião do caso no Record (`host` é `null` quando quem criou é Owner).
+  `publicCargo(role)` → Owner sai como `'anfitriao'` (decisão do dono, 29/12/2026). Anfitrião e Dealer podem aparecer.
+- Já aplicado: chat e miniperfil da Sala de Jogos (`lib/devo/arcade/server.ts`; Owner ganha a mesma borda de
+  Anfitrião), anfitrião do caso no Record (`host` é `null` quando quem criou é Owner).
 - Telas de equipe: use `cargoVisivel(viewer, role)` — só quem tem `cargo.ver_owner` (Owner) enxerga Owner.
 - O **próprio** cargo pode ir para o dono da sessão (`/api/eu`, `/api/record`).
 - Cosméticos: o destaque do Owner não pode revelar o cargo (nem em `title`, `aria-label`, `data-*` ou nome de classe

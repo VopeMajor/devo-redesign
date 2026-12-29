@@ -16,7 +16,7 @@ export const CARGOS: Cargo[] = ['owner', 'anfitriao', 'dealer', 'player']
 /** Rótulos para telas internas. Nunca use `CARGO_LABEL.owner` em interface pública. */
 export const CARGO_LABEL: Record<Cargo, string> = { owner: 'Owner', anfitriao: 'Anfitrião', dealer: 'Dealer', player: 'Jogador' }
 
-/** Cargo que pode aparecer em payload público: Owner vira Jogador. Anfitrião e Dealer podem ser públicos. */
+/** Cargo que pode aparecer em payload público: Owner aparece como Anfitrião (decisão do dono, 29/12). */
 export type CargoPublico = Exclude<Cargo, 'owner'>
 
 /** Lê qualquer valor (inclusive o antigo 'admin') e devolve um cargo válido. */
@@ -28,7 +28,7 @@ export function normalizeCargo(raw: unknown): Cargo {
 /** Use em TODO payload público (perfil, miniperfil, ranking, chat, listas de participantes). */
 export function publicCargo(raw: unknown): CargoPublico {
   const c = normalizeCargo(raw)
-  return c === 'owner' ? 'player' : c
+  return c === 'owner' ? 'anfitriao' : c
 }
 
 /** Equipe que opera Deadly Votes. */

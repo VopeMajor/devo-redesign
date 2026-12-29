@@ -278,7 +278,7 @@ await test('payload público sem cargo de Owner (visuais, chat, miniperfil); Anf
   ok200(v, 'visuais')
   const o = v.json.visuais.find((x) => x.id === owner.id)
   const a = v.json.visuais.find((x) => x.id === anf.id)
-  assert(o.av === ARCANO && o.anfitriao === false, `owner aparece como jogador com o que equipou: ${JSON.stringify(o)}`)
+  assert(o.av === ARCANO && o.anfitriao === true, `owner aparece como anfitrião com o que equipou: ${JSON.stringify(o)}`)
   assert(a.anfitriao === true, 'anfitrião público')
   assert(!/owner|admin|livre|cargo|role/i.test(v.text), `payload de visuais vaza cargo: ${v.text.slice(0, 300)}`)
   assert(Object.keys(o).sort().join() === 'anfitriao,av,bal,borda,ef,emb,foto,id,mini', `campos do visual: ${Object.keys(o)}`)
@@ -287,9 +287,9 @@ await test('payload público sem cargo de Owner (visuais, chat, miniperfil); Anf
   await q('INSERT INTO arcade_chat (channel, author, player_id, body) VALUES ($1,$2,$3,$4)', [`match-cos-${sfx}`, owner.name, owner.id, `teste ${sfx}`])
   const chat = await j1.get('/api/arcade?view=chat&channel=lobby')
   const linha = chat.json.messages.find((m) => m.pid === owner.id)
-  assert(linha && (linha.role === 'player' || linha.role === undefined) && !chat.text.includes('"owner"'), `chat: ${JSON.stringify(linha)}`)
+  assert(linha && (linha.role === 'anfitriao' || linha.role === undefined) && !chat.text.includes('"owner"'), `chat: ${JSON.stringify(linha)}`)
   const mp = await j1.get(`/api/arcade?view=profile&pid=${owner.id}`)
-  assert(mp.json.role === 'player' && !mp.text.includes('"owner"'), `miniperfil: ${mp.text.slice(0, 200)}`)
+  assert(mp.json.role === 'anfitriao' && !mp.text.includes('"owner"'), `miniperfil: ${mp.text.slice(0, 200)}`)
 })
 
 await test('catálogo: só o Owner cria/edita; Anfitrião e jogador recebem 403', async () => {
