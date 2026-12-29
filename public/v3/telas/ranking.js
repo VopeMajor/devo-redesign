@@ -35,7 +35,7 @@
     }
   };
   function tela(el, D, deNovo) {
-      const ts = []; let viva = true, C = CAT[0], ini = 0, porPag = 6, J0 = null, tP = 0, fim = false, lido = Date.now(), lendo = false, perdeu = false, brilha = false;
+      const ts = []; let viva = true, C = CAT[0], ini = 0, porPag = 6, tP = 0, fim = false, lido = Date.now(), lendo = false, perdeu = false, brilha = false;
       const TEMP = 'Temporada ' + romano(D.temporada.numero); { const a = document.querySelector('#tituloN'); if (a) a.textContent = TEMP }
       let off = D.agora - Date.now(), memo = {}; const agora = () => Date.now() + off, { comeca: INI, acaba: FIM } = D.temporada, corridos = Math.round((FIM - INI) / 864e5), DIAS = corridos > 70 ? Math.ceil(corridos / 7) : corridos;   // temporada longa: um traço por semana
       const resta = () => falta(FIM - agora()), passou = () => Math.min(1, Math.max(0, (agora() - INI) / (FIM - INI)));
@@ -50,7 +50,7 @@
       /* ---------- o pódio ---------- */
       function podio(anima) {
         const l = L().slice(0, 4), P = $('#rkPod'), foc = P.contains(document.activeElement) ? document.activeElement.dataset.n : null; P.className = 'rk-pod' + (C.id === 'mortes' ? ' luto' : '');
-        P.innerHTML = [0, 1, 2].map(i => { const x = l[i], [n, u] = x ? partes(C, x.v) : []; return `<li class="p${i + 1}${x ? '' : ' nada'}${x && x.eu ? ' eu' : ''}${x && x.pos === 1 ? ' um' : ''}" style="--i:${2 - i}"><i class="rk-fx"></i>${BASE}${x ? `<button type="button" data-n="${i}" aria-label="${x.pos}º lugar, ${nome(x).toLowerCase() === 'você' ? 'você' : nome(x)}, ${falado(C, x.v)}">` : '<div>'}<span class="rk-fi sis-janela">${CD.LUZ}<span class="rk-ft">${x && x.foto ? rosto(x) : HOL + SEMG}</span>${C.id === 'mortes' && x ? '<i class="rk-luto"></i>' : ''}<span class="rk-nm"><b>${x ? nome(x) : fim ? 'Sem registro' : 'Em aberto'}</b>${x ? `<span><strong>${n}</strong>${u ? ` <i>${u}</i>` : ''}</span>` : ''}</span></span><em>${x ? x.pos : i + 1}</em>${x ? '</button>' : '</div>'}</li>` }).join('');
+        P.innerHTML = [0, 1, 2].map(i => { const x = l[i], [n, u] = x ? partes(C, x.v) : []; return `<li class="p${i + 1}${x ? '' : ' nada'}${x && x.eu ? ' eu' : ''}${x && x.pos === 1 ? ' um' : ''}" style="--i:${2 - i}"><i class="rk-fx"></i>${BASE}${x ? `<button type="button" data-n="${i}" aria-label="${x.pos}º lugar, ${nome(x).toLowerCase() === 'você' ? 'você' : nome(x)}, ${falado(C, x.v)}. Ver mini perfil">` : '<div>'}<span class="rk-fi sis-janela">${CD.LUZ}<span class="rk-ft">${x && x.foto ? rosto(x) : HOL + SEMG}</span>${C.id === 'mortes' && x ? '<i class="rk-luto"></i>' : ''}<span class="rk-nm"><b>${x ? nome(x) : fim ? 'Sem registro' : 'Em aberto'}</b>${x ? `<span><strong>${n}</strong>${u ? ` <i>${u}</i>` : ''}</span>` : ''}</span></span><em>${x ? x.pos : i + 1}</em>${x ? '</button>' : '</div>'}</li>` }).join('');
         if (anima && !calmo.matches && !FOTO) P.classList.add(anima); if (foc !== null) P.querySelector(`[data-n="${foc}"]`)?.focus({ preventScroll: true });
       }
       const relogio = () => { $('#rkAn').innerHTML = anel(fim, passou(), DIAS); $('.rk-tp').innerHTML = fim ? '<b>Encerrada</b><span>resultado final da temporada</span>' : `<b>${resta()}</b><span>até o fim da temporada</span><i class="rk-fio" aria-hidden="true" style="--f:${(passou() * 100).toFixed(1)}%"></i>` };
@@ -71,7 +71,7 @@
       function pagina(dir) {
         const r = resto(), B = $('#rkLs'), H = B.clientHeight + 5; if (H > 50) { porPag = Math.max(1, Math.floor(H / 49)); B.style.setProperty('--li', Math.min(56, H / porPag) + 'px') }
         ini = Math.min(Math.floor(ini / porPag), total() - 1) * porPag; const p = r.slice(ini, ini + porPag), at = document.activeElement, k = B.contains(at) ? [...B.querySelectorAll('button')].indexOf(at) : -1, topo = L().length ? L()[0].v : 1;
-        B.innerHTML = r.length ? `<ol role="list" class="${dir ? dir > 0 ? 'vd' : dir < 0 ? 've' : 'vt' : ''}">${p.map((x, i) => `<li class="${x.eu ? 'eu' : ''}${x.eu && brilha ? ' brilha' : ''}" style="--v:${x.v / topo}"><button type="button" data-n="${L().indexOf(x)}" aria-label="${x.pos}º, ${x.eu ? 'você' : x.nome}, ${falado(C, x.v)}"><span class="n">${x.pos}º</span>${hex(x)}<b>${nome(x)}</b><span class="v">${partes(C, x.v)[0]}</span><i class="br"></i></button></li>`).join('')}</ol>` : `<div class="rk-gh" aria-hidden="true">${[4, 5, 6].map(n => `<i>${n}º</i>`).join('')}</div><p class="rk-vz">${L().length ? fim ? 'Só há nomes no pódio.' : 'Por enquanto, só há nomes no pódio.' : fim ? 'Ninguém tem registro nesta categoria.' : 'Ninguém tem registro nesta categoria até agora.'}</p>`;
+        B.innerHTML = r.length ? `<ol role="list" class="${dir ? dir > 0 ? 'vd' : dir < 0 ? 've' : 'vt' : ''}">${p.map((x, i) => `<li class="${x.eu ? 'eu' : ''}${x.eu && brilha ? ' brilha' : ''}" style="--v:${x.v / topo}"><button type="button" data-n="${L().indexOf(x)}" aria-label="${x.pos}º, ${x.eu ? 'você' : x.nome}, ${falado(C, x.v)}. Ver mini perfil"><span class="n">${x.pos}º</span>${hex(x)}<b>${nome(x)}</b><span class="v">${partes(C, x.v)[0]}</span><i class="br"></i></button></li>`).join('')}</ol>` : `<div class="rk-gh" aria-hidden="true">${[4, 5, 6].map(n => `<i>${n}º</i>`).join('')}</div><p class="rk-vz">${L().length ? fim ? 'Só há nomes no pódio.' : 'Por enquanto, só há nomes no pódio.' : fim ? 'Ninguém tem registro nesta categoria.' : 'Ninguém tem registro nesta categoria até agora.'}</p>`;
         brilha = false; const t = total(), n = ini / porPag, [a, c] = $$('#rkPg button'); $('#rkPg').hidden = t < 2; $('#rkPi').innerHTML = `<span class="so-leitor">Página ${n + 1} de ${t}</span><span aria-hidden="true">${t <= (innerHeight <= 560 ? 3 : 8) ? `<u></u>`.repeat(t) : `${n + 1} / ${t}`}</span>`; $$('#rkPi u')[n]?.classList.add('on'); a.setAttribute('aria-disabled', !n); c.setAttribute('aria-disabled', n === t - 1);
         if (k >= 0) { const bs = B.querySelectorAll('button'); bs[Math.min(k, bs.length - 1)]?.focus({ preventScroll: true }) }
       }
@@ -82,41 +82,33 @@
         if (calmo.matches || FOTO) podio(); else { P.inert = true; P.classList.remove('chega', 'volta'); P.classList.add('falha'); tP = depois(() => { P.inert = false; podio('volta') }, 240) } fala(`${C.nome}. ${l ? `Primeiro lugar: ${l.eu ? 'você' : PONTE.cru(l.nome)}, ${falado(C, l.v)}` : 'Ninguém tem registro'}`);
       }
 
-      /* ---------- miniperfil ---------- */
-      function perfil(x) {
-        if (J0) return; const p = D.pessoas[x.pid];
-        const O = J0 = CD.sobre({ cls: 'rk-veu', rotulo: 'Perfil de ' + PONTE.cru(x.nome), foco: '#rkPn', aoFechar() { J0 = null }, html: `<section class="rk-pf sis-janela">${CD.LUZ}<header><button type="button" class="rk-mp" aria-label="Ver o mini perfil de ${x.nome}"><i class="rk-hx" aria-hidden="true">${rosto(x)}</i></button><div><h2 id="rkPn" tabindex="-1">${x.nome}</h2><p>${x.eu ? 'Você' : 'Participante'}</p><p>ID.Record <b>${p.rec}</b></p></div></header><div class="sis-div" aria-hidden="true"></div><h3>${fim ? 'Resultado na temporada' : 'Nesta temporada'}</h3><dl>${CAT.map((c, i) => { const y = p.r[i] && { pos: p.r[i][0], v: p.r[i][1] }; return `<div class="${c.id === C.id ? 'on' : ''}"><dt>${IC[c.id]}${c.curto}</dt><dd>${y ? `<b>${y.pos}º</b><span>${valor(c, y.v)}</span>` : '<span>Sem registro</span>'}</dd></div>` }).join('')}</dl><div class="rk-bts"><button type="button" class="bt rk-mp"><span>Mini perfil</span></button><button type="button" class="bt" id="rkOx"><span>Fechar</span></button></div></section>` });
-        O.J.querySelectorAll('.rk-mp').forEach(b => b.onclick = () => SIS.perfil(x.pid));
-        O.J.querySelector('#rkOx').onclick = O.fecha;
-      }
-
       /* ---------- ligações ---------- */
       depois(() => CAT.forEach(c => tabela(c.id).slice(0, 3).forEach(x => { if (x.foto) new Image().src = x.foto })), 900); fim = acabou(); el.classList.toggle('fim', fim); relogio(); podio('chega'); pinta();
       const PG = SIS.paginas(el, [[$('#rkP'), 'Pódio', { ordem: 0 }], [$('#rkL'), 'Lista', { ordem: 1 }]]);
-      /* a foto abre o mini perfil; o resto da ficha, o resultado na temporada (dono, 28/12). Na lista a foto é pequena: vale também a beirada até o número */
-      const naFoto = (e, n) => { if (!e.detail) return false; if (e.target.closest('.rk-ft')) return true; const h = n.querySelector('.rk-hx'); return !!h && e.clientX <= h.getBoundingClientRect().right + 5 };
+      /* tocar na pessoa, na foto ou no nome, abre direto o mini perfil (dono, 29/12) */
       el.addEventListener('click', e => {
         const c = e.target.closest('[data-c]'), n = e.target.closest('[data-n]'), d = e.target.closest('[data-d]'), m = e.target.closest('.rk-eu');
-        if (c) troca(c.dataset.c); else if (n) { const x = L()[+n.dataset.n]; if (naFoto(e, n)) return SIS.perfil(x.pid); SOM.tocar('toque'); perfil(x) } else if (d) vira(+d.dataset.d); else if (m) meu();
+        if (c) troca(c.dataset.c); else if (n) SIS.perfil(L()[+n.dataset.n].pid); else if (d) vira(+d.dataset.d); else if (m) meu();
       });
       /* a sua placa leva até você: no pódio, a ficha brilha; na lista, abre a sua página */
       let tB = 0; const apaga = () => { clearTimeout(tB); tB = depois(() => $$('.brilha').forEach(n => n.classList.remove('brilha')), 1900) }, acende = p => { if (!p) return; $('#rkPod').classList.remove('chega', 'volta'); p.classList.remove('brilha'); void p.offsetWidth; p.classList.add('brilha'); apaga() };
       function meu() {
         const x = eu(); if (!x) return; const i = x.pos - 1;
         if (i < 3) { SOM.tocar('seleciona', .5); if (cel.matches) PG.vai(0); const p = $('.rk-pod .eu'); acende(p); fala(`Você está no pódio, ${x.pos}º lugar`); return }
-        if (x.pos > MAX) { SOM.tocar('toque'); perfil(x); return }
+        if (x.pos > MAX) return SIS.perfil(x.pid);
         SOM.tocar('passa', .5); if (cel.matches) PG.vai(1); ini = Math.floor((i - 3) / porPag) * porPag; brilha = true; pagina(); apaga(); if (!cel.matches) $('#rkLs .eu button')?.focus({ preventScroll: true }); fala(`Página ${ini / porPag + 1} de ${total()}, você em ${x.pos}º`);
       }
+      const aberto = () => !!document.querySelector('.pf-quadro:not(.sai)');   // com um mini perfil aberto a lista espera
       let alt = 0; const ro = new ResizeObserver(() => { const h = $('#rkLs').clientHeight; if (h !== alt) { alt = h; requestAnimationFrame(() => viva && pagina()) } }); ro.observe($('#rkLs'));
       /* a lista se renova ao voltar para a tela e a cada poucos minutos; no fim da temporada, na hora */
       async function renova() {
-        if (lendo) return; if (J0) { perdeu = true; return } lendo = true; const r = await PONTE.busca('ranking'); lendo = false; if (!viva) return; lido = Date.now(); if (!r.ok) return;
-        if (!r.d.temporada || r.d.temporada.numero !== D.temporada.numero || r.d.temporada.acaba !== FIM) return deNovo(el.contains(document.activeElement)); if (J0) { perdeu = true; return }
+        if (lendo) return; if (aberto()) { perdeu = true; return } lendo = true; const r = await PONTE.busca('ranking'); lendo = false; if (!viva) return; lido = Date.now(); if (!r.ok) return;
+        if (!r.d.temporada || r.d.temporada.numero !== D.temporada.numero || r.d.temporada.acaba !== FIM) return deNovo(el.contains(document.activeElement)); if (aberto()) { perdeu = true; return }
         const antes = JSON.stringify([D.listas, D.pessoas, D.temporada]), eraFim = fim; D = r.d; off = D.agora - Date.now(); memo = {}; fim = acabou(); if (JSON.stringify([D.listas, D.pessoas, D.temporada]) === antes && fim === eraFim) return;
         el.classList.toggle('fim', fim); relogio(); podio(fim !== eraFim ? 'volta' : 0); placa(); pagina(); if (fim && !eraFim) fala('A temporada terminou.');
       }
-      let min = resta(); const bate = () => { if (document.hidden) return; const f = acabou(), m = resta(); if (m !== min) { min = m; relogio() } if (f !== fim || D.proxima && agora() >= D.proxima) { if (Date.now() - lido > 1e4) renova() } else if (perdeu && !J0 || Date.now() - lido > 18e4) { perdeu = false; renova() } };
+      let min = resta(); const bate = () => { if (document.hidden) return; const f = acabou(), m = resta(); if (m !== min) { min = m; relogio() } if (f !== fim || D.proxima && agora() >= D.proxima) { if (Date.now() - lido > 1e4) renova() } else if (perdeu && !aberto() || Date.now() - lido > 18e4) { perdeu = false; renova() } };
       const tk = setInterval(bate, 5000); document.addEventListener('visibilitychange', bate);
-      return () => { viva = false; clearInterval(tk); ts.forEach(clearTimeout); ro.disconnect(); PG.solta(); document.removeEventListener('visibilitychange', bate); if (J0) { J0.fecha(); J0 = null } };
+      return () => { viva = false; clearInterval(tk); ts.forEach(clearTimeout); ro.disconnect(); PG.solta(); document.removeEventListener('visibilitychange', bate) };
   }
 })();

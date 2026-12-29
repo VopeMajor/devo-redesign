@@ -3,7 +3,7 @@
    Aqui elas ganham as cores escolhidas e viram uma imagem só, guardada enquanto a página está aberta.
    RETRATO.de(ap, genero) → Promise do endereço da imagem (null se faltar alguma peça: quem chama segue com o pixel). */
 window.RETRATO = (() => {
-  const N = 768, SAI = 640, LADO = 612;   // o recorte que vai para a moldura: rosto e ombros
+  const N = 768, SAI = 640, LADO = 612;   // na moldura vai o desenho inteiro; LADO é o recorte de perto, para quem amplia
   const base = (document.currentScript ? document.currentScript.src : location.href).replace(/[^/]*$/, '') + 'retrato/';
   const imgs = new Map(), prontos = new Map();
   const mistura = (a, b, t) => a + (b - a) * t, grampo = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
@@ -88,7 +88,7 @@ window.RETRATO = (() => {
     if (tem('olheiras')) { g.fillStyle = `rgba(${P.map((v, i) => Math.round(v * [.5, .38, .46][i]))},.42)`; for (const x of [ex, dx]) { g.beginPath(); g.moveTo(x - 34, ey + 16); g.quadraticCurveTo(x, ey + 27, x + 34, ey + 15); g.quadraticCurveTo(x, ey + 43, x - 34, ey + 16); g.fill() } }
     if (tem('sardas')) { g.fillStyle = som(.68); for (const [x, y, r] of [[-62, 40, 2.3], [-50, 47, 1.8], [-39, 41, 2.4], [-71, 50, 1.7], [-30, 51, 1.9], [-56, 57, 1.6], [61, 41, 2.2], [49, 48, 1.9], [38, 42, 2.1], [70, 49, 1.8], [29, 50, 1.8], [55, 58, 1.7], [-8, 40, 1.7], [9, 44, 1.8]]) { g.beginPath(); g.arc(meio + x, ey + y, r, 0, 7); g.fill() } }
     if (tem('pinta')) { g.fillStyle = '#2a1614'; g.beginPath(); g.arc(dx + 6, ey + 37, 3.1, 0, 7); g.fill() }
-    if (tem('curativo')) { g.save(); g.translate(dx + 14, ey + 50); g.rotate(-.32); g.beginPath(); g.roundRect(-23, -8, 46, 16, 8); g.fillStyle = '#e8cfa6'; g.fill(); g.strokeStyle = '#3a221c'; g.lineWidth = 1.8; g.stroke(); g.fillStyle = '#f5e6c9'; g.fillRect(-8, -7, 16, 14); g.fillStyle = '#b98d62'; for (const [x, y] of [[-16, -2.5], [-16, 3], [16, -2.5], [16, 3], [-12.5, .5], [12.5, .5]]) { g.beginPath(); g.arc(x, y, 1.1, 0, 7); g.fill() } g.restore() }
+    if (tem('curativo')) { g.save(); g.translate(ex - 14, ey + 50); g.rotate(.32); g.beginPath(); g.roundRect(-23, -8, 46, 16, 8); g.fillStyle = '#e8cfa6'; g.fill(); g.strokeStyle = '#3a221c'; g.lineWidth = 1.8; g.stroke(); g.fillStyle = '#f5e6c9'; g.fillRect(-8, -7, 16, 14); g.fillStyle = '#b98d62'; for (const [x, y] of [[-16, -2.5], [-16, 3], [16, -2.5], [16, 3], [-12.5, .5], [12.5, .5]]) { g.beginPath(); g.arc(x, y, 1.1, 0, 7); g.fill() } g.restore() }
     if (tem('batom')) { const w = s === 'f' ? 24 : 30, y = boca; g.fillStyle = '#a81f33'; g.beginPath(); g.moveTo(meio - w, y); g.quadraticCurveTo(meio - 9, y - 8, meio - 4, y - 7); g.lineTo(meio, y - 4.5); g.lineTo(meio + 4, y - 7); g.quadraticCurveTo(meio + 9, y - 8, meio + w, y); g.quadraticCurveTo(meio, y + 21, meio - w, y); g.fill(); g.strokeStyle = '#3d0a14'; g.lineWidth = 2; g.beginPath(); g.moveTo(meio - w - 2, y - .5); g.quadraticCurveTo(meio, y + 4, meio + w + 2, y - .5); g.stroke(); g.fillStyle = 'rgba(255,190,190,.75)'; g.beginPath(); g.ellipse(meio + 5, y + 7, 6, 1.6, -.1, 0, 7); g.fill() }
     if (tem('lagrima')) { const x = ex - 20, y = ey + 24; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 9, y + 17, x + 7, y + 24); g.arc(x, y + 24, 7, 0, Math.PI); g.quadraticCurveTo(x - 9, y + 17, x, y); g.fillStyle = '#bfe2f4'; g.fill(); g.strokeStyle = '#4c7f9e'; g.lineWidth = 1.6; g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x - 2.5, y + 22, 1.7, 4, .15, 0, 7); g.fill() }
   }
@@ -96,9 +96,10 @@ window.RETRATO = (() => {
   function cicatriz(g, ap, s, M) {
     const P = M.peles[ap.pele] || M.peles.clara, [[ex, ey]] = OLHOS[s], x = ex - 7, l = (P[0] + P[1] + P[2]) / 3, cl = `rgb(${P.map((v, i) => Math.round(l > 150 ? v * [.93, .74, .72][i] : Math.min(255, v * 1.42 + 16)))})`, li = `rgb(${P.map((v, i) => Math.round(v * [.56, .4, .4][i]))})`;
     const corte = pts => { g.beginPath(); pts.forEach(([a, b, e], i) => g[i ? 'lineTo' : 'moveTo'](a - e, b)); [...pts].reverse().forEach(([a, b, e]) => g.lineTo(a + e, b)); g.closePath() };
+    g.save(); g.translate(N, 0); g.scale(-1, 1);   // no olho da direita de quem olha, como no pixel (os dois olhos são simétricos)
     g.lineJoin = 'round'; g.fillStyle = `rgb(${P.map(Math.round)})`; corte([[x + 15, ey - 58, 3.5], [x + 9, ey - 40, 6], [x + 5, ey - 24, 4]]); g.fill();
     for (const pts of [[[x + 17, ey - 66, .3], [x + 13, ey - 53, 2.4], [x + 9.5, ey - 40, 3.4], [x + 7, ey - 30, 2.6], [x + 5, ey - 20, 1]], [[x, ey + 19, 1], [x - 3, ey + 30, 3.2], [x - 6.5, ey + 42, 3.9], [x - 8, ey + 54, 2.7], [x - 13, ey + 72, .3]]]) { corte(pts); g.fillStyle = cl; g.fill(); g.strokeStyle = li; g.lineWidth = 1.7; g.stroke() }
-    g.strokeStyle = li; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - 9, ey + 34); g.lineTo(x + 3, ey + 38); g.moveTo(x - 12, ey + 48); g.lineTo(x - 1, ey + 51); g.stroke();
+    g.strokeStyle = li; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - 9, ey + 34); g.lineTo(x + 3, ey + 38); g.moveTo(x - 12, ey + 48); g.lineTo(x - 1, ey + 51); g.stroke(); g.restore();
   }
   /* por trás do corpo: o cabelo escurecido fecha a fresta entre a mecha e o ombro e dá contorno aos lados raspados */
   function fundoCabelo(cabelo, corpo, ap, M) {
@@ -108,6 +109,7 @@ window.RETRATO = (() => {
     g.globalCompositeOperation = 'source-over'; if (ap.corte === 'raspado' || ap.corte === 'lateral') roda(g, cabelo, 1.2);
     g.globalCompositeOperation = 'source-in'; g.fillStyle = `rgb(${(M.cores[ap.cor] || M.cores.castanho)[0].map(v => Math.round(v * .55))})`; g.fillRect(0, 0, N, N); return c;
   }
+  const NOVA = { mascara: 'mascara2', chifres: 'chifres2', laco: 'laco2', cartola: 'cartola2', presilhas: 'presilhas2' };   // redesenhadas para serem as mesmas do pixel
   const ORDEM = ['mascara', 'tapa-olho', 'oculos', 'escuros'];   // estes ficam por baixo da franja; os outros, por cima do cabelo
 
   /* no alto da cabeça a pele nunca passa do contorno do cabelo */
@@ -117,16 +119,17 @@ window.RETRATO = (() => {
     for (let x = 230; x < 540; x++) for (let y = 0; y < 262 && !ve(y * N + x); y++) o[(y * N + x) * 4 + 3] = 0;
     g.putImageData(d, 0, 0);
   }
-  /* com a cartola, o cabelo só aparece da aba para baixo; dos lados dela ele desce em curva */
-  function sobCartola(cabelo, chapeu) {
-    const h = pixels(chapeu).data, g = cabelo.getContext('2d'), d = g.getImageData(0, 0, N, N), o = d.data, F = new Int16Array(N).fill(-1); let a = N, z = 0;
-    for (let x = 0; x < N; x++) for (let y = N - 1; y >= 0; y--) if (h[(y * N + x) * 4 + 3] > 200) { F[x] = y; if (x < a) a = x; if (x > z) z = x; break }
-    for (let x = 0; x < N; x++) { const e = x < a ? a - x : x > z ? x - z : 0, f = Math.round(e ? F[x < a ? a : z] - 12 + e * e * .016 : F[x] - 5); for (let y = 0; y < f && y < N; y++) o[(y * N + x) * 4 + 3] = 0;
-      if (e) for (let y = f; y < f + 3 + (e * .03 | 0) && y < N; y++) { const i = (y * N + x) * 4; for (let q = 0; q < 3; q++) o[i + q] *= .3 } }   // o corte ganha contorno
-    g.putImageData(d, 0, 0);
+  /* o lado é o do boneco em pixel (dono, 29/12). Estas peças e este corte foram desenhados do outro lado: entram espelhados */
+  const ESPELHADA = new Set(['tapa-olho', 'rosa']), vira = im => { const c = tela(), g = c.getContext('2d'); g.translate(N, 0); g.scale(-1, 1); g.drawImage(im, 0, 0, N, N); return c };
+  /* peças inteiras postas no cabelo: [ponto da peça que encosta, onde encosta, tamanho, giro, altura se for outra] */
+  const DE_LADO = { laco: [384, 360, 482, 178, .27, .34], cartola: [384, 560, 452, 178, .28, .24], presilhas: [384, 392, 296, 272, .16, 0, .23], chifres: [384, 190, 384, 172, .95, 0, 1.12] };
+  function poeDeLado(g, a, im, s, alto) {   // `alto`: o quanto o cabelo volumoso levanta o que fica em cima dele
+    const [cx, cy, x, y, k, r, ky = k] = DE_LADO[a], b = tela(), h = b.getContext('2d'), poe = (q, i, dx, dy) => { q.save(); q.translate(x + dx, y + dy + (s === 'f' ? -4 : 0) - (alto && a !== 'presilhas' ? 66 : 0)); q.rotate(r); q.scale(k, ky); q.drawImage(i, -cx, -cy, N, N); q.restore() };
+    h.drawImage(im, 0, 0, N, N); h.globalCompositeOperation = 'source-in'; h.fillStyle = 'rgba(20,8,16,.5)'; h.fillRect(0, 0, N, N);
+    g.save(); g.globalCompositeOperation = 'source-atop'; poe(g, b, 3, 9); g.restore(); poe(g, im, 0, 0);
   }
-  /* as peças foram desenhadas no rosto do rapaz: no da menina a orelha acaba mais em cima; e o laço senta no alto da cabeça */
-  const poePeca = (g, a, im, s) => { if (a === 'mascara') return g.drawImage(im, 384 * (s === 'f' ? .1 : .055), 0, N * (s === 'f' ? .9 : .945), N); if (a === 'brincos' && s === 'f') return g.drawImage(im, 0, -23, N, N); if (a === 'laco') { const b = tela(), x = b.getContext('2d'), k = .84, y = s === 'f' ? -8 : 0; x.drawImage(im, 0, 0, N, N); x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgba(20,8,16,.5)'; x.fillRect(0, 0, N, N); g.save(); g.globalCompositeOperation = 'source-atop'; g.drawImage(b, 384 * (1 - k) + 3, y + 10, N * k, N * k); g.restore(); g.drawImage(im, 384 * (1 - k), y, N * k, N * k) } else g.drawImage(im, 0, 0, N, N) };
+  /* as peças foram desenhadas no rosto do rapaz: no da menina a orelha acaba mais em cima */
+  const poePeca = (g, a, im, s, alto) => { if (DE_LADO[a]) return poeDeLado(g, a, im, s, alto); if (a === 'mascara') return g.drawImage(im, 384 * (s === 'f' ? .1 : .055), 0, N * (s === 'f' ? .9 : .945), N); if (a === 'brincos' && s === 'f') return g.drawImage(im, 0, -23, N, N); g.drawImage(im, 0, 0, N, N) };
 
   /* um ponto de luz em cada íris: sem ele o olhar do rapaz fica apagado */
   function reflexo(c, mask) {
@@ -139,19 +142,16 @@ window.RETRATO = (() => {
   async function desenha(ap, s, soRosto) {
     await BONECO.carregaMeta(); const M = BONECO.META, roupa = ap.roupa || 'uniforme', ac = ap.acess || [], corpo = `corpo-${s}-${roupa}`;
     const barba = ap.barba && ap.barba !== 'sem' ? ap.barba : null;
-    const [im, mk, cab, faixa, ol, olm, bar, ...pecas] = await Promise.all([imagem(corpo), imagem(corpo + '-m'), imagem(`cabelo-${s}-${ap.corte}`), ['frente', 'raiz'].includes(ap.mecha) && ap.cor2 && ap.corte !== 'raspado' ? imagem(`cabelo-${s}-${ap.corte}-${ap.mecha === 'raiz' ? 'r' : 'f'}`).catch(() => null) : null, ap.olhar ? imagem(`olhos-${s}-${ap.olhar}`) : null, ap.olhar ? imagem(`olhos-${s}-${ap.olhar}-m`) : null, barba ? imagem('peca-' + barba) : null, ...ac.map(a => imagem('peca-' + a))]);
+    let [im, mk, cab, faixa, ol, olm, bar, ...pecas] = await Promise.all([imagem(corpo), imagem(corpo + '-m'), imagem(`cabelo-${s}-${ap.corte}`), ['frente', 'raiz'].includes(ap.mecha) && ap.cor2 && ap.corte !== 'raspado' ? imagem(`cabelo-${s}-${ap.corte}-${ap.mecha === 'raiz' ? 'r' : 'f'}`).catch(() => null) : null, ap.olhar ? imagem(`olhos-${s}-${ap.olhar}`) : null, ap.olhar ? imagem(`olhos-${s}-${ap.olhar}-m`) : null, barba ? imagem('peca-' + barba) : null, ...ac.map(a => imagem('peca-' + (NOVA[a] || a)))]);
+    ac.forEach((a, i) => { if (ESPELHADA.has(a)) pecas[i] = vira(pecas[i]) }); if (ap.corte === 'lateral') { cab = vira(cab); faixa = faixa && vira(faixa) }
     const c = tela(), g = c.getContext('2d'); let cp, masc = null;
     if (ol) {   // os olhos do rosto escolhido entram no lugar dos de sempre, com a máscara deles
       const a = tela(), b = tela(), ga = a.getContext('2d'), gb = b.getContext('2d'); ga.drawImage(im, 0, 0, N, N); gb.drawImage(mk, 0, 0, N, N); ga.drawImage(ol, 0, 0, N, N);
       gb.globalCompositeOperation = 'source-over'; gb.drawImage(olm, 0, 0, N, N); cp = pintaCorpo(a, b, ap, M, s); masc = b;
     } else cp = pintaCorpo(im, mk, ap, M, s);
     if (s === 'm' && !['vazio', 'sorriso', 'dama'].includes(ap.olhar)) reflexo(cp, ol ? olm : mk);
-    const atras = a => a === 'chifres' && ap.corte !== 'volumoso'; const chifre = ac.some(atras) ? pecas[ac.indexOf('chifres')] : null;
     const cabelo = pintaCabelo(cab, ap, M, faixa); apara(cp, cabelo);
-    if (chifre) {   // os chifres saem de dentro do cabelo, com a sombra dele na base
-      const h = tela(), x = h.getContext('2d'), e = tela(), z = e.getContext('2d'); x.drawImage(chifre, 0, 0, N, N); for (const [a, b] of [[-13, 5], [13, 5], [0, 10]]) z.drawImage(cabelo, a, b); z.globalCompositeOperation = 'source-in'; z.fillStyle = 'rgba(16,8,12,.5)'; z.fillRect(0, 0, N, N); x.globalCompositeOperation = 'source-atop'; x.drawImage(e, 0, 0); g.drawImage(h, 0, 0);
-    }
-    if (ac.includes('cartola')) for (const x of [cabelo, cp]) sobCartola(x, pecas[ac.indexOf('cartola')]); g.drawImage(fundoCabelo(cabelo, cp, ap, M), 0, 0); g.drawImage(cp, 0, 0);
+    g.drawImage(fundoCabelo(cabelo, cp, ap, M), 0, 0); g.drawImage(cp, 0, 0);
     detalhes(g, ap, s, M);
     if (bar) { const b = pintaCabelo(bar, { cor: ap.cor }, M); if (barba === 'cavanhaque') { const x = b.getContext('2d'); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(20,10,10,.24)'; x.fillRect(0, 0, N, N) } g.globalAlpha = barba === 'barba-rala' ? .5 : 1; g.drawImage(b, 0, 0); g.globalAlpha = 1 }
     if (soRosto) return c;
@@ -160,15 +160,16 @@ window.RETRATO = (() => {
     { const h = tela(), x = h.getContext('2d'), P = M.peles[ap.pele] || M.peles.clara; x.drawImage(cabelo, 3, 13); x.globalCompositeOperation = 'source-in'; x.fillStyle = `rgb(${P.map((v, i) => Math.round(v * [.86, .77, .76][i] / v * 255))})`; x.fillRect(0, 0, N, N);
       const k = tela(), y = k.getContext('2d'); const mp = masc ? masc.getContext('2d').getImageData(0, 0, N, N) : pixels(mk); for (let i = 0; i < mp.data.length; i += 4) mp.data[i + 3] = (i >> 2) < N * 500 ? mp.data[i] : 0; y.putImageData(mp, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(k, 0, 0);
       g.globalCompositeOperation = 'multiply'; g.drawImage(h, 0, 0); g.globalCompositeOperation = 'source-over' }
-    ac.forEach((a, i) => { if (ORDEM.includes(a)) poePeca(g, a, pecas[i], s) });
+    ac.forEach((a, i) => { if (ORDEM.includes(a)) poePeca(g, a, pecas[i], s, ap.corte === 'volumoso') });
     g.drawImage(cabelo, 0, 0);
-    if (ac.includes('tapa-olho') && ap.corte === 'raspado') { const f = tela(), h = f.getContext('2d'); h.drawImage(pecas[ac.indexOf('tapa-olho')], 0, 0, N, N); h.clearRect(0, 0, 372, N); h.clearRect(0, 372, N, N); h.beginPath(); h.moveTo(498, 274); h.lineTo(768, 124); h.lineWidth = 5.4; h.strokeStyle = '#17171a'; h.stroke(); h.globalCompositeOperation = 'destination-in'; h.drawImage(cabelo, 0, 0); g.drawImage(f, 0, 0) }   // a tira passa por cima da franja
-    ac.forEach((a, i) => { if (!ORDEM.includes(a) && !atras(a)) poePeca(g, a, pecas[i], s) });
-    { const e = tela(), h = e.getContext('2d'); h.drawImage(cabelo, 0, 0); ac.forEach((a, i) => { if (!ORDEM.includes(a)) poePeca(h, a, pecas[i], s) }); const d = h.getImageData(0, 0, N, N).data; let b = 384; for (let y = 0; y < 560; y += 3) for (let x = 0; x < N - 384; x++) if (d[(y * N + x) * 4 + 3] > 90 || d[(y * N + N - 1 - x) * 4 + 3] > 90) { if (x < b) b = x; break } c.lado = Math.max(s === 'f' ? 566 : LADO, Math.min(N, N - 2 * b + 26)); let t = 0; while (t < 120 * N && d[t * 4 + 3] < 90) t++; c.alto = Math.max(0, Math.min(84, (t / N | 0) - 14)) }   // coque, rabo e volume pedem mais céu
+    if (ac.includes('tapa-olho') && ap.corte === 'raspado') { const f = tela(), h = f.getContext('2d'); h.drawImage(pecas[ac.indexOf('tapa-olho')], 0, 0, N, N); h.clearRect(396, 0, N, N); h.clearRect(0, 372, N, N); h.beginPath(); h.moveTo(270, 274); h.lineTo(0, 124); h.lineWidth = 5.4; h.strokeStyle = '#17171a'; h.stroke(); h.globalCompositeOperation = 'destination-in'; h.drawImage(cabelo, 0, 0); g.drawImage(f, 0, 0) }   // a tira passa por cima da franja
+    ac.forEach((a, i) => { if (!ORDEM.includes(a)) poePeca(g, a, pecas[i], s, ap.corte === 'volumoso') });
+    { const e = tela(), h = e.getContext('2d'); h.drawImage(cabelo, 0, 0); ac.forEach((a, i) => { if (!ORDEM.includes(a)) poePeca(h, a, pecas[i], s, ap.corte === 'volumoso') }); const d = h.getImageData(0, 0, N, N).data; let b = 384; for (let y = 0; y < 560; y += 3) for (let x = 0; x < N - 384; x++) if (d[(y * N + x) * 4 + 3] > 90 || d[(y * N + N - 1 - x) * 4 + 3] > 90) { if (x < b) b = x; break } c.lado = Math.max(s === 'f' ? 566 : LADO, Math.min(N, N - 2 * b + 26)); let t = 0; while (t < 120 * N && d[t * 4 + 3] < 90) t++; c.alto = Math.max(0, Math.min(84, (t / N | 0) - 14)) }   // coque, rabo e volume pedem mais céu
     return c;
   }
-  async function quadro(ap, genero) {
-    const c = await desenha({ ...BONECO.PADRAO, ...ap }, sexoDe(ap, genero)), f = tela(SAI, SAI), g = f.getContext('2d'); g.imageSmoothingQuality = 'high'; const l = c.lado; g.drawImage(c, (N - l) / 2, Math.min(c.alto, N - l), l, l, 0, 0, SAI, SAI); return f;
+  /* na moldura, o desenho inteiro; `perto`, só rosto e cabelo, na resolução do desenho */
+  async function quadro(ap, genero, perto) {
+    const c = await desenha({ ...BONECO.PADRAO, ...ap }, sexoDe(ap, genero)), S = perto ? N : SAI, f = tela(S, S), g = f.getContext('2d'); g.imageSmoothingQuality = 'high'; const l = perto ? c.lado : N; g.drawImage(c, (N - l) / 2, Math.min(c.alto, N - l), l, l, 0, 0, S, S); return f;
   }
   /* só a faixa dos olhos, para comparar sobrancelhas: o rosto é pintado uma vez e serve às seis */
   let chT = '', baseT = null;
@@ -178,11 +179,20 @@ window.RETRATO = (() => {
     const b = await baseT, c = tela(220, 110), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.setTransform(220 / w, 0, 0, 110 / h, -x * 220 / w, -y * 110 / h); g.drawImage(b, 0, 0); const M = BONECO.META; sobrancelhas(g, { ...a, sobr }, s, M); if ((a.detalhes || []).includes('cicatriz')) cicatriz(g, a, s, M); return c;
   }
   const CH = ['corte', 'cor', 'rosto', 'pele', 'olhos', 'barba', 'detalhes', 'roupa', 'olhar', 'olho2', 'mecha', 'cor2', 'tinta', 'acess', 'sobr'];
-  function de(ap, genero) {
-    const k = JSON.stringify([CH.map(c => ap[c] ?? null), genero === 'a']);
+  function de(ap, genero, perto) {
+    const k = JSON.stringify([CH.map(c => ap[c] ?? null), genero === 'a', !!perto]);
     if (!prontos.has(k)) { if (prontos.size > 5) { const [v] = prontos.keys(); prontos.get(v).then(u => u && setTimeout(() => URL.revokeObjectURL(u), 4000)); prontos.delete(v) }
-      prontos.set(k, quadro(ap, genero).then(c => new Promise((ok, nao) => c.toBlob(b => b ? ok(URL.createObjectURL(b)) : nao(new Error('sem imagem')), 'image/webp', .92))).catch(() => { prontos.delete(k); return null })) }
+      prontos.set(k, quadro(ap, genero, perto).then(c => new Promise((ok, nao) => c.toBlob(b => b ? ok(URL.createObjectURL(b)) : nao(new Error('sem imagem')), 'image/webp', .92))).catch(() => { prontos.delete(k); return null })) }
     return prontos.get(k);
   }
-  return { de, quadro, testa, sexoDe, SOBR };
+  /* o retrato de perto, por cima de tudo: fecha no toque, no Esc ou no voltar do aparelho */
+  function amplia(ap, genero) {
+    if (document.querySelector('.ret-gr')) return; const v = document.createElement('div'), antes = document.activeElement; v.className = 'ret-gr'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Seu retrato de perto');
+    v.innerHTML = '<div class="ret-ja"><i class="ret-im"></i><button type="button" aria-label="Fechar o retrato"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>';
+    let foi = false; const fecha = () => { if (foi) return; foi = true; removeEventListener('keydown', tecla, true); solta(); SIS.SOM.tocar('fecha', .5); v.classList.add('sai'); setTimeout(() => v.remove(), SIS.calmo.matches ? 0 : 170); if (antes && antes.isConnected) antes.focus({ preventScroll: true }) };
+    const tecla = e => { e.stopImmediatePropagation(); if (e.key === 'Escape') { e.preventDefault(); fecha() } else if (e.key === 'Tab') e.preventDefault() }, solta = SIS.camada(fecha); addEventListener('keydown', tecla, true); v.onclick = e => { e.stopPropagation(); fecha() };
+    document.body.append(v); SIS.SOM.tocar('abre', .5); v.querySelector('button').focus({ preventScroll: true });
+    de(ap, genero, true).then(async s => { if (foi) return; if (!s) return fecha(); const i = new Image(); i.alt = 'Seu personagem, de perto'; i.src = s; await i.decode().catch(() => { }); if (!foi) v.querySelector('.ret-im').append(i) });
+  }
+  return { de, amplia, quadro, testa, sexoDe, SOBR };
 })();

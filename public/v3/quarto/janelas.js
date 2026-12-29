@@ -165,7 +165,7 @@ window.JAN = (() => {
       <g class="escala">${Array.from({ length: 24 }, (_, i) => { const a = i / 24 * 6.283; return `<line x1="${150 + Math.cos(a) * 141}" y1="${196 + Math.sin(a) * 177}" x2="${150 + Math.cos(a) * (i % 6 ? 136 : 130)}" y2="${196 + Math.sin(a) * (i % 6 ? 172 : 166)}"/>` }).join('')}</g>
     </svg>
     <canvas id="espBon" width="80" height="96"></canvas>
-    <span class="esp-ret" id="espRet" role="img" aria-label="Como você aparece nas conversas"></span>
+    <button type="button" class="esp-ret" id="espRet" aria-label="Como você aparece nas conversas. Ver de perto" hidden></button>
     <i class="brilho-vidro" aria-hidden="true"></i>
     <div class="giro"><button class="bt-giro" id="espEsq" aria-label="Girar para a esquerda">${ICONE.voltar}</button><span id="espVista" aria-hidden="true">De frente</span><span class="so-leitor" id="espVistaLe" aria-live="polite"></span><button class="bt-giro" id="espDir" aria-label="Girar para a direita">${ICONE.seta}</button></div>
   </figure>
@@ -181,7 +181,7 @@ window.JAN = (() => {
     const J = v.firstElementChild, bon = $('#espBon', J), lista = $('#espOp', J);
     const VISTAS = [0, 2, 3, 1], NV = ['De frente', 'Direita', 'De costas', 'Esquerda'];
     const E = ANIMA.ator({ nome: 'Reflexo', cintura: 68, sombra: false, x: 40, y: ANIMA.PE, dir: 0 });   // pisca e respira como no Quarto
-    let pedido = 0; const ret = $('#espRet', J);
+    let pedido = 0; const ret = $('#espRet', J); ret.onclick = () => { girando = false; RETRATO.amplia(ap, PONTE.d.genero) };
     async function retrato() { const n = pedido; if (ret.firstChild) await new Promise(ok => setTimeout(ok, 160)); if (n !== pedido) return; const s = await RETRATO.de(ap, PONTE.d.genero); if (n !== pedido || !ret.isConnected) return; ret.hidden = !s; if (s) { const i = new Image(); i.alt = ''; i.src = s; await i.decode().catch(() => {}); if (n === pedido) ret.replaceChildren(i) } }
     async function redesenha() { const n = ++pedido; retrato(); const im = await sheet(ap); if (n !== pedido) return; E.folha = emCanvas(im); desenhaBon() }
     function desenhaBon() { if (E.dir !== VISTAS[vista]) E.olha(VISTAS[vista]); ANIMA.atualiza(E, 0, performance.now()); if (E.folha) poe(bon, E) }

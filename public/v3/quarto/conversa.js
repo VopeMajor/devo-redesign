@@ -40,7 +40,7 @@ window.CONVERSA = (() => {
     const caixa = document.createElement('div');
     caixa.className = 'conversa'; caixa.setAttribute('role', 'dialog'); caixa.setAttribute('aria-modal', 'true');
     caixa.setAttribute('aria-label', ctx.rotulo || `Conversa com ${ctx.nome}`);
-    caixa.innerHTML = `<div class="cv-painel jan" role="region" aria-labelledby="cvPainelT" hidden></div><div class="cv-retrato" aria-hidden="true"><span class="cv-placa"></span><canvas></canvas></div>
+    caixa.innerHTML = `<div class="cv-painel jan" role="region" aria-labelledby="cvPainelT" hidden></div><div class="cv-retrato"><span class="cv-placa"></span><canvas aria-hidden="true"></canvas><button type="button" class="cv-lupa" aria-label="Ver seu retrato de perto" hidden></button></div>
       <section class="jan cv-jan"><span class="q1"></span><span class="q2"></span><div class="cv-corpo">
         <p class="cv-nome"><span class="losango cheio"></span><b></b></p>
         <p class="cv-texto"></p>
@@ -83,16 +83,17 @@ window.CONVERSA = (() => {
     }
     // as expressões da cena chegam antes de serem precisas
     if (ctx.roteiro) { const l = new Set(), acha = ps => ps.forEach(p => { if (p.g) { const s = arteDe(p.quem || ctx.quem, p.pose); if (s) l.add(s) } if (p.esc) p.esc.forEach(o => o.resp && acha(o.resp)) }); acha(ctx.roteiro); l.forEach(s => { new Image().src = s }) }
+    const lupa = $('.cv-lupa', caixa); lupa.onclick = e => { e.stopPropagation(); RETRATO.amplia(QUARTO.EU.ap, ctx.genero) };
     let vezEu = 0; const meuRetrato = () => window.RETRATO && window.QUARTO && QUARTO.EU ? RETRATO.de(QUARTO.EU.ap, ctx.genero) : Promise.resolve(null);
     meuRetrato();
     // você também aparece desenhado, com o que escolheu no espelho; se o desenho não vier, fica o busto em pixel
     function eu2d() {
       if (ctx.retratoArte && ctx.retratoArte('eu', retrato) === false) return retratoDe('eu', '', true);
       const v = ++vezEu; retrato.classList.add('ilustrado'); if (palco) { palco.solta(); palco = null; rosto = null } const troca = quemRet !== 'eu'; quemRet = 'eu'; const demora = troca && setTimeout(() => v === vezEu && quemRet === 'eu' && !fechada && arte(''), 200); retrato.dataset.quem = 'eu';
-      meuRetrato().then(s => { clearTimeout(demora); if (v !== vezEu || quemRet !== 'eu' || fechada) return; if (s) arte(s); else { quemRet = ''; retratoDe('eu', '', true) } });
+      meuRetrato().then(s => { clearTimeout(demora); if (v !== vezEu || quemRet !== 'eu' || fechada) return; if (s) { arte(s); lupa.hidden = false } else { quemRet = ''; retratoDe('eu', '', true) } });
     }
     function retratoDe(quem, pose, pixel) {
-      if (quem === 'eu' && !pixel) return eu2d(); if (quem) vezEu++;
+      if (quem === 'eu' && !pixel) return eu2d(); if (quem) { vezEu++; lupa.hidden = true }
       const livre = !ctx.retratoArte || ctx.retratoArte(quem, retrato) == null, a = livre && quem && arteDe(quem, pose); if (quem) { retrato.classList.toggle('ilustrado', !!a); APRESENTA.prepara(quem) }
       if (a) { if (palco) { palco.solta(); palco = null; rosto = null } quemRet = quem; retrato.dataset.quem = quem; arte(a); return }
       if (quem) arte('');

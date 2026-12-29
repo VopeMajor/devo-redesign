@@ -57,13 +57,20 @@
     t = setTimeout(busca, 900);
     return { diz: async tx => { minhas.push(tx); try { await pede('/api/arcade', { action: 'chat', channel: D.canal, body: tx }); return '' } catch (e) { const i = minhas.indexOf(tx); if (i >= 0) minhas.splice(i, 1); return e.status ? e.message : 'A mensagem não foi. Verifique a conexão.' } }, para() { vivo = false; clearTimeout(t) } };
   }
-  const perfil = pid => pede(`/api/arcade?view=profile&pid=${encodeURIComponent(pid)}`);
+  /* o mini perfil de quem joga, o mesmo do Sistema (app/v3/perfil), por cima da mesa; a partida segue por trás */
+  let pfV = null;
+  function perfil(pid) {
+    if (pfV || !pid) return; const volta = document.activeElement, v = pfV = document.createElement('iframe'), J = document.getElementById('mesa'); let tema = 'claro'; try { tema = localStorage.getItem('devo-sis-tema') || tema } catch { }
+    const fecha = () => { if (pfV !== v) return; pfV = null; J.inert = false; SOM.tocar('fecha', .6); v.classList.add('sai'); setTimeout(() => v.remove(), calmo.matches ? 0 : 180); (volta && volta.isConnected ? volta : J).focus({ preventScroll: true }) };
+    v.className = 'pf-quadro'; v.title = 'Perfil de jogador'; v.src = `/v3/perfil?tema=${tema === 'escuro' ? 'escuro' : 'claro'}&pid=${encodeURIComponent(pid)}`; window.PERFIL_FORA = { som: SOM, fecha }; perfil.fecha = fecha;
+    J.inert = true; SOM.tocar('abre', .6); document.body.append(v); v.addEventListener('load', () => v.contentWindow && v.contentWindow.focus());
+  }
 
   /* ---------- abre o jogo na mesa ---------- */
   function comeca(jogo) {
     if (!D) return; const J = document.getElementById('mesa'), S = { J, viva: () => true, filha: null }; J.innerHTML = jogo.html({ treino: D.treino, op: NOME, lado: D.lado }); let fora = false; const sai = f => (...a) => { if (fora) return; fora = true; f(...a) };
     const P = jogo.monta(S, { treino: D.treino, op: NOME, pid: D.pid, lado: D.lado, semente: D.semente, largada: D.largada, aoSair: sai(g => FORA.sai(g === true || g === 'fechada' ? g : false)), aoFim: sai((r, t) => FORA.acaba(r, t)) });
-    FORA.volta = () => P.volta(); addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); P.volta() } }); addEventListener('pagehide', () => P.limpa()); SIS.partida = P; FORA.pronto(); J.focus({ preventScroll: true });
+    const volta = () => { if (pfV) { if (!(pfV.contentWindow && pfV.contentWindow.VOLTA && pfV.contentWindow.VOLTA())) perfil.fecha() } else P.volta() }; FORA.volta = volta; addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); volta() } }); addEventListener('pagehide', () => P.limpa()); SIS.partida = P; FORA.pronto(); J.focus({ preventScroll: true });
   }
   /* o que a pessoa escolhe vale também nos outros aparelhos dela; se não gravar, fica neste */
   const salva = settings => { pede('/api/arcade', { action: 'settings', settings }).catch(() => { }) };

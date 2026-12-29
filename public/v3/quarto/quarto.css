@@ -903,9 +903,9 @@ body.em-queda :is(.barra-q,#ctl,.marcas,.dica-teclas,.hud-t){opacity:0;pointer-e
 @media (max-width:760px) and (orientation:landscape){.correr{margin-left:auto;margin-right:12px}}
 
 /* 28/12: o retrato desenhado dentro do espelho (é assim que a pessoa aparece nas conversas) e as miniaturas de sobrancelha */
-.esp-ret{position:absolute;right:2px;bottom:58px;width:88px;height:88px;border-radius:50%;overflow:hidden;background:linear-gradient(#ece7dd,#cfc8bb);box-shadow:0 0 0 1px var(--fio),0 0 0 4px var(--vidro2),0 0 0 5px var(--fio),0 6px 14px rgba(0,0,0,.35);pointer-events:none}
+.esp-ret{position:absolute;right:2px;bottom:58px;width:88px;height:88px;border-radius:50%;overflow:hidden;background:linear-gradient(#ece7dd,#cfc8bb);box-shadow:0 0 0 1px var(--fio),0 0 0 4px var(--vidro2),0 0 0 5px var(--fio),0 6px 14px rgba(0,0,0,.35);padding:0;border:0;cursor:zoom-in;z-index:3}.esp-ret:focus-visible,.cv-lupa:focus-visible{outline:2px solid var(--fio);outline-offset:-4px}
 html[data-tema="escuro"] .esp-ret{background:linear-gradient(#3a3940,#1d1d21)}
-.esp-ret[hidden]{display:none}.esp-ret img{width:128%;margin:2% 0 0 -14%;display:block}
+.esp-ret[hidden]{display:none}.esp-ret img{width:108%;margin:-6% 0 0 -4%;display:block}
 .opcoes .mini canvas.liso{image-rendering:auto;width:100%;height:auto}.opcoes [role=option]:has(.liso){overflow:hidden}
 @media (max-width:760px),(max-height:560px){.esp-ret{width:64px;height:64px;right:-62px;bottom:auto;top:4px}}
 @media (min-width:761px) and (min-height:561px){.espelho .camadas{grid-template-columns:repeat(6,minmax(0,1fr))}.espelho .camadas [role=tab]{letter-spacing:.01em;padding-inline:2px}}
@@ -913,3 +913,11 @@ html[data-tema="escuro"] .esp-ret{background:linear-gradient(#3a3940,#1d1d21)}
 @media (max-width:760px) and (max-height:700px){.esp-ret{width:54px;height:54px;right:-64px;top:-2px}}
 /* altura: a mesma régua atrás dos três, para a diferença saltar aos olhos */
 .opcoes[data-aba="altura"] .mini{background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--fio) 55%,transparent) 0 1px,transparent 1px 12.5%)}
+/* 29/12: o retrato de perto, ao tocar nele (no espelho e na conversa) */
+.cv-lupa{position:absolute;inset:0;z-index:5;padding:0;border:0;background:none;pointer-events:auto;cursor:zoom-in}.cv-lupa[hidden]{display:none}
+.ret-gr{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(12,12,15,.72);cursor:zoom-out;animation:retVem .2s ease-out both}@keyframes retVem{from{opacity:0}}.ret-gr.sai{animation:none;opacity:0;transition:opacity .16s}
+.ret-ja{position:relative;width:min(88vw,84vh,640px);width:min(88vw,84dvh,640px);aspect-ratio:1;padding:9px;background:var(--vidro2);box-shadow:0 0 0 1px var(--fio),0 0 0 5px var(--vidro2),0 0 0 6px var(--fio),0 24px 60px rgba(0,0,0,.55);animation:retAbre .24s var(--ease) both}@keyframes retAbre{from{scale:.86}}
+.ret-im{display:block;width:100%;height:100%;overflow:hidden;background:radial-gradient(80% 70% at 50% 30%,#fff,transparent 72%),repeating-linear-gradient(115deg,rgba(60,54,44,.07) 0 1px,transparent 1px 5px),linear-gradient(#ece7dd,#cbc3b5);box-shadow:inset 0 0 0 1px var(--fio)}html[data-tema="escuro"] .ret-im{background:radial-gradient(80% 70% at 50% 30%,rgba(225,214,194,.22),transparent 72%),repeating-linear-gradient(115deg,rgba(225,214,194,.05) 0 1px,transparent 1px 5px),linear-gradient(#3a3940,#1d1d21)}
+.ret-im img{display:block;width:100%;height:100%;animation:retVem .18s ease-out both}
+.ret-ja button{position:absolute;right:16px;top:16px;width:44px;height:44px;display:grid;place-items:center;color:var(--texto);background:var(--vidro2);border:1px solid var(--fio);cursor:pointer}.ret-ja button svg{width:22px;height:22px}.ret-ja button:focus-visible{outline:2px solid var(--fio);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.ret-gr,.ret-ja,.ret-im img{animation:none}}
