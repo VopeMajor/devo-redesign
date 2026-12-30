@@ -137,3 +137,20 @@
 .deit .bffim .bf-lug li{padding:1px 8px}.deit .bffim .bf-lug+dl{margin-top:4px}
 /* o peso do valor da vez não cobre as cartas de quem senta à esquerda */
 .deit.multi:not(.mini) .bf-vez img{width:54px;height:69px;left:19px;top:-8px}.deit.multi:not(.mini) .bf-vez b{width:54px;left:19px;top:22px;font-size:31px}.pc.m4 .bf-vez{left:calc(var(--cx) - 424px)}
+/* revisão do crítico de UI (30/12): faixa só depois do voo, aviso no lugar do papel, medalhão inteiro, mão maior no computador */
+.bf-rev .bfcab{animation:bf3-cab .2s .47s backwards}@keyframes bf3-cab{0%{opacity:0}}.bf-rev.bffo .bfcab{transition:none}.revela .bf-pilha small{visibility:hidden}
+.deit .bf-cai{left:var(--se);top:calc(var(--st) + 56px);bottom:auto;transform:none;display:grid;place-content:center;width:min(296px,var(--msw));min-height:78px;max-width:none;padding:10px 24px 14px;font-size:16px;line-height:1.15;text-wrap:balance}.deit .bf-cai:empty{display:none}.deit:is(.raso,.estreita) .bf-cai{width:min(196px,var(--msw));min-height:92px}.deit.mini .bf-cai{width:min(168px,var(--msw));min-height:84px;font-size:14.5px;padding-inline:16px}
+.acabou.multi .bfgente:not(.foco){visibility:hidden}:is(.pc,.deit).acabou .bf-tudo{transform:translate(calc(var(--sx)*-1),calc(50% - var(--iy)))}:is(.pc,.deit).acabou .bf-aro{left:calc(var(--cx) - var(--sx))}
+.deit .bfrs{margin-bottom:14px;padding-bottom:13px}.multi .bf-op .bftg{top:calc(100% - 9px)}.pc .bf-rev{top:calc(var(--be) - 2px)}
+.pc .bf-acts{width:740px;margin-left:-370px;height:66px}.pc .bf-acts .bf-bt{font-size:26px!important}.pc .bf-acts .bfmc{font-size:21px!important}
+/* encaixe: a placa da jogada não pisa no peso nem no tambor; a mancha do aviso cobre a vela */
+.deit.multi .bf-fala{translate:-50% -10px}.deit.multi .bf-fala b{font-size:17px;padding:3px 13px 5px}.pc.multi .bf-fala b{padding-inline:30px}.deit .bf-cai{margin-left:-12px;padding-left:36px}
+/* a jogada declarada mora na etiqueta do nome, no lugar do "pensando…"; nada fica sobre as mãos do bicho */
+.multi .bf-op .bftg.jog{padding:2px 13px 4px;font-family:var(--tit);font-size:16px;font-weight:400;letter-spacing:.02em;color:var(--ver2);background-image:url(../img-jogos/bq-h-placa2.webp);animation:bf3-jog .24s cubic-bezier(.3,.6,.45,1) both}@keyframes bf3-jog{0%{scale:.5;opacity:0}}
+.bf.deit:has(.bf-cai:not(:empty)) .bfvl{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.multi .bf-op .bftg.jog{animation:none}}
+.deit .bf-cai{top:calc(var(--st) + 36px);padding-top:30px}.deit .bf-cai{min-height:98px}.deit:is(.raso,.estreita) .bf-cai{min-height:112px}.deit.mini .bf-cai{min-height:104px}
+/* a jogada na etiqueta: número em tinta escura, só o × em carmim; a placa sobe um pouco para a etiqueta não chegar à cabeça */
+.multi .bf-op .bftg.jog{padding:1px 12px 2px;font-family:inherit;font-size:17px;font-weight:800;line-height:1.05;letter-spacing:0;color:var(--tin)}.multi .bf-op .bftg.jog i{font-style:normal;color:var(--ver2)}.pc.multi .bf-op .bftg.jog{font-size:15.5px}
+.deit.multi .bf-op{translate:-50% -4px}.pc.multi .bf-op{top:2px}.multi .bf-op .bftg{top:calc(100% - 9px)}
+.multi .bf-op{padding-top:3px}.multi .bf-op .bftg{top:calc(100% - 11px)}.multi .bf-op .bftg.jog{padding:0 12px 1px}

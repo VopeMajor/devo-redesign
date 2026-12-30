@@ -439,3 +439,4 @@ html[data-tema="claro"] .cn-nv{background:linear-gradient(rgba(243,242,240,.97),
 .jo-rk,.jo-pod li,.jo-par li{position:relative}.jo-rk button[data-pf]::before,.jo-pod button[data-pf]::before,.jo-par button[data-pf]::before{content:"";position:absolute;inset:0}
 /* resultado no celular: "Voltar à mesa" e "Jogar de novo" lado a lado, cada um numa linha só e dentro dos cantos da moldura */
 @media (max-width:760px){.jo-res .co-bts{gap:8px;margin-inline:14px}.jo-res .co-bts .bt{font-size:14px;letter-spacing:.02em;padding-inline:6px;white-space:nowrap}}
+@media (max-width:900px) and (max-height:480px){.jo-fila .fi h2{padding:2px 30px 4px;background:radial-gradient(closest-side,rgba(4,4,5,.92) 62%,rgba(4,4,5,0))}}
