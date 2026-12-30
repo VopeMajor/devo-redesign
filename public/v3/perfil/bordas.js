@@ -38,7 +38,7 @@ float calor(vec2 p,float y,float T){float topo=S(H.y-30.,H.y+3.,p.y),pe=S(-H.y+3
  float a=vl(vec2(q.x*.030+7.,q.y*.020-T*5.),5.);q.x+=(a-.5)*(10.+fo*1.1);
  float b=vl(vec2(q.x*.085,q.y*.030-T*7.),7.),c=vl(vec2(q.x*.20+3.,q.y*.062-T*12.),12.);
  float r=1.-abs(2.*b-1.),f=r*.50+b*.18+c*.32,vi=vl(vec2(q.x*.013+20.,q.y*.010-T*3.),3.);
- float lg=S(.34,.66,vi);float R=mix(mix(5.+27.*lg,31.*(.55+.85*vi),topo),mix(4.+7.*lg,(6.+13.*lg),de),pe);return f*1.30-pow(fo/R,.80)*1.02-max(-y-3.,0.)*.16*(1.-de);}
+ float lg=S(.34,.66,vi);float R=mix(mix(5.+27.*lg,31.*(.55+.85*vi),topo),mix(4.,5.+5.*lg,de),pe);return f*1.30-pow(fo/R,.80)*1.02-max(-y-3.,0.)*.16*(1.-de);}
 vec4 chamas(vec2 p,float w){vec2 c=con(p);float y=c.y+4.,T=t/4.8,h=calor(p,y,T);
  float vi=vl(vec2(p.x*.013+20.,p.y*.010-T*3.),3.);vec4 o=luz(vec3(1.,.30,.06)*exp(-abs(y)*.085)*(.05+.30*S(H.y-46.,H.y-4.,p.y)),.5);
  float g=.035;

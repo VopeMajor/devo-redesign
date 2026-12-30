@@ -63,3 +63,4 @@ html.alheio,html.alheio body{background:none!important}
 :is(.bl,.bl-m).com.papel,:is(.bl,.bl-m).com.papel :is(b,p,span:not(.nm),small,time){color:#17151a!important}
 .mini .bl-m.com.alto:is([data-bal="59"],[data-bal="60"]),.nochat .bl.com.alto:is([data-bal="59"],[data-bal="60"]){padding-right:26px!important}.mini .bl-m.com.alto:is([data-bal="58"],[data-bal="61"],[data-bal="63"]),.nochat .bl.com.alto:is([data-bal="58"],[data-bal="61"],[data-bal="63"]){padding-right:28px!important}
 .mini .bl-m.com.alto[data-bal="64"],.nochat .bl.com.alto[data-bal="64"]{padding-bottom:20px!important}
+.mini .bl-m.com.alto[data-bal="60"]{position:relative;top:-6px}
