@@ -92,7 +92,7 @@ export function useDevoEngine() {
     const timers: number[] = []
     let saiu = false
     // a carta do negociante vem do servidor; ela é pedida logo, para já estar aqui quando ele sentar
-    const pede = () => fetch(`/api/trocas?uid=${encodeURIComponent(minha)}`, { signal: AbortSignal.timeout(12_000) }).then((r) => r.json() as Promise<{ ok: boolean; dele?: string; error?: string }>)
+    const pede = () => fetch(`/api/trocas?uid=${encodeURIComponent(minha)}`, { signal: AbortSignal.timeout?.(12_000) }).then((r) => r.json() as Promise<{ ok: boolean; dele?: string; error?: string }>)
     const oferta = pede().catch(pede).catch(() => null)
     timers.push(
       window.setTimeout(async () => {
@@ -144,7 +144,7 @@ export function useDevoEngine() {
     // a troca acontece no servidor; as cartas só viram com a resposta dele
     const fecha = async () => {
       const pede = async () => {
-        const r = await fetch('/api/trocas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ uid: trade.myCard?.uid, dele: partnerCardId }), signal: AbortSignal.timeout(12_000) })
+        const r = await fetch('/api/trocas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ uid: trade.myCard?.uid, dele: partnerCardId }), signal: AbortSignal.timeout?.(12_000) })
         return (await r.json()) as { ok: boolean; carta?: OwnedCard; error?: string }
       }
       // sem resposta: pergunta de novo (repetir devolve a mesma carta)

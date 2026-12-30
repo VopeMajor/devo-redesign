@@ -755,7 +755,7 @@ export function Apostas() {
                         h.status === 'won' ? 'text-dv-gold-deep' : h.status === 'lost' ? 'text-[#8a1018]' : 'text-dv-paper-ink/60',
                       )}
                     >
-                      {h.status === 'won' ? `+${formatMinutes(h.payout)}` : h.status === 'lost' ? 'perdeu' : 'aberta'}
+                      {h.status === 'won' ? `+${formatMinutes(h.payout)}` : h.status === 'lost' ? 'perdeu' : h.status === 'returned' ? 'devolvida' : 'aberta'}
                     </span>
                   </li>
                 ))}

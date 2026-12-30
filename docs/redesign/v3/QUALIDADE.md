@@ -103,3 +103,42 @@ Medir antes e depois com `abre.mjs` e `metr.mjs` (scripts de medida da sessão).
 | Blefe | REDESENHAR a regra do baralho | a mentira é calculável (decisão do dono) |
 | Economia do Tempo, Arcanos, Oficina, Torres | REDESENHAR os números | não fecham (decisão do dono) |
 | Jogo antigo (`/?antigo`, `components/v2`) | REMOVER por etapas | duas interfaces para a mesma conta |
+
+## 10. Notas da revisão de 30/12/2026
+
+Notas dos nove especialistas antes da Onda 1. Só sobem quando houver medida ou conferência nova; nenhuma foi reavaliada ainda.
+
+| Critério | Antes | Evidência |
+|---|---|---|
+| Identidade visual | 8,5 | parecer de arte |
+| Direção artística | 8 | parecer de arte |
+| Qualidade das interfaces | 6,5 | texto de 8,5 px, botões fora da tela no computador |
+| Usabilidade | 6 | Deadly Votes fora do menu do celular, um aviso só para erro e prêmio |
+| Diversão | 6,5 | parecer de game design |
+| Profundidade mecânica | 5,5 | Blefe calculável, um só adversário de treino |
+| Rejogabilidade | 4,5 | vitória paga 3 min fixos |
+| Game feel | 7 | Fuga sem interpolação, captura do Xadrez trava a mão |
+| Imersão (som) | 4 | mistura invertida, ambiente não para com a aba escondida |
+| Animações | 7,8 | parecer de animação |
+| Desempenho | 5,5 | abrir tela trava 0,2 a 0,8 s com CPU 4x mais lenta |
+| Carga inicial | 5 | capa com 1.078 kB de JS, 25% usado |
+| Estabilidade | 8,5 | nenhum erro de programação nas telas |
+| Recuperação de falhas | 5,5 | sessão vencida prendia em "Tentar de novo" |
+| Responsividade | 7 | celular deitado e 320 px com cortes |
+| Arquitetura | 6,5 | parecer de arquitetura |
+| Escalabilidade | 6 | cada tela nova encarecia as outras |
+| Segurança | 7,5 | troca escolhida pelo cliente, aposta sem partida |
+| Economia | 4 | Tempo ganho com pulso zerado se perdia |
+| Acabamento profissional | 6,5 | média dos pareceres |
+
+### Onda 1 (feita e testada em 30/12, 18 suítes sem falha)
+Tempo com pulso zerado; apostas devolvidas e fechadas com a partida; carta da troca escolhida pelo servidor; oficina sem gasto em
+raridade vazia; sessão vencida com "Entrar de novo"; tela que se refaz quando a rede volta; Poço sem giro queimado; "Jogar de novo";
+botão principal visível em 1366×720; textos cortados; menu com 11 px; folhas de estilo por tela (estilo 7 a 18% mais rápido);
+capa sem o jogo antigo (ganho em kB ainda não medido).
+
+### Próximas ondas
+2. Regras e números (dependem do dono): Marco do Conflito, limite diário de partidas e de trocas, Blefe, custos de Arcanos e Oficina.
+3. Experiência: três tipos de aviso, Deadly Votes no menu do celular, Status sem personagem, abas com um só visual.
+4. Polimento: tabela de volumes, som do Tempo, interpolação da Fuga, direcional da Casa, sinal local na Bomba.
+5. Desempenho: três regras soltas de CSS, encaixe "sem rolar", imagens no tamanho certo, consultas por tela.

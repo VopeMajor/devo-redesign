@@ -41,20 +41,20 @@
 /v3/melissa/*
   Cache-Control: public,max-age=86400
 /v3/perfil/*.webp
-  Cache-Control: public,max-age=604800,stale-while-revalidate=2592000
+  Cache-Control: public,max-age=86400,stale-while-revalidate=2592000
 /v3/perfil/*.png
-  Cache-Control: public,max-age=604800,stale-while-revalidate=2592000
+  Cache-Control: public,max-age=86400,stale-while-revalidate=2592000
 /v3/perfil/*.svg
-  Cache-Control: public,max-age=604800,stale-while-revalidate=2592000
+  Cache-Control: public,max-age=86400,stale-while-revalidate=2592000
 /v3/gente/*
-  Cache-Control: public,max-age=604800,stale-while-revalidate=2592000
+  Cache-Control: public,max-age=86400,stale-while-revalidate=2592000
 /v3/lugar/*
-  Cache-Control: public,max-age=604800,stale-while-revalidate=2592000
+  Cache-Control: public,max-age=86400,stale-while-revalidate=2592000
 /v3/img-conflito/*
-  Cache-Control: public,max-age=604800,stale-while-revalidate=2592000
+  Cache-Control: public,max-age=86400,stale-while-revalidate=2592000
 /v3/objetos/*
-  Cache-Control: public,max-age=604800,stale-while-revalidate=2592000
+  Cache-Control: public,max-age=86400,stale-while-revalidate=2592000
 /v3/retrato/*
-  Cache-Control: public,max-age=604800,stale-while-revalidate=2592000
+  Cache-Control: public,max-age=86400,stale-while-revalidate=2592000
 /v3/figurinhas/*
-  Cache-Control: public,max-age=604800,stale-while-revalidate=2592000
+  Cache-Control: public,max-age=86400,stale-while-revalidate=2592000

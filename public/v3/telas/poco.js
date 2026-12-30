@@ -168,7 +168,7 @@
       }
       function bate(ts) {
         // o botão acabou de trocar de papel: toques de quem insistia em "Girar" não contam; a manivela só vale depois de meio segundo de dedo quieto
-        if (!firme) { const n = performance.now(); if (n - calma < 500) { calma = n; t0 = n; return } firme = true }
+        if (!firme) { const n = performance.now(); if (n - calma < 500) { t0 = n; return } firme = true }
         const agora = Math.round((ts && Math.abs(performance.now() - ts) < 400 ? ts : performance.now()) - t0), ms = agora - inicio; if (ms < (rodada ? 150 : 250)) return;   // o mesmo toque não conta duas vezes
         const r = man.rodadas[rodada], ok = Math.abs(ponteiro(r, ms) - r.centro) <= r.janela / 2; toques.push(agora);
         const li = $('#rodadas').children[rodada]; li.dataset.r = ok ? 'sim' : 'nao';

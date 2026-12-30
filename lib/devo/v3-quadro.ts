@@ -42,7 +42,7 @@ const folhasDaTela: Record<string, string[]> = {
   jogos: [...T('corporacoes', 'salao'), 'perfil/gente'],
   salao: [...T('salao', 'corporacoes'), 'perfil/gente'],
   conflito: T('conflito'),
-  ranking: T('ranking'),
+  ranking: T('ranking', 'conflito'),
   ajustes: T('ajustes', 'contas'),
   // a chamada da Melissa abre por cima de qualquer tela e usa peças das Corporações (base.js liga enquanto PONTE.d.chamada existir)
   '@chamada': T('corporacoes'),
