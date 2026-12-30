@@ -11,6 +11,7 @@ import { RecordError } from './errors'
 import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
 import { umaVez } from './mesa-pedidos'
 import { loadPessoa, requireActor, requireCan } from './permissoes-server'
+import { acertaPulso } from './ritos-server'
 
 /**
  * Moderação de contas (notas do Rup, item 2). A medida fica em conta_medidas (scripts/moderacao-migration.sql):
@@ -100,7 +101,7 @@ async function devolverTempo(playerId: string) {
 /** O save com que a página abre, já com o Tempo que estava por entrar (quem volta de uma suspensão não vê o pulso zerado). */
 export async function comTempo<T extends { timerEndsAt: number }>(playerId: string, save: T | null) {
   if (!save?.timerEndsAt) return save
-  const ms = await drainTime(playerId).catch(() => 0)
+  const ms = (await drainTime(playerId).catch(() => 0)) + (await acertaPulso(playerId).catch(() => 0))
   return ms ? { ...save, timerEndsAt: save.timerEndsAt + ms } : save
 }
 

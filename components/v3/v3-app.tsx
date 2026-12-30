@@ -12,7 +12,7 @@ import dynamic from 'next/dynamic'
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ambienteEntra, ambientePreferencia, calaSfx, isMuted, playMusic, preloadMusic, setAmbientePreferencia, setArcadeAmbienceMuffled, setMuted, startArcadeAmbience, stopAmbient, stopArcadeAmbience, stopMusic, subscribeMuted, type AmbientePreferencia } from '@/lib/devo/audio'
 import { promptInstall, requestNotifications, sendTestPush, usePwa } from '@/lib/devo/pwa'
-import { ALL_RARITIES, CARDS, cartaExiste, getCard, getCardArquetipo, getCardMeta, getCardPeso, getCardRadius, getCollections, PESO_TEXTO, RARITY_META, registraCartas } from '@/lib/devo/cards'
+import { ALL_RARITIES, CARDS, cartaExiste, getCard, getCardArquetipo, getCardMeta, getCardPeso, getCardRadius, getCollections, PESO_TEXTO, RARITY_META, registraCartas, trocaveisPor } from '@/lib/devo/cards'
 import { type CartaCriada, ehCriada } from '@/lib/devo/cartas-criadas'
 import { stackInventory } from '@/components/devo/shared/deck-panel'
 import { arteDaCarta } from '@/lib/devo/cartas-arte'
@@ -22,7 +22,8 @@ import type { NotificationItem, TradeSession } from '@/lib/devo/types'
 import { nomeDeContato } from '@/lib/devo/save'
 import { availableChoices, getNpc, isAcao, semAsteriscos, STICKER_PREFIX } from '@/lib/devo/npcs'
 import { withName } from '@/lib/devo/player-name'
-import { partnerReply } from '@/lib/devo/trade-bots'
+import type { EfeitoAtivo } from '@/lib/devo/ritos'
+import { humorDito, partnerReply } from '@/lib/devo/trade-bots'
 import { QUICK_PHRASES, TRADE_PROTOCOL } from '@/lib/devo/trade-rooms'
 import { arcLabel, sortVotes } from '@/lib/devo/deadly-votes'
 import { recordAction, useDeadlyVotes } from '@/components/devo/system/use-deadly-votes'
@@ -374,6 +375,8 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
   ranking: () => pede('/api/ranking'),
   salao: () => pede<SalaoPayload>('/api/salao'),
   jogos: async () => ({ jogos: (await pede<{ games: number }>(arcadeKey('stats'))).games }),
+  /** As Bênçãos e Maldições que ainda valem (lidas na hora: gastam com o uso). */
+  efeitos: async () => ({ efeitos: (await pede<{ efeitos?: EfeitoAtivo[] }>('/api/eu')).efeitos ?? [] }),
 }
 
 type Alvo = { tipo: 'diario' } | { tipo: 'evento'; eventoId: string }
@@ -606,6 +609,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
       parceiro: state.trade.partner?.handle ?? null,
       chat: state.trade.chat.map((m) => ({ de: m.from === 'me' ? 'eu' : 'ele', t: m.text })),
       dig: state.trade.partnerTyping,
+      humor: state.trade.humor && humorDito(state.trade.humor),
       eu: state.trade.myAccept,
       ele: state.trade.partnerAccept,
       motivo: state.trade.endReason ?? null,
@@ -1071,7 +1075,8 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
           if (sala) dispatch({ type: 'TRADE_ENTER', roomId: sala.id })
         } else if (c.acao === 'poe') {
           const carta = saveRef.current.inventory.find((x) => x.cardId === c.id && !presasRef.current.has(x.uid))
-          if (carta) dispatch({ type: 'TRADE_PLACE', uid: carta.uid })
+          if (carta && !trocaveisPor(carta.cardId).length) notify({ appId: 'pulso', title: 'Esta carta não vai à mesa', body: 'Não existe outra da mesma raridade para trocar.' })
+          else if (carta) dispatch({ type: 'TRADE_PLACE', uid: carta.uid })
         } else if (c.acao === 'aceita') dispatch({ type: 'TRADE_ACCEPT' })
         else if (c.acao === 'sai') {
           if (mesa?.myCard) dispatch({ type: 'TRADE_CANCEL' })

@@ -127,7 +127,7 @@ ${st === 'ocupada' ? `<g><rect x="22" y="98" width="56" height="16" rx="1.5" fil
   <div class="corpo">
     <div class="regra-casa" role="note"><span class="rk">Regra da casa</span><b>Mesma raridade</b><i>Às cegas até a revelação.</i></div>
     <div class="mesa" id="trTab">
-      <div class="lugar ele" id="trEle"><p class="quem"><small>Espaço do outro</small><b id="trEleN">Vazio</b><span class="st" id="trEleSt"></span></p><div class="slot" id="trSlotEle"></div></div>
+      <div class="lugar ele" id="trEle"><p class="quem"><small>Negociante do Sistema</small><b id="trEleN">Vazio</b><span class="st" id="trEleSt"></span></p><div class="slot" id="trSlotEle"></div></div>
       <div class="meio" aria-hidden="true"><i></i><b class="gm"></b><i></i></div>
       <div class="lugar eu" id="trEu"><div class="slot" id="trSlotEu"></div><p class="quem"><small>Seu espaço</small><b>Você</b><span class="st" id="trEuSt"></span></p></div>
       <div class="revela" id="trRev" aria-hidden="true"><span>Revelação</span></div>
@@ -163,7 +163,7 @@ ${st === 'ocupada' ? `<g><rect x="22" y="98" width="56" height="16" rx="1.5" fil
         const se = el.querySelector('#trSlotEle'), su = el.querySelector('#trSlotEu');
         // a frente só serve ao giro; a carta inteira fica fora do leitor de tela (o resultado é dito em texto)
         const c = (x, nova) => `<span class="carta${sala.virou ? ' virada' : ''}${nova ? ' desliza' : ''}" aria-hidden="true"><span class="gira">${VERSO}${x ? face(x) : ''}</span></span>`;
-        se.innerHTML = sentou() ? c(sala.dele) : `<span class="vazio">${sala.fase === 'espera' ? '<i class="pontos" aria-hidden="true"><b></b><b></b><b></b></i>Esperando outro jogador' : sala.fugiu ? 'Cadeira vazia' : ''}</span>`;
+        se.innerHTML = sentou() ? c(sala.dele) : `<span class="vazio">${sala.fase === 'espera' ? '<i class="pontos" aria-hidden="true"><b></b><b></b><b></b></i>Esperando um negociante' : sala.fugiu ? 'Cadeira vazia' : ''}</span>`;
         su.innerHTML = sala.minha ? c(sala.minha, sala.fase === 'espera' && !su.dataset.pos) : `<span class="vazio">${sala.fase === 'escolhe' ? 'Escolha abaixo' : ''}</span>`;
         if (sala.minha) su.dataset.pos = '1'; else delete su.dataset.pos;
         rotulos();
@@ -173,7 +173,7 @@ ${st === 'ocupada' ? `<g><rect x="22" y="98" width="56" height="16" rx="1.5" fil
         el.querySelector('#trEleN').textContent = sala.fugiu ? 'Saiu da sala' : ha ? sala.parceiro : 'Vazio';
         el.querySelector('#trEle').classList.toggle('sentou', !!ha);
         const se = el.querySelector('#trEleSt'), su = el.querySelector('#trEuSt');
-        se.textContent = sala.fugiu ? 'Fugiu' : !ha ? '' : sala.virou ? 'Revelada' : sala.ele ? 'Aceitou' : 'Indeciso';
+        se.textContent = sala.fugiu ? 'Fugiu' : !ha ? '' : sala.virou ? 'Revelada' : sala.ele ? 'Aceitou' : (PONTE.d.mesaT && PONTE.d.mesaT.humor) || 'Indeciso';
         se.dataset.ok = sala.ele && !sala.fugiu ? '1' : '';
         su.textContent = sala.fase === 'feita' ? 'Entregue' : sala.eu ? 'Aceitou' : sala.minha ? sala.minha.n.replace(' do Xadrez', '').replace(' de Papelão', '') : '';
         su.dataset.ok = sala.eu ? '1' : '';
@@ -193,7 +193,7 @@ ${st === 'ocupada' ? `<g><rect x="22" y="98" width="56" height="16" rx="1.5" fil
           negocia: sala.eu && sala.ele ? 'Os dois aceitaram. As cartas vão virar.' : sala.eu ? 'Você aceitou. Falta o outro. Até lá, ainda dá para abandonar.' : 'Se os dois aceitarem, as cartas viram. Troca confirmada não se desfaz.',
           revela: 'As duas cartas viram ao mesmo tempo.',
           feita: dele ? `Troca feita. Você recebeu ${dele.n}, ${RN[dele.r]}.` : '',
-          vazia: sala.fugiu ? 'O outro jogador fugiu antes de aceitar. Sua carta voltou para você.' : 'Troca cancelada. Sua carta voltou para você.',
+          vazia: sala.fugiu ? 'O negociante foi embora antes de aceitar. Sua carta voltou para você.' : 'Troca cancelada. Sua carta voltou para você.',
         }[f];
         if (est.textContent !== novo) est.textContent = novo;
         if (f === 'escolhe') {
@@ -285,6 +285,7 @@ ${st === 'ocupada' ? `<g><rect x="22" y="98" width="56" height="16" rx="1.5" fil
           pinta({ slots: false }); if (!eraEu && m.eu) el.querySelector(m.ele ? '#trEst' : '.selo-ok')?.focus({ preventScroll: true });
         }
         conversa(); digitando(m.dig && m.fase === 'negocia');
+        if (m.fase === 'negocia' && !m.ele && el.querySelector('#trEleSt').textContent !== m.humor) rotulos();   // o que se diz muda o humor dele
       }
 
       const confere = () => PONTE.busca('trocas').then(r => { if (!vivo || !r.ok) return; const era = JSON.stringify(presas); presas = r.d.presas; if (era === JSON.stringify(presas)) return; if (!sala) { if (!abrindo) portas() } else if (sala.fase === 'escolhe') pinta({ slots: false }) });

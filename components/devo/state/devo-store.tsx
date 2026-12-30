@@ -3,7 +3,8 @@
 import { showSystemNotification } from '@/lib/devo/pwa'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
-import { makeOwned, semKitAntigo, starterInventory } from '@/lib/devo/cards'
+import { semKitAntigo, starterInventory } from '@/lib/devo/cards'
+import { escuta, humorInicial } from '@/lib/devo/trade-bots'
 import { EMPTY_PROFILE, appearanceChangesFor, appearanceOf, changeAppearanceIn, type Appearance, type PlayerProfile } from '@/lib/devo/appearances'
 import { PULSE_START_HOURS } from '@/lib/devo/pulse'
 import type { SaveData, StoryProgress } from '@/lib/devo/save'
@@ -99,7 +100,7 @@ type Action =
   | { type: 'TRADE_PARTNER_TYPING'; typing: boolean }
   | { type: 'TRADE_ACCEPT' }
   | { type: 'TRADE_PARTNER_ACCEPT' }
-  | { type: 'TRADE_REVEAL' }
+  | { type: 'TRADE_REVEAL'; carta: OwnedCard }
   | { type: 'TRADE_COMPLETE' }
   | { type: 'TRADE_PARTNER_LEAVE' }
   | { type: 'TRADE_CANCEL' }
@@ -285,6 +286,7 @@ function reducer(state: DevoState, action: Action): DevoState {
           myAccept: false,
           partnerAccept: false,
           partnerTyping: false,
+          humor: null,
         },
       }
     case 'TRADE_PLACE': {
@@ -298,10 +300,14 @@ function reducer(state: DevoState, action: Action): DevoState {
     }
     case 'TRADE_PARTNER_JOIN':
       if (state.trade?.stage !== 'waiting') return state
-      return updateTrade(state, { stage: 'negotiating', partner: action.partner, partnerCardId: action.partnerCardId })
+      return updateTrade(state, { stage: 'negotiating', partner: action.partner, partnerCardId: action.partnerCardId, humor: humorInicial(action.partner) })
     case 'TRADE_CHAT':
       if (state.trade?.stage !== 'negotiating') return state
-      return updateTrade(state, { chat: [...state.trade.chat, action.message], partnerTyping: false })
+      return updateTrade(state, {
+        chat: [...state.trade.chat, action.message],
+        partnerTyping: false,
+        ...(action.message.from === 'me' && state.trade.partner && state.trade.humor ? { humor: escuta(state.trade.partner, state.trade.humor, action.message.text) } : {}),
+      })
     case 'TRADE_PARTNER_TYPING':
       return updateTrade(state, { partnerTyping: action.typing })
     case 'TRADE_ACCEPT':
@@ -312,14 +318,14 @@ function reducer(state: DevoState, action: Action): DevoState {
       return updateTrade(state, { partnerAccept: true })
     case 'TRADE_REVEAL':
       if (state.trade?.stage !== 'negotiating') return state
-      return updateTrade(state, { stage: 'revealing' })
+      return updateTrade(state, { stage: 'revealing', partnerCardId: action.carta.cardId, nova: action.carta })
     case 'TRADE_COMPLETE': {
       const t = state.trade
-      if (!t || t.stage !== 'revealing' || !t.partnerCardId || !t.partner) return state
+      if (!t || t.stage !== 'revealing' || !t.nova) return state
       return {
         ...state,
         tradesCompleted: state.tradesCompleted + 1,
-        inventory: [makeOwned(t.partnerCardId, `Troca com ${t.partner.handle}`), ...state.inventory],
+        inventory: [t.nova, ...state.inventory.filter((c) => c.uid !== t.nova!.uid)],
         trade: { ...t, stage: 'done', endReason: 'completed' },
       }
     }

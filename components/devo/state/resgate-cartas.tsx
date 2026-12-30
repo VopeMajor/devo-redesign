@@ -29,10 +29,10 @@ export function ResgateCartas() {
     buscandoTempo.current = true
     try {
       const r = await fetch('/api/eu', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'tempo.resgatar' }) })
-      const j = (await r.json().catch(() => null)) as { ok?: boolean; timeDeltaMs?: number } | null
+      const j = (await r.json().catch(() => null)) as { ok?: boolean; timeDeltaMs?: number; chegou?: number } | null
       const ms = (r.ok && j?.ok && j.timeDeltaMs) || 0
       if (ms) dispatch({ type: 'ADD_TIME', ms })
-      if (ms >= 60_000) notify({ appId: 'pulso', title: 'Chegou Tempo para você', body: 'Já está contando no seu pulso.' })
+      if (ms && (j?.chegou ?? ms) >= 60_000) notify({ appId: 'pulso', title: 'Chegou Tempo para você', body: 'Já está contando no seu pulso.' })
     } catch {
       // rede instável: tenta de novo na próxima vez
     } finally {

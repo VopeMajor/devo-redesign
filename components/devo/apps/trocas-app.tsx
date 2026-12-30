@@ -416,7 +416,7 @@ function Protocol() {
 
 const STAGE_TEXT: Record<TradeSession['stage'], string> = {
   placing: 'Escolha uma carta para o seu espaço',
-  waiting: 'Aguardando outro jogador…',
+  waiting: 'Aguardando um negociante…',
   negotiating: 'Negociação aberta',
   revealing: 'Revelando cartas…',
   done: 'Troca concluída',
@@ -693,7 +693,7 @@ function EmptySlot({ waiting, label }: { waiting?: boolean; label?: string }) {
       <span aria-hidden="true" className="absolute inset-1.5 border border-dashed border-dv-line-strong" />
       {waiting ? (
         <span className="flex flex-col items-center gap-2.5 px-2 font-mono text-[10px] uppercase tracking-[0.18em] text-dv-text-3">
-          <Spinner className="size-6 text-dv-gold" label="Esperando outro jogador" />
+          <Spinner className="size-6 text-dv-gold" label="Esperando um negociante" />
           Esperando
         </span>
       ) : (
@@ -824,7 +824,7 @@ function TradeActions({ trade, onExit }: { trade: TradeSession; onExit: () => vo
     return (
       <div className="flex animate-dv-rise flex-col gap-3 pt-2">
         <p className="font-body text-[15px] leading-relaxed text-dv-text-2">
-          {trade.endReason === 'partner-left' ? 'O outro jogador fugiu antes de aceitar. Sua carta voltou para você.' : 'Troca cancelada. Sua carta voltou para você.'}
+          {trade.endReason === 'partner-left' ? 'O negociante foi embora antes de aceitar. Sua carta voltou para você.' : 'Troca cancelada. Sua carta voltou para você.'}
         </p>
         <Button variant="secondary" block onClick={onExit} icon={<GlyphArrow className="size-4 rotate-180" />}>
           Voltar ao corredor
@@ -979,7 +979,7 @@ function TradeChat({ trade }: { trade: TradeSession }) {
         </div>
         <form onSubmit={send} className="flex items-center gap-2 p-3">
           <label htmlFor="trade-chat" className="sr-only">
-            Mensagem para o outro jogador
+            Mensagem para o negociante
           </label>
           <input
             id="trade-chat"

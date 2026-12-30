@@ -9,6 +9,7 @@ import { sacNovas } from './sac-server'
 import { resumoDaTemporada } from './temporada-server'
 import { arcanoInfo, isArcano } from './virtudes'
 import { type Acesso, destinoDoKarma, type EuPayload, FLAGS_LIVRES_PADRAO, isUnlockFlag, UNLOCK_FLAGS, type UnlockFlag } from './progresso'
+import { efeitosDe } from './ritos-server'
 
 /* ------------------------------------------------------------------ Desbloqueios */
 
@@ -211,7 +212,7 @@ export async function getEu(playerId: string): Promise<EuPayload> {
   const cargo = normalizeCargo(p.role)
   if (cargo === 'player') await ensureInviteQuota(p.id).catch(() => {})
   const acesso = await unlocks(p.id)
-  const [inventario, cartasPendentes, convites, temporada, sac] = await Promise.all([
+  const [inventario, cartasPendentes, convites, temporada, sac, efeitos] = await Promise.all([
     readInventory(p.id).catch((err) => {
       console.error('[eu] inventário', err)
       return [] as Awaited<ReturnType<typeof readInventory>>
@@ -220,6 +221,7 @@ export async function getEu(playerId: string): Promise<EuPayload> {
     cargo === 'player' ? inviteQuota(p.id) : Promise.resolve(null),
     resumoDaTemporada(p.id).catch(() => null),
     sacNovas(p.id),
+    efeitosDe(p.id).catch(() => []),
   ])
   return {
     id: p.id,
@@ -234,5 +236,6 @@ export async function getEu(playerId: string): Promise<EuPayload> {
     arcano: isArcano(p.arcano) ? { ...arcanoInfo(p.arcano), estagio: p.arcano_estagio } : null,
     temporada,
     sac,
+    efeitos,
   }
 }

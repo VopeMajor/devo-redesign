@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import pg from 'pg'
+import { semeia } from './semeia-save.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const BASE = process.env.DEVO_URL ?? 'http://localhost:3000'
@@ -151,7 +152,7 @@ await test('cadastro das contas de teste', async () => {
     [C, [], 50],
     [D, [], 0.6],
   ]) {
-    const r = await s.post('/api/save', save(cards, h))
+    const r = await semeia(db, s, save(cards, h))
     assert(r.status === 200, `save: ${r.status}`)
   }
 })

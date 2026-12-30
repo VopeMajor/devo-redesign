@@ -32,6 +32,7 @@ import { escolherPorPeso, getPacote, itemDoPacote, type Pacote, PACOTES, type Pa
 import { requireActor, requireCan } from './permissoes-server'
 import { getConfig, hasUnlock, setConfig } from './progresso-server'
 import type { Rarity } from './types'
+import { chanceNaOficina } from './ritos-server'
 
 /**
  * Casa — servidor da Confecção de Cartas e dos Pacotes (texto do dono: docs/redesign/CASA-CONFECCAO-dono.md).
@@ -42,7 +43,7 @@ import type { Rarity } from './types'
  * card_deliveries (o cliente resgata com POST /api/eu {action:'cartas.resgatar'}).
  *
  * Sem cron: cada leitura/ação liquida as tentativas prontas (`liquidar`), de forma idempotente (status + idem).
- * A chance é a do nível da mesa NO INÍCIO da tentativa (gravada na linha).
+ * A chance é a do nível da mesa NO INÍCIO da tentativa (gravada na linha), com a Bênção do Artista ou a Maldição do Golpista.
  */
 
 const MOTIVO_TRANCADO = 'Vença o Deadly Vote do tutorial e siga na carona até a sua casa.'
@@ -147,11 +148,11 @@ async function nivelDaMesa(q: Queryable, playerId: string, lock = false) {
   return Math.min(NIVEL_MAX, Math.max(1, m?.nivel ?? 1))
 }
 
-function vistaMesa(regras: ConfeccaoRegras, nivel: number) {
+function vistaMesa(regras: ConfeccaoRegras, nivel: number, chance: number = chanceDoNivel(nivel)) {
   const prox = nivel < NIVEL_MAX ? nivel + 1 : null
   return {
     nivel,
-    chance: chanceDoNivel(nivel),
+    chance,
     espacos: espacosDoNivel(regras, nivel),
     proximo: prox ? { nivel: prox, chance: chanceDoNivel(prox), espacos: espacosDoNivel(regras, prox), minutos: regras.aprimorar[prox - 2] ?? 0 } : null,
   }
@@ -280,7 +281,7 @@ export async function getCasa(playerId: string): Promise<CasaPayload> {
   return {
     liberado: true,
     agora: Date.now(),
-    mesa: vistaMesa(regras, nivel),
+    mesa: vistaMesa(regras, nivel, await chanceNaOficina(playerId, chanceDoNivel(nivel)).catch(() => undefined)),
     regras,
     provisorio,
     andamento: ts.filter((t) => t.status === 'andamento').reverse(),
@@ -340,7 +341,7 @@ export async function iniciarConfeccao(playerId: string, input: { modo?: unknown
       custo = receita ? { minutos: receita.minutos, espera: receita.espera } : regras.experimento
     } else throw new RecordError('Modo de fabricação inválido.')
 
-    const chance = chanceDoNivel(nivel)
+    const chance = await chanceNaOficina(playerId, chanceDoNivel(nivel), c)
     const [t] = await run<TRow>(
       c,
       `INSERT INTO confeccao_tentativas (player_id, modo, alvo, receita_id, resultado_previsto, materiais, minutos, chance, nivel_mesa, pronta_em, idem_key)
@@ -370,7 +371,7 @@ export async function aprimorarMesa(playerId: string, input: { para?: unknown })
     if (!ins.length) throw new RecordError('Este aprimoramento já foi feito.', 409)
     await run(c, 'UPDATE confeccao_mesas SET nivel = $2, atualizada_em = now() WHERE player_id = $1', [playerId, para])
     const timeDeltaMs = await debitar(c, playerId, minutos, regras.reserva)
-    return { mesa: vistaMesa(regras, para), timeDeltaMs }
+    return { mesa: vistaMesa(regras, para, await chanceNaOficina(playerId, chanceDoNivel(para), c)), timeDeltaMs }
   })
 }
 

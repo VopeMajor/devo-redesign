@@ -26,6 +26,7 @@ import { consumeItem, creditMinutes, grantItem } from './inventario-server'
 import { requireActor } from './permissoes-server'
 import { adjustKarma, hasUnlock } from './progresso-server'
 import { ITEM_GRANDE_FRAGMENTO } from './virtudes'
+import { perdeAfinidade } from './visitantes-server'
 
 /**
  * Catedral de Damasco (DEVO v2) — servidor. Destino do "Sair de casa": quem tem a Casa chega até ela.
@@ -174,6 +175,8 @@ export async function ritual(playerId: string, input: { oferenda?: unknown; idem
       }
     }
     await run(c, 'INSERT INTO catedral_rituais (player_id, oferenda, resultado, forcado, idem_key) VALUES ($1, $2, $3, $4, $5)', [playerId, of.id, resultado, forcado, idem])
+    // as outras valem com o tempo ou com o uso (ritos.ts); esta é na hora
+    if (resultado === 'Maldição do Alcoólatra') await perdeAfinidade(c, playerId, `${idem}:afinidade`)
     return { oferenda: of.id, resultado, restam }
   })
 }

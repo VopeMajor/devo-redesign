@@ -10,6 +10,8 @@ import { type Queryable, run, txAs } from './fundacao-db'
 import { consumeItem, creditMinutes, grantItem } from './inventario-server'
 import { requireActor } from './permissoes-server'
 import { adjustKarma, getConfig, hasUnlock } from './progresso-server'
+import { amigoDeHoje } from './ritos'
+import { amigoDias, hojeBR, ritosDe } from './ritos-server'
 import { chances, CICLO_MIN, type Classe, CLASSES, type Decoracao, DECORACOES, encaixe, FAVORITO, GANHO, lerRegras, limiarDesgosto, nivelDe, NIVEL_NOME, NPCS, type Presente, PRESENTES, type Regras, somaPontos, sorteia } from './visitantes'
 import { genderForm } from './player-name'
 import { type Escolha, type Efeito, FALAS, type Linha, naForma, noCaminho } from './visitantes-falas'
@@ -108,6 +110,36 @@ async function verifica(c: PoolClient, playerId: string, regras: Regras): Promis
   return porta
 }
 
+/** O favorito de quem importa agora: o da semana com mais vínculo; sem escolha, o NPC mais próximo. */
+const favoritoDe = (vs: Map<string, Vinculo>, pode: (npc: string) => boolean) =>
+  [...vs.values()].filter((v) => pode(v.npc) && (v.favorito || v.pontos > 0)).sort((a, b) => Number(b.favorito) - Number(a.favorito) || b.pontos - a.pontos)[0]?.npc ?? null
+
+/** Bênção do Amigo: o favorito bate à porta em três dias seguidos, a partir do primeiro retorno para casa. Quem já entrou não é trocado. */
+async function trazAmigo(c: PoolClient, playerId: string, porta: Porta): Promise<Porta> {
+  const ritos = await ritosDe(playerId, c)
+  if (!ritos.some((r) => r.resultado === 'Bênção do Amigo') || (porta.npc && porta.estado !== 'espera')) return porta
+  const [dias, hoje] = [await amigoDias(playerId, c), hojeBR()]
+  const a = amigoDeHoje(ritos, dias, hoje)
+  if (!a || a.veioHoje) return porta
+  const npcs = await podemVir(playerId, c)
+  if (!npcs.length) return porta
+  // só bate quem já tem visita escrita; sem vínculo com nenhum deles, qualquer um dos que podem vir
+  const npc = favoritoDe(await vinculos(playerId, c), (n) => npcs.includes(n)) ?? um(npcs)
+  const d = dias[a.id] ?? { ini: hoje, feitos: [] }
+  const [ok] = await run(c, "UPDATE player_saves SET data = jsonb_set(data, '{amigo}', $2::jsonb) WHERE player_id = $1 RETURNING 1 AS ok", [playerId, JSON.stringify({ ...dias, [a.id]: { ini: d.ini, feitos: [...d.feitos, hoje] } })])
+  if (!ok) return porta
+  if (porta.npc !== npc) Object.assign(porta, { npc, estado: 'espera', conversa: null, chegou_em: new Date() })
+  await run(c, "UPDATE casa_porta SET npc = $2, estado = 'espera', conversa = NULL, chegou_em = $3 WHERE player_id = $1", [playerId, porta.npc, porta.chegou_em])
+  return porta
+}
+
+/** Maldição do Alcoólatra: 5% do vínculo com o favorito vai embora na hora. Sem vínculo, não há o que perder. */
+export async function perdeAfinidade(c: PoolClient, playerId: string, idem: string) {
+  const vs = await vinculos(playerId, c)
+  const npc = favoritoDe(vs, (n) => (vs.get(n)?.pontos ?? 0) > 0)
+  if (npc) await mudaVinculo(c, playerId, npc, -Math.max(1, Math.round(vs.get(npc)!.pontos * 0.05)), 'maldicao', idem, await regrasDe(c))
+}
+
 const opcoes = (l: Escolha[] | undefined, temGuardaChuva: boolean) => (l ?? []).map((x, i) => ({ i, t: x.t, ...(x.precisa && !temGuardaChuva ? { fora: true } : {}) })).filter((x) => !('fora' in x))
 
 /** O que a tela mostra da conversa (as respostas ainda não escolhidas não saem do servidor). */
@@ -161,7 +193,7 @@ export async function getVisitantes(playerId: string) {
   if (!regras.ativo && !seesAllSystems(ator.cargo)) return { liberado: false as const }
   return txAs(playerId, async (c) => {
     const { regras: r } = await abre(c, playerId)
-    return { liberado: true as const, ...(await vista(c, playerId, await verifica(c, playerId, r), r)) }
+    return { liberado: true as const, ...(await vista(c, playerId, await trazAmigo(c, playerId, await verifica(c, playerId, r)), r)) }
   })
 }
 

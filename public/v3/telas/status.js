@@ -123,8 +123,13 @@
       function pulso() {
         SIS.pedePulso = false; PONTE.viu('pulso');
         const c = cr(), J = abreJ(lamina('pul' + (c ? ' crit' : ''), 'Pulso', `<p class="st-est">${c ? 'Crítico' : 'Estável'}</p><p class="st-grande">${SIS.fmtTempo(EST.tempoMin)}</p><svg class="st-ecg" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="${[0, 150, 300, 450, 600].map(x => `${x ? 'L' : 'M'}${x} 30L${x + 60} 30L${x + 68} 22L${x + 76} 30L${x + 84} 34L${x + 92} 6L${x + 100} 54L${x + 108} 26L${x + 118} 30`).join('')}"/></svg>
-<dl class="st-tres"><div><dt>Cartas</dt><dd>${PONTE.d.cartas}</dd></div><div><dt>Trocas</dt><dd>${PONTE.d.trocas}</dd></div>${PONTE.d.ocultas.includes('jogos') ? '' : `<div><dt>Jogos</dt><dd id="stJg">${jogos ?? '…'}</dd></div>`}</dl>${c ? '<p class="st-alerta" role="alert">Menos de 6 horas. Jogue e vença para recuperar horas antes que o pulso pare.</p>' : ''}`));
+<dl class="st-tres"><div><dt>Cartas</dt><dd>${PONTE.d.cartas}</dd></div><div><dt>Trocas</dt><dd>${PONTE.d.trocas}</dd></div>${PONTE.d.ocultas.includes('jogos') ? '' : `<div><dt>Jogos</dt><dd id="stJg">${jogos ?? '…'}</dd></div>`}</dl><div class="st-ritos" id="stRitos" hidden></div>${c ? '<p class="st-alerta" role="alert">Menos de 6 horas. Jogue e vença para recuperar horas antes que o pulso pare.</p>' : ''}`));
         const t = setInterval(() => { if (!J.viva()) return clearInterval(t); J.J.querySelector('.st-grande').textContent = SIS.fmtTempo(EST.tempoMin) }, 15000);
+        PONTE.busca('efeitos').then(r => {
+          const R = J.J.querySelector('#stRitos'), L = r.ok ? r.d.efeitos : []; if (!R || !L.length) return;
+          const resta = e => { if (e.ate) return `mais ${SIS.fmtTempo(Math.max(1, Math.ceil((e.ate - Date.now()) / 60000)))}`; const n = e.resta; return e.de === 'vitoria' ? 'próxima vitória' : e.de === 'dias' ? (n === 1 ? 'mais 1 dia' : `mais ${n} dias`) : e.de === 'votos' ? (n === 1 ? 'mais 1 Deadly Vote' : `mais ${n} Deadly Votes`) : n === 1 ? 'mais 1 tentativa' : `mais ${n} tentativas` };
+          R.innerHTML = `<h3>Do altar</h3><ul>${L.map(e => `<li class="${e.nome.startsWith('Bênção') ? 'ben' : 'mal'}"><b>${e.nome}</b><span>${resta(e)}</span></li>`).join('')}</ul>`; R.hidden = false;
+        }).catch(() => {});
         const g = J.J.querySelector('#stJg'); if (g) PONTE.busca('jogos').then(r => { jogos = r.ok ? r.d.jogos : '—'; g.textContent = jogos });
       }
       /* ---- cada Virtude, como funciona e as Evoluções ---- */

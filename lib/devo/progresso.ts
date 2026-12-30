@@ -4,6 +4,7 @@
  * Contrato: docs/redesign/FUNDACAO.md.
  */
 import type { Cargo } from './cargos'
+import type { EfeitoAtivo } from './ritos'
 
 /** Sistemas trancados até vencer o Deadly Vote tutorial (Owner e Anfitrião veem tudo liberado). */
 export const UNLOCK_FLAGS = ['salao_mascaras', 'poco', 'torres', 'diario', 'corporacoes', 'virtudes', 'galo_casa', 'calendario'] as const
@@ -111,6 +112,8 @@ export type EuPayload = {
   temporada: { numero: number; encerrada: boolean; lado: 'companhia' | 'ordem' | null } | null
   /** Atendimento: respostas da equipe ainda não lidas. */
   sac: number
+  /** Bênçãos e Maldições do altar que ainda valem. */
+  efeitos: EfeitoAtivo[]
 }
 
 export type CardDelivery = { id: string; cardId: string; origin: string; createdAt: number }

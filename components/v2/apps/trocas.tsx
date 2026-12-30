@@ -24,7 +24,7 @@ import { Estrelas } from './cartas'
 
 const ETAPA: Record<TradeSession['stage'], string> = {
   placing: 'Escolha uma carta para o seu espaço',
-  waiting: 'Aguardando outro jogador…',
+  waiting: 'Aguardando um negociante…',
   negotiating: 'Negociação aberta',
   revealing: 'Revelando cartas…',
   done: 'Troca concluída',
@@ -277,7 +277,7 @@ function Sala({ trade }: { trade: TradeSession }) {
         ) : e === 'abandoned' ? (
           <>
             <div className="t-fim fundo">
-              <p>{saiu ? 'O outro jogador fugiu antes de aceitar. Sua carta voltou para você.' : 'Troca cancelada. Sua carta voltou para você.'}</p>
+              <p>{saiu ? 'O negociante foi embora antes de aceitar. Sua carta voltou para você.' : 'Troca cancelada. Sua carta voltou para você.'}</p>
             </div>
             <button className="r-bt chanfro t-volta" onClick={volta}>
               Voltar ao corredor

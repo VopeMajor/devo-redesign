@@ -286,8 +286,8 @@ const MINUTE = 60_000
 const BET_RESERVE_MS = 30 * MINUTE
 
 /**
- * O Tempo do jogador vive no save do cliente (`timerEndsAt`). Créditos do servidor (apostas pagas,
- * recompensas) ficam num livro-caixa e são entregues ao cliente na próxima resposta, que os aplica.
+ * O Tempo do jogador vive no save (`timerEndsAt`), e quem manda nele é o servidor (save-server.ts). Créditos (apostas pagas,
+ * recompensas) ficam num livro-caixa, entram no save aqui e vão na próxima resposta, para o relógio da tela acompanhar.
  */
 /** `ganho`: quanto disso é Tempo ganho de verdade (Ranking). Devolução não é ganho; na aposta, só o lucro. */
 export async function creditTime(c: PoolClient | undefined, playerId: string, ms: number, ganho = Math.max(0, ms)) {
@@ -300,7 +300,8 @@ export async function creditTime(c: PoolClient | undefined, playerId: string, ms
 export async function drainTime(playerId: string) {
   const [row] = await q<{ v: string }>(
     `UPDATE arcade_profiles p SET time_pending_ms = 0
-     FROM (SELECT player_id, time_pending_ms AS v FROM arcade_profiles WHERE player_id = $1 FOR UPDATE) o
+     FROM (SELECT player_id, time_pending_ms AS v FROM arcade_profiles WHERE player_id = $1
+             AND EXISTS (SELECT 1 FROM player_saves WHERE player_id = $1 AND data ? 'timerEndsAt') FOR UPDATE) o
      WHERE p.player_id = o.player_id AND o.v <> 0 RETURNING o.v`,
     [playerId],
   )

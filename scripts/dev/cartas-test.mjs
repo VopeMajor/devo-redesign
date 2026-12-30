@@ -3,6 +3,7 @@
 // Uso: DATABASE_URL=... DEVO_URL=http://localhost:3000 node scripts/dev/cartas-test.mjs (a última parte renomeia uma tabela: nunca no banco publicado)
 import { randomUUID } from 'node:crypto'
 import pg from 'pg'
+import { semeia } from './semeia-save.mjs'
 
 const BASE = process.env.DEVO_URL ?? 'http://localhost:3000'
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL })
@@ -133,7 +134,7 @@ await test('a carta nova vira prêmio, chega ao inventário e fica no save', asy
   const r = await owner.post('/api/staff', { action: 'recompensa.propor', tipo: 'externa', origem: 'Teste', destinatarioId: j1.id, justificativa: 'Teste das cartas', aprovar: true, entregar: true, recurso: 'carta', chave: id, quantidade: 1 }); ok200(r, 'dar a carta')
   const cs = (await j1.post('/api/eu', { action: 'cartas.resgatar' })).json.cartas; assert(cs.some((c) => c.cardId === id), `resgate: ${JSON.stringify(cs)}`)
   const x = cs.find((c) => c.cardId === id), inv = [{ uid: `dlv-${x.id}`, cardId: id, origin: 'teste', acquiredAt: Date.now() }]
-  ok200(await j1.post('/api/save', { v: 1, welcomed: true, timerEndsAt: Date.now() + 50 * 36e5, inventory: inv, notifications: [], threads: [], tradesCompleted: 0, arcadeUnlocked: true }), 'save'); const [s] = await q("SELECT data->'inventory' AS i FROM player_saves WHERE player_id = $1", [j1.id]); assert(s.i.some((c) => c.cardId === id), 'ficou no save')
+  ok200(await semeia(db, j1, { v: 1, welcomed: true, timerEndsAt: Date.now() + 50 * 36e5, inventory: inv, notifications: [], threads: [], tradesCompleted: 0, arcadeUnlocked: true }), 'save'); const [s] = await q("SELECT data->'inventory' AS i FROM player_saves WHERE player_id = $1", [j1.id]); assert(s.i.some((c) => c.cardId === id), 'ficou no save')
 })
 
 await test('mudar no jogo: vale para todos; não apaga; sair dos sorteios; foto trocada solta a antiga', async () => {

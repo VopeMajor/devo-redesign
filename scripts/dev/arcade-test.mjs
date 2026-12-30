@@ -9,6 +9,7 @@
 // O servidor não tranca a API da Sala de Jogos: o que a revela é `arcadeUnlocked` no save (lib/devo/progresso-server.ts),
 // e o save das contas de teste já vem com ele.
 import pg from 'pg'
+import { semeia } from './semeia-save.mjs'
 
 const BASE = process.env.DEVO_URL ?? 'http://localhost:3000'
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL })
@@ -191,7 +192,7 @@ const S = {}
 await test('cadastro das contas de teste (save com a Sala de Jogos revelada)', async () => {
   for (const k of CONTAS) {
     S[k] = await signUp(`Arc${sfx}${k}`, `DEVO-AT-${SFX}-${k.toUpperCase()}`)
-    const r = await S[k].post('/api/save', save())
+    const r = await semeia(db, S[k], save())
     assert(r.status === 200, `save de ${k}: ${r.status}`)
   }
   // a conta e o personagem têm nomes diferentes: só o do personagem pode sair (P e Q têm personagens de mesmo nome)

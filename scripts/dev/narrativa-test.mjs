@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import pg from 'pg'
+import { semeia } from './semeia-save.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const BASE = process.env.DEVO_URL ?? 'http://localhost:3000'
@@ -106,7 +107,7 @@ const sfx = Date.now().toString(36).slice(-5)
 const j = await signUp(`Narr${sfx}`, 'DEVO-NARR-0003')
 const j2 = await signUp(`Narx${sfx}`, 'DEVO-NARR-0004')
 const T0 = Date.now() + 10 * 3600_000
-await j.post('/api/save', { v: 1, welcomed: true, timerEndsAt: T0, inventory: [], notifications: [], threads: [], tradesCompleted: 0 })
+await semeia(db, j, { v: 1, welcomed: true, timerEndsAt: T0, inventory: [], notifications: [], threads: [], tradesCompleted: 0 })
 
 await test('cena trancada sem a flag (403), cena e escolha inexistentes recusadas', async () => {
   const r = await j.get('/api/dialogo?cena=galo-casa')

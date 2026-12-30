@@ -1,7 +1,7 @@
 import 'server-only'
 import { pool } from '@/lib/db'
 import { RecordError } from './errors'
-import { type Queryable, run, UUID_RE } from './fundacao-db'
+import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
 import { anotaTempo } from './temporada-server'
 import type { CardDelivery, InventoryItem, ItemKind, ItemRarity } from './progresso'
 
@@ -155,14 +155,24 @@ export async function pendingCardCount(playerId: string, q: Queryable = pool) {
 }
 
 /** Marca as entregas pendentes como resgatadas e as devolve (o cliente adiciona ao save). Atômico. */
-export async function claimCards(playerId: string, q: Queryable = pool): Promise<CardDelivery[]> {
-  const rows = await run<{ id: string; card_id: string; origin: string; created_at: Date }>(
-    q,
-    `UPDATE card_deliveries SET claimed_at = now()
-      WHERE id IN (SELECT id FROM card_deliveries d WHERE player_id = $1 AND claimed_at IS NULL AND to_jsonb(d)->>'revoked_at' IS NULL ORDER BY created_at LIMIT 50 FOR UPDATE SKIP LOCKED)
-      RETURNING id, card_id, origin, created_at`,
-    [playerId],
-  )
+export async function claimCards(playerId: string): Promise<CardDelivery[]> {
+  const rows = await txAs(null, async (c) => {
+    // sem save ainda (cadastro no meio), a entrega espera
+    if (!(await run(c, 'SELECT 1 FROM player_saves WHERE player_id = $1 FOR UPDATE', [playerId])).length) return []
+    const novas = await run<{ id: string; card_id: string; origin: string; created_at: Date }>(
+      c,
+      `UPDATE card_deliveries SET claimed_at = now()
+        WHERE id IN (SELECT id FROM card_deliveries d WHERE player_id = $1 AND claimed_at IS NULL AND to_jsonb(d)->>'revoked_at' IS NULL ORDER BY created_at LIMIT 50 FOR UPDATE SKIP LOCKED)
+        RETURNING id, card_id, origin, created_at`,
+      [playerId],
+    )
+    if (novas.length) {
+      // o servidor é quem guarda as cartas: entram no save na mesma hora, e o aparelho só acompanha
+      const cartas = novas.map((r) => ({ uid: `dlv-${r.id}`, cardId: r.card_id, origin: r.origin, acquiredAt: r.created_at.getTime() }))
+      await run(c, "UPDATE player_saves SET data = jsonb_set(data, '{inventory}', $2::jsonb || coalesce(data->'inventory', '[]'::jsonb)), updated_at = now() WHERE player_id = $1", [playerId, JSON.stringify(cartas)])
+    }
+    return novas
+  })
   return rows.map((r) => ({ id: r.id, cardId: r.card_id, origin: r.origin, createdAt: r.created_at.getTime() }))
 }
 

@@ -1,3 +1,5 @@
+import type { Humor } from './trade-bots'
+
 /**
  * Raridades das Cartas DEVO, da mais comum para a mais rara: comum < incomum < rara < ultra_rara < lendaria.
  * `unica` (tom de granada) e `promocional` (holográfica) são as duas raridades "secretas" da aula da Coruja:
@@ -116,7 +118,6 @@ export type PartnerPersonality = 'cordial' | 'mentiroso' | 'nervoso' | 'frio'
 export type TradePartner = {
   handle: string
   personality: PartnerPersonality
-  willing: boolean
 }
 
 export type TradeStage = 'placing' | 'waiting' | 'negotiating' | 'revealing' | 'done' | 'abandoned'
@@ -131,6 +132,10 @@ export type TradeSession = {
   myAccept: boolean
   partnerAccept: boolean
   partnerTyping: boolean
+  /** O quanto o negociante quer fechar; muda com o que você diz (trade-bots.ts). */
+  humor: Humor | null
+  /** A carta que o servidor entregou quando os dois aceitaram. */
+  nova?: OwnedCard
   endReason?: 'completed' | 'partner-left' | 'cancelled'
 }
 

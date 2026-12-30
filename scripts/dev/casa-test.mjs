@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import pg from 'pg'
+import { semeia } from './semeia-save.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const BASE = process.env.DEVO_URL ?? 'http://localhost:3000'
@@ -140,7 +141,7 @@ await test('cadastro das contas de teste', async () => {
     [B, [['b-peao1', 'xadrez_peao'], ['b-peao2', 'xadrez_peao']], 200],
     [C, comuns('c', 5), 0.9],
   ]) {
-    const r = await s.post('/api/save', save(cards, h))
+    const r = await semeia(db, s, save(cards, h))
     assert(r.status === 200, `save: ${r.status}`)
   }
 })
@@ -187,6 +188,7 @@ await test('5 comuns → tentativa: cartas saem do save, Tempo debitado, save an
   await A.post('/api/save', save(cartasA, 200))
   const inv2 = await inventario(A.id)
   assert(!inv2.some((c) => c.uid === 'a-c0'), 'save antigo não traz o material de volta')
+  await semeia(db, A, save(cartasA.filter(([u]) => !['a-c0', 'a-c1', 'a-c2', 'a-c3', 'a-c4'].includes(u)), 200))
   const dup = await A.casa('confeccao.iniciar', { modo: 'raridade', alvo: 'incomum', uids: ['a-c5', 'a-c6', 'a-c7', 'a-c8', 'a-c9'], idem: `t1-${sfx}` })
   assert(dup.status === 409, `mesmo idem não cobra de novo (veio ${dup.status})`)
 })

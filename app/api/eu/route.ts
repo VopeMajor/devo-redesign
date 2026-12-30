@@ -4,6 +4,7 @@ import { RecordError } from '@/lib/devo/errors'
 import { claimCards, readInventory } from '@/lib/devo/inventario-server'
 import { ITEM_KINDS, type ItemKind } from '@/lib/devo/progresso'
 import { getEu } from '@/lib/devo/progresso-server'
+import { acertaPulso } from '@/lib/devo/ritos-server'
 
 export const dynamic = 'force-dynamic'
 
@@ -42,7 +43,11 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null
   try {
     if (body?.action === 'cartas.resgatar') return Response.json({ ok: true, cartas: await claimCards(player.id) })
-    if (body?.action === 'tempo.resgatar') return Response.json({ ok: true, timeDeltaMs: await drainTime(player.id) })
+    if (body?.action === 'tempo.resgatar') {
+      const veio = await drainTime(player.id)
+      // `chegou`: só o que foi dado; o acerto das Bênçãos e Maldições muda o relógio sem virar aviso
+      return Response.json({ ok: true, chegou: veio, timeDeltaMs: veio + (await acertaPulso(player.id).catch((e) => (console.error('[eu] ritos', e), 0))) })
+    }
     return Response.json({ ok: false, error: 'Ação desconhecida.' }, { status: 400 })
   } catch (err) {
     return fail(err)

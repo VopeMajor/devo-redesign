@@ -92,6 +92,9 @@ jobs:
       - name: Teste de servidor (Cartas criadas na Mesa)
         run: node scripts/dev/cartas-test.mjs 2>&1 | tee cartas-test.log
         continue-on-error: true
+      - name: Teste de servidor (Tempo, cartas e ritos no save)
+        run: node scripts/dev/save-test.mjs 2>&1 | tee save-test.log
+        continue-on-error: true
       - name: Teste de servidor (Moderação de contas)
         run: node scripts/dev/moderacao-test.mjs 2>&1 | tee moderacao-test.log
         continue-on-error: true

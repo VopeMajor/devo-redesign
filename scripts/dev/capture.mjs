@@ -109,14 +109,22 @@ async function tryClick(locator, timeout = 2500) {
   }
 }
 
+let bancoSave = null
 async function api(page, path, body, headers = {}) {
-  return page.evaluate(
+  const r = await page.evaluate(
     async ([p, b, h]) => {
       const r = await fetch(p, { method: 'POST', headers: { 'content-type': 'application/json', ...h }, body: JSON.stringify(b) })
       return { status: r.status, text: (await r.text()).slice(0, 300) }
     },
     [path, body, headers],
   )
+  // o /api/save não aceita Tempo nem cartas do aparelho: o preparo das capturas põe os dois direto no banco
+  if (path === '/api/save' && r.status === 200 && process.env.DATABASE_URL && body?.v === 1) {
+    const id = await page.evaluate(async () => (await (await fetch('/api/eu')).json()).id)
+    bancoSave ??= new (await import('pg')).default.Pool({ connectionString: process.env.DATABASE_URL, max: 1, allowExitOnIdle: true })
+    await bancoSave.query("UPDATE player_saves SET data = data || jsonb_build_object('timerEndsAt', $2::bigint, 'inventory', $3::jsonb) WHERE player_id = $1", [id, Math.round(body.timerEndsAt), JSON.stringify(body.inventory ?? [])])
+  }
+  return r
 }
 
 const hexEmail = (name) => `u${Buffer.from(name.toLowerCase(), 'utf8').toString('hex')}@jogador.devo`

@@ -5,8 +5,9 @@ import { getCard } from '@/lib/devo/cards'
 import { partnerCardFor } from '@/lib/devo/trade-rooms'
 import { getNpc } from '@/lib/devo/npcs'
 import { withName } from '@/lib/devo/player-name'
-import { makePartner, partnerLine } from '@/lib/devo/trade-bots'
+import { aceita, makePartner, partnerLine } from '@/lib/devo/trade-bots'
 import { playSfx } from '@/lib/devo/audio'
+import type { OwnedCard } from '@/lib/devo/types'
 import { callName, nextId, useDevo } from '../state/devo-store'
 
 type Welcome = { delay: number; threadId: string; npcId: string; text: string }
@@ -33,6 +34,8 @@ export function useDevoEngine() {
   const stage = trade?.stage
   const myAccept = trade?.myAccept
   const partnerAccept = trade?.partnerAccept
+  // enquanto vocês conversam, ele não decide sozinho; depois que os dois aceitam, mais nada mexe
+  const falas = myAccept && partnerAccept ? 0 : (trade?.chat.length ?? 0)
 
   useEffect(() => {
     if (state.welcomed) return
@@ -85,12 +88,12 @@ export function useDevoEngine() {
 
   useEffect(() => {
     if (stage !== 'waiting' || !trade?.myCard) return
-    const rarity = getCard(trade.myCard.cardId).rarity
+    const minha = trade.myCard.cardId
     const timers: number[] = []
     timers.push(
       window.setTimeout(() => {
         const partner = makePartner()
-        const card = partnerCardFor(rarity)
+        const card = partnerCardFor(minha)
         dispatch({ type: 'TRADE_PARTNER_JOIN', partner, partnerCardId: card.id })
         notify({ appId: 'trocas', title: `${partner.handle} sentou à mesa`, body: `${partner.handle} entrou na sua sala e colocou uma carta na mesa.` })
         playSfx('notify')
@@ -118,29 +121,40 @@ export function useDevoEngine() {
       notify({ appId: 'trocas', title: `${partner.handle} saiu da mesa`, body: `${partner.handle} abandonou a sala. Sua carta voltou para você.` })
       playSfx('error')
     }
+    const decide = () => {
+      if (!trade.humor || !aceita(trade.humor)) return leave()
+      say('accept')
+      dispatch({ type: 'TRADE_PARTNER_ACCEPT' })
+      playSfx('confirm')
+    }
+    // a troca acontece no servidor; as cartas só viram com a resposta dele
+    const fecha = async () => {
+      const pede = async () => {
+        const r = await fetch('/api/trocas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ uid: trade.myCard?.uid, dele: partnerCardId }), signal: AbortSignal.timeout(12_000) })
+        return (await r.json()) as { ok: boolean; carta?: OwnedCard; error?: string }
+      }
+      // sem resposta: pergunta de novo (repetir devolve a mesma carta)
+      const j = await pede().catch(pede).catch(() => null)
+      if (j?.ok && j.carta) return dispatch({ type: 'TRADE_REVEAL', carta: j.carta })
+      dispatch({ type: 'TRADE_CANCEL' })
+      notify({ appId: 'pulso', title: 'A troca não fechou', body: j?.error ?? 'A mesa não respondeu. Sua carta voltou para você.' })
+      playSfx('error')
+    }
     let timer: number
     if (myAccept && partnerAccept) {
-      timer = window.setTimeout(() => dispatch({ type: 'TRADE_REVEAL' }), 900)
+      timer = window.setTimeout(fecha, 900)
     } else if (myAccept) {
       timer = window.setTimeout(() => {
-        if (partner.willing) {
-          say('accept')
-          dispatch({ type: 'TRADE_PARTNER_ACCEPT' })
-          playSfx('confirm')
-        } else leave()
+        decide()
       }, rand(1800, 4200))
     } else if (!partnerAccept) {
       timer = window.setTimeout(() => {
-        if (partner.willing) {
-          say('accept')
-          dispatch({ type: 'TRADE_PARTNER_ACCEPT' })
-          playSfx('confirm')
-        } else leave()
+        decide()
       }, rand(16000, 26000))
     }
     return () => window.clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage, myAccept, partnerAccept])
+  }, [stage, myAccept, partnerAccept, falas])
 
   useEffect(() => {
     if (stage !== 'revealing') return

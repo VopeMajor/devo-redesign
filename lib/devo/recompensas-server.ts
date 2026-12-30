@@ -10,6 +10,7 @@ import { getCard } from './cards'
 import { consumeItem, creditMinutes, deliverCard, grantItem, impedeUnica, itemBalance, religaPulso } from './inventario-server'
 import { loadVotoAlvo, requireActor, requireCan } from './permissoes-server'
 import { grantUnlock } from './progresso-server'
+import { vezesNoVoto } from './ritos-server'
 
 /**
  * Recompensas com aprovação (DIRECAO-3 §3; texto do dono "Recompensas externas" e §8).
@@ -344,7 +345,13 @@ async function deliverIn(c: PoolClient, ator: Ator | null, id: string): Promise<
     case 'tempo':
       // prêmio de quem está zerado conta de agora, em vez de sumir no atraso
       await religaPulso(row.recipient_id, c)
-      await creditMinutes(row.recipient_id, row.quantity, c)
+      {
+        // Vidente dobra e Charlatão corta o Tempo de um Deadly Vote; a proposta guarda o valor combinado e o log, o que entrou
+        const vezes = row.vote_id && row.kind === 'evento' ? await vezesNoVoto(row.recipient_id, row.vote_id, c) : 1
+        const minutos = Math.round(row.quantity * vezes)
+        if (minutos !== row.quantity) await run(c, "INSERT INTO admin_log (actor_id, action, target_id, ref, data) VALUES ($1, 'recompensa.rito', $2, $3, $4)", [ator?.id ?? null, row.recipient_id, row.id, JSON.stringify({ vezes, minutos })])
+        await creditMinutes(row.recipient_id, minutos, c)
+      }
       break
     case 'arcano': {
       // O jogador escolhe entre as opções do narrador (tela dos Arcanos). Quem já tem Arcano não recebe outro.
@@ -446,8 +453,10 @@ async function passosDesfazer(c: PoolClient, ator: Ator, row: Row): Promise<Pass
     const [s] = await run<{ fim: string | null }>(c, "SELECT data->>'timerEndsAt' AS fim FROM player_saves WHERE player_id = $1", [para])
     const resta = Math.floor(((s?.fim ? Number(s.fim) - Date.now() : 0) + Number(p?.pend ?? 0)) / 60_000)
     // de 15 em 15: o relógio corre entre ler a simulação e confirmar
-    const tira = Math.max(0, Math.min(row.quantity, Math.floor((resta - PISO_PULSO_MIN) / 15) * 15))
-    const falta = row.quantity - tira
+    const [rito] = await run<{ m: number | null }>(c, "SELECT (data->>'minutos')::int AS m FROM admin_log WHERE action = 'recompensa.rito' AND ref = $1 ORDER BY id DESC LIMIT 1", [row.id])
+    const veio = rito?.m ?? row.quantity
+    const tira = Math.max(0, Math.min(veio, Math.floor((resta - PISO_PULSO_MIN) / 15) * 15))
+    const falta = veio - tira
     return [
       ...(tira ? [{ t: 'retira' as const, txt: `${horas(tira)} de tempo`, faz: () => creditMinutes(para, -tira, c, -tira) }] : []),
       ...(falta ? [{ t: 'nao' as const, txt: `${horas(falta)} de tempo: o pulso ficaria com menos de ${horas(PISO_PULSO_MIN)}` }] : []),

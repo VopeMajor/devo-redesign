@@ -230,6 +230,14 @@ export function randomCardOfRarity(rarity: Rarity, excludeId?: string): CardDef 
   return CARDS[0]
 }
 
+/** As cartas que podem estar do outro lado numa troca: mesma raridade, de preferência diferente da sua. Vazio = esta não vai à mesa. */
+export function trocaveisPor(cardId: string): CardDef[] {
+  const r = CARD_MAP.get(cardId)?.rarity
+  const todas = r ? cartasDeSorteio().filter((c) => c.rarity === r) : []
+  const outras = todas.filter((c) => c.id !== cardId)
+  return outras.length ? outras : todas
+}
+
 let uidCounter = 0
 export function makeOwned(cardId: string, origin: string): OwnedCard {
   uidCounter += 1

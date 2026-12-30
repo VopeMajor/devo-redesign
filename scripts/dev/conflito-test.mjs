@@ -4,6 +4,7 @@
 // Apaga e cria temporadas e renomeia tabelas por um instante: rodar sozinho, nunca no banco publicado.
 import { randomUUID } from 'node:crypto'
 import pg from 'pg'
+import { semeia } from './semeia-save.mjs'
 
 const BASE = process.env.DEVO_URL ?? 'http://localhost:3000'
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL })
@@ -104,7 +105,7 @@ await test('contas', async () => {
   for (const [x, r] of [['OW', 'owner'], ['AN', 'anfitriao'], ['JA', 'player'], ['JB', 'player'], ['JC', 'player'], ['JD', 'player']]) await q('INSERT INTO invite_codes (code, role, note, is_test) VALUES ($1, $2, $3, $4)', [cod(x), r, 'teste conflito', r !== 'player'])
   owner = await signUp(`CflOwn${sfx}`, cod('OW')); anf = await signUp(`CflAnf${sfx}`, cod('AN')); a = await signUp(`CflA${sfx}`, cod('JA')); b = await signUp(`CflB${sfx}`, cod('JB')); c = await signUp(`CflC${sfx}`, cod('JC')); d = await signUp(`CflD${sfx}`, cod('JD'))
   const inv = await anf.post('/api/invites', { action: 'create', role: 'dealer', note: `cfl ${sfx}` }); ok200(inv, 'convite'); dealer = await signUp(`CflDlr${sfx}`, inv.json.code)
-  for (const s of [a, b, c, d]) ok200(await s.post('/api/save', { v: 1, welcomed: true, timerEndsAt: Date.now() + 50 * 36e5, inventory: [], notifications: [], threads: [], tradesCompleted: 0, arcadeUnlocked: true }), 'save')
+  for (const s of [a, b, c, d]) ok200(await semeia(db, s, { v: 1, welcomed: true, timerEndsAt: Date.now() + 50 * 36e5, inventory: [], notifications: [], threads: [], tradesCompleted: 0, arcadeUnlocked: true }), 'save')
   await q('DELETE FROM temporadas')
   // uma rodada anterior pode ter deixado o servidor achando que faltam as tabelas: ele pergunta de novo a cada minuto
   for (let i = 0; i < 65 && (await b.get('/api/conflito')).status !== 200; i++) await new Promise((ok) => setTimeout(ok, 1000))
