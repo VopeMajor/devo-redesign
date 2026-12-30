@@ -49,6 +49,6 @@
 .co-msg>div.gp-bal.alto.pinto.regua.regua{padding:9px 14px 8px 11px!important}.co-msg.eu>div.gp-bal.alto.pinto.regua.regua{padding:9px 11px 8px 14px!important}.co-msg>div.gp-bal.alto.pinto.regua.regua b,.co-msg.eu>div.gp-bal.alto.pinto.regua.regua b{padding-inline:0}
 .co-msg>div.gp-bal.alto.pinto.regua.regua:is([data-bal="3"],[data-bal="67"]){padding-inline:14px 20px!important}.co-msg.eu>div.gp-bal.alto.pinto.regua.regua:is([data-bal="3"],[data-bal="67"]){padding-inline:20px 14px!important}.co-msg>div.gp-bal.alto.pinto.regua.regua:is([data-bal="3"],[data-bal="68"],[data-bal="67"]){padding-block:10px 9px!important}
 .co-msg:has(>div.regua){margin-block:15px 5px!important;gap:12px!important}.co-msg.eu>div.gp-bal.alto.regua:is([data-bal="59"],[data-bal="60"]) .gp-b{transform:scaleX(-1);left:-12px}
-.co-msg>div.gp-bal.alto.pinto.regua.regua[data-bal="73"]{padding-right:27px!important}.co-msg.eu>div.gp-bal.alto.pinto.regua.regua[data-bal="73"]{padding-left:27px!important;padding-right:11px!important}
+.co-msg:not(.eu)>div.gp-bal.alto.pinto.regua.regua[data-bal="73"] b{padding-right:20px}.co-msg.eu>div.gp-bal.alto.pinto.regua.regua[data-bal="73"]{padding-left:27px!important;padding-right:11px!important}
 .co-msg>div.gp-bal.alto.pinto.regua.regua[data-bal="67"]{padding:10px 27px 9px 11px!important}.co-msg.eu>div.gp-bal.alto.pinto.regua.regua[data-bal="67"]{padding:10px 11px 9px 27px!important}
 html:not([data-tema="claro"]) .co-msg>div.regua b{filter:brightness(1.3)}
