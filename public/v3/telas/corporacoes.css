@@ -74,7 +74,7 @@ html[data-tema="claro"] :where(.t-corporacoes,.t-salao,.t-jogos,.co-veu) .co-ini
 /* papel de parede: o fundo inteiro atrás das janelas */
 .co-parede{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--fundo0)}
 .co-parede i{position:absolute;inset:0;background:center/cover no-repeat;filter:brightness(1.25)}
-.pa-v i.foto,.t-corporacoes .co-parede.foto i,.t-corporacoes .co-pi.foto i{filter:none!important}
+.pa-v i.foto,.co-parede.foto i,.co-pi.foto i{filter:none!important}
 .co-parede.vai{opacity:0;transition:opacity .4s}
 html[data-tema="claro"] .co-parede i{filter:brightness(2.3) saturate(1.15)}
 @media (max-width:760px){.co-parede i{background-position:var(--px,50%) 50%;filter:brightness(1.7)}html[data-tema="claro"] .co-parede i{filter:brightness(2.6) saturate(1.2)}}
