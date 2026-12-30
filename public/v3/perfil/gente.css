@@ -32,8 +32,10 @@
 /* balões de papel (Mangá, Grito, Shoujo): claros também no tema escuro, com o nome em tinta */
 .co-msg>div.gp-bal:is(.papel,.noite).pinto b{color:var(--bt)}
 /* Terminal e Ingresso: botões e canhoto ficam fora do texto */
-.co-msg>div.gp-bal.alto:is([data-bal="9"],[data-bal="67"]){padding-right:44px!important}.co-msg.eu>div.gp-bal.alto:is([data-bal="9"],[data-bal="67"]){padding-left:44px!important;padding-right:18px!important}
-.co-msg>div.gp-bal.alto:is([data-bal="3"],[data-bal="9"],[data-bal="67"],[data-bal="68"],[data-bal="73"]){padding-block:14px 14px!important}.co-msg>div.gp-bal.alto[data-bal="0"]{padding-block:11px 20px!important}
+.co-msg>div.gp-bal.alto:is([data-bal="4"],[data-bal="9"],[data-bal="67"],[data-bal="73"],[data-bal="74"]){padding-right:52px!important}.co-msg.eu>div.gp-bal.alto:is([data-bal="4"],[data-bal="9"],[data-bal="67"],[data-bal="73"],[data-bal="74"]){padding-left:52px!important;padding-right:18px!important}
+.co-msg>div.gp-bal.alto:is([data-bal="3"],[data-bal="9"],[data-bal="67"],[data-bal="68"],[data-bal="73"]){padding-block:14px 14px!important}.co-msg>div.gp-bal.alto[data-bal="0"]{padding-block:13px 23px!important}.co-msg>div.gp-bal.alto[data-bal="72"]{padding-block:10px 22px!important}.co-msg>div.gp-bal.alto:is([data-bal="4"],[data-bal="73"],[data-bal="74"]){padding-block:16px 16px!important}
+/* nome escuro sobre vermelho: contorno claro */
+.gp-bal:is([data-bal="6"],[data-bal="10"]) b .nm{filter:drop-shadow(0 0 .7px #ffe9ea) drop-shadow(0 0 .7px #ffe9ea)}
 /* as janelas não espelham (o texto da barra continua legível) e a barra de rolagem fica longe da mensagem */
 .co-msg.eu>div.gp-bal.alto:is([data-bal="59"],[data-bal="60"]) .gp-b{transform:none;left:-16px}.co-msg>div.gp-bal.alto:is([data-bal="59"],[data-bal="60"]){padding:9px 26px 11px 20px!important}.co-msg>div.gp-bal.alto:is([data-bal="59"],[data-bal="60"]) b{padding-inline:0}
 .co-msg>div.gp-bal.alto:is([data-bal="61"],[data-bal="63"],[data-bal="58"]){padding-right:28px!important}.co-msg.eu>div.gp-bal.alto:is([data-bal="61"],[data-bal="63"],[data-bal="58"]){padding-left:28px!important;padding-right:18px!important}
