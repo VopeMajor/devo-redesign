@@ -260,7 +260,7 @@ ${corp ? '' : `<div class="of-t" id="ofPs" role="group" aria-label="Etapas">${['
         // com o teclado aberto, a conversa ocupa o pedaço de tela que sobra e continua no fim
         function cabe() {
           const V = S.J.closest('.co-veu'), L = S.J.querySelector('.pp-l'); if (!V || !L || !S.viva()) return; const k = parent.innerWidth / innerWidth || 1, tc = VV.scale < 1.05 && VV.height < parent.innerHeight - 90, fim = L.scrollHeight - L.scrollTop - L.clientHeight < 140;
-          V.style.inset = tc ? `${VV.offsetTop / k}px 0 auto 0` : ''; V.style.height = tc ? VV.height / k + 'px' : ''; V.classList.toggle('tc', tc); if (fim) L.scrollTop = L.scrollHeight;
+          V.style.inset = tc ? `${VV.offsetTop / k}px 0 auto 0` : ''; V.style.height = tc ? VV.height / k + 'px' : ''; V.classList.toggle('co-tc', tc); if (fim) L.scrollTop = L.scrollHeight;
         }
         VV?.addEventListener('resize', cabe); VV?.addEventListener('scroll', cabe);
       }

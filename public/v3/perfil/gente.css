@@ -32,10 +32,10 @@
 /* balões de papel (Mangá, Grito, Shoujo): claros também no tema escuro, com o nome em tinta */
 .co-msg>div.gp-bal:is(.papel,.noite).pinto b{color:var(--bt)}
 /* Terminal e Ingresso: botões e canhoto ficam fora do texto */
-.co-msg>div.gp-bal.alto:is([data-bal="4"],[data-bal="6"],[data-bal="9"],[data-bal="11"],[data-bal="65"],[data-bal="67"],[data-bal="69"],[data-bal="71"],[data-bal="72"],[data-bal="73"],[data-bal="74"]){padding-right:52px!important}.co-msg.eu>div.gp-bal.alto:is([data-bal="4"],[data-bal="6"],[data-bal="9"],[data-bal="11"],[data-bal="65"],[data-bal="67"],[data-bal="69"],[data-bal="71"],[data-bal="72"],[data-bal="73"],[data-bal="74"]){padding-left:52px!important;padding-right:18px!important}
+.co-msg>div.gp-bal.alto:is([data-bal="4"],[data-bal="9"],[data-bal="11"],[data-bal="65"],[data-bal="67"],[data-bal="69"],[data-bal="73"],[data-bal="74"]){padding-right:52px!important}.co-msg.eu>div.gp-bal.alto:is([data-bal="4"],[data-bal="9"],[data-bal="11"],[data-bal="65"],[data-bal="67"],[data-bal="69"],[data-bal="73"],[data-bal="74"]){padding-left:52px!important;padding-right:18px!important}
 .co-msg>div.gp-bal.alto:is([data-bal="3"],[data-bal="9"],[data-bal="67"],[data-bal="68"],[data-bal="73"]){padding-block:14px 14px!important}.co-msg>div.gp-bal.alto[data-bal="0"]{padding-block:13px 23px!important}.co-msg>div.gp-bal.alto[data-bal="72"]{padding-block:10px 22px!important}.co-msg>div.gp-bal.alto:is([data-bal="4"],[data-bal="6"],[data-bal="11"],[data-bal="65"],[data-bal="69"],[data-bal="70"],[data-bal="71"],[data-bal="73"],[data-bal="74"]){padding-block:16px 16px!important}.co-msg>div.gp-bal.alto[data-bal="68"]{padding-block:20px 20px!important}
 /* nome escuro sobre vermelho: contorno claro */
-.gp-bal:is([data-bal="0"],[data-bal="6"],[data-bal="10"],[data-bal="65"]) b .nm{filter:brightness(.42) invert(1) hue-rotate(180deg) drop-shadow(0 1px .6px #3a0410)}
+.gp-bal:is([data-bal="0"],[data-bal="6"],[data-bal="10"],[data-bal="15"],[data-bal="65"],[data-bal="68"]) b .nm{filter:brightness(.42) invert(1) hue-rotate(180deg) drop-shadow(0 1px .6px #3a0410)}
 /* as janelas não espelham (o texto da barra continua legível) e a barra de rolagem fica longe da mensagem */
 .co-msg.eu>div.gp-bal.alto:is([data-bal="59"],[data-bal="60"]) .gp-b{transform:none;left:-16px}.co-msg>div.gp-bal.alto:is([data-bal="59"],[data-bal="60"]){padding:9px 26px 11px 20px!important}.co-msg>div.gp-bal.alto:is([data-bal="59"],[data-bal="60"]) b{padding-inline:0}
 .co-msg>div.gp-bal.alto:is([data-bal="61"],[data-bal="63"],[data-bal="58"]){padding-right:28px!important}.co-msg.eu>div.gp-bal.alto:is([data-bal="61"],[data-bal="63"],[data-bal="58"]){padding-left:28px!important;padding-right:18px!important}
@@ -44,3 +44,4 @@
 .co-msg:last-child:has(>div.gp-bal){margin-bottom:18px}
 /* Soninho: a lua dorme no canto de baixo, o bico fica acima dela */
 .co-msg>div.gp-bal.alto[data-bal="64"]{padding-block:10px 24px!important}.co-msg>div.gp-bal.alto[data-bal="63"]{padding-block:10px 19px!important}.co-msg>div.gp-bal.alto[data-bal="58"]{padding-block:14px 18px!important}
+.co-msg>div.gp-bal.alto:is([data-bal="10"],[data-bal="66"]){padding-block:14px 16px!important}.co-msg>div.gp-bal[data-bal="70"],.co-msg>div.gp-bal.alto[data-bal="70"]{padding-block:14px 38px!important}.co-msg>div.gp-bal.alto[data-bal="72"]{padding-block:14px 20px!important}.co-msg>div.gp-bal.alto[data-bal="71"]{padding-bottom:20px!important}
