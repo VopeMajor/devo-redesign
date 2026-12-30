@@ -131,6 +131,8 @@ await test('a miniatura vai nas listas; sem ela, a foto inteira', async () => {
 })
 
 await test('a carta nova vira prêmio, chega ao inventário e fica no save', async () => {
+  // as cartas só entram no personagem que já existe: sem save, o prêmio espera
+  eq((await j1.post('/api/eu', { action: 'cartas.resgatar' })).json.cartas, [], 'sem personagem, nada entra'); ok200(await semeia(db, j1, { v: 1, welcomed: true, timerEndsAt: Date.now() + 50 * 36e5, inventory: [], notifications: [], threads: [], tradesCompleted: 0, arcadeUnlocked: true }), 'personagem')
   const r = await owner.post('/api/staff', { action: 'recompensa.propor', tipo: 'externa', origem: 'Teste', destinatarioId: j1.id, justificativa: 'Teste das cartas', aprovar: true, entregar: true, recurso: 'carta', chave: id, quantidade: 1 }); ok200(r, 'dar a carta')
   const cs = (await j1.post('/api/eu', { action: 'cartas.resgatar' })).json.cartas; assert(cs.some((c) => c.cardId === id), `resgate: ${JSON.stringify(cs)}`)
   const x = cs.find((c) => c.cardId === id), inv = [{ uid: `dlv-${x.id}`, cardId: id, origin: 'teste', acquiredAt: Date.now() }]

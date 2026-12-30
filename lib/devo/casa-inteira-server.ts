@@ -276,7 +276,7 @@ const ASSUNTO: Record<string, string[]> = {
   poc: ['poco.'], cfg: ['config.', 'catalogo.', 'carta.'], vir: ['virtudes.'], cal: ['calendario.'], cor: ['corporacao.'], con: ['convite.'], tem: ['temporada.'],
 }
 const TITULO: Record<string, string> = {
-  'recompensa.entregue': 'Recompensa entregue', 'recompensa.desfeita': 'Recompensa desfeita', 'item.conceder': 'Item entregue', 'item.retirar': 'Item retirado',
+  'recompensa.entregue': 'Recompensa entregue', 'recompensa.desfeita': 'Recompensa desfeita', 'recompensa.rito': 'Tempo mudado pelo altar', 'item.conceder': 'Item entregue', 'item.retirar': 'Item retirado',
   'conta.medida': 'Medida aplicada', 'conta.encerrada': 'Medida encerrada', 'sac.respondido': 'Pedido respondido', 'sac.encerrado': 'Pedido encerrado', 'sac.reaberto': 'Pedido reaberto', 'cargo.alterado': 'Cargo alterado', 'autorizacao.concedida': 'Autorização concedida', 'autorizacao.revogada': 'Autorização retirada', 'dealer.supervisor': 'Dealer transferido',
   'desbloqueio.liberado': 'Sistema liberado', 'desbloqueio.revogado': 'Sistema trancado', 'deadly_vote.resultado': 'Resultado aplicado', 'deadly_vote.red_coringa': 'Red Coringa', 'karma.ajustado': 'Karma ajustado', 'horas.dadas': 'Horas dadas',
   'salao.lote.aprovado': 'Lote aprovado', 'salao.lote.editado': 'Lote alterado', 'salao.lote.cancelado': 'Lote cancelado', 'salao.aberto': 'Salão aberto', 'salao.fechado': 'Salão fechado', 'salao.calendario': 'Calendário do Salão alterado', 'salao.relogio': 'Relógio do Salão alterado',
@@ -382,6 +382,7 @@ export async function lerRegistro(atorId: string, assunto: string | null) {
       case 'virtudes.arcano_texto': return [arcano(r.ref), d.restaurado ? 'O texto original voltou.' : '']
       case 'calendario.evento.criado': case 'calendario.evento.editado': case 'calendario.evento.removido': return [f('titulo'), f('inicio') ? `${dataBr(f('inicio'))}${f('fim') && f('fim') !== f('inicio') ? ` a ${dataBr(f('fim'))}` : ''}.` : '']
       case 'conta.medida': return [quem, `${MEDIDA[f('tipo')] ?? 'Medida'}${f('ate') ? ` até ${dataBr(f('ate'))}` : d.tipo === 'adv' ? '' : ' por tempo indeterminado'}. ${f('motivo')}${/[.!?…]$/.test(f('motivo')) ? '' : '.'}`]
+      case 'recompensa.rito': return [quem, `${Number(d.vezes) > 1 ? 'A Bênção do Vidente aumentou' : 'A Maldição do Charlatão diminuiu'} o prêmio: entraram ${Number(d.minutos ?? 0).toLocaleString('pt-BR')} minutos.`]
       case 'conta.encerrada': return [quem, `${MEDIDA[f('tipo')] ?? 'Medida'}.`]
       case 'calendario.regras': return ['', `${d.falta === 'reinicia' ? 'Faltar recomeça a sequência' : 'Faltar só pausa a sequência'}. P.P. ${d.pp_virtude === 'arcano' ? 'na Virtude do Arcano' : `em ${VIRT[f('pp_virtude')] ?? 'Virtude'}`}.`]
       case 'corporacao.aprovada': case 'corporacao.recusada': case 'corporacao.classificada': return [f('nome'), frase([r.action.endsWith('classificada') ? { oficial: 'Oficial', necro: 'Necro-Corporação' }[f('classificacao')] ?? f('classificacao') : '', r.action.endsWith('recusada') && d.devolvido ? 'O Tempo pago voltou' : '', f('nota') ? `Parecer: ${f('nota')}` : '', quem ? `Fundada por ${quem}` : ''].filter(Boolean))]
