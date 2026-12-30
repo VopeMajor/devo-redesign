@@ -455,7 +455,7 @@
         } else { apaga(1, 150); await new Promise(ok => setTimeout(ok, calmo.matches ? 0 : 170)) }   // saiu no meio: um piscar de escuro e a sala volta a ser como era
         if (completa) acabouDeSair = true;
         visitas(fichaHospede() || {}); hospeda(); escuro(0, 900); apaga(0, 900); pintaTempo(); emCena = false; conversando = false; travado = false; document.body.classList.remove('em-cena'); porta(); marcasPos(); acaoPinta(); ANIMA.acorda(); cv.focus({ preventScroll: true });
-        if (completa) { anuncia('Fim da cena.'); if (ctxCena.saida !== 'ignorou') APRESENTA.mostra(V.quem || (simon ? 'simon' : 'galo'), simon ? {} : { titulo: 'Anfitrião' }) } else { const t = simon ? 'A visita volta a bater na porta.' : 'A visita continua de onde parou.'; aviso(t); anuncia('Fim da cena. ' + t) }
+        if (completa) { anuncia('Fim da cena.'); if (ctxCena.saida !== 'ignorou') APRESENTA.mostra(V.quem || (simon ? 'simon' : 'galo'), simon ? {} : { titulo: 'O Fenômeno Superstar' }) } else { const t = simon ? 'A visita volta a bater na porta.' : 'A visita continua de onde parou.'; aviso(t); anuncia('Fim da cena. ' + t) }
       },
     });
   }

@@ -268,7 +268,7 @@ export const NPCS: Record<string, NpcDef> = {
 NPCS.galo = {
   id: 'galo',
   name: 'Galo',
-  title: 'Anfitrião',
+  title: 'O Fenômeno Superstar',
   portraitStyle: 'cutout',
   hidden: true,
   doneText: 'Sabe onde me encontrar.',

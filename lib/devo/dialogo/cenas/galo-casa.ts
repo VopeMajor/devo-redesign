@@ -14,7 +14,7 @@ export const CENA_GALO_CASA: Cena = {
   capitulo: 'Karma',
   cenario: 'casa-noite',
   requer: 'galo_casa',
-  elenco: { galo: { nome: 'Galo', npc: 'galo', titulo: 'Anfitrião' } },
+  elenco: { galo: { nome: 'Galo', npc: 'galo', titulo: 'O Fenômeno Superstar' } },
   passos: [
     narra('Relações são complicadas.', { palco: { cenario: 'escuro' } }),
     narra('É difícil saber quando alguém gosta ou não de você.'),
