@@ -51,3 +51,4 @@
 .co-msg:has(>div.regua){margin-block:15px 5px!important;gap:12px!important}.co-msg.eu>div.gp-bal.alto.regua:is([data-bal="59"],[data-bal="60"]) .gp-b{transform:scaleX(-1);left:-12px}
 .co-msg>div.gp-bal.alto.pinto.regua.regua[data-bal="73"]{padding-right:27px!important}.co-msg.eu>div.gp-bal.alto.pinto.regua.regua[data-bal="73"]{padding-left:27px!important;padding-right:11px!important}
 .co-msg>div.gp-bal.alto.pinto.regua.regua[data-bal="67"]{padding:10px 27px 9px 11px!important}.co-msg.eu>div.gp-bal.alto.pinto.regua.regua[data-bal="67"]{padding:10px 11px 9px 27px!important}
+html:not([data-tema="claro"]) .co-msg>div.regua b{filter:brightness(1.3)}
