@@ -719,7 +719,7 @@ function ComoFunciona() {
       </table>
       <P>Ao iniciar uma fabricação, você deve pagar o custo em Tempo e aguardar o período de conclusão. Se tudo der certo, receberá uma carta aleatória da raridade desejada. Você não pode escolher qual carta será obtida: o resultado depende da sorte!</P>
       <T>Chance de sucesso</T>
-      <P>Toda fabricação possui uma chance de falhar. Se isso acontecer, você não receberá uma nova carta, e os materiais utilizados, incluindo as carta sacrificadas, serão perdidos.</P>
+      <P>Toda fabricação possui uma chance de falhar. Se isso acontecer, você não receberá uma nova carta, e metade das cartas sacrificadas será perdida; a outra metade volta para você. A tentativa seguinte para a mesma raridade ganha 10 pontos de chance.</P>
       <P>A boa notícia é que você pode aprimorar sua mesa de confecção para aumentar suas chances de sucesso.</P>
       <P>Nível 1: 50% · Nível 2: 60% · Nível 3: 70% · Nível 4: 80% · Nível 5: 90% · Nível 6: 95%</P>
       <P>A chance de sucesso depende do nível da sua mesa no início da tentativa. Melhorá-la não garante resultados, mas torna suas próximas fabricações menos arriscadas.</P>

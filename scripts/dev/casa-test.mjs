@@ -235,7 +235,7 @@ await test('sucesso (chance 100): uma carta Incomum entregue, uma vez só', asyn
   assert(g1.json.cartasPendentes >= 1, 'cartas pendentes para resgatar')
 })
 
-await test('falha (chance 0): nada entregue e os materiais se perdem', async () => {
+await test('falha (chance 0): nada entregue, metade das cartas volta e a tentativa seguinte ganha 10 pontos', async () => {
   const r = await A.casa('confeccao.iniciar', { modo: 'raridade', alvo: 'incomum', uids: ['a-c5', 'a-c6', 'a-c7', 'a-c8', 'a-c9'] })
   assert(r.status === 200, `iniciar: ${r.text}`)
   await terminar(A, 0)
@@ -244,6 +244,9 @@ await test('falha (chance 0): nada entregue e os materiais se perdem', async () 
   assert(h?.status === 'falha' && !h.resultado, 'falhou')
   const e = (await entregas(A.id)).filter((x) => x.origin === 'Confecção de Cartas')
   assert(e.length === 1, 'nenhuma entrega nova')
+  const v = (await entregas(A.id)).filter((x) => x.origin === 'Confecção · metade que voltou')
+  assert(v.length === 3, `de 5 cartas voltam 3: ${v.length}`)
+  assert(h.chance === 0, 'a que falhou não tinha bônus')
 })
 
 await test('combinação sem receita: paga o Tempo e as cartas voltam (com outro uid)', async () => {

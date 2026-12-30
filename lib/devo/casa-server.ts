@@ -214,6 +214,12 @@ async function liquidar(playerId: string) {
       }
       const sucesso = randomInt(100) < t.chance
       if (!sucesso) {
+        // a falha leva metade das cartas; a outra metade (a maior, se for ímpar), sorteada, volta para a pessoa
+        const mats = [...(t.materiais ?? [])]
+        for (let i = mats.length - 1; i > 0; i--) { const j = randomInt(i + 1); [mats[i], mats[j]] = [mats[j], mats[i]] }
+        for (const [i, m] of mats.slice(0, Math.ceil(mats.length / 2)).entries()) {
+          await deliverCard({ playerId, cardId: m.cardId, origem: 'Confecção · metade que voltou', ref: t.id, idem: `confeccao:${t.id}:metade:${i}` }, c)
+        }
         await run(c, "UPDATE confeccao_tentativas SET status = 'falha', resolvida_em = now() WHERE id = $1", [t.id])
         return
       }
@@ -343,7 +349,11 @@ export async function iniciarConfeccao(playerId: string, input: { modo?: unknown
       custo = receita ? { minutos: receita.minutos, espera: receita.espera } : regras.experimento
     } else throw new RecordError('Modo de fabricação inválido.')
 
-    const chance = await chanceNaOficina(playerId, chanceDoNivel(nivel), c)
+    // depois de uma falha, a tentativa seguinte para a mesma raridade ganha 10 pontos (não acumula)
+    const [ult] = alvo
+      ? await run<{ status: string }>(c, "SELECT status FROM confeccao_tentativas WHERE player_id = $1 AND alvo = $2 AND status IN ('sucesso', 'falha') ORDER BY resolvida_em DESC LIMIT 1", [playerId, alvo])
+      : []
+    const chance = Math.min(100, (await chanceNaOficina(playerId, chanceDoNivel(nivel), c)) + (ult?.status === 'falha' ? 10 : 0))
     const [t] = await run<TRow>(
       c,
       `INSERT INTO confeccao_tentativas (player_id, modo, alvo, receita_id, resultado_previsto, materiais, minutos, chance, nivel_mesa, pronta_em, idem_key)

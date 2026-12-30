@@ -25,7 +25,7 @@ Ao iniciar uma fabricação, você deve pagar o custo em *Tempo* e aguardar o pe
 
 *Chance de sucesso*
 
-Toda fabricação possui uma chance de falhar. Se isso acontecer, você não receberá uma nova carta, e os materiais utilizados, incluindo as carta sacrificadas, serão perdidos.
+Toda fabricação possui uma chance de falhar. Se isso acontecer, você não receberá uma nova carta, e metade das cartas sacrificadas será perdida; a outra metade volta para você. A tentativa seguinte para a mesma raridade ganha 10 pontos de chance. (frase trocada em 30/12/2026 com aprovação do dono; antes: "os materiais utilizados, incluindo as carta sacrificadas, serão perdidos")
 
 A boa notícia é que você pode aprimorar sua mesa de confecção para aumentar suas chances de sucesso.
 
