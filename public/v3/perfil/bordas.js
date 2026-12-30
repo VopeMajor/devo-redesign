@@ -29,14 +29,24 @@ vec4 roseiral(vec2 p,float w){vec2 c=con(p);float C=cel(62.),s=c.x,y=c.y+2.;vec4
  vec2 q=p-vec2(0.,H.y-1.);vec4 r=rosa(q-vec2(-15.,-1.),10.5,.4);o=folha(o,ro(q,-2.9)-vec2(20.,0.),18.);o=folha(o,ro(q,-.25)-vec2(20.,0.),18.);o=r+o*(1.-r.a);r=rosa(q-vec2(15.,-1.),10.5,1.9);o=r+o*(1.-r.a);r=rosa(q,14.5,1.1+.08*sin(w));o=r+o*(1.-r.a);
  for(int i=0;i<9;i++){float f=float(i),z=fract(t/4.8+h1(f));vec2 u=p-vec2((h1(f+3.)*2.-1.)*H.x+9.*sin(w+f*2.),mix(H.y,-H.y,z));float d=max(length(u-vec2(2.4,0.)),length(u+vec2(2.4,0.)))-4.6;o=cor(o,mix(vec3(.55,.02,.08),vec3(.95,.20,.28),S(-3.,3.,u.y)),bp(d)*S(0.,.1,z)*S(1.,.85,z)*S(26.,8.,-con(p).y));}
  return o;}
-vec4 chamas(vec2 p,float w){vec2 c=con(p);float s=c.x,T=t/4.8,baixo=S(-H.y+40.,-H.y+6.,p.y),y=c.y+3.;vec4 o=luz(vec3(1.,.31,.07)*exp(-abs(y)*.075)*.60,.5);
- float yi=mix(y,-y,step(.5,baixo)),lado=abs(p.x)>H.x-8.&&abs(p.y)<H.y-6.?(p.x>0.?-1.:1.):0.;float topo=.62+.38*S(-H.y,H.y,p.y);
- for(int j=0;j<2;j++){float J=float(j),C=cel(j==0?21.:13.),n=floor(Lp/C+.5),id=floor(s/C);
-  for(int i=-2;i<3;i++){float a=mod(id+float(i)+n,n),k=h1(a+J*50.),v=1.+step(.5,h1(a+3.+J*9.));float h=(j==0?17.+15.*k:9.+8.*k)*topo*(.74+.26*sin(w*v+k*20.))*mix(1.,.55,baixo),wd=(j==0?9.5:6.)*(.8+.4*h1(a+8.));float X=clamp((yi+4.)/(h+4.),0.,1.);
-   float u=s-(id+float(i)+.5)*C-lado*X*X*h*.95-(sin(X*4.-w*v+k*9.)*2.6+(k-.5)*9.*X)*X;float larg=wd*pow(1.-X,.80)*(.72+.42*sin(X*2.6+.4));float d=max(abs(u)-larg,max(yi-h,-yi-5.));
-   vec3 c0=vec3(.62,.06,.16);if(d<1.){float e=clamp(-d/max(wd,.1),0.,1.);vec3 z=mix(c0,vec3(1.,.31,.07),S(.02,.12,e));z=mix(z,vec3(1.,.71,.18),S(.24,.32,e+.16*(1.-X)));z=mix(z,vec3(1.,.88,.40),S(.42,.50,e+.18*(1.-X)));z=mix(z,vec3(1.,.97,.80),S(.62,.70,e+.20*(1.-X)));o=cor(o,z,bp(d*.8));}}}
- o=cor(o,mix(vec3(1.,.71,.18),vec3(1.,.96,.76),S(2.2,.6,abs(y+2.5))),bp(abs(y+2.5)-2.4));
- for(int i=0;i<18;i++){float f=float(i),z=fract(T*(1.+step(.5,h1(f)))+h1(f+1.));vec2 u=p-vec2((h1(f+3.)*2.-1.)*(H.x+6.)+4.*sin(w+f),H.y+4.+20.*z);if(h1(f+7.)>.5)u=p-vec2((h1(f+3.)>.5?1.:-1.)*(H.x+8.+4.*sin(w+f)),mix(-H.y,H.y,h1(f+5.))+46.*z);o+=luz(vec3(1.,.60,.18)*gl(length(u*vec2(1.,.6)),1.1)*sin(PI*z)*1.4,.7)*(1.-o.a);}
+// fogo
+// ruído que fecha o laço na vertical: subir k casas em 4,8 s volta ao começo
+float vl(vec2 x,float k){vec2 i=floor(x),f=x-i;f=f*f*(3.-2.*f);float a=mod(i.y,k),b=mod(i.y+1.,k);return mix(mix(h2(vec2(i.x,a)),h2(vec2(i.x+1.,a)),f.x),mix(h2(vec2(i.x,b)),h2(vec2(i.x+1.,b)),f.x),f.y);}
+// fogo de verdade: um calor que sobe pela borda carbonizada e se rasga em línguas; as cores são degraus, como tinta
+float calor(vec2 p,float y,float T){float topo=S(H.y-30.,H.y+3.,p.y),pe=S(-H.y+34.,-H.y,p.y),de=pe*S(-1.,3.,-y),fo=mix(max(y,0.),max(-y,0.),de),sg=p.x>0.?1.:-1.;
+ vec2 q=vec2(p.x-sg*(1.-topo)*(1.-pe)*fo*.35,(p.y-(1.-topo)*(1.-pe)*fo*1.5)*mix(1.,.62,topo));
+ float a=vl(vec2(q.x*.030+7.,q.y*.020-T*5.),5.);q.x+=(a-.5)*(10.+fo*1.1);
+ float b=vl(vec2(q.x*.085,q.y*.030-T*7.),7.),c=vl(vec2(q.x*.20+3.,q.y*.062-T*12.),12.);
+ float r=1.-abs(2.*b-1.),f=r*.50+b*.18+c*.32,vi=vl(vec2(q.x*.013+20.,q.y*.010-T*3.),3.);
+ float lg=S(.34,.66,vi);float R=mix(mix(5.+27.*lg,31.*(.55+.85*vi),topo),mix(4.+7.*lg,(6.+13.*lg),de),pe);return f*1.30-pow(fo/R,.80)*1.02-max(-y-3.,0.)*.16*(1.-de);}
+vec4 chamas(vec2 p,float w){vec2 c=con(p);float y=c.y+4.,T=t/4.8,h=calor(p,y,T);
+ float vi=vl(vec2(p.x*.013+20.,p.y*.010-T*3.),3.);vec4 o=luz(vec3(1.,.30,.06)*exp(-abs(y)*.085)*(.05+.30*S(H.y-46.,H.y-4.,p.y)),.5);
+ float g=.035;
+ o=cor(o,vec3(.36,.02,.09),S(.10-g*.5,.10+g*.5,h));o=cor(o,vec3(.80,.10,.10),S(.17-g*.5,.17+g*.5,h));o=cor(o,vec3(1.,.31,.07),S(.29-g*.5,.29+g*.5,h));o=cor(o,vec3(1.,.71,.18),S(.50-g*.5,.50+g*.5,h));o=cor(o,vec3(1.,.90,.47),S(.70-g*.5,.70+g*.5,h));
+ // a borda é madeira queimada: escura, rachada, com a brasa viva por dentro das rachas
+ float d=abs(y+.6)-(2.7+1.2*(nv(c.x,9.,3.)-.5)),ra=abs(nv(c.x+y*1.5,13.,y*.30+5.)-.5),vi2=vl(vec2(c.x*.02,-T*4.),4.);vec3 k=mix(vec3(.055,.03,.035),vec3(.20,.12,.10),S(.2,2.4,y+.6)*nv(c.x,5.,8.));k=mix(k,mix(vec3(.85,.16,.05),vec3(1.,.78,.32),vi2),S(.085,.02,ra)*(.55+.45*vi2));o=cor(o,k,bp(d));
+ // fagulhas: riscos curtos que sobem em curva e apagam
+ for(int i=0;i<16;i++){float f=float(i),z=fract(T*(1.+step(.6,h1(f)))+h1(f+1.)),la=step(.55,h1(f+7.)),s=h1(f+3.)>.5?1.:-1.;vec2 a=mix(vec2((h1(f+4.)*2.-1.)*H.x,H.y-2.+34.*z),vec2(s*(H.x+2.+13.*z),mix(-H.y,H.y,h1(f+5.))+52.*z),la);a.x+=5.*sin(z*7.+f*2.)*z;vec2 u=p-a;u.x-=u.y*.35*cos(z*7.+f*2.);float e=length(u*vec2(1.,.42))-(1.35-.9*z);o=cor(o,mix(vec3(1.,.88,.50),vec3(.95,.25,.08),z),bp(e)*S(1.,.7,z)*S(0.,.08,z));}
  return o;}
 vec4 tempestade(vec2 p,float w){vec2 c=con(p);vec3 k=vec3(0.);float T=t/4.8*24.;for(int i=0;i<4;i++){float f=float(i),n=floor(T/(2.+f)),l=fract(T/(2.+f)),e=mod(n,24./(2.+f))+f*31.;float j=(nv(c.x+e*37.,34.,e)-.5)*17.+(nv(c.x+e*11.,11.,e+4.)-.5)*9.+(nv(c.x,4.,e+9.)-.5)*3.;float d=abs(c.y+2.-j)*.75;float ce=h1(e),on=i==0?1.:S(.20,.05,abs(fract(c.x/Lp-ce+.5)-.5));float g=nv(c.x,60.,e+2.);on*=.25+1.1*g*g;on*=1.-.55*l;k+=on*(vec3(.92,.93,1.)*gl(d,.85)*1.5+vec3(.50,.42,1.)*gl(d,3.2)*.55+vec3(.30,.18,.95)*gl(d,12.)*.16);
    float C=Lp/9.,id=floor(c.x/C),u=mod(c.x,C)-C*(.3+.4*h1(id+e));float yy=c.y+2.,ln=8.+18.*h1(id*3.+e),sd=h1(id+e*2.)>.5?1.:-1.,v=yy*sd/ln;if(v>0.&&v<1.&&i<2){float bx=u-yy*(h1(id+e*5.)-.5)*1.4-(ns(vec2(yy*.35,id+e))-.5)*7.;k+=on*(1.-v)*(vec3(.92,.93,1.)*gl(bx,.7*(1.2-v))*1.1+vec3(.45,.36,1.)*gl(bx,3.)*.35);}}
