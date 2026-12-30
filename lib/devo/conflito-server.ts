@@ -3,7 +3,7 @@ import type { PoolClient } from 'pg'
 import { pool } from '@/lib/db'
 import { drainTime } from './arcade/server'
 import { randomCardOfRarity } from './cards'
-import { FIDELIDADE, isLado, type Lado, LADO_NOME, lerValores, LOJA, METAS, type Missao, MISSOES, penalidade, premiosDoMarco, type ValoresKarma } from './conflito'
+import { FIDELIDADE, isLado, type Lado, LADO_NOME, lerValores, LOJA, METAS, type Missao, PISO_MARCO, MISSOES, penalidade, premiosDoMarco, type ValoresKarma } from './conflito'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs } from './fundacao-db'
 import { creditMinutes, deliverCard, grantItem } from './inventario-server'
@@ -326,7 +326,8 @@ export async function resgatarMarco(playerId: string, b: { marco?: unknown; nume
     const m = await momento(c, t)
     const p = await placar(c, t, m.corte)
     if (p[lado] < METAS[n - 1]) throw new RecordError('O seu lado ainda não alcançou este Marco.', 409)
-    if ((await saldo(c, playerId, t)).dele <= 0) throw new RecordError(`Ganhe Karma para a ${LADO_NOME[lado]} nesta temporada para receber este prêmio.`, 409)
+    const meu = (await saldo(c, playerId, t)).dele
+    if (meu < PISO_MARCO[n - 1]) throw new RecordError(`Este Marco pede ${PISO_MARCO[n - 1]} de Karma seu para a ${LADO_NOME[lado]} nesta temporada. Você tem ${Math.max(0, meu)}.`, 409)
     const idem = `marco:${t.id}:${n}:${playerId}`
     const recebeu: string[] = []
     for (const [i, x] of premiosDoMarco(lado)[n - 1].entries()) {

@@ -9,6 +9,8 @@ export const LADO_NOME: Record<Lado, string> = { companhia: 'Companhia de Desper
 
 /** Total de Karma do lado (somado por todos os afiliados) que alcança cada Marco. */
 export const METAS = [10_000, 15_000, 20_000, 30_000, 40_000]
+/** Karma que a própria pessoa precisa ter ganho para o seu lado na temporada para receber cada Marco: o prêmio é do lado, mas não de quem só passou. */
+export const PISO_MARCO = [100, 200, 300, 450, 600]
 
 export type Entrega =
   | { t: 'item'; item: string; q: number; nome: string }

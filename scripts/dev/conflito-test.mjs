@@ -179,7 +179,7 @@ await test('Marcos: a pessoa resgata uma vez, só os alcançados e só quem cont
   const antes = await pend(a), d0 = await item(a, 'dracma_comum'); eq((await faz(a, 'resgatar', { marco: 3 })).status, 409, 'ainda não'); eq((await faz(a, 'resgatar', { marco: 9 })).status, 400, 'não existe'); eq((await faz(d, 'resgatar', { marco: 1 })).status, 409, 'sem lado')
   const rs = await Promise.all([1, 1, 2].map((marco) => faz(a, 'resgatar', { marco }))); for (const r of rs) ok200(r, 'resgatar'); eq((await pend(a)) - antes, 100 * 36e5, '+100 h, uma vez'); eq([(await item(a, 'dracma_comum')) - d0, await item(a, 'pacote:xadrez')], [10, 1], 'Marco 2'); eq((await con(a)).pegos, [1, 2], 'marcados')
   const dn = await faz(a, 'resgatar', { marco: 1 }); eq([dn.json.ja, dn.json.tempoMs, dn.json.timeDeltaMs ?? 0], [true, 100 * 36e5, 0], 'a repetição diz quanto Tempo o pedido deu'); eq((await faz(a, 'resgatar', { marco: 2 })).json.tempoMs, 0, 'sem Tempo no Marco 2'); eq((await pend(a)) - antes, 100 * 36e5, 'sem dar de novo')
-  ok200(await faz(d, 'lado', { lado: 'companhia' }), 'd entra'); eq((await faz(d, 'resgatar', { marco: 1 })).status, 409, 'sem contribuir'); await poe(d, 'companhia', 1); ok200(await faz(d, 'resgatar', { marco: 1 }), 'contribuiu')
+  ok200(await faz(d, 'lado', { lado: 'companhia' }), 'd entra'); eq((await faz(d, 'resgatar', { marco: 1 })).status, 409, 'sem contribuir'); await poe(d, 'companhia', 5); eq((await faz(d, 'resgatar', { marco: 1 })).status, 409, 'uma derrota não basta'); await poe(d, 'companhia', 95); ok200(await faz(d, 'resgatar', { marco: 1 }), 'contribuiu com o piso')
 })
 
 await test('loja: preço, estoque do mundo, permanente uma vez, Tempo na hora e pedido repetido', async () => {
@@ -209,8 +209,9 @@ await test('Ranking: as cinco categorias, sem prêmio, com desempate de quem che
 let t2
 await test('fim: o resultado aparece para todos, a Moldura vai só ao lado que chegou primeiro, e nada mais soma', async () => {
   await poe(c, 'companhia', 41000, 3); await poe(c, 'ordem', 50000, 2); await muda(t1, -40, -1); const x = await con(d); eq([x.temporada.encerrada, x.aberta, x.placar.ordem >= 50000, x.campeao, x.feitos], [true, true, true, 'companhia', 5], 'fim'); eq((await faz(d, 'lado', { lado: 'ordem', de: 'companhia', pen: x.pen })).status, 409, 'sem troca')
+  eq((await faz(d, 'resgatar', { marco: 5 })).status, 409, 'Marco 5 pede 600 de Karma próprio'); await poe(d, 'companhia', 500)
   const r = await faz(d, 'resgatar', { marco: 5 }); ok200(r, 'Marco 5'); eq(r.json.recebeu.length, 3, 'moldura, Tempo e carta'); const [m] = await q("SELECT extract(day FROM expires_at - now())::int AS n FROM player_items WHERE player_id = $1 AND item_key = 'cosmetico:moldura-campeao'", [d.id]); assert(m && m.n >= 59 && m.n <= 60, `prazo: ${JSON.stringify(m)}`)
-  await poe(a, 'ordem', 10); const o = await faz(a, 'resgatar', { marco: 5 }); ok200(o, 'o outro lado'); eq(o.json.recebeu.length, 2, 'sem a Moldura'); const k = (await con(d)).karma; await q("DELETE FROM calendario_checkins WHERE player_id = $1", [d.id]); await d.post('/api/calendario', { action: 'checkin' }); eq((await con(d)).karma, k, 'nada soma'); eq((await rank(d)).temporada.encerrada, true, 'ranking final')
+  await poe(a, 'ordem', 600); const o = await faz(a, 'resgatar', { marco: 5 }); ok200(o, 'o outro lado'); eq(o.json.recebeu.length, 2, 'sem a Moldura'); const k = (await con(d)).karma; await q("DELETE FROM calendario_checkins WHERE player_id = $1", [d.id]); await d.post('/api/calendario', { action: 'checkin' }); eq((await con(d)).karma, k, 'nada soma'); eq((await rank(d)).temporada.encerrada, true, 'ranking final')
   ok200(await faz(owner, 'temporada.salvar', { inicio: dia(0), fim: dia(30) }), 'a segunda'); t2 = (await q('SELECT id FROM temporadas WHERE numero = 2'))[0].id
 })
 

@@ -282,8 +282,8 @@ html[data-tema="claro"] .menu .bola{box-shadow:0 0 0 1px rgba(112,106,95,.3),0 0
   .com-paginas .pg-trilho{align-items:center}
 }
 
-/* celular: a barra de baixo tem lugar para 7; Deadly Votes abre pelo Início (Convocação) */
-@media (max-width:760px){.menu a[data-t="votos"]{display:none}}
+/* celular: a barra de baixo tem lugar para 7; os Arcanos abrem pelo Início (Navegação) e pelo Status */
+@media (max-width:760px){.menu a[data-t="arcanos"]{display:none}}
 /* celular estreito: o Tempo não entra embaixo dos botões */
 @media (max-width:380px){.tempo-txt>span:first-child{display:none}.tempo-txt strong{white-space:nowrap}.tempo,.tempo-txt{width:118px}.eu{gap:8px}.eu .nome small{font-size:10px;margin-left:5px;letter-spacing:.04em}}
 @media (max-width:760px){.com-paginas .pg-trilho>.pg.aperta{overflow-y:auto}}
@@ -316,6 +316,3 @@ html[data-tema="claro"] .tempo-critico .tempo-txt :is(span,strong){color:#a3123a
 @media (max-width:760px) and (max-height:520px) and (orientation:landscape){.tela.com-paginas{height:auto;overflow-y:auto}.com-paginas>.pg-trilho{flex:none;height:500px;min-height:500px}}
 /* o mini perfil, por cima de tudo */
 .pf-quadro{position:fixed;inset:0;z-index:400;width:100%;height:100%;border:0;background:none;color-scheme:normal;animation:aparece .18s ease-out both}.pf-quadro.sai{animation:none;opacity:0;transition:opacity .17s;pointer-events:none}
-/* menu do celular: rótulos com 11 px (eram 8,5 e 9,5 px), em caixa normal para as sete palavras caberem inteiras */
-@media (max-width:760px){.menu .rot{font-size:11px;letter-spacing:0;text-transform:none}}
-@media (max-width:340px){.menu .rot{letter-spacing:-.03em}}
