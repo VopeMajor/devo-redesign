@@ -387,15 +387,15 @@ await test('jogador sem Fragmentos suficientes não evolui (409), nada muda', as
   assert(p.arcano_estagio === 2, 'continua no Estágio II')
 })
 
-await test('jogador paga 100 Fragmentos pelo Estágio III do original: P.P. espalhados sem mínimo; clique repetido não cobra', async () => {
+await test('jogador paga 35 Fragmentos pelo Estágio III do original: P.P. espalhados sem mínimo; clique repetido não cobra', async () => {
   await dar(jog.id, 'fragmento_arcano', 130, `vt:${jog.id}:frag:130`)
   const f0 = await saldo(jog.id, 'fragmento_arcano')
   await ppAdd(jog.id, 'ouros', 2)
   const n0 = (await q('SELECT count(*)::int AS n FROM virtude_evolucoes WHERE player_id = $1', [jog.id]))[0].n
   const r = await jog.virt({ action: 'arcano.evoluir', arcano: 'morte', de: 2 })
-  assert(r.status === 200 && r.json.ok && r.json.estagio === 3 && r.json.fragmentos === f0 - 100, `evoluir: ${r.status} ${r.text}`)
+  assert(r.status === 200 && r.json.ok && r.json.estagio === 3 && r.json.fragmentos === f0 - 35, `evoluir: ${r.status} ${r.text}`)
   semNumeros(r)
-  assert((await saldo(jog.id, 'fragmento_arcano')) === f0 - 100, 'cobrou 100')
+  assert((await saldo(jog.id, 'fragmento_arcano')) === f0 - 35, 'cobrou 35')
   assert((await ppTotal(jog.id)) === 0, 'P.P. espalhados (mesmo poucos: sem mínimo)')
   const n1 = (await q('SELECT count(*)::int AS n FROM virtude_evolucoes WHERE player_id = $1', [jog.id]))[0].n
   assert(n1 === n0 + 1, 'Evolução no histórico')
@@ -403,7 +403,7 @@ await test('jogador paga 100 Fragmentos pelo Estágio III do original: P.P. espa
   assert(p.arcano_estagio === 3 && p.estagio === 3, 'espelho do Estágio')
   const de2 = await jog.virt({ action: 'arcano.evoluir', arcano: 'morte', de: 2 })
   assert(de2.status === 200 && de2.json.jaFeito === true && de2.json.estagio === 3, `repetido: ${de2.text}`)
-  assert((await saldo(jog.id, 'fragmento_arcano')) === f0 - 100, 'repetido não cobra')
+  assert((await saldo(jog.id, 'fragmento_arcano')) === f0 - 35, 'repetido não cobra')
   const errado = await jog.virt({ action: 'arcano.evoluir', arcano: 'morte', de: 0 })
   assert(errado.status === 409, `Estágio de outra tela: ${errado.status}`)
 })
