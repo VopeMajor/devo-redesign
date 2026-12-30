@@ -61,7 +61,7 @@ html.alheio,html.alheio body{background:none!important}
 @media (max-height:700px){.txt form:has(.cgo) textarea{height:84px}}
 /* 30/12: balões de papel com letra escura; janelas e balões com peça embaixo guardam o canto */
 :is(.bl,.bl-m).com.noite,:is(.bl,.bl-m).com.noite :is(b,p,span:not(.nm),small,time){color:#f8f5ff!important}
-.mini .bl-m.com.alto:is([data-bal="4"],[data-bal="9"],[data-bal="67"],[data-bal="73"],[data-bal="74"]),.nochat .bl.com.alto:is([data-bal="4"],[data-bal="9"],[data-bal="67"],[data-bal="73"],[data-bal="74"]){padding-right:46px!important}
+.mini .bl-m.com.alto:is([data-bal="4"],[data-bal="6"],[data-bal="9"],[data-bal="11"],[data-bal="65"],[data-bal="67"],[data-bal="69"],[data-bal="71"],[data-bal="72"],[data-bal="73"],[data-bal="74"]),.nochat .bl.com.alto:is([data-bal="4"],[data-bal="6"],[data-bal="9"],[data-bal="11"],[data-bal="65"],[data-bal="67"],[data-bal="69"],[data-bal="71"],[data-bal="72"],[data-bal="73"],[data-bal="74"]){padding-right:46px!important}
 :is(.bl,.bl-m).com.papel,:is(.bl,.bl-m).com.papel :is(b,p,span:not(.nm),small,time){color:#17151a!important}
 .mini .bl-m.com.alto:is([data-bal="59"],[data-bal="60"]),.nochat .bl.com.alto:is([data-bal="59"],[data-bal="60"]){padding-right:26px!important}.mini .bl-m.com.alto:is([data-bal="58"],[data-bal="61"],[data-bal="63"]),.nochat .bl.com.alto:is([data-bal="58"],[data-bal="61"],[data-bal="63"]){padding-right:28px!important}
 .mini .bl-m.com.alto[data-bal="64"],.nochat .bl.com.alto[data-bal="64"]{padding-bottom:20px!important}

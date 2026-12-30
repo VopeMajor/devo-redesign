@@ -253,10 +253,16 @@ ${corp ? '' : `<div class="of-t" id="ofPs" role="group" aria-label="Etapas">${['
       /* ---------- chat: as últimas 60; a conversa chega sozinha enquanto a tela está aberta ---------- */
       let ouveChat = 0, soltaChat = null, manda = false;
       function ampliaChat() {
-        const id = D.minha.papel, m = D.minha; let X = null;
-        const S = CD.sobre({ cls: 'co-veu co-chx dentro' + (id ? ' com-parede' : ''), rotulo: 'Conversa da Corporação', foco: '.co-volta', html: `<section class="co-jn sis-janela co-ch">${id ? `<div class="co-pi${doAparelho(id) ? ' foto' : ''}" aria-hidden="true"><i style="background-image:url('${PAREDE(id)}');--px:${ONDE[id] || '50%'}"></i></div>` : ''}${CD.LUZ}<div class="co-chc"><button type="button" class="co-volta">${ICONE.voltar}<span>Voltar</span></button><h2>${esc(m.nome)}</h2></div><p class="so-leitor" role="status"></p><div class="corpo"></div></section>`,
-          aoFechar: () => { X && X(); if (viva && D.minha && el.querySelector('#coCh')) chat() } });
+        const id = D.minha.papel, m = D.minha, VV = parent.visualViewport; let X = null;
+        const S = CD.sobre({ cls: 'co-veu co-chx dentro' + (id ? ' com-parede' : ''), rotulo: 'Conversa da Corporação', foco: '.co-volta', html: `<section class="co-jn co-ch co-cheia">${id ? `<div class="co-pi${doAparelho(id) ? ' foto' : ''}" aria-hidden="true"><i style="background-image:url('${PAREDE(id)}');--px:${ONDE[id] || '50%'}"></i></div>` : ''}<header class="co-chc"><button type="button" class="co-volta" aria-label="Voltar">${ICONE.voltar}</button><span class="co-cbr" aria-hidden="true">${BRASAO(m.brasao, { necro: necro(m) })}</span><div class="co-cnm"><h2>${esc(m.nome)}</h2><p>${m.membros.map(p => p.eu ? 'você' : esc(p.n)).join(', ')}</p></div></header><p class="so-leitor" role="status"></p><div class="corpo"></div></section>`,
+          aoFechar: () => { VV?.removeEventListener('resize', cabe); VV?.removeEventListener('scroll', cabe); X && X(); if (viva && D.minha && el.querySelector('#coCh')) chat() } });
         S.J.querySelector('.co-volta').onclick = S.fecha; X = chat(S.J.querySelector('.corpo'), S.J.querySelector('[role=status]'));
+        // com o teclado aberto, a conversa ocupa o pedaço de tela que sobra e continua no fim
+        function cabe() {
+          const V = S.J.closest('.co-veu'), L = S.J.querySelector('.pp-l'); if (!V || !L || !S.viva()) return; const k = parent.innerWidth / innerWidth || 1, tc = VV.scale < 1.05 && VV.height < parent.innerHeight - 90, fim = L.scrollHeight - L.scrollTop - L.clientHeight < 140;
+          V.style.inset = tc ? `${VV.offsetTop / k}px 0 auto 0` : ''; V.style.height = tc ? VV.height / k + 'px' : ''; V.classList.toggle('tc', tc); if (fim) L.scrollTop = L.scrollHeight;
+        }
+        VV?.addEventListener('resize', cabe); VV?.addEventListener('scroll', cabe);
       }
       function chat(B = el.querySelector('#coCh'), fala2 = null) {
         soltaChat && soltaChat(); soltaChat = null;
