@@ -767,6 +767,72 @@ await test('fechamento do evento: sala abandonada (> 45 s) termina, confronto e 
   }
 })
 
+await test('fechamento do evento: duelo que ninguém jogou (decidido pelo rating) devolve as apostas, uma vez, e o Tempo volta', async () => {
+  const ev = await criarEvento({ opens: -7200, closes: -3600, starts: -600, ends: 3600, locked: true })
+  try {
+    const [duel] = await q('INSERT INTO arcade_duels (event_id, slot, a_name, b_name, a_rating, b_rating) VALUES ($1, 1, $2, $3, 1200, 1000) RETURNING id', [ev, `Eva${sfx}`, `Fabi${sfx}`])
+    const x0 = await tempoTotal(X.id)
+    const y0 = await tempoTotal(Y.id)
+    const bx = await X.arcade('bet', { duelId: duel.id, pick: `Eva${sfx}`, amount: 20 })
+    const by = await Y.arcade('bet', { duelId: duel.id, pick: `Fabi${sfx}`, amount: 30 })
+    assert(bx.status === 200 && by.status === 200, `apostas: ${bx.status} ${bx.text.slice(0, 150)} / ${by.status} ${by.text.slice(0, 150)}`)
+    assert(x0 - (await tempoTotal(X.id)) === 20 * MIN && y0 - (await tempoTotal(Y.id)) === 30 * MIN, 'as apostas foram cobradas')
+    const ganho = async (id) => Number((await q('SELECT coalesce(sum(ms), 0) AS v FROM tempo_ganhos WHERE player_id = $1', [id]).catch(() => [{ v: 0 }]))[0].v)
+    const g0 = await ganho(X.id)
+
+    // o evento acabou sem ninguém abrir a sala do confronto
+    await q("UPDATE arcade_events SET ends_at = now() - interval '1 minute' WHERE id = $1", [ev])
+    const gs = await Promise.all([X.view('bets'), Y.view('bets'), X.view('dashboard')])
+    assert(gs.every((g) => g.status === 200), `consultas: ${gs.map((g) => g.status).join('/')}`)
+    const [d] = await q('SELECT winner_name FROM arcade_duels WHERE id = $1', [duel.id])
+    assert(d.winner_name === `Eva${sfx}`, `o confronto ganha dono pelo rating (veio ${d.winner_name})`)
+    const bets = await q('SELECT player_id, amount, status, payout FROM arcade_bets WHERE duel_id = $1', [duel.id])
+    assert(bets.length === 2 && bets.every((b) => b.status === 'returned' && b.payout === b.amount), `as duas apostas voltaram: ${JSON.stringify(bets)}`)
+    assert((await tempoTotal(X.id)) === x0, `quem apostou no "vencedor" recebe só o que apostou (${((await tempoTotal(X.id)) - x0) / MIN} min)`)
+    assert((await tempoTotal(Y.id)) === y0, `quem apostou no outro também recebe de volta (${((await tempoTotal(Y.id)) - y0) / MIN} min)`)
+    assert((await ganho(X.id)) === g0, 'devolução não conta como Tempo ganho no Ranking')
+
+    // mais consultas (inclusive simultâneas) não devolvem de novo
+    const again = await Promise.all([X.view('bets'), Y.view('bets'), X.view('dashboard'), Y.view('dashboard')])
+    assert((await tempoTotal(X.id)) === x0 && (await tempoTotal(Y.id)) === y0, 'devolvido uma vez só')
+    const meu = again[0].json.history?.find((h) => h.amount === 20 && h.status === 'returned')
+    assert(meu && meu.payout === 20, `o bilhete aparece como devolvido no painel: ${JSON.stringify(again[0].json.history?.slice(0, 3))}`)
+    const [e2] = await q('SELECT resolved_at FROM arcade_events WHERE id = $1', [ev])
+    assert(e2.resolved_at, 'evento resolvido')
+  } finally {
+    await cancelarEvento(ev)
+  }
+})
+
+await test('apostas: com a partida do confronto em andamento a aposta é recusada sem cobrar', async () => {
+  // qualquer sala que tenha sobrado de P e Q sai do caminho
+  await q("UPDATE arcade_rooms SET status = 'cancelled' WHERE status IN ('waiting', 'active') AND (a_id = ANY($1) OR b_id = ANY($1))", [[P.id, Q.id]])
+  const ev = await criarEvento({ game: 'chess', opens: -7200, closes: -3600, starts: -600, ends: 3600, locked: true, reward: { score: 50 } })
+  let roomId
+  try {
+    await q('INSERT INTO arcade_entries (event_id, name, player_id, rating) VALUES ($1, $2, $3, 1000), ($1, $4, $5, 1000)', [ev, P.name, P.id, Q.name, Q.id])
+    const [duel] = await q('INSERT INTO arcade_duels (event_id, slot, a_name, b_name, a_rating, b_rating) VALUES ($1, 1, $2, $3, 1000, 1000) RETURNING id', [ev, P.name, Q.name])
+    const jp = await P.arcade('duel', { eventId: ev })
+    assert(jp.status === 200 && jp.json?.status === 'waiting', `P entra: ${jp.status} ${jp.text.slice(0, 200)}`)
+    roomId = jp.json.id
+    // um só esperando: a partida não começou, a aposta ainda vale
+    const x0 = await tempoTotal(X.id)
+    const antes = await X.arcade('bet', { duelId: duel.id, pick: P.name, amount: 10 })
+    assert(antes.status === 200 && x0 - (await tempoTotal(X.id)) === 10 * MIN, `aposta antes do início: ${antes.status} ${antes.text.slice(0, 200)}`)
+    const jq = await Q.arcade('duel', { eventId: ev })
+    assert(jq.status === 200 && jq.json?.status === 'active' && jq.json.id === roomId, `Q entra: ${jq.status} ${jq.text.slice(0, 200)}`)
+    const y0 = await tempoTotal(Y.id)
+    const tarde = await Y.arcade('bet', { duelId: duel.id, pick: Q.name, amount: 10 })
+    assert(tarde.status === 400 && /já começou/.test(tarde.json?.error ?? ''), `aposta com a sala em jogo deveria ser 400 (veio ${tarde.status} ${tarde.text.slice(0, 200)})`)
+    assert((await tempoTotal(Y.id)) === y0, 'a aposta recusada não cobrou')
+    const [{ n }] = await q('SELECT count(*)::int AS n FROM arcade_bets WHERE duel_id = $1', [duel.id])
+    assert(n === 1, `só a aposta feita antes do início (veio ${n})`)
+  } finally {
+    if (roomId) await q("UPDATE arcade_rooms SET status = 'cancelled' WHERE id = $1 AND status IN ('waiting', 'active')", [roomId]).catch(() => {})
+    await cancelarEvento(ev)
+  }
+})
+
 /* ------------------------------------------------------------- Melhor placar da semana */
 await test('melhor placar da semana no painel ignora o treino', async () => {
   const st = await T.arcade('tutorial', { gameId: 'ink-run' })

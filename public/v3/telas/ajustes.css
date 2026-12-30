@@ -166,3 +166,10 @@ html[data-tema="claro"] :where(.t-ajustes) .aj-switch[aria-checked="true"] .tril
 @media (max-width:760px) and (max-height:619px){.t-ajustes #ajApp .sis-div{display:none}.t-ajustes #ajApp header.cab.sub{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}.t-ajustes #ajApp .aj-ficha{margin-top:8px}}
 /* celular baixo: Instalar e Ativar não se encostam (a área do dedo continua com 44) */
 @media (max-width:760px) and (max-height:720px){.t-ajustes #ajApp .aj-linha .bt{position:relative;min-height:36px;height:36px;overflow:visible}.t-ajustes #ajApp .aj-linha .bt::before{content:"";position:absolute;inset:-5px 0;background:none;border:0;box-shadow:none;opacity:1;clip-path:none}}
+/* celular: o rótulo comprido ("Do aparelho") quebra em duas linhas dentro da placa e a amostra não passa da borda */
+@media (max-width:760px){
+  :where(.t-ajustes) .aj-opcoes button{grid-template-columns:minmax(0,1fr);padding-inline:4px;letter-spacing:.06em}
+  :where(.t-ajustes) .aj-opcoes button:has(.amostra){align-content:start;padding-top:10px}
+  :where(.t-ajustes) .aj-opcoes button>span:last-child{min-width:0;max-width:100%;white-space:normal}
+}
+@media (max-width:340px){:where(.t-ajustes) .aj-opcoes button{padding-inline:2px;letter-spacing:.02em}}

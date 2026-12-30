@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { playMusic, startAmbientSePermitido, stopMusic, unlockAudio } from '@/lib/devo/audio'
 import { IntroScreen } from './intro/intro-screen'
@@ -10,17 +11,18 @@ import { authClient } from '@/lib/auth-client'
 import { abreOutra, listaContas, marcaContas, temContas, trocaConta } from '@/lib/devo/contas-cliente'
 
 const AUTO_START_KEY = 'devo_auto_start'
-import { DevoOS } from './os/devo-os'
-import { V2Sistema } from '../v2/v2-app'
+// O jogo antigo (`?antigo`) e o Sistema v2 (v3 fechado) só são baixados quando abrem: a capa, o login e a entrada não os carregam.
+const DevoOS = dynamic(() => import('./os/devo-os').then((m) => m.DevoOS), { ssr: false })
+const V2Sistema = dynamic(() => import('../v2/v2-app').then((m) => m.V2Sistema), { ssr: false })
+const NarrativaHost = dynamic(() => import('./progressao/narrativa-host').then((m) => m.NarrativaHost), { ssr: false })
+const ArcadeUnlock = dynamic(() => import('./arcade/arcade-unlock').then((m) => m.ArcadeUnlock), { ssr: false })
+const ResgateCartas = dynamic(() => import('./state/resgate-cartas').then((m) => m.ResgateCartas), { ssr: false })
+const PwaOffer = dynamic(() => import('./shared/pwa-offer').then((m) => m.PwaOffer), { ssr: false })
 import { callName, DevoProvider, postSave, useDevo } from './state/devo-store'
 import { registraCartas } from '@/lib/devo/cards'
 import type { CartaCriada } from '@/lib/devo/cartas-criadas'
 import type { SaveData } from '@/lib/devo/save'
 import { BackExitHint, useBackHandler } from './use-back-handler'
-import { ArcadeUnlock } from './arcade/arcade-unlock'
-import { NarrativaHost } from './progressao/narrativa-host'
-import { ResgateCartas } from './state/resgate-cartas'
-import { PwaOffer } from './shared/pwa-offer'
 import { Curtain, useCurtain, type CurtainOptions } from './kit/transition'
 import { JourneyCurtain, type JourneyCurtainTone } from './intro/journey-curtain'
 import './landing/entrada.css'

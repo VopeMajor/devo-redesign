@@ -16,6 +16,7 @@ import {
   lerRegras,
   NIVEL_MAX,
   poolDaRaridade,
+  temDaRaridade,
   RECEITA_MAX_MATERIAIS,
   RECEITA_RARIDADE,
   type Receita,
@@ -323,6 +324,7 @@ export async function iniciarConfeccao(playerId: string, input: { modo?: unknown
     if (input.modo === 'raridade') {
       if (!ALVOS_RARIDADE.includes(input.alvo as Rarity)) throw new RecordError('Escolha a raridade desejada.')
       alvo = input.alvo as Rarity
+      if (!temDaRaridade(alvo)) throw new RecordError('Ainda não existe carta dessa raridade para sair da oficina. Nada foi gasto.', 409)
       const regra = RECEITA_RARIDADE[alvo]!
       materiais = await retirarDoSave(c, playerId, input.uids, regra.qtd)
       if (materiais.length !== regra.qtd) throw new RecordError(`São necessárias exatamente ${regra.qtd} cartas.`)

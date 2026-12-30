@@ -88,7 +88,8 @@ async function devolverTempo(playerId: string) {
       ms += Math.max(0, r[1] - Math.max(r[0], fim))
       fim = Math.max(fim, r[1])
     }
-    await creditTime(c, playerId, ms, 0)
+    // o fim do pulso ficou para trás de propósito: somar só o que correu (religar daria em dobro)
+    await creditTime(c, playerId, ms, 0, false)
     await c.query('COMMIT')
   } catch (err) {
     await c.query('ROLLBACK').catch(() => {})

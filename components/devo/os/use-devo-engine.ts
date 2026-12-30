@@ -88,12 +88,23 @@ export function useDevoEngine() {
 
   useEffect(() => {
     if (stage !== 'waiting' || !trade?.myCard) return
-    const minha = trade.myCard.cardId
+    const minha = trade.myCard.uid
     const timers: number[] = []
+    let saiu = false
+    // a carta do negociante vem do servidor; ela é pedida logo, para já estar aqui quando ele sentar
+    const pede = () => fetch(`/api/trocas?uid=${encodeURIComponent(minha)}`, { signal: AbortSignal.timeout(12_000) }).then((r) => r.json() as Promise<{ ok: boolean; dele?: string; error?: string }>)
+    const oferta = pede().catch(pede).catch(() => null)
     timers.push(
-      window.setTimeout(() => {
+      window.setTimeout(async () => {
+        const o = await oferta
+        if (saiu) return
+        if (!o?.ok || !o.dele) {
+          dispatch({ type: 'TRADE_CANCEL' })
+          notify({ appId: 'pulso', title: 'Ninguém sentou à mesa', body: o?.error ?? 'A mesa não respondeu. Sua carta voltou para você.' })
+          return playSfx('error')
+        }
         const partner = makePartner()
-        const card = partnerCardFor(minha)
+        const card = { id: o.dele }
         dispatch({ type: 'TRADE_PARTNER_JOIN', partner, partnerCardId: card.id })
         notify({ appId: 'trocas', title: `${partner.handle} sentou à mesa`, body: `${partner.handle} entrou na sua sala e colocou uma carta na mesa.` })
         playSfx('notify')
@@ -105,7 +116,10 @@ export function useDevoEngine() {
         )
       }, rand(3200, 6500)),
     )
-    return () => timers.forEach((t) => window.clearTimeout(t))
+    return () => {
+      saiu = true
+      timers.forEach((t) => window.clearTimeout(t))
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage])
 

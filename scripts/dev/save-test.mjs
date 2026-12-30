@@ -209,6 +209,93 @@ await test('Vidente dobra e Charlatão corta o Tempo do Deadly Vote; desfazer ti
   await zera(); await rito(k.id, 'Maldição do Charlatão'); await da(await novo(2)); eq(await pend(), 0.7 * H, 'Vidente já gasto, Charlatão corta 30%')
 })
 
+// Pulso vencido: todo crédito repõe o atraso antes de somar (religaPulso dentro de creditMinutes e creditTime), uma vez só.
+const MINUTO = 60_000
+const vence = async (id, dias = 10) => {
+  await q("UPDATE player_saves SET data = jsonb_set(data, '{timerEndsAt}', to_jsonb($2::bigint)) WHERE player_id = $1", [id, Date.now() - dias * 24 * H])
+  await q('INSERT INTO arcade_profiles (player_id) VALUES ($1) ON CONFLICT DO NOTHING', [id]); await q('UPDATE arcade_profiles SET time_pending_ms = 0 WHERE player_id = $1', [id])
+}
+/** Quanto falta no pulso, contando o que ainda vai entrar. */
+const resta = async (id) => Number((await q("SELECT (s.data->>'timerEndsAt')::numeric + COALESCE(a.time_pending_ms, 0) AS f FROM player_saves s LEFT JOIN arcade_profiles a USING (player_id) WHERE s.player_id = $1", [id]))[0].f) - Date.now()
+/** Exatamente o ganho: nunca mais do que ele (religar duas vezes daria 10 dias a mais) e só os segundos do próprio teste a menos. */
+const exato = async (id, minutos, what) => { const r = await resta(id); assert(r <= minutos * MINUTO + 50 && r > minutos * MINUTO - 30_000, `${what}: sobrou ${(r / MINUTO).toFixed(2)} min, esperado ${minutos}`) }
+await test('pulso vencido há 10 dias: horas dadas pela equipe deixam exatamente o que foi dado', async () => {
+  await vence(k.id); assert((await resta(k.id)) < -239 * H, 'começa vencido')
+  const pede = { action: 'horas.dar', playerId: k.id, minutos: 90, motivo: 'Teste do pulso vencido.', idem: `sv-horas-${sfx}` }
+  ok200(await owner.post('/api/staff', pede), 'horas'); await exato(k.id, 90, 'horas dadas'); ok200(await owner.post('/api/staff', pede), 'repetido'); await exato(k.id, 90, 'pedido repetido')
+  const a = await k.post('/api/eu', { action: 'tempo.resgatar' }); perto(a.json.timeDeltaMs, 240 * H + 90 * MINUTO, 60_000, 'o relógio da tela recebe o atraso e o ganho'); perto(await fim(k.id), Date.now() + 90 * MINUTO, 30_000, 'no save')
+})
+await test('pulso vencido: seis créditos e seis resgates ao mesmo tempo repõem o atraso uma vez só, sem travar', async () => {
+  await vence(k.id)
+  const da = (n) => owner.post('/api/staff', { action: 'horas.dar', playerId: k.id, minutos: 10, motivo: 'Teste de créditos juntos.', idem: `sv-junto-${sfx}-${n}` })
+  const rs = await Promise.all([0, 1, 2, 3, 4, 5].flatMap((n) => [da(n), k.post('/api/eu', { action: 'tempo.resgatar' })]))
+  assert(rs.every((r) => r.status === 200), `todos respondem: ${rs.map((r) => r.status).join(' ')} ${rs.find((r) => r.status !== 200)?.text.slice(0, 200) ?? ''}`)
+  await exato(k.id, 60, 'seis créditos de 10 min'); ok200(await k.post('/api/eu', { action: 'tempo.resgatar' }), 'resgate'); perto(await fim(k.id), Date.now() + 60 * MINUTO, 30_000, 'no save')
+})
+await test('pulso vencido há 10 dias: a prece atendida deixa exatamente 1 hora', async () => {
+  if (!(await q('SELECT 1 FROM player_saves WHERE player_id = $1', [owner.id])).length) ok200(await owner.post('/api/save', corpo()), 'save do Owner')
+  await vence(owner.id)
+  const r = await owner.post('/api/catedral', { action: 'orar', prece: 'saude', forca: 1, idem: `sv-prece-${sfx}` }); ok200(r, 'prece'); eq([r.json.atendida, r.json.ganho?.minutos], [true, 60], 'atendida')
+  await exato(owner.id, 60, 'prece'); perto(await fim(owner.id), Date.now() + 60 * MINUTO, 30_000, 'já entrou no save'); perto(r.json.timeDeltaMs, 240 * H + 60 * MINUTO, 60_000, 'resposta')
+})
+await test('pulso vencido há 10 dias: o check-in do dia que dá Tempo deixa exatamente o prêmio', async () => {
+  // põe a conta na véspera do dia de Tempo do ciclo (o ciclo é da Mesa; no padrão é o 4º dia)
+  const g = await k.get('/api/calendario'); ok200(g, 'calendário'); const dia = g.json.diario?.slots?.find((x) => x.recompensa?.recompensa?.tipo === 'tempo')
+  if (!dia) return console.log('     (o ciclo deste banco não tem dia de Tempo: não deu para conferir)')
+  await q("DELETE FROM calendario_checkins WHERE player_id = $1 AND tipo = 'diario'", [k.id])
+  if (dia.posicao > 1) await q("INSERT INTO calendario_checkins (player_id, dia, tipo, posicao, recompensa) VALUES ($1, (now() AT TIME ZONE 'America/Sao_Paulo')::date - 1, 'diario', $2, '{}'::jsonb)", [k.id, dia.posicao - 1])
+  await vence(k.id)
+  const r = await k.post('/api/calendario', { action: 'checkin' }); ok200(r, 'check-in'); const min = dia.recompensa.recompensa.minutos
+  eq([r.json.recompensa?.recompensa?.tipo, r.json.aplicado?.minutos], ['tempo', min], 'o prêmio de hoje é Tempo')
+  await exato(k.id, min, 'check-in'); perto(r.json.timeDeltaMs, 240 * H + min * MINUTO, 60_000, 'resposta'); perto(await fim(k.id), Date.now() + min * MINUTO, 30_000, 'já entrou no save')
+})
+await test('pulso vencido há 10 dias: aposta devolvida (crédito pelo livro-caixa dos jogos) deixa exatamente o que foi apostado', async () => {
+  // devolução de aposta de um duelo que ninguém jogou: passa por creditTime
+  await vence(k.id)
+  const [ev] = await q("INSERT INTO arcade_events (game_id, label, registration_opens_at, registration_closes_at, starts_at, ends_at, max_players, reward, locked_at) VALUES ('ink-run', $1, now() - interval '3 hours', now() - interval '2 hours', now() - interval '1 hour', now() - interval '1 minute', 8, '{}'::jsonb, now()) RETURNING id", [`save-test ${sfx}`])
+  try {
+    const [d] = await q('INSERT INTO arcade_duels (event_id, slot, a_name, b_name, a_rating, b_rating) VALUES ($1, 1, $2, $3, 1200, 1000) RETURNING id', [ev.id, `Sva${sfx}`, `Svb${sfx}`])
+    await q("INSERT INTO arcade_bets (duel_id, player_id, pick_name, amount, odds) VALUES ($1, $2, $3, 25, 1.5)", [d.id, k.id, `Svb${sfx}`])
+    ok200(await k.get('/api/arcade?view=bets'), 'painel das apostas')
+    const [b] = await q('SELECT status, payout FROM arcade_bets WHERE duel_id = $1', [d.id]); eq([b.status, b.payout], ['returned', 25], 'aposta devolvida'); await exato(k.id, 25, 'devolução')
+  } finally { await q('UPDATE arcade_events SET cancelled = true WHERE id = $1', [ev.id]).catch(() => {}) }
+})
+await test('troca: o servidor diz a carta da mesa; pedir outra entrega a da mesa; repetir devolve a mesma', async () => {
+  const uid = `tr-${sfx}`
+  await q("UPDATE player_saves SET data = jsonb_set(data, '{inventory}', $2::jsonb || coalesce(data->'inventory', '[]'::jsonb)) WHERE player_id = $1", [j.id, JSON.stringify([carta(uid, 'xadrez_bispo')])])
+  const o = await j.get(`/api/trocas?uid=${uid}`); ok200(o, 'oferta'); const dele = o.json.dele
+  assert(typeof dele === 'string' && dele && dele !== 'xadrez_bispo' && dele !== 'xadrez_rainha', `oferta da mesma raridade, outra carta: ${o.text}`)
+  eq((await j.get(`/api/trocas?uid=${uid}`)).json.dele, dele, 'sair e voltar não sorteia outra'); eq((await j.get('/api/trocas?uid=nao-tenho')).status, 409, 'carta que não tenho')
+  assert(Array.isArray((await j.get('/api/trocas')).json.presas), 'sem uid, continua devolvendo as cartas presas')
+  // outra rara, que o servidor antigo aceitava por ser da mesma raridade
+  const outra = ['xadrez_rei', 'xadrez_cavalo', 'xadrez_torre'].find((x) => x !== dele)
+  const a = await j.post('/api/trocas', { uid, dele: outra }); ok200(a, 'troca')
+  // nos 15 minutos depois da virada do dia (UTC) a carta de ontem ainda vale: aí o pedido pode coincidir com ela
+  if (Date.now() % (24 * H) > 16 * MINUTO) eq(a.json.carta.cardId, dele, 'veio a da mesa, não a pedida'); else assert(a.json.carta.cardId !== 'xadrez_bispo', 'virada do dia')
+  const b = await j.post('/api/trocas', { uid, dele: outra }); ok200(b, 'repetida'); eq([b.json.carta.uid, b.json.carta.cardId], [a.json.carta.uid, a.json.carta.cardId], 'a mesma carta')
+  const i = await inv(j.id); eq([i.some((c) => c.uid === uid), i.filter((c) => c.uid === a.json.carta.uid).length], [false, 1], 'no save')
+  eq((await j.get(`/api/trocas?uid=${uid}`)).status, 409, 'a carta trocada não tem mais oferta')
+  // mais três cartas, cada uma pedindo outra rara: nem a carta que estaria na mesa ontem vale fora da virada do dia
+  for (const n of [1, 2, 3]) {
+    const u = `tr${n}-${sfx}`
+    await q("UPDATE player_saves SET data = jsonb_set(data, '{inventory}', $2::jsonb || coalesce(data->'inventory', '[]'::jsonb)) WHERE player_id = $1", [j.id, JSON.stringify([carta(u, 'xadrez_bispo')])])
+    const of = (await j.get(`/api/trocas?uid=${u}`)).json.dele, pedida = ['xadrez_rei', 'xadrez_cavalo', 'xadrez_torre'].filter((c) => c !== of)[n % 2]
+    const r = await j.post('/api/trocas', { uid: u, dele: pedida }); ok200(r, `troca ${n}`)
+    if (Date.now() % (24 * H) > 16 * MINUTO) eq(r.json.carta.cardId, of, `troca ${n}: veio a da mesa, não a pedida`)
+  }
+})
+await test('ranking de Cartas não conta o que veio da Sala de Trocas', async () => {
+  const [c] = await q("SELECT count(*) FILTER (WHERE idem_key LIKE 'troca:%')::int AS trocas, count(*) FILTER (WHERE coalesce(idem_key, '') NOT LIKE 'troca:%')::int AS ganhas FROM card_deliveries WHERE player_id = $1", [j.id])
+  assert(c.trocas >= 2 && c.ganhas >= 1, `a conta tem trocas e cartas ganhas: ${JSON.stringify(c)}`)
+  // conta de teste não entra no Ranking: sai da lista de teste só para esta consulta
+  await q('UPDATE players SET is_test = false WHERE id = $1', [j.id])
+  try {
+    const r = await j.get('/api/ranking'); ok200(r, 'ranking')
+    if (!r.json.temporada) return console.log('     (sem Temporada aberta neste banco: não deu para conferir)')
+    eq(r.json.listas.cartas.eu?.v, c.ganhas, 'só as cartas ganhas')
+  } finally { await q('UPDATE players SET is_test = true WHERE id = $1', [j.id]) }
+})
+
 await db.end()
 console.log(`\nSave: ${passed} ok, ${failures.length} falha(s)${failures.length ? ': ' + failures.join(' | ') : ''}`)
 process.exit(failures.length ? 1 : 0)

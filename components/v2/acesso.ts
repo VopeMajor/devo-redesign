@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react'
 import { STARTER_APPS, useDevo } from '@/components/devo/state/devo-store'
-import { isSistema, SISTEMAS as SISTEMAS_JOGO } from '@/components/devo/progressao/sistemas'
+import { isSistema, SISTEMAS as SISTEMAS_JOGO } from '@/components/devo/progressao/sistemas-ids'
 import { useAcesso as useAcessoSistemas } from '@/components/devo/progressao/use-acesso'
 import type { AppId } from '@/lib/devo/types'
 

@@ -56,7 +56,9 @@
   function estado(el, { titulo, k, texto, tipo, refaz, selo }) {
     const id = tipo === 'trancado' && window.CER && CER.id(titulo); el.classList.remove('ce-tranca'); if (id) { el.classList.remove('cd-estado'); CER.trancado(el, id, { motivo: texto }); return }   // trancado é a porta com cadeado (cerimonia.js)
     el.classList.add('cd-estado');
-    el.innerHTML = `<section class="sis-janela cd-porta ${tipo}" aria-labelledby="cdEt">${LUZ}<i class="cd-selo" aria-hidden="true">${tipo === 'trancado' ? '<img src="/v3/img-carta/cadeado.webp" alt="">' : ''}</i>${selo ? `<img class="cd-fig" src="${selo}" alt="">` : ''}<p class="k" role="${tipo === 'erro' ? 'alert' : 'status'}">${k}</p><h2 id="cdEt">${titulo}</h2><div class="sis-div" aria-hidden="true"></div>${texto ? `<p>${texto}</p>` : ''}${refaz ? '<div class="botoes"><button type="button" class="bt sim"><span>Tentar de novo</span></button></div>' : ''}</section>`;
+    el.innerHTML = `<section class="sis-janela cd-porta ${tipo}" aria-labelledby="cdEt">${LUZ}<i class="cd-selo" aria-hidden="true">${tipo === 'trancado' ? '<img src="/v3/img-carta/cadeado.webp" alt="">' : ''}</i>${selo ? `<img class="cd-fig" src="${selo}" alt="" onerror="this.remove()">` : ''}<p class="k" role="${tipo === 'erro' ? 'alert' : 'status'}">${k}</p><h2 id="cdEt">${titulo}</h2><div class="sis-div" aria-hidden="true"></div>${texto ? `<p>${texto}</p>` : ''}${refaz ? '<div class="botoes"><button type="button" class="bt sim"><span>Tentar de novo</span></button></div>' : ''}</section>`;
+    // sem rede o aro do emblema (imagem) pode não chegar: no erro, entra o emblema de alerta que já vem embutido (orn.js)
+    if (tipo === 'erro') { const aro = el.querySelector('.cd-selo'), im = new Image(); im.onerror = () => { if (aro.isConnected) { aro.classList.add('sem-aro'); aro.innerHTML = SIS_ORN.alerta } }; im.src = '/v3/img-carta/aro.webp' }
     const b = el.querySelector('.bt'); if (b) b.onclick = () => { SOM.tocar('toque'); refaz() };
   }
 

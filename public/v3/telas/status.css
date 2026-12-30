@@ -357,3 +357,11 @@ html.com-veu .t-status .palco *,html.com-veu .t-status .palco *::before,html.com
 .st-ritos{margin-top:16px;text-align:left}.st-ritos h3{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--texto2);text-transform:uppercase}
 .st-ritos ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.st-ritos li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 12px;border-left:2px solid var(--ouro);background:linear-gradient(90deg,var(--fio-fraco),transparent)}
 .st-ritos li.mal{border-left-color:var(--carmim)}.st-ritos b{font-family:var(--serifa);font-size:15px;font-weight:700}.st-ritos li.mal b{color:var(--carmim-txt)}.st-ritos span{flex:none;font-size:13px;color:var(--texto2);font-variant-numeric:tabular-nums}
+/* computador baixo (notebook 1366x768 e menores): a ficha inteira, com os três botões do pé, cabe sem rolar */
+@media (min-width:1001px) and (max-height:779px){.t-status{padding-top:16px}}
+@media (min-width:1001px) and (max-height:700px){
+  .t-status{padding-top:2px}
+  :where(.t-status) .ficha{padding:10px 48px 8px}
+  :where(.t-status) .ficha .corpo{gap:3px}
+  :where(.t-status) .virtudes li{min-height:24px;padding-top:1px;padding-bottom:1px}
+}

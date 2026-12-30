@@ -173,6 +173,30 @@ await test('raridade: quantidade errada e raridade errada são recusadas sem tir
   assert(inv.length === 18, `inventário intacto (${inv.length})`)
 })
 
+await test('raridade sem carta cadastrada (Lendária): recusa com 409, sem tirar cartas, sem cobrar e sem ocupar a mesa', async () => {
+  // só dá para simular enquanto não houver Lendária que saia em sorteio (as do código não têm; a Mesa pode criar uma)
+  const [{ n: tem }] = await q("SELECT count(*)::int AS n FROM cartas_criadas WHERE raridade = 'lendaria' AND publicada_em IS NOT NULL AND sorteio").catch(() => [{ n: 0 }])
+  if (tem) return console.log('     (este banco tem carta Lendária criada na Mesa: não deu para simular)')
+  const uids = Array.from({ length: 20 }, (_, i) => `b-ur${i}`)
+  const antes = await inventario(B.id)
+  const t0 = await timer(B.id)
+  await q("UPDATE player_saves SET data = jsonb_set(data, '{inventory}', $2::jsonb) WHERE player_id = $1", [B.id, JSON.stringify([...antes, ...uids.map((uid) => ({ uid, cardId: 'xadrez_rainha', origin: 'teste', acquiredAt: now }))])])
+  try {
+    const r = await B.casa('confeccao.iniciar', { modo: 'raridade', alvo: 'lendaria', uids, idem: `lend-${sfx}` })
+    assert(r.status === 409 && /Nada foi gasto/.test(r.json?.error ?? ''), `Lendária sem carta deveria ser 409 (veio ${r.status} ${r.text.slice(0, 200)})`)
+    const inv = await inventario(B.id)
+    assert(inv.length === antes.length + 20 && uids.every((u) => inv.some((c) => c.uid === u)), `as 20 Ultra Raras continuam na mão (${inv.length})`)
+    assert((await timer(B.id)) === t0, 'Tempo não foi cobrado')
+    const [{ n }] = await q('SELECT count(*)::int AS n FROM confeccao_tentativas WHERE player_id = $1', [B.id])
+    assert(n === 0, `nenhuma tentativa aberta (veio ${n})`)
+    // as raridades que têm carta continuam valendo: a mesma conta, com a receita errada, cai na regra de sempre (400), não nesta
+    const r2 = await B.casa('confeccao.iniciar', { modo: 'raridade', alvo: 'ultra_rara', uids: uids.slice(0, 15) })
+    assert(r2.status === 400, `Ultra Rara pede 15 Raras: 400 pela receita, não 409 (veio ${r2.status} ${r2.text.slice(0, 200)})`)
+  } finally {
+    await q("UPDATE player_saves SET data = jsonb_set(data, '{inventory}', $2::jsonb) WHERE player_id = $1", [B.id, JSON.stringify(antes)])
+  }
+})
+
 let t1
 await test('5 comuns → tentativa: cartas saem do save, Tempo debitado, save antigo não devolve', async () => {
   const antes = await timer(A.id)

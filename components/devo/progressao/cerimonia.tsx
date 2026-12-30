@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import { playSfx } from '@/lib/devo/audio'
 import { Stamp } from '../kit/stamp'
-import type { SistemaDef } from './sistemas'
+import type { SistemaDef } from './sistemas-ids'
 
 /**
  * Cerimônia de desbloqueio dos sistemas novos (mesmo padrão da revelação da Sala de Jogos — ArcadeUnlock):

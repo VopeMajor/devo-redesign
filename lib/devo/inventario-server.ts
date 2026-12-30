@@ -192,7 +192,7 @@ export async function pulsoParado(playerId: string, q: Queryable = pool) {
 
 /**
  * Pulso zerado há horas: o crédito somaria a um fim que já passou e sumiria. Repõe o atraso, para o que vem a seguir contar
- * de agora. Devolve se estava zerado. Chamar antes do crédito, na mesma transação; não é ganho para o Ranking.
+ * de agora. Devolve se estava zerado. Todo crédito passa por aqui (`creditMinutes`, `creditTime`); não é ganho para o Ranking.
  */
 export async function religaPulso(playerId: string, q: Queryable) {
   if (await pulsoParado(playerId, q)) return false
@@ -212,6 +212,7 @@ export async function religaPulso(playerId: string, q: Queryable) {
 export async function creditMinutes(playerId: string, minutes: number, q: Queryable = pool, ganho = Math.max(0, minutes)) {
   const ms = Math.round(minutes * 60_000)
   if (!ms) return
+  if (ms > 0) await religaPulso(playerId, q)
   await run(q, 'INSERT INTO arcade_profiles (player_id) VALUES ($1) ON CONFLICT DO NOTHING', [playerId])
   await run(q, 'UPDATE arcade_profiles SET time_pending_ms = time_pending_ms + $2 WHERE player_id = $1', [playerId, ms])
   await anotaTempo(q, playerId, ganho * 60_000)

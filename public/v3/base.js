@@ -181,6 +181,18 @@
   const SOM_TELA = { cartas: 'baralho', arcanos: 'rolar', poco: 'desce' };
   const NOMES = { pulso: ['O pulso', 'Pulso'], perfil: ['O perfil', 'Perfil'], mesa: ['A mesa', 'Equipe'], inicio: ['O núcleo', 'Início'], status: ['A ficha', 'Status'], cartas: ['O compêndio', 'Cartas'], arcanos: ['A roda', 'Arcanos'], poco: ['O abismo', 'Poço'], mensagens: ['O canal', 'Mensagens'], casa: ['A planta', 'Casa'], oficina: ['A bancada', 'Oficina', 'Casa'], votos: ['O tribunal', 'Deadly Votes', 'Votos'], calendario: ['O almanaque', 'Calendário'], inventario: ['A mochila', 'Inventário'], ajustes: ['A engrenagem', 'Ajustes'], trocas: ['A ala das portas', 'Sala de Trocas', 'Trocas'], torres: ['O céu da cidade', 'Torres de Ruptura', 'Torres'], corporacoes: ['O registro', 'Corporações'], salao: ['O teatro', 'Salão das Máscaras', 'Salão'], jogos: ['A mesa', 'Sala de Jogos', 'Jogos'], conflito: ['Temporada', 'Evento de Conflito'], ranking: ['Temporada', 'Ranking da Temporada', 'Ranking'] };
   let atual = null, telaEl = null, saida = null, irFoco = false;
+  /* folhas de estilo por tela: o quadro traz as de todas as telas, e com todas valendo cada abertura refazia o estilo contra as regras das outras.
+     As que têm data-tela (mapa em lib/devo/v3-quadro.ts) só valem nas telas listadas; fora delas ficam com media="not all": baixadas e no mesmo
+     lugar da cascata, só não entram na conta. Liga antes de montar a tela; desliga 4 s depois, com a anterior fora do quadro e sem janela nem aviso aberto.
+     /v3?folhas=todas deixa tudo ligado, como era (para comparar ou desfazer). */
+  const FOLHAS = /[?&]folhas=todas/.test(location.search) ? [] : [...document.querySelectorAll('link[rel=stylesheet][data-tela]')].map(l => [l, l.dataset.tela.split(' ')]); let tFolhas = 0;
+  const folhaServe = (ts, t) => ts.includes(t) || (ts.includes('@chamada') && !!(window.PONTE && PONTE.d && PONTE.d.chamada));
+  const folhasLiga = t => FOLHAS.forEach(([l, ts]) => { if (l.media && folhaServe(ts, t)) l.media = '' });
+  const folhasSolta = () => FOLHAS.forEach(([l, ts]) => { if (!l.media && !folhaServe(ts, atual)) l.media = 'not all' });
+  function folhas(nome, ja) {
+    folhasLiga(nome); clearTimeout(tFolhas); if (ja) return folhasSolta();
+    const espera = () => { tFolhas = setTimeout(() => { if (document.querySelectorAll('#miolo>.tela').length > 1 || document.querySelector('#toasts>*,.veu,.cd-sobre,.pf-quadro')) return espera(); window.requestIdleCallback ? requestIdleCallback(folhasSolta, { timeout: 1500 }) : folhasSolta() }, 4000) }; espera();   // 4 s: uma janela que a tela anterior ainda abrir (resposta atrasada) acha o estilo dela
+  }
   function vai(nome, primeira) {
     // o Pulso é uma janela do Status: abre lá, e o endereço fica no Status
     if (nome === 'pulso') { history.replaceState(null, '', '#status'); SIS.pedePulso = true; if (atual === 'status') { document.dispatchEvent(new CustomEvent('pulso')); return } nome = 'status' }
@@ -192,7 +204,7 @@
     const tinhaFoco = telaEl && telaEl.contains(document.activeElement);
     inerte(false); document.querySelectorAll(".veu").forEach(n => n.remove()); PILHA.length = 0;
     if (telaEl) { const v = telaEl; v.classList.remove('entra'); v.classList.add('sai'); saida && saida(); setTimeout(() => v.remove(), calmo.matches ? 0 : 340) }
-    atual = nome; document.body.dataset.tela = nome;
+    const semTela = !telaEl; atual = nome; document.body.dataset.tela = nome; folhas(nome, semTela);
     const el = document.createElement('section'); el.className = 'tela t-' + nome + (primeira ? '' : ' entra'); el.setAttribute('aria-label', NOMES[nome][1]); el.tabIndex = -1;
     el.addEventListener('animationend', e => { if (e.target === el) el.classList.remove('entra') });   // o recorte da entrada não fica preso no fundo inteiro da tela
     $('#tituloK').textContent = NOMES[nome][1].toUpperCase(); $('#tituloN').textContent = NOMES[nome][0];   // antes de montar: a tela pode pôr o título dela
@@ -217,12 +229,25 @@
     telaEl.getAnimations({ subtree: true }).forEach(a => { try { if (a.effect.target.closest('[data-estreia]')) return; if (a.effect.getComputedTiming().endTime !== Infinity) a.finish() } catch {} });   // refeita: nada entra de novo
     if (dentro) ((id && document.getElementById(id)) || (hr && telaEl.querySelector(`[href="${hr}"]`)) || (kf && telaEl.querySelector(kf)) || telaEl.querySelector('h1')).focus({ preventScroll: true });
   }
-  document.addEventListener('ponte', () => { SOM.poe(PONTE.d.som); document.dispatchEvent(new CustomEvent('som')); pintaEu(); pintaRosto(); pintaTempo(); document.dispatchEvent(new CustomEvent('tempo')); refaz() });
+  document.addEventListener('ponte', () => { if (atual) folhasLiga(atual); SOM.poe(PONTE.d.som); document.dispatchEvent(new CustomEvent('som')); pintaEu(); pintaRosto(); pintaTempo(); document.dispatchEvent(new CustomEvent('tempo')); refaz() });
   const pintaEu = () => { const n = $('.barra .nome'); if (n) n.innerHTML = `<span>${EST.nome}</span>${EST.estagioTx ? ` <small>${EST.estagioTx}</small>` : ''}` };
   let rostoV = 0; const SEM_FOTO = '<svg class="sem-foto" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="44" r="22"/><path d="M14 120c0-28 20-46 46-46s46 18 46 46z" opacity=".8"/></svg>';
   function pintaRosto() { const r = $('#rostoEu'); if (!r || rostoV === EST.foto) return; rostoV = EST.foto; r.innerHTML = rostoV ? `<img src="${rostoV}" alt="">` : SEM_FOTO; const i = r.querySelector('img'); if (i) i.onerror = () => { r.innerHTML = SEM_FOTO } }
   /* o mini perfil abre por cima de tudo, numa página dele (app/v3/perfil): o meu, com as peças, ou o cartão de alguém (pid) */
   let pfV = null;
+  /* a rede voltou, ou a pessoa voltou à página: a tela que ficou no erro de carga tenta de novo sozinha, uma vez por volta. Só toca nos botões que
+     releem a tela (nenhum que gaste: o do Poço fica de fora), e só sem janela por cima e sem ninguém escrevendo. */
+  const DE_NOVO = '.cd-porta.erro .bt.sim,#toDeNovo,#ivRefaz,#clDeNovo,#ckDeNovo,#ptR,#stRefaz'; let tVolta = 0, ultVolta = 0;
+  function voltou() {
+    clearTimeout(tVolta); tVolta = setTimeout(() => {
+      if (!telaEl || navigator.onLine === false || document.hidden || Date.now() - ultVolta < 4000) return;
+      if (SIS.segura || pfV || document.querySelector('.veu,.intro,.dk-m,.painel-sis,.cd-sobre')) return;
+      const f = document.activeElement; if (f && (/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) || f.isContentEditable)) return;
+      const b = [...telaEl.querySelectorAll(DE_NOVO)].find(n => !n.disabled && n.getClientRects().length); if (!b) return;
+      ultVolta = Date.now(); b.click();
+    }, 900);
+  }
+  addEventListener('online', voltou); document.addEventListener('visibilitychange', () => { if (!document.hidden) voltou() });
   function perfil(pid = '') {
     if (pfV) return; const volta = document.activeElement, cobria = !!document.querySelector('.veu:not(.sai) .jan:not([hidden]),.veu:not(.sai) [role=dialog]'), v = pfV = document.createElement('iframe'); let foi = false, tira; const cv = window.CD && volta && volta !== document.body ? CD.chave(volta) : '';   // se a lista se refizer com o cartão aberto, o foco volta ao mesmo lugar
     v.className = 'pf-quadro'; v.title = pid ? 'Perfil de jogador' : 'O seu perfil'; v.src = `/v3/perfil?tema=${document.documentElement.dataset.tema}${pid ? `&pid=${encodeURIComponent(pid)}` : ''}`;

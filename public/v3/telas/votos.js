@@ -52,10 +52,10 @@
         CD.estado(el, { titulo: 'Deadly Votes', ...(d.votosErro ? { k: 'O tribunal não respondeu', texto: d.votosErro, tipo: 'erro', refaz: async () => { CD.estado(el, { titulo: 'Deadly Votes', k: 'Abrindo os casos…', tipo: 'carregando' }); await PONTE.recarrega('votos'); SIS.refaz(true) } } : { k: 'Abrindo os casos…', tipo: 'carregando' }) });
         return () => {};
       }
-      const cel = matchMedia('(max-width:760px)'), altos = [matchMedia('(min-height:800px)'), matchMedia('(min-height:700px)')];
+      const cel = matchMedia('(max-width:760px)'), altos = [matchMedia('(min-height:800px)'), matchMedia('(min-height:700px)')], altosPc = [matchMedia('(min-height:860px)'), matchMedia('(min-height:780px)')];   // computador baixo: menos casos por página, para a janela (e os botões do caso) caber sem rolar
       let CASOS = PONTE.votos(), vivo = true, tic = null, veu = null, indo = false; const T = [], depois = (f, ms) => T.push(setTimeout(f, ms));
       const abertos = () => CASOS.filter(c => ABERTOS.includes(c.st)), arquivo = () => CASOS.filter(c => !ABERTOS.includes(c.st)), caso = () => abertos().find(c => c.id === selId) || abertos()[0] || null;
-      const porPag = () => cel.matches ? (altos[0].matches ? 5 : altos[1].matches ? 4 : 3) : 5;
+      const porPag = () => cel.matches ? (altos[0].matches ? 5 : altos[1].matches ? 4 : 3) : altosPc[0].matches ? 5 : altosPc[1].matches ? 4 : 3;
       selId = caso()?.id ?? null;
 
       el.innerHTML = `
@@ -290,11 +290,11 @@
       }
 
       pintaAbertos(); pintaCaso(); pintaArquivo();
-      const re = () => { pintaArquivo(); pintaCaso() }; [cel, ...altos].forEach(m => m.addEventListener('change', re));
+      const re = () => { pintaArquivo(); pintaCaso() }; [cel, ...altos, ...altosPc].forEach(m => m.addEventListener('change', re));
       const volta = () => PONTE.recarrega('votos'); document.addEventListener('ponte-volta', volta); volta();
       // veio do Início para se inscrever num caso com peso: a escolha já abre
       if (SIS.pedeVoto) { const c = CASOS.find(x => x.id === SIS.pedeVoto); SIS.pedeVoto = null; if (c && podeEntrar(c)) { selId = c.id; pintaAbertos(); pintaCaso(); depois(() => { if (vivo && !veu) escolher(c, $('#dvEntra')) }, SIS.calmo.matches ? 60 : 620) } }
-      return () => { vivo = false; clearInterval(tic); T.forEach(clearTimeout); fechaJa(); PG.solta(); [cel, ...altos].forEach(m => m.removeEventListener('change', re)); document.removeEventListener('ponte-volta', volta) };
+      return () => { vivo = false; clearInterval(tic); T.forEach(clearTimeout); fechaJa(); PG.solta(); [cel, ...altos, ...altosPc].forEach(m => m.removeEventListener('change', re)); document.removeEventListener('ponte-volta', volta) };
     }
   };
 })();

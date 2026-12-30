@@ -594,3 +594,5 @@ html.com-veu :is(.of-fundo i,.of-mesa .pronta),html.com-veu .of-bancada::before,
 /* celular deitado e tablet estreito: a bancada em cima, as cartas embaixo */
 @media (min-width:761px) and (max-width:1000px){.of-topo{gap:6px}.of-volta,.of-como{font-size:0;letter-spacing:0;padding:0;justify-content:center;flex:none}.of-abas button{padding:0 14px}.of-painel:is(.p-confeccao,.p-pacotes,.p-historico){grid-template-columns:minmax(0,1fr);height:auto;min-height:0}.of-painel:is(.p-confeccao,.p-pacotes,.p-historico)>section{height:560px;min-width:0}}
 .of-rito{display:block;margin-top:2px;font-size:12px;font-weight:600;line-height:1.2;color:var(--texto2);white-space:nowrap}
+/* celular: "Combinação" ganha largura e "Receitas exatas" quebra em duas linhas, como as outras abas */
+@media (max-width:760px){.of-alvos{grid-template-columns:1fr .86fr 1.1fr 1.1fr 1.4fr}.of-alvos button:last-child small{white-space:normal}}

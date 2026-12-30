@@ -1,5 +1,7 @@
 import 'server-only'
+import { createHmac } from 'node:crypto'
 import type { PoolClient } from 'pg'
+import { pool } from '@/lib/db'
 import { KIT_INICIAL, ORIGEM_KIT, semKitAntigo, trocaveisPor } from './cards'
 import { uidsNaConfeccao } from './casa-server'
 import { uidsTransferidos } from './corporacoes-server'
@@ -77,8 +79,32 @@ export async function gravaSave(playerId: string, data: SaveData) {
 }
 
 /**
+ * A carta que o negociante traz para esta carta, hoje. Sai de uma conta com a chave do servidor: o aparelho não escolhe nem
+ * sorteia de novo entrando e saindo da sala. Muda a cada dia.
+ */
+function daMesa(playerId: string, uid: string, cardId: string, dia: number) {
+  const podem = trocaveisPor(cardId)
+  if (!podem.length) return null
+  const n = createHmac('sha256', process.env.BETTER_AUTH_SECRET ?? 'devo').update(`troca:${playerId}:${uid}:${dia}`).digest().readUInt32BE(0)
+  return podem[n % podem.length].id
+}
+const DIA_MS = 86_400_000
+const hoje = () => Math.floor(Date.now() / DIA_MS)
+/** Só logo depois da virada a carta de ontem ainda pode estar na mesa; fora disso, aceitá-la deixaria escolher entre duas. */
+const VIRADA_MS = 15 * 60_000
+
+/** O negociante sentou: a carta que ele põe virada na mesa. */
+export async function ofertaDaTroca(playerId: string, uid: string): Promise<string> {
+  const [s] = await run<{ id: string | null }>(pool, "SELECT x->>'cardId' AS id FROM player_saves, jsonb_array_elements(data->'inventory') x WHERE player_id = $1 AND x->>'uid' = $2 LIMIT 1", [playerId, uid])
+  if (!s?.id) throw new RecordError('Esta carta não está mais com você.', 409)
+  const id = daMesa(playerId, uid, s.id, hoje())
+  if (!id) throw new RecordError('Não existe outra carta desta raridade para trocar.', 409)
+  return id
+}
+
+/**
  * Sala de Trocas: fecha a troca. A carta da pessoa sai do save e a da mesa entra, na mesma transação. `dele` é a carta que estava
- * virada na mesa; precisa ser da mesma raridade. Repetir o pedido devolve a mesma carta.
+ * virada na mesa; só vale se foi a que o servidor pôs lá (hoje ou, nos 15 minutos depois da virada do dia, ontem). Repetir o pedido devolve a mesma carta.
  */
 export async function fechaTroca(playerId: string, input: { uid?: unknown; dele?: unknown }): Promise<OwnedCard> {
   const uid = typeof input.uid === 'string' ? input.uid.slice(0, 80) : ''
@@ -91,9 +117,9 @@ export async function fechaTroca(playerId: string, input: { uid?: unknown; dele?
     const inv = Array.isArray(s?.inv) ? s.inv : []
     const minha = inv.find((x) => x.uid === uid)
     if (!minha) throw new RecordError('Esta carta não está mais com você.', 409)
-    const podem = trocaveisPor(minha.cardId)
-    if (!podem.length) throw new RecordError('Não existe outra carta desta raridade para trocar.', 409)
-    const cardId = podem.find((x) => x.id === input.dele)?.id ?? podem[Math.floor(Math.random() * podem.length)].id
+    const naMesa = [hoje(), ...(Date.now() % DIA_MS < VIRADA_MS ? [hoje() - 1] : [])].map((d) => daMesa(playerId, uid, minha.cardId, d))
+    const cardId = naMesa.find((x) => x === input.dele) ?? naMesa[0]
+    if (!cardId) throw new RecordError('Não existe outra carta desta raridade para trocar.', 409)
     const [d] = await run<{ id: string; created_at: Date }>(
       c,
       'INSERT INTO card_deliveries (player_id, card_id, origin, ref, idem_key, claimed_at) VALUES ($1, $2, $3, $4, $5, now()) RETURNING id, created_at',

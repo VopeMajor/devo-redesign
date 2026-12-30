@@ -67,7 +67,7 @@
       const $ = s => el.querySelector(s), most = $('#mostSvg'), mostEl = $('#most'), btn = $('#girar'), dica = $('#dica'), abismo = $('#abismo'), sobe = $('#sobe'), rot = btn.querySelector('span'); const agua = POCO_AGUA(abismo);
       const calmo = () => SIS.calmo.matches;
       let D = null, fase = 'carregando', ocupado = false, vivo = true, veu = null, soltaVeu = null, cenaPedida = false, qual = null, pgC = 0;
-      let man = null, rodada = 0, acertos = 0, t0 = 0, inicio = 0, toques = [], raf = 0, tmBrilho = null, pular = null, lote = null, achado = null;
+      let man = null, rodada = 0, acertos = 0, t0 = 0, inicio = 0, firme = true, calma = 0, toques = [], raf = 0, tmBrilho = null, pular = null, lote = null, achado = null;
       let pedido = 0, morto = false;
       const T = new Set(), depois = (f, ms) => { const id = setTimeout(() => { T.delete(id); if (vivo) f() }, ms); T.add(id); return id }, espera = ms => new Promise(ok => depois(ok, ms));
       const moeda = k => D.moedas.find(m => m.key === k), totalMoedas = () => D.moedas.reduce((n, m) => n + (m.categoriaAtiva ? m.quantidade : 0), 0);
@@ -154,18 +154,21 @@
       const conta = () => { abismo.style.setProperty('--volta', acertos); $('#acertos').textContent = `${acertos}/${man?.rodadas.length ?? 5}` };
       const parado = () => { man = null; acertos = 0; rodada = 0; mostEl.classList.remove('acertou', 'errou'); [...$('#rodadas').children].forEach(li => delete li.dataset.r); most.innerHTML = mostradorSvg(PARADO); conta(); pintaRodadas() };
       parado();
+      let baixou = 0;
       async function gira() {
         if (D.aberto.estado === 'girando') return desce(guardado?.giro === D.aberto.id ? guardado.toques : []);
         ocupado = true; pedido++; btn.setAttribute('aria-disabled', 'true'); rot.textContent = 'Um instante…';
         const r = await faz({ action: 'manivela.iniciar', lento: calmo() }); if (!vivo) return; ocupado = false; if (!r.ok) return falha(r.erro);
         parado(); SIS.segura = true; D.aberto.estado = 'girando'; man = r.params; toques = []; fase = 'girando'; pintaBotao(); rot.textContent = 'Agora!'; btn.removeAttribute('aria-disabled'); diz(`Toque no dourado${man.lento ? ', o ponteiro está mais lento' : ''}. Se preferir, solte: o balde desce com os acertos que você tiver.`);
-        conta(); most.innerHTML = mostradorSvg(man.rodadas[0]); inicio = 0; pintaRodadas(); btn.focus({ preventScroll: true }); t0 = performance.now(); raf = requestAnimationFrame(laco);
+        conta(); most.innerHTML = mostradorSvg(man.rodadas[0]); inicio = 0; pintaRodadas(); btn.focus({ preventScroll: true }); t0 = performance.now(); firme = false; calma = baixou; raf = requestAnimationFrame(laco);
       }
       function laco() {
         if (fase !== 'girando' || !vivo) return; const r = man.rodadas[rodada], ms = performance.now() - t0 - inicio;
         if (ms > man.rodadaMaxMs) return larga('escapou'); most.querySelector('.ponteiro').setAttribute('transform', `rotate(${grau(ponteiro(r, ms)).toFixed(2)} 75 75)`); raf = requestAnimationFrame(laco);
       }
       function bate(ts) {
+        // o botão acabou de trocar de papel: toques de quem insistia em "Girar" não contam; a manivela só vale depois de meio segundo de dedo quieto
+        if (!firme) { const n = performance.now(); if (n - calma < 500) { calma = n; t0 = n; return } firme = true }
         const agora = Math.round((ts && Math.abs(performance.now() - ts) < 400 ? ts : performance.now()) - t0), ms = agora - inicio; if (ms < (rodada ? 150 : 250)) return;   // o mesmo toque não conta duas vezes
         const r = man.rodadas[rodada], ok = Math.abs(ponteiro(r, ms) - r.centro) <= r.janela / 2; toques.push(agora);
         const li = $('#rodadas').children[rodada]; li.dataset.r = ok ? 'sim' : 'nao';
@@ -292,7 +295,6 @@ ${L.erro ? `<p class="erro-ec" role="alert">${L.erro}</p>` : ''}<p class="po-peq
         if (fase === 'vazio') { if (!D.giroGratis.disponivel) return moedas(btn); if (await lanca({ gratis: true })) gira(); return }
         if (fase === 'moeda') return gira(); if (fase === 'cheio') desce(null);
       }
-      let baixou = 0;
       btn.addEventListener('pointerdown', e => { baixou = performance.now(); if (fase === 'girando') { e.preventDefault(); bate(e.timeStamp) } else if (fase === 'descendo') pular?.() });
       btn.addEventListener('keydown', e => { if (e.key !== ' ' && e.key !== 'Enter') return; if (fase === 'girando') { e.preventDefault(); baixou = performance.now(); if (!e.repeat) bate(e.timeStamp) } else if (fase === 'descendo') { e.preventDefault(); if (!e.repeat) pular?.() } else if (e.repeat) e.preventDefault() });
       let faseNoToque = null; btn.addEventListener('pointerdown', () => { faseNoToque = fase }, true);

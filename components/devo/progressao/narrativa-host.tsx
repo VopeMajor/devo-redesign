@@ -7,7 +7,7 @@ import { useMediaQuery } from '../hooks'
 import { GlyphArrow } from '../kit/glyphs'
 import { useDevo } from '../state/devo-store'
 import { CerimoniaDesbloqueio } from './cerimonia'
-import { SISTEMAS, type SistemaDef } from './sistemas'
+import { SISTEMAS, type SistemaDef } from './sistemas-ids'
 import { AcessoProvider, useAcesso } from './use-acesso'
 
 /**

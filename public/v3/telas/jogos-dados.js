@@ -33,7 +33,7 @@ let dif = 0;   // o relógio que vale é o do servidor
 const AG = () => Date.now() + dif;
 const status = (e, now = AG()) => e.cancelada ? 'CANCELLED' : now < e.abre ? 'UPCOMING' : now < e.fecha ? 'REGISTRATION' : now < e.ini ? 'LOCKED' : now < e.fim ? 'LIVE' : 'FINISHED';
 const patente = p => { let i = 0; while (i + 1 < PATENTES.length && p >= PATENTES[i + 1].min) i++; return i };
-const ST = { open: 'aberta', won: 'ganhou', lost: 'perdeu' };
+const ST = { open: 'aberta', won: 'ganhou', lost: 'perdeu', returned: 'voltou' };
 const duelo = x => ({ id: x.id, k: x.slot, venceu: x.winner, l: x.sides.map(s => ({ nome: s.name, pid: s.pid, ap: s.bettors, pct: s.pct, vit: s.wins, eu: s.isMe, odd: s.odds })), meu: x.myBet && { em: x.myBet.pick, v: x.myBet.amount, odd: x.myBet.odds, st: ST[x.myBet.status] || 'aberta', pago: x.myBet.payout } });
 function LE({ d, b, c }) {
   dif = d.serverNow - Date.now();

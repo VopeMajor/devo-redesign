@@ -46,10 +46,10 @@ export const CARTAO_PADRAO: CartaoPerfil = {
 
 const inteiro = (v: unknown, min: number, max: number, padrao: number) => (typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max ? v : padrao)
 const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {})
-/** Sem caracteres de controle nem os que invertem ou escondem texto. */
+/** Sem caracteres de controle, sem os que invertem ou escondem texto e sem meio emoji (o banco recusa a metade solta). */
 const limpo = (v: unknown, max: number, linhas = 1) => {
   if (typeof v !== 'string') return ''
-  const t = v.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '')
+  const t = v.replace(/\r\n?/g, '\n').replace(/\p{Cs}/gu, '').replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '')
   const l = t.split('\n').map((x) => x.trimEnd())
   return [...(linhas === 1 ? l.join(' ') : [...l.slice(0, linhas - 1), l.slice(linhas - 1).join(' ')].join('\n')).replace(/^\n+|\s+$/g, '')].slice(0, max).join('')
 }

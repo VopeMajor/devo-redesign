@@ -131,6 +131,9 @@ export function receitaDe(receitas: Receita[], cardIds: string[]): Receita | nul
 }
 
 /** Pool do sorteio por raridade: cartas da raridade pedida (cai para a mais próxima abaixo se vazia). */
+/** Existe carta desta raridade para sair da oficina? Sem nenhuma, fabricar entregaria uma menor. */
+export const temDaRaridade = (r: Rarity) => cartasDeSorteio().some((c) => c.rarity === r)
+
 export function poolDaRaridade(r: Rarity): string[] {
   const exatas = cartasDeSorteio().filter((c) => c.rarity === r).map((c) => c.id)
   if (exatas.length) return exatas

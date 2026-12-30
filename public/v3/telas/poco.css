@@ -336,3 +336,12 @@ html[data-tema="claro"] .t-poco{--po-f:url(../img-poco/poco-c.webp);--po-r:url(.
 
 /* a água, os respingos e os fios de luz (telas/poco-agua.js): um desenho atrás do balde, outro na frente */
 .t-poco .poco-arte .agua{left:calc(500*var(--u));top:calc(130*var(--u));width:calc(1080*var(--u));height:calc(930*var(--u))}
+/* computador baixo (notebook 1366x768 e menores): o poço encolhe com a altura e Moedas e Balde aparecem sem rolar */
+@media (min-width:1301px) and (max-height:779px){.t-poco .abismo{--pw:clamp(400px,calc((100vh - 415px)*1.667),560px)}}
+@media (min-width:761px) and (max-height:700px) and (min-height:521px){
+  .t-poco .abismo{--pw:clamp(400px,calc((100vh - 425px)*1.667),560px)}
+  :where(.t-poco) .fundo-lista.sis-janela,:where(.t-poco) .giros.sis-janela{margin-top:0}
+  :where(.t-poco) .mostrador{width:116px;height:116px}
+  :where(.t-poco) .mostrador .leit b{font-size:21px}
+  :where(.t-poco) .mostrador .leit small{letter-spacing:.14em}
+}

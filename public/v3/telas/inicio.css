@@ -492,3 +492,5 @@ html[data-tema="claro"] .t-inicio .cartaz{background:linear-gradient(180deg,#fff
 @media (max-width:380px){.t-inicio .nav .nav-evs a.nav-ev.rk svg{width:24px;height:24px}}
 /* o Devo continua no Início depois da inscrição: o botão vira ligação para o caso ou para o grupo */
 .t-inicio .lado-e.devo a.bt{display:grid;place-items:center;text-decoration:none}
+/* celular estreito (320 px): os botões de Conflito e Ranking ficam com uma linha só, inteira (o estado do Conflito segue no rótulo lido) */
+@media (max-width:340px){.t-inicio .nav .nav-evs a.nav-ev small{display:none}}

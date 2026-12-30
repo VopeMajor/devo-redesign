@@ -10,6 +10,49 @@ const cenaJs = ['ponte', 'base', 'apresenta', 'boneco', 'retrato2d', 'anima', 'q
 const noCss = (f: string) => `/v3/${f}.css?v=${V}`
 const noJs = (f: string) => `/v3/${f}.js?v=${V}`
 export const V3_CSS = css.map(noCss)
+
+/**
+ * Folhas por tela (revisão de desempenho, 30/12). O quadro baixa as 41 folhas, mas com todas valendo cada tela aberta refazia o
+ * estilo contra as regras de todas as outras. Aqui fica o mapa único: tela → folhas que ela usa ALÉM das comuns. Uma folha que
+ * não aparece em nenhuma lista vale sempre (as comuns, as janelas que abrem de qualquer lugar e qualquer folha nova que alguém
+ * esqueça de pôr aqui). O <link> continua na mesma posição, então a ordem da cascata não muda; quem liga e desliga é
+ * public/v3/base.js (vai), pelo `media`.
+ * As dependências cruzadas foram medidas no navegador (estilo calculado de cada nó, com e sem a folha) e conferidas pelas classes
+ * que cada telas/*.js escreve: o Início usa o selo de Votos e peças do Calendário; Poço e Trocas usam janelas de Votos; Trocas usa
+ * o losango de raridade do Salão; Salão e Jogos usam peças das Corporações; a Casa usa a passagem das Torres.
+ * Ficam comuns de propósito, por terem regras soltas (sem o nome da tela na frente) que valem na barra ou em outras telas:
+ * `telas/jogos` (nome na barra em tela estreita), `telas/oficina` (.fic do Início e de Votos, .g dos ícones), `telas/inventario`
+ * (cores de raridade que a Oficina lê), `telas/casa` (.legenda do Calendário, .carimbo de Votos), `telas/cartas` (compêndio),
+ * `telas/arcanos` e `telas/poco` (.giro, .ct, .veu .resultado). Na dúvida, tire a folha das listas: ela volta a valer sempre.
+ * `V3_FOLHAS_POR_TELA = false` desliga tudo de uma vez; /v3?folhas=todas faz o mesmo só para quem abre.
+ */
+export const V3_FOLHAS_POR_TELA = true
+const T = (...f: string[]) => f.map((x) => `telas/${x}`)
+const folhasDaTela: Record<string, string[]> = {
+  inicio: T('votos', 'calendario'),
+  status: T('status'),
+  votos: T('votos'),
+  mensagens: T('mensagens'),
+  calendario: T('calendario'),
+  poco: T('neblina', 'votos', 'corporacoes'),
+  trocas: T('trocas', 'votos', 'salao'),
+  corporacoes: [...T('corporacoes', 'salao'), 'perfil/gente'],
+  casa: T('torres'),
+  torres: T('torres'),
+  jogos: [...T('corporacoes', 'salao'), 'perfil/gente'],
+  salao: [...T('salao', 'corporacoes'), 'perfil/gente'],
+  conflito: T('conflito'),
+  ranking: T('ranking'),
+  ajustes: T('ajustes', 'contas'),
+  // a chamada da Melissa abre por cima de qualquer tela e usa peças das Corporações (base.js liga enquanto PONTE.d.chamada existir)
+  '@chamada': T('corporacoes'),
+}
+const porTela = new Set(Object.values(folhasDaTela).flat())
+/** Cada folha do quadro e as telas em que ela vale ('' = sempre). A Mesa (só equipe) usa peças de quase todas: liga tudo. */
+export const V3_FOLHAS = css.map((f) => ({
+  href: noCss(f),
+  telas: V3_FOLHAS_POR_TELA && porTela.has(f) ? [...Object.keys(folhasDaTela).filter((t) => folhasDaTela[t].includes(f)), 'mesa'].join(' ') : '',
+}))
 export const V3_JS = js.map(noJs)
 export const V3_CENA_CSS = cenaCss.map(noCss)
 export const V3_CENA_JS = cenaJs.map(noJs)

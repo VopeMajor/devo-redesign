@@ -2,6 +2,7 @@ import type { PoolClient } from 'pg'
 import { ateOFim, pool } from '@/lib/db'
 import { publicCargo } from '../cargos'
 import { karmaDaPartida } from '../conflito-server'
+import { religaPulso } from '../inventario-server'
 import { anotaTempo } from '../temporada-server'
 import { potencialDaPartida } from '../virtudes-server'
 import { REACTION_IDS } from './reactions'
@@ -200,9 +201,15 @@ function winProbability(a: number, b: number) {
   return 1 / (1 + 10 ** ((b - a) / 400))
 }
 
-export async function settleDuel(c: PoolClient, duelId: string, winner: string) {
+/** `jogado` = false: um dos dois não apareceu. O confronto ganha dono, mas as apostas voltam para quem apostou, sem ganho. */
+export async function settleDuel(c: PoolClient, duelId: string, winner: string, jogado = true) {
   const [d] = await q('UPDATE arcade_duels SET winner_name = $2, resolved_at = now() WHERE id = $1 AND winner_name IS NULL RETURNING id', [duelId, winner], c)
   if (!d) return
+  if (!jogado) {
+    const voltam = await q<{ player_id: string; amount: number }>("UPDATE arcade_bets SET status = 'returned', payout = amount WHERE duel_id = $1 AND status = 'open' RETURNING player_id, amount", [duelId], c)
+    for (const b of voltam) await creditTime(c, b.player_id, b.amount * MINUTE, 0)
+    return
+  }
   const payouts = await q<{ player_id: string; payout: number; amount: number }>(
     `UPDATE arcade_bets SET status = CASE WHEN pick_name = $2 THEN 'won' ELSE 'lost' END,
        payout = CASE WHEN pick_name = $2 THEN floor(amount * odds)::int ELSE 0 END
@@ -253,7 +260,7 @@ async function progressEvent(e: EventRow, now: number) {
       const [ja] = await q<{ winner_name: string | null }>('SELECT winner_name FROM arcade_duels WHERE id = $1', [d.id], c)
       if (ja?.winner_name) continue
       const winner = room?.status === 'waiting' ? room.a_name : d.a_rating >= d.b_rating ? d.a_name : d.b_name
-      await settleDuel(c, d.id, winner)
+      await settleDuel(c, d.id, winner, false)
       if (room?.status === 'waiting') await q("UPDATE arcade_rooms SET status = 'cancelled' WHERE duel_id = $1 AND status = 'waiting'", [d.id], c)
     }
     if (!pending) await q('UPDATE arcade_events SET resolved_at = now() WHERE id = $1', [e.id], c)
@@ -290,31 +297,39 @@ const BET_RESERVE_MS = 30 * MINUTE
  * recompensas) ficam num livro-caixa, entram no save aqui e vão na próxima resposta, para o relógio da tela acompanhar.
  */
 /** `ganho`: quanto disso é Tempo ganho de verdade (Ranking). Devolução não é ganho; na aposta, só o lucro. */
-export async function creditTime(c: PoolClient | undefined, playerId: string, ms: number, ganho = Math.max(0, ms)) {
+export async function creditTime(c: PoolClient | undefined, playerId: string, ms: number, ganho = Math.max(0, ms), religa = true) {
   if (!ms) return
+  if (religa && ms > 0) await religaPulso(playerId, c ?? pool)
   await q('INSERT INTO arcade_profiles (player_id) VALUES ($1) ON CONFLICT DO NOTHING', [playerId], c)
   await q('UPDATE arcade_profiles SET time_pending_ms = time_pending_ms + $2 WHERE player_id = $1', [playerId, Math.round(ms)], c)
   await anotaTempo(c ?? pool, playerId, ganho)
 }
 
 export async function drainTime(playerId: string) {
-  const [row] = await q<{ v: string }>(
-    `UPDATE arcade_profiles p SET time_pending_ms = 0
-     FROM (SELECT player_id, time_pending_ms AS v FROM arcade_profiles WHERE player_id = $1
-             AND EXISTS (SELECT 1 FROM player_saves WHERE player_id = $1 AND data ? 'timerEndsAt') FOR UPDATE) o
-     WHERE p.player_id = o.player_id AND o.v <> 0 RETURNING o.v`,
-    [playerId],
-  )
-  if (!row) return 0
-  const ms = Number(row.v)
-  if (ms) {
-    await q(
-      `UPDATE player_saves SET data = jsonb_set(data, '{timerEndsAt}', to_jsonb((data->>'timerEndsAt')::bigint + $2))
-       WHERE player_id = $1 AND data ? 'timerEndsAt'`,
-      [playerId, ms],
+  // quase toda tela passa por aqui, e quase nunca há o que entrar: só abre transação quando há
+  const [tem] = await q('SELECT 1 FROM arcade_profiles WHERE player_id = $1 AND time_pending_ms <> 0', [playerId])
+  if (!tem) return 0
+  // tudo ou nada: zerar o que falta e somar no pulso. O save é travado primeiro, na mesma ordem das cobranças
+  return tx(async (c) => {
+    const [s] = await q("SELECT 1 FROM player_saves WHERE player_id = $1 AND data ? 'timerEndsAt' FOR UPDATE", [playerId], c)
+    if (!s) return 0
+    const [row] = await q<{ v: string }>(
+      `UPDATE arcade_profiles p SET time_pending_ms = 0
+       FROM (SELECT player_id, time_pending_ms AS v FROM arcade_profiles WHERE player_id = $1 FOR UPDATE) o
+       WHERE p.player_id = o.player_id AND o.v <> 0 RETURNING o.v`,
+      [playerId],
+      c,
     )
-  }
-  return ms
+    const ms = Number(row?.v ?? 0)
+    if (ms) {
+      await q(
+        `UPDATE player_saves SET data = jsonb_set(data, '{timerEndsAt}', to_jsonb((data->>'timerEndsAt')::bigint + $2)) WHERE player_id = $1`,
+        [playerId, ms],
+        c,
+      )
+    }
+    return ms
+  })
 }
 
 async function savedTimerEndsAt(playerId: string) {
@@ -722,13 +737,17 @@ export async function placeBet(player: Player, duelId: string, pick: string, raw
   return tx(async (c) => {
     const [aberto] = await q<{ winner_name: string | null }>('SELECT winner_name FROM arcade_duels WHERE id = $1 FOR UPDATE', [duelId], c)
     if (!aberto || aberto.winner_name) throw new ArcadeError('Esse confronto já terminou.')
+    const [emJogo] = await q("SELECT 1 FROM arcade_rooms WHERE duel_id = $1 AND status IN ('active', 'finished') LIMIT 1", [duelId], c)
+    if (emJogo) throw new ArcadeError('A partida já começou. As apostas deste confronto estão fechadas.')
     const [paid] = await q<{ t: string }>(
       `UPDATE player_saves SET data = jsonb_set(data, '{timerEndsAt}', to_jsonb((data->>'timerEndsAt')::bigint - $2))
-       WHERE player_id = $1 AND (data->>'timerEndsAt')::bigint - $2 > $3 RETURNING data->>'timerEndsAt' AS t`,
+       WHERE player_id = $1 AND data->>'welcomed' = 'true' AND (data->>'timerEndsAt')::bigint - $2 > $3 RETURNING data->>'timerEndsAt' AS t`,
       [player.id, cost, Date.now() + BET_RESERVE_MS],
       c,
     )
     if (!paid) {
+      const [s] = await q<{ w: string | null }>("SELECT data->>'welcomed' AS w FROM player_saves WHERE player_id = $1", [player.id], c)
+      if (s && s.w !== 'true') throw new ArcadeError('Termine o prólogo para apostar.')
       const saved = await savedTimerEndsAt(player.id)
       throw new ArcadeError(saved ? 'Tempo insuficiente. Você precisa manter pelo menos 30 minutos depois de apostar.' : 'Seu Tempo ainda não foi sincronizado. Tente de novo em instantes.')
     }

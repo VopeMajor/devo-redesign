@@ -27,7 +27,7 @@ import { humorDito, partnerReply } from '@/lib/devo/trade-bots'
 import { QUICK_PHRASES, TRADE_PROTOCOL } from '@/lib/devo/trade-rooms'
 import { arcLabel, sortVotes } from '@/lib/devo/deadly-votes'
 import { recordAction, useDeadlyVotes } from '@/components/devo/system/use-deadly-votes'
-import { mutate as guarda } from 'swr'
+import { mutate as guarda, SWRConfig } from 'swr'
 import { arcadeKey, type BetBoard, type ChatLine, type Dashboard, type EventDetail, type MatchStart, type MiniProfile, type RoomPoll, roomToStart } from '@/lib/devo/arcade/client'
 import { GAMES, PATENTES } from '@/lib/devo/arcade/games'
 import { markStartReceived } from '@/components/devo/arcade/use-room'
@@ -53,7 +53,7 @@ import { useMuted } from '@/components/devo/hooks'
 import { useAnuncios } from '@/components/devo/os/anuncios-card'
 import { useDevoEngine } from '@/components/devo/os/use-devo-engine'
 import { AVISO_GALO_TITULO, NarrativaHost, useNarrativa } from '@/components/devo/progressao/narrativa-host'
-import { SISTEMAS } from '@/components/devo/progressao/sistemas'
+import { SISTEMA_IDS } from '@/components/devo/progressao/sistemas-ids'
 import { useAcesso } from '@/components/devo/progressao/use-acesso'
 import { abreOutra, entraConta, listaContas, temContas, tiraConta, trocaConta } from '@/lib/devo/contas-cliente'
 import { callName, DevoProvider, nextId, useDevo, postSave } from '@/components/devo/state/devo-store'
@@ -167,12 +167,24 @@ const NO_DIALOGO: Record<string, string> = { escolher: 'escolha', efeito: 'efeit
 const FASE_TROCA: Record<TradeSession['stage'], string> = { placing: 'escolhe', waiting: 'espera', negotiating: 'negocia', revealing: 'revela', done: 'feita', abandoned: 'vazia' }
 /** Quando esta página pediu alguma mudança pela última vez: o sinal do que ela mesma fez não refaz a tela em que se está. */
 let fezEm = 0
+/** A sessão venceu (um pedido voltou 401): a página avisa uma vez só e nada mais é pedido até entrar de novo. */
+let semSessao = false
+/** Saindo ou trocando de conta por vontade própria: um 401 no caminho não é sessão vencida. */
+let deSaida = false
+const aoPerderSessao = new Set<() => void>()
+function sessaoAcabou() {
+  if (semSessao || deSaida) return
+  semSessao = true
+  aoPerderSessao.forEach((f) => f())
+}
 async function comPrazo(url: string, init?: RequestInit, ms = PEDIDO_MS) {
+  if (semSessao) throw new TypeError('sem resposta')
   if (init?.method === 'POST') fezEm = Date.now()
   const c = new AbortController()
   const t = window.setTimeout(() => c.abort(), ms)
   try {
     const r = await fetch(url, { ...init, signal: c.signal })
+    if (r.status === 401) sessaoAcabou()
     return { r, j: await r.json().catch((e) => { if (c.signal.aborted) throw e; return null }) }
   } catch {
     throw new TypeError('sem resposta')
@@ -181,7 +193,7 @@ async function comPrazo(url: string, init?: RequestInit, ms = PEDIDO_MS) {
   }
 }
 
-// as telas da versão atual só vêm quando uma delas abre (ou com a página parada, logo depois de entrar)
+// as telas da versão atual só vêm quando uma delas abre (a espera é o "Abrindo…" logo abaixo)
 const trazTelas = () => import('@/components/v2/v2-app')
 // sem aviso próprio: a cortina da Sala fica na tela até o jogo estar carregado
 const V3Partida = dynamic(trazPartida, { ssr: false, loading: () => <p className="v3-espera" data-carregando="" role="status">Abrindo a partida…</p> })
@@ -382,18 +394,22 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
 type Alvo = { tipo: 'diario' } | { tipo: 'evento'; eventoId: string }
 type Aviso = { id: string; app: string; titulo: string; corpo: string; tom?: string; em: number; visita: boolean }
 
+/** Com a sessão vencida, as consultas periódicas das telas (SWR) param até a pessoa entrar de novo. */
+const PARA_SEM_SESSAO = { isPaused: () => semSessao }
 /** `capa`: o v3 está aberto a todos, e sair volta para a página inicial com `?capa` (sem ela, a página inicial traria de volta para cá). */
 export function V3App({ conta, capa = false, tema = null, cartas = [], ...props }: { conta: string; capa?: boolean; /** As cartas criadas na Mesa que estão no jogo. */ cartas?: CartaCriada[]; tema?: 'claro' | 'escuro' | 'aparelho' | null; initialPlayerName: string | null; initialCharacterName: string | null; initialSave: SaveData | null }) {
   useState(() => registraCartas(cartas)) // antes de qualquer tela olhar o catálogo
   return (
-    <DevoProvider conta={conta} {...props}>
-      <NarrativaHost cartaoFlutuante={false} cerimoniaPropria cenasDeFora={CHAMADAS}>
-        <Palco capa={capa} tema={tema} />
-      </NarrativaHost>
-      <ArcadeUnlock propria />
-      {props.initialPlayerName && <ResgateCartas />}
-      <BackExitHint />
-    </DevoProvider>
+    <SWRConfig value={PARA_SEM_SESSAO}>
+      <DevoProvider conta={conta} {...props}>
+        <NarrativaHost cartaoFlutuante={false} cerimoniaPropria cenasDeFora={CHAMADAS}>
+          <Palco capa={capa} tema={tema} />
+        </NarrativaHost>
+        <ArcadeUnlock propria />
+        {props.initialPlayerName && <ResgateCartas />}
+        <BackExitHint />
+      </DevoProvider>
+    </SWRConfig>
   )
 }
 
@@ -572,7 +588,9 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
   /* ---- as cartas criadas na Mesa: chegam com a página e são relidas quando aparece uma que este aparelho não conhece ---- */
   const [catV, setCatV] = useState(0)
   const leCartas = useCallback(async () => {
+    if (semSessao) return
     const r = await fetch('/api/cartas', { cache: 'no-store' }).catch(() => null)
+    if (r?.status === 401) sessaoAcabou()
     const j = r?.ok ? ((await r.json().catch(() => null)) as { cartas?: CartaCriada[] } | null) : null
     if (j?.cartas && registraCartas(j.cartas)) setCatV((v) => v + 1)
   }, [])
@@ -643,7 +661,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
     sac: eu?.sac ?? 0,
     contas: equipe || contasAqui,
     genero: genderForm(state.profile.gender) === 'f' ? 'a' : 'o',
-    travas: Object.fromEntries(SISTEMAS.map((s) => [DO_JOGO[s.id] ?? s.id, travaDe(s.id)] as const).filter(([k, t]) => t && k !== 'status')),
+    travas: Object.fromEntries(SISTEMA_IDS.map((id) => [DO_JOGO[id] ?? id, travaDe(id)] as const).filter(([k, t]) => t && k !== 'status')),
     // o que acabou de abrir e ainda espera a cerimônia da porta (telas/cerimonia.js); as Virtudes moram no Status e vão junto
     cerimonia: [...new Set([...cerimonias, ...(caiu ? ['torres'] : [])]), ...(state.arcadeReveal && eu && !equipe ? ['jogos'] : [])],
     chamada,
@@ -817,6 +835,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
   const noSair = useRef(state)
   noSair.current = state
   const sair = useCallback(() => {
+    deSaida = true
     stopMusic()
     stopAmbient()
     // a capa lê o progresso do servidor: o último salvamento chega antes dela (sem resposta em 3 s, sai assim mesmo)
@@ -1225,9 +1244,12 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
       },
       contas: async (c: { op: 'lista' | 'trocar' | 'entrar' | 'tirar'; id?: string; nome?: string; senha?: string }) => {
         const salva = () => postSave(noSair.current, 5000)
+        const muda = c.op === 'trocar' || c.op === 'entrar'
+        if (muda) deSaida = true
         const r = await (c.op === 'lista' ? listaContas() : c.op === 'tirar' ? tiraConta(String(c.id)) : c.op === 'trocar' ? trocaConta(String(c.id), salva) : entraConta(String(c.nome ?? ''), String(c.senha ?? ''), salva))
         // a janela mostra o nome por um instante antes de a página abrir de novo
-        if (r.ok && (c.op === 'trocar' || c.op === 'entrar')) window.setTimeout(abreOutra, 900)
+        if (r.ok && muda) window.setTimeout(abreOutra, 900)
+        else if (muda) deSaida = false
         return r
       },
       corp: async (c: { action: string; [k: string]: unknown }) => {
@@ -1682,6 +1704,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
   /* ---- tempo real: o que mudou no servidor chega em segundos (components/v3/tempo-real.ts) ---- */
   const recarregaAnuncios = anuncios.mutate
   useSinais((mudou) => {
+    if (semSessao) return
     const a = agora.current
     const tem = (...k: string[]) => k.some((x) => mudou.has(x))
     if (tem('votos')) void a.recarregaVotos()
@@ -1728,6 +1751,21 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
     const t = window.setTimeout(() => setIntervalo(false), AVISO_MS)
     return () => window.clearTimeout(t)
   }, [intervalo])
+
+  /* ---- a sessão venceu: um aviso só, por cima de tudo; a capa devolve à mesma tela (sessionStorage 'devo-v3-tela') ---- */
+  const [fora, setFora] = useState(semSessao)
+  useEffect(() => {
+    const f = () => setFora(true)
+    aoPerderSessao.add(f)
+    if (semSessao) f()
+    return () => void aoPerderSessao.delete(f)
+  }, [])
+  useEffect(() => {
+    if (!fora) return
+    stopMusic()
+    stopAmbient()
+  }, [fora])
+  const entrarDeNovo = useCallback(() => window.location.assign('/'), [])
 
   /* ---- o quadro entra quando as primeiras respostas chegam (ou depois de 4 s, com o que houver) ---- */
   const [prazo, setPrazo] = useState(false)
@@ -1784,8 +1822,6 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
     if (!pronto) return
     // os atalhos do Sistema valem desde a entrada, sem precisar clicar nele antes
     if (document.activeElement === document.body) quadro.current?.contentWindow?.focus()
-    const t = window.setTimeout(() => void trazTelas().catch(() => {}), 2500)
-    return () => window.clearTimeout(t)
   }, [pronto])
 
   /* ---- monitor grande: o Sistema cresce junto e o zoom do navegador continua valendo por cima (DIRECAO-DESKTOP.md) ---- */
@@ -1808,7 +1844,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
 
   return (
     <>
-      <div className="v3-palco" inert={coberto}>
+      <div className="v3-palco" inert={coberto || fora}>
         {entrou && src && <iframe ref={quadro} src={src} title="Sistema DEVO" style={k > 1 ? { zoom: k } : undefined} />}
         {!pronto && (
           <div className={claro === null ? 'v3-espera aparelho' : claro ? 'v3-espera claro' : 'v3-espera'}>
@@ -1868,6 +1904,18 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
         </div>
       )}
       <CenasGatilho />
+      {fora && (
+        <div className="v3-cima" style={{ zIndex: 70 }}>
+          <div className="v3-espera" role="alertdialog" aria-label="Sessão encerrada" aria-describedby="v3-sem-sessao" style={{ background: 'rgba(9,9,11,0.93)' }}>
+            <p id="v3-sem-sessao">Sua sessão acabou. Entre de novo para continuar.</p>
+            <div>
+              <button type="button" autoFocus onClick={entrarDeNovo}>
+                Entrar de novo
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   )
 }
