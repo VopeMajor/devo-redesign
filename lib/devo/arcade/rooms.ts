@@ -2,7 +2,25 @@ import { Chess } from 'chess.js'
 import type { PoolClient } from 'pg'
 import { type FugaAct, type FugaState, type FugaView, fugaDecide, fugaEncerra, fugaNew, fugaRecebe, fugaScore, fugaView, parseFuga } from './fuga'
 import { type GameId, GAMES, isGameId, rng, type Side } from './games'
-import { type BluffState, bluffCall, bluffNew, bluffPass, bluffPlay, bluffScore, bluffTimeout, bluffView } from './bluff'
+import {
+  BLUFF_IDLE_OUT,
+  type BluffState,
+  type BluffView,
+  type Seat,
+  SEATS,
+  bluffAlive,
+  bluffBot,
+  bluffCall,
+  bluffIsOut,
+  bluffLeave,
+  bluffNew,
+  bluffPass,
+  bluffPlaces,
+  bluffPlay,
+  bluffScore,
+  bluffTimeout,
+  bluffView,
+} from './bluff'
 import { ArcadeError, finishViewFor, getEvent, playerRating, q, recordMatchResult, settleDuel, tx } from './server'
 
 type Player = { id: string; name: string }
@@ -163,14 +181,6 @@ function sideScores(room: RoomRow): Pair<{ score: number; stats: Record<string, 
     const pack = (x: Side) => ({ score: cap(s.captures[x] * 10 + Math.max(0, s.clock[x]) / 2000), stats: { captures: s.captures[x], moves: Math.ceil(s.moves.length / 2) } })
     return { a: pack('a'), b: pack('b') }
   }
-  if (room.game_id === 'bluff') {
-    const s = room.state as unknown as BluffState
-    const pack = (x: Side) => {
-      const r = bluffScore(s, x)
-      return { score: cap(r.score), stats: r.stats }
-    }
-    return { a: pack('a'), b: pack('b') }
-  }
   const s = room.state as BombState
   const pack = (x: Side) => ({ score: cap(s.score[x]), stats: { passes: s.passes[x], clutch: s.clutch[x], roundsWon: s.wins[x], roundsLost: s.wins[other(x)] } })
   return { a: pack('a'), b: pack('b') }
@@ -222,7 +232,7 @@ export async function closeAbandonedRoom(c: PoolClient, id: string) {
 
 /** Acerta as partidas casuais que o jogador deixou para trás: se o oponente também sumiu, ninguém mais roda o relógio delas. */
 export async function acertaSalas(playerId: string) {
-  const abertas = await q<{ id: string }>("SELECT id FROM arcade_rooms WHERE (a_id = $1 OR b_id = $1) AND status = 'active' AND mode = 'casual' AND started_at < now()", [playerId])
+  const abertas = await q<{ id: string }>(`SELECT id FROM arcade_rooms WHERE (a_id = $1 OR b_id = $1 OR ${NA_MESA}) AND status = 'active' AND mode = 'casual' AND started_at < now()`, [playerId])
   for (const r of abertas) {
     // uma sala estragada não pode derrubar o painel do jogador
     await tx((c) => closeAbandonedRoom(c, r.id)).catch((e) => console.error('[arcade] sala não acertada', r.id, e))
@@ -290,6 +300,7 @@ function passaBomba(s: BombState, side: Side, now: number) {
 }
 
 async function tick(c: PoolClient, room: RoomRow, now: number) {
+  if (room.game_id === 'bluff') return tickMesa(c, room, now)
   if (room.status !== 'active' || !room.started_at) return
   const start = room.started_at.getTime()
   if (now < start) return
@@ -314,12 +325,6 @@ async function tick(c: PoolClient, room: RoomRow, now: number) {
       return finalize(c, room, other(turn), 'tempo')
     }
     return
-  }
-  if (room.game_id === 'bluff') {
-    const s = room.state as unknown as BluffState
-    if (!bluffTimeout(s, now, semNoticia(room, s.turn, now) > FORA_MS ? BLEFE_FORA_MS : undefined)) return
-    if (s.winner) return finalize(c, room, s.winner, 'tempo')
-    return saveState(c, room)
   }
   const s = room.state as BombState
   for (const x of ['a', 'b'] as Side[]) if (semNoticia(room, x, now) > FORA_MS) await pilotoDaBomba(c, room, s, x, now)
@@ -438,16 +443,8 @@ async function applyAction(c: PoolClient, room: RoomRow, side: Side, action: Act
     return saveState(c, room)
   }
 
-  if (room.game_id === 'bluff') {
-    if (action.type !== 'bplay' && action.type !== 'bcall' && action.type !== 'bpass') return
-    const s = room.state as unknown as BluffState
-    if (action.seq !== undefined && action.seq !== s.seq) return
-    const ok =
-      action.type === 'bplay' ? bluffPlay(s, side, action.ids, now) : action.type === 'bcall' ? bluffCall(s, side, now) : bluffPass(s, side, now)
-    if (!ok) return
-    if (s.winner) return finalize(c, room, s.winner, action.type === 'bcall' ? 'mão vazia' : 'blefe aceito')
-    return saveState(c, room)
-  }
+  // o Blefe tem a mesa dele (ageNaMesa)
+  if (room.game_id === 'bluff') return
 
   const s = room.state as BombState
   if (action.type === 'pos') {
@@ -477,7 +474,8 @@ async function applyAction(c: PoolClient, room: RoomRow, side: Side, action: Act
 
 /** No Blefe o estado bruto tem a mão adversária, e na Fuga a corrida inteira do outro: só a visão filtrada sai do servidor. */
 function estadoPara(room: RoomRow, side: Side): Record<string, unknown> {
-  if (room.game_id === 'bluff' && (room.state as { hands?: unknown })?.hands) return bluffView(room.state as unknown as BluffState, side) as unknown as Record<string, unknown>
+  // o Blefe só sai pela visão da mesa (visaoMesa): por aqui, nada
+  if (room.game_id === 'bluff') return {}
   if (room.game_id === 'ink-run' && (room.state as { fita?: unknown })?.fita) return fugaView(room.state as FugaState, side, room.devolve) satisfies FugaView
   return room.state
 }
@@ -544,11 +542,15 @@ export async function queueCasual(player: Player, gameId: GameId) {
   return tx(async (c) => {
     await lockQueue(c, gameId)
     const [mine] = await q<RoomRow>(
-      "SELECT * FROM arcade_rooms WHERE (a_id = $1 OR b_id = $1) AND status IN ('waiting','active') AND mode = 'casual' ORDER BY created_at DESC LIMIT 1",
+      `SELECT * FROM arcade_rooms WHERE (a_id = $1 OR b_id = $1 OR ${NA_MESA}) AND NOT ${SAIU_DA_MESA}
+       AND status IN ('waiting','active') AND mode = 'casual' ORDER BY created_at DESC LIMIT 1`,
       [player.id],
       c,
     )
-    if (mine?.status === 'active' && isGameId(mine.game_id)) {
+    if (mine?.game_id === 'bluff') {
+      const volta = await voltaParaMesa(c, mine.id, player, gameId)
+      if (volta) return volta
+    } else if (mine?.status === 'active' && isGameId(mine.game_id)) {
       // o oponente pode ter sumido e ninguém mais consultar a sala: ela se acerta antes de dizer se a partida continua
       const room = await lockRoom(c, mine.id)
       await tick(c, room, Date.now())
@@ -563,6 +565,7 @@ export async function queueCasual(player: Player, gameId: GameId) {
     )
 
     const rating = await myRating(c, player.id)
+    if (gameId === 'bluff') return sentaNaMesa(c, player, rating)
     const open = await findOpponentRoom(c, gameId, player.id)
     if (open) return joinRoom(c, open, player, rating)
     const seed = Math.floor(Math.random() * 2 ** 31)
@@ -593,6 +596,8 @@ export async function joinDuel(player: Player, eventId: string) {
   const duel = data.myDuel
   if (!duel) throw new ArcadeError('Você não está nessa chave.')
   if (duel.winner) throw new ArcadeError('Seu confronto já foi decidido.')
+  // o Blefe saiu dos eventos: só continua o confronto que já estava em jogo
+  if (data.event.gameId === 'bluff') return duelDeBlefe(player, duel.id)
   return tx(async (c) => {
     const rating = await myRating(c, player.id)
     await q(
@@ -637,6 +642,7 @@ export async function pollRoom(player: Player, roomId: string, rawAction?: unkno
   const action = rawAction ? parseAction(rawAction) : null
   const out = await tx(async (c) => {
     const room = await touchRoom(c, roomId, player.id)
+    if (room.game_id === 'bluff') return { mesa: room.status === 'waiting' ? null : { room, seat: await consultaMesa(c, room, player, action, Date.now()), now: Date.now() } }
     const side = sideOf(room, player.id)
     const now = Date.now()
     if (side === 'a') room.a_seen = new Date(now)
@@ -646,6 +652,7 @@ export async function pollRoom(player: Player, roomId: string, rawAction?: unkno
     if (action?.type === 'fuga' && action.volta) room.devolve = true
     return { room, side, now }
   })
+  if ('mesa' in out) return out.mesa ? comFimDaMesa(player, out.mesa.room, out.mesa.seat, out.mesa.now) : esperaMesa(player, roomId)
   // Só a sala casual ainda à espera do próprio dono procura adversário (as ativas pulam este passo).
   if (out.room.status === 'waiting' && out.room.mode === 'casual' && out.room.a_id === player.id) {
     const matched = await matchWaitingRoom(player, roomId, out.room.game_id)
@@ -658,6 +665,7 @@ export async function pollRoom(player: Player, roomId: string, rawAction?: unkno
 export async function leaveRoom(player: Player, roomId: string, soEspera = false) {
   const out = await tx(async (c) => {
     const room = await lockRoom(c, roomId)
+    if (room.game_id === 'bluff') return { room, seat: await saiDaMesa(c, room, player, soEspera), now: Date.now(), mesa: true as const }
     const side = sideOf(room, player.id)
     if (room.status === 'waiting') {
       if (room.mode === 'casual') await q("UPDATE arcade_rooms SET status = 'cancelled' WHERE id = $1", [room.id], c)
@@ -672,6 +680,7 @@ export async function leaveRoom(player: Player, roomId: string, soEspera = false
     }
     return { room, side, now: Date.now() }
   })
+  if ('mesa' in out) return out.seat ? comFimDaMesa(player, out.room, out.seat, out.now) : foraDaFila(player, out.room, out.now)
   return withFinish(player, out.room, out.side, out.now)
 }
 
@@ -689,4 +698,459 @@ async function withFinish(player: Player, room: RoomRow, side: Side, now: number
   return { ...v, finish }
 }
 
-export type RoomPoll = Awaited<ReturnType<typeof pollRoom>>
+/** O formato das salas de dois. O Blefe responde com `MesaPoll` (mais abaixo), que a tela dele conhece. */
+export type RoomPoll = Awaited<ReturnType<typeof withFinish>>
+
+/* ====================================================================================================================
+ * Blefe: mesa de três (máximo quatro). Direção do dono em 30/12/2026.
+ *
+ * A tabela de salas só tem dois jogadores (a_* e b_*). A mesa inteira mora no `state`:
+ *   - `state.mesa`: os assentos na ordem da roda (a, b, c, d). Os dois primeiros repetem a_* e b_*; o Javali, quando
+ *     senta, é sempre o último e não é conta de ninguém (`id` nulo);
+ *   - `state.fila`: só na espera. Quando cada um deu notícia e desde quando há dois e três sentados;
+ *   - `state.saiu`: contas que já saíram da mesa (derrota anotada); elas podem entrar noutra fila;
+ *   - a presença dos assentos c e d, com a partida em jogo, fica em `a_live` (que o Blefe não usava): `{ c: ms, d: ms }`.
+ * O resto do `state` é o do motor (bluff.ts). Nada disso pede mudança no banco.
+ * ==================================================================================================================== */
+
+const BLEFE_MIN = 3
+const BLEFE_MAX = 4
+/** Com três sentados, a mesa espera este tanto por um quarto antes de começar. */
+const BLEFE_ESPERA_QUARTO_MS = 8000
+/** Com só dois sentados há este tempo, o Javali senta como terceiro e a partida começa. */
+const BLEFE_ESPERA_JAVALI_MS = 20_000
+/** Quem está sem dar notícia há mais que isto sai da mesa depois que o servidor joga a vez dele. Menos que isto é soluço de rede. */
+const BLEFE_QUEDA_MS = 12_000
+/** Quanto o Javali demora para jogar (ms depois de a vez começar), entre o mínimo e o mínimo + a folga. */
+const JAVALI_PAUSA_MS = 2200
+const JAVALI_FOLGA_MS = 2600
+const JAVALI_NOME = 'Javali'
+
+type MesaSeat = { id: string | null; name: string; rating: number; bot?: boolean }
+type Fila = { t2: number | null; t3: number | null; seen: Record<string, number> }
+type MesaState = BluffState & { mesa: MesaSeat[]; fila?: Fila; saiu?: string[] }
+type MesaResult = Partial<Record<Seat, RoomSideResult>> & { winner: Seat | null; reason: string; places?: Seat[] }
+
+/** Em SQL: a conta $1 está sentada nesta mesa de Blefe (qualquer assento). */
+const NA_MESA = "(game_id = 'bluff' AND state->'mesa' @> jsonb_build_array(jsonb_build_object('id', $1::text)))"
+/** Em SQL: a conta $1 já saiu desta mesa (a partida dos outros continua, mas não é mais a dela). */
+const SAIU_DA_MESA = "(game_id = 'bluff' AND coalesce(state->'saiu', '[]'::jsonb) @> to_jsonb($1::text))"
+
+const estadoDaMesa = (room: RoomRow) => room.state as unknown as MesaState
+const resultadoDaMesa = (room: RoomRow) => room.result as unknown as MesaResult | null
+
+/** Os assentos. Sala de antes das mesas (só a_* e b_*) ganha a lista na primeira vez em que é tocada. */
+function mesaDe(room: RoomRow): MesaSeat[] {
+  const st = estadoDaMesa(room)
+  if (!Array.isArray(st.mesa)) {
+    st.mesa = [{ id: room.a_id, name: room.a_name, rating: room.a_rating }]
+    if (room.b_id) st.mesa.push({ id: room.b_id, name: room.b_name ?? '', rating: room.b_rating ?? 1000 })
+  }
+  return st.mesa
+}
+
+function filaDe(room: RoomRow): Fila {
+  const st = estadoDaMesa(room)
+  if (!st.fila) st.fila = { t2: null, t3: null, seen: { [room.a_id]: room.a_seen.getTime() } }
+  return st.fila
+}
+
+function assentoDe(room: RoomRow, playerId: string): Seat | null {
+  const i = mesaDe(room).findIndex((m) => m.id === playerId)
+  return i < 0 ? null : SEATS[i]
+}
+
+/** A visão é sempre a do assento de quem pede: sem assento, não há visão. */
+function meuAssento(room: RoomRow, playerId: string): Seat {
+  const seat = assentoDe(room, playerId)
+  if (!seat) throw new ArcadeError('Você não está nesta sala.', 403)
+  return seat
+}
+
+const ehMaquina = (room: RoomRow, x: Seat) => !!mesaDe(room)[SEATS.indexOf(x)]?.bot
+
+/** Há quanto tempo não se sabe deste assento (0 antes da largada e para o Javali). */
+function semNoticiaNaMesa(room: RoomRow, x: Seat, now: number) {
+  if (ehMaquina(room, x)) return 0
+  const start = room.started_at?.getTime() ?? now
+  const visto = x === 'a' ? room.a_seen.getTime() : x === 'b' ? (room.b_seen?.getTime() ?? start) : (room.a_live?.[x] ?? start)
+  return Math.max(0, now - Math.max(visto, start))
+}
+
+/* ---------- a fila ---------- */
+
+/** Tira quem sumiu da espera, conta os relógios da fila e começa a partida quando é hora. Sempre grava a sala. */
+async function andaFila(c: PoolClient, room: RoomRow, now: number) {
+  const st = estadoDaMesa(room)
+  const fila = filaDe(room)
+  st.mesa = mesaDe(room).filter((m) => m.id && now - (fila.seen[m.id] ?? 0) <= WAIT_FRESH_MS)
+  const n = st.mesa.length
+  if (!n) {
+    room.status = 'cancelled'
+    return void (await q("UPDATE arcade_rooms SET status = 'cancelled', state = $2, updated_at = now() WHERE id = $1", [room.id, room.state], c))
+  }
+  fila.seen = Object.fromEntries(st.mesa.map((m) => [m.id as string, fila.seen[m.id as string]]))
+  fila.t2 = n >= 2 ? (fila.t2 ?? now) : null
+  fila.t3 = n >= BLEFE_MIN ? (fila.t3 ?? now) : null
+  const cheia = n >= BLEFE_MAX || (n === BLEFE_MIN && now - (fila.t3 ?? now) >= BLEFE_ESPERA_QUARTO_MS)
+  if (cheia || (n === 2 && now - (fila.t2 ?? now) >= BLEFE_ESPERA_JAVALI_MS)) return comecaMesa(c, room, now)
+  // o primeiro da roda é o dono da sala nas colunas; a_seen dá a idade da sala para a limpeza das esperas esquecidas
+  const dono = st.mesa[0]
+  const [salva] = await q<RoomRow>('UPDATE arcade_rooms SET state = $2, a_id = $3, a_name = $4, a_rating = $5, a_seen = now(), updated_at = now() WHERE id = $1 RETURNING *', [room.id, room.state, dono.id, dono.name, dono.rating], c)
+  Object.assign(room, salva)
+}
+
+async function comecaMesa(c: PoolClient, room: RoomRow, now: number) {
+  const mesa = [...mesaDe(room)]
+  // dois não fazem uma mesa: o Javali completa
+  if (mesa.length < BLEFE_MIN) mesa.push({ id: null, name: JAVALI_NOME, rating: 1000, bot: true })
+  const startAt = now + (LARGADA_MS.bluff ?? COUNTDOWN_MS)
+  const state: MesaState = { ...bluffNew(room.seed, startAt, mesa.length), mesa, saiu: [] }
+  const [a, b] = mesa
+  const [ativa] = await q<RoomRow>(
+    `UPDATE arcade_rooms SET status = 'active', a_id = $2, a_name = $3, a_rating = $4, a_seen = now(), b_id = $5, b_name = $6, b_rating = $7, b_seen = now(),
+       a_live = $8, b_live = NULL, started_at = to_timestamp($9::double precision / 1000), state = $10, result = NULL, updated_at = now() WHERE id = $1 RETURNING *`,
+    [room.id, a.id, a.name, a.rating, b.id, b.name, b.rating, { c: now, d: now }, startAt, state],
+    c,
+  )
+  Object.assign(room, ativa)
+}
+
+/** Senta na primeira mesa aberta; sem nenhuma, abre uma. Com quatro a partida começa na hora. */
+async function sentaNaMesa(c: PoolClient, player: Player, rating: number, menos?: string) {
+  const now = Date.now()
+  const [aberta] = await q<RoomRow>(
+    `SELECT * FROM arcade_rooms WHERE status = 'waiting' AND mode = 'casual' AND game_id = 'bluff' AND id::text <> $2
+     AND a_seen > now() - ($1::int * interval '1 millisecond') ORDER BY created_at LIMIT 1 FOR UPDATE`,
+    [WAIT_FRESH_MS, menos ?? ''],
+    c,
+  )
+  if (aberta) {
+    if (!assentoDe(aberta, player.id)) mesaDe(aberta).push({ id: player.id, name: player.name, rating })
+    filaDe(aberta).seen[player.id] = now
+    await andaFila(c, aberta, now)
+    return comoSala(visaoMesa(aberta, meuAssento(aberta, player.id), now))
+  }
+  if (menos) return null
+  const state = { mesa: [{ id: player.id, name: player.name, rating }], fila: { t2: null, t3: null, seen: { [player.id]: now } } }
+  const [room] = await q<RoomRow>(
+    'INSERT INTO arcade_rooms (game_id, mode, seed, a_id, a_name, a_rating, state) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *',
+    ['bluff', 'casual', Math.floor(Math.random() * 2 ** 31), player.id, player.name, rating, state],
+    c,
+  )
+  return comoSala(visaoMesa(room, 'a', now))
+}
+
+/** "Jogar" de quem já está numa mesa: volta para ela. Se pediu outro jogo estando na espera do Blefe, deixa a espera. */
+async function voltaParaMesa(c: PoolClient, roomId: string, player: Player, pedido: GameId) {
+  const room = await lockRoom(c, roomId)
+  const now = Date.now()
+  const seat = assentoDe(room, player.id)
+  if (!seat) return null
+  if (room.status === 'active') {
+    await tickMesa(c, room, now)
+    return room.status === 'active' && !resultadoDaMesa(room)?.[seat] ? comoSala(visaoMesa(room, seat, now)) : null
+  }
+  if (room.status !== 'waiting') return null
+  if (pedido !== 'bluff') {
+    await saiDaFila(c, room, player.id, now)
+    return null
+  }
+  filaDe(room).seen[player.id] = now
+  await andaFila(c, room, now)
+  return comoSala(visaoMesa(room, meuAssento(room, player.id), now))
+}
+
+async function saiDaFila(c: PoolClient, room: RoomRow, playerId: string, now: number) {
+  estadoDaMesa(room).mesa = mesaDe(room).filter((m) => m.id !== playerId)
+  await andaFila(c, room, now)
+}
+
+/** Consulta de quem espera: dá notícia, junta mesas que ficaram separadas e começa a partida quando é hora. */
+async function esperaMesa(player: Player, roomId: string): Promise<RoomPoll> {
+  const out = await tx(async (c) => {
+    // a fila antes da sala, na mesma ordem de queueCasual
+    await lockQueue(c, 'bluff')
+    const room = await lockRoom(c, roomId)
+    const now = Date.now()
+    const seat = assentoDe(room, player.id)
+    if (room.status !== 'waiting') {
+      if (!seat) throw new ArcadeError('Você não está nesta sala.', 403)
+      return { room, seat, now }
+    }
+    // quem ficou um tempo sem dar notícia perdeu o lugar: senta de novo se a mesa ainda espera
+    if (!seat) mesaDe(room).push({ id: player.id, name: player.name, rating: await myRating(c, player.id) })
+    filaDe(room).seen[player.id] = now
+    if (mesaDe(room).length === 1) {
+      // sozinho numa mesa enquanto há outra aberta: vai para ela
+      const outra = await sentaNaMesa(c, player, mesaDe(room)[0].rating, room.id)
+      if (outra) {
+        await q("UPDATE arcade_rooms SET status = 'cancelled', updated_at = now() WHERE id = $1", [room.id], c)
+        return { pronta: outra }
+      }
+    }
+    await andaFila(c, room, now)
+    return { room, seat: meuAssento(room, player.id), now }
+  })
+  if ('pronta' in out) return { ...out.pronta, finish: null } as RoomPoll
+  return comFimDaMesa(player, out.room, out.seat, out.now)
+}
+
+/* ---------- a partida ---------- */
+
+/** A conta e a gravação de quem já tem o lugar decidido; com a partida decidida, fecha a sala. Sempre grava o estado. */
+async function acertaMesa(c: PoolClient, room: RoomRow) {
+  const s = estadoDaMesa(room)
+  const mesa = mesaDe(room)
+  if (!room.started_at) return
+  const res: MesaResult = resultadoDaMesa(room) ?? { winner: null, reason: '' }
+  const fim = s.winner !== null
+  const lugares = bluffPlaces(s)
+  const cap = (n: number) => Math.max(0, Math.min(GAMES.bluff.maxScore, Math.round(n)))
+  const pontos = (x: Seat) => cap(bluffScore(s, x).score)
+  const dono = (x: Seat) => mesa[SEATS.indexOf(x)]
+  const anota = async (x: Seat, result: 'win' | 'loss' | 'draw') => {
+    const eu = dono(x)
+    if (!eu?.id || res[x]) return
+    // o adversário que fica no histórico: o mais bem colocado dos outros
+    const outro = lugares.find((y) => y !== x) ?? x
+    const r = await recordMatchResult(c, {
+      playerId: eu.id,
+      gameId: 'bluff',
+      mode: room.mode,
+      duelId: room.duel_id,
+      opponentName: dono(outro)?.name ?? JAVALI_NOME,
+      opponentRating: dono(outro)?.rating ?? 1000,
+      seed: room.seed,
+      startedAt: room.started_at as Date,
+      result,
+      score: pontos(x),
+      stats: bluffScore(s, x).stats,
+    })
+    res[x] = { ...r, oppScore: pontos(outro), stats: bluffScore(s, x).stats }
+  }
+  // só o último de pé vence; o segundo recebe o que era o empate, se perdeu as balas jogando (não desistiu nem caiu) e a
+  // mesa tinha pelo menos três; os demais, derrota. Quem sai com a partida ainda em jogo já sabe que não é o segundo.
+  const premio = (x: Seat): 'win' | 'loss' | 'draw' => {
+    if (!fim) return 'loss'
+    if (lugares[0] === x) return 'win'
+    const porque = s.out?.find((o) => o.side === x)?.why
+    return lugares[1] === x && mesa.length >= BLEFE_MIN && (!porque || porque === 'balas') ? 'draw' : 'loss'
+  }
+  for (const o of s.out ?? []) await anota(o.side, premio(o.side))
+  if (fim) {
+    for (const x of bluffAlive(s)) await anota(x, premio(x))
+    if (room.duel_id && s.winner) await settleDuel(c, room.duel_id, dono(s.winner)?.name ?? '')
+    res.winner = s.winner
+    res.places = lugares
+    res.reason = s.ev?.t === 'pass' ? 'blefe aceito' : s.ev?.t === 'call' ? 'mão vazia' : 'último de pé'
+    room.status = 'finished'
+  }
+  s.saiu = (s.out ?? []).map((o) => dono(o.side)?.id).filter((id): id is string => !!id)
+  room.result = res as unknown as RoomRow['result']
+  await q('UPDATE arcade_rooms SET status = $2, state = $3, result = $4, updated_at = now() WHERE id = $1', [room.id, room.status, room.state, room.result], c)
+}
+
+/**
+ * O relógio da mesa: tira quem abandonou, joga pelo Javali e por quem deixou o tempo acabar. Quem caiu tem a vez jogada
+ * logo (os outros não esperam os 25 s) e, se continua sem dar notícia, sai da mesa; a partida dos outros segue.
+ */
+async function tickMesa(c: PoolClient, room: RoomRow, now: number) {
+  if (room.status !== 'active' || !room.started_at) return
+  if (now < room.started_at.getTime()) return
+  const s = estadoDaMesa(room)
+  mesaDe(room)
+  if (!s.hands) return
+  let mexeu = false
+  for (let i = 0; i < 12 && s.winner === null; i++) {
+    const sumiu = bluffAlive(s).find((x) => semNoticiaNaMesa(room, x, now) > ABANDON_MS)
+    if (sumiu) {
+      bluffLeave(s, sumiu, 'queda', now)
+      mexeu = true
+      continue
+    }
+    const vez = s.turn
+    if (ehMaquina(room, vez)) {
+      const r = rng(room.seed + s.seq * 7919 + 17)
+      const em = Math.max(s.turnAt, s.holdUntil) + JAVALI_PAUSA_MS + Math.round(r() * JAVALI_FOLGA_MS)
+      if (now >= em && bluffBot(s, vez, now, r)) {
+        mexeu = true
+        continue
+      }
+      // se por algum motivo ele não jogar, o tempo da vez joga por ele como por qualquer um
+      if (!bluffTimeout(s, now)) break
+      mexeu = true
+      continue
+    }
+    const fora = semNoticiaNaMesa(room, vez, now)
+    if (!bluffTimeout(s, now, fora > FORA_MS ? BLEFE_FORA_MS : undefined)) break
+    mexeu = true
+    if (s.winner !== null || bluffIsOut(s, vez)) continue
+    if (fora > BLEFE_QUEDA_MS) bluffLeave(s, vez, 'queda', now)
+    else if (fora <= FORA_MS && (s.idle?.[vez] ?? 0) >= BLUFF_IDLE_OUT) bluffLeave(s, vez, 'tempo', now)
+  }
+  if (mexeu) await acertaMesa(c, room)
+}
+
+async function ageNaMesa(c: PoolClient, room: RoomRow, seat: Seat, action: Action, now: number) {
+  if (room.status !== 'active' || !room.started_at || now < room.started_at.getTime()) return
+  const s = estadoDaMesa(room)
+  if (!s.hands || s.winner !== null || bluffIsOut(s, seat)) return
+  if (action.type === 'resign') {
+    if (bluffLeave(s, seat, 'desistência', now)) await acertaMesa(c, room)
+    return
+  }
+  if (action.type !== 'bplay' && action.type !== 'bcall' && action.type !== 'bpass') return
+  if (action.seq !== undefined && action.seq !== s.seq) return
+  const ok = action.type === 'bplay' ? bluffPlay(s, seat, action.ids, now) : action.type === 'bcall' ? bluffCall(s, seat, now) : bluffPass(s, seat, now)
+  if (ok) await acertaMesa(c, room)
+}
+
+/** Consulta de quem está na mesa (dentro da transação que já marcou a_seen ou b_seen). Devolve o assento. */
+async function consultaMesa(c: PoolClient, room: RoomRow, player: Player, action: Action | null, now: number): Promise<Seat> {
+  const seat = assentoDe(room, player.id)
+  if (!seat) throw new ArcadeError('Você não está nesta sala.', 403)
+  if (room.status !== 'active') return seat
+  if (seat === 'a') room.a_seen = new Date(now)
+  else if (seat === 'b') room.b_seen = new Date(now)
+  else {
+    room.a_live = { ...room.a_live, [seat]: now }
+    await q("UPDATE arcade_rooms SET a_live = coalesce(a_live, '{}'::jsonb) || jsonb_build_object($2::text, $3::bigint) WHERE id = $1", [room.id, seat, now], c)
+  }
+  await tickMesa(c, room, now)
+  if (action) await ageNaMesa(c, room, seat, action, now)
+  return seat
+}
+
+/** Sair: na espera, deixa a fila; em jogo, desiste (e só ele sai: a partida dos outros continua). */
+async function saiDaMesa(c: PoolClient, room: RoomRow, player: Player, soEspera: boolean): Promise<Seat | null> {
+  const seat = meuAssento(room, player.id)
+  const now = Date.now()
+  if (room.status === 'waiting') {
+    // a sala segue aberta para os outros (ou até começa sem ele): quem saiu não recebe mais a visão dela
+    await saiDaFila(c, room, player.id, now)
+    return null
+  } else if (room.status === 'active' && !soEspera) {
+    await tickMesa(c, room, now)
+    // vale também durante a contagem da largada, como nas salas de dois
+    const s = estadoDaMesa(room)
+    if (room.status === 'active' && s.hands && bluffLeave(s, seat, 'desistência', now)) await acertaMesa(c, room)
+  }
+  return seat
+}
+
+/** Confronto de evento de Blefe criado antes de o jogo sair dos eventos: quem já estava jogando termina; ninguém começa. */
+async function duelDeBlefe(player: Player, duelId: string): Promise<RoomPoll> {
+  const out = await tx(async (c) => {
+    const [room] = await q<RoomRow>("SELECT * FROM arcade_rooms WHERE duel_id = $1 AND status = 'active' FOR UPDATE", [duelId], c)
+    const seat = room ? assentoDe(room, player.id) : null
+    if (!room || !seat) throw new ArcadeError('O Blefe saiu dos eventos. Jogue na partida livre.')
+    const now = Date.now()
+    await q(`UPDATE arcade_rooms SET ${seat === 'a' ? 'a' : 'b'}_seen = now() WHERE id = $1`, [room.id], c)
+    if (seat === 'a') room.a_seen = new Date(now)
+    else room.b_seen = new Date(now)
+    return { room, seat, now }
+  })
+  return comFimDaMesa(player, out.room, out.seat, out.now)
+}
+
+/* ---------- o que a tela recebe ---------- */
+
+/**
+ * A visão de um assento. Dos outros: nome do personagem (a rota troca a conta por ele), contagem de cartas e balas.
+ * Nunca a mão de ninguém, as cartas da pilha nem a semente (ela refaz o baralho).
+ */
+function visaoMesa(room: RoomRow, seat: Seat, now: number) {
+  const mesa = mesaDe(room)
+  const st = estadoDaMesa(room)
+  const emJogo = !!st.hands
+  const res = resultadoDaMesa(room)
+  const eu = mesa[SEATS.indexOf(seat)]
+  const outro = mesa.find((m, i) => SEATS[i] !== seat && m)
+  const fila = room.status === 'waiting' ? filaDe(room) : null
+  const n = mesa.length
+  const jogo: BluffView | Record<string, never> = emJogo ? bluffView(st, seat) : {}
+  return {
+    id: room.id,
+    status: room.status,
+    gameId: room.game_id,
+    mode: room.mode,
+    seed: 0,
+    side: seat,
+    me: { name: eu?.name ?? '', rating: eu?.rating ?? 1000 },
+    /** O primeiro dos outros, no formato das salas de dois (a ponte da tela antiga lê `opponent.name`). Use `seats`. */
+    opponent: outro && room.status !== 'waiting' ? (outro.bot ? { name: JAVALI_NOME, rating: outro.rating, pid: null } : { name: outro.name, rating: outro.rating, pid: outro.id }) : null,
+    /** A roda, na ordem da vez. `name` é o do personagem; a máquina vem sem nome e com `npc`. */
+    seats: mesa.map((m, i) => {
+      const x = SEATS[i]
+      const sem = room.status === 'active' && x !== seat && emJogo && !bluffIsOut(st, x) ? semNoticiaNaMesa(room, x, now) : 0
+      return {
+        side: x,
+        eu: x === seat,
+        name: m.bot ? null : m.name,
+        npc: m.bot ? 'javali' : null,
+        pid: m.bot ? null : m.id,
+        rating: m.rating,
+        bot: !!m.bot,
+        /** caiu: quanto falta (ms) para sair da mesa por abandono; null enquanto está */
+        fora: sem > FORA_MS ? Math.max(0, ABANDON_MS - sem) : null,
+      }
+    }),
+    /** Só na espera. */
+    fila: fila
+      ? {
+          n,
+          min: BLEFE_MIN,
+          max: BLEFE_MAX,
+          /** com três: quando a mesa fecha sem o quarto */
+          comecaEm: n >= BLEFE_MIN && fila.t3 !== null ? fila.t3 + BLEFE_ESPERA_QUARTO_MS : null,
+          /** com dois: quando o Javali senta */
+          javaliEm: n === 2 && fila.t2 !== null ? fila.t2 + BLEFE_ESPERA_JAVALI_MS : null,
+        }
+      : null,
+    startedAt: room.started_at?.getTime() ?? null,
+    serverNow: now,
+    state: jogo,
+    oppFora: null,
+    oppLive: null,
+    /** O meu assento já saiu da mesa (a sala pode continuar `active` para os outros). */
+    saiu: emJogo && bluffIsOut(st, seat),
+    /** Assim que o meu lugar está decidido, mesmo com a mesa ainda em jogo. `places` só no fim. */
+    result: res?.[seat]
+      ? {
+          winner: res.winner,
+          reason: res.reason,
+          mine: res[seat] as RoomSideResult,
+          oppScore: res[seat]?.oppScore ?? 0,
+          places: res.places
+            ? res.places.map((x, i) => ({
+                side: x,
+                place: i + 1,
+                result: mesa[SEATS.indexOf(x)]?.bot ? (i === 0 ? 'win' : 'loss') : (res[x]?.result ?? 'loss'),
+                score: mesa[SEATS.indexOf(x)]?.bot ? Math.min(GAMES.bluff.maxScore, bluffScore(st, x).score) : (res[x]?.score ?? 0),
+              }))
+            : null,
+        }
+      : null,
+  }
+}
+
+export type MesaView = ReturnType<typeof visaoMesa>
+export type MesaPoll = MesaView & { finish: Awaited<ReturnType<typeof finishViewFor>> | null }
+
+/** Resposta de quem deixou a espera: para ele a sala acabou, mesmo que continue aberta para os outros. */
+function foraDaFila(player: Player, room: RoomRow, now: number): RoomPoll {
+  const v = { id: room.id, status: 'cancelled', gameId: room.game_id, mode: room.mode, seed: 0, side: 'a', me: { name: player.name, rating: 1000 }, opponent: null, seats: [], fila: null, startedAt: null, serverNow: now, state: {}, oppFora: null, oppLive: null, saiu: false, result: null, finish: null }
+  return v as unknown as RoomPoll
+}
+
+/** A API responde as salas de dois e as mesas pelo mesmo caminho; os tipos das telas antigas seguem os das salas de dois. */
+const comoSala = (v: MesaView) => v as unknown as RoomView
+
+async function comFimDaMesa(player: Player, room: RoomRow, seat: Seat, now: number): Promise<RoomPoll> {
+  const v = visaoMesa(room, seat, now)
+  const mine = resultadoDaMesa(room)?.[seat]
+  const finish = mine ? await finishViewFor(player, { awarded: mine.awarded, score: mine.score, result: mine.result, timeGainMin: mine.timeGainMin, reward: mine.reward }) : null
+  const poll: MesaPoll = { ...v, finish }
+  return poll as unknown as RoomPoll
+}

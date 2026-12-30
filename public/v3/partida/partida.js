@@ -50,7 +50,7 @@
     async function busca() {
       try {
         const { messages } = await pede(url); if (!vivo) return;
-        for (const m of messages) { if (vistos.has(m.id)) continue; vistos.add(m.id); const meu = m.author === eu() && (!m.pid || m.pid !== D.pid); if (m.body.startsWith('::')) { if (!primeira && !meu) reage(m.body.slice(2)); continue } if (meu) { const i = minhas.indexOf(m.body); if (i >= 0) { minhas.splice(i, 1); continue } } chega(meu ? 'Você' : m.author, m.body, meu, primeira) }
+        for (const m of messages) { if (vistos.has(m.id)) continue; vistos.add(m.id); const meu = m.author === eu() && (!m.pid || m.pid !== D.pid); if (m.body.startsWith('::')) { if (!primeira && !meu) reage(m.body.slice(2), m.author); continue } if (meu) { const i = minhas.indexOf(m.body); if (i >= 0) { minhas.splice(i, 1); continue } } chega(meu ? 'Você' : m.author, m.body, meu, primeira) }
         primeira = false;
       } catch { } if (vivo) t = setTimeout(busca, document.hidden ? 8000 : 2200);
     }

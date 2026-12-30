@@ -25,6 +25,7 @@ import { withName } from '@/lib/devo/player-name'
 import type { EfeitoAtivo } from '@/lib/devo/ritos'
 import { humorDito, partnerReply } from '@/lib/devo/trade-bots'
 import { QUICK_PHRASES, TRADE_PROTOCOL } from '@/lib/devo/trade-rooms'
+import type { MesaPoll } from '@/lib/devo/arcade/rooms'
 import { arcLabel, sortVotes } from '@/lib/devo/deadly-votes'
 import { recordAction, useDeadlyVotes } from '@/components/devo/system/use-deadly-votes'
 import { mutate as guarda, SWRConfig } from 'swr'
@@ -1432,7 +1433,12 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
             sala.current.pronta = s
           }
           tempo(j.finish?.timeDeltaMs)
-          return { ok: true, st: j.status, jogo: j.gameId, modo: j.mode, op: j.opponent?.name ?? null, falta: j.startedAt ? j.startedAt - j.serverNow : null, fim: j.finish ? contaFim(j.finish, j.result?.oppScore ?? 0, j.mode) : null }
+          // Blefe (mesa de 3 ou 4): a sala responde também a roda (`seats`) e a espera (`fila`); `agora` é o relógio do servidor
+          const mesa = j as RoomPoll & Partial<Pick<MesaPoll, 'seats' | 'fila'>>
+          const seats = mesa.seats?.length ? mesa.seats.map((x) => ({ side: x.side, eu: x.eu, name: x.name, npc: x.npc, bot: x.bot })) : null
+          const outros = (seats ?? []).filter((x) => !x.eu).map((x) => (x.bot ? 'Javali' : (x.name ?? 'Jogador')))
+          const op = outros.length > 1 ? `${outros.slice(0, -1).join(', ')} e ${outros[outros.length - 1]}` : (outros[0] ?? j.opponent?.name ?? null)
+          return { ok: true, st: j.status, jogo: j.gameId, modo: j.mode, op, falta: j.startedAt ? j.startedAt - j.serverNow : null, fim: j.finish ? contaFim(j.finish, j.result?.oppScore ?? 0, j.mode) : null, fila: mesa.fila ?? null, seats, agora: j.serverNow }
         }
         switch (c.action) {
           case 'preparar':

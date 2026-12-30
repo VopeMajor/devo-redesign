@@ -120,3 +120,20 @@
 .raso .bffim .bf-folha{width:min(51%,360px)}
 .raso:not(.mini) .bffim dt{font-size:14px}.raso:not(.mini) .bf-msg{padding-top:12px;padding-bottom:0}.curto .bf-op{height:56px;padding-top:12px;padding-bottom:6px}.raso .bfcs{zoom:.93}.pc .bf-msg{padding-top:4px;font-size:19px;line-height:1.05}@media(max-width:350px){.bf .bf-op{padding-right:14px}}
 .bf:has(#bfD:not(:empty)) #bfM{visibility:hidden}
+
+/* mesa de três ou quatro: os adversários lado a lado no alto, a placa de cada um sobre a figura */
+.bf-op{transition:filter .2s,scale .2s cubic-bezier(.3,.6,.45,1)}.bfgente{transition:filter .25s,opacity .25s}
+.multi .bf-op{right:auto;left:var(--x);translate:-50% 0;width:132px;min-width:0;height:48px;gap:5px;padding:5px 10px 7px 9px}.multi .bf-op .bf-tb{width:32px;height:32px}.multi .bf-op>div{min-width:0}.multi .bf-op .bfnm{max-width:78px;font-size:15.5px!important}.multi .bf-op .bfqt{display:block;font-size:14.5px}.multi .bf-op .bftg{right:auto;left:50%;translate:-50% 0;top:calc(100% - 5px);padding:1px 11px 3px;font-size:14px}.multi .bf-op button.bfnm::after{inset:-8px -12px -22px -44px}
+.pc.multi .bf-op{left:calc(var(--x)/1.3);top:6px}.pc.lendo.multi .bf-tudo>.bf-op{translate:calc(-50% - 165px) 0}.pe.multi .bf-op{top:calc(var(--st) + 52px)}.pe.m4 .bf-op{width:122px}.deit.multi .bf-av{left:var(--se);top:calc(var(--st) + 52px)}
+/* de quem é a vez: a placa dele cresce e as outras escurecem; quem saiu fica apagado, sem sumir */
+.bf-op.vez{scale:1.07;z-index:5}.alheia .bf-op:not(.vez){filter:brightness(.78)}.alheia .bfgente:not(.vez){filter:brightness(.7)}.bf .bf-op.fora{filter:grayscale(1) brightness(.6)}.bf .bfgente.fora{filter:grayscale(1) brightness(.42);opacity:.72;animation:none}
+.multi .bf-fala{translate:-50% 0}.multi .bf-fala b{font-size:19px;padding:5px 13px 8px;transform-origin:50% 100%}.pc.multi .bf-fala b{font-size:30px;padding:10px 22px 14px}
+.estreita .bf-msg{width:min(196px,var(--msw));font-size:15px;height:92px;padding-inline:18px}.estreita .bf-rel{width:180px;top:calc(var(--st) + 148px)}.raso.multi .bf-msg{width:min(196px,var(--msw))}.mini.multi .bf-msg{width:min(168px,var(--msw))}
+/* a colocação no fim e os perfis no chat */
+.bf-lug{list-style:none;margin:8px 0 2px;padding:0;text-align:left}.bf-lug li{display:flex;align-items:baseline;gap:8px;padding:4px 8px;font-size:17px;line-height:1.2}.bf-lug li+li{border-top:2px dashed rgba(20,16,15,.35)}.bf-lug b{flex:none;width:30px;font:400 20px/1 var(--tit);color:var(--ver2)}.bf-lug span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bf-lug em{font-style:normal;font-variant-numeric:lining-nums tabular-nums}.bf-lug .eu{font-weight:800}.bf-lug .eu span{color:var(--ver2)}.deit .bf-lug{margin:4px 0 0}.deit .bf-lug li{padding:2px 8px;font-size:16px}
+.bf-lks{display:flex;flex-wrap:wrap;justify-content:center;gap:0 4px}
+.bf.acabou .bfgente.foco{filter:none;opacity:1}
+.bffim .bf-folha>p{text-wrap:balance}.deit .bffim .bfgr dd{font-size:38px}
+.deit .bffim .bf-lug li{padding:1px 8px}.deit .bffim .bf-lug+dl{margin-top:4px}
+/* o peso do valor da vez não cobre as cartas de quem senta à esquerda */
+.deit.multi:not(.mini) .bf-vez img{width:54px;height:69px;left:19px;top:-8px}.deit.multi:not(.mini) .bf-vez b{width:54px;left:19px;top:22px;font-size:31px}.pc.m4 .bf-vez{left:calc(var(--cx) - 424px)}

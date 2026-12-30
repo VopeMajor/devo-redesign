@@ -2,7 +2,8 @@
 // servidor em http://localhost:3000 → arcade-test.log.
 // Uso local: DATABASE_URL=... DEVO_URL=http://localhost:3000 node scripts/dev/arcade-test.mjs
 // Cobre: inscrição em evento (sem 500; duas ao mesmo tempo entram; lista cheia recusa), partida casual curta não rende
-// Tempo nem pontos, partida casual longa rende +3 min e pontos, Blefe sem seed e sem a mão adversária, Fuga da
+// Tempo nem pontos, partida casual longa rende +3 min e pontos, Blefe em mesa de três (fila de 3/4, Javali com dois, só o
+// próximo acusa, eliminação até sobrar um, queda, pagamento dos três lugares, visão sem cartas alheias, fora dos eventos), Fuga da
 // Tinta refeita no servidor (quem a tinta pega perde; a corrida do outro nunca sai), aposta em confronto decidido recusada e aposta cobrada uma
 // vez, fechamento do evento termina a sala abandonada (45 s) e acerta o confronto e as apostas uma vez, melhor placar
 // da semana ignora o treino.
@@ -275,77 +276,279 @@ await test('casual longa terminada por desistência: vencedor ganha +3 min de Te
   assert(w.score === m.points && w.wins === 1, `semana do vencedor (${JSON.stringify(w)})`)
 })
 
-/* ------------------------------------------------------------- Blefe */
-await test('Blefe: a sala enviada a cada jogador tem seed 0 e não contém a mão adversária', async () => {
-  const { roomId, viewB } = await parear(E, F, 'bluff')
+/* ------------------------------------------------------------- Blefe: mesa de três (máximo quatro) */
+const estado = async (roomId) => (await sala(roomId)).state
+const poe = (roomId, obj) => q('UPDATE arcade_rooms SET state = state || $2::jsonb WHERE id = $1', [roomId, JSON.stringify(obj)])
+/** Passa a contagem e a revelação: a vez de agora já pode jogar. */
+const solta = (roomId, extra = {}) => poe(roomId, { turnAt: Date.now() - 2000, holdUntil: Date.now() - 2000, ...extra })
+/** Senta os jogadores, um por vez, numa mesa nova. Devolve a sala e quem ficou em cada assento. */
+async function sentar(...quem) {
+  await q("UPDATE arcade_rooms SET status = 'cancelled' WHERE status = 'waiting' AND mode = 'casual' AND game_id = 'bluff'")
+  const de = {}
+  let ultima
+  for (const [i, p] of quem.entries()) {
+    ultima = await p.arcade('queue', { gameId: 'bluff' })
+    assert(ultima.status === 200 && ultima.json.side === 'abcd'[i], `fila de ${p.name}: ${ultima.status} ${ultima.text.slice(0, 200)}`)
+    assert(i === 0 || ultima.json.id === de.id, `${p.name} sentou em outra mesa`)
+    de.id = ultima.json.id
+    de['abcd'[i]] = p
+  }
+  return { roomId: de.id, de, ultima: ultima.json }
+}
+/** Mesa de três já em jogo: pula a espera pelo quarto, a contagem e põe a vez no assento "a". */
+async function mesaDeTres(x, y, z) {
+  const m = await sentar(x, y, z)
+  assert(m.ultima.status === 'waiting' && m.ultima.fila.n === 3 && m.ultima.fila.comecaEm > m.ultima.serverNow, `com três a mesa espera um pouco pelo quarto: ${JSON.stringify(m.ultima.fila)}`)
+  await q("UPDATE arcade_rooms SET state = jsonb_set(state, '{fila,t3}', to_jsonb($2::bigint)) WHERE id = $1", [m.roomId, Date.now() - 9000])
+  const v = await x.arcade('room', { roomId: m.roomId })
+  assert(v.json.status === 'active' && v.json.seats.length === 3, `a mesa de três começou: ${v.json.status} ${v.json.seats?.length}`)
+  await iniciadaHa(m.roomId, 60)
+  await solta(m.roomId, { turn: 'a' })
+  return m
+}
+/** Quem está na vez joga uma carta. `verdade`: a mesa passa a pedir o valor dela antes. */
+async function jogaCarta(m, verdade) {
+  let s = await estado(m.roomId)
+  const mao = s.hands[s.turn]
+  const carta = verdade ? mao[0] : (mao.find((c) => c.r !== s.rk) ?? mao[0])
+  if (verdade) await poe(m.roomId, { rk: carta.r })
+  const v = await m.de[s.turn].arcade('room', { roomId: m.roomId, act: { type: 'bplay', ids: [carta.id], seq: s.seq } })
+  assert(v.status === 200 && v.json.state.seq === s.seq + 1, `jogada de ${s.turn}: ${v.text.slice(0, 200)}`)
+  return v.json
+}
+const chama = (m, lado, seq) => m.de[lado].arcade('room', { roomId: m.roomId, act: { type: 'bcall', seq } })
+const largaMesa = async (m) => {
+  for (const k of 'abcd') if (m.de[k]) await m.de[k].arcade('leave', { roomId: m.roomId }).catch(() => {})
+}
+/** Nada do que só o servidor sabe pode estar na resposta de um assento. */
+function semCartasAlheias(v, lado, bruto, quem) {
+  const txt = JSON.stringify(v)
+  assert(v.seed === 0, `${quem}: seed deveria ser 0 (veio ${v.seed})`)
+  assert(v.side === lado, `${quem}: assento ${v.side}`)
+  assert(v.state && !('hands' in v.state) && !('pile' in v.state) && !('mesa' in v.state), `${quem}: estado bruto vazou (${Object.keys(v.state ?? {}).join(',')})`)
+  assert(!txt.includes('"hands"') && !txt.includes('"pile"') && !txt.includes('"dealt"'), `${quem}: campo do servidor na resposta`)
+  const ids = (h) => h.map((c) => c.id).sort((x, y) => x - y)
+  assert(JSON.stringify(ids(v.state.me)) === JSON.stringify(ids(bruto.hands[lado])), `${quem}: a própria mão confere com o servidor`)
+  for (const s of v.state.seats) {
+    assert(JSON.stringify(Object.keys(s).sort()) === JSON.stringify(['bul', 'calls', 'hits', 'n', 'out', 'side']), `${quem}: assento com campo a mais (${Object.keys(s)})`)
+    assert(s.n === bruto.hands[s.side].length, `${quem}: contagem da mão de ${s.side}`)
+  }
+  assert(!v.state.last || !('cards' in v.state.last), `${quem}: cartas da última jogada vazaram`)
+  // as únicas cartas além da própria mão são as de uma jogada contestada, que a mesa inteira vê virar
+  const reveladas = v.state.hist.filter((e) => e.t === 'call').flatMap((e) => e.cards.map((c) => c.id))
+  const vistas = [...txt.matchAll(/\{"id":(\d+),"r":\d+,"s":\d+\}/g)].map((x) => Number(x[1]))
+  const minhas = new Set(ids(v.state.me))
+  assert(vistas.every((id) => minhas.has(id) || reveladas.includes(id)), `${quem}: carta alheia na resposta`)
+}
+
+await test('Blefe: a fila espera três; com quatro começa na hora; cada um só recebe a própria mão e o personagem dos outros', async () => {
+  const m = await sentar(E, F, G)
   try {
-    const room = await sala(roomId)
-    const hands = room.state?.hands
-    assert(hands && hands.a?.length === 26 && hands.b?.length === 26, 'o servidor guarda as duas mãos')
-    const checar = (v, lado, quem) => {
-      assert(v.seed === 0, `${quem}: seed deveria ser 0 (veio ${v.seed})`)
-      assert(v.side === lado, `${quem}: lado ${v.side}`)
-      assert(v.state && !('hands' in v.state) && !('pile' in v.state), `${quem}: estado bruto vazou (${Object.keys(v.state ?? {}).join(',')})`)
-      assert(!JSON.stringify(v).includes('"hands"'), `${quem}: "hands" na resposta`)
-      const meus = (v.state.me ?? []).map((c) => c.id).sort((x, y) => x - y)
-      const esperado = hands[lado].map((c) => c.id).sort((x, y) => x - y)
-      assert(JSON.stringify(meus) === JSON.stringify(esperado), `${quem}: a própria mão confere com o servidor`)
-      const adv = new Set(hands[lado === 'a' ? 'b' : 'a'].map((c) => c.id))
-      assert(!meus.some((id) => adv.has(id)), `${quem}: carta adversária na resposta`)
-      assert(v.state.oppN === 26, `${quem}: só a contagem da mão adversária (veio ${v.state.oppN})`)
-      assert(!v.state.last || !('cards' in v.state.last), `${quem}: cartas da última jogada vazaram`)
+    assert(m.ultima.status === 'waiting' && m.ultima.fila.n === 3 && m.ultima.fila.min === 3 && m.ultima.fila.max === 4, `três esperam o quarto: ${JSON.stringify(m.ultima.fila)}`)
+    assert(m.ultima.fila.comecaEm - m.ultima.serverNow > 5000 && m.ultima.fila.javaliEm === null, `prazo da espera: ${JSON.stringify(m.ultima.fila)}`)
+    const dois = await E.arcade('room', { roomId: m.roomId })
+    assert(dois.json.status === 'waiting' && dois.json.seats.length === 3 && JSON.stringify(dois.json.state) === '{}', `quem espera vê a roda e nenhum estado: ${dois.text.slice(0, 200)}`)
+    const quarto = await H.arcade('queue', { gameId: 'bluff' })
+    m.de.d = H
+    assert(quarto.json.id === m.roomId && quarto.json.status === 'active' && quarto.json.side === 'd', `com quatro começa na hora: ${quarto.json.status} ${quarto.json.side}`)
+    const bruto = await estado(m.roomId)
+    assert(['a', 'b', 'c', 'd'].every((k) => bruto.hands[k].length === 13), 'treze cartas para cada um dos quatro')
+    semCartasAlheias(quarto.json, 'd', bruto, 'H ao sentar')
+    for (const k of 'abc') {
+      const v = await m.de[k].arcade('room', { roomId: m.roomId })
+      semCartasAlheias(v.json, k, bruto, `${k} na consulta`)
+      const nomes = v.json.seats.map((s) => s.name)
+      assert(JSON.stringify(nomes) === JSON.stringify(['Persona e', 'Persona f', 'Persona g', 'Persona h']), `só personagens na roda: ${nomes}`)
+      const contas = CONTAS.filter((c) => v.text.includes(S[c].name))
+      assert(!contas.length, `nome de conta na mesa: ${contas}`)
+      assert(v.json.seats.filter((s) => s.eu).length === 1 && v.json.seats.find((s) => s.eu).side === k, 'o próprio assento vem marcado')
     }
-    checar(viewB, 'b', 'F ao entrar')
-    const ve = await E.arcade('room', { roomId })
-    assert(ve.status === 200, `consulta de E: ${ve.status} ${ve.text.slice(0, 200)}`)
-    checar(ve.json, 'a', 'E na consulta')
-    await iniciadaHa(roomId, 3)
-    const vf = await F.arcade('room', { roomId })
-    assert(vf.status === 200, `consulta de F: ${vf.status}`)
-    checar(vf.json, 'b', 'F em jogo')
+    // quem pede "Jogar" de novo volta para a mesma mesa
+    const volta = await F.arcade('queue', { gameId: 'bluff' })
+    assert(volta.json.id === m.roomId && volta.json.side === 'b', 'jogar de novo devolve a mesa em andamento')
   } finally {
-    await E.arcade('leave', { roomId })
+    await largaMesa(m)
   }
 })
 
-await test('Blefe: quem perde a disputa leva a mesa inteira, e o mesmo pedido mandado de novo não joga duas vezes', async () => {
-  const { roomId } = await parear(E, F, 'bluff')
+await test('Blefe: dois na fila esperam; depois de um tempo o Javali senta como terceiro e joga a vez dele', async () => {
+  const m = await sentar(E, F)
   try {
-    await iniciadaHa(roomId, 3)
-    // o relógio da primeira vez fica no estado: sem isto as jogadas seriam cedo demais
-    await q(`UPDATE arcade_rooms SET state = state || jsonb_build_object('turnAt', $2::bigint, 'holdUntil', $2::bigint) WHERE id = $1`, [roomId, Date.now() - 2000])
-    const quem = (l) => (l === 'a' ? E : F)
-    let r = await sala(roomId)
-    // oito jogadas de uma carta, sempre a que não é a pedida: a mesa passa de seis cartas e a última é mentira
-    let ultima = null
-    for (let i = 0; i < 8; i++) {
-      const s = r.state
-      const act = { type: 'bplay', ids: [s.hands[s.turn].find((c) => c.r !== s.rk).id], seq: s.seq }
-      ultima = { lado: s.turn, act }
-      const v = await quem(s.turn).arcade('room', { roomId, act })
-      assert(v.status === 200 && v.json.state.ev?.seq === i + 1 && v.json.state.pileN === i + 1, `jogada ${i + 1}: ${v.text.slice(0, 200)}`)
-      assert(v.json.state.hist.length === Math.min(6, i + 1), `histórico curto (${v.json.state.hist.length})`)
-      r = await sala(roomId)
+    assert(m.ultima.status === 'waiting' && m.ultima.fila.n === 2 && m.ultima.fila.javaliEm - m.ultima.serverNow > 15_000, `dois esperam: ${JSON.stringify(m.ultima.fila)}`)
+    let v = await E.arcade('room', { roomId: m.roomId })
+    assert(v.json.status === 'waiting', 'antes do prazo, nada de máquina')
+    await q("UPDATE arcade_rooms SET state = jsonb_set(state, '{fila,t2}', to_jsonb($2::bigint)) WHERE id = $1", [m.roomId, Date.now() - 21_000])
+    v = await F.arcade('room', { roomId: m.roomId })
+    assert(v.json.status === 'active' && v.json.seats.length === 3, `a mesa começou com três: ${v.json.status}`)
+    const j = v.json.seats[2]
+    assert(j.bot === true && j.npc === 'javali' && j.name === null && j.pid === null, `o terceiro é o Javali: ${JSON.stringify(j)}`)
+    const r = await sala(m.roomId)
+    assert(r.a_id === E.id && r.b_id === F.id && r.state.mesa[2].id === null, 'a máquina não ocupa conta de ninguém')
+    // a vez do Javali: ele joga sozinho, dentro das regras, alguns segundos depois
+    await iniciadaHa(m.roomId, 3)
+    await solta(m.roomId, { turn: 'c', turnAt: Date.now() - 8000, holdUntil: Date.now() - 8000 })
+    v = await E.arcade('room', { roomId: m.roomId })
+    const ev = v.json.state.ev
+    assert(ev?.t === 'play' && ev.side === 'c' && ev.n >= 1 && ev.n <= 4 && !ev.auto, `o Javali jogou: ${JSON.stringify(ev)}`)
+    assert(v.json.state.turn === 'a' && v.json.state.next === 'b', `a vez seguiu a roda: ${v.json.state.turn}`)
+    semCartasAlheias(v.json, 'a', await estado(m.roomId), 'E com o Javali')
+    // partida curta demais: quem desiste perde e ninguém recebe nada; a mesa segue para quem ficou
+    const e0 = await tempoTotal(E.id)
+    const sai = await E.arcade('leave', { roomId: m.roomId })
+    assert(sai.json.saiu === true && sai.json.status === 'active' && sai.json.finish?.result === 'loss' && sai.json.result.mine.awarded === 0, `E desistiu: ${JSON.stringify([sai.json.status, sai.json.finish?.result, sai.json.result?.mine?.awarded])}`)
+    v = await F.arcade('room', { roomId: m.roomId })
+    assert(v.json.status === 'active' && v.json.seats[0].side === 'a' && v.json.state.seats[0].out === 'desistência' && v.json.finish === null, 'F continua jogando contra o Javali')
+    const fim = await F.arcade('leave', { roomId: m.roomId })
+    assert(fim.json.status === 'finished' && fim.json.result.winner === 'c' && fim.json.finish.result === 'loss', `sem ninguém, o Javali fica com a mesa: ${fim.json.status} ${fim.json.result?.winner}`)
+    assert(fim.json.result.places.map((p) => p.side).join('') === 'cba', `colocação: ${JSON.stringify(fim.json.result.places)}`)
+    assert((await tempoTotal(E.id)) === e0, 'partida curta não rende Tempo')
+    const [{ n }] = await q('SELECT count(*)::int AS n FROM arcade_matches WHERE seed = $1 AND game_id = $2', [r.seed, 'bluff'])
+    assert(n === 2, `só os dois jogadores têm partida anotada (veio ${n})`)
+  } finally {
+    await largaMesa(m)
+  }
+})
+
+await test('Blefe: mesa de três até sobrar um; só o próximo acusa; três balas perdidas tiram da mesa; vitória, segundo e derrota pagos', async () => {
+  const m = await mesaDeTres(A, B, C)
+  try {
+    const antes = { a: await tempoTotal(A.id), b: await tempoTotal(B.id), c: await tempoTotal(C.id) }
+    const [w0] = await q('SELECT coalesce(sum(wins), 0)::int AS n FROM arcade_week_scores WHERE player_id = ANY($1)', [[A.id, B.id, C.id]])
+    // "c" duvida três vezes de jogadas verdadeiras de "b"
+    for (let i = 1; i <= 3; i++) {
+      await jogaCarta(m, true)
+      const jb = await jogaCarta(m, true)
+      assert(jb.state.turn === 'c' && jb.state.last.side === 'b', `depois de b, a vez é de c (${jb.state.turn})`)
+      // "a" não é o próximo: a acusação dele não vale
+      const fura = await chama(m, 'a', jb.state.seq)
+      assert(fura.json.state.seq === jb.state.seq && fura.json.state.last?.side === 'b', 'quem não é o próximo não acusa')
+      const c = await chama(m, 'c', jb.state.seq)
+      const ev = c.json.state.hist.find((e) => e.t === 'call' && e.seq === jb.state.seq + 1)
+      assert(ev && ev.truth && ev.caller === 'c' && ev.liar === 'b' && ev.loser === 'c' && ev.left === 3 - i, `acusação ${i}: ${JSON.stringify(ev)}`)
+      semCartasAlheias(c.json, 'c', await estado(m.roomId), `c depois da acusação ${i}`)
+      if (i < 3) {
+        assert(c.json.saiu === false && c.json.state.turn === 'c' && c.json.state.seats[2].bul === 3 - i, `c segue com ${3 - i} bala(s)`)
+        await solta(m.roomId)
+        await jogaCarta(m, false)
+      } else {
+        const sai = c.json.state.ev
+        assert(sai.t === 'out' && sai.side === 'c' && sai.why === 'balas' && sai.seq === ev.seq + 1, `a terceira bala tira da mesa: ${JSON.stringify(sai)}`)
+        assert(c.json.saiu === true && c.json.status === 'active' && c.json.state.me.length === 0, `c saiu e a mesa continua (${c.json.status})`)
+        assert(c.json.finish?.result === 'loss' && c.json.result.mine.result === 'loss' && c.json.result.places === null, `c já tem a derrota: ${JSON.stringify(c.json.finish)}`)
+        assert(c.json.state.turn === 'a' && c.json.state.winner === null, `a vez passa para o próximo de pé (${c.json.state.turn})`)
+      }
     }
-    const outra = await quem(ultima.lado).arcade('room', { roomId, act: ultima.act })
-    assert(outra.json.state.ev.seq === 8 && outra.json.state.pileN === 8, 'o pedido repetido não conta')
-    const s = r.state
-    const antes = { ...s.hands }
-    const velho = await quem(s.turn).arcade('room', { roomId, act: { type: 'bcall', seq: 3 } })
-    assert(velho.json.state.ev.seq === 8, 'chamada com lance velho não vale')
-    const c = await quem(s.turn).arcade('room', { roomId, act: { type: 'bcall', seq: 8 } })
+    // quem saiu pode entrar noutra fila; a mesa antiga não o chama de volta
+    const outra = await C.arcade('queue', { gameId: 'bluff' })
+    assert(outra.json.id !== m.roomId && outra.json.status === 'waiting', `C abre outra fila: ${outra.json.id === m.roomId ? 'a mesma mesa' : outra.json.status}`)
+    await C.arcade('leave', { roomId: outra.json.id })
+    const olha = await C.arcade('room', { roomId: m.roomId })
+    assert(olha.status === 200 && olha.json.saiu === true && olha.json.state.me.length === 0, 'quem saiu ainda pode ver a mesa, sem cartas')
+    // agora "b" duvida três vezes de "a": a roda pula o assento vazio
+    await solta(m.roomId)
+    let ultimo
+    for (let i = 1; i <= 3; i++) {
+      const ja = await jogaCarta(m, true)
+      assert(ja.state.turn === 'b' && ja.state.seats[2].out === 'balas', `a roda pula c (${ja.state.turn})`)
+      ultimo = await chama(m, 'b', ja.state.seq)
+      if (i < 3) {
+        await solta(m.roomId)
+        const jb = await jogaCarta(m, false)
+        assert(jb.state.turn === 'a', `de b a vez volta para a (${jb.state.turn})`)
+      }
+    }
+    const fb = ultimo.json
+    assert(fb.status === 'finished' && fb.result.winner === 'a' && fb.result.reason === 'último de pé', `fim: ${fb.status} ${fb.result?.winner} ${fb.result?.reason}`)
+    assert(fb.result.places.map((p) => `${p.side}:${p.result}`).join(' ') === 'a:win b:draw c:loss', `colocação: ${JSON.stringify(fb.result.places)}`)
+    assert(fb.finish.result === 'draw' && fb.finish.timeGainMin === 1, `o segundo recebe o que era o empate: ${JSON.stringify(fb.finish)}`)
+    const fa = (await A.arcade('room', { roomId: m.roomId })).json
+    assert(fa.finish.result === 'win' && fa.finish.timeGainMin === 3 && fa.state.winner === 'a' && fa.state.places.join('') === 'abc', `o último de pé vence: ${JSON.stringify(fa.finish)}`)
+    const ganho = { a: (await tempoTotal(A.id)) - antes.a, b: (await tempoTotal(B.id)) - antes.b, c: (await tempoTotal(C.id)) - antes.c }
+    assert(ganho.a === 3 * MIN && ganho.b === MIN && ganho.c === 0, `Tempo: ${JSON.stringify(ganho)}`)
+    const { seed } = await sala(m.roomId)
+    const partidas = await q("SELECT player_id, result, points FROM arcade_matches WHERE seed = $1 AND game_id = 'bluff' AND mode = 'casual'", [seed])
+    const de = (p) => partidas.find((x) => x.player_id === p.id)
+    assert(partidas.length === 3 && de(A).result === 'win' && de(B).result === 'draw' && de(C).result === 'loss', `histórico: ${JSON.stringify(partidas)}`)
+    assert(de(A).points > de(B).points && de(B).points > 0 && de(C).points > 0, `pontos de ranking: ${JSON.stringify(partidas.map((x) => x.points))}`)
+    const [w1] = await q('SELECT coalesce(sum(wins), 0)::int AS n FROM arcade_week_scores WHERE player_id = ANY($1)', [[A.id, B.id, C.id]])
+    assert(w1.n - w0.n === 1, `no ranking, vitória só para o último de pé (veio ${w1.n - w0.n})`)
+    // consultar de novo não paga de novo
+    await A.arcade('room', { roomId: m.roomId })
+    await B.arcade('leave', { roomId: m.roomId })
+    assert((await tempoTotal(A.id)) - antes.a === 3 * MIN && (await tempoTotal(B.id)) - antes.b === MIN, 'pagamento uma vez só')
+  } finally {
+    await largaMesa(m)
+  }
+})
+
+await test('Blefe: quem perde a disputa leva a mesa inteira, o pedido repetido não joga duas vezes, e mão vazia aceita encerra a partida', async () => {
+  const m = await mesaDeTres(E, F, G)
+  try {
+    // seis jogadas de uma carta que não é a pedida: a última é mentira
+    let v
+    let ultima
+    for (let i = 0; i < 6; i++) {
+      const s = await estado(m.roomId)
+      ultima = { lado: s.turn, act: { type: 'bplay', ids: [(s.hands[s.turn].find((c) => c.r !== s.rk) ?? s.hands[s.turn][0]).id], seq: s.seq } }
+      v = await m.de[s.turn].arcade('room', { roomId: m.roomId, act: ultima.act })
+      assert(v.json.state.seq === i + 1 && v.json.state.pileN === i + 1 && v.json.state.hist.length === i + 1, `jogada ${i + 1}: ${v.text.slice(0, 160)}`)
+    }
+    const outra = await m.de[ultima.lado].arcade('room', { roomId: m.roomId, act: ultima.act })
+    assert(outra.json.state.seq === 6 && outra.json.state.pileN === 6, 'o pedido repetido não conta')
+    const s = await estado(m.roomId)
+    assert(ultima.lado === 'c' && s.turn === 'a', 'a roda deu duas voltas')
+    const velho = await chama(m, 'a', 3)
+    assert(velho.json.state.seq === 6, 'chamada com lance velho não vale')
+    const c = await chama(m, 'a', 6)
     const ev = c.json.state.ev
-    assert(ev.t === 'call' && !ev.truth && ev.loser === ultima.lado && ev.taken === 8 && !('burned' in ev), `revelação: ${JSON.stringify(ev)}`)
-    const d = (await sala(roomId)).state
-    assert(d.hands[ultima.lado].length === antes[ultima.lado].length + 8 && d.pile.length === 0, `a mesa inteira foi para quem mentiu (${d.hands[ultima.lado].length})`)
-    assert(d.hands.a.length + d.hands.b.length === 52, 'nenhuma carta queima')
-    assert(d.bul[s.turn] === 3, 'quem acertou fica com a bala')
+    assert(ev.t === 'call' && !ev.truth && ev.loser === 'c' && ev.taken === 6 && ev.bullet === 'back', `revelação: ${JSON.stringify(ev)}`)
+    let d = await estado(m.roomId)
+    assert(d.hands.c.length === s.hands.c.length + 6 && d.pile.length === 0 && d.bul.a === 3, `a mesa inteira foi para quem mentiu (${d.hands.c.length})`)
+    assert(d.hands.a.length + d.hands.b.length + d.hands.c.length === 52, 'nenhuma carta queima')
+    // "a" fica com uma carta só, joga e esvazia a mão; "b", o próximo, aceita
+    await solta(m.roomId, { hands: { ...d.hands, a: d.hands.a.slice(0, 1) } })
+    const ja = await jogaCarta(m, true)
+    assert(ja.state.seats[0].n === 0 && ja.state.turn === 'b' && ja.state.winner === null, 'mão vazia ainda depende do próximo')
+    const furo = await m.de.c.arcade('room', { roomId: m.roomId, act: { type: 'bpass', seq: ja.state.seq } })
+    assert(furo.json.status === 'active', 'só o próximo aceita ou duvida')
+    const fim = await m.de.b.arcade('room', { roomId: m.roomId, act: { type: 'bpass', seq: ja.state.seq } })
+    assert(fim.json.status === 'finished' && fim.json.result.winner === 'a' && fim.json.result.reason === 'blefe aceito', `fim: ${fim.json.status} ${fim.json.result?.reason}`)
+    d = await estado(m.roomId)
+    const segundo = d.hands.b.length <= d.hands.c.length ? 'b' : 'c'
+    assert(fim.json.result.places[1].side === segundo && fim.json.result.places[1].result === 'draw' && fim.json.result.places[2].result === 'loss', `segundo = a menor mão: ${JSON.stringify(fim.json.result.places)}`)
   } finally {
-    await E.arcade('leave', { roomId })
+    await largaMesa(m)
   }
 })
 
-/* ------------------------------------------------------------- Bomba Quente */
+await test('Blefe: sala de dois criada antes das mesas (casual ou de evento) continua até o fim, sem prêmio de segundo', async () => {
+  // o estado como o servidor antigo gravava: só os assentos a e b, sem a lista da mesa
+  const cartas = Array.from({ length: 52 }, (_, i) => ({ id: i, r: i % 13, s: Math.floor(i / 13) }))
+  const par = (v) => ({ a: v, b: v })
+  const velho = { hands: { a: cartas.filter((c) => c.id % 2 === 0), b: cartas.filter((c) => c.id % 2 === 1) }, pile: [], last: null, turn: 'a', rk: 0, bul: par(3), turnAt: Date.now() - 2000, holdUntil: Date.now() - 2000, seq: 0, ev: null, winner: null, calls: par(0), hits: par(0), caught: par(0) }
+  const [r] = await q(
+    `INSERT INTO arcade_rooms (game_id, mode, seed, status, a_id, a_name, a_rating, b_id, b_name, b_rating, b_seen, started_at, state)
+     VALUES ('bluff', 'casual', 4242, 'active', $1, $2, 1000, $3, $4, 1000, now(), now() - interval '60 seconds', $5::jsonb) RETURNING id`,
+    [G.id, G.name, H.id, H.name, JSON.stringify(velho)],
+  )
+  const m = { roomId: r.id, de: { a: G, b: H } }
+  try {
+    const v = await G.arcade('room', { roomId: r.id })
+    assert(v.status === 200 && v.json.seats.length === 2 && v.json.state.seats.length === 2 && v.json.state.me.length === 26, `a sala antiga abre como mesa de dois: ${v.text.slice(0, 200)}`)
+    semCartasAlheias(v.json, 'a', await estado(r.id), 'G na sala antiga')
+    const j = await jogaCarta(m, true)
+    assert(j.state.turn === 'b', 'a vez alterna entre os dois')
+    const volta = await H.arcade('queue', { gameId: 'chess' })
+    assert(volta.json.id === r.id && volta.json.side === 'b', '"Jogar" devolve a sala antiga a quem está nela')
+    const fim = await H.arcade('leave', { roomId: r.id })
+    assert(fim.json.status === 'finished' && fim.json.finish.result === 'loss' && fim.json.result.winner === 'a', `desistência: ${fim.json.status} ${fim.json.finish?.result}`)
+    const g = await G.arcade('room', { roomId: r.id })
+    assert(g.json.finish.result === 'win' && g.json.result.places.map((p) => p.result).join() === 'win,loss', `em sala de dois não há segundo premiado: ${JSON.stringify(g.json.result.places)}`)
+  } finally {
+    await largaMesa(m)
+  }
+})
+
 await test('Bomba Quente: o começo da rodada não muda quando a bomba passa, e o encosto vale pela posição de quem o fez', async () => {
   const { roomId } = await parear(E, F, 'hot-bomb')
   try {
@@ -643,19 +846,64 @@ await test('queda: o outro é avisado, com o prazo, e o aviso some quando a pess
     await D.arcade('leave', { roomId })
   }
 })
-await test('queda no Blefe: a vez de quem caiu passa em segundos; a de quem está presente espera os 25 s', async () => {
-  const { roomId } = await parear(E, F, 'bluff')
+await test('queda no Blefe: o servidor joga a vez de quem caiu e o tira da mesa; soluço de rede não tira; a partida dos outros segue', async () => {
+  const m = await mesaDeTres(E, F, G)
+  const visto = (lado, seg) => (lado === 'c' ? q("UPDATE arcade_rooms SET a_live = coalesce(a_live, '{}'::jsonb) || jsonb_build_object('c', $2::bigint) WHERE id = $1", [m.roomId, Date.now() - seg * 1000]) : caiHa(m.roomId, lado, seg))
   try {
-    await iniciadaHa(roomId, 60)
-    await q("UPDATE arcade_rooms SET state = state || jsonb_build_object('turn', 'a', 'turnAt', $2::bigint, 'holdUntil', $2::bigint) WHERE id = $1", [roomId, Date.now() - 6000])
-    await caiHa(roomId, 'a', 1)
-    let v = await F.arcade('room', { roomId })
-    assert(v.json.state.turn === 'a', 'presente há 1 s: ainda é a vez dele')
-    await caiHa(roomId, 'a', 8)
-    v = await F.arcade('room', { roomId })
-    assert(v.json.state.turn === 'b' && v.json.status === 'active', `a mesa andou (${v.json.state.turn})`)
+    // presente: a vez de "a" espera os 25 s
+    await solta(m.roomId, { turn: 'a', turnAt: Date.now() - 6000, holdUntil: Date.now() - 6000 })
+    let v = await F.arcade('room', { roomId: m.roomId })
+    assert(v.json.state.turn === 'a' && v.json.seats[0].fora === null, 'presente: ainda é a vez dele')
+    // soluço de 8 s: o servidor joga a vez, mas ele continua na mesa
+    await visto('a', 8)
+    v = await F.arcade('room', { roomId: m.roomId })
+    assert(v.json.state.ev.t === 'play' && v.json.state.ev.auto && v.json.state.turn === 'b' && v.json.state.seats[0].out === null, `soluço: ${JSON.stringify(v.json.state.ev)}`)
+    assert(v.json.seats[0].fora > 30_000, `os outros são avisados da queda (${v.json.seats[0].fora})`)
+    await E.arcade('room', { roomId: m.roomId })
+    // "c" cai de vez (assento que não tem coluna na tabela): na vez dele o servidor joga e ele sai
+    await jogaCarta(m, false)
+    await visto('c', 20)
+    await solta(m.roomId, { turnAt: Date.now() - 6000, holdUntil: Date.now() - 6000 })
+    v = await E.arcade('room', { roomId: m.roomId })
+    const [joga, sai] = v.json.state.hist.slice(-2)
+    assert(joga.t === 'play' && joga.side === 'c' && joga.auto && sai.t === 'out' && sai.side === 'c' && sai.why === 'queda', `jogou por ele e tirou: ${JSON.stringify([joga, sai])}`)
+    assert(v.json.status === 'active' && v.json.state.turn === 'a' && v.json.state.last === null && v.json.state.pileN > 0, `a mesa segue com dois (${v.json.state.turn})`)
+    const volta = await G.arcade('room', { roomId: m.roomId })
+    assert(volta.json.saiu === true && volta.json.finish?.result === 'loss', 'quem caiu encontra a derrota ao voltar')
+    // fora da vez, quem some por 45 s também sai; sobrando um, ele vence, e quem caiu não leva o prêmio do segundo
+    await jogaCarta(m, false)
+    await visto('a', 46)
+    v = await F.arcade('room', { roomId: m.roomId })
+    assert(v.json.status === 'finished' && v.json.result.winner === 'b' && v.json.finish.result === 'win', `quem ficou vence: ${v.json.status} ${v.json.result?.winner}`)
+    assert(v.json.result.places.map((p) => `${p.side}:${p.result}`).join(' ') === 'b:win a:loss c:loss', `quem caiu não é premiado: ${JSON.stringify(v.json.result.places)}`)
   } finally {
-    await F.arcade('leave', { roomId })
+    await largaMesa(m)
+  }
+})
+await test('Blefe fora dos eventos e das apostas: evento antigo é cancelado, a aposta volta inteira e nada novo é aceito', async () => {
+  const ev = await criarEvento({ game: 'bluff', opens: -7200, closes: -3600, starts: -600, ends: 7200, locked: true })
+  const aberto = await criarEvento({ game: 'bluff', opens: -60, closes: 3600, starts: 7200, ends: 9000 })
+  try {
+    const [duel] = await q('INSERT INTO arcade_duels (event_id, slot, a_name, b_name, a_rating, b_rating) VALUES ($1, 1, $2, $3, 1000, 1000) RETURNING id', [ev, P.name, Q.name])
+    await q("INSERT INTO arcade_bets (duel_id, player_id, pick_name, amount, odds) VALUES ($1, $2, $3, 30, 1.8)", [duel.id, X.id, P.name])
+    const x0 = await tempoTotal(X.id)
+    const nova = await Y.arcade('bet', { duelId: duel.id, pick: P.name, amount: 10 })
+    assert(nova.status === 400 && /saiu/.test(nova.json.error), `aposta nova recusada: ${nova.status} ${nova.text.slice(0, 120)}`)
+    const insc = await Y.arcade('register', { eventId: aberto })
+    assert(insc.status === 400 && /saiu/.test(insc.json.error), `inscrição recusada: ${insc.status} ${insc.text.slice(0, 120)}`)
+    const entra = await P.arcade('duel', { eventId: ev })
+    assert(entra.status === 400, `ninguém começa confronto de Blefe: ${entra.status} ${entra.text.slice(0, 120)}`)
+    const painel = await X.view('dashboard')
+    assert(painel.status === 200 && !painel.json.events.some((e) => e.id === ev || e.id === aberto), 'os eventos de Blefe somem da agenda')
+    const [e] = await q('SELECT cancelled, resolved_at FROM arcade_events WHERE id = $1', [ev])
+    const [b] = await q('SELECT status, payout FROM arcade_bets WHERE duel_id = $1', [duel.id])
+    assert(e.cancelled && e.resolved_at && b.status === 'returned' && b.payout === 30, `cancelado e devolvido: ${JSON.stringify([e, b])}`)
+    assert((await tempoTotal(X.id)) - x0 === 30 * MIN, `os 30 min voltaram (veio ${((await tempoTotal(X.id)) - x0) / MIN})`)
+    await X.view('bets')
+    assert((await tempoTotal(X.id)) - x0 === 30 * MIN, 'devolução uma vez só')
+  } finally {
+    await cancelarEvento(ev)
+    await cancelarEvento(aberto)
   }
 })
 await test('queda na Bomba Quente: quem caiu corre sozinho, e dá para passar a bomba mesmo sem posição dele', async () => {

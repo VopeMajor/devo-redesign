@@ -124,6 +124,13 @@ function eventosDaCasa(events: EventRow[], now: number) {
   return events.map((e) => (e.ends_at.getTime() > now ? { ...e, game_id: jogoDaAgenda(e.game_id) as GameId } : e)).filter((e) => isGameId(e.game_id))
 }
 
+/**
+ * O Blefe virou mesa de três (dono, 30/12/2026) e, por enquanto, fica fora dos eventos e das apostas, que são de dois.
+ * A agenda não cria mais eventos dele; os que já existiam são encerrados em `encerraEventoDeBlefe`.
+ */
+const semEvento = (jogo: string) => jogo === 'bluff'
+const SEM_EVENTO = 'O Blefe saiu dos eventos e das apostas. Jogue na partida livre.'
+
 let ensuredWeek = 0
 
 async function ensureWeekEvents(week: number) {
@@ -142,7 +149,7 @@ async function ensureWeekEvents(week: number) {
   }>('SELECT * FROM arcade_schedule WHERE active')
   for (const s of schedule) {
     const jogo = jogoDaAgenda(s.game_id)
-    if (!isGameId(jogo)) continue
+    if (!isGameId(jogo) || semEvento(jogo)) continue
     const [hh, mm] = s.start_time.split(':').map(Number)
     const day = (s.weekday + 6) % 7
     const starts = week + day * DAY + ((hh || 0) * 60 + (mm || 0)) * 60 * 1000
@@ -239,6 +246,7 @@ type DuelRow = {
  * esperou vence por W.O.; se ninguém apareceu, decide o rating. Salas ainda em jogo terminam sozinhas.
  */
 async function progressEvent(e: EventRow, now: number) {
+  if (semEvento(e.game_id) && now < e.ends_at.getTime()) return encerraEventoDeBlefe(e)
   const status = eventStatus(e, now)
   if (status === 'UPCOMING' || status === 'REGISTRATION' || status === 'CANCELLED') return
   if (!e.locked_at) await lockEvent(e)
@@ -267,6 +275,38 @@ async function progressEvent(e: EventRow, now: number) {
   })
 }
 
+/**
+ * Evento de Blefe criado antes de o jogo sair dos eventos e que ainda não terminou: é cancelado sem prejuízo de ninguém.
+ * Confronto com partida em andamento termina normalmente (a sala de dois continua valendo e as apostas dele são pagas);
+ * confronto que não começou é fechado e as apostas voltam inteiras para quem apostou. Com tudo acertado, o evento fica
+ * marcado como cancelado. Idempotente.
+ */
+async function encerraEventoDeBlefe(e: EventRow) {
+  if (e.cancelled || e.resolved_at) return
+  await tx(async (c) => {
+    const [aberto] = await q('SELECT id FROM arcade_events WHERE id = $1 AND NOT cancelled AND resolved_at IS NULL FOR UPDATE', [e.id], c)
+    if (!aberto) return
+    const duels = await q<DuelRow>('SELECT * FROM arcade_duels WHERE event_id = $1 AND winner_name IS NULL ORDER BY slot', [e.id], c)
+    let pending = 0
+    for (const d of duels) {
+      let [room] = await q<{ id: string; status: string }>('SELECT id, status FROM arcade_rooms WHERE duel_id = $1 FOR UPDATE', [d.id], c)
+      if (room?.status === 'active') {
+        await closeAbandonedRoom(c, room.id)
+        ;[room] = await q<{ id: string; status: string }>('SELECT id, status FROM arcade_rooms WHERE duel_id = $1', [d.id], c)
+        if (room?.status === 'active') {
+          pending += 1
+          continue
+        }
+      }
+      const [ja] = await q<{ winner_name: string | null }>('SELECT winner_name FROM arcade_duels WHERE id = $1', [d.id], c)
+      if (ja?.winner_name) continue
+      await settleDuel(c, d.id, d.a_rating >= d.b_rating ? d.a_name : d.b_name, false)
+      await q("UPDATE arcade_rooms SET status = 'cancelled' WHERE duel_id = $1 AND status = 'waiting'", [d.id], c)
+    }
+    if (!pending) await q('UPDATE arcade_events SET cancelled = true, resolved_at = now() WHERE id = $1', [e.id], c)
+  })
+}
+
 async function weekEvents(now: number) {
   const week = weekStartMs(now)
   await ensureWeekEvents(week)
@@ -279,7 +319,8 @@ async function weekEvents(now: number) {
     new Date(week),
     new Date(week + WEEK),
   ])
-  return eventosDaCasa(daSemana, now)
+  // do Blefe só aparece o evento que foi jogado de verdade antes de ele sair dos eventos
+  return eventosDaCasa(daSemana, now).filter((e) => !semEvento(e.game_id) || (!e.cancelled && e.ends_at.getTime() <= now))
 }
 
 async function ensureProfile(playerId: string) {
@@ -655,6 +696,7 @@ export async function getEvent(player: Player, id: string) {
 
 export async function registerEntry(player: Player, eventId: string) {
   const e = await getEventRow(eventId)
+  if (semEvento(e.game_id)) throw new ArcadeError(SEM_EVENTO)
   if (eventStatus(e) !== 'REGISTRATION') throw new ArcadeError('As inscrições não estão abertas.')
   const week = weekStartMs()
   const mine = await myWeek(player.id, week)
@@ -722,6 +764,7 @@ export async function placeBet(player: Player, duelId: string, pick: string, raw
   if (d.winner_name) throw new ArcadeError('Esse confronto já terminou.')
   if (pick !== d.a_name && pick !== d.b_name) throw new ArcadeError('Escolha um dos participantes.')
   const e = await getEventRow(d.event_id)
+  if (semEvento(e.game_id)) throw new ArcadeError(SEM_EVENTO)
   const status = eventStatus(e)
   if (status !== 'LOCKED' && status !== 'LIVE') throw new ArcadeError('As apostas não estão abertas para essa partida.')
   const [inside] = await q('SELECT 1 FROM arcade_entries WHERE event_id = $1 AND player_id = $2', [e.id, player.id])
