@@ -38,4 +38,4 @@
 /* a última mensagem guarda espaço para o pé do balão */
 .co-msg:last-child:has(>div.gp-bal){margin-bottom:18px}
 /* Soninho: a lua dorme no canto de baixo, o bico fica acima dela */
-.co-msg>div.gp-bal.alto[data-bal="64"]{padding-block:10px 24px!important}.co-msg>div.gp-bal.alto[data-bal="63"]{padding-block:10px 19px!important}.co-msg>div.gp-bal.alto[data-bal="58"]{padding-block:10px 22px!important}
+.co-msg>div.gp-bal.alto[data-bal="64"]{padding-block:10px 24px!important}.co-msg>div.gp-bal.alto[data-bal="63"]{padding-block:10px 19px!important}.co-msg>div.gp-bal.alto[data-bal="58"]{padding-block:14px 18px!important}

@@ -99,7 +99,7 @@ const GBL = (() => {
   // corte da borda em camadas, de fora para dentro: cor, fração da grossura e, se for costura ou lã, o passo do ponto
   const CORTE = { 58: [['#000100', 1], ['#fffafc', .76], ['#efa2b7', .28]], 61: [['#190502', 1], ['#c67f3e', .58], ['#ffe1b0', .16, [2.2, 1.6]]], 62: [['#3b0202', 1], ['#fcf4ce', .72], ['#d8432f', .12]], 63: [['#2a0b06', 1], ['#80b9e1', .66], ['#2a0b06', .66, [.9, 3.1]]], 64: [['#290a05', 1], ['#bf9ac8', .68], ['#fff0d1', .13]] };
   // tricô e costura não esticam: cada lado repete um pedaço. Por lado (cima, baixo, esquerda, direita): começo do pedaço, fim, começo do canto da outra ponta
-  const TIJ = {63:[[184, 258, 453], [176, 274, 464], [156, 198, 262], [156, 201, 268]], 61:[[150, 235, 465], [162, 322, 464], [152, 209, 271], [154, 201, 276]]};
+  const TIJ = {58:[[92, 162, 406], [96, 166, 560], [158, 208, 312], [160, 210, 322]], 63:[[184, 258, 453], [176, 274, 464], [156, 198, 262], [156, 201, 268]], 61:[[150, 235, 465], [162, 322, 464], [152, 209, 271], [154, 201, 276]]};
   let TA = null, TB = null; const tela = (c, w, h) => { c ||= document.createElement('canvas').getContext('2d'); c.canvas.width = w; c.canvas.height = h; return c };
   function inteiro(x, k, t, esc, dn, dia) {
     const c = x.canvas, i = im('in-' + k, ''), W = c.width / esc, H = c.height / esc, [e, cm, d, bx, ce, cc, cd, cb, s0, ml, mr, cor, luz, claro, fio, brilho] = INT[k], cl = dia, l = ml, tp = M[1], r = W - mr, b = H - M[3]; x._bal = [k, c.width, c.height, cl] + ''; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
