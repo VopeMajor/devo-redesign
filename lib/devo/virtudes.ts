@@ -96,7 +96,7 @@ export const chaveOpcoesArcano = (ks: string[]) => ks.join(',')
 /** Último Estágio. O 0 ("A Essência") vem com o Arcano; do I ao VII paga-se em Fragmentos Arcanos. */
 export const ESTAGIO_MAX = 7
 /** Fragmentos Arcanos para CHEGAR a cada Estágio (índice = Estágio). O 0 não se compra. */
-export const CUSTO_ESTAGIO = [0, 25, 50, 100, 200, 400, 800, 1600] as const
+export const CUSTO_ESTAGIO = [0, 10, 20, 35, 55, 80, 110, 150] as const
 export const ITEM_FRAGMENTO = 'fragmento_arcano'
 export const ITEM_GRANDE_FRAGMENTO = 'grande_fragmento_arcano'
 /** Custo para ir do Estágio `atual` ao seguinte (null no último). */

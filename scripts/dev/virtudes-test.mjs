@@ -450,7 +450,7 @@ await test('evoluir um Arcano despertado cobra o Estágio dele e não mexe nos P
   const n0 = (await q('SELECT count(*)::int AS n FROM virtude_evolucoes WHERE player_id = $1', [jog.id]))[0].n
   const f0 = await saldo(jog.id, 'fragmento_arcano')
   const r = await jog.virt({ action: 'arcano.evoluir', arcano: 'lua', de: 0 })
-  assert(r.status === 200 && r.json.estagio === 1 && r.json.fragmentos === f0 - 25, `Lua I: ${r.status} ${r.text}`)
+  assert(r.status === 200 && r.json.estagio === 1 && r.json.fragmentos === f0 - 10, `Lua I: ${r.status} ${r.text}`)
   assert((await ppTotal(jog.id)) === 3, 'P.P. intactos')
   const n1 = (await q('SELECT count(*)::int AS n FROM virtude_evolucoes WHERE player_id = $1', [jog.id]))[0].n
   assert(n1 === n0, 'sem Evolução das Virtudes')

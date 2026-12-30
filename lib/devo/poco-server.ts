@@ -108,7 +108,7 @@ async function cfgQuantidades(q: Queryable) {
     const a = Math.max(1, Math.floor(Number(f[0]) || d[0]))
     return [a, Math.max(a, Math.floor(Number(f[1]) || a))]
   }
-  return { fragmento: faixa('fragmento', [1, 2]), essencia: faixa('essencia', [1, 3]) }
+  return { fragmento: faixa('fragmento', [2, 4]), essencia: faixa('essencia', [1, 3]) }
 }
 
 async function cfgRaridadePesos(q: Queryable): Promise<Record<ItemRarity, number>> {
