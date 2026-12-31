@@ -298,7 +298,7 @@ export function AccessScreen({
             <span aria-hidden="true" className="absolute -top-2.5 left-7 h-11 w-5 bg-[linear-gradient(90deg,var(--dv-ink),var(--dv-ink-4)_50%,var(--dv-ink))] shadow-[inset_1px_0_0_rgba(186,176,159,0.55),inset_-1px_0_0_rgba(186,176,159,0.55),0_3px_6px_rgba(0,0,0,0.35)] [clip-path:polygon(0_0,100%_0,100%_100%,50%_80%,0_100%)]" />
             <GlyphClip className="absolute -top-4 left-[3.4rem] size-9 rotate-[18deg] text-[var(--dv-marble-vein)] drop-shadow-[0_2px_1px_rgba(0,0,0,0.35)]" />
 
-            <div className="devo-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-4 pt-9 text-dv-paper-ink sm:px-8 md:pt-6">
+            <div className="devo-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-4 pt-9 text-dv-paper-ink sm:px-8 md:pt-6" onScroll={(e) => e.currentTarget.toggleAttribute('data-rolou', e.currentTarget.scrollTop > 6)}>
               {/* Cabeçalho do formulário */}
               <div className="flex items-start justify-between gap-3 pl-12">
                 <p className="dv-label text-[10px] leading-relaxed text-dv-paper-ink/70">
@@ -319,10 +319,10 @@ export function AccessScreen({
                 text={meta.stamp}
                 ring={meta.ring}
                 tone="cobalt"
-                size={76}
+                size={step === 'register' ? 70 : 76}
                 rotate={14}
                 animate
-                className={cn('pointer-events-none absolute right-3 top-[4.9rem] opacity-80 md:top-[3.9rem] transition-opacity', keyboard && 'opacity-0')}
+                className={cn('pointer-events-none absolute right-3 top-[4.9rem] opacity-80 md:top-[4.2rem] transition-opacity', keyboard && 'opacity-0')}
               />
 
               {/* O recorte do cut-in começa na borda do bloco: o respiro fica DENTRO dele (pt), senão o acento
@@ -510,7 +510,7 @@ export function AccessScreen({
             {/* Ações: presas ao rodapé da área visível — o teclado nunca cobre o botão. */}
             <div className="relative z-10 shrink-0 px-6 pb-3 pt-3 sm:px-8">
               <span aria-hidden="true" className="dv-paper-bg absolute inset-0" />
-              <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-5 h-5 bg-gradient-to-t from-[var(--dv-paper)] to-transparent" />
+              <span aria-hidden="true" className="pointer-events-none absolute inset-x-[11px] -top-5 h-5 bg-gradient-to-t from-[var(--dv-paper)] to-transparent" />
               <span aria-hidden="true" className="absolute inset-x-6 top-0 border-t border-dashed border-dv-paper-ink/25" />
               {/* O aviso mora junto do botão: no fim da folha ele ficava escondido atrás do rodapé. */}
               <div
@@ -520,7 +520,7 @@ export function AccessScreen({
                 className={cn(
                   'relative flex items-start gap-2',
                   error
-                    ? 'mb-2.5 border-l-[3px] border-dv-blood bg-[color-mix(in_oklab,var(--dv-blood)_8%,transparent)] px-3 py-2 font-sans text-[14px] leading-snug text-[var(--dv-blood)]'
+                    ? 'mb-3 border-l-[3px] border-dv-blood bg-[color-mix(in_oklab,var(--dv-blood)_8%,transparent)] px-3 py-2 font-sans text-[14px] leading-snug text-[var(--dv-blood)]'
                     : 'mb-1 dv-label text-[10px] text-dv-paper-ink/75',
                 )}
               >

@@ -933,3 +933,4 @@ html[data-tema="escuro"] .esp-ret{background:linear-gradient(#3a3940,#1d1d21)}
 html[data-tema="claro"] .link{--link-anel:var(--fio)}
 .por-vir{visibility:hidden}
 @media (max-width:760px) and (orientation:portrait){.correr{margin-inline:8px}.correr+.acao,.acao{min-width:min(150px,calc(100vw - 32px - 132px - 76px));padding-inline:10px;letter-spacing:.14em}}
+@media (max-width:760px) and (orientation:portrait){.toasts{left:6px;right:6px}}

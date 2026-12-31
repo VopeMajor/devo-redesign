@@ -155,3 +155,4 @@
 .deit.multi .bf-op{translate:-50% -4px}.pc.multi .bf-op{top:2px}.multi .bf-op .bftg{top:calc(100% - 9px)}
 .multi .bf-op{padding-top:3px}.multi .bf-op .bftg{top:calc(100% - 11px)}.multi .bf-op .bftg.jog{padding:0 12px 1px}
 .multi .bf-op .bftg:not(.jog){top:calc(100% - 5px);padding:3px 17px 5px}
+.pc.multi .bf-op>div,.deit.multi .bf-op>div{translate:0 2px}

@@ -1292,3 +1292,5 @@ input::-ms-reveal,
 input::-ms-clear {
   display: none;
 }
+/* cadastro: o que rola some antes da fita e da dobra do papel */
+.devo-scroll[data-rolou] { -webkit-mask-image: linear-gradient(transparent 30px, #000 46px); mask-image: linear-gradient(transparent 30px, #000 46px); }
