@@ -289,5 +289,6 @@ ${[['Tom', 360], ['Força', 100], ['Luz', 100]].map(([n, m], i) => `<label class
   const chegou = i => !i || !i.getAttribute('src') || i.complete ? 0 : new Promise(ok => { i.addEventListener('load', ok, { once: true }); i.addEventListener('error', ok, { once: true }) });
   $('#grande img').addEventListener('error', () => { if (F !== SEMF) { F = SEMF; $$('.foto img').forEach(i => i.src = F) } }); $('#grande img').style.background = `url("${SEMF}") center/cover`; $('.kt').classList.add('espera'); Promise.race([Promise.all([chegou($('#grande img')), chegou($('.kt .ban'))]), new Promise(ok => setTimeout(ok, 600))]).then(() => $('.kt').classList.remove('espera'));
   document.documentElement.classList.add('pronto');
-  (function a(t) { if (!quieto.matches && !document.querySelector('dialog[open]')) quadro((t || 0) / 1000); requestAnimationFrame(a) })();
+  // 24 desenhos por segundo bastam para as molduras; o resto do tempo o aparelho descansa
+  let ult = -99; (function a(t) { if ((t || 0) - ult > 40 && !quieto.matches && !document.querySelector('dialog[open]')) { ult = t || 0; quadro(ult / 1000) } requestAnimationFrame(a) })();
 })();
