@@ -51,6 +51,8 @@ const TUTORIAL_BOTS = BOT_NAMES.map((_, i) => botName(i))
 export type { MatchStart }
 
 export const TUTORIAL_OPPONENT = 'Javali (tutorial)'
+/** Os três Javalis do treino. A força fica em `opponent_rating`; 1000 é a de sempre (o Sonolento). */
+export const FORCAS_DO_JAVALI = [1000, 1400, 1800]
 const BYE_NAME = 'Sem oponente'
 
 type Row = Record<string, unknown>
@@ -545,6 +547,10 @@ export async function getDashboard(player: Player) {
     "SELECT game_id, max(score)::int AS best FROM arcade_matches WHERE player_id = $1 AND finished_at >= $2 AND mode <> 'treino' GROUP BY game_id",
     [player.id, new Date(week)],
   )
+  const vencidos = await q<{ game_id: GameId; f: number; n: number }>(
+    "SELECT game_id, opponent_rating AS f, count(*)::int AS n FROM arcade_matches WHERE player_id = $1 AND mode = 'treino' AND result = 'win' GROUP BY 1, 2",
+    [player.id],
+  )
   const timeDeltaMs = await drainTime(player.id)
   return {
     serverNow: now,
@@ -560,6 +566,10 @@ export async function getDashboard(player: Player) {
       rank: me && mine.score > 0 ? me.rank : null,
       rating: playerRating(mine.wins),
       best: Object.fromEntries(best.map((b) => [b.game_id, b.best])) as Partial<Record<GameId, number>>,
+      /** vitórias no treino, por jogo e por Javali (mesma ordem de FORCAS_DO_JAVALI) */
+      javalis: Object.fromEntries(
+        [...new Set(vencidos.map((v) => v.game_id))].map((g) => [g, FORCAS_DO_JAVALI.map((f) => vencidos.find((v) => v.game_id === g && v.f === f)?.n ?? 0)]),
+      ) as Partial<Record<GameId, number[]>>,
     },
     leaderboard: [...board.slice(0, 10), ...(me && me.rank > 10 && mine.score > 0 ? [me] : [])],
     events: views,
@@ -805,9 +815,9 @@ export async function placeBet(player: Player, duelId: string, pick: string, raw
 }
 
 /** Tutorial contra o bot: não vale score, ranking nem Tempo. */
-export async function startTutorial(player: Player, gameId: GameId): Promise<MatchStart> {
+export async function startTutorial(player: Player, gameId: GameId, nivel = 0): Promise<MatchStart> {
   if (GAMES[gameId].status === 'em-breve') throw new ArcadeError('Este jogo ainda não está disponível.')
-  const opponent = { name: TUTORIAL_OPPONENT, rating: 1000 }
+  const opponent = { name: TUTORIAL_OPPONENT, rating: FORCAS_DO_JAVALI[nivel] ?? FORCAS_DO_JAVALI[0] }
   const seed = Math.floor(Math.random() * 2 ** 31)
   const [m] = await q<{ id: string; started_at: Date }>(
     `INSERT INTO arcade_matches (player_id, game_id, mode, opponent_name, opponent_rating, seed)

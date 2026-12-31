@@ -35,7 +35,7 @@
   /* o "Auto" lembra por uma semana o que este aparelho aguenta */
   const lembra = v => { try { localStorage.setItem('ft-aparelho', JSON.stringify({ v, ate: Date.now() + 6048e5 })) } catch { } }, aparelho = () => { try { const a = JSON.parse(localStorage.getItem('ft-aparelho')); if (a && a.ate > Date.now()) return a.v } catch { } return navigator.deviceMemory <= 3 ? 1.25 : 0 }, esquece = () => { try { localStorage.removeItem('ft-aparelho') } catch { } };
 
-  function monta(S, { treino, op, pid, lado, semente, largada, aoSair, aoFim }) {
+  function monta(S, { treino, hab, op, pid, lado, semente, largada, aoSair, aoFim }) {
     const R = S.J.querySelector('.ft'), $ = s => R.querySelector(s), cv = $('#bqC'), aj = Object.assign({ som: true, graf: 'auto', vibra: true }, le()), leve = matchMedia('(max-width:760px),(max-height:500px)'), ts = new Set();
     const depois = (f, ms) => { const t = setTimeout(() => { ts.delete(t); S.viva() && f() }, ms); ts.add(t); return t }, calma = () => calmo.matches, nomeOp = op, minhas = lado, dele = outro(lado);
     let efx = null; const mudo = () => !aj.som || !SOM.ligado || document.hidden, som = (n, v = .6, t = 1) => { if (!mudo()) SOM.tocar(n, v, t) }, faz = (n, ...a) => { if (mudo()) return; try { efx = efx || sopro(); efx && efx[n](...a) } catch { } }, vibra = p => { try { aj.vibra && navigator.vibrate && navigator.vibrate(p) } catch { } };
@@ -52,7 +52,7 @@
     function abreEspaco() { const f = painel && painel.cls === 'chat' ? 0 * W : 0; R.style.setProperty('--fl', (f * -50).toFixed(1) + '%') }
 
     /* ---------- a partida ---------- */
-    let J = null; function nova() { J = X.jogo({ semente, eu: minhas, hab: .25, robo: treino, rede: !treino, so: treino ? '' : minhas, emite: (n, d) => { const f = OUVE[n]; f && (!quieto || n === 'pega' || n === 'fim') && f(d) } }); J.P[minhas].eu = true; truque() }
+    let J = null; function nova() { J = X.jogo({ semente, eu: minhas, hab, robo: treino, rede: !treino, so: treino ? '' : minhas, emite: (n, d) => { const f = OUVE[n]; f && (!quieto || n === 'pega' || n === 'fim') && f(d) } }); J.P[minhas].eu = true; truque() }
     let mt = 0, erros = 0, tb = 0, dica = null; function msg(tx, cls = '', ms = 1300) { if (tx && dica && /faixa/.test(cls)) { if (cls === 'faixa') return; dica = null; $('#ftA').innerHTML = '' } /* um aviso por vez: o recado comum espera a dica, o perigo a apaga */ const M = $('#bqM'); clearTimeout(mt); ts.delete(mt); M.className = 'bq-msg ' + cls; M.innerHTML = tx ? `<b>${tx}</b>` : ''; mt = depois(() => { M.innerHTML = '' }, ms) }
     const OUVE = {
       conta(n) { msg(n, 'num', 900); faz('tambor', 3 - n); if (n === 3) diz('Prepare-se para correr.') }, vai() { msg('CORRE!', 'vai', 800); som('confirma', .6); P.resto(); depois(() => ['em-vence1', leve.matches ? '' : 'ta-vence2', leve.matches ? '' : 'ta-pega'].forEach(n => { if (n) new Image().src = IMG('fu3-' + n) }), 3000) },

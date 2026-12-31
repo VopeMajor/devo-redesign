@@ -126,7 +126,7 @@ ${[['mesa', 'Na sala'], ['agenda', 'Agenda'], ['ranking', 'Ranking'], ['apostas'
         const g = GAMES[sel], e = doJogo(sel); $('#joPl').innerHTML = `${CD.LUZ}<div class="pl-a"><div class="pl-n"><h2>${g.name}</h2><p>${g.tagline}</p></div><dl><div class="jg"><dt>Jogadores</dt><dd>${g.players}</dd></div><div><dt>Duração</dt><dd>${sel === 'chess' ? '10 min cada' : `~${Math.round(g.durationSec / 60)} min`}</dd></div><div><dt>Melhor</dt><dd>${D.eu.melhor[sel] ? PT(D.eu.melhor[sel]) : '—'}</dd></div></dl></div>
 <p class="pl-e">${e ? `<button type="button" class="co-g" data-det="${e.id}">Evento: ${quando(e.ini).replace(/^./, c => c.toLowerCase())}</button>${selo(e)}` : 'Nenhum evento esta semana'}</p>
 <div class="pl-b">${bt('joRe', 'Regras')}${bt('joTu', 'Tutorial') + bt('joJo', 'Jogar', 'sim')}</div>`;
-        $('#joRe').onclick = () => janela('regras', sel); $('#joTu').onclick = () => { if (jogando) return; if (largando) return aviso('Encerrando a busca…'); SOM.tocar('confirma', .7); comeca(sel, 'treino') }; $('#joJo').onclick = () => fila(sel, 'casual');
+        $('#joRe').onclick = () => janela('regras', sel); $('#joTu').onclick = () => { if (jogando) return; if (largando) return aviso('Encerrando a busca…'); SOM.tocar('confirma', .7); JAVALIS[sel] ? janela('treino', sel) : comeca(sel, 'treino') }; $('#joJo').onclick = () => fila(sel, 'casual');
       }
       function faixa() {
         const e = proximo(), F = $('#joFx');
@@ -210,13 +210,19 @@ ${modoAp === 'duelos' ? (ds.length || dec.length || fech.length ? lista([...(ds.
       }
 
       /* ================= janelas ================= */
-      const TIT = { regras: 'Regras', evento: 'Partida', perfil: 'Perfil', premios: 'Prêmios da semana', patentes: 'Patentes', aposta: 'Apostar Tempo', sala: 'Na sala' };
+      const TIT = { regras: 'Regras', evento: 'Partida', perfil: 'Perfil', premios: 'Prêmios da semana', patentes: 'Patentes', aposta: 'Apostar Tempo', sala: 'Na sala', treino: 'Treino' };
       function janela(id, arg) {
         let s = null; const limpa = () => { s && s(); s = null }, S = CD.sobre({ cls: 'co-veu sa-veu jo-veu', rotulo: TIT[id], html: `<section class="co-jn sis-janela j-${id}">${CD.LUZ}${CD.cab(id === 'patentes' ? `Patentes · ${GAMES[rk] ? GAMES[rk].name : ''}` : TIT[id])}<button type="button" class="co-x" aria-label="Fechar">×</button><div class="corpo co-pl"></div></section>`, aoFechar: () => { limpa(); if (S0 === S) S0 = null } });
         S0 = S; Object.assign(S, { id, arg, limpa }); S.J.querySelector('.co-x').onclick = S.fecha; const B = S.J.querySelector('.co-pl'); s = JN[id](B, arg, S) || null;
         B.addEventListener('click', e => { const p = e.target.closest('[data-pf]'); if (p) SIS.perfil(cru(p.dataset.pf)) }); return S;
       }
+      /* os três Javalis do treino (aprovados pelo dono em 31/12): a força de cada um está em lib/devo/arcade/server.ts */
+      const JAVALIS = { 'ink-run': 1, 'hot-bomb': 1 }, NIVEL = [['Sonolento', 'sono', ['Erra bastante.', 'Bom para aprender.']], ['Desperto', 'desperto', ['Joga sério', 'e erra pouco.']], ['Faminto', 'faminto', ['Quase não erra.', 'Boa sorte.']]];
       const JN = {
+        treino(B, g, S) {
+          const v = D.eu.javalis[g]; B.innerHTML = `<h2 class="jv-t">Contra qual Javali?</h2><div class="jv-l">${NIVEL.map(([n, c, t], i) => `<button type="button" class="jv n${i}" data-nv="${i}"><span class="jv-q"><picture><source media="(max-height:560px) and (orientation:landscape)" srcset="${IMG('jv-' + c + '-d')}"><source media="(max-width:760px) and (orientation:portrait)" srcset="${IMG('jv-' + c + '-m')}"><img src="${IMG('jv-' + c)}" alt=""></picture></span><span class="jv-p"><b>${n}</b><span>${t.join(' <br>')}</span><em class="${v[i] ? 'ok' : ''}">${v[i] ? `Vencido ${v[i] === 1 ? '1 vez' : PT(v[i]) + ' vezes'}` : 'Ainda não vencido'}</em></span></button>`).join('')}</div><p class="jv-f">Treino: sem custo, sem ranking, sem Tempo.</p>`;
+          B.querySelectorAll('[data-nv]').forEach(b => b.onclick = () => { if (jogando) return; S.fecha(); SOM.tocar('confirma', .7); comeca(g, 'treino', null, null, +b.dataset.nv) });
+        },
         regras(B, g) { const G = GAMES[g]; B.innerHTML = `<div class="jo-rg"><img src="${OBJ(g)}" alt=""><div><h3>${G.name}</h3><p class="co-p">${G.description}</p></div></div><h4 class="jo-h4" aria-level="3">Como se joga</h4><ul class="jo-ul">${G.rules.map(r => `<li>${r}</li>`).join('')}</ul><h4 class="jo-h4" aria-level="3">Pontuação</h4><ul class="jo-ul pts">${G.scoring.map(r => `<li>${r}</li>`).join('')}</ul>` },
         evento(B, id, S) {
           let lista = null, falhou = false, vi = '';
@@ -296,8 +302,8 @@ ${conta([['Seu Tempo agora', T(EST.tempoMin)], ['Depois da aposta', T(Math.max(0
 
       /* ================= a partida: a virada aqui, o jogo por cima (components/v3/v3-partida.tsx) e o resultado de volta ================= */
       const VIRADA = 1150;
-      async function comeca(g, modo, op, de) {
-        if (naPrincipal('comeca', g, modo)) return; if (jogando || S0) return; jogando = SIS.segura = true;
+      async function comeca(g, modo, op, de, nv = 0) {
+        if (naPrincipal('comeca', g, modo, null, null, nv)) return; if (jogando || S0) return; jogando = SIS.segura = true;
         const treino = modo === 'treino', demo = treino && g === 'chess', f = document.createElement('div'), F = document.activeElement; de = de || $('.jo-o.centro .ctl').getBoundingClientRect(); f.className = 'jo-virada' + (treino ? ' t' : '');
         f.innerHTML = `<img class="vi-o" src="${CARTA(g)}" alt=""><img class="pa-sl" src="${SALA()}" alt=""><img class="pa-fd" src="${MESA()}" alt=""><b><i></i><span>${demo ? 'Demonstração' : treino ? 'Treinando' : 'Valendo Tempo'}</span><i></i></b>`; f.setAttribute('aria-hidden', 'true'); document.body.append(f); const tarda = setTimeout(() => { f.querySelector('span').textContent = 'Abrindo a partida…'; diz('Abrindo a partida…') }, 3500); diz(`${f.querySelector('span').textContent}. Abrindo ${GAMES[g].name}.`);
         /* o Voltar do aparelho não sai da Sala enquanto a partida abre: a camada se recoloca */
@@ -307,13 +313,13 @@ ${conta([['Seu Tempo agora', T(EST.tempoMin)], ['Depois da aposta', T(Math.max(0
         Object.assign(im.style, { left: para.left + 'px', top: para.top + 'px', width: para.width + 'px', height: para.height + 'px' }); f.style.setProperty('--fb', innerHeight * .46 + 22 + 'px'); f.style.setProperty('--fx', innerWidth / 2 + 'px');
         if (!calmo.matches && de.width) im.animate([{ transform: `translate(${de.left + de.width / 2 - para.left - para.width / 2}px,${de.top + de.height / 2 - para.top - para.height / 2}px) scale(${de.height / para.height})` }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,.9,.2,1)' });
         if (treino) PONTE.jogos({ action: 'preparar', jogo: g });
-        const [ok] = await Promise.all([treino ? PONTE.jogos({ action: 'treino', jogo: g }) : { ok: true }, new Promise(r => setTimeout(r, VIRADA))]), abriu = () => clearTimeout(tarda), fechou = () => f.classList.add('fim'), r = ok.ok ? await PONTE.jogos({ action: 'jogar', abriu, fechou }) : ok; clearTimeout(tarda); if (r.ok) f.classList.add('fim');
+        const [ok] = await Promise.all([treino ? PONTE.jogos({ action: 'treino', jogo: g, nivel: nv }) : { ok: true }, new Promise(r => setTimeout(r, VIRADA))]), abriu = () => clearTimeout(tarda), fechou = () => f.classList.add('fim'), r = ok.ok ? await PONTE.jogos({ action: 'jogar', abriu, fechou }) : ok; clearTimeout(tarda); if (r.ok) f.classList.add('fim');
         /* voltou da partida: os números novos chegam antes da janela do resultado, se não demorarem */
         if (r.ok && r.tipo === 'fim' && !treino) { const era = D; await Promise.race([busca().then(m => m && viva && chega(era, true)), new Promise(r => setTimeout(r, 1500))]) }
         jogando = SIS.segura = false; solta && solta(); depois(confere, r.tipo === 'saiu' ? 1200 : 60); SIS.inerte(false); f.classList.add('sai'); setTimeout(() => f.remove(), 320); if (!viva) return; if (F && F.isConnected) F.focus({ preventScroll: true }); focaMesa();
         if (!r.ok) { SOM.tocar('erro', .7); return aviso(r.erro, 1) }
         if (r.tipo === 'saiu') { if (r.guardado === true) { aviso('O resultado entra quando a corrida terminar.'); depois(confere, 10000) } else if (!treino && !r.guardado) { cara('desdem'); aviso('Você desistiu da partida. Conta como derrota.') } return }
-        if (r.tipo === 'fim' && demo) return fimDemo(g); resultado(g, modo, op || 'Javali', r);
+        if (r.tipo === 'fim' && demo) return fimDemo(g); if (r.tipo === 'fim' && treino && r.r === 'win' && D.eu.javalis[g]) D.eu.javalis[g][nv]++; resultado(g, modo, op || (treino && JAVALIS[g] ? 'Javali ' + NIVEL[nv][0] : 'Javali'), r, nv);
       }
 
       /* ================= o resultado, com os números do servidor ================= */
@@ -321,13 +327,13 @@ ${conta([['Seu Tempo agora', T(EST.tempoMin)], ['Depois da aposta', T(Math.max(0
         cara('convite'); const S = S0 = CD.sobre({ cls: 'jo-veu jo-res treino', trava: true, foco: '#reV', rotulo: 'Demonstração concluída', aoFechar: () => { S0 = null; focaMesa() }, html: `<section class="sis-janela re re-f">${CD.LUZ}<img class="re-a" src="${IMG('fim-draw')}" alt=""><div class="re-c"><p class="re-k">${GAMES[g].name}</p><h2>Demonstração concluída</h2><p class="re-j">${medalha('convite')}<span><b>Javali</b>“${tx(FIM.treino)}”</span></p><div class="co-bts">${bt('reR', 'Rever')}${bt('reV', 'Voltar à mesa', 'azul')}</div></div></section>` });
         S.limpa = () => { }; S.J.querySelector('#reV').onclick = S.fecha; S.J.querySelector('#reR').onclick = () => { S.fecha(); comeca(g, 'treino') }; SOM.tocar('aviso', .8);
       }
-      function resultado(g, modo, op, R) {
+      function resultado(g, modo, op, R, nv = 0) {
         const G = GAMES[g], falha = R.tipo === 'falha', treino = modo === 'treino', { r, sc, so, pts, ganho, bonus, semana, pos, curta } = R, win = r === 'win', m3 = g === 'bluff', RES = m3 ? { ...RES0, draw: '2º lugar' } : RES0, custa = r === 'loss' && !treino, fr = falha ? 'surpreso' : treino ? 'convite' : win ? 'riso' : custa ? 'sombrio' : 'entediado'; cara(fr);
         const S = S0 = CD.sobre({ cls: 'jo-veu jo-res ' + (falha ? 'falha' : r) + (treino ? ' treino' : ''), trava: true, foco: '#reV', rotulo: falha ? 'A partida não pôde ser registrada' : `Resultado: ${RES[r]}`, aoFechar: () => { S.limpa(); S0 = null; focaMesa() },
           html: falha ? `<section class="sis-janela re re-f">${CD.LUZ}<img class="re-a" src="${IMG('fim-draw')}" alt=""><div class="re-c"><h2>A partida não pôde ser registrada</h2><p class="co-p">A Sala não respondeu a tempo.</p>${bt('reV', 'Voltar', 'azul')}</div></section>` :
             `<section class="sis-janela re">${CD.LUZ}<img class="re-a" src="${IMG('fim-' + r)}" alt=""><div class="re-c"><p class="re-k">${G.name} · contra ${esc(m3 && treino ? 'Javali e Raposa' : op)}</p><h2>${RES[r]}</h2>${treino ? '<p class="re-tr">Treino · sem custo, sem ranking, sem Tempo</p>' : ''}<dl class="re-p"><div>${ini(D.eu.nome, true)}<dt>Seu placar</dt><dd>${PT(sc)}</dd></div><div>${treino ? medalha('neutro') : ini(op)}<dt>${m3 ? 'Melhor adversário' : treino ? 'Javali' : esc(op)}</dt><dd>${PT(so)}</dd></div></dl><dl class="re-d"><div><dt>Pontos ganhos</dt><dd id="reP">${treino ? '—' : '+' + PT(pts)}</dd></div><div class="t"><dt>Tempo ganho</dt><dd>${treino ? '—' : ganho ? '+' + T(ganho) : '0min'}</dd></div><div><dt>Na semana</dt><dd>${PT(treino ? D.eu.pts : semana)}</dd></div><div><dt>Posição</dt><dd>${(treino ? minhaPos() : pos) ? '#' + (treino ? minhaPos() : pos) : '—'}</dd></div></dl><p class="re-n">${curta ? 'Partida curta demais não rende pontos nem Tempo.' : REGRA[treino ? 'treino' : modo] + (bonus ? ` Inclui +${PT(bonus)} de bônus.` : '')}</p><p class="re-j">${medalha(fr)}<span><b>Javali</b>“${tx(FIM[treino ? 'treino' : m3 && r === 'draw' ? 'win' : r])}”</span></p>${modo === 'evento' ? bt('reV', 'Voltar à mesa', 'azul') : `<div class="co-bts">${bt('reV', 'Voltar à mesa', 'azul')}${bt('reN', 'Jogar de novo', 'sim')}</div>`}</div></section>` });
         S.J.querySelector('.re-c').id = 'reC'; S.J.setAttribute('aria-describedby', 'reC'); let raf = 0; S.limpa = () => cancelAnimationFrame(raf); const nasceu = Date.now(); S.J.querySelector('#reV').onclick = () => { if (Date.now() - nasceu > 500) S.fecha() };
-        const outra = S.J.querySelector('#reN'); if (outra) outra.onclick = () => { if (Date.now() - nasceu <= 500) return; S.fecha(); treino ? comeca(g, 'treino') : fila(g, modo) };   // partida livre e treino: outra do mesmo jogo, sem passar pela mesa
+        const outra = S.J.querySelector('#reN'); if (outra) outra.onclick = () => { if (Date.now() - nasceu <= 500) return; S.fecha(); treino ? comeca(g, 'treino', null, null, nv) : fila(g, modo) };   // partida livre e treino: outra do mesmo jogo, sem passar pela mesa
         if (falha) return SOM.tocar('erro'); SOM.tocar(win ? 'premio' : custa ? 'desce' : 'aviso', .8);
         const p = S.J.querySelector('#reP'); if (pts && !calmo.matches && !FOTO()) { const t0 = performance.now(), sobe = t => { const k = Math.min(1, Math.max(0, (t - t0 - 350) / 700)); p.textContent = '+' + PT(Math.round(pts * (1 - (1 - k) ** 3))); if (k < 1 && S.viva()) raf = requestAnimationFrame(sobe) }; raf = requestAnimationFrame(sobe) }
       }

@@ -39,7 +39,7 @@ function LE({ d, b, c }) {
   dif = d.serverNow - Date.now();
   const due = Object.fromEntries(b.events.map(e => [e.id, e.duels.map(duelo)])), por = f => Object.fromEntries(ORDEM.map(g => [g, f(g)])), R = g => d.rankings[g] || { rows: [], me: null, bestWeek: 0 };
   const ev = d.events.map(e => ({ id: e.id, n: e.number, g: e.gameId, score: e.reward.score || 0, h: e.reward.hours || 0, ini: e.startsAt, abre: e.registrationOpensAt, fecha: e.registrationClosesAt, fim: e.endsAt, max: e.maxPlayers, vagas: e.entries, eu: e.joined, label: e.label, regras: e.rules, cancelada: e.status === 'CANCELLED', duelos: due[e.id] || [] })).filter(e => GAMES[e.g]).sort((x, y) => x.ini - y.ini);
-  const m = d.me, eu = { nome: m.name, pid: m.id, eu: true, pts: m.score, vit: m.wins, part: m.games, pos: m.rank, pg: por(g => R(g).me ? R(g).me.points : 0), hoje: por(g => R(g).me ? R(g).me.today : 0), semanaMax: por(g => R(g).bestWeek), melhor: por(g => m.best[g] || 0) };
+  const m = d.me, eu = { nome: m.name, pid: m.id, eu: true, pts: m.score, vit: m.wins, part: m.games, pos: m.rank, pg: por(g => R(g).me ? R(g).me.points : 0), hoje: por(g => R(g).me ? R(g).me.today : 0), semanaMax: por(g => R(g).bestWeek), melhor: por(g => m.best[g] || 0), javalis: por(g => (m.javalis && m.javalis[g]) || [0, 0, 0]) };
   const linha = (r, g) => ({ pos: r.rank, pts: g ? r.points : r.score, p: r.isMe ? eu : { nome: r.name, pid: r.pid, vit: r.wins, hoje: g ? { [g]: r.today } : {} } });
   return {
     sem: d.week.resetsAt - 7 * 864e5, zera: d.week.resetsAt, minimo: d.minWeekGames, ev, eu,

@@ -12,7 +12,7 @@ import { roomOutcome, startOffset } from './use-room'
 
 /** O que a página da partida (public/v3/partida/partida.js) encontra aqui fora. */
 type Ponte = {
-  partida: { jogo: string; treino: boolean; oponente: string; pid?: string; lado: 'a' | 'b'; semente: number; largada: number; desvio: number; sala?: string; canal: string; som: boolean; /** o que a pessoa já escolheu na conta (tabuleiro, exércitos, gráficos) */ ajustes: Record<string, string>; /** a própria foto, se tiver */ foto: string | null }
+  partida: { jogo: string; treino: boolean; oponente: string; pid?: string; /** treino: qual dos três Javalis */ forca?: number; lado: 'a' | 'b'; semente: number; largada: number; desvio: number; sala?: string; canal: string; som: boolean; /** o que a pessoa já escolheu na conta (tabuleiro, exércitos, gráficos) */ ajustes: Record<string, string>; /** a própria foto, se tiver */ foto: string | null }
   /** a página ficou de pé */
   pronto: () => void
   /** o servidor entregou Tempo nesta resposta: entra já. Ele zera o pendente ao entregar, então toda resposta conta, até a atrasada */
@@ -52,6 +52,7 @@ export function PartidaQuadro({ start, settings, onFinish, onQuit }: GameProps) 
         treino: !start.roomId,
         oponente: start.opponent.name,
         pid: start.opponent.pid,
+        forca: start.opponent.rating,
         lado: start.side ?? 'a',
         semente: start.seed,
         largada: start.startedAt,

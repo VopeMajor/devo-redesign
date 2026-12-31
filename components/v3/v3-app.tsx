@@ -1563,7 +1563,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
             }
           case 'treino':
             try {
-              const s = (await manda({ action: 'tutorial', gameId: c.jogo })) as MatchStart
+              const s = (await manda({ action: 'tutorial', gameId: c.jogo, nivel: c.nivel })) as MatchStart
               markStartReceived(s)
               sala.current.pronta = s
               return { ok: true }

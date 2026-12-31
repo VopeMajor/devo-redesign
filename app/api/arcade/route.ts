@@ -93,7 +93,7 @@ export async function POST(req: Request) {
       case 'tutorial': {
         const gameId = s('gameId')
         if (!isGameId(gameId)) throw new ArcadeError('Jogo inválido.')
-        return Response.json(await nomesDaSala(await startTutorial(player, gameId)))
+        return Response.json(await nomesDaSala(await startTutorial(player, gameId, Number(body.nivel) || 0)))
       }
       case 'queue': {
         const gameId = s('gameId')

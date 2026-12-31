@@ -1085,6 +1085,19 @@ await test('apostas: com a partida do confronto em andamento a aposta é recusad
   }
 })
 
+/* ------------------------------------------------------------- Os três Javalis do treino */
+await test('treino: cada Javali tem a sua força, nível inventado vira o Sonolento, e só vitória conta no cartaz dele', async () => {
+  const antes = (await T.view('dashboard')).json.me.javalis['hot-bomb'] ?? [0, 0, 0]
+  for (const [nivel, forca, result] of [[0, 1000, 'win'], [1, 1400, 'loss'], [2, 1800, 'win'], [9, 1000, 'loss'], ['x', 1000, 'loss']]) {
+    const s = await T.arcade('tutorial', { gameId: 'hot-bomb', nivel })
+    assert(s.status === 200 && s.json.opponent.rating === forca, `nível ${nivel}: ${s.status} força ${s.json?.opponent?.rating}`)
+    const f = await T.arcade('finish', { matchId: s.json.matchId, result, score: 100 })
+    assert(f.status === 200 && f.json.awarded === 0 && f.json.timeGainMin === 0, `treino não paga nada: ${f.text.slice(0, 160)}`)
+  }
+  const depois = (await T.view('dashboard')).json.me.javalis['hot-bomb']
+  assert(depois.map((n, i) => n - antes[i]).join() === '1,0,1', `vitórias por Javali: ${antes} → ${depois}`)
+})
+
 /* ------------------------------------------------------------- Melhor placar da semana */
 await test('melhor placar da semana no painel ignora o treino', async () => {
   const st = await T.arcade('tutorial', { gameId: 'ink-run' })

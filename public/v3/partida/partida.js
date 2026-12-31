@@ -69,7 +69,7 @@
   /* ---------- abre o jogo na mesa ---------- */
   function comeca(jogo) {
     if (!D) return; const J = document.getElementById('mesa'), S = { J, viva: () => true, filha: null }; J.innerHTML = jogo.html({ treino: D.treino, op: NOME, lado: D.lado }); let fora = false; const sai = f => (...a) => { if (fora) return; fora = true; f(...a) };
-    const P = jogo.monta(S, { treino: D.treino, op: NOME, pid: D.pid, lado: D.lado, semente: D.semente, largada: D.largada, aoSair: sai(g => FORA.sai(g === true || g === 'fechada' ? g : false)), aoFim: sai((r, t) => FORA.acaba(r, t)) });
+    const P = jogo.monta(S, { treino: D.treino, hab: { 1400: .6, 1800: 1 }[D.forca] || .25, op: NOME, pid: D.pid, lado: D.lado, semente: D.semente, largada: D.largada, aoSair: sai(g => FORA.sai(g === true || g === 'fechada' ? g : false)), aoFim: sai((r, t) => FORA.acaba(r, t)) });
     const volta = () => { if (pfV) { if (!(pfV.contentWindow && pfV.contentWindow.VOLTA && pfV.contentWindow.VOLTA())) perfil.fecha() } else P.volta() }; FORA.volta = volta; addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); volta() } }); addEventListener('pagehide', () => P.limpa()); SIS.partida = P; FORA.pronto(); J.focus({ preventScroll: true });
   }
   /* o que a pessoa escolhe vale também nos outros aparelhos dela; se não gravar, fica neste */
