@@ -65,7 +65,7 @@
   </dl>
   <div class="aj-linha aj-at"><div class="txt"><strong>Falar com a equipe<b class="n" id="ajAtN" hidden></b></strong><small>Dúvida, problema, denúncia ou sugestão.</small></div><button type="button" class="bt mini" id="ajAt" aria-label="Abrir: falar com a equipe"><span>Abrir</span></button></div>
   <div class="aj-linha aj-at" id="ajCtL"${PONTE.d.contas ? '' : ' hidden'}><div class="txt"><strong>Trocar de conta</strong><small>As contas guardadas neste aparelho.</small></div><button type="button" class="bt mini" id="ajCt" aria-label="Abrir: trocar de conta"><span>Abrir</span></button></div>
-  <p class="aj-nota">Ao voltar à tela inicial, o seu progresso fica salvo.</p>
+  <p class="aj-nota">Na tela inicial você também pode sair da conta. O seu progresso fica salvo.</p>
   <div class="acao"><button type="button" class="bt" id="ajSair"><span>Tela inicial</span></button></div>
 </section>`;
       const PG = SIS.paginas(el, [[el.querySelector('#ajSom'), 'Som e tema'], [el.querySelector('#ajApp'), 'App'], [el.querySelector('#ajSessao'), 'Sessão']]);

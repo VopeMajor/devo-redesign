@@ -152,7 +152,7 @@ function DeviceVisual() {
               <AppTile label="Pulso" delay={0}>
                 <GlyphClock />
               </AppTile>
-              <AppTile label="Cartas" badge="3" delay={120}>
+              <AppTile label="Cartas" badge="1" delay={120}>
                 <GlyphCard />
               </AppTile>
               <AppTile label="Trocas" delay={240}>
@@ -189,7 +189,7 @@ function CardsVisual() {
       </div>
       <span className="dv-cut-diag flex items-center gap-2 bg-dv-ink-3 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-dv-gold-bright" style={{ '--dv-cut': '8px' } as CSSProperties}>
         <GlyphCard className="size-3.5 text-dv-gold" />
-        Inventário · 3 cartas
+        Inventário · cartas
       </span>
       <Caption>Ferramentas, armas ou moeda de troca</Caption>
     </div>

@@ -213,7 +213,13 @@ export function AccessScreen({
   const keyboard = Boolean(view?.keyboard)
 
   const focusIntoView = (el: HTMLElement) => {
-    window.setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 280)
+    window.setTimeout(() => {
+      // campo já inteiro à vista: não rola (a ficha nascia com o cabeçalho cortado)
+      const folha = el.closest('.devo-scroll')?.getBoundingClientRect()
+      const campo = el.getBoundingClientRect()
+      if (folha && campo.top > folha.top + 24 && campo.bottom < folha.bottom - 40) return
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    }, 280)
   }
 
   return (
@@ -228,7 +234,7 @@ export function AccessScreen({
       <div aria-hidden="true" className="animate-dv-fade absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--dv-ink)_10%,transparent)_0%,color-mix(in_oklab,var(--dv-ink)_45%,transparent)_42%,color-mix(in_oklab,var(--dv-ink)_92%,transparent)_100%)]" />
 
       <div className="relative min-h-0 flex-1">
-        <form onSubmit={submit} noValidate className="relative mx-auto flex h-full w-full max-w-md flex-col justify-end px-4 pb-[max(env(safe-area-inset-bottom),14px)] pt-[max(env(safe-area-inset-top),20px)] sm:justify-center">
+        <form onSubmit={submit} noValidate className={cn('relative mx-auto flex h-full w-full max-w-md flex-col justify-end px-4 pb-[max(env(safe-area-inset-bottom),14px)] pt-[max(env(safe-area-inset-top),20px)] sm:justify-center', step === 'register' && 'md:max-w-[760px]')}>
           <div className="en-doc-in relative mt-4 flex max-h-full min-h-0 flex-col drop-shadow-[0_34px_40px_rgba(0,0,0,0.8)]">
             {/* Papel marfim com canto dobrado */}
             <div aria-hidden="true" className="absolute inset-0 overflow-hidden [clip-path:polygon(0_0,calc(100%-28px)_0,100%_28px,100%_100%,0_100%)]">
@@ -247,10 +253,10 @@ export function AccessScreen({
             {/* Costura do diário */}
             <span aria-hidden="true" className="pointer-events-none absolute inset-[9px] border border-dashed border-dv-paper-ink/25 [clip-path:polygon(0_0,calc(100%-22px)_0,100%_22px,100%_100%,0_100%)]" />
             {/* Fita marcadora + clipe */}
-            <span aria-hidden="true" className="absolute -top-2.5 left-7 h-16 w-5 bg-[linear-gradient(90deg,var(--dv-ink),var(--dv-ink-4)_50%,var(--dv-ink))] shadow-[inset_1px_0_0_rgba(186,176,159,0.55),inset_-1px_0_0_rgba(186,176,159,0.55),0_3px_6px_rgba(0,0,0,0.35)] [clip-path:polygon(0_0,100%_0,100%_100%,50%_80%,0_100%)]" />
+            <span aria-hidden="true" className="absolute -top-2.5 left-7 h-11 w-5 bg-[linear-gradient(90deg,var(--dv-ink),var(--dv-ink-4)_50%,var(--dv-ink))] shadow-[inset_1px_0_0_rgba(186,176,159,0.55),inset_-1px_0_0_rgba(186,176,159,0.55),0_3px_6px_rgba(0,0,0,0.35)] [clip-path:polygon(0_0,100%_0,100%_100%,50%_80%,0_100%)]" />
             <GlyphClip className="absolute -top-4 left-[3.4rem] size-9 rotate-[18deg] text-[var(--dv-marble-vein)] drop-shadow-[0_2px_1px_rgba(0,0,0,0.35)]" />
 
-            <div className="devo-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-4 pt-9 text-dv-paper-ink sm:px-8">
+            <div className="devo-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-4 pt-9 text-dv-paper-ink sm:px-8 md:pt-6">
               {/* Cabeçalho do formulário */}
               <div className="flex items-start justify-between gap-3 pl-12">
                 <p className="dv-label text-[10px] leading-relaxed text-dv-paper-ink/70">
@@ -274,7 +280,7 @@ export function AccessScreen({
                 size={88}
                 rotate={14}
                 animate
-                className={cn('pointer-events-none absolute right-3 top-[5.6rem] opacity-80 transition-opacity', keyboard && 'opacity-0')}
+                className={cn('pointer-events-none absolute right-3 top-[4.2rem] opacity-80 md:top-[3.1rem] transition-opacity', keyboard && 'opacity-0')}
               />
 
               {/* O recorte do cut-in começa na borda do bloco: o respiro fica DENTRO dele (pt), senão o acento
@@ -294,13 +300,13 @@ export function AccessScreen({
                 <p
                   className={cn(
                     'overflow-hidden text-pretty font-body text-[16px] italic leading-relaxed text-dv-paper-ink/80 transition-[max-height,opacity,margin] duration-300',
-                    keyboard ? 'mt-0 max-h-0 opacity-0' : 'mt-3 max-h-40 opacity-100',
+                    keyboard ? 'mt-0 max-h-0 opacity-0' : 'mt-3 max-h-40 opacity-100 md:mt-2',
                   )}
                 >
                   {lead}
                 </p>
 
-                <div className="mt-5 flex flex-col gap-4">
+                <div className={cn('mt-5 flex flex-col gap-4', step === 'register' && 'md:mt-3 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-3')}>
                   {step === 'code' ? (
                     <DocField
                       id="devo-code"
@@ -425,13 +431,13 @@ export function AccessScreen({
                 {step === 'register' && (
                   <>
                     {/* Linha de assinatura: o nome digitado vira a assinatura do documento. */}
-                    <div aria-hidden="true" className="mt-4 flex items-end gap-3">
+                    <div aria-hidden="true" className="mt-4 flex items-end gap-3 md:mt-1">
                       <span className="dv-label pb-1 text-[10px] text-dv-paper-ink/60">Assinatura</span>
                       <span className="relative min-h-10 flex-1 truncate border-b border-dv-paper-ink/45 px-1 pb-1 font-serif text-[26px] italic leading-[1.25] text-dv-cobalt-deep">
                         {cleanName(character) || name}
                       </span>
                     </div>
-                    <ul className="mt-5 flex flex-col gap-2 border-l-2 border-dv-paper-ink/15 pl-3" aria-label="Requisitos">
+                    <ul className="mt-5 flex flex-col gap-2 border-l-2 border-dv-paper-ink/15 pl-3 md:mt-2.5 md:grid md:gap-y-1 md:grid-cols-2 md:gap-x-6" aria-label="Requisitos">
                       {[
                         { ok: name.length > 0, text: 'Nome do jogador: do jeito que quiser, com espaços e acentos (só não pode repetir)' },
                         { ok: cleanName(character).length > 0, text: 'Nome do personagem: como você será chamado no jogo' },

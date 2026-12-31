@@ -25,6 +25,16 @@ const WELCOME: Welcome[] = [
   { delay: 26000, threadId: 't-desconhecido', npcId: 'desconhecido', text: 'Não confie no Rato.' },
 ]
 
+/** A pessoa está olhando para a Sala de Trocas: a mesa já mostra tudo, então não vira aviso. */
+const mesaAVista = () => {
+  if (document.hidden) return false
+  try {
+    return sessionStorage.getItem('devo-v3-tela') === 'trocas'
+  } catch {
+    return false
+  }
+}
+
 const rand = (min: number, max: number) => min + Math.random() * (max - min)
 
 /** Comportamentos do mundo: mensagens de boas-vindas, salas e jogadores da Sala de Trocas. */
@@ -106,7 +116,7 @@ export function useDevoEngine() {
         const partner = makePartner()
         const card = { id: o.dele }
         dispatch({ type: 'TRADE_PARTNER_JOIN', partner, partnerCardId: card.id })
-        notify({ appId: 'trocas', title: `${partner.handle} sentou à mesa`, body: `${partner.handle} entrou na sua sala e colocou uma carta na mesa.` })
+        if (!mesaAVista()) notify({ appId: 'trocas', title: `${partner.handle} sentou à mesa`, body: `${partner.handle} entrou na sua sala e colocou uma carta na mesa.` })
         playSfx('notify')
       }, rand(3200, 6500)),
     )
@@ -141,7 +151,7 @@ export function useDevoEngine() {
     const leave = () => {
       say('leave')
       dispatch({ type: 'TRADE_PARTNER_LEAVE' })
-      notify({ appId: 'trocas', title: `${partner.handle} saiu da mesa`, body: `${partner.handle} abandonou a sala. Sua carta voltou para você.` })
+      if (!mesaAVista()) notify({ appId: 'trocas', title: `${partner.handle} saiu da mesa`, body: `${partner.handle} abandonou a sala. Sua carta voltou para você.` })
       playSfx('error')
     }
     const decide = () => {

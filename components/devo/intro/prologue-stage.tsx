@@ -211,8 +211,8 @@ export function PrologueStage({
     stage === 'boy' ? (who === 'boy' ? 1.12 : 0.92) : stage === 'girl' ? (who === 'girl' ? 1.12 : 0.92) : 1
   const dim = (who: 'boy' | 'girl') => (stage === 'boy' && who === 'girl') || (stage === 'girl' && who === 'boy')
   const solo = (who: 'boy' | 'girl') => ({
-    opacity: together ? 0 : dim(who) ? 0.45 : 1,
-    filter: dim(who) ? 'grayscale(1) brightness(0.7)' : 'none',
+    opacity: together ? 0 : 1,
+    filter: dim(who) ? 'grayscale(1) brightness(0.42)' : 'none',
     transform: `scale(${focus(who)})`,
   })
 

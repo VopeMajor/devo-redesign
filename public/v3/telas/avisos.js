@@ -15,7 +15,9 @@
   let AV = le();
   document.addEventListener('ponte', () => { AV = le(); pintaSino() });
   addEventListener('storage', e => { if (e.key === K) { vistoAte = +e.newValue || 0; AV = le(); pintaSino() } });
-  const novos = () => AV.filter(a => a.novo).length;
+  // a mensagem que já foi lida na conversa sai da conta do sino
+  const lida = a => a.app === 'mensagens' && (PONTE.d.fios || []).some(f => (f.nome || f.n) === a.titulo && !f.novas);
+  const novos = () => AV.filter(a => a.novo && !lida(a)).length;
   const icone = app => ICONE[app] || (app === 'calendario' ? ICONE.inicio : app === 'ajustes' ? (ICONE.engrenagem || ICONE.inicio) : ICONE.sino);
   const LUZ = '<span class="sis-luz" aria-hidden="true"><span class="sis-orn"></span><i class="sis-gm tl"></i><i class="sis-gm tr"></i><i class="sis-gm bl"></i><i class="sis-gm br"></i></span>';
   const XIS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -103,7 +105,12 @@
 
   /* ---------- aviso que aparece sozinho ---------- */
   // doJogo: o aviso já está na lista do jogo (chega pela ponte); os daqui só aparecem
-  function notifica({ id, app = 'inicio', titulo, corpo = '', tom, visita }) {
+  // um por vez, e nunca por cima de uma janela aberta: espera a vez (o perigo passa na frente); na fila cabem três, o resto fica na lista do sino
+  const FILA = []; let anda = 0;
+  const ocupado = () => !!document.querySelector('#toasts .notif:not(.sai)') || [...document.querySelectorAll('[aria-modal="true"]')].some(x => x.getClientRects().length);
+  function daVez() { clearTimeout(anda); if (!FILA.length) return; if (ocupado()) { anda = setTimeout(daVez, 400); return } mostra(FILA.shift()); if (FILA.length) anda = setTimeout(daVez, 400) }
+  function notifica(n) { if (n.tom === 'danger' || n.tom === 'perigo' || (!FILA.length && !ocupado())) return mostra(n); pintaSino(); FILA.push(n); if (FILA.length > 3) FILA.shift(); daVez() }
+  function mostra({ id, app = 'inicio', titulo, corpo = '', tom, visita }) {
     app = IR[app] || app; if (tom === 'danger') tom = 'perigo';
     const a = { id: id || 'n' + Date.now(), app, titulo, corpo, tom, visita }; pintaSino(); if (tom !== 'perigo' && document.querySelector('.ch-vn')) return;   // numa cena, o aviso não cobre o rosto de ninguém: fica na lista do sino
     const box = $('#toasts'); while (box.querySelectorAll('.notif:not(.sai)').length >= 3) box.querySelector('.notif:not(.sai)')._sai();

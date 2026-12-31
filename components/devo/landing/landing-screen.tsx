@@ -30,6 +30,7 @@ export function LandingScreen({
   onStart,
   onContinue,
   onSignOut,
+  fimDoTempo,
   outraConta,
   onOutraConta,
   trocandoConta,
@@ -45,6 +46,8 @@ export function LandingScreen({
   onStart: () => void
   onContinue: () => void
   onSignOut?: () => void
+  /** Quando o Tempo da conta acaba; sem conta, a capa mostra as 72 horas paradas. */
+  fimDoTempo?: number
   /** Outra conta guardada neste aparelho (Owner e Anfitrião): voltar a ela sem digitar a senha. */
   outraConta?: string
   onOutraConta?: () => void
@@ -52,7 +55,7 @@ export function LandingScreen({
   erroOutraConta?: string
 }) {
   const [awake, setAwake] = useState(false)
-  const [elapsed, setElapsed] = useState(0)
+  const [resta, setResta] = useState(START_MS)
   const mainRef = useRef<HTMLElement>(null)
   const heroRef = useRef<HTMLDivElement>(null)
   // Estimativa para a primeira pintura (SSR) no celular; corrigida pela medição após hidratar.
@@ -60,16 +63,22 @@ export function LandingScreen({
 
   useEffect(() => {
     preloadMusic()
-    const id = window.setInterval(() => setElapsed((e) => e + 1000), 1000)
     const wake = () => setAwake(true)
     window.addEventListener('pointerdown', wake, { once: true })
     window.addEventListener('keydown', wake, { once: true })
     return () => {
-      window.clearInterval(id)
       window.removeEventListener('pointerdown', wake)
       window.removeEventListener('keydown', wake)
     }
   }, [])
+
+  useEffect(() => {
+    if (!fimDoTempo) return setResta(START_MS)
+    const conta = () => setResta(Math.max(0, fimDoTempo - Date.now()))
+    conta()
+    const id = window.setInterval(conta, 1000)
+    return () => window.clearInterval(id)
+  }, [fimDoTempo])
 
   // Mede o hero para centralizar o astrolábio 3D (e o desenho de fallback) nele.
   useIso(() => {
@@ -204,7 +213,7 @@ export function LandingScreen({
             <span aria-hidden="true" className="absolute -inset-x-6 -inset-y-3 -z-10 bg-[radial-gradient(closest-side,rgb(var(--dv-amethyst-rgb)/0.22),transparent)]" />
             <GlyphHourglass className="relative size-5 text-dv-gold" />
             <span className="dv-label relative text-[10px] text-dv-text-3">Pulso</span>
-            <TimeDigits value={formatDuration(START_MS - elapsed)} size="md" tone="champagne" label="Tempo no pulso" className="relative" />
+            <TimeDigits value={formatDuration(resta)} size="md" tone="champagne" label="Tempo no pulso" className="relative" />
           </div>
 
           {/* Ações por último. Só opacidade (sem transform): estáveis para toque e para o roteiro de captura. */}

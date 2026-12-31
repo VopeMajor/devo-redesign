@@ -199,6 +199,7 @@ function DevoRoot({ v3, conta }: { v3: boolean; conta: string | null }) {
           veiled={naming !== null}
           onStart={start}
           onSignOut={state.playerName ? signOut : undefined}
+          fimDoTempo={state.playerName ? state.timerEndsAt : undefined}
           outraConta={voltaPara?.nome}
           onOutraConta={voltaConta}
           trocandoConta={trocando}

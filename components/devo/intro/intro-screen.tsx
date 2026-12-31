@@ -144,7 +144,7 @@ export function IntroScreen({
               em cima como palco), sem o terço vazio entre elas. No desktop continua centrada. */}
           <div className="flex min-h-0 flex-1 flex-col items-center justify-end gap-5 pb-7 pt-4 [@media(max-height:640px)]:gap-0 [@media(max-height:480px)]:pb-6 [@media(max-height:480px)]:pt-0 lg:justify-center lg:py-4">
             {line.visual && (
-              <div key={`v-${index}`} className="origin-center [@media(max-height:760px)]:scale-[0.86] [@media(max-height:640px)]:scale-[0.72] [@media(min-height:820px)_and_(max-width:600px)]:mt-6 [@media(min-height:820px)_and_(max-width:600px)]:scale-[1.06] [@media(max-height:480px)]:scale-100 [@media(max-height:480px)]:[zoom:0.52]">
+              <div key={`v-${index}`} className="origin-center [@media(max-height:760px)]:scale-[0.86] [@media(max-height:640px)]:scale-[0.72] [@media(min-height:820px)_and_(max-width:600px)]:mt-6 [@media(min-height:820px)_and_(max-width:600px)]:scale-[1.06] [@media(max-height:480px)]:scale-100 [@media(max-height:480px)]:[zoom:0.52] [@media(min-width:1024px)_and_(max-height:800px)]:[zoom:0.78]">
                 <TutorialVisualPanel visual={line.visual} step={line.step} index={index + 1} />
               </div>
             )}
