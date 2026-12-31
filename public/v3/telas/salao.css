@@ -343,3 +343,6 @@ body:has(.sa-her) .t-salao .sa-teatro::after{background:linear-gradient(#0a090b,
 
 @media (min-width:761px) and (min-height:561px){.sa-her .cd-sobre .he-foco{-webkit-mask:linear-gradient(90deg,transparent,#000 26% 74%,transparent),linear-gradient(#000 60%,transparent 96%);mask:linear-gradient(90deg,transparent,#000 26% 74%,transparent),linear-gradient(#000 60%,transparent 96%);-webkit-mask-composite:source-in;mask-composite:intersect}
 body:has(.sa-her .conta) .t-salao :is(.sa-teatro,#saPl){translate:23vw -14px!important}}
+/* celular estreito: a contagem fica dentro da boca do palco */
+@media (max-width:400px){.t-salao:has(.sa-teatro.aberto) .sa-lb{font-size:16px}.t-salao:has(.sa-teatro.aberto) .sa-num{gap:6px}.t-salao:has(.sa-teatro.aberto) .sa-num b{font-size:23px}.t-salao:has(.sa-teatro.aberto) .sa-num small{font-size:12px}}
+@media (max-width:400px) and (min-height:601px) and (orientation:portrait){.t-salao:has(.sa-teatro.aberto) .sa-placar{grid-template-columns:auto;row-gap:0;justify-items:center;justify-content:center}}

@@ -494,3 +494,5 @@ html[data-tema="claro"] .t-inicio .cartaz{background:linear-gradient(180deg,#fff
 .t-inicio .lado-e.devo a.bt{display:grid;place-items:center;text-decoration:none}
 /* celular estreito (320 px): os botões de Conflito e Ranking ficam com uma linha só, inteira (o estado do Conflito segue no rótulo lido) */
 @media (max-width:340px){.t-inicio .nav .nav-evs a.nav-ev small{display:none}}
+/* celular de altura média: os espaços encolhem para Conflito e Ranking caberem inteiros */
+@media (max-width:760px) and (min-height:701px) and (max-height:790px) and (orientation:portrait){.t-inicio .nav ul{row-gap:10px;padding-block:10px}.t-inicio .nav h2.nav-t{margin-bottom:4px}}

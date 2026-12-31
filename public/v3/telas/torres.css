@@ -618,3 +618,12 @@ html[data-tema="claro"] .t-torres header.cab .ex{color:var(--cor-txt)}
   .ceu-torres .ceu-g{-webkit-mask-position:calc((100vw - 1920 * var(--u)) * var(--px) + 14px) var(--lua-y);mask-position:calc((100vw - 1920 * var(--u)) * var(--px) + 14px) var(--lua-y)}
   .ceu-torres .lua-g{translate:14px var(--lua-y)}
 }
+/* celular de altura média: a janela dos andares aperta para o botão e "Rever a apresentação" caberem dentro da moldura */
+@media (max-width:760px) and (min-height:701px) and (max-height:790px){
+  .t-torres .leitura.sis-janela{padding-block:26px 24px}
+  .t-torres .leitura .leitura-in>header.cab{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)}
+  .t-torres .leitura .tema{margin-bottom:2px}
+  .t-torres .leitura .anfitriao{padding:8px 0 7px}
+  .t-torres .leitura .andares{margin-top:2px}.t-torres .leitura .andares li{min-height:26px;padding-block:0}
+  .t-torres .leitura .pe-l{gap:8px;padding-top:4px}.t-torres .leitura .prox-c{padding:8px 0 0}
+}

@@ -187,3 +187,5 @@ body:has(.ch-vn) #toasts .notif:not(.perigo){visibility:hidden}
 
 /* antes de a Melissa aparecer não há recorte da figura: sem isto, a luz virava um retângulo azul */
 .ch-veu .ml-fig:not(.liga,.desliga)>:is(em,i,b){visibility:hidden}
+/* no computador o nome do capítulo fica no canto: no centro ele cruzava a cabeça de quem fala */
+@media (min-width:761px){.ch-veu .ml-k{left:30px;right:auto;top:6px;width:auto;text-align:left}}

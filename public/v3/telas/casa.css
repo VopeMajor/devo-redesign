@@ -52,10 +52,10 @@
 
 .planta .moldura{fill:none;stroke:var(--fio);stroke-width:1.4}
 .planta .moldura.fina{stroke-width:.7;stroke-opacity:.6}
-.carimbo{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--fio)}
-.carimbo div{padding:6px 10px;border:1px solid var(--fio-fraco)}
-.carimbo small{display:block;font-size:11px;letter-spacing:.24em;color:var(--texto3);text-transform:uppercase}
-.carimbo b{font-size:15px;font-weight:600}
+.ficha-comodo .carimbo{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--fio)}
+.ficha-comodo .carimbo div{padding:6px 10px;border:1px solid var(--fio-fraco)}
+.ficha-comodo .carimbo small{display:block;font-size:11px;letter-spacing:.24em;color:var(--texto3);text-transform:uppercase}
+.ficha-comodo .carimbo b{font-size:15px;font-weight:600}
 .ficha-comodo .filete-t{margin:4px 0 0}
 @media (max-width:760px){
   .folha{width:100%}
@@ -156,3 +156,5 @@ html:not([data-tema="claro"]) .link{animation-name:link-fundo-esc}
 @media (max-width:760px){.fala-porta{margin:4px 0 2px;font-size:15px}.fala-motivo{margin:0 0 6px;font-size:13px;line-height:1.4}}
 /* pouca altura: a fala e o motivo já dizem tudo, o botão apagado sai */
 @media (max-width:760px) and (max-height:700px){.ficha-comodo .botoes:has([aria-disabled="true"]){display:none}.fala-porta{font-size:14px}}
+/* o nome da marca não se mistura com o traço dos móveis */
+.planta .marca-t{paint-order:stroke;stroke:var(--fundo0);stroke-width:3px;stroke-linejoin:round}

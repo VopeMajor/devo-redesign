@@ -58,12 +58,12 @@
     s += '<path class="cota" d="M14 250 V400 M8 250 h12 M8 400 h12 M14 120 V250 M8 120 h12"/><text class="cota-t" x="10" y="330" transform="rotate(-90 10 330)" text-anchor="middle">3,0 M</text><text class="cota-t" x="10" y="186" transform="rotate(-90 10 186)" text-anchor="middle">2,6 M</text></g>';
     // os cômodos tocáveis e os rótulos
     for (const [id, c] of Object.entries(COM)) { const [x, y, w, h] = c.r; s += `<rect class="comodo" data-c="${id}" x="${x}" y="${y}" width="${w}" height="${h}" tabindex="0" role="button" data-som-passa aria-label="${c.n}, ${c.k.toLowerCase()}"/>` }
-    s += '<g aria-hidden="true"><text class="rotulo-k" x="50" y="258">TÉRREO</text><text class="rotulo" x="50" y="277">A sala</text>';
+    s += '<g aria-hidden="true"><text class="rotulo-k" x="50" y="269">TÉRREO</text><text class="rotulo" x="50" y="288">A sala</text>';
     s += '<text class="rotulo-k" x="418" y="272">TÉRREO</text><text class="rotulo" x="418" y="291">A oficina</text>';
     s += '<text class="rotulo-k" x="276" y="142">ANDAR DE CIMA</text><text class="rotulo" x="276" y="161">O quarto</text>' + TRANCA;
     // marcas: a visita (Galo) e você
     if (PONTE.d.galo) s += '<g class="visita"><ellipse cx="64" cy="397" rx="9" ry="2.6" fill="var(--carmim)" opacity=".3"/><path d="M64 396 v-11" stroke="var(--carmim)" stroke-width="1.4"/><circle cx="64" cy="380" r="5" fill="var(--carmim)"/><rect class="placa" x="71" y="359" width="54" height="15" rx="1"/><text class="marca-t" x="76" y="370" fill="var(--carmim-txt)">VISITA</text></g>';
-    { const [mx, my] = MARCA[ONDE]; s += `<g class="voce"><ellipse cx="${mx}" cy="${my - 1}" rx="10" ry="3" fill="var(--fio)" opacity=".35"/><path d="M${mx} ${my - 4} l6 -9 -6 -9 -6 9z" fill="var(--fio)" stroke="var(--fundo0)" stroke-width="1"/><text class="marca-t" x="${mx}" y="${my - 28}" text-anchor="middle" fill="var(--fio)">VOCÊ</text></g></g>` }
+    { const [mx, my] = MARCA[ONDE]; s += `<g class="voce"><ellipse cx="${mx}" cy="${my - 1}" rx="10" ry="3" fill="var(--fio)" opacity=".35"/><path d="M${mx} ${my - 4} l6 -9 -6 -9 -6 9z" fill="var(--fio)" stroke="var(--fundo0)" stroke-width="1"/><text class="marca-t" x="${mx}" y="${my - ({ sala: 36, oficina: 42 }[ONDE] || 28)}" text-anchor="middle" fill="var(--fio)">VOCÊ</text></g></g>` }
     return `<svg class="planta" viewBox="0 -44 640 484" role="group" aria-label="A planta da Casa">${s}</svg>`;
   }
 
