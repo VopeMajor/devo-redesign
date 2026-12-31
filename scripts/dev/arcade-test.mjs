@@ -567,6 +567,8 @@ await test('Bomba Quente: o começo da rodada não muda quando a bomba passa, e 
     v = await quem(outro).arcade('room', { roomId, act: { type: 'tag', x: 6, y: 0 } })
     assert(v.json.state.holder === dono, 'quem não tem a bomba não passa')
     // quem está longe e diz que está encostado não passa: não dá tempo de ter corrido até lá
+    // (a posição entra direto no banco, na hora: numa máquina lenta os pedidos acima dariam tempo de correr de verdade)
+    await q(`UPDATE arcade_rooms SET ${dono}_live = $2 WHERE id = $1`, [roomId, { x: 8.5, y: 0, h: 0, t: Date.now() }])
     v = await quem(dono).arcade('room', { roomId, act: { type: 'tag', x: 0, y: 0 } })
     assert(v.json.state.holder === dono, 'salto não passa a bomba')
     await sleep(700)
