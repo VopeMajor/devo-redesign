@@ -185,7 +185,7 @@ export function LandingScreen({
 
           {playerName && (
             <p className="animate-dv-fade mt-2.5 whitespace-nowrap text-[11px] uppercase tracking-[0.12em] text-dv-text-3 [animation-delay:460ms] lg:tracking-[0.3em] [@media(max-width:1023px)_and_(max-height:760px)]:mt-0">
-              {playerText('{Bem-vindo|Bem-vinda}', { gender })} de volta, <span className="inline-block max-w-[38vw] truncate align-bottom text-dv-text lg:max-w-60">{playerName}</span>
+              {playerText('{Bem-vindo|Bem-vinda}', { gender })} de volta, <span className="relative -top-px inline-block max-w-[38vw] truncate align-middle leading-none text-dv-text lg:max-w-60">{playerName}</span>
               {onSignOut && (
                 <>
                   {' · '}
