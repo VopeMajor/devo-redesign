@@ -104,41 +104,55 @@ Medir antes e depois com `abre.mjs` e `metr.mjs` (scripts de medida da sessão).
 | Economia do Tempo, Arcanos, Oficina, Torres | REDESENHAR os números | não fecham (decisão do dono) |
 | Jogo antigo (`/?antigo`, `components/v2`) | REMOVER por etapas | duas interfaces para a mesma conta |
 
-## 10. Notas da revisão de 30/12/2026
+## 10. Notas da revisão (30 e 31/12/2026)
 
-Notas dos nove especialistas antes da Onda 1. Só sobem quando houver medida ou conferência nova; nenhuma foi reavaliada ainda.
+"Antes" veio dos nove especialistas, na versão da tag `antes-da-revisao-2026-12-30`. "Depois" veio de dois avaliadores novos, que não
+participaram das obras, na versão `6340e1ee6`. A regra deles: nota só sobe com a mudança conferida no código, em foto ou em medida.
+O que foi corrigido depois da avaliação (fim desta seção) **não** entrou nas notas. A meta é 8,5: só dois dos vinte critérios chegaram lá.
 
-| Critério | Antes | Evidência |
-|---|---|---|
-| Identidade visual | 8,5 | parecer de arte |
-| Direção artística | 8 | parecer de arte |
-| Qualidade das interfaces | 6,5 | texto de 8,5 px, botões fora da tela no computador |
-| Usabilidade | 6 | Deadly Votes fora do menu do celular, um aviso só para erro e prêmio |
-| Diversão | 6,5 | parecer de game design |
-| Profundidade mecânica | 5,5 | Blefe calculável, um só adversário de treino |
-| Rejogabilidade | 4,5 | vitória paga 3 min fixos |
-| Game feel | 7 | Fuga sem interpolação, captura do Xadrez trava a mão |
-| Imersão (som) | 4 | mistura invertida, ambiente não para com a aba escondida |
-| Animações | 7,8 | parecer de animação |
-| Desempenho | 5,5 | abrir tela trava 0,2 a 0,8 s com CPU 4x mais lenta |
-| Carga inicial | 5 | capa com 1.078 kB de JS, 25% usado |
-| Estabilidade | 8,5 | nenhum erro de programação nas telas |
-| Recuperação de falhas | 5,5 | sessão vencida prendia em "Tentar de novo" |
-| Responsividade | 7 | celular deitado e 320 px com cortes |
-| Arquitetura | 6,5 | parecer de arquitetura |
-| Escalabilidade | 6 | cada tela nova encarecia as outras |
-| Segurança | 7,5 | troca escolhida pelo cliente, aposta sem partida |
-| Economia | 4 | Tempo ganho com pulso zerado se perdia |
-| Acabamento profissional | 6,5 | média dos pareceres |
+| Critério | Antes | Depois | Evidência |
+|---|---|---|---|
+| Identidade visual | 8,5 | 8,5 | já era forte; nada novo que suba |
+| Direção artística | 8 | 8,2 | vulto do Status com o corpo do boneco; Galo ainda com dois rostos |
+| Qualidade das interfaces | 6,5 | 7,3 | uma só aba ativa; texto cortado resolvido em Ajustes e Oficina |
+| Usabilidade | 6 | 7,2 | Votos no menu, erro com aparência própria por 8 s, "Jogar de novo" |
+| Diversão | 6,5 | 7,0 | Blefe de três; ninguém mediu com pessoas |
+| Profundidade mecânica | 5,5 | 6,2 | a terceira mão do Blefe cria carta desconhecida |
+| Rejogabilidade | 4,5 | 5,3 | revanche com um toque; treino ainda com um só nível |
+| Game feel | 7 | 7,7 | Fuga suavizada, contato imediato na Bomba, cruz da Casa mantida |
+| Imersão (som) | 4 | 6,2 | mistura corrigida, para com a aba escondida; Tempo ainda mudo |
+| Animações | 7,8 | 8,1 | código conferido; fluidez em aparelho sem prova |
+| Desempenho | 5,5 | 7,0 | teste alternado: 16 a 28% menos travamento em quatro telas |
+| Carga inicial | 5 | 7,3 | capa (4G lenta): JS 1.078 para 561 kB; maior elemento 5,4 para 2,6 s |
+| Estabilidade | 8,5 | 8,5 | 18 suítes sem falha; erro de tipo ainda não barra a publicação |
+| Recuperação de falhas | 5,5 | 7,8 | sessão vencida e volta da rede tratadas |
+| Responsividade | 7 | 7,1 | 1366×720 melhorou; deitado e 320 px ainda falhavam |
+| Arquitetura | 6,5 | 6,7 | mapa de folhas por tela; arquivos gigantes continuam |
+| Escalabilidade | 6 | 6,6 | tela nova pesa menos nas outras |
+| Segurança | 7,5 | 7,8 | aposta e escolha da carta fechadas |
+| Economia | 4 | 5,2 | os dois furos críticos fechados |
+| Acabamento profissional | 6,5 | 7,3 | sobram falhas pequenas |
+| **Média simples** | **6,3** | **7,2** | |
 
-### Onda 1 (feita e testada em 30/12, 18 suítes sem falha)
-Tempo com pulso zerado; apostas devolvidas e fechadas com a partida; carta da troca escolhida pelo servidor; oficina sem gasto em
-raridade vazia; sessão vencida com "Entrar de novo"; tela que se refaz quando a rede volta; Poço sem giro queimado; "Jogar de novo";
-botão principal visível em 1366×720; textos cortados; menu com 11 px; folhas de estilo por tela (estilo 7 a 18% mais rápido);
-capa sem o jogo antigo (ganho em kB ainda não medido).
+Acessibilidade entrou agora como critério: 7,3 (o parecer de uso do começo dava 7,5; a diferença é de medida, não de piora).
 
-### Próximas ondas
-2. Regras e números (dependem do dono): Marco do Conflito, limite diário de partidas e de trocas, Blefe, custos de Arcanos e Oficina.
-3. Experiência: três tipos de aviso, Deadly Votes no menu do celular, Status sem personagem, abas com um só visual.
-4. Polimento: tabela de volumes, som do Tempo, interpolação da Fuga, direcional da Casa, sinal local na Bomba.
-5. Desempenho: três regras soltas de CSS, encaixe "sem rolar", imagens no tamanho certo, consultas por tela.
+Cuidados com as medidas: a comparação direta de abertura de telas do começo com a de hoje não vale como prova (o computador estava ocupado no
+começo); vale o teste alternado. A capa foi medida uma vez de cada lado. Nada foi medido em celular de verdade.
+
+### Feito
+1. **Fundação:** Tempo com pulso zerado, apostas, carta da troca no servidor, sessão vencida, volta da rede.
+2. **Regras (com OK do dono):** Karma mínimo por Marco, Blefe de três, custos dos Arcanos, metade devolvida na Oficina.
+3. **Experiência:** Deadly Votes no menu, erro com aparência própria, abas iguais, vulto do Status, acabamentos no celular, no notebook e na Mesa.
+4. **Som e toque:** volumes nivelados, sinais próprios, resposta imediata nos jogos.
+5. **Desempenho:** estilos por tela, Mesa só para a equipe, capa sem o jogo antigo, imagens mais leves.
+6. **Depois da avaliação:** celular deitado e 320 px; Oficina fora do Ranking de Cartas quando só devolve; Bomba Quente sem encosto de longe;
+   falha de leitura deixou de valer como "nada saiu"; avisos só para os serviços dos navegadores; lembrete sem repetição.
+   Números do Poço e do Dia 3 do check-in: `scripts/numeros-30-12-migration.sql`, valem quando o dono rodar no banco.
+
+### O que falta para 8,5, por ganho
+**Só trabalho:** três níveis do Javali no treino; encaixe das telas e `:has` no desempenho; abertura de tela mais curta; ajustes do servidor
+listados fora deste documento; erro de tipo barrando a publicação; piso de 11 px fora do menu; datas do Calendário maiores;
+um só rosto do Galo; teste em aparelho de verdade.
+
+**Dependem do dono:** som do Tempo e ambiente por lugar; bolo das apostas no lugar da cotação;
+frase do caso atrasado; Início aberto na Convocação quando há caso; retirada do jogo antigo; números do Tempo ganho nos jogos.

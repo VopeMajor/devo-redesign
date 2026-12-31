@@ -2,30 +2,33 @@
 
 /* ---- deitado (até 500 px de altura): uma janela por linha, cantos menores, figura inteira na primeira vista ---- */
 @media (min-width:761px) and (max-height:500px){
-  .tela>.sis-janela,.tela .sis-janela.arquivo{--osc:62px}
+  .tela.tela .sis-janela{--osc:62px}
   .tela.t-votos,.tela.t-inventario,.tela.t-trocas{grid-template-columns:minmax(0,1fr);gap:18px;max-width:640px;padding-top:8px}
   .t-votos .miolo-caso h2,.t-votos h2{font-size:26px;line-height:1.15}
   .t-trocas h2{font-size:26px;line-height:1.15}
   .t-votos .sis-cab,.t-trocas .sis-cab,.t-inventario .sis-cab{white-space:nowrap}
   .tela.t-status{padding-top:0}
   .tela.t-status .palco{zoom:.72;height:412px}
-  .t-status .palco :is(small,span,b){font-size:15.5px}
+  .t-status .palco :is(small,span,b){font-size:16.5px}
   .t-status .palco svg.guias{display:none}
   .t-status .palco :is(#giraE,#giraD){width:62px;height:62px}
   .tela.t-cartas .cr-palco{height:286px;min-height:0}
   .t-cartas .cr-dica{display:none}
+  .t-cartas .cr-luz{width:250px}
   .tela.t-cartas{padding-top:0;gap:14px}
   .tela.t-arcanos{padding-top:0}
-  .tela.t-arcanos .ar-roda{padding-top:6px}
-  .tela.t-arcanos .ar-zona{width:min(100%,280px)}
+  .tela.t-arcanos .ar-roda{padding-top:16px}
+  .tela.t-arcanos .ar-zona{width:min(100%,240px)}
 }
 
 /* ---- 340 px ou menos ---- */
 @media (max-width:340px){
   .t-torres .torre .rotulo b,.t-torres .torre[aria-current="true"] .rotulo b{font-size:11.5px;letter-spacing:0}
   .t-torres .tira .tx b{font-size:16px;letter-spacing:-.01em}
-  .t-oficina .of-abas{min-width:0}
-  .t-oficina .of-abas button{padding:0 1px;gap:2px;font-size:12px;letter-spacing:-.02em}
+  .t-oficina .of-abas{min-width:0;gap:5px}
+  .t-oficina .of-abas button:focus-visible{outline-offset:-3px}
+  .t-oficina .of-abas b{min-width:14px;padding:0 1px}
+  .t-oficina .of-abas button{padding:0;gap:2px;font-size:11.5px;letter-spacing:-.03em}
   .t-oficina :is(.of-volta,.of-como){width:34px;min-width:34px;flex:none}
   .t-oficina .of-painel.p-confeccao{flex-basis:440px;height:440px;min-height:440px}
   .t-oficina .of-bancada{flex:0 0 118px;height:118px;min-height:0}
@@ -34,6 +37,9 @@
 
 @media (max-width:340px) and (max-height:600px){
   .t-corporacoes .co-reg .co-lugar{display:none}
+  .t-corporacoes .co-reg .co-bts{margin-top:10px}
+  .ceu-torres .ceu-g{-webkit-mask-position:calc((100vw - 1920 * var(--u)) * var(--px) + 44px) 24px;mask-position:calc((100vw - 1920 * var(--u)) * var(--px) + 44px) 24px}
+  .ceu-torres .lua-g{translate:44px 24px}
 }
 
 /* ---- alvos de toque e contraste ---- */
