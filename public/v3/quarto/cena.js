@@ -946,11 +946,13 @@
   let inicial = COMODOS[qs.get('c')] && !COMODOS[qs.get('c')].oculto ? qs.get('c') : 'sala'; if (qs.has('visita')) inicial = 'sala'; const naIgreja = inicial === 'igreja', naTorre = qs.get('c') === 'torre';
   // na torre, quem ainda não tem a Casa anda com o boneco de fábrica
   if (!naTorre && !naIgreja) arte(inicial).catch(() => {});   // a arte vem junto com os dados
-  Promise.all([naTorre ? traz().catch(() => {}) : traz(), naIgreja && IGREJA.traz(), naTorre && TORRE.traz(qs.get('t'), qs.has('galo'))]).then(() => { if (naTorre) inicial = 'torre'; if (inicial === 'quarto' && EU.etapa < 3 && !(window.OCULTO && OCULTO.acorda)) { inicial = 'sala'; setTimeout(avisaTranca, 1600) } if (naIgreja) inicial = IGREJA.comeco(); return Promise.all([arte(inicial), vestir()]) }).then(async () => {
+  Promise.all([naTorre ? traz().catch(() => {}) : traz(), naIgreja && IGREJA.traz(), naTorre && TORRE.traz(qs.get('t'), qs.has('galo'))]).then(() => { if (naTorre) inicial = 'torre'; if (inicial === 'quarto' && EU.etapa < 3 && !(window.OCULTO && OCULTO.acorda)) { inicial = 'sala'; setTimeout(() => { if (CID === 'sala') avisaTranca() }, 1600) } if (naIgreja) inicial = IGREJA.comeco(); return Promise.all([arte(inicial), vestir()]) }).then(async () => {
+    // quem saiu no meio do Caminho Oculto volta para onde parou, pela Casa ou pela Catedral
+    if (!naTorre && window.OCULTO && !OCULTO.acorda && OCULTO.retoma()) try { await arte('oculto'); inicial = 'oculto' } catch { OCULTO.larga() }
     medir();
     await entra(inicial, null);
     PONTE.cenaPronta(); if (!naIgreja && !naTorre) { CASA.carrega(); IGREJA.traz().catch(() => {}) }   // a oficina, a mesa trabalhando e o que há lá fora
-    if (qs.has('visita') && naPorta() === 'galo') abreVisita();
+    if (qs.has('visita') && inicial === 'sala' && naPorta() === 'galo') abreVisita();
     if (qs.get('abrir') && OBJ[qs.get('abrir')]) setTimeout(() => { const id = qs.get('abrir'); P.x = OBJ[id].alvo[0]; P.y = OBJ[id].alvo[1]; P.rota = null; P.auto = false; perto = id; examina(id) }, 200);
     if (qs.get('ir') && inicial === qs.get('c')) irAte(qs.get('ir'));   // veio da planta: vai direto ao objeto tocado
     // o mesmo relógio de todos os personagens. Com "reduzir movimento" (nada pulsa) ou com uma janela aberta, ele dorme

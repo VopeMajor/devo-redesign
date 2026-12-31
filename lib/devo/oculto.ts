@@ -17,7 +17,12 @@ export type OcultoEstado = {
   berco: boolean
   /** já abriu o livro */
   livro: boolean
+  /** a travessia deixada no meio: quem entra na Casa ou na Catedral volta para ela */
+  travessia: OcultoParada
 }
 
+/** Onde a pessoa parou (`ponto` é da tela: a fala, ou o lugar da perseguição). null = nada em aberto. */
+export type OcultoParada = { chave: string; ponto: string | null } | null
+
 /** O que ficou na Casa depois da última vez. */
-export type Sangue = { fresco: boolean; mao: boolean }
+export type Sangue = { fresco: boolean; mao: boolean; travessia: OcultoParada }

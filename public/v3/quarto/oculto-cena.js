@@ -15,9 +15,10 @@ window.OCULTO = (() => {
   let acorda = null; try { acorda = JSON.parse(sessionStorage.getItem('devo-acorda')); sessionStorage.removeItem('devo-acorda') } catch {}
   if (acorda && new URLSearchParams(location.search).get('c') !== 'quarto') acorda = null;
 
+  let calado = false;   // a cena se arrumando no escuro não faz barulho
   /* ---------- sons (sintetizados, no áudio do Sistema) ---------- */
   const som = (() => {
-    const a = () => { const c = SOM.ligado ? SOM.ctx() : null; return c && c.state === 'running' ? c : null }; let nb = null, fundo = null, nivelF = 0;
+    const a = () => { const c = SOM.ligado && !calado ? SOM.ctx() : null; return c && c.state === 'running' ? c : null }; let nb = null, fundo = null, nivelF = 0;
     const tom = (f, t0, dur, vol, tipo = 'sine', f1 = 0) => { const c = a(); if (!c) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0; o.type = tipo; o.frequency.setValueAtTime(f, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.03, dur / 4)); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .05) };
     const ruido = (t0, dur, vol, f0, f1 = f0, q = 1.2, tipo = 'bandpass', sobe = 0) => { const c = a(); if (!c) return; if (!nb) { nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1 } const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + t0; s.buffer = nb; s.loop = true; f.type = tipo; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + (sobe ? dur * .6 : .01)); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f).connect(g).connect(c.destination); s.start(t, Math.random()); s.stop(t + dur + .05) };
     const osso = (t, v = .3) => { ruido(t, .05, v, 1900, 700, 3); ruido(t + .03, .04, v * .7, 3100, 1200, 4); tom(170, t, .09, v * .5, 'triangle', 70) };
@@ -60,8 +61,27 @@ window.OCULTO = (() => {
   // o fim da travessia fica anotado neste aparelho até o servidor confirmar: fechar a página ou perder a rede não perde a descoberta nem o desconto
   // (por conta: quem troca de conta no mesmo aparelho não mexe no fim do outro; só uma resposta definitiva para a MESMA travessia apaga)
   const PEND = () => 'devo-oculto-fim:' + ((PONTE.d && PONTE.d.id) || ''), lePend = () => { try { return JSON.parse(localStorage.getItem(PEND())) } catch { return null } };
-  const fim = async (chave, como, k = 4) => { const onde = PEND(); try { localStorage.setItem(onde, JSON.stringify({ chave, como })) } catch {} const r = await manda({ op: 'ocultoFim', chave, como }, k); if (r && (r.ok || /já acabou|inválid/i.test(r.erro || ''))) try { const p = JSON.parse(localStorage.getItem(onde)); if (p && p.chave === chave) localStorage.removeItem(onde) } catch {} return r };
+  const fim = async (chave, como, k = 4) => { solta(); const onde = PEND(); try { localStorage.setItem(onde, JSON.stringify({ chave, como })) } catch {} const r = await manda({ op: 'ocultoFim', chave, como }, k); if (r && (r.ok || /já acabou|inválid/i.test(r.erro || ''))) try { const p = JSON.parse(localStorage.getItem(onde)); if (p && p.chave === chave) localStorage.removeItem(onde) } catch {} return r };
   const pendente = async () => { const p = lePend(); if (p && p.chave) await fim(p.chave, p.como, 2); return !lePend() };
+  /* onde você está na travessia. Sair não salva ninguém (dono, 31/12): a cena continua daqui quando a pessoa volta à Casa ou à Catedral.
+     O aparelho guarda cada passo; o servidor, o começo, a perseguição e a saída (vale em outro aparelho). O maior número é o mais novo. */
+  let curso = null, volta_ = null; const ONDE = () => 'devo-oculto-ponto:' + ((PONTE.d && PONTE.d.id) || '');
+  const marca = p => { if (!curso) curso = { chave, n: 0 }; curso.n++; curso.p = p; try { localStorage.setItem(ONDE(), JSON.stringify(curso)) } catch {} };
+  const envia = () => { if (curso && curso.p) PONTE.catedral({ op: 'ocultoPonto', chave: curso.chave, ponto: curso.n + '~' + curso.p }).catch(() => {}) };
+  const solta = () => { curso = null; try { localStorage.removeItem(ONDE()) } catch {} };
+  const fechando = () => { if (curso && curso.p) try { fetch('/api/catedral', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'oculto.ponto', idem: curso.chave, ponto: curso.n + '~' + curso.p }) }).catch(() => {}) } catch {} };
+  addEventListener('pagehide', fechando); document.addEventListener('visibilitychange', () => { if (document.hidden) fechando() });
+  function retoma(t = QUARTO.EU.sangue && QUARTO.EU.sangue.travessia) {
+    if (!t) return false; const p = lePend(); if (p && p.chave === t.chave) return false;   // já acabou: só falta o servidor saber
+    let l = null; try { l = JSON.parse(localStorage.getItem(ONDE())) } catch {} const [, n, q] = /^(\d+)~(.+)$/.exec(t.ponto || '') || [0, 0, ''];
+    const d = l && l.chave === t.chave && l.n > +n ? l : { n: +n, p: q }; if (!d.p) return false;
+    const [rot, id, ramo, x, dist] = d.p.split('|'); if (!T[rot === 'R' ? 'REPETE' : 'TRAVESSIA'] || !id) return false;
+    chave = t.chave; curso = { chave, n: d.n, p: d.p }; volta_ = { rot, id, ramo: +ramo || 0, x: +x, dist: +dist }; return true;
+  }
+  // o roteiro tem escolhas dentro: cada fala ganha um endereço ("5.0.2" = passo 5, opção 0, passo 2)
+  const enderecos = (ps, pre = '', m = new Map()) => { ps.forEach((p, k) => { if (p.esc) p.esc.forEach((o, i) => o.resp && enderecos(o.resp, `${pre}${k}.${i}.`, m)); else m.set(p, pre + k) }); return m };
+  const palcos = (ps, ramo) => ps.flatMap(p => p.esc ? palcos((p.esc[ramo] || {}).resp || [], ramo) : p.palco ? [p.palco] : []);
+  function daqui(ps, [k, i, ...r], ramo) { if (!(k in ps)) return null; if (i == null) return { antes: palcos(ps.slice(0, k), ramo), resto: ps.slice(k) }; const o = ps[k].esc && ps[k].esc[i], q = o && o.resp && daqui(o.resp, r, ramo); return q && { antes: [...palcos(ps.slice(0, k), ramo), ...q.antes], resto: [...q.resto, ...ps.slice(+k + 1)] } }
   if (!acorda) setTimeout(() => { if (window.PONTE && PONTE.catedral && modo === '') pendente() }, 4000);
   const mostra = ms => new Promise(ok => setTimeout(ok, ms));   // tempo de leitura: não encurta com o movimento reduzido
   // o leitor de tela clica sem tecla nem ponteiro antes: quem joga assim recebe o botão de fuga já focado e tempo de ouvir
@@ -171,8 +191,9 @@ window.OCULTO = (() => {
     const F = folhaDaCorrida(); let ant = -1;
     J.pose = g => { const q = (J.col + 3) % 4; if (q !== ant) { ant = q; if (q % 2 && !calmo.matches) for (let i = 0; i < 3; i++) po.push({ x: P.x + (P.r === 1 ? 9 : -9) + Math.random() * 6, y: P.y - 1, vx: (P.r === 1 ? 1 : -1) * (14 + Math.random() * 26), vy: -12 - Math.random() * 22, k: .3 + Math.random() * .25, c: i ? '#6d6a60' : '#8d897c' }) } if (P.r === 2) { g.save(); g.translate(108, 0); g.scale(-1, 1) } g.drawImage(F, q * 112, 0, 112, 96, 0, QUARTO.CID === 'escadaria' && P.x > 122 ? 4 : 0, 112, 96); if (P.r === 2) g.restore() }; J.pose.corre = true; J.desvio = 14;
   }
+  let marcaCaca = null, tMarca = 0;
   function caca(DT) {   // a perseguição: ele espera um instante, e depois não para
-    const { P } = QUARTO, f = fera; if (saiu) return; P.foge = true;
+    const { P } = QUARTO, f = fera; if (saiu) return; P.foge = true; if (marcaCaca && agora() - tMarca > 300) { tMarca = agora(); marcaCaca() }
     if (P.x <= FIM) { escapa(); return }
     const t = (agora() - f.solta) / 1000; if (t < 0) { f.q = 1; return }
     const v = lim(t * 260, 20, f.x - P.x > 150 ? (cel() ? 250 : 210) : f.x - P.x > 118 ? 126 : 98); f.x -= v * DT; f.d = (f.d || 0) + v * DT; const q = Math.floor(f.d / 21) % 4; if (q !== f.pq) { f.pq = q; if (q === 0) { som.passada(); treme(1, 90) } } f.q = [3, 4, 5, 4][q]; f.sombra = 44;
@@ -215,7 +236,7 @@ window.OCULTO = (() => {
       if (verm > .01) { const k = verm * (vivo ? .86 + .14 * Math.round(Math.sin(t / 260) * 2) / 2 : 1), X = Math.round(c.x), Y = Math.round(c.y); for (const [modo_, cor, f] of [['soft-light', '196,22,16', .9], ['multiply', '214,120,112', .55]]) { g.globalCompositeOperation = modo_; g.fillStyle = `rgba(${cor},${(k * f).toFixed(3)})`; g.fillRect(X, Y, c.VW, c.VH) } g.globalCompositeOperation = 'source-over' }
     },
     luz(x, y) { const v = Math.max(0, ...VELAS.map(q => q.on * (1 - Math.abs(q.x - x) / 110))), e = erick() && !erick().oculto && !fera && !caiVela ? Math.max(0, 1 - Math.abs(erick().ator.x - 14 - x) / 80) : 0; return { quente: .1 * Math.max(v, e), escuro: .1 + .16 * (1 - Math.max(v, e)), tons: verm > .05 ? [[`rgba(200,60,56,${(verm * .5).toFixed(2)})`, 'multiply']] : [] } },
-    sair() { saiu = true; som.fundo(0); QUARTO.P.foge = false; corre(); QUARTO.linkSai() },
+    sair() { saiu = true; som.fundo(0); QUARTO.P.foge = false; corre(); if (curso) { envia(); QUARTO.linkSai('casa', 'A planta da Casa') } else QUARTO.linkSai() },   // a cena fica esperando
     entrou() { delete QUARTO.OBJ.fuga; travessia() },
   };
   const noEscuro = () => { document.body.classList.add('no-oculto'); document.documentElement.dataset.tema = 'escuro' };   // aqui embaixo não há dia: a barra e a caixa ficam no tema escuro até você acordar
@@ -232,6 +253,7 @@ window.OCULTO = (() => {
     await espera(520);
     if (primeira) { await im.decode().catch(() => {}); if (pronta(im)) await velaDoErick() }
     await breu(1, primeira ? 900 : 420); const r = await prazo(pede, 7000), a = await prazo(arte, 9000); if (!r || !r.ok) return volta((r && r.erro) || 'Sem resposta do servidor. Confira a conexão.'); if (!a) return volta('O caminho não carregou. Confira a conexão.');
+    { const t = r.oculto && r.oculto.travessia; if (t && t.chave !== chave) retoma(t) }   // já havia uma travessia aberta: é ela que continua
     try { await QUARTO.entra('oculto', 'igreja') } catch { return volta('O caminho não carregou. Confira a conexão.') } indo = false; if (!est().visto) manda({ op: 'oculto', chave, viu: true }, 2);
   }
   async function velaDoErick() {
@@ -248,6 +270,7 @@ window.OCULTO = (() => {
   function travessia() {
     const { P } = QUARTO; QUARTO.trava(true); QUARTO.guia(true); QUARTO.ligaPasso(); cena(false); setTimeout(folhaDaCorrida, 900); noEscuro(); document.body.classList.add('em-cena');
     modo = 'anda'; nivel = nivelAlvo = .3; verm = vermAlvo = 0; fera = caiVela = null; racha = null; olhaEsc = 0; po = []; saiu = false; P.foge = false; for (const v of VELAS) v.on = v.vai = 1;
+    const ret = volta_; volta_ = null; if (ret) breu(1, 0); const rot = ret ? ret.rot : est().berco ? 'R' : 'T', roteiro = rot === 'R' ? T.REPETE : T.TRAVESSIA, onde = enderecos(roteiro); let ramo = ret ? ret.ramo : 0;
     let atual = null, cancelada = false, correu = false, bate = 0; const w = ms => cancelada || correu ? Promise.resolve() : espera(ms), n = erick(), vai = (pts, d) => { if (cancelada) return null; const q = QUARTO.jogadorVai(pts, d); if (correu) adiante(); return q };
     const chega = async (dist = 70) => {   // passos calmos e silenciosos
       if (!n) return; const x0 = P.x + QUARTO.camera().VW * .62 + 30; n.ator.para && n.ator.para(); n.ator.x = Math.min(W - 10, Math.max(x0, P.x + 130)); n.ator.y = CHAO; n.ator.olha(1); n.oculto = false; n.alfa = n.alfaAlvo = 1;
@@ -255,7 +278,7 @@ window.OCULTO = (() => {
     };
     const vira = d => { P.r = d; QUARTO.cola() }, tf = (q, extra = {}) => { const x = fera ? fera.x : n.ator.x; fera = { folha: 't', q, x, y: CHAO, nasce: agora(), ...extra }; if (n) { n.oculto = true; n.alfa = n.alfaAlvo = 0 } QUARTO.acorda() };
     const PALCO = {
-      async entra() { som.fundo(.25); breu(0, 1300); await vai([[1440, 262]], 1) },
+      async entra() { som.fundo(.25); if (!correu) breu(0, 1300); await vai([[1440, 262]], 1) },
       async muda() { nivelAlvo = .55; apagaVelas(1480); som.gota(); await vai([[1250, 260]], 1); apagaVelas(1400) },
       async estreita() { nivelAlvo = .64; som.fundo(.5); await vai([[1130, 258]], 1); apagaVelas(1200); som.gota(); await vai([[1004, CHAO]], 1) },
       async para() { nivelAlvo = .7; await vai([[770, CHAO]], 1); apagaVelas(700); await vai([[690, CHAO]], 1); som.fundo(.7) },
@@ -271,22 +294,33 @@ window.OCULTO = (() => {
       estremece() { fera.treme = 1; som.geme(); som.osso(.3) },
       contorce() { fera.treme = 2; som.carne(); som.ossos(5); treme(1, 300) },
       costelas() { tf(1, { treme: 1, sombra: 26 }); som.ossos(4); som.carne(); treme(3, 320) },
-      alonga() { tf(2, { treme: 1, sombra: 22 }); fera.x += 4; som.ossos(6); setTimeout(() => { if (!fera || saiu) return; racha = { teto: Math.round(fera.x), em: agora() }; som.baque(); treme(4, 380); lasca(fera.x - 10, 126, 30, ['#a3aa9c', '#7a8278', '#565c56']); QUARTO.acorda() }, calmo.matches ? 0 : 380) },
+      alonga() { tf(2, { treme: 1, sombra: 22 }); fera.x += 4; som.ossos(6); setTimeout(() => { if (!fera || saiu) return; racha = { ...racha, teto: Math.round(fera.x), em: agora() }; som.baque(); treme(4, 380); lasca(fera.x - 10, 126, 30, ['#a3aa9c', '#7a8278', '#565c56']); QUARTO.acorda() }, calmo.matches || correu ? 0 : 380) },
       async chao() { const x = fera.x + 22; tf(3, { sombra: 54 }); fera.x = x; racha = { ...racha, chao: Math.round(x) }; som.baque(); treme(5, 420); lasca(x - 46, CHAO, 18, ['#7a8278', '#565c56', '#3a3f3b']); await w(520) },
       async derrete() { fera = { ...fera, folha: 'm', q: 0, nasce: 0, treme: 0, sombra: 48 }; som.carne(); vermAlvo = .22; await w(420) },
       olhos() { fera.q = 1; som.fundo(1); som.coracao(); clearInterval(bate); bate = setInterval(() => som.coracao(), 760) },
       besta() { fera.q = 0; vermAlvo = .45 }, pulsa() { vermAlvo = .95 }, agua() { fera.q = 1; som.sussurro() }, erro() { fera.q = 0; clearInterval(bate); som.fundo(0) },
     };
-    fala(est().berco ? T.REPETE : T.TRAVESSIA, {
+    // a perseguição começa (ou recomeça de onde parou, com o monstro à mesma distância)
+    const comecaCaca = (folga = 0) => {
+      document.body.classList.remove('em-cena'); if (!fera) return; fera.q = 1; fera.solta = agora() + folga + (porLeitor ? 7000 : cel() ? 1150 : 900); fera.d = 0; vermAlvo = .5; nivelAlvo = .7; som.fundo(0); som.rugido(.8); treme(3, 700); modo = 'caca'; QUARTO.guia(false); P.foge = true; QUARTO.OBJ.fuga = FUGA; QUARTO.etiquetas(); QUARTO.trava(false); if (porLeitor) { const b = $('#atalhos [data-ir=fuga]'); if (b) b.focus({ preventScroll: true }) } QUARTO.anuncia('Corra. A escadaria fica à esquerda. O botão Correr até a escadaria leva até lá.');
+      marcaCaca = () => marca(`${rot}|caca|${ramo}|${Math.round(P.x)}|${Math.round(fera.x - P.x)}`); marcaCaca(); envia();
+    };
+    // o que já aconteceu se arruma de uma vez, no escuro e em silêncio
+    const refaz = async lista => { calado = correu = true; try { for (const id of lista) if (PALCO[id]) await PALCO[id]() } finally { adiante(); if (n && n.ator.rota) n.ator.conclui(); await new Promise(ok => setTimeout(ok, 30)); clearInterval(bate); calado = correu = false; for (const v of VELAS) v.on = v.vai; nivel = nivelAlvo; verm = vermAlvo; po = []; if (fera) fera.nasce = 0; QUARTO.cola(); QUARTO.corta() } };
+    if (ret) (async () => {
+      if (ret.id === 'caca') { await refaz(palcos(roteiro.slice(0, -1), ramo)); P.x = lim(ret.x || 600, FIM + 20, 880); P.y = CHAO; P.r = 1; if (fera) fera.x = P.x + lim(ret.dist || 0, 118, 420); QUARTO.cola(); QUARTO.corta(); breu(0, 600); comecaCaca(600); return }
+      const q = daqui(roteiro, ret.id.split('.'), ramo) || { antes: [], resto: roteiro }; if (q.antes.length) { await refaz(q.antes); som.volta(); breu(0, 900) } conta(q.resto);
+    })().catch(e => { console.error(e); breu(0, 300); conta(roteiro) }); else conta(roteiro);
+    function conta(passos) { fala(passos, {
+      aoPasso: p => { const id = onde.get(p); if (id == null) return; const m = /^\d+\.(\d+)\./.exec(id); if (m && +id.split('.')[0] < roteiro.length - 1) ramo = +m[1]; const primeiro = !curso; marca(`${rot}|${id}|${ramo}`); if (primeiro) envia() },
       palco: id => { const antes = atual; atual = (async () => { await antes; if (PALCO[id] && !cancelada) await PALCO[id](); QUARTO.acorda() })().catch(e => console.error(e)); return atual },
       pronto: () => Promise.resolve(atual), adianta() { adiante(); if (n && n.ator.rota) n.ator.conclui() },
     }).then(async s => {
-      clearInterval(bate); if (s !== 'corre' && s !== 'morre') { cancelada = true; adiante(); document.body.classList.remove('em-cena'); COMODOS.oculto.sair(); return }   // saiu no meio: nada se perde
+      clearInterval(bate); if (s !== 'corre' && s !== 'morre') { cancelada = true; adiante(); document.body.classList.remove('em-cena'); COMODOS.oculto.sair(); return }   // saiu no meio: a cena espera
       // quem lê depressa termina antes da encenação: ela se resolve na hora, e só então o monstro age
       correu = true; adiante(); if (n && n.ator.rota) n.ator.conclui(); await atual; clearInterval(bate);
-      document.body.classList.remove('em-cena'); if (s === 'morre') { morre('fica'); return }
-      if (!fera) return; fera.q = 1; fera.solta = agora() + (porLeitor ? 7000 : cel() ? 1150 : 900); fera.d = 0; vermAlvo = .5; nivelAlvo = .7; som.rugido(.8); treme(3, 700); modo = 'caca'; QUARTO.guia(false); P.foge = true; QUARTO.OBJ.fuga = FUGA; QUARTO.etiquetas(); QUARTO.trava(false); if (porLeitor) { const b = $('#atalhos [data-ir=fuga]'); if (b) b.focus({ preventScroll: true }) } QUARTO.anuncia('Corra. A escadaria fica à esquerda. O botão Correr até a escadaria leva até lá.');
-    });
+      if (s === 'morre') { document.body.classList.remove('em-cena'); morre('fica'); return } comecaCaca();
+    }) }
   }
 
   /* ---------- a morte ---------- */
@@ -469,5 +503,5 @@ g.fillStyle = 'rgba(20,2,6,.34)'; for (let y = 148; y < 192; y++) { const m = Ma
   // de perto, no vidro do espelho
   function noVidro(oval) { if (!(QUARTO.EU.sangue && QUARTO.EU.sangue.mao) || !oval) return; const c = document.createElement('canvas'); c.width = 15; c.height = 18; c.className = 'oc-palma'; mao(c.getContext('2d'), 0, 0); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Uma marca de palma humana no vidro'); oval.append(c) }
   if (acorda) breu(1, 0);
-  return { atravessa, sangue, focoCama: VW => naCama ? { x: 104 - VW / 2 } : null, noVidro, despertou, som, get acorda() { return acorda }, get modo() { return modo }, get fera() { return fera } };
+  return { atravessa, sangue, focoCama: VW => naCama ? { x: 104 - VW / 2 } : null, noVidro, despertou, som, retoma, larga() { volta_ = curso = null }, get acorda() { return acorda }, get modo() { return modo }, get fera() { return fera } };
 })();

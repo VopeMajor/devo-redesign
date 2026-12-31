@@ -301,6 +301,19 @@ await test('Caminho Oculto: a fuga não custa nada, a morte tira de 20 a 26 hora
   assert([a, b].every((r) => r.json.timeDeltaMs === -perdeu * 60_000), 'as duas respostas acertam o relógio da tela')
   m = (await A.get('/api/casa/mapa')).json.sangue
   assert(m.fresco && m.mao, 'cama, pegadas e espelho')
+  // sair no meio não encerra: Casa e Catedral sabem onde a pessoa parou, e outra travessia não toma o lugar dela
+  await faz('oculto.entra', { idem: 'travessia-5' })
+  const casa = async () => (await A.get('/api/casa/mapa')).json.sangue.travessia
+  assert((await casa()).ponto === null, 'só a passagem aberta ainda não prende ninguém')
+  assert((await faz('oculto.ponto', { idem: 'travessia-5', ponto: '3~T|2|0' })).status === 200, 'guarda o ponto')
+  await faz('oculto.ponto', { idem: 'travessia-5', ponto: '2~T|1|0' })
+  assert((await casa()).ponto === '3~T|2|0', 'pedido atrasado não volta a cena')
+  assert((await faz('oculto.ponto', { idem: 'travessia-5', ponto: '<x>' })).status === 400, 'ponto inválido')
+  assert((await faz('oculto.ponto', { idem: 'outra-chave', ponto: '9~T|1|0' })).status === 409, 'ponto de outra travessia')
+  const aberta = (await faz('oculto.entra', { idem: 'travessia-6' })).json.oculto.travessia
+  assert(aberta.chave === 'travessia-5' && aberta.ponto === '3~T|2|0', JSON.stringify(aberta))
+  assert((await A.get('/api/catedral')).json.oculto.travessia.chave === 'travessia-5', 'a Catedral também sabe')
+  assert((await faz('oculto.fim', { idem: 'travessia-5', como: 'fuga' })).status === 200 && (await casa()) === null, 'acabou: nada em aberto')
   // com poucas horas, sobra uma
   await poe(5)
   await faz('oculto.entra', { idem: 'travessia-3' })
