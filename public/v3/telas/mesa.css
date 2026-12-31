@@ -355,3 +355,6 @@ html:not(.tecla) :is(.t-mesa,.me-veu) :focus-visible:not(input,textarea,select){
 @media (min-width:761px) and (max-height:800px){.me-ses .corpo:has(.me-sc~.me-sc~.me-sc) .me-md{width:45px;height:45px}.me-ses .corpo:has(.me-sc~.me-sc~.me-sc) .me-gp{margin-block:6px 4px!important}.me-ses .corpo:has(.me-sc~.me-sc~.me-sc) .me-sc{gap:4px}.me-ses .corpo:has(.me-sc~.me-sc~.me-sc) .me-sc button{gap:4px}}
 /* três filtros com contagem cabem numa linha só no celular */
 @media (max-width:760px){.me-dlg .me-fl button{padding-inline:3px}.me-dlg .me-fl b{margin-left:4px}}
+/* o selo de contagem não encosta no nome da fileira de cima */
+@media (max-width:760px) and (min-height:701px) and (max-height:800px),(min-width:761px) and (max-height:800px){.me-ses .corpo:has(.me-sc~.me-sc~.me-sc) .me-md em{top:2px}}
+@media (min-width:761px) and (max-height:800px){.me-ses .corpo:has(.me-sc~.me-sc~.me-sc) .me-sc{gap:10px 4px}}
