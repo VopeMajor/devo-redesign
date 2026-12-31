@@ -934,3 +934,10 @@ html[data-tema="claro"] .link{--link-anel:var(--fio)}
 .por-vir{visibility:hidden}
 @media (max-width:760px) and (orientation:portrait){.correr{margin-inline:8px}.correr+.acao,.acao{min-width:min(150px,calc(100vw - 32px - 132px - 76px));padding-inline:10px;letter-spacing:.14em}}
 @media (max-width:760px) and (orientation:portrait){.toasts{left:6px;right:6px}}
+
+/* olhar para o teto: a frase fica embaixo, longe do alçapão */
+.teto-fala{position:fixed;z-index:60;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;justify-items:center;pointer-events:none;transition:opacity .22s}.teto-fala.some{opacity:0}.teto-fala .toast{max-width:min(520px,100%);animation:tetoFala .32s var(--ease) both}@keyframes tetoFala{from{opacity:0;translate:0 6px}}
+/* celular deitado: sem o trilho, a roupa aparece inteira em vez de só a cabeça */
+@media (min-width:600px) and (max-height:430px){.guarda .trilho,.ganchos .gancho{display:none}.ganchos{margin-top:4px}.ganchos [role=option]{padding-top:0}.ganchos .cab{align-items:center;padding:0}.ganchos canvas{width:80px;height:96px;margin-top:-4px}}
+@media (max-width:760px) and (orientation:portrait){.teto-fala{bottom:calc(76px + env(safe-area-inset-bottom))}}
+@media (max-height:560px) and (orientation:landscape){.teto-fala{right:140px;left:140px}}

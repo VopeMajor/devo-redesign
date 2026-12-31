@@ -66,6 +66,7 @@
         espelho: { rot: 'Espelho', n: 'o espelho', acao: 'Ver o espelho', ir: 'Ir até o espelho', abre: 'espelho', zona: [314, 184, 376, 206], olha: 3, alvo: [345, 194], caixa: [314, 52, 378, 184], ancora: [345, 46] },
         janela: { rot: 'Janela', n: 'a janela', acao: 'Olhar o céu', verbo: 'olhar o céu', ir: 'Olhar o céu pela janela', abre: 'ceu', zona: [214, 152, 298, 182], olha: 3, alvo: [256, 164], caixa: [206, 20, 306, 120], ancora: [256, 16] },
         livro: { rot: 'Livro', n: 'o livro caído', ir: 'Ir até o livro caído', diz: 'O livro é pesado demais. Não abre.', zona: [58, 270, 116, 326], olha: 0, alvo: [84, 294], caixa: [68, 296, 100, 323], ancora: [84, 292] },
+        tapete: { rot: 'Tapete', n: 'o tapete', acao: 'Olhar para cima', verbo: 'olhar para cima', ir: 'Olhar para cima', marca: false, soZona: true, pega: () => TETO.examina(), chao: true, zona: [206, 200, 306, 272], olha: 3, alvo: [256, 240], caixa: [186, 190, 326, 282], ancora: [256, 188] },
         guarda: { rot: 'Guarda-roupa', n: 'o guarda-roupa', acao: 'Abrir o armário', ir: 'Ir até o guarda-roupa', abre: 'guarda', zona: [402, 184, 482, 206], olha: 3, alvo: [441, 194], caixa: [400, 58, 482, 184], ancora: [441, 66] },
         escada: {
           rot: 'Descer', n: 'a escada', acao: 'Descer', verbo: 'descer', ir: 'Descer a escada', vai: 'sala', exigeOlhar: true,
@@ -77,9 +78,10 @@
       // de onde se chega: a subida da escada (o jogador aparece no pé dela e sobe)
       entradas: { sala: { pos: [455, 318], rota: [[455, 238]], dir: 0, calmo: [455, 238] } },
       entrada: 'sala',
+      foco: (VW, VH) => TETO.foco(VW, VH), limpo: () => TETO.correndo,
       velas: [[51, 124], [316, 123], [373, 123]],
       prepara(FD, SW, SH) {
-        CEU.casa.prepara('quarto', FD, SW, SH);
+        CEU.casa.prepara('quarto', FD, SW, SH); TETO.prepara();
         luar = document.createElement('canvas'); luar.width = SW; luar.height = SH;
         // o luar no chão: um trapézio que abre para baixo e para antes do tapete, cantos de baixo redondos, a cruz da janela
         const L = luar.getContext('2d'), im = L.createImageData(SW, SH), d = im.data, Y0 = 160, Y1 = 205;
@@ -105,7 +107,7 @@
       },
       // por baixo dos personagens: o luar (respira devagar) e a poeira que passa nele
       atras(g, t, vivo, DT) {
-        CEU.casa.pinta(g); g.globalAlpha = vivo ? .86 + .14 * Math.sin(t / 1300) : 1; if (CEU.casa.noite) g.drawImage(luar, 0, 0); g.globalAlpha = 1;
+        TETO.pinta(g); CEU.casa.pinta(g); g.globalAlpha = vivo ? .86 + .14 * Math.sin(t / 1300) : 1; if (CEU.casa.noite) g.drawImage(luar, 0, 0); g.globalAlpha = 1;
         if (vivo) for (const p of POEIRA) {
           p.y -= p.v * DT * 6; p.x += Math.sin(t / 900 + p.f) * .05; if (p.y < 100) { p.y = 186; p.x = 236 + Math.random() * 40 }
           const a = p.y > 158 ? .35 : (p.y - 100) / 58 * .35; g.fillStyle = `rgba(200,214,255,${a.toFixed(3)})`; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);

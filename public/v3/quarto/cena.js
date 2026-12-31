@@ -250,7 +250,7 @@
   const deLonge = o => !C.fora && !emCena && !!(o.abre || o.diz) && !(o.vai || o.sai || o.pega || o.atende || o.hospede || o.link);
   const paraOnde = o => { const dx = (o.caixa[0] + o.caixa[2]) / 2 - P.x, dy = o.caixa[3] - P.y; return Math.abs(dx) > Math.abs(dy) * 1.2 ? (dx < 0 ? 1 : 2) : dy < 0 ? 3 : 0 };
   const ALCANCE = 74;
-  function quemPerto() { const m = naZona(); if (m || P.auto || C.fora || emCena) return m; let r = null, md = ALCANCE; for (const [id, o] of Object.entries(OBJ)) { if (!faz(o) || o.vai || o.sai || (o.livre && !o.livre())) continue; const c = o.caixa, dx = Math.max(c[0] - P.x, 0, P.x - c[2]), dy = Math.max(c[1] - P.y, 0, P.y - c[3]), d = Math.hypot(dx, dy) + (paraOnde(o) === P.r ? 0 : 16) + (id === perto ? -4 : 0); if (d < md) { md = d; r = id } } return r }
+  function quemPerto() { const m = naZona(); if (m || P.auto || C.fora || emCena) return m; let r = null, md = ALCANCE; for (const [id, o] of Object.entries(OBJ)) { if (!faz(o) || o.vai || o.sai || o.soZona || (o.livre && !o.livre())) continue; const c = o.caixa, dx = Math.max(c[0] - P.x, 0, P.x - c[2]), dy = Math.max(c[1] - P.y, 0, P.y - c[3]), d = Math.hypot(dx, dy) + (paraOnde(o) === P.r ? 0 : 16) + (id === perto ? -4 : 0); if (d < md) { md = d; r = id } } return r }
   function naZona() { if (P.auto) return null; let m = null, md = 1e9; for (const [id, o] of Object.entries(OBJ)) if (dentro(o.zona, P.x, P.y) && (!o.livre || o.livre()) && (!o.exigeOlhar || P.r === o.olha)) { const d = Math.hypot(P.x - o.alvo[0], P.y - o.alvo[1]); if (d < md) { md = d; m = id } } return m }
   const anuncia = t => { const oe = $('#ondeEstou'); oe.textContent = ''; requestAnimationFrame(() => { oe.textContent = t }) };
   // o aviso dourado do Sistema (visível); quem lê a tela ouve o mesmo texto uma vez só, pelo #ondeEstou
@@ -763,7 +763,7 @@
       const pn = document.querySelector('.cv-painel:not([hidden])');
       if (pn) { if (painelOff == null) painelOff = (pn.getBoundingClientRect().top - mundo.getBoundingClientRect().top) / ES; camAlvoY = Math.max(0, Math.min(SH - VH, P.y - 29 - painelOff)) } else painelOff = null;
     }
-    if (C.foco) { const f = C.foco(VW, VH, ES); if (f) { if (f.x != null) camAlvoX = Math.max(0, Math.min(SW - VW, f.x)); if (f.y != null) camAlvoY = Math.max(0, Math.min(SH - VH, f.y)); if (f.v && !ja && !calmo.matches) { const k = 1 - Math.pow(f.v, DT * 60); camX += (camAlvoX - camX) * k; camY += (camAlvoY - camY) * k; return } } }   // o lugar aponta a câmera (v = mais devagar)
+    if (C.foco) { const f = C.foco(VW, VH, ES); if (f && f.teto != null) { const k = calmo.matches ? 1 : 1 - Math.pow(.6, DT * 60); camX += (camAlvoX + (f.x - camAlvoX) * f.teto - camX) * k; camY += (camAlvoY + (f.y - camAlvoY) * f.teto - camY) * k; return } if (f) { if (f.x != null) camAlvoX = Math.max(0, Math.min(SW - VW, f.x)); if (f.y != null) camAlvoY = Math.max(0, Math.min(SH - VH, f.y)); if (f.v && !ja && !calmo.matches) { const k = 1 - Math.pow(f.v, DT * 60); camX += (camAlvoX - camX) * k; camY += (camAlvoY - camY) * k; return } } }   // o lugar aponta a câmera (v = mais devagar)
     if (ja || calmo.matches) { camX = camAlvoX; camY = camAlvoY } else { const k = 1 - Math.pow(.88, DT * 60); camX += (camAlvoX - camX) * k; camY += (camAlvoY - camY) * k }
   }
   // um personagem com a luz do cômodo: sombra oval sob os pés do quadro, mais escura onde eles tocam o chão, o quadro do motor, o calor das velas e o escuro das passagens
@@ -828,7 +828,7 @@
     if (C.frente) C.frente(g, t, vivo); if (CID === 'sala') QUEDA.faiscas(g, vivo ? DT : 0, true);
     // destaque do que está perto (ou sob o mouse): cantoneiras do Sistema em volta
     const d = conversando || (C.limpo && C.limpo()) || QUEDA.correndo ? null : perto || sobre;   // conversando, a cena é palco: sem cantoneiras
-    if (d && OBJ[d]) {
+    if (d && OBJ[d] && !OBJ[d].soZona) {
       const o = OBJ[d], [a, b, c, e] = o.caixa, k = vivo ? (Math.sin(t / 260) + 1) / 2 : 1, m = 2 + Math.round(k);
       g.globalCompositeOperation = 'source-over'; g.fillStyle = perto ? 'rgba(225,214,194,.9)' : 'rgba(225,214,194,.55)';
       const L = 6; [[a - m, b - m, 1, 1], [c + m, b - m, -1, 1], [a - m, e + m, 1, -1], [c + m, e + m, -1, -1]].forEach(([x, y, sx_, sy_]) => { g.fillRect(sx_ > 0 ? x : x - L + 1, y, L, 1); g.fillRect(x, sy_ > 0 ? y : y - L + 1, 1, L) });
@@ -850,12 +850,12 @@
     if (emCena) { if (clarao.classList.contains('vai') && NPC[QV]) { clarao.style.setProperty('--es', ES); clarao.style.left = Math.round((ondeLuz[0] - camX) * ES) + 'px'; clarao.style.top = Math.round((ondeLuz[1] - camY) * ES) + 'px' } }
     if (marcaChao) { marcaChao.t += dt; if (marcaChao.t >= .6) marcaChao = null }   // a marca do clique some no tempo, desenhando ou não
     if (P.anda) marcasSob();
-    const p = ALCAPAO.correndo || QUEDA.correndo ? perto : quemPerto(); if (p !== perto) { perto = p; acaoPinta(); marcasPos(); if (p && dentro(OBJ[p].zona, P.x, P.y)) SOM.tocar('passa', .35) }
+    const p = ALCAPAO.correndo || TETO.correndo || QUEDA.correndo ? perto : quemPerto(); if (p !== perto) { perto = p; acaoPinta(); marcasPos(); if (p && dentro(OBJ[p].zona, P.x, P.y)) SOM.tocar('passa', .35) }
     if (travado && !atravessando && !C.sempre && /janela|com-oficina|trono-cheio/.test(document.body.className)) return;
     // com movimento reduzido nada pulsa: só redesenha quando algo mudou
     const vivoL = !calmo.matches && !FOTO, qk = vivoL ? '' : [CID, CID === 'sala' ? DECORA.chave() : 0, P.x, P.y, P.r, P.anda, J.col, J.r, camX, camY, perto, sobre, faisca.length, brilho, versaoFolha, atravessando, marcaChao ? Math.round(marcaChao.t * 20) : -1, Object.values(NPC).map(n => n.ator.chave + (n.folha ? 1 : 0)).join('/')].join();
     if (vivoL || qk !== quadroAnt) { quadroAnt = qk; desenha(now) }
-    const cq = Math.round(camX * ES) + ',' + Math.round(camY * ES); if (cq !== camAnt) { const yMudou = camAnt.split(',')[1] !== cq.split(',')[1]; camAnt = cq; marcasPos(); if (yMudou && emCena && ctxCena && ctxCena.camMudou) ctxCena.camMudou() }   // o topo da janela só depende da altura
+    const cq = Math.round(camX * ES) + ',' + Math.round(camY * ES); if (cq !== camAnt && !TETO.correndo) { const yMudou = camAnt.split(',')[1] !== cq.split(',')[1]; camAnt = cq; marcasPos(); if (yMudou && emCena && ctxCena && ctxCena.camMudou) ctxCena.camMudou() }   // o topo da janela só depende da altura
   }
 
   /* ---------- a etiqueta do Sistema sobre o que dá para examinar ---------- */
