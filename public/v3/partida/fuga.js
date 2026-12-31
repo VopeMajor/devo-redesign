@@ -113,7 +113,7 @@
         let n = passoAgora() - J.n; if (n > 90) { const ja = J.fase === 'corre'; quieto = true; for (; n > 1 && !J.P[minhas].pega; n--) J.passo(X.PASSO); quieto = false; if (!acabou) { truque(); if (ja || J.t > 1) { msg('A corrida seguiu sem você', 'faixa ruim', 1600); alerta('A corrida seguiu sem você') } } } for (; n > 0 && !J.P[minhas].pega; n--) J.passo(X.PASSO); if (dt && !acabou) { retrato(dt); borbulha(dt); const v = (X.CONTA + rede.agora() - largada) * .12; fr = v - Math.round(v) } }
       /* a regra anda em passos inteiros de 1/120 s e a tela não bate com eles (num quadro cabem 1, 2 ou 3 passos): só no desenho, a pista segue a sobra do passo, para não avançar aos trancos */
       if (J.n > n0) porPasso = (J.X - X0) / (J.n - n0); const Xr = J.X, liso = dt && corre && !acabou && !J.fim && J.fase === 'corre' && !calma() ? porPasso * Math.max(-.5, Math.min(1, fr)) : 0; J.X = Xr + liso;
-      P.pinta(J, dt, { t, eu: minhas }); J.X = Xr; faixa(); dicas(); if (voos.length) segue();
+      try { P.pinta(J, dt, { t, eu: minhas }) } finally { J.X = Xr } faixa(); dicas(); if (voos.length) segue();
     }
     /* quanto mais perto, mais alto ela borbulha */
     function borbulha(dt) { const L = J.P[minhas].L; if (J.fase !== 'corre' || L > 7.5) return; bolha -= dt; if (bolha <= 0) { bolha = .22 + L * .07; faz('borbulha', .05 + (7.5 - L) * .022); if (L < 2.5) vibra(8) } }

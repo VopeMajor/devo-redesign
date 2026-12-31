@@ -40,7 +40,7 @@
     let efx = null; const mudo = () => !aj.som || !SOM.ligado || document.hidden, som = (n, v = .6, t = 1) => { if (!mudo()) SOM.tocar(n, v, t) }, faz = (n, ...a) => { if (mudo()) return; try { efx = efx || sopro(); efx && efx[n](...a) } catch { } }, vibra = p => { try { aj.vibra && navigator.vibrate && navigator.vibrate(p) } catch { } };
     const fala = (id, t) => { const e = $(id); e.textContent = ''; depois(() => { e.textContent = t }, 50) }, diz = t => fala('#bqR', t), alerta = t => fala('#bqU', t);
     const voos = []; let tentativa = 0;
-    let W = 0, H = 0, girado = false, teto = aparelho(), raf = 0, ult = 0, t = 0, corre = false, parado = false, acabou = false, painel = null, cena = 1, tique = 0, caiu = false, naoLidas = 0, boomT = 0, fimT = 0, mostraFim = 0, chao = 0, toque = false, pressa = -1, painelT = 0, volta = 0, faixaT = 0, faixaI = 0, adia = false, sumiu = false, rede = null, conv = null, meuNome = '', daqui = null, veredito = null, pedeTag = false, ultTag = 0; const fila = []; const msgs = [];
+    let ultBaque = 0, W = 0, H = 0, girado = false, teto = aparelho(), raf = 0, ult = 0, t = 0, corre = false, parado = false, acabou = false, painel = null, cena = 1, tique = 0, caiu = false, naoLidas = 0, boomT = 0, fimT = 0, mostraFim = 0, chao = 0, toque = false, pressa = -1, painelT = 0, volta = 0, faixaT = 0, faixaI = 0, adia = false, sumiu = false, rede = null, conv = null, meuNome = '', daqui = null, veredito = null, pedeTag = false, ultTag = 0; const fila = []; const msgs = [];
     const P = palco(cv, { calma }), ent = [0, 0], tec = new Set(); let dedo = null, dedoP = null;
 
     /* ---------- tamanho: em pé, o jogo se deita sozinho ---------- */
@@ -69,9 +69,9 @@
       conta(n) { msg(n, 'num', 900); faz('tambor', 3 - n); if (n === 3) diz(`Rodada ${J.A.rodada}. ${J.A.dono === minhas ? 'A bomba começa com você' : 'A bomba começa com ' + nomeOp}.`); posse(); if (n === 3) P.cena(seguinte()) },
       vai(d) { if (!d.ja) { msg('VAI!', 'vai', 800); som('confirma', .6) } posse(); tique = 0 },
       /* encostei com a bomba na mão: peço o passe; se a resposta não vier, peço de novo */
-      encosta() { const a = performance.now(); if (a - ultTag < 300 || acabou) return; ultTag = a; pedeTag = true; rede.ja();
+      encosta() { const a = performance.now();   /* o baque local sai uma vez por encontro, não a cada pedido repetido */ if (a - ultTag < 300 || acabou) return; ultTag = a; pedeTag = true; rede.ja();
         /* o servidor é quem decide o passe, mas o toque responde na hora: um baque curto no ponto do encontro (o estouro cheio só vem com a confirmação) */
-        try { const [p, q] = J.P; P.efeito.bate({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, z: (p.z + q.z) / 2 }); faz('toca'); vibra(10) } catch { } },
+        if (a - ultBaque > 1200) try { ultBaque = a; const [p, q] = J.P; P.efeito.bate({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, z: (p.z + q.z) / 2 }); faz('toca'); vibra(10) } catch { } },
       passe(d) { P.efeito.passe(d); faz('passe'); vibra(d.para === minhas ? [20, 30, 40] : 20); posse(); if (d.clutch) { const e = document.createElement('b'), [x, y] = P.onde(J.P[d.de === 'a' ? 0 : 1], 3.4); e.className = 'bq-cl'; e.innerHTML = 'CLUTCH' + (d.de === minhas ? '<small>+100</small>' : ''); e.style.cssText = `left:${Math.min(84, Math.max(16, x * 100)).toFixed(1)}%;top:${Math.max(24, y * 100).toFixed(1)}%`; $('#bqO2').append(e); depois(() => e.remove(), 1100); som('confirma', .5) } d.para === minhas ? alerta('A bomba está com você') : diz('Você passou a bomba') },
       mola(p) { const o = J.OB.reduce((a, b) => Math.hypot(b.x - p.x, b.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z) ? b : a); P.efeito.mola(o); faz('mola'); if (p.lado === minhas) vibra(16) }, barra(p) { P.efeito.bate(p, true); P.efeito.estrela(p); faz('barra'); if (p.lado === minhas) vibra(28) }, bolada(p) { P.efeito.bate(p); faz('barra') },
       pulo(p) { P.efeito.pulo(p); if (p.lado === minhas) faz('pulo') }, pouso(p) { P.efeito.pouso(p); if (p.lado === minhas) faz('pouso') },

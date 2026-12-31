@@ -186,7 +186,7 @@
   const correndo = () => !P.auto && !emCena && !guiado && !atravessando && (shift || corrida || P.pressa);
   document.querySelectorAll('.cruz button').forEach(b => {
     const d = b.dataset.d;
-    b.addEventListener('pointerdown', e => { e.preventDefault(); dedosCruz.add(d); if (atravessando || travado) { try { b.setPointerCapture(e.pointerId) } catch {} return } dedoNaCruz = performance.now(); if (P.auto) { b.setPointerCapture(e.pointerId); b.classList.add('on'); SOM.tocar('passa', .2); return } b.setPointerCapture(e.pointerId); segura.add(d); P.rota = null; P.depois = null; P.pressa = false; pendente = null; mexeuJogador = true; b.classList.add('on'); somPasso.liga() });
+    b.addEventListener('pointerdown', e => { e.preventDefault(); dedosCruz.add(d); if (atravessando || travado) { try { b.setPointerCapture(e.pointerId) } catch {} if (atravessando) b.classList.add('on'); return } dedoNaCruz = performance.now(); if (P.auto) { b.setPointerCapture(e.pointerId); b.classList.add('on'); SOM.tocar('passa', .2); return } b.setPointerCapture(e.pointerId); segura.add(d); P.rota = null; P.depois = null; P.pressa = false; pendente = null; mexeuJogador = true; b.classList.add('on'); somPasso.liga() });
     const solta = () => { segura.delete(d); dedosCruz.delete(d); b.classList.remove('on') };
     b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta); b.addEventListener('lostpointercapture', solta);
     b.addEventListener('contextmenu', e => e.preventDefault());
@@ -414,7 +414,7 @@
     visitas({ [QV]: C.visitante[QV] }); if (!await espera1(() => !NPC[QV] || (NPC[QV].folha && FOLHA)) || !NPC[QV]) return falhou('A visita não chegou. Tente de novo.');
     clearTimeout(demora);
     const n = NPC[QV]; n.alfa = n.alfaAlvo = 0; n.oculto = true;
-    somPasso.liga(); conversando = true; emCena = true; seguraTempo = false; P.rota = null; P.auto = false;
+    somPasso.liga(); conversando = true; emCena = true; seguraTempo = false; P.rota = null; P.auto = false; autoDe = null;
     document.body.classList.add('em-cena'); campainhaOff();
     // continua de onde parou: o palco se monta de uma vez, sem som, até ali (o 1º passo daqui não existe no servidor)
     let desde = E.fim || !E.passo ? 0 : Math.min(E.passo + 1, V.passos.length - 1), destino = null;
@@ -497,7 +497,7 @@
     if (entrando) { olhoM.firstChild.src = `/v3/quarto/img/olho-${npc}.webp`; visitas({ [npc]: { x: 52, y: 178, dir: 0, oculto: true } }) }
     if (!await espera1(() => !NPC[npc] || (NPC[npc].folha && FOLHA)) || !NPC[npc]) return falhou('A visita não chegou. Tente de novo.');
     const n = NPC[npc]; if (entrando) { n.alfa = n.alfaAlvo = 0; n.oculto = true }
-    somPasso.liga(); conversando = true; emCena = true; P.auto = false; document.body.classList.add('em-cena'); campainhaOff();
+    somPasso.liga(); conversando = true; emCena = true; P.auto = false; autoDe = null; document.body.classList.add('em-cena'); campainhaOff();
     const acha = (l, id) => { for (const p of l) { if (p.esc) { if (p.id === id && !p.foi) return p; for (const o of p.esc) { const r = o.resp && acha(o.resp, id); if (r) return r } } } };
     if (!entrando) await jogadorVai([AO_LADO], 2);
     CONVERSA.abre(ctxCena = {
