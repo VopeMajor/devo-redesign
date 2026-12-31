@@ -130,7 +130,7 @@
 
   /* ---------- a nave ---------- */
   const M = 354, CEN = 200;   // o eixo do altar e o meio da oferenda
-  const APAG = () => imagem('nave-apagada-2.webp'), CH_O = () => imagem('chama-ouro.webp'), CH_V = () => imagem('chama-verm.webp'), CENA = id => imagem(`cena-${id}.webp`);
+  const APAG = () => imagem('nave-apagada-3.webp'), CH_O = () => imagem('chama-ouro.webp'), CH_V = () => imagem('chama-verm.webp'), CENA = id => imagem(`cena-${id}.webp`);
   // cada candelabro: o meio e as pontas das chamas (medidas na arte)
   const meia = [[44, [[42, 208], [47, 212]]], [76, [[70, 213], [76, 207], [82, 213]]], [127, [[119, 210], [127, 204], [134, 209]]], [172, [[165, 210], [172, 204], [179, 210]]], [222, [[216, 213], [222, 207], [228, 213]]], [257, [[252, 212], [257, 208], [262, 210]]], [317, [[310, 181], [316, 178], [322, 181]]]];
   const VELAS = [...meia, ...meia.map(([x, l]) => [708 - x, l.map(([a, b]) => [708 - a, b])])].sort((a, b) => Math.abs(b[0] - M) - Math.abs(a[0] - M)).map(([x, l]) => ({ x, y: l[1][1] + 4, l }));
@@ -141,7 +141,7 @@
   }
   const espelha = l => [...l, ...l.map(([a, b, c, d]) => [709 - c, b, 709 - a, d])];
   const COLUNA = espelha([[540, 0, 579, 296], [531, 288, 588, 361], [667, 0, 709, 293], [663, 341, 709, 361], [667, 293, 709, 341]]);
-  const ER = [M + 27, 300], LADO = [M + 60, 277];   // onde o Erick espera; ao lado do altar
+  const ER = [M + 34, 352], LADO = [M + 60, 277];   // onde o Erick espera (entre os bancos, abaixo do altar: não tapa o retábulo); ao lado do altar
   const baixo = () => cel() && !deitado() && innerHeight < 720;   // celular baixo: você entra mais perto, para o Erick caber na saudação
   const PE = () => cel() && !deitado() ? 342 : 308;   // onde você para diante do altar: no celular um passo atrás, para o altar e o Erick caberem inteiros acima da janela
   const erB = [0, 0, 0, 0];
@@ -182,7 +182,7 @@
   erickEm(...ER);
 
   COMODOS.igreja = {
-    ...NOME, w: 709, h: 512, img: A + 'nave-2.webp', sempre: true, limpo: () => ocupado,
+    ...NOME, w: 709, h: 512, img: A + 'nave-3.webp', sempre: true, limpo: () => ocupado,
     rotulo: 'A nave da Catedral de Damasco. Ande com as setas ou WASD; E examina o que estiver perto.',
     nada: 'Nada para examinar aqui. Chegue perto do altar, do Erick ou da porta.',
     borda: [6, 271, 703, 509],
@@ -400,7 +400,7 @@
       if (!fim) { figura(null); primeiraVez = false; const n = erick(); erickEm(...ER); if (n) { n.ator.x = ER[0]; n.ator.y = ER[1]; n.ator.olha(0); n.oculto = false; n.alfaAlvo = 1 } breu(0, 200); QUARTO.guia(false); QUARTO.trava(false); return }   // saiu depois de descobrir: fica livre na nave
       // o Erick grande some; o da cena vem de trás de você e os dois vão até o altar
       figura(null); const n = erick(); erickEm(...LADO); ocupado = true;
-      if (n) { n.ator.x = M + 4; n.ator.y = 468; n.ator.olha(3); n.oculto = false; n.alfaAlvo = 1; if (calmo.matches) { n.alfa = 1; n.ator.x = LADO[0]; n.ator.y = LADO[1]; n.ator.olha(1) } else n.ator.anda([[M + 22, 420], [M + 27, 292], [M + 34, 277], LADO], { vira: 1 }) }
+      if (n) { n.ator.x = M + 4; n.ator.y = 468; n.ator.olha(3); n.oculto = false; n.alfaAlvo = 1; if (calmo.matches) { n.alfa = 1; n.ator.x = LADO[0]; n.ator.y = LADO[1]; n.ator.olha(1) } else n.ator.anda([[M + 22, 420], [M + 27, 300], [M + 34, 277], LADO], { vira: 1 }) }
       await APRESENTA.mostra('erick'); primeiraVez = false; abreAltar('orar', true);
     });
   }
@@ -414,7 +414,7 @@
   async function abreAltar(qual, jaAnda) {
     aba = qual; ocupado = true; MED.alto = 0; foco = 'altar'; QUARTO.trava(true); document.body.classList.add('janela', 'no-altar'); QUARTO.anuncia('Indo até o altar.');
     const n = erick(), P = QUARTO.P;
-    if (n && !jaAnda && Math.hypot(n.ator.x - LADO[0], n.ator.y - LADO[1]) > 2) { erickEm(...LADO); if (calmo.matches) { n.ator.x = LADO[0]; n.ator.y = LADO[1]; n.ator.olha(1) } else n.ator.anda([[M + 36, 278], LADO], { vira: 1 }) } else if (n && !jaAnda) n.ator.olha(1);
+    if (n && !jaAnda && Math.hypot(n.ator.x - LADO[0], n.ator.y - LADO[1]) > 2) { erickEm(...LADO); if (calmo.matches) { n.ator.x = LADO[0]; n.ator.y = LADO[1]; n.ator.olha(1) } else n.ator.anda([[M + 27, 310], [M + 30, 290], [M + 36, 278], LADO], { vira: 1 }) } else if (n && !jaAnda) n.ator.olha(1);
     {
       const ja = e => { if (e.type === 'keydown' && !/^(Enter|Escape| )$/.test(e.key)) return; e.preventDefault(); if (P.rota) { P.x = M; P.y = PE(); P.rota = null; P.auto = false; QUARTO.cola() } if (n && n.ator.rota) { n.ator.rota = null; n.ator.x = LADO[0]; n.ator.y = LADO[1]; n.ator.olha(1) } };   // tocar de novo apressa a caminhada
       const t = setTimeout(() => { document.addEventListener('pointerdown', ja); document.addEventListener('keydown', ja) }, 250);

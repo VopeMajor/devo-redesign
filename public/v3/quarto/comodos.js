@@ -33,6 +33,13 @@
   }
   const tapeteVinho = (FD, i) => FD[i] > FD[i + 1] * 2;
 
+  /* de onde vem a luz em quem anda: a fonte que mais alcança a pessoa. fontes: [x, y no chão, alcance, força].
+     Devolve o lado aceso (1 = direita, -1 = esquerda) e a força em quintos; bem em frente à fonte, nenhum lado */
+  function lado(fontes, x, y, cor = '255,140,62') {
+    let m = 0, d = 0; for (const [fx, fy, r, f] of fontes) { const v = f * (1 - Math.hypot(x - fx, (y - fy) * 1.3) / r); if (v > m) { m = v; d = fx - x } }
+    const k = Math.round(Math.min(1, m * 1.7) * Math.min(1, Math.abs(d) / 22) * 5) / 5; return k ? { d: d > 0 ? 1 : -1, k, cor } : null;
+  }
+
   /* ---------- o Quarto (sótão) ---------- */
   {
     let luar = null, ESTRELAS = [];
@@ -41,7 +48,7 @@
       k: 'Andar de cima', n: 'O seu quarto', titulo: 'O seu quarto',
       rotulo: 'O seu quarto, no sótão. Ande com as setas ou WASD; E examina o que estiver perto.',
       nada: 'Nada para examinar aqui. Chegue perto da janela, do espelho, do guarda-roupa ou da escada.',
-      img: '/v3/quarto/img/sotao.webp',
+      img: '/v3/quarto/img/sotao-2.webp',
       borda: [12, 152, 500, 326],
       bloq: [
         [37, 150, 67, 177],    // criado-mudo
@@ -113,7 +120,7 @@
         }
       },
       // a luz no personagem: sempre um pouco de vela, mais quente perto da parede das velas; escurece descendo a escada
-      luz(x, y) { return { vela: 1, quente: .10 + .06 * Math.max(0, Math.min(1, (215 - y) / 40)), escuro: x > 426 && x < 484 && y > 270 ? Math.min(.85, (y - 270) / 60) : 0 } },
+      luz(x, y) { return { vela: 1, lado: lado([[345, 184, 120, .5], [51, 178, 90, .4]], x, y), quente: .10 + .06 * Math.max(0, Math.min(1, (215 - y) / 40)), escuro: x > 426 && x < 484 && y > 270 ? Math.min(.85, (y - 270) / 60) : 0 } },
       sombra: (FD, i) => tapeteVinho(FD, i) ? 'rgb(100,80,80)' : 'rgb(130,115,110)',
     };
   }
@@ -126,7 +133,7 @@
       k: 'Térreo', n: 'A sala', titulo: 'A sala',
       rotulo: 'A sala, no térreo. Ande com as setas ou WASD; E examina o que estiver perto.',
       nada: 'Nada para examinar aqui. Chegue perto da lareira, da janela, do xadrez, da porta, da escada ou da passagem.',
-      img: '/v3/quarto/img/sala-2.webp',   // sem poltrona: ela só existe para quem compra a de veludo (dono, 27/12)
+      img: '/v3/quarto/img/sala-3.webp',   // sem poltrona: ela só existe para quem compra a de veludo (dono, 27/12)
       borda: [10, 182, 504, 328],
       bloq: [
         [14, 150, 112, 186],    // porta e porta-guarda-chuva (a soleira)
@@ -180,7 +187,7 @@
       // perto da lareira o fogo esquenta quem está na sala; subindo a escada ou entrando na passagem, escurece
       luz(x, y) {
         const d = Math.hypot(x - 240, (y - 186) * 1.4);
-        return { quente: .09 + .12 * Math.max(0, 1 - d / 120), escuro: (x > 430 && y < 190) || (x < 80 && y < 186) ? Math.min(.85, (190 - y) / 28) : 0 };   // a escada, a passagem e a porta da rua
+        return { lado: lado([[240, 184, 170, 1], [168, 184, 60, .6], [DECORA.tem('poltrona-de-veludo') ? 467 : 444, 288, 84, .9], [481, 180, 50, .5]], x, y), quente: .09 + .12 * Math.max(0, 1 - d / 120), escuro: (x > 430 && y < 190) || (x < 80 && y < 186) ? Math.min(.85, (190 - y) / 28) : 0 };   // a escada, a passagem e a porta da rua
       },
       sombra: (FD, i) => COMODOS_FX.tapeteVinho(FD, i) ? 'rgb(100,80,80)' : 'rgb(130,112,104)',
     };
@@ -193,7 +200,7 @@
       k: 'Térreo', n: 'A oficina', titulo: 'A oficina',
       rotulo: 'A oficina, nos fundos do térreo. Ande com as setas ou WASD; E examina o que estiver perto.',
       nada: 'Nada para examinar aqui. Chegue perto da mesa da Confecção, do Livro de Receitas, do baú dos pacotes, do gaveteiro ou da passagem.',
-      img: '/v3/quarto/img/oficina-2.webp',   // mesa, banco, baú e caixote na medida de quem anda aqui
+      img: '/v3/quarto/img/oficina-3.webp',   // mesa, banco, baú e caixote na medida de quem anda aqui
       borda: [10, 162, 504, 328],
       bloq: [
         [10, 140, 28, 176], [64, 140, 82, 170],   // os batentes da passagem (só o vão é livre)
@@ -235,11 +242,11 @@
         if (!vivo) return; for (let k = 0; k < 7; k++) { const p = (t / 2600 + k * .143) % 1, x = 256 + Math.sin(k * 2.4) * 24 + Math.sin(t / 700 + k) * 3, y = 206 - p * 46; g.fillStyle = `rgba(${c},${((1 - p) * .85).toFixed(2)})`; g.fillRect(Math.round(x), Math.round(y), pronta ? 2 : 1, pronta ? 2 : 1) }
       },
       // a vela da mesa esquenta quem chega perto dela; entrando na passagem, escurece
-      luz(x, y) { const d = Math.hypot(x - 222, y - 216); return { quente: .09 + .1 * Math.max(0, 1 - d / 140), escuro: x < 70 && y < 164 ? Math.min(.85, (164 - y) / 24) : 0 } },
+      luz(x, y) { const d = Math.hypot(x - 222, y - 216); return { lado: lado([[222, 216, 170, 1], [374, 164, 80, .8], [36, 160, 60, .6]], x, y), quente: .09 + .1 * Math.max(0, 1 - d / 140), escuro: x < 70 && y < 164 ? Math.min(.85, (164 - y) / 24) : 0 } },
       sombra: (FD, i) => COMODOS_FX.tapeteVinho(FD, i) ? 'rgb(100,80,80)' : 'rgb(130,112,104)',
     };
   }
 
   window.COMODOS = C;
-  window.COMODOS_FX = { velas, estrelasDe, pisca, tapeteVinho };
+  window.COMODOS_FX = { velas, estrelasDe, pisca, tapeteVinho, lado };
 })();

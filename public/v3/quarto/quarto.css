@@ -925,3 +925,6 @@ html[data-tema="escuro"] .esp-ret{background:linear-gradient(#3a3940,#1d1d21)}
 .ret-im img{display:block;width:100%;height:100%;animation:retVem .18s ease-out both}
 .ret-ja button{position:absolute;right:16px;top:16px;width:44px;height:44px;display:grid;place-items:center;color:var(--texto);background:var(--vidro2);border:1px solid var(--fio);cursor:pointer}.ret-ja button svg{width:22px;height:22px}.ret-ja button:focus-visible{outline:2px solid var(--fio);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.ret-gr,.ret-ja,.ret-im img{animation:none}}
+/* o botão do pé da caixa não encosta no ornamento do canto: no computador recua para o lado; em pé, onde a largura é contada, sobe */
+@media (min-width:600px){.cv-pe{padding-right:10px}.conversa.escolhendo[data-quem="painel"] .cv-sai{margin-right:0}}
+@media (max-width:599px){.conversa:not(.escolhendo) .cv-pe{margin-bottom:12px}.conversa.fim:not(.escolhendo) .cv-sai:not(.confirma){display:none}}   /* na última fala, Encerrar já faz o que Sair faria */

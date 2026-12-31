@@ -1,11 +1,11 @@
 /* DEVO v3 · o alçapão debaixo do tapete da sala (ideia do Rup; aprovado pelo dono em 27/12): a pessoa enrola o tapete, puxa a
    argola, o cadeado segura, e o tapete volta. Está sempre trancado e não há fala: só o movimento e o som do trinco.
-   Os quadros do tapete vêm prontos em img/alcapao-2.webp (240 × 78 cada, de cima para baixo). */
+   Os quadros do tapete vêm prontos em img/alcapao-3.webp (240 × 78 cada, de cima para baixo). */
 window.ALCAPAO = (() => {
   const { calmo, SOM } = SIS, { tela, suave, espera, som } = QUEDA, X = 136, Y = 198, W = 240, H = 78;
   const ROLO = [262, 258, 253, 248, 243, 237, 231, 225, 219, 214], RAIO = [4, 4, 5, 5, 6, 6, 6, 7, 7, 7], ABERTO = 9, MEIO = 10, ARGOLA = 11, FORCA = 12, CEDE = 13;   // onde está o rolo em cada quadro; depois, a argola a meio e em pé, a tampa que começa a ceder e a que o cadeado segura
   let img = null, quadro = -1, correndo = false, pulou = false;
-  const prepara = () => { if (!img) { img = new Image(); img.src = '/v3/quarto/img/alcapao-2.webp' } };
+  const prepara = () => { if (!img) { img = new Image(); img.src = '/v3/quarto/img/alcapao-3.webp' } };
   let po = [], tPo = 0;   // o pó que a fresta solta no tranco
   const solta = n => { for (let i = 0; i < n; i++) po.push({ x: 240 + Math.random() * 56, y: 259 + Math.random() * 3, vx: (Math.random() - .5) * 16, vy: -7 - Math.random() * 13, v: .5 + Math.random() * .5 }) };
   const chao = g => {

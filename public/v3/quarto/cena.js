@@ -766,22 +766,38 @@
   }
   // um personagem com a luz do cômodo: sombra oval sob os pés do quadro, mais escura onde eles tocam o chão, o quadro do motor, o calor das velas e o escuro das passagens
   const mk = document.createElement('canvas'), mg = mk.getContext('2d'); mk.width = 112; mk.height = 96;
+  // a folha já tingida, guardada por quadro e por luz: andar no mesmo lugar não tinge de novo
+  const TINTAS = new Map(), idFolha = new WeakMap(); let nFolha = 0;
+  // o lado virado para a fonte acende (fio na borda e meia-luz para dentro); o outro cai para o violeta. Tudo em faixas inteiras de pixel
+  function lados({ d, k, cor }) {
+    const faixa = (n, tinta, modo) => { mg.globalCompositeOperation = 'copy'; mg.drawImage(tmp, 0, 0); mg.globalCompositeOperation = 'destination-out'; mg.drawImage(tmp, n, 0); mg.globalCompositeOperation = 'source-in'; mg.fillStyle = tinta; mg.fillRect(0, 0, 112, 96); T.push([n, modo]); const c = document.createElement('canvas'); c.width = 112; c.height = 96; c.getContext('2d').drawImage(mk, 0, 0); T[T.length - 1].push(c) }, T = [];
+    for (const [n, f] of [[3, .32], [7, .3], [11, .14]]) faixa(d * n, `rgba(20,9,32,${(f * k).toFixed(3)})`, 'source-atop');
+    for (const [n, f] of [[1, .5], [3, .2], [7, .1]]) faixa(-d * n, `rgba(${cor},${(f * k).toFixed(3)})`, 'lighter');
+    for (const [, modo, c] of T) { tg.globalCompositeOperation = modo; tg.drawImage(c, 0, 0) }
+  }
   function pinta(a, folha, pe, x, y, extra) {
     const fx = Math.round(x), fy = Math.round(y), i = (Math.max(0, Math.min(SH - 1, fy)) * SW + Math.max(0, Math.min(SW - 1, fx))) * 4;
     const L = a === J && QUEDA.contra ? { quente: 0, escuro: .34, fio: { cor: '#ff8a2a', dy: 1 } } : C.luz(x, y);
     if (L.escuro < .8 && !a.semSombra) { g.globalCompositeOperation = 'multiply'; g.fillStyle = C.sombra(FD, i); 
       const [cx, meia, toca] = !a.pose && a.chao ? a.chao[a.dir][a.col] : [0, 11, []], px = a.pose ? fx : fx - (a.desvio || 0), alfa = g.globalAlpha; g.beginPath(); g.ellipse(px + cx, fy - 1, meia, 3, 0, 0, 6.283); g.fill();
       g.globalAlpha = alfa * .55; for (const [tx, tm] of toca) { g.beginPath(); g.ellipse(px + tx, fy, tm, 1.6, 0, 0, 6.283); g.fill() } g.globalAlpha = alfa; g.globalCompositeOperation = 'source-over' }
+    L.quente = Math.round(L.quente * 50) / 50; L.escuro = Math.round(L.escuro * 25) / 25;
+    let chave = null; if (!a.pose && !extra && !L.fio) {
+      if (!idFolha.has(folha)) idFolha.set(folha, ++nFolha); chave = [idFolha.get(folha), a.dir, a.col, a.r, L.vela ? 1 : 0, L.quente, L.escuro, L.lado ? L.lado.d * L.lado.k + L.lado.cor : 0, L.tons || ''].join();
+      const c = TINTAS.get(chave); if (c) { TINTAS.delete(chave); TINTAS.set(chave, c); g.drawImage(c, fx - 40 - (a.desvio || 0), fy - pe[a.dir]); return }
+    }
     tg.clearRect(0, 0, 112, 96); tg.globalCompositeOperation = 'source-over'; if (a.pose) { tg.imageSmoothingEnabled = false; a.pose(tg) } else ANIMA.recorta(tg, a, 0, 0, folha);
     if (L.vela) { mg.globalCompositeOperation = 'copy'; mg.drawImage(tmp, 0, 0); mg.globalCompositeOperation = 'source-in'; mg.fillStyle = 'rgb(255,237,209)'; mg.fillRect(0, 0, 112, 96); tg.globalCompositeOperation = 'multiply'; tg.drawImage(mk, 0, 0); tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = 'rgba(255,190,120,.08)'; tg.fillRect(0, 0, 112, 96) }   // a luz de vela do Quarto, igual para todos; nos outros lugares a cor é a da arte, como nos NPCs
     tg.globalCompositeOperation = 'source-atop';
     tg.fillStyle = `rgba(255,140,70,${L.quente.toFixed(3)})`; tg.fillRect(0, 0, 112, 96);
     if (L.escuro > 0) { tg.fillStyle = `rgba(14,6,6,${L.escuro.toFixed(2)})`; tg.fillRect(0, 0, 112, 96) }
+    if (L.lado) { lados(L.lado); tg.globalCompositeOperation = 'source-atop' }
     if (extra) extra();
     // a luz do lugar sobre a silhueta: tons [cor, modo] e um fio de luz na borda {cor, dx, dy} (de onde ela vem)
     for (const [cor, modo] of L.tons || []) { mg.globalCompositeOperation = 'copy'; mg.drawImage(tmp, 0, 0); mg.globalCompositeOperation = 'source-in'; mg.fillStyle = cor; mg.fillRect(0, 0, 112, 96); tg.globalCompositeOperation = modo; tg.drawImage(mk, 0, 0) }
     if (L.fio) for (const j of [0, 1, -1]) { const fx_ = L.fio.dx || j, fy_ = L.fio.dy || j; mg.globalCompositeOperation = 'copy'; mg.drawImage(tmp, 0, 0); mg.globalCompositeOperation = 'destination-out'; mg.drawImage(tmp, fx_, fy_); mg.globalCompositeOperation = 'source-in'; mg.fillStyle = L.fio.cor; mg.fillRect(0, 0, 112, 96); if (L.fio.ate) { const [x0, y0, x1, y1] = L.fio.ate, d = mg.createLinearGradient(x0, y0, x1, y1); d.addColorStop(0, '#000'); d.addColorStop(.45, 'rgba(0,0,0,.5)'); d.addColorStop(1, 'transparent'); mg.globalCompositeOperation = 'destination-in'; mg.fillStyle = d; mg.fillRect(0, 0, 112, 96) } tg.globalCompositeOperation = 'source-atop'; tg.drawImage(mk, 0, 0) }
     tg.globalCompositeOperation = 'source-over';
+    if (chave) { let c; if (TINTAS.size > 150) { const v = TINTAS.keys().next().value; c = TINTAS.get(v); TINTAS.delete(v) } else { c = document.createElement('canvas'); c.width = 112; c.height = 96 } const q = c.getContext('2d'); q.globalCompositeOperation = 'copy'; q.drawImage(tmp, 0, 0); TINTAS.set(chave, c) }
     g.drawImage(tmp, fx - 40 - (a.desvio || 0), fy - pe[a.dir]);
   }
   function desenha(t) {
@@ -791,8 +807,8 @@
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     g.drawImage(fundo, 0, 0);
     const vivo = !calmo.matches && !FOTO;
-    if (CID === 'sala') DECORA.parede(g, t, vivo);
     if (C.atras) C.atras(g, t, vivo, DT);
+    if (CID === 'sala') DECORA.parede(g, t, vivo);   // depois do céu da janela: o vaso fica na frente do vidro
     // marca do clique no chão
     if (marcaChao) { const k = Math.min(1, marcaChao.t / .35), a = 1 - marcaChao.t / .6; if (a > 0) { g.strokeStyle = `rgba(225,214,194,${a.toFixed(2)})`; g.lineWidth = 1; g.beginPath(); g.ellipse(Math.round(marcaChao.x) + .5, Math.round(marcaChao.y) + .5, 3 + 5 * k, 1 + 2 * k, 0, 0, 6.283); g.stroke() } }
     // os personagens, de trás para a frente (quem está mais embaixo na tela passa na frente)

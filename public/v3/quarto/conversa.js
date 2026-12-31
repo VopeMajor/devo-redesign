@@ -62,7 +62,8 @@ window.CONVERSA = (() => {
     const texto = $('.cv-texto', caixa), nome = $('.cv-nome b', caixa), le = $('.cv-le', caixa), lista = $('.cv-escolhas', caixa), escCaixa = $('.cv-esc-caixa', caixa);
     let tEsc = 0;
     const segue = $('.cv-segue', caixa), sai = $('.cv-sai', caixa), retratoCv = $('.cv-retrato canvas', caixa), retrato = $('.cv-retrato', caixa);
-    if (ctx.saiRot) sai.textContent = ctx.saiRot;
+    const rotSair = () => { sai.innerHTML = esc(ctx.saiRot || (ctx.roteiro && !ctx.leve ? 'Sair da cena' : 'Sair da conversa')).replace(/^Sair( .+)$/, 'Sair<span class="cv-qual">$1</span>') };   // em pé, só "Sair" cabe ao lado do Continuar
+    rotSair();
     if (ctx.semSair) sai.hidden = true;   // uma fala só: nada para abandonar
     segue.focus({ preventScroll: true });   // o foco entra na caixa já na primeira fala (Esc, E e Tab funcionam)
 
@@ -352,7 +353,7 @@ window.CONVERSA = (() => {
       tSai = setTimeout(() => desarma(true), 8000);
     }
     function desarma(porTempo) {   // armado até a próxima ação (ou 8 s): dá tempo de ouvir o aviso
-      if (!tSai) return; if (porTempo) lerAlto('Saída cancelada.'); clearTimeout(tSai); tSai = 0; sai.textContent = 'Sair da cena'; sai.classList.remove('confirma');
+      if (!tSai) return; if (porTempo) lerAlto('Saída cancelada.'); clearTimeout(tSai); tSai = 0; rotSair(); sai.classList.remove('confirma');
     }
     sai.onclick = querSair;
     { const pl = $('.cv-pula', caixa); if (pl) pl.onclick = () => { ctx.aoPular && ctx.aoPular(); fecha() } }

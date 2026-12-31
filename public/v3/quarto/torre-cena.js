@@ -72,45 +72,37 @@ window.TORRE = (() => {
     picadeiro: ['22.......22', '.211111112.', '.111111111.', '11..131..11', '11..111..11', '11111111111', '.111121111.', '..1112111..', '...14141...', '....111....', '...........'],
     campanha: ['.....1.....', '....1.1....', '...1.3.1...', '..1..3..1..', '.1..3.3..1.', '1..3...3..1', '.1..3.3..1.', '..1..3..1..', '...1.3.1...', '....1.1....', '.....1.....'],
   };
-  // o objeto no nicho, 14×18
-  const NICHO = {
-    imperador: ['......33......', '.....3113.....', '.....1111.....', '......11......', '......22......', '.....1221.....', '......22......', '......22......', '......22......', '......22......', '......22......', '.....1221.....', '......22......', '......22......', '......22......', '.....1111.....', '....111111....', '...22222222...'],
-    observatorio: ['..............', '..............', '...........3..', '..........131.', '.........1221.', '........1221..', '.......1221...', '......1221....', '.....1221.....', '....1221......', '...1221.......', '..1221........', '..111.........', '...2..........', '..2.2.........', '.2...2........', '2.....2.......', '22222222......'],
-    picadeiro: ['..............', '..............', '....111111....', '...1......1...', '..1..1111..1..', '..1.1....1.1..', '..1.1.33.1.1..', '..1..1111..1..', '...1......1...', '....111111....', '......22......', '......22......', '......22......', '.....2222.....', '......22......', '......22......', '.....1111.....', '...22222222...'],
-    campanha: ['..............', '......3.......', '.....131......', '.....1311.....', '....13111.....', '....131.1.....', '...1311.11....', '...131..11....', '...1311.11....', '....1311.1....', '....13111.....', '.....1311.....', '.....131......', '......1.......', '..............', '..............', '....222222....', '...22222222...'],
+  // o objeto no nicho, 17 de largo, com contorno (1 = cor da torre, 2 = sombra dela, 3 = brilho, 4 = metal escuro, 5 = pedra, o = contorno)
+  const NICHO = {   // a coroa, a luneta, a cartola e a lua
+    imperador: ['........o........', '.o.....o3o.....o.', 'o3o....o1o....o3o', 'o1o...o311o...o1o', 'o31o..o112o..o12o', 'o311o.o112o.o112o', 'o3111o31112o1112o', 'o311113111211122o', '.o3311111111122o.', '.ooooooooooooooo.', '.o3511351135112o.', '.o3111111111122o.', '..ooooooooooooo..'],
+    observatorio: ['............oooo.', '..........oo3331o', '.........o331111o', '......ooo311112o.', '....oo33o11112o..', '..oo3331o122oo...', '.o3311111ooo.....', 'o33111122o.......', 'o1122oooo4o......', '.ooo..o4o44o.....', '.....o4o.o44o....', '....o44o..o44o...', '...o44o....o44o..', '...ooo......ooo..'],
+    picadeiro: ['....ooooooooo....', '...o333111122o...', '...o331111122o...', '...o331111122o...', '...o331111122o...', '...o331111122o...', '...o444444444o...', '...o444444444o...', 'ooo33111111122ooo', 'o333311111111222o', '.ooooooooooooooo.'],
+    campanha: ['......ooooo......', '....oo33311oo....', '...o3331ooooo....', '..o3331o.........', '..o331o..........', '.o3331o..........', '.o3311o..........', '.o3311o.......o..', '..o3111o.....o1o.', '..o31111oo.oo12o.', '...o1111111112o..', '....oo112222oo...', '......ooooo......', '.....o44444o.....', '....o4444444o....'],
   };
   function pinta(c, mapa, x0, y0, cores) { mapa.forEach((l, y) => [...l].forEach((ch, x) => { const k = cores[ch]; if (k) { c.fillStyle = k; c.fillRect(x0 + x, y0 + y, 1, 1) } })) }
   function decor(FD, SW, SH) {
     const cv = document.createElement('canvas'); cv.width = SW; cv.height = SH; const c = cv.getContext('2d');
-    const mix = (k, f) => `rgb(${(CR2 * f + 40 * (1 - f)) * k | 0},${(CG2 * f + 34 * (1 - f)) * k | 0},${(CB2 * f + 46 * (1 - f)) * k | 0})`, escuro = mix(.36, .6), meio = mix(.56, .62), claro = mix(.74, .66);
-    // o estandarte da torre (cobre o estandarte cinza da arte): pano com dobras, barra bordada e rabo de andorinha
-    const X0 = 132, X1 = 162, Y0 = 56;
-    for (let y = Y0; y < 144; y++) for (let x = X0; x < X1; x++) {
-      const u = x - X0, w = X1 - X0;
-      if (y >= 126) { const d = y - 126, meio2 = w / 2; if (Math.abs(u + .5 - meio2) < d * .9 || u < d * .25 || u >= w - d * .25) continue; if (y > 142) continue }
-      const dobra = (u % 10 === 0) ? 0 : (u % 10 === 1 || u % 10 === 9) ? 1 : 2;
-      c.fillStyle = u === 0 || u === w - 1 ? escuro : dobra === 0 ? escuro : dobra === 1 ? meio : (u % 10 > 3 && u % 10 < 6 ? claro : meio); c.fillRect(x, y, 1, 1);
+    // o estandarte da torre: o pano cai em quatro dobras, e a coroa, as barras e a barra de baixo ondulam com elas
+    const X0 = 132, X1 = 162, Y0 = 56, LG = X1 - X0, EM = EMB[tid] || EMB.campanha;
+    const dobra = (u, y) => (u / LG * 3 + .08 * Math.sin(y / 21) - .1) * 2 * Math.PI, fundo_ = (u, y) => { const f = dobra(u, y); return 71 + Math.round(1.8 * Math.cos(f)) + Math.round(Math.min(u + .5, LG - u - .5) * -.75 + 11) };   // rabo de andorinha
+    const pano = (u, y) => u >= 0 && u < LG && y >= 0 && y < fundo_(u, y) && !((u === 0 || u === LG - 1) && y % 23 > 19);
+    c.fillStyle = 'rgba(6,4,10,.42)'; for (let y = 0; y < 90; y++) for (let u = 0; u < LG; u++) if (pano(u, y) && !pano(u + 3, y + 2)) c.fillRect(X0 + u + 3, Y0 + y + 2, 1, 1);   // a sombra na pedra, para longe das velas
+    const COR = { 1: [CR, CG, CB], 2: [CR * .62, CG * .56, CB * .5], 3: [255, 248, 232], 4: [CR * .4, CG * .34, CB * .38] }, TECIDO = [CR2 * .46 + 14, CG2 * .42 + 11, CB2 * .46 + 15];
+    for (let y = 0; y < 90; y++) for (let u = 0; u < LG; u++) {
+      if (!pano(u, y)) continue; const f = dobra(u, y), a = .55 + .45 * y / 80, s = Math.sin(f) * a, us = u + 1.1 * a * Math.sin(f), v = Math.round(y - 1.5 * a * Math.cos(f)), ex = Math.floor((us - 4) / 2), ey = Math.floor((v - 14) / 2), dentro = (i, j) => j >= 0 && j < EM.length && i >= 0 && i < 11 && EM[j][i] !== '.';
+      let p = TECIDO; if (dentro(ex, ey)) p = COR[EM[ey][ex]] || TECIDO; else if (dentro(Math.floor((us - 5) / 2), ey) || dentro(Math.floor((us - 3) / 2), ey) || dentro(ex, Math.floor((v - 15) / 2)) || dentro(ex, Math.floor((v - 13) / 2))) p = [10, 7, 12];
+      else if ((v === 4 || v === 5 || v === 62) && u > 1 && u < LG - 2) p = COR[1]; else if (y >= fundo_(u, y) - 2) p = COR[2];
+      const bord = p === COR[1] || p === COR[2] || p === COR[3], l = bord ? (s < -.3 ? .72 : s < .4 ? .92 : 1.14) : u === 0 || u === LG - 1 ? .5 : s < -.62 ? .48 : s < -.15 ? .74 : s < .5 ? 1 : 1.24;   // quatro tons, do fundo da dobra à crista
+      c.fillStyle = `rgb(${p.map(q => Math.min(255, q * l) | 0)})`; c.fillRect(X0 + u, Y0 + y, 1, 1);
     }
-    c.fillStyle = T.cor; for (const y of [60, 61, 120]) c.fillRect(X0 + 2, y, w0(), 1);
-    function w0() { return X1 - X0 - 4 }
-    c.fillStyle = `rgba(${CR},${CG},${CB},.55)`; for (let y = 63; y < 119; y += 2) { c.fillRect(X0 + 2, y, 1, 1); c.fillRect(X1 - 3, y, 1, 1) }
-    // o emblema bordado em dobro (22×22), com sombra de 1 px
-    const EM = (EMB[tid] || EMB.campanha).map(l => [...l].flatMap(ch => [ch, ch]).join('')).flatMap(l => [l, l]);
-    // contorno de costura: cada pixel vazio vizinho do bordado fica escuro
-    const cheio = (x, y) => y >= 0 && y < EM.length && x >= 0 && x < EM[0].length && EM[y][x] !== '.';
-    c.fillStyle = 'rgba(8,5,12,.85)'; for (let y = -1; y <= EM.length; y++) for (let x = -1; x <= EM[0].length; x++) if (!cheio(x, y) && (cheio(x - 1, y) || cheio(x + 1, y) || cheio(x, y - 1) || cheio(x, y + 1))) c.fillRect(136 + x, 70 + y, 1, 1);
-    pinta(c, EM, 136, 70, { 1: T.cor, 2: T.cor2, 3: '#fff8e8', 4: `rgb(${CR2 * .35 | 0},${CG2 * .3 | 0},${CB2 * .35 | 0})` });
-    // o relevo do fio: a metade de baixo de cada pixel duplo um tom mais escura
-    c.fillStyle = 'rgba(0,0,0,.22)'; for (let y = 1; y < EM.length; y += 2) for (let x = 0; x < EM[0].length; x++) if (cheio(x, y)) c.fillRect(136 + x, 70 + y, 1, 1);
     // a luz da cena: o lado das velas mais quente, o outro mais escuro, e a bainha gasta
     for (let y = Y0; y < 144; y++) { const g1 = c.getImageData(X0, y, X1 - X0, 1); for (let u = 0; u < X1 - X0; u++) { const o = u * 4; if (!g1.data[o + 3]) continue; const r = u / (X1 - X0), q = 1.18 - .42 * r - .25 * Math.max(0, (y - 100) / 44); g1.data[o] = Math.min(255, g1.data[o] * q + 10 * (1 - r)); g1.data[o + 1] = Math.min(255, g1.data[o + 1] * q * .97); g1.data[o + 2] = Math.min(255, g1.data[o + 2] * q * .9) } c.putImageData(g1, X0, y) }
-    c.globalCompositeOperation = 'destination-out'; for (const [x, y] of [[134, 128], [137, 131], [158, 129], [155, 133], [140, 137], [152, 139]]) c.fillRect(x, y, 1, 2); c.globalCompositeOperation = 'source-over';
     candeiasFixas(c);
-    // o objeto no nicho, com um halo fraco da cor da torre por trás
-    const hg = c.createRadialGradient(97, 98, 1, 97, 98, 16); hg.addColorStop(0, `rgba(${CR},${CG},${CB},.32)`); hg.addColorStop(1, `rgba(${CR},${CG},${CB},0)`);
-    c.fillStyle = hg; c.fillRect(82, 80, 32, 32);
-    const metal = tid === 'picadeiro' ? '#5a3a2a' : tid === 'campanha' ? '#2a2440' : '#6b5330';
-    pinta(c, (NICHO[tid] || NICHO.campanha), 90, 92, { 1: T.cor, 2: metal, 3: '#fffbe8' });
+    // o objeto no nicho, aceso pelas velas, contra o fundo escuro
+    c.fillStyle = 'rgba(8,5,10,.5)'; c.fillRect(85, 80, 22, 28);   // o fundo do nicho recua; o objeto, aceso pelas velas, salta dele
+    const on = NICHO[tid] || NICHO.campanha, metal = tid === 'picadeiro' ? '#5a3a2a' : tid === 'campanha' ? '#4a4460' : '#8a6a3c', som_ = (k, m) => `rgb(${[CR, CG, CB].map(v => Math.min(255, v * k + m) | 0)})`;
+    c.fillStyle = 'rgba(4,2,6,.6)'; c.fillRect(90, 108, 18, 2);
+    pinta(c, on, 88, 109 - on.length, { 1: som_(.92, 6), 2: som_(.55, 4), 3: som_(1, 80), 4: metal, 5: '#b3263a', o: '#100a10' });
     // o tapete: o brilho de cima ganha a cor da torre (preserva a luz da arte)
     const tp = document.createElement('canvas'); tp.width = 96; tp.height = 30; const t2 = tp.getContext('2d'), im = t2.createImageData(96, 30);
     for (let y = 0; y < 30; y++) for (let x = 0; x < 96; x++) { const i = ((176 + y) * SW + 210 + x) * 4, o = (y * 96 + x) * 4, L = (FD[i] + FD[i + 1] + FD[i + 2]) / 3; if (FD[i + 2] > FD[i] + 8 && L > 70) { const f = L / 150; im.data[o] = Math.min(255, CR * f); im.data[o + 1] = Math.min(255, CG * f); im.data[o + 2] = Math.min(255, CB * f); im.data[o + 3] = 200 * Math.max(0, 1 - y / 30) | 0 } }
@@ -233,7 +225,7 @@ window.TORRE = (() => {
     k: cru(T.nome), n: 'O patamar', titulo: cru(T.nome), fora: true,
     rotulo: `O patamar da ${cru(T.nome)}. Ande com as setas ou WASD; E examina o que estiver perto.`,
     nada: 'Nada para examinar aqui. Chegue perto da escada, da saída' + (NPCID ? ` ou de ${obj.npc.n}.` : '.'),
-    img: '/v3/quarto/img/torre.webp',
+    img: '/v3/quarto/img/torre-2.webp',
     saida: 'torres', saidaRot: 'O mapa das Torres',
     borda: [12, 186, 500, 334],
     bloq: [
@@ -248,7 +240,7 @@ window.TORRE = (() => {
     entrada: 'fora',
     passo: [.07, 1500],   // pedra: mais seco e agudo que a madeira da Casa
     prepara, atras, frente,
-    luz(x, y) { const d = Math.hypot(x - 48, y - 196); return { quente: .06 + .12 * Math.max(0, 1 - d / 150), escuro: 0 } },
+    luz(x, y) { const d = Math.hypot(x - 48, y - 196); return { lado: COMODOS_FX.lado([[48, 190, 190, 1]], x, y), quente: .06 + .12 * Math.max(0, 1 - d / 150), escuro: 0 } },
     sombra: () => 'rgb(96,90,110)',
     janela(o, ctx) { if (o.abre === 'npc') return falaNpc(ctx); ficha(ctx) },
     entrou() {
