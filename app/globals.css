@@ -519,9 +519,10 @@
   50% { transform: translateY(1%) scaleY(0.96); opacity: 0.8; }
   75% { transform: translateY(-3%) scaleY(1.1); opacity: 1; }
 }
-@keyframes pr-cel {
-  0% { opacity: 1; }
-  50% { opacity: 0; }
+@keyframes pr-fogo {
+  to {
+    transform: translateY(-100%);
+  }
 }
 @keyframes pr-grain {
   0%, 100% { transform: translate(0, 0); }

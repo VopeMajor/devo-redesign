@@ -1,55 +1,33 @@
 import { cn } from '@/lib/utils'
 
-const rand = (i: number) => Math.abs((Math.sin(i * 12.9898) * 43758.5453) % 1)
-
-const LAYERS = [
-  { color: '#9e0f2a', stroke: '#2a0a0a', count: 9, min: 120, max: 190, seed: 1 },
-  { color: '#ff4f12', stroke: 'none', count: 11, min: 85, max: 145, seed: 40 },
-  { color: '#ffb52e', stroke: 'none', count: 13, min: 45, max: 95, seed: 90 },
-  { color: '#ffe066', stroke: 'none', count: 9, min: 14, max: 40, seed: 150 },
-]
-
-function tongues(count: number, min: number, max: number, seed: number) {
-  const step = 400 / count
-  return Array.from({ length: count + 1 }, (_, k) => {
-    const x = k * step + (rand(seed + k) - 0.5) * step * 0.5
-    const w = step * (0.7 + rand(seed + k + 7) * 0.4)
-    const h = min + rand(seed + k + 13) * (max - min)
-    const skew = (rand(seed + k + 21) - 0.5) * w * 1.4
-    const y = 200 - h
-    return `M${x - w} 200 Q${x - w} ${200 - h * 0.45} ${x + skew * 0.4} ${200 - h * 0.7} Q${x + skew * 0.2} ${200 - h * 0.86} ${x + skew} ${y} Q${x + w * 0.75} ${200 - h * 0.55} ${x + w} 200Z`
-  }).join(' ')
+/** Uma faixa de fogo: a folha tem três quadros empilhados e desliza um por vez (só transform, nada é redesenhado). */
+function Faixa({ className, atraso = '0s' }: { className?: string; atraso?: string }) {
+  return (
+    <div className={cn('absolute bottom-0 left-1/2 aspect-[1360/294] overflow-hidden', className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/prologue/fogo.webp"
+        alt=""
+        draggable={false}
+        className="block h-[300%] w-full max-w-none animate-[pr-fogo_0.39s_steps(3)_infinite] motion-reduce:animate-none"
+        style={{ animationDelay: atraso }}
+      />
+    </div>
+  )
 }
 
 /**
- * Chamas chapadas em animação limitada (dois quadros alternados), como uma execução de anime.
- * Cores: as ORIGINAIS do export do v0 (vermelho, laranja, âmbar, amarelo). Exceção à paleta do mármore
- * pedida pelo dono (DIRECAO-3 §9, 16/10): "as chamas da cutscene inicial devem ser da mesma cor de antes".
+ * Chamas pintadas como célula de anime (contorno de tinta, três tons, três quadros), em dois planos: o de trás maior e
+ * mais escuro, o da frente aceso. Fonte: docs/redesign/v3/art-pass-31-12/fogo.
+ * Cores: as ORIGINAIS (vermelho, laranja, âmbar, amarelo), pedidas pelo dono (DIRECAO-3 §9, 16/10):
+ * "as chamas da cutscene inicial devem ser da mesma cor de antes".
  */
 export function CelFire({ className }: { className?: string }) {
   return (
-    <div aria-hidden="true" className={cn('pointer-events-none absolute inset-x-0 bottom-0', className)}>
+    <div aria-hidden="true" className={cn('pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden', className)}>
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_90%_at_50%_100%,rgba(255,90,20,0.45),transparent_70%)]" />
-      {[0, 1].map((frame) => (
-        <svg
-          key={frame}
-          viewBox="0 0 400 200"
-          preserveAspectRatio="none"
-          className="absolute inset-0 size-full animate-[pr-cel_0.34s_steps(1)_infinite]"
-          style={{ animationDelay: frame ? '-0.17s' : '0s' }}
-        >
-          {LAYERS.map((l) => (
-            <path
-              key={l.seed}
-              d={tongues(l.count, l.min, l.max, l.seed + frame * 300)}
-              fill={l.color}
-              stroke={l.stroke}
-              strokeWidth={l.stroke === 'none' ? 0 : 1.5}
-              strokeLinejoin="round"
-            />
-          ))}
-        </svg>
-      ))}
+      <Faixa className="h-[max(72%,27vw)] -translate-x-1/2 translate-y-[4%] -scale-x-100 brightness-[.62]" atraso="-0.2s" />
+      <Faixa className="h-[max(50%,24vw)] -translate-x-1/2 translate-y-[22%] max-sm:-translate-x-[58%] max-sm:translate-y-[8%]" />
     </div>
   )
 }

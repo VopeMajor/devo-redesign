@@ -128,31 +128,32 @@ window.TORRE = (() => {
   }
   /* uma candeia por andar no muro da escada: braço de ferro, copo e chama. Acesa na cor da torre (vencido),
      branca pulsando (a vez), apagada com uma corrente pendurada (trancado). As paradas ficam pré-desenhadas. */
-  const TRILHA = [[416, 148], [430, 132], [445, 116], [459, 99], [472, 82], [484, 64], [493, 45]];
+  const TRILHA = [[422, 149], [438, 136], [453, 126], [471, 109], [486, 95], [498, 79], [505, 55]];
   const posC = k => { const f = N > 1 ? k / (N - 1) * (TRILHA.length - 1) : 0, i = Math.min(TRILHA.length - 2, Math.floor(f)), r = f - i; return [Math.round(TRILHA[i][0] + (TRILHA[i + 1][0] - TRILHA[i][0]) * r), Math.round(TRILHA[i][1] + (TRILHA[i + 1][1] - TRILHA[i][1]) * r)] };
+  // o castiçal preso no corrimão, na escala da cena (1:1), com o ferro e a cera do candelabro da mesma arte
+  const FERRO = { o: 'rgb(13,10,16)', d: 'rgb(38,32,42)', m: 'rgb(66,56,66)', h: 'rgb(118,100,104)', H: 'rgb(168,146,140)' };
+  const COPO = ['ohHHmmmdo', '.ohmmddo.', '..oomoo..', '...ohdo..', '..ohmmdo.', '..odmddo.', '...oooo..'];
+  const CERA = ['.c.a..', 'ccWaa.', 'cWaae.', 'cWaaee', 'cWaae.', 'cWaae.', 'cWcae.', 'cWaae.'], TOCO = ['..k...', '.Wcae.', 'cWaae.', 'cWaaee'];
+  const FOGO = [['..1..', '..1..', '.12..', '.121.', '12321', '12321', '.131.'], ['...1.', '..1..', '..21.', '.121.', '12321', '12321', '.131.']];
+  const pixels = (g, M, x, y, P) => M.forEach((l, r) => { for (let q = 0; q < l.length; q++) if (P[l[q]]) { g.fillStyle = P[l[q]]; g.fillRect(x + q, y + r, 1, 1) } });
   function candeia(g, x, y, st) {
-    // o braço: uma placa no muro, a haste e o copo
-    g.fillStyle = 'rgb(12,10,16)'; g.fillRect(x - 1, y - 2, 3, 6); g.fillStyle = 'rgb(58,52,66)'; g.fillRect(x, y - 1, 1, 4);
-    g.fillStyle = 'rgb(28,24,32)'; g.fillRect(x + 1, y + 1, 3, 1); g.fillRect(x + 3, y - 1, 1, 2);
-    g.fillStyle = 'rgb(24,20,28)'; g.fillRect(x + 1, y - 2, 5, 2); g.fillStyle = 'rgb(96,86,102)'; g.fillRect(x + 1, y - 3, 5, 1); g.fillStyle = 'rgb(140,128,146)'; g.fillRect(x + 2, y - 3, 1, 1);
-    if (st === 'trancado') {   // apagada: um toco de vela e a corrente pendurada no braço
-      g.fillStyle = 'rgb(150,140,128)'; g.fillRect(x + 3, y - 5, 1, 2);
-      g.fillStyle = 'rgb(84,80,92)'; for (let k = 0; k < 4; k++) g.fillRect(x + 5 + (k & 1), y + k * 2, 1, 1);
-      g.fillStyle = 'rgb(150,144,160)'; g.fillRect(x + 5, y + 7, 2, 2); g.fillStyle = 'rgb(200,194,210)'; g.fillRect(x + 5, y + 7, 1, 1); g.fillRect(x + 2, y - 3, 1, 1); return;
+    const presa = st === 'trancado', A = presa ? { k: 'rgb(28,22,26)', c: 'rgb(150,138,134)', W: 'rgb(176,166,160)', a: 'rgb(118,106,108)', e: 'rgb(82,72,80)' } : { c: 'rgb(244,226,188)', W: 'rgb(255,246,218)', a: 'rgb(222,178,124)', e: 'rgb(160,108,76)' };
+    pixels(g, presa ? TOCO : CERA, x - 2, y - (presa ? 8 : 12), A); pixels(g, COPO, x - 4, y - 4, FERRO);
+    if (presa) {   // apagada: a corrente cai do copo e segura um cadeado
+      for (let k = 0; k < 4; k++) { g.fillStyle = k & 1 ? 'rgb(126,116,126)' : 'rgb(72,64,76)'; g.fillRect(x + 4 + (k & 1), y - 2 + k * 2, 1, 2) }
+      pixels(g, ['.hh.', 'h..d', 'oHmo', 'omdo', '.oo.'], x + 3, y + 5, FERRO);
     }
-    g.fillStyle = 'rgb(236,226,204)'; g.fillRect(x + 3, y - 6, 1, 3); g.fillStyle = 'rgb(176,164,146)'; g.fillRect(x + 4, y - 5, 1, 2);   // a vela
   }
-  function chama(g, x, y, cor, a) {
+  // a chama: três tons, dois desenhos que se alternam, e a luz em degraus na parede (nada de borrão num cenário de pixel)
+  function chama(g, x, y, cor, a, q = 0) {
     g.globalCompositeOperation = 'lighter';
-    const h = g.createRadialGradient(x + 3, y - 8, 0, x + 3, y - 8, 11); h.addColorStop(0, `rgba(${cor},${(.55 * a).toFixed(2)})`); h.addColorStop(1, `rgba(${cor},0)`);
-    g.fillStyle = h; g.fillRect(x - 8, y - 19, 22, 22); g.globalCompositeOperation = 'source-over';
-    g.fillStyle = `rgb(${cor})`; g.fillRect(x + 3, y - 10, 1, 4); g.fillRect(x + 2, y - 8, 3, 2); g.fillStyle = '#fff'; g.fillRect(x + 3, y - 8, 1, 2);
+    for (const [r, k] of [[13, .06], [9, .1], [5, .16]]) { g.fillStyle = `rgba(${cor},${(k * a).toFixed(3)})`; for (let h = -r; h <= r; h++) { const l = Math.round(Math.sqrt(r * r - h * h)); g.fillRect(x - l, y - 15 + h, l * 2 + 1, 1) } }
+    g.globalCompositeOperation = 'source-over'; const m = cor.split(',').map(v => Math.min(255, +v + 90));
+    pixels(g, FOGO[q], x - 2, y - 19, { 1: `rgb(${cor})`, 2: `rgb(${m})`, 3: '#fffdf4' });
   }
-  // cada candeia em escala 2 (o braço e a chama leem de longe como um andar)
-  const em2 = (g, x, y, f) => { g.save(); g.translate(x, y); g.scale(2, 2); f(); g.restore() };
-  function candeiasFixas(c) { for (let k = 0; k < N; k++) { const [x, y] = posC(k), st = andar(k + 1).st; em2(c, x - 4, y + 2, () => { candeia(c, 0, 0, st); if (st === 'vencido') chama(c, 0, 0, `${CR},${CG},${CB}`, 1) }) } }
+  function candeiasFixas(c) { for (let k = 0; k < N; k++) { const [x, y] = posC(k), st = andar(k + 1).st; candeia(c, x, y, st); if (st === 'vencido') chama(c, x, y, `${CR},${CG},${CB}`, 1, k & 1) } }
   function candeias(g, t, vivo) {
-    for (let k = 0; k < N; k++) if (andar(k + 1).st === 'pronto') { const [x, y] = posC(k), pul = vivo ? .55 + .45 * (Math.sin(t / 223) + 1) / 2 : 1; em2(g, x - 4, y + 2, () => chama(g, 0, 0, '255,255,255', pul)) }
+    for (let k = 0; k < N; k++) if (andar(k + 1).st === 'pronto') { const [x, y] = posC(k), pul = vivo ? .7 + .3 * Math.sin(t / 223) : 1; chama(g, x, y, '214,214,228', pul, vivo ? Math.floor(t / 170) & 1 : 0) }
   }
   /* a Ruptura não tem rosto: o encapuzado em pixel (torre-arte/capuz.py), na estatura dos outros Anfitriões.
      Dois quadros lado a lado: parado e a respiração. */
@@ -186,8 +187,7 @@ window.TORRE = (() => {
       g.globalCompositeOperation = 'lighter';
       const gr = g.createRadialGradient(410, 100, 4, 410, 100, 58); gr.addColorStop(0, `rgba(${CR},${CG},${CB},${(.3 * a).toFixed(3)})`); gr.addColorStop(1, `rgba(${CR},${CG},${CB},0)`);
       g.fillStyle = gr; g.fillRect(350, 40, 120, 120);
-      const so = g.createLinearGradient(0, 136, 0, 148); so.addColorStop(0, `rgba(${CR},${CG},${CB},${(.7 * a).toFixed(3)})`); so.addColorStop(1, `rgba(${CR},${CG},${CB},0)`);
-      g.fillStyle = so; g.fillRect(386, 138, 50, 10);   // a luz escorre da soleira para o degrau
+      for (let k = 0; k < 9; k++) { const l = 23 - Math.round(k * k * .22); g.fillStyle = `rgba(${CR},${CG},${CB},${(.5 * a * (1 - k / 9)).toFixed(3)})`; g.fillRect(410 - l, 138 + k, l * 2, 1) }   // a luz sai pela soleira e morre na curva do degrau
       g.globalCompositeOperation = 'source-over';
     }
     if (flash > 0) flash = Math.max(0, flash - dt / 900);

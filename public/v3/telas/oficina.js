@@ -205,14 +205,24 @@
       const B = $('#ofB'), w = B.clientWidth, h = B.clientHeight, N = modo === 'combinacao' ? Math.min(limite(), Math.max(6, sel.length + (sel.length < 20 ? 1 : 0) + (sel.length + 1) % 2)) : limite(); if (!w || !h) return N;
       // a prensa tem sempre o mesmo tamanho; as cartas fazem um U em volta dela: dois lados e uma fileira embaixo
       const base = N % 2 ? 3 : 2, lado = (N - base) / 2, cols = lado <= 4 ? 1 : 2, por = Math.ceil(lado / cols), ph = Math.min(h * .77, w * .56), pw = ph * .667, meia = (w - pw) / 2, rod = Math.min(112, h * .21), alto = h - 4;
+      // bancada baixa e larga (celular em pé): a prensa ocupa a altura toda e as cartas ficam em fileiras retas dos dois lados
+      if (h < 210 && w > h * 1.7) {
+        const PH = h - 2, PW = PH * .667, M = (w - PW) / 2 - 8, meio = Math.ceil(N / 2); let m = [0, 1, meio];
+        for (let f = 1; f <= 3; f++) { const c = Math.ceil(meio / f), a = Math.min((h - 6) / f - 5, (M - 4 * (c - 1)) / c * 1.42); if (a > m[0]) m = [a, f, c] }
+        const [CH, F, CO] = m, CW = CH * .7, P = []; for (const s of [-1, 1]) for (let i = 0, q = s < 0 ? meio : N - meio; i < q; i++) { const f = Math.floor(i / CO), nf = Math.min(CO, q - f * CO), c = i % CO; P.push([w / 2 + s * (PW / 2 + 6 + M / 2) + (c - (nf - 1) / 2) * (CW + Math.min(9, (M - CO * CW) / CO)), h / 2 + (f - (Math.ceil(q / CO) - 1) / 2) * (CH + 5), 0]) }
+        return assenta(P, PW, PH, CW, CH);
+      }
       const ch = Math.max(14, Math.min(rod, alto / por - 6, (meia - 6) / cols * 1.32)), cw = ch * .7, pos = [];
       for (const s of [-1, 1]) for (let c = 0; c < cols; c++) { const nn = c === 0 ? por : lado - por; for (let i = 0; i < nn; i++) { const u = nn < 2 ? 0 : i / (nn - 1) * 2 - 1, passo = Math.min(ch + 12, (alto - ch) / Math.max(1, por - 1)), dy = u * (nn - 1) * passo / 2, curva = (1 - Math.abs(u) ** 1.7) * Math.min(12, meia * .06), vao = Math.min(34, Math.max(4, (meia - cols * cw) / (cols + 1))); pos.push([w / 2 + s * Math.min(w / 2 - cw / 2 - 3, pw / 2 + vao + cw / 2 + c * (cw + vao) + curva - 4), h / 2 + dy, s * u * 5]) } }
       for (let i = 0, eb = Math.min(cw + 9, (pw * 1.02) / Math.max(1, base - 1)); i < base; i++) { const u = i - (base - 1) / 2; pos.push([w / 2 + u * eb, h - ch / 2 - 4 - Math.abs(u) * 2, u * 1.5]) }
+      return assenta(pos, pw, ph, cw, ch);
+      function assenta(pos, pw, ph, cw, ch) {
       pos.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
       B.style.setProperty('--pw', pw + 'px'); B.style.setProperty('--ph', ph + 'px'); B.style.setProperty('--cw', cw.toFixed(1) + 'px'); B.style.setProperty('--ch', ch.toFixed(1) + 'px'); 
       const S = $('#ofS'); if (S.children.length !== N) S.innerHTML = '<li></li>'.repeat(N);
       [...S.children].forEach((li, k) => { const [x, y, r] = pos[k] || [w / 2, h / 2, 0]; li.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--r:${r.toFixed(1)}deg` });
       return N;
+      }
     }
     function bercos() { const N = arruma(), S = $('#ofS'); [...S.children].forEach((li, k) => { const id = sel[k]; if ((li.dataset.id || '') === (id || '')) return; li.dataset.id = id || ''; li.className = id ? 'cheio' : ''; li.innerHTML = id ? mini(id) : '' }); S.setAttribute('aria-label', sel.length ? `Na bancada: ${lista(sel)}` : `Bancada vazia, ${N} lugares`) }
     function grade(dir) {

@@ -29,12 +29,7 @@
     return s;
   }
   function base() {
-    let s = '<ellipse cx="230" cy="40" rx="226" ry="36" fill="none" stroke="var(--fio)" stroke-opacity=".18"/>';
-
-    s += '<ellipse cx="230" cy="40" rx="150" ry="24" fill="color-mix(in srgb,var(--fio) 10%,transparent)" stroke="var(--fio)" stroke-opacity=".75" stroke-width="1.5"/>';
-
-    s += '<ellipse cx="230" cy="40" rx="70" ry="11" fill="var(--fio)" opacity=".22"/>';
-    return `<div class="base-caixa" aria-hidden="true"><span class="ped-orn"></span><svg class="base" viewBox="0 0 460 80">${s}</svg><svg class="base-anel a2" viewBox="0 0 460 460"><circle cx="230" cy="230" r="196" fill="none" stroke="var(--fio)" stroke-opacity=".5" stroke-dasharray="3 9"/></svg><svg class="base-anel a1" viewBox="0 0 460 460"><circle cx="230" cy="230" r="118" fill="none" stroke="var(--fio)" stroke-opacity=".45" stroke-dasharray="40 14 4 14"/></svg></div>`;
+return `<div class="base-caixa" aria-hidden="true"><img class="ped" src="/v3/img-status/palco.webp" width="920" height="171" alt=""></div>`;
   }
 
   const lamina = (cls, titulo, corpo, rotulo) => ({ cls: 'st-veu ' + cls, rotulo: rotulo || titulo, html: `<section class="st-jan sis-janela">${LUZ}${CD.cab(titulo)}<div class="corpo">${corpo}</div><div class="botoes"><button type="button" class="bt" id="stFecha"><span>Fechar</span></button></div></section>`, foco: '#stFecha' });
