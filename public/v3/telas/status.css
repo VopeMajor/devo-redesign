@@ -288,7 +288,10 @@ html[data-tema="escuro"] :where(.t-status) .encaixe{filter:drop-shadow(0 4px 10p
 :where(.t-status) .st-porta p{margin:0;max-width:34ch}:where(.t-status) .st-porta b{font-family:var(--serifa);font-size:20px;color:var(--texto)}:where(.t-status) .st-porta img{width:58px}
 :where(.t-status) .virtudes.vaz{display:block}
 :where(.t-status) .st-criar{position:absolute;left:50%;bottom:calc(7% + 40px);transform:translateX(-50%);display:grid;justify-items:center;gap:10px;color:var(--texto);font-size:14px;font-weight:600;text-align:center;min-width:180px;padding:6px;z-index:2}
-:where(.t-status) .st-criar .silh{width:96px;height:170px;background:linear-gradient(180deg,color-mix(in srgb,var(--fio) 70%,transparent),transparent);opacity:.55;clip-path:path("M48 4a24 24 0 1 1 0 48a24 24 0 1 1 0-48zM22 60h52l12 54-14 4-4-20 2 72H54l-6-50-6 50H26l2-72-4 20-14-4z")}
+:where(.t-status) .boneco.vulto{filter:none}
+/* o convite fica abaixo do pedestal, fora do corpo do vulto */
+.t-status .palco .st-criar{bottom:calc(7% - 36px);white-space:nowrap;min-width:0;padding:8px 10px}
+@media (max-width:760px){.t-status .palco .st-criar{bottom:calc(7% - 52px)}}
 :where(.t-status) .st-criar>span:last-child{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--fio)}
 @media (max-width:760px){.t-status .ficha-b .virtudes li{min-height:44px}:where(.t-status) .virtudes li button{min-height:44px;font-size:14px}:where(.t-status) .st-mais button{min-height:44px}:where(.t-status) .ficha-b .acumulo q{display:none}}
 /* as janelas: Pulso, cada Virtude, como funciona, Evoluções */
