@@ -1137,7 +1137,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
         return m.boneco ?? bonecoInicial(m.aparencia, saveRef.current.profile.gender)
       },
       entra: (c: string, visita?: boolean) => entra(c, !!visita),
-      fechaCena: (k?: string) => agora.current.saiLugar(k && k !== 'casa' ? () => agora.current.abre(k) : undefined),
+      fechaCena: (k?: string) => agora.current.saiLugar(k ? () => agora.current.abre(k) : undefined),
       cenaPronta: (erro?: string) => setLugar((l) => l && { ...l, estado: erro || 'pronto' }),
       /** O espelho e o guarda-roupa. A mesma chave no segundo pedido: se o primeiro chegou, não cobra de novo. */
       // a Catedral: o servidor sorteia; o pedido repetido (resposta perdida) devolve o mesmo resultado

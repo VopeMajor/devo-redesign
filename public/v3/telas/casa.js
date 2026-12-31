@@ -102,6 +102,7 @@ ${fechado ? `<p class="fala-porta">${FALA}</p><p class="fala-motivo">${MOTIVO}</
       let escolhidoEm = 0;
       function escolhe(id) { if (id === sel) { if (performance.now() - escolhidoEm > 500) entrar(); return } sel = id; escolhidoEm = performance.now(); SOM.tocar('seleciona', .8); pinta(); mostra(); dica() }
       function dica() { const lugar = COM[sel].n.replace(/^(A|O) (seu )?/, m => m.startsWith('A') ? 'na ' : 'no '); el.querySelector('#legDica').innerHTML = preso && sel === 'quarto' ? '<i></i>O quarto está trancado' : escolhidoEm ? `<i></i>Toque de novo (ou Enter, depois Entrar) para entrar ${lugar}` : `<i></i>Toque ${lugar} para entrar` }
+      el.querySelector('.planta .tranca')?.addEventListener('click', () => escolhe('quarto'));   // o cadeado também diz o motivo
       el.querySelectorAll('.comodo').forEach(r => { r.addEventListener('click', () => escolhe(r.dataset.c)); r.setAttribute('aria-describedby', 'legDica'); r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (r.dataset.c === sel) el.querySelector('#entrar').focus(); else escolhe(r.dataset.c) } }) });
       // celular: a planta fica maior e rola de lado até o cômodo escolhido
       const caixa = el.querySelector('.folha-rola');

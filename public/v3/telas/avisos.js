@@ -71,9 +71,9 @@
     const el = abrePainel(b, '', 'central', false); if (!el) return;
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'cenT'); aberto.modal = true; SIS.inerte(true);
     const cel = matchMedia('(max-width:760px)'), baixo = matchMedia('(max-height:720px)');
-    let pag = 0;
+    let pag = 0, cabe = 9;   // cabe: quantos avisos entram inteiros nesta altura (medido depois de pintar)
     const pinta = () => {
-      const n = AV.length, pp = cel.matches ? (innerHeight >= 780 ? 5 : innerHeight >= 700 ? 4 : 3) : 5, tot = Math.max(1, Math.ceil(n / pp)); pag = Math.min(pag, tot - 1);
+      const n = AV.length, pp = Math.min(cel.matches ? (innerHeight >= 780 ? 5 : innerHeight >= 700 ? 4 : 3) : 5, cabe), tot = Math.max(1, Math.ceil(n / pp)); pag = Math.min(pag, tot - 1);
       const fatia = AV.slice(pag * pp, pag * pp + pp);
       el.innerHTML = LUZ + `
   <header class="cab-c"><p class="k">${n ? `${n} ${n === 1 ? 'aviso' : 'avisos'}` : 'Nenhum aviso'}</p><h2 id="cenT">Central de avisos</h2><button type="button" class="x-c" id="cenX" aria-label="Fechar a central">${XIS}</button></header>
@@ -85,6 +85,7 @@
     </button></li>`).join('')}</ul>`
         : `<div class="vazio"><span class="relogio" aria-hidden="true"><i></i>${ICONE.inicio}</span><p class="t">Silêncio. Por enquanto.</p><p class="s">Nenhum aviso do sistema. Quando o Anfitrião falar, aparece aqui.</p></div>`}
   <div class="pe">${tot > 1 ? `<div class="pag-c"><button type="button" class="seta" id="cenAnt" aria-label="Avisos anteriores, página ${pag + 1} de ${tot}"${pag ? '' : ' aria-disabled="true"'}>${ICONE.voltar}</button><p aria-live="polite" aria-atomic="true"><span class="so-leitor">Página </span><b>${pag + 1}</b><span aria-hidden="true"> / ${tot}</span><span class="so-leitor"> de ${tot}</span></p><button type="button" class="seta" id="cenPro" aria-label="Próximos avisos, página ${pag + 1} de ${tot}"${pag < tot - 1 ? '' : ' aria-disabled="true"'}>${ICONE.seta}</button></div>` : ''}<button type="button" class="bt mini" id="cenLimpa"${n ? '' : ' aria-disabled="true"'}><span>Limpar</span></button></div>`;
+      const L_ = el.querySelector('.lista'), pe_ = el.querySelector('.pe'); if (L_ && pp > 1 && L_.offsetTop + L_.scrollHeight > pe_.offsetTop + 2) { cabe = pp - 1; return pinta() }
       el.querySelector('#cenLimpa').onclick = () => { if (!AV.length) return; SOM.tocar('toque'); limpa(); pinta(); el.querySelector('#cenLimpa').focus() };
       el.querySelector('#cenX').onclick = () => fechaPainel();
       // trocar de página: só o deslize (sem a cascata de abrir); pelas setas da lista o foco fica num aviso

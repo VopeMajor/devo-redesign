@@ -220,7 +220,10 @@ export function ChoiceStrip({
   muted = false,
   action = false,
   delay = 0,
+  marcada,
 }: {
+  /** Opção que só marca (a confirmação vem num botão à parte). */
+  marcada?: boolean
   index: number
   label: string
   onClick: () => void
@@ -232,6 +235,8 @@ export function ChoiceStrip({
     <div className="animate-dv-slide-left" style={{ animationDelay: `${delay}ms` }}>
     <button
       type="button"
+      role={marcada === undefined ? undefined : 'radio'}
+      aria-checked={marcada}
       onClick={onClick}
       onMouseEnter={() => playSfx('hover')}
       style={{ '--dv-cut': '12px' } as CSSProperties}
@@ -243,7 +248,7 @@ export function ChoiceStrip({
         aria-hidden="true"
         className={cn(
           'dv-cut-diag absolute inset-0 -z-10 transition-colors duration-[220ms]',
-          muted ? 'bg-dv-line-strong' : 'bg-[linear-gradient(100deg,color-mix(in_oklab,var(--dv-porcelain)_45%,transparent),color-mix(in_oklab,var(--dv-porcelain)_15%,transparent))] group-hover:bg-[linear-gradient(100deg,#ece5d8,#bab09f_50%,#6b6357)] group-focus-visible:bg-[linear-gradient(100deg,#ece5d8,#bab09f_50%,#6b6357)]',
+          muted ? 'bg-dv-line-strong' : marcada ? 'bg-[linear-gradient(100deg,#ece5d8,#bab09f_50%,#6b6357)]' : 'bg-[linear-gradient(100deg,color-mix(in_oklab,var(--dv-porcelain)_45%,transparent),color-mix(in_oklab,var(--dv-porcelain)_15%,transparent))] group-hover:bg-[linear-gradient(100deg,#ece5d8,#bab09f_50%,#6b6357)] group-focus-visible:bg-[linear-gradient(100deg,#ece5d8,#bab09f_50%,#6b6357)]',
         )}
       />
       <span
@@ -257,11 +262,12 @@ export function ChoiceStrip({
       <span
         aria-hidden="true"
         className={cn(
+          marcada && 'text-dv-gold-bright',
           'flex w-12 shrink-0 items-center justify-center font-impact text-[22px] font-semibold leading-none -skew-x-[8deg] transition-colors',
           muted ? 'text-dv-text-3' : 'text-dv-gold group-hover:text-dv-gold-bright',
         )}
       >
-        {muted ? <GlyphArrow className="size-5 skew-x-[8deg]" /> : toRoman(index + 1)}
+        {muted ? <GlyphArrow className="size-5 skew-x-[8deg]" /> : marcada ? <GlyphDiamond className="size-4 skew-x-[8deg] text-dv-amethyst" filled /> : toRoman(index + 1)}
       </span>
       <span aria-hidden="true" className="my-2.5 w-px bg-dv-line-strong" />
       <span

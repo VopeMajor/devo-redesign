@@ -226,7 +226,7 @@ window.TORRE = (() => {
       pisa: (P, dx, dy) => dy > .5 && P.y > 326 && P.x > 222 && P.x < 290, aviso: 'A saída leva ao mapa das Torres.' },
   };
   if (NPCID) obj.npc = { rot: curtoNpc, n: npcBaixo, acao: 'Falar', verbo: 'falar', ir: `Falar com ${npcBaixo}`, abre: 'npc', npc: NPCID,
-    zona: [NX - 30, NY - 6, NX + 30, NY + 16], olha: 1, alvo: [NX + 22, NY + 4], caixa: [NX - 18, NY - 90, NX + 18, NY], ancora: [NX, NY - 96] };
+    zona: [NX - 46, NY - 6, NX + 46, NY + 16], olha: 1, alvo: [NX + 38, NY + 4], caixa: [NX - 18, NY - 90, NX + 18, NY], ancora: [NX, NY - 96] };
 
   COMODOS.torre = {
     camBaixa: 26,   // celular deitado: a câmera sobe e ninguém fica com a cabeça sob a barra

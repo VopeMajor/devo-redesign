@@ -242,18 +242,26 @@ function ProfileInput({
   previousArt?: string
 }) {
   const [age, setAge] = useState('')
+  const [genero, setGenero] = useState('')
   if (field === 'name') return <ChoiceStrip index={0} label={playerName} onClick={() => onSubmit(playerName)} />
   if (field === 'face') return <FaceInput kind="art" gender={gender} age={knownAge} onSubmit={onAppearance} />
   if (field === 'faceReal') return <FaceInput kind="real" previous={previousArt} gender={gender} age={knownAge} onSubmit={onAppearance} />
   if (field === 'gender') {
     return (
-      <div className="grid gap-2 sm:grid-cols-2">
-        {GENDER_OPTIONS.map((o, i) => (
-          <ChoiceStrip key={o} index={i} delay={i * 60} label={o} onClick={() => onSubmit(o)} />
-        ))}
+      // vale para o jogo inteiro: marca primeiro e confirma num botão à parte (um toque perdido não responde por ninguém)
+      <div className="flex flex-col gap-3">
+        <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Gênero">
+          {GENDER_OPTIONS.map((o, i) => (
+            <ChoiceStrip key={o} index={i} delay={i * 60} label={o} marcada={genero === o} onClick={() => setGenero(o)} />
+          ))}
+        </div>
+        <EntradaButton type="button" tone="porcelain" size="sm" disabled={!genero} sfx="confirm" onClick={() => genero && onSubmit(genero)}>
+          Confirmar
+        </EntradaButton>
       </div>
     )
   }
+  const foraDaFaixa = age !== '' && (Number(age) < 1 || Number(age) > 150)
   const valid = /^\d{1,3}$/.test(age) && Number(age) >= 1 && Number(age) <= 150
   return (
     <form
@@ -267,6 +275,11 @@ function ProfileInput({
         <label htmlFor="pr-age" className="dv-label text-[10px] text-dv-text-2">
           Sua idade
         </label>
+        {foraDaFaixa && (
+          <span role="alert" className="text-[13px] text-dv-text-2">
+            Informe uma idade de 1 a 150.
+          </span>
+        )}
         <input
           id="pr-age"
           inputMode="numeric"

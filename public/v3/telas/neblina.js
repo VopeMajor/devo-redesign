@@ -50,12 +50,12 @@
     const bt = (t, on = true) => { Q('#nbS span').textContent = t; Q('#nbS').setAttribute('aria-disabled', !on) };
     function pinta() {
       const x = no(), f = fala(), O = Q('#nbO'); O.innerHTML = ''; Q('#nbE').textContent = ''; if (x.palco && !fila) vai(x.palco); anda(x); Q('#nbI').classList.toggle('on', x.tipo === 'moeda' && moeda === 'ok');
-      if (f) { const B = Q('#nbS'), veio = B.hidden; B.hidden = false; bt(n === NOS.length - 1 ? 'Fechar' : 'Continuar'); escreve(f); if (veio) B.focus({ preventScroll: true }); if (x.tipo === 'moeda' && moeda !== 'ok') pede(); return }
+      if (f) { const B = Q('#nbS'), veio = B.tabIndex < 0; B.tabIndex = 0; bt(n === NOS.length - 1 ? 'Fechar' : 'Continuar'); escreve(f); if (veio) B.focus({ preventScroll: true }); if (x.tipo === 'moeda' && moeda !== 'ok') pede(); return }
       // escolha: as opções da cena ou, na moeda especial, as que a pessoa tem no bolso
       clearInterval(tm); inteiro = true; Q('#nbN').textContent = 'Você'; Q('#nbF').textContent = ''; Cx.classList.remove('narra', 'figura', 'sis');
       O.innerHTML = lista ? especiais.map((m, i) => `<button type="button" data-m="${i}"><img src="${m.img}" alt="">${m.nome} ×${m.quantidade}</button>`).join('') + '<button type="button" data-volta>Voltar</button>'
         : x.opcoes.map((o, i) => { const r = tx(o.rotulo).replace(' (se houver)', ''), tr = o.exigeMoedaEspecial && !especiais.length; return `<button type="button" data-i="${i}"${tr ? ` aria-disabled="true" aria-label="${esc(r)} Bloqueado: você não tem uma moeda especial."` : ''}>${esc(r)}${tr ? '<small>Você não tem nenhuma</small>' : ''}</button>` }).join('');
-      Q('#nbS').hidden = true; nasceu = performance.now(); mede(); Q('#nbM').scrollTop = 0; O.firstElementChild.focus({ preventScroll: true });
+      bt('Escolha acima', false); Q('#nbS').tabIndex = -1; nasceu = performance.now(); mede(); Q('#nbM').scrollTop = 0; O.firstElementChild.focus({ preventScroll: true });
     }
     function segue(ir) { fila = lista = null; const k = ir ? NOS.findIndex(x => x.id === ir) : n + 1; if (k < 0 || k >= NOS.length) { SOM.tocar('fecha', .6); return S.fecha() } n = k; pinta() }
     Q('#nbO').onclick = e => {

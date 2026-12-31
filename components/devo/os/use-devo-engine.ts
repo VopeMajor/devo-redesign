@@ -108,17 +108,26 @@ export function useDevoEngine() {
         dispatch({ type: 'TRADE_PARTNER_JOIN', partner, partnerCardId: card.id })
         notify({ appId: 'trocas', title: `${partner.handle} sentou à mesa`, body: `${partner.handle} entrou na sua sala e colocou uma carta na mesa.` })
         playSfx('notify')
-        timers.push(window.setTimeout(() => dispatch({ type: 'TRADE_PARTNER_TYPING', typing: true }), 700))
-        timers.push(
-          window.setTimeout(() => {
-            dispatch({ type: 'TRADE_CHAT', message: { id: nextId('tc'), from: partner.handle, text: withName(partnerLine(partner, card.id, 'opening'), callName(state), state.profile.gender), at: Date.now() } })
-          }, 2200),
-        )
       }, rand(3200, 6500)),
     )
     return () => {
       saiu = true
       timers.forEach((t) => window.clearTimeout(t))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage])
+
+  // a primeira fala dele: tem efeito próprio, porque sentar à mesa muda a fase e encerra os temporizadores da espera
+  useEffect(() => {
+    if (stage !== 'negotiating' || !trade?.partner || !trade.partnerCardId || trade.chat.some((m) => m.from !== 'me')) return
+    const { partner, partnerCardId } = trade
+    const digita = window.setTimeout(() => dispatch({ type: 'TRADE_PARTNER_TYPING', typing: true }), 700)
+    const fala = window.setTimeout(() => {
+      dispatch({ type: 'TRADE_CHAT', message: { id: nextId('tc'), from: partner.handle, text: withName(partnerLine(partner, partnerCardId, 'opening'), callName(state), state.profile.gender), at: Date.now() } })
+    }, 2200)
+    return () => {
+      window.clearTimeout(digita)
+      window.clearTimeout(fala)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage])

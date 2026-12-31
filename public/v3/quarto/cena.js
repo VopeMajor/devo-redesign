@@ -618,7 +618,7 @@
     L.innerHTML = [520, 400, 300, 210, 140, 80].map((d, i) => `<i style="--d:${d}vmin;--t:${i * .04}s"></i>`).join('') + `<b>Saindo · ${ROT}</b>`;
     document.body.append(L); setTimeout(() => { vaiPara(SAIDA_) }, 950);   // o último anel fecha aos 0,9 s
   }
-  $('#sair').addEventListener('click', e => { e.preventDefault(); if (C && travado && !atravessando) return; if (C && C.sair) { C.sair(); return } linkSai() });
+  $('#sair').addEventListener('click', e => { e.preventDefault(); if (C && travado && !atravessando) { document.querySelector('.cv-sai')?.click(); return } if (C && C.sair) { C.sair(); return } linkSai() });
 
   /* ---------- entrar num cômodo ---------- */
   async function entra(id, deOnde) {

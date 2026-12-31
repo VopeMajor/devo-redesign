@@ -291,7 +291,8 @@ ${st === 'ocupada' ? `<g><rect x="22" y="98" width="56" height="16" rx="1.5" fil
       const confere = () => PONTE.busca('trocas').then(r => { if (!vivo || !r.ok) return; const era = JSON.stringify(presas); presas = r.d.presas; if (era === JSON.stringify(presas)) return; if (!sala) { if (!abrindo) portas() } else if (sala.fase === 'escolhe') pinta({ slots: false }) });
       confere(); const tm = setInterval(() => { if (!document.hidden) confere() }, 60000);
       document.addEventListener('ponte', ouve); document.addEventListener('ponte-volta', confere);
-      PONTE.d.mesaT ? entra() : corredor();
+      const acabou = PONTE.d.mesaT && ['feita', 'vazia'].includes(PONTE.d.mesaT.fase); if (acabou) PONTE.troca({ acao: 'sai' });   // mesa que já acabou não reabre: volta ao corredor
+      PONTE.d.mesaT && !acabou ? entra() : corredor();
       return () => { vivo = false; clearInterval(tm); document.removeEventListener('ponte', ouve); document.removeEventListener('ponte-volta', confere); limpa() };
     }
   };

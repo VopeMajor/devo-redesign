@@ -159,7 +159,7 @@
         if (D.aberto.estado === 'girando') return desce(guardado?.giro === D.aberto.id ? guardado.toques : []);
         ocupado = true; pedido++; btn.setAttribute('aria-disabled', 'true'); rot.textContent = 'Um instante…';
         const r = await faz({ action: 'manivela.iniciar', lento: calmo() }); if (!vivo) return; ocupado = false; if (!r.ok) return falha(r.erro);
-        parado(); SIS.segura = true; D.aberto.estado = 'girando'; man = r.params; toques = []; fase = 'girando'; pintaBotao(); rot.textContent = 'Agora!'; btn.removeAttribute('aria-disabled'); diz(`Toque no dourado${man.lento ? ', o ponteiro está mais lento' : ''}. Se preferir, solte: o balde desce com os acertos que você tiver.`);
+        parado(); SIS.segura = true; D.aberto.estado = 'girando'; man = r.params; toques = []; fase = 'girando'; pintaBotao(); rot.textContent = 'Travar'; btn.removeAttribute('aria-disabled'); diz(`Toque no dourado${man.lento ? ', o ponteiro está mais lento' : ''}. Se preferir, solte: o balde desce com os acertos que você tiver.`);
         conta(); most.innerHTML = mostradorSvg(man.rodadas[0]); inicio = 0; pintaRodadas(); btn.focus({ preventScroll: true }); t0 = performance.now(); firme = false; calma = baixou; raf = requestAnimationFrame(laco);
       }
       function laco() {
