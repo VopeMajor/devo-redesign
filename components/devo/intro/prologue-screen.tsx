@@ -450,7 +450,14 @@ export function PrologueScreen({
 
   useAdvanceKeys(advance)
 
+  // o Enter que ainda está apertado da fala anterior não escolhe por ninguém
+  const mostrouEm = useRef(0)
+  useEffect(() => {
+    mostrouEm.current = performance.now()
+  }, [fala, index])
+
   const choose = (label: string, reply: Line[]) => {
+    if (performance.now() - mostrouEm.current < 350) return
     playSfx('confirm')
     const option = beat.kind === 'choice' ? beat.options.findIndex((o) => o.label === label) : 0
     // "Devolver" as Cartas Iniciais é pra valer: o jogador fica sem cartas.

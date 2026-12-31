@@ -154,3 +154,4 @@
 .multi .bf-op .bftg.jog{padding:1px 12px 2px;font-family:inherit;font-size:17px;font-weight:800;line-height:1.05;letter-spacing:0;color:var(--tin)}.multi .bf-op .bftg.jog i{font-style:normal;color:var(--ver2)}.pc.multi .bf-op .bftg.jog{font-size:15.5px}
 .deit.multi .bf-op{translate:-50% -4px}.pc.multi .bf-op{top:2px}.multi .bf-op .bftg{top:calc(100% - 9px)}
 .multi .bf-op{padding-top:3px}.multi .bf-op .bftg{top:calc(100% - 11px)}.multi .bf-op .bftg.jog{padding:0 12px 1px}
+.multi .bf-op .bftg:not(.jog){top:calc(100% - 5px);padding:3px 17px 5px}

@@ -123,6 +123,7 @@ export function AccessScreen({
   const teclas = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape' && !pending && !accepted) {
       e.preventDefault()
+      if (e.repeat) return // tecla segurada não vale como o segundo toque
       // com algo já escrito, o primeiro Escape só pergunta: ninguém perde o cadastro por engano
       if (step === 'register' && (username || character || password) && !avisouSair.current) {
         avisouSair.current = true
@@ -318,10 +319,10 @@ export function AccessScreen({
                 text={meta.stamp}
                 ring={meta.ring}
                 tone="cobalt"
-                size={88}
+                size={76}
                 rotate={14}
                 animate
-                className={cn('pointer-events-none absolute right-3 top-[4.2rem] opacity-80 md:top-[3.1rem] transition-opacity', keyboard && 'opacity-0')}
+                className={cn('pointer-events-none absolute right-3 top-[4.9rem] opacity-80 md:top-[3.9rem] transition-opacity', keyboard && 'opacity-0')}
               />
 
               {/* O recorte do cut-in começa na borda do bloco: o respiro fica DENTRO dele (pt), senão o acento
@@ -504,20 +505,6 @@ export function AccessScreen({
                 )}
               </div>
 
-              <div
-                key={error ? 'erro' : 'dica'}
-                id="devo-access-hint"
-                role={error ? 'alert' : undefined}
-                className={cn(
-                  'mt-4 flex min-h-6 items-start gap-2',
-                  error
-                    ? 'border-l-[3px] border-dv-blood bg-[color-mix(in_oklab,var(--dv-blood)_8%,transparent)] px-3 py-2 font-sans text-[14px] leading-snug text-[var(--dv-blood)]'
-                    : 'dv-label text-[10px] text-dv-paper-ink/75',
-                )}
-              >
-                {error && <GlyphAlert className="mt-[1px] size-4 shrink-0 text-dv-blood" />}
-                <span>{error ?? (step === 'code' ? 'Uso único' : step === 'register' ? 'Senha com 6+ caracteres' : '')}</span>
-              </div>
             </div>
 
             {/* Ações: presas ao rodapé da área visível — o teclado nunca cobre o botão. */}
@@ -525,6 +512,21 @@ export function AccessScreen({
               <span aria-hidden="true" className="dv-paper-bg absolute inset-0" />
               <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-5 h-5 bg-gradient-to-t from-[var(--dv-paper)] to-transparent" />
               <span aria-hidden="true" className="absolute inset-x-6 top-0 border-t border-dashed border-dv-paper-ink/25" />
+              {/* O aviso mora junto do botão: no fim da folha ele ficava escondido atrás do rodapé. */}
+              <div
+                key={error ? `erro-${errorSeq}` : 'dica'}
+                id="devo-access-hint"
+                role={error ? 'alert' : undefined}
+                className={cn(
+                  'relative flex items-start gap-2',
+                  error
+                    ? 'mb-2.5 border-l-[3px] border-dv-blood bg-[color-mix(in_oklab,var(--dv-blood)_8%,transparent)] px-3 py-2 font-sans text-[14px] leading-snug text-[var(--dv-blood)]'
+                    : 'mb-1 dv-label text-[10px] text-dv-paper-ink/75',
+                )}
+              >
+                {error && <GlyphAlert className="mt-[1px] size-4 shrink-0 text-dv-blood" />}
+                <span>{error ?? (step === 'code' ? 'Uso único' : '')}</span>
+              </div>
               <div className="relative flex flex-col items-center gap-1">
                 <EntradaButton type="submit" tone="ink" size="lg" block loading={pending} disabled={pending || accepted || !canSubmit}>
                   {step === 'code' ? 'Validar' : step === 'register' ? 'Assinar' : 'Entrar'}

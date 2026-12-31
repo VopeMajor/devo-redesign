@@ -65,7 +65,7 @@ window.VISITANTES = (() => {
       // a resposta pode ter sido gravada sem a tela saber (rede caiu no meio): confere e segue de onde o servidor está
       if (!r.ok) { await traz(); const q = porta(); if (!(q && q.npc === npc && q.estado === 'dentro' && q.conversa && q.conversa.n > n)) { api.segura(false); return r } r = await pede('responder', { n, opcao: o.i }); if (!r.ok) r = { ok: true } }
       const c = cv(), feita = c.feitas[c.feitas.length - 1], av = avisos(npc, r.efeito, antes, vinculo(npc));
-      if (!(r.efeito && r.efeito.minutos)) api.segura(false); else deve = `Conversa com ${artigo(npc)}: ${av.find(a => a.palco).e}`;   // o que ela só leria mais adiante: se sair antes, a sala conta
+      if (!(r.efeito && r.efeito.minutos)) api.segura(false); else deve = `Conversa com ${artigo(npc)}: ${av.find(a => a.palco).e.replaceAll(' | ', ', ')}`;   // o que ela só leria mais adiante: se sair antes, a sala conta
       o.resp = [...feita.r.map(linha), ...av, ...(c.fim ? [] : [mesa(c)])]; return { ok: true };
     }
     return { passos, escolheu };

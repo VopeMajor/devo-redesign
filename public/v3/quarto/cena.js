@@ -526,7 +526,7 @@
         porta(); if (!entrando) hospeda(); etiquetas(); marcasPos(); acaoPinta(); ANIMA.acorda(); cv.focus({ preventScroll: true }); proximaVisita();
         anuncia(inteira || ignorou ? 'Fim da conversa.' : ficou ? 'A conversa continua de onde parou.' : 'Fim da conversa.');
         if (!ignorou && ficou && !entrando) await APRESENTA.mostra(npc);
-        if (deve) { PALCO[/−/.test(deve) ? 'tempoCai' : 'tempo'](); aviso(deve); anuncia(deve) }
+        if (deve) { PALCO[/−/.test(deve) ? 'tempoCai' : 'tempo'](); aviso(deve); anuncia((inteira ? '' : 'A conversa continua de onde parou. ') + deve.replaceAll('−', 'menos ').replaceAll('+', 'mais ')) }
         if (aoFim) aoFim();
       },
     });

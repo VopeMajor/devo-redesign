@@ -9,7 +9,7 @@
   // onde o jogador estava por último na Casa (gravado pela cena); é ali que fica o "VOCÊ"
   let ONDE = 'sala'; const acha = () => { try { const v = localStorage.getItem('v3t-comodo'); if (v in COM) ONDE = v } catch {} };
   const MARCA = { quarto: [212, 246, 219], sala: [331, 400, 369], oficina: [449, 400, 366] };
-  let sel = 'sala'; const visita = id => id === 'sala' && PONTE.d.galo;
+  let sel = 'sala', vinha = null; const visita = id => id === 'sala' && PONTE.d.galo;
 
   // a prancha: três pesos de traço (corte grosso, objeto médio, detalhe fino); a luz vem do alto, à esquerda, e a sombra cai a 45 graus.
   // a ordem dos móveis é a das cenas em pixel (quarto/comodos.js)
@@ -172,7 +172,7 @@
     montar(el) {
       // trancada: quem diz o motivo é o servidor. Aberta, a planta aparece na hora e a oficina já vai sendo buscada
       if (PONTE.d.travas.casa) { let vivo = true; const monta = () => { if (!vivo) return; OFICINA.porta(el, { refaz: monta }); if (CASA.estado === 'carregando') CASA.carrega().then(ok => { if (ok && !CASA.trancada) SIS.refaz(true); else monta() }) }; monta(); return () => { vivo = false } }
-      if (CASA.velha) CASA.carrega(); acha();
+      if (CASA.velha) CASA.carrega(); acha(); if (ONDE !== vinha) { vinha = ONDE; sel = PONTE.d.galo || (preso && ONDE === 'quarto') ? 'sala' : ONDE }   // a ficha abre no cômodo onde o jogador está
       const voltou = () => { CASA.carrega(); SIS.refaz(true) }; document.addEventListener('ponte-volta', voltou);   // saiu da cena: o "VOCÊ" muda de cômodo
       el.innerHTML = `<div class="planta-caixa"><div class="folha-rola"><div class="folha">${planta()}${PONTE.d.galo ? '<i class="onda" aria-hidden="true"></i>' : ''}</div></div><div class="legenda"><span aria-hidden="true"><i class="e"></i>Você</span>${PONTE.d.galo ? '<span aria-hidden="true"><i class="v"></i>Visita</span>' : ''}<span id="legDica"><i></i>Toque num cômodo</span><button class="deslize" id="deslize" type="button" aria-label="Deslize a planta para o lado">Deslize ›</button></div></div><section class="jan painel ficha-comodo cascata" id="fc" aria-labelledby="fcT"></section>`;
       let retrato = null;
@@ -187,7 +187,7 @@
 <div class="corpo"><div class="carimbo"><div><small>Pavimento</small><b>${c.k}</b></div><div><small>Escala</small><b>1:50</b></div><div><small>Cômodo</small><b>${{ sala: 'Sala', oficina: 'Oficina', quarto: 'Quarto' }[sel]}</b></div><div><small>Ocupante</small><b>${visita(sel) ? 'O Galo' : sel === ONDE ? 'Você' : '—'}</b></div></div>
 <h2 id="fcT">${c.n}</h2>
 ${visita(sel) ? '<div class="quem"><div class="hex" aria-hidden="true"><div></div></div><div>O <b>Galo</b> está na porta, esperando.</div></div>' : ''}${sel === ONDE ? '<div class="quem eu">Você está aqui.</div>' : ''}
-${fechado ? `<p class="fala-porta">${FALA}</p><p class="fala-motivo">${MOTIVO}</p>` : `<h3 class="filete-t">${c.leva ? 'Abrir direto' : 'Ir direto'}</h3><div class="direto n${(c.leva || c.vai).length}">${(c.leva || c.vai).map(([k, n, o, v]) => `<a href="${c.leva ? '#oficina' : '#casa'}" ${c.leva ? 'data-aba' : 'data-vai'}="${k}"><svg class="planta-ic" viewBox="${v.join(' ')}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#plG-${sel}"/></svg><span><b>${n}</b><small>${o}</small></span></a>`).join('')}</div>${sel === 'sala' ? '<p class="origem">Oferecida pela Melissa, da Companhia de Despertados. Já pertenceu a outros Records no passado.</p>' : ''}`}
+${fechado ? `<p class="fala-porta">${FALA}</p><p class="fala-motivo">${MOTIVO}</p>` : `<h3 class="filete-t">${c.leva ? 'Abrir direto' : 'Ir direto'}</h3><div class="direto n${(c.leva || c.vai).length}" role="group" aria-label="${c.leva ? 'Abrir direto' : 'Ir direto'}">${(c.leva || c.vai).map(([k, n, o, v]) => `<a href="${c.leva ? '#oficina' : '#casa'}" ${c.leva ? 'data-aba' : 'data-vai'}="${k}"><svg class="planta-ic" viewBox="${v.join(' ')}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#plG-${sel}"/></svg><span><b>${n}</b><small>${o}</small></span></a>`).join('')}</div>${sel === 'sala' ? '<p class="origem">Oferecida pela Melissa, da Companhia de Despertados. Já pertenceu a outros Records no passado.</p>' : ''}`}
 <div class="botoes"><button class="bt sim" id="entrar"${fechado ? ' aria-disabled="true"' : ''}><span>${fechado ? 'Trancado' : `Entrar ${c.n.replace(/^(A|O) (seu )?/, m => m.startsWith('A') ? 'na ' : 'no ')}`}</span></button></div></div>`;
         F.classList.remove('cascata'); void F.offsetWidth; F.classList.add('cascata');
         F.querySelector('#entrar').onclick = () => entrar();
