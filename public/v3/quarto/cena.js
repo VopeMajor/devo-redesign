@@ -168,7 +168,7 @@
   /* ---------- entrada: teclas, cruz, clique ---------- */
   let guiado = false;   // uma cena leva o jogador (a Igreja): ele anda sozinho com os controles travados
   const TECLA = { ArrowUp: 'cima', KeyW: 'cima', ArrowDown: 'baixo', KeyS: 'baixo', ArrowLeft: 'esq', KeyA: 'esq', ArrowRight: 'dir', KeyD: 'dir' };
-  const segura = new Set();
+  const segura = new Set(), dedosCruz = new Set(); let autoDe = null;   // dedosCruz: o que o dedo está apertando na cruz agora, mesmo enquanto o boneco anda sozinho (a troca de cômodo não apaga)
   let travado = true;   // janela aberta ou trocando de cômodo (começa travado até o primeiro cômodo carregar)
   addEventListener('keydown', e => {
     if (travado || (e.target.closest && e.target.closest('input,textarea'))) return;
@@ -186,8 +186,8 @@
   const correndo = () => !P.auto && !emCena && !guiado && !atravessando && (shift || corrida || P.pressa);
   document.querySelectorAll('.cruz button').forEach(b => {
     const d = b.dataset.d;
-    b.addEventListener('pointerdown', e => { e.preventDefault(); if (atravessando || travado) return; dedoNaCruz = performance.now(); if (P.auto) { b.setPointerCapture(e.pointerId); b.classList.add('on'); SOM.tocar('passa', .2); return } b.setPointerCapture(e.pointerId); segura.add(d); P.rota = null; P.depois = null; P.pressa = false; pendente = null; mexeuJogador = true; b.classList.add('on'); somPasso.liga() });
-    const solta = () => { segura.delete(d); b.classList.remove('on') };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); dedosCruz.add(d); if (atravessando || travado) { try { b.setPointerCapture(e.pointerId) } catch {} return } dedoNaCruz = performance.now(); if (P.auto) { b.setPointerCapture(e.pointerId); b.classList.add('on'); SOM.tocar('passa', .2); return } b.setPointerCapture(e.pointerId); segura.add(d); P.rota = null; P.depois = null; P.pressa = false; pendente = null; mexeuJogador = true; b.classList.add('on'); somPasso.liga() });
+    const solta = () => { segura.delete(d); dedosCruz.delete(d); b.classList.remove('on') };
     b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta); b.addEventListener('lostpointercapture', solta);
     b.addEventListener('contextmenu', e => e.preventDefault());
     b.addEventListener('click', () => { if (performance.now() - dedoNaCruz < 1500 || atravessando || travado || P.auto) return; segura.add(d); P.rota = null; P.depois = null; P.pressa = false; pendente = null; mexeuJogador = true; setTimeout(() => segura.delete(d), 300) });   // Enter, Espaço ou toque do leitor de tela: um passo curto
@@ -593,7 +593,7 @@
     P.rota = o.saida ? o.saida(P) : [[o.alvo[0], o.alvo[1]]]; P.depois = null; P.auto = true;
     SOM.tocar('passa', .5);
     if (o.sai) { if (o.aviso) anuncia(o.aviso); setTimeout(() => linkSai(), calmo.matches ? 0 : 500); return }
-    setTimeout(() => muda(o.vai, CID), calmo.matches ? 0 : 520);
+    setTimeout(() => muda(o.vai, CID), calmo.matches ? 0 : 380);
   }
   // a troca de cômodo: a cena escurece, o cômodo novo entra e o jogador aparece na porta por onde veio
   async function muda(id, deOnde) {
@@ -646,7 +646,7 @@
     perto = null; sobre = null; marcaChao = null; faisca = []; linkPronto = null;
     if (qs.get('pos') && !deOnde && !entrou) { const [px, py, pr] = qs.get('pos').split(',').map(Number); P.x = px; P.y = py; P.r = pr || 0; P.auto = false }
     else if (calmo.matches) { [P.x, P.y] = E.calmo; P.r = E.dir; P.auto = false }
-    else { [P.x, P.y] = E.pos; P.rota = E.rota.map(p => [...p]); P.auto = true; P.r = E.dir; P.fimDir = E.dir }
+    else { [P.x, P.y] = E.pos; autoDe = [P.x, P.y]; P.rota = E.rota.map(p => [...p]); P.auto = true; P.r = E.dir; P.fimDir = E.dir }
     entrou = true;
     J.x = P.x; J.y = P.y; J.dir = P.r; J.dist = 0;
     atravessando = false; saindo = false; travado = false; quadroAnt = '';
@@ -703,7 +703,7 @@
     const m = Math.hypot(dx, dy);
     if (m > 0) {
       dx /= m; dy /= m;
-      const corre = correndo(), vMax = VEL * (P.auto && !emCena ? .8 : corre ? 1.9 : 1), ac = vMax / TEMPO.acel;
+      const corre = correndo(), vMax = VEL * (P.auto && !emCena ? (autoDe ? 1.1 : .8) : corre ? 1.9 : 1), ac = vMax / TEMPO.acel;
       let resta = Infinity; if (!segura.size && P.rota && !atravessando) { resta = 0; let px = P.x, py = P.y; for (const [qx, qy] of P.rota) { resta += Math.hypot(qx - px, qy - py); px = qx; py = qy } }   // saindo por uma passagem: não freia, some andando
       P.vel = Math.min(P.vel + ac * dt, vMax, Math.sqrt(2 * ac * resta) + 4);
       const v = P.vel * dt, x0 = P.x, y0 = P.y;
@@ -720,7 +720,10 @@
       if (!travado && !P.auto) for (const [id, o] of Object.entries(OBJ)) if (o.pisa && o.pisa(P, dx, dy)) { atravessa(id); break }
     } else { P.anda = false; J.dist = 0; P.vel = 0 }
     J.x = P.x; J.y = P.y; J.dir = P.r; J.movido = P.anda;
-    if (P.auto && !P.rota && !atravessando) { P.auto = false; if (!pendente && !mexeuJogador) P.r = P.fimDir ?? 0; P.fimDir = null; if (pendente) { const q = pendente; pendente = null; if (typeof q === 'string') vaiAte(q); else { const rota = caminho(P.x, P.y, q[0], q[1]); if (rota) { P.rota = rota; P.depois = null } } } }
+    if (P.auto && !P.rota && !atravessando) { P.auto = false; if (!pendente && !mexeuJogador) P.r = P.fimDir ?? 0; P.fimDir = null;
+      // quem chegou com o dedo na cruz segue andando, sem soltar e apertar de novo; só não vale a direção que devolveria pela porta de onde veio
+      if (dedosCruz.size && !travado && !emCena && !guiado && !pendente) { const hx = autoDe ? P.x - autoDe[0] : 0, hy = autoDe ? P.y - autoDe[1] : 0, V = { esq: [-1, 0], dir: [1, 0], cima: [0, -1], baixo: [0, 1] }; let foi = false; for (const d of dedosCruz) if (V[d][0] * hx + V[d][1] * hy >= 0) { segura.add(d); foi = true } if (foi) { P.rota = null; P.depois = null; P.pressa = false; mexeuJogador = true; somPasso.liga() } }
+      autoDe = null; if (pendente) { const q = pendente; pendente = null; if (typeof q === 'string') vaiAte(q); else { const rota = caminho(P.x, P.y, q[0], q[1]); if (rota) { P.rota = rota; P.depois = null } } } }
     const q = P.anda ? Math.floor(J.dist / TEMPO.passo) % 4 : -1;
     if (q !== passoAnt && (q === 1 || q === 3)) somPasso.passo(...(C && C.passo || [])); passoAnt = q;
   }

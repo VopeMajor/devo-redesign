@@ -180,14 +180,16 @@ ${demo ? `<section class="xz-jav" aria-live="polite"><i id="xzJ" aria-hidden="tr
     function situa() { if (demo) return; diz(caiu || acabou || mate || selado || !corre && !esp ? '' : esp ? j.turn() === minhas && corre ? 'Sua vez: toque no olho' : 'Modo espectador' : an ? 'Combate…' : j.turn() === minhas ? xeque ? 'Xeque! Salve o seu rei' : 'Sua vez' : `Vez de ${op}`, j.turn() === minhas && !an && !esp) }
     const listaLances = () => { const h = j.history(), L = []; for (let i = 0; i < h.length; i += 2) L.push([h[i], h[i + 1]]); return L.length ? L.map(([a, b], i) => `<li class="${i === L.length - 1 ? 'on' : ''}"><i>${i + 1}.</i><span>${pt(a)}</span><span>${b ? pt(b) : ''}</span></li>`).join('') : '<li class="vz">Nenhum lance ainda.</li>' };
     const semLista = matchMedia('(max-width:1180px),(max-height:500px)'), pintaLances = () => semLista.matches || R.querySelectorAll('.xz-lc').forEach(o => { o.innerHTML = listaLances(); o.scrollTop = o.scrollHeight; if (o._pg) o._pg() });
-    let selado = false; const nega = () => { const e = $('#xzS'); som('erro', .25); e.classList.remove('nega', 'nova'); void e.offsetWidth; e.classList.add('nega') };
+    let selado = false, fila = null;   // fila: a peça tocada enquanto a captura do outro ainda está em cena; é escolhida assim que a cena acaba
+    const nega = () => { const e = $('#xzS'); som('erro', .25); e.classList.remove('nega', 'nova'); void e.offsetWidth; e.classList.add('nega') };
     function solta(t, tom = '') { const p = document.createElement('p'); p.className = tom; p.textContent = t; $('#xzO').replaceChildren(p); depois(() => p.remove(), 1300) }
 
     /* ---- escolher e jogar ---- */
     function escolhe(s) { sel = s; alvos = s ? j.moves({ square: s, verbose: true }).reduce((L, m) => L.some(a => a.s === m.to) ? L : [...L, { s: m.to, cap: !!m.captured }], []) : []; rotula(); pede() }
     const posso = () => !demo && !caiu && !pend && !veredito && !esp && corre && !an && !acabou && !painel && j.turn() === minhas;
     function naCasa(s) {
-      if (!posso()) { if (!demo && corre && !acabou && !painel) { nega(); if (!an && !caiu && !esp && j.turn() !== minhas) ouve('Espere a sua vez') } return } ancora = s;
+      if (!posso()) { if (an && !demo && !caiu && !pend && !veredito && !esp && corre && !acabou && !painel && j.turn() === minhas) { const p = j.get(s); if (p && p.color === minhas) { fila = s; som('toque', .4) } return }   // quem já sabe a resposta não leva som de erro: o toque fica guardado
+        if (!demo && corre && !acabou && !painel) { nega(); if (!an && !caiu && !esp && j.turn() !== minhas) ouve('Espere a sua vez') } return } ancora = s;
       if (sel && alvos.some(a => a.s === s)) { const ms = j.moves({ square: sel, verbose: true }).filter(m => m.to === s); if (ms.some(m => m.promotion)) { som('toque', .5); return promove(ms) } return meu(ms[0]) }
       const p = j.get(s); if (p && p.color === minhas) { const novo = s === sel ? null : s; som(novo ? 'seleciona' : 'fecha', .45); escolhe(novo); if (novo && !alvos.length) { diz(`${NOME[p.type]} sem casa livre`); ouve(`${NOME[p.type]} sem casa livre`); depois(situa, 1200) } } else { if (sel) som('fecha', .35); escolhe(null) }
     }
@@ -209,8 +211,8 @@ ${demo ? `<section class="xz-jav" aria-live="polite"><i id="xzJ" aria-hidden="tr
       const a = sq(m.from), b = sq(m.to), L = Math.hypot(a.c - b.c, a.r - b.r), t0 = agora() / 1000, A = { id: u.id, de: m.from, pa: m.to, t0, vic, roq, promo: m.promotion, alto: u.t === 'n' ? 1.15 : .42 };
       if (calma()) return { ...A, vic, dur: .02, voo: .01, imp: .01, susto: 0, bate: .01, fica: .01, chega: .01, vai: .01 };
       if (!vic) { A.voo = .42 + L * .035; A.dur = A.voo + .16; return A }
-      if (u.t === 'q' || u.t === 'b' && L > 1.6) { A.longe = true; A.sai = .22; A.imp = .4 + L * .025; A.susto = .16; A.vai = A.imp + .3; A.chega = A.vai + .34; A.dur = A.chega + .12; return A }
-      A.cai = u.t === 'r' || u.t === 'k'; A.bate = (A.cai ? .5 : .4) + L * .03; A.susto = A.bate - .24; A.imp = A.bate + .02; A.fica = A.bate + .36; A.chega = A.fica + .2; A.dur = A.chega + .12; return A;
+      if (u.t === 'q' || u.t === 'b' && L > 1.6) { A.longe = true; A.sai = .22; A.imp = .4 + L * .025; A.susto = .16; A.vai = A.imp + .2; A.chega = A.vai + .28; A.dur = A.chega + .08; return A }
+      A.cai = u.t === 'r' || u.t === 'k'; A.bate = (A.cai ? .5 : .4) + L * .03; A.susto = A.bate - .24; A.imp = A.bate + .02; A.fica = A.bate + .24; A.chega = A.fica + .17; A.dur = A.chega + .08; return A;
     }
     /* o meu lance: aparece já e vai ao servidor; sem resposta, vai de novo (o número do lance impede que conte duas vezes) */
     function meu(m) { if (!posso()) return; pend = { from: m.from, to: m.to, promotion: m.promotion, seq: lans.length, voltas: 0 }; joga(m); rede.ja() }
@@ -229,7 +231,7 @@ ${demo ? `<section class="xz-jav" aria-live="polite"><i id="xzJ" aria-hidden="tr
       /* o relógio da partida usa setTimeout: com a aba escondida o desenho para, o jogo não */
       depois(() => {
         { const d = m.to.charCodeAt(0) - m.from.charCodeAt(0); if (d) u.f = Math.sign(d); else olha(u) } un = un.filter(x => !v || x.id !== v.id); u.s = m.to; if (m.promotion) { u.t = m.promotion; solta('Promoção', c === minhas ? '' : 'rubro'); som('raro', .5); if (!rapido) { poeFx(4, p.u + .5, p.v + .4, 0, .5, 1.6, { some: 1, cresce: 1, z: .3 }); poeFx(6, p.u + .5, p.v + .4, 0, .3, 2, { cresce: 1, z: .5 }) } } if (roq) un.find(x => x.id === roq.id).s = roq.pa; else if (!v) som('toque', .5, .8);
-        an = null; xeque = j.inCheck(); tremeAte = agora() / 1000 + .5; rotula(); placas(); pede(); { const rei = xeque && un.find(u => u.t === 'k' && u.c === j.turn()); zona = area([m.from, m.to, ...(vs ? [vs] : []), ...(rei ? [rei.s] : [])]) }
+        an = null; if (fila) { const s = fila; fila = null; depois(() => { if (posso() && !sel) naCasa(s) }, 0) } xeque = j.inCheck(); tremeAte = agora() / 1000 + .5; rotula(); placas(); pede(); { const rei = xeque && un.find(u => u.t === 'k' && u.c === j.turn()); zona = area([m.from, m.to, ...(vs ? [vs] : []), ...(rei ? [rei.s] : [])]) }
         ouve(`${demo ? nomeEx(c) : c === minhas ? 'Você' : op}: ${roq ? 'roque' : `${NOME[m.piece]}${m.captured ? ` captura ${NOME[m.captured]} em` : ' em'} ${m.to}`}${m.promotion ? `, vira ${NOME[m.promotion]}` : ''}.${j.isCheckmate() ? ' Xeque-mate.' : xeque ? ' Xeque.' : ''}${!demo && !j.isGameOver() && j.turn() === minhas ? ' Sua vez.' : ''}`);
         if (confere()) return demo || sinc(); if (xeque) { som('aviso', .7); solta('Xeque', c === minhas || demo ? '' : 'rubro'); if (!demo) voa('choque', true) } situa(); if (demo) { $('#xzM').setAttribute('aria-disabled', passoDemo >= DEMO.length - 1); return } if (esp) segue(); sinc();
       }, A.dur * 1000 + 20);

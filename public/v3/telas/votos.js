@@ -241,7 +241,7 @@
 </div>`, 'aviso dossie', 'dsT', (j, fecha) => {
           const B = j.querySelector('#dsB'); if (B) { B.style.setProperty('--li', Math.min(6, Math.ceil(c.brief.length / (cel.matches ? 40 : 66)) + (c.brief.match(/\n/g) || []).length)); j._limpa = CD.leitor(B, c.brief.split(/\n+/).map(p => `<p>${p}</p>`).join(''), 'Briefing do Dealer') }
           j.querySelector('#dsOk').onclick = () => fecha(); const fs = [...j.querySelectorAll('.dossie-f>div')]; if (fs.length % 2) fs[fs.length - 1].classList.add('largo');
-          if (c.res) depois(() => { if (j.isConnected) SOM.tocar(c.res === 'eliminado' ? 'erro' : 'premio', .7) }, 640);
+          if (c.res) depois(() => { if (j.isConnected) c.res === 'eliminado' ? SOM.tocar('desce', .9, .62) : SOM.tocar('premio', .7) }, 640);   // eliminado não soa como botão recusado: é a queda, lenta e grave
         }, volta);
       }
 

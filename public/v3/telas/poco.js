@@ -192,11 +192,13 @@
           for (let f = falta; f > 0 && !L.erro; f -= 5) { const v = await faz({ action: 'moeda.varias', moeda: k, vezes: Math.min(5, f) }); if (v.ok) { L.lista.push(...v.resultados); L.erro = v.erro ?? null } else L.erro = v.rede ? `${v.erro} Parte das moedas pode ter saído: confira o inventário.` : v.erro } }
         return L;
       }
+      // cada raridade sobe um degrau no som, com os arquivos de sempre: o ouvido sabe o que veio antes de ler
+      const somRaridade = n => { SOM.tocar(n >= 2 ? 'raro' : 'salto', .8, n === 5 ? .84 : 1); if (n === 1) depois(() => SOM.tocar('acerto', .45), 110); if (n === 3) depois(() => SOM.tocar('sobe', .5), 140); if (n >= 4) depois(() => SOM.tocar('premio', .9), 240); if (n === 5) depois(() => SOM.tocar('brilho', .7), 520) };
       const nomeDe = r => r.nome + (r.qtd > 1 ? ` ×${r.qtd}` : ''), nivel = r => r.lixo ? -1 : ['comum', 'incomum', 'raro', 'epico', 'lendario', 'arcano'].indexOf(r.raridade);
       const avisa = L => SIS.toast(L.lista.length > 1 ? `Do fundo do Poço: <strong>${L.lista.length} achados</strong>` : `Do fundo do Poço: <strong>${nomeDe(L.lista[0])}</strong>`);
       async function desce(t) {
         fase = 'descendo'; ocupado = true; pedido++; SIS.segura = true; pintaBotao(); rot.textContent = t ? 'Descendo…' : 'Subindo…'; btn.setAttribute('aria-disabled', 'true'); if (!t) diz('O balde sobe pela corrente…');
-        if (t) SOM.tocar('desce'); abismo.classList.remove('subindo', 'lixo', 'cheio'); abismo.classList.add('desce');
+        SOM.prepara?.('raro', 'salto', 'acerto', 'sobe', 'premio', 'brilho'); if (t) SOM.tocar('desce'); abismo.classList.remove('subindo', 'lixo', 'cheio'); abismo.classList.add('desce');
         const comecou = performance.now(); let abre; const portao = new Promise(ok => { abre = ok }); const idMin = depois(() => abre(), !t ? 300 : calmo() ? 450 : 1500); let tocou = !t; const idToca = depois(() => toca(), calmo() ? 150 : 1100);   // sem toques, o balde já está no fundo: só sobe
         const toca = () => { if (tocou || !vivo) return; tocou = true; abismo.classList.add('toca'); SOM.tocar('toque', .5, .7); depois(() => abismo.classList.remove('toca'), 800) };
         pular = () => { if (performance.now() - comecou > 600) { clearTimeout(idMin); abre() } }; depois(() => { if (t && fase === 'descendo' && pular) { rot.textContent = 'Puxar o balde'; btn.removeAttribute('aria-disabled') } }, 600);
@@ -208,7 +210,7 @@
         pular = null; clearTimeout(idToca); toca(); const m = L.lista.reduce((a, b) => nivel(b) > nivel(a) ? b : a); abismo.style.setProperty('--rc', corDe(m)); abismo.dataset.nivel = Math.max(0, nivel(m)); abismo.classList.toggle('lixo', m.lixo);
         abismo.classList.remove('desce'); abismo.classList.add('subindo'); if (!m.lixo) SOM.tocar('sobe', .5); rot.textContent = 'Subindo…'; btn.setAttribute('aria-disabled', 'true');
         await espera(calmo() ? 150 : 1300); if (!vivo) return;
-        if (m.img && !m.lixo) { const b = el.querySelector('.corda .balde').getBoundingClientRect(), a = abismo.getBoundingClientRect(); sobe.style.setProperty('--rc', corDe(m)); sobe.style.left = (b.left + b.width / 2 - a.left) + 'px'; sobe.style.top = (b.top + b.height * .12 - a.top) + 'px'; sobe.innerHTML = `<img src="${grande(m.img)}" alt="">`; sobe.classList.remove('vem'); void sobe.offsetWidth; sobe.classList.add('vem'); SOM.tocar(nivel(m) >= 2 ? 'raro' : 'salto', .8) }
+        if (m.img && !m.lixo) { const b = el.querySelector('.corda .balde').getBoundingClientRect(), a = abismo.getBoundingClientRect(); sobe.style.setProperty('--rc', corDe(m)); sobe.style.left = (b.left + b.width / 2 - a.left) + 'px'; sobe.style.top = (b.top + b.height * .12 - a.top) + 'px'; sobe.innerHTML = `<img src="${grande(m.img)}" alt="">`; sobe.classList.remove('vem'); void sobe.offsetWidth; sobe.classList.add('vem'); somRaridade(nivel(m)) }
         await espera(m.img && !m.lixo && !calmo() ? 750 : 200); if (!vivo) return; abismo.classList.remove('subindo');
         achado = null; L.varias ? varias(L) : resultado(L.lista[0]);
       }

@@ -109,7 +109,7 @@
     // o #toasts já anuncia (aria-live); o aviso de perigo usa alert para furar a fila
     const t = document.createElement('div'); t.className = 'notif' + (tom === 'perigo' ? ' perigo' : ''); if (tom === 'perigo') t.setAttribute('role', 'alert');
     t.innerHTML = `<span class="borda" aria-hidden="true"></span><button type="button" class="abre-n"><span class="orbe" aria-hidden="true">${icone(app)}</span><span class="txt"><span class="meta"><span class="k">Notificação do Sistema</span><span class="app">${NOME[app] || ''}</span></span><strong>${esp(titulo)}</strong>${corpo ? `<span class="corpo">${esp(corpo)}</span>` : ''}</span></button><button type="button" class="x" aria-label="Dispensar aviso"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><span class="tempo-n" aria-hidden="true"></span>`;
-    box.append(t); SOM.tocar(tom === 'perigo' ? 'erro' : 'aviso', .7);
+    box.append(t); tom === 'perigo' ? SOM.tocar('aviso', .8, .6) : SOM.tocar('aviso', .7);   // perigo é o aviso mais grave, não o bip de botão recusado
     let tm = setTimeout(sai, TOAST_MS), resta = TOAST_MS, ini = Date.now(), parado = false;
     // o tempo pausa com o mouse, o foco ou a aba escondida (o aviso não some sem ninguém ver)
     const pausa = () => { if (parado) return; parado = true; clearTimeout(tm); resta -= Date.now() - ini; t.classList.add('pausa') };

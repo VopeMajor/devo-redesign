@@ -210,7 +210,7 @@ window.TORRE = (() => {
 
   let ruidoV = null;
   function crepita() {   // a vela estala de vez em quando; o volume cai com a distância do avatar ao candelabro
-    if (!window.SOM || !SOM.ligado || !QUARTO.P) return; const ac = SOM.ctx(false); if (!ac || ac.state !== 'running') return;
+    if (!SOM.ligado || !QUARTO.P) return; const ac = SOM.ctx(false); if (!ac || ac.state !== 'running') return;
     const d = Math.hypot(QUARTO.P.x - 48, QUARTO.P.y - 196), vol = .05 * Math.max(0, 1 - d / 260); if (vol < .004) return;
     if (!ruidoV) { const n = ac.sampleRate * .03 | 0; ruidoV = ac.createBuffer(1, n, ac.sampleRate); const dd = ruidoV.getChannelData(0); for (let i = 0; i < n; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6) }
     const s = ac.createBufferSource(), f = ac.createBiquadFilter(), gg = ac.createGain(); s.buffer = ruidoV; f.type = 'bandpass'; f.frequency.value = 2400 + Math.random() * 1800; f.Q.value = 2; gg.gain.value = vol;

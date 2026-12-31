@@ -53,19 +53,24 @@
     const BASICO = ['passa', 'toque', 'abre', 'fecha', 'troca', 'aviso', 'confirma', 'premio'], indo = {};
     function pega(k) { const a = ctx(false); if (!a || !ARQ[k]) return Promise.resolve(); return indo[k] ||= fetch(BASE + ARQ[k]).then(r => r.arrayBuffer()).then(b => new Promise(ok => a.decodeAudioData(b, d => { buf[k] = d; ok() }, () => ok()))).catch(() => { delete indo[k] }) }
     function carrega() { return carregando ||= Promise.all(BASICO.map(pega)) }
+    // cada arquivo veio de um lugar e com uma força: a tabela nivela todos (medidos em 30/12), para fechar uma janela não soar mais alto que um prêmio
+    const GANHO = { link: .36, brilho: .4, fecha: .4, desce: .45, abre: .7, confirma: .7, baralho: .9, rolar: .9, troca: .9, seleciona: .9, erro: 1.4, premio: 1.6, aviso: 1.6, raro: 1.8, acerto: 2, sobe: 2, salto: 2 };
     function tocar(nome, vol = 1, taxa = 1) {
       if (!ligado || performance.now() < mudo) return; const a = ctx(); if (!a) return; carrega();
       const b = buf[nome]; if (!b) { const t = performance.now(); pega(nome).then(() => { if (buf[nome] && performance.now() - t < 500) tocar(nome, vol, taxa) }); return }
-      const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.playbackRate.value = taxa; g.gain.value = vol * (calmo.matches ? .6 : 1) * .8; s.connect(g).connect(a.destination); s.start();
+      const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.playbackRate.value = taxa; g.gain.value = vol * (GANHO[nome] || 1) * (calmo.matches ? .6 : 1) * .8; s.connect(g).connect(a.destination); s.start();
     }
     // o ambiente: um zumbido de cristal em laço, baixinho (desligado por padrão)
-    let amb = null;
-    function ambiente(on) { const a = ctx(); if (!a) return; if (amb) { amb.g.gain.setTargetAtTime(0, a.currentTime, .4); const v = amb; setTimeout(() => { try { v.s.stop() } catch {} }, 1500); amb = null } if (!on) return;
-      (buf.ambiente ? Promise.resolve() : fetch(BASE + ARQ.ambiente).then(r => r.arrayBuffer()).then(b => new Promise(ok => a.decodeAudioData(b, d => { buf.ambiente = d; ok() }, ok))).catch(() => {})).then(() => { const b = buf.ambiente || null; if (!b) return; const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g).connect(a.destination); s.start(); g.gain.setTargetAtTime(.16, a.currentTime, .8); amb = { s, g } }) }
+    let amb = null, querAmb = false; const tapado = () => document.hidden || document.documentElement.classList.contains('coberto');
+    function ambiente(on, manter) { if (!manter) querAmb = !!on; if (on && tapado()) on = false; const a = ctx(!!on); if (!a) return; if (amb && on) return; if (amb) { amb.g.gain.setTargetAtTime(0, a.currentTime, .4); const v = amb; setTimeout(() => { try { v.s.stop() } catch {} }, 1500); amb = null } if (!on) return;
+      (buf.ambiente ? Promise.resolve() : fetch(BASE + ARQ.ambiente).then(r => r.arrayBuffer()).then(b => new Promise(ok => a.decodeAudioData(b, d => { buf.ambiente = d; ok() }, ok))).catch(() => {})).then(() => { const b = buf.ambiente || null; if (!b) return; const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g).connect(a.destination); if (amb || !querAmb || tapado()) return; s.start(); g.gain.setTargetAtTime(.16, a.currentTime, .8); amb = { s, g } }) }
+    // aba escondida ou tela bloqueada: o som para de vez (antes o zumbido seguia no bolso). Com a Casa, a Igreja ou as Torres por cima, o ambiente deste quadro cala e fica só o do lugar
+    const reve = () => { if (!ac) return; if (document.hidden) { ambiente(false, true); try { ac.suspend() } catch {} } else { if (ligado && ac.state === 'suspended') try { ac.resume() } catch {} ambiente(ligado && querAmb, true) } };
+    document.addEventListener('visibilitychange', reve); new MutationObserver(reve).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     ARQ.ambiente = 'ambiente.wav';
     const destrava = () => { if (ligado) { ctx(); carrega(); if (PONTE.ambienteEntra()) ambiente(true) } };
     addEventListener('pointerdown', destrava, { once: true, capture: true }); addEventListener('keydown', destrava, { once: true, capture: true });
-    return { tocar, carrega, ambiente, ctx, cala(ms) { mudo = performance.now() + ms }, poe(v) { if (v === ligado) return; ligado = v; if (!v) ambiente(false) }, get ligado() { return ligado }, set ligado(v) { ligado = v; PONTE.som(v); if (v) { ctx(); carrega() } ambiente(v && PONTE.d.ambiente === 'ligado') } };
+    return { tocar, carrega, ambiente, ctx, prepara(...ks) { if (ligado && ac) ks.forEach(pega) }, cala(ms) { mudo = performance.now() + ms }, poe(v) { if (v === ligado) return; ligado = v; if (!v) ambiente(false) }, get ligado() { return ligado }, set ligado(v) { ligado = v; PONTE.som(v); if (v) { ctx(); carrega() } ambiente(v && PONTE.d.ambiente === 'ligado') } };
   })();
   // contorno de foco só para quem está usando o teclado (html.tecla): com o dedo ou o mouse, abrir uma janela não acende nada
   document.addEventListener('keydown', e => { if (!e.metaKey && !e.ctrlKey && !e.altKey) document.documentElement.classList.add('tecla') }, true); document.addEventListener('pointerdown', () => document.documentElement.classList.remove('tecla'), true);

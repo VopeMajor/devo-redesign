@@ -7,13 +7,13 @@
 
   /* ---------- som: os mesmos arquivos do Sistema ---------- */
   const SOM = (() => {
-    const ARQ = ['toque', 'abre', 'fecha', 'troca', 'aviso', 'confirma', 'premio', 'desce'], MP3 = { raro: 'powerUp7', salto: 'phaseJump3' }, BASE = new URL('../sons/', document.currentScript.src).href, buf = {}, indo = {}; let ac = null;
+    const GANHO = { fecha: .4, desce: .45, abre: .7, confirma: .7, troca: .9, premio: 1.6, aviso: 1.6, raro: 1.8, salto: 2 }, ARQ = ['toque', 'abre', 'fecha', 'troca', 'aviso', 'confirma', 'premio', 'desce'], MP3 = { raro: 'powerUp7', salto: 'phaseJump3' }, BASE = new URL('../sons/', document.currentScript.src).href, buf = {}, indo = {}; let ac = null;
     const ctx = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)() } catch { return null } } if (ac.state === 'suspended') ac.resume(); return ac };
     const pega = k => { const a = ctx(); return a ? indo[k] ||= fetch(BASE + (MP3[k] ? MP3[k] + '.mp3' : k + '.wav')).then(r => r.arrayBuffer()).then(b => a.decodeAudioData(b)).then(b => { buf[k] = b }).catch(() => { delete indo[k] }) : Promise.resolve() };
     const acorda = () => { if (S.ligado) { ctx(); ARQ.forEach(pega) } };
     ['pointerdown', 'keydown'].forEach(n => addEventListener(n, acorda, { once: true, capture: true }));
     document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : S.ligado && ac.resume() });
-    const S = { ligado: !!(D && D.som), ctx, tocar(nome, vol = 1, taxa = 1) { if (!S.ligado) return; const a = ctx(); if (!a) return; const b = buf[nome]; if (!b) { const t = performance.now(); pega(nome).then(() => { if (buf[nome] && performance.now() - t < 500) S.tocar(nome, vol, taxa) }); return } const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.playbackRate.value = taxa; g.gain.value = vol * (calmo.matches ? .6 : 1) * .8; s.connect(g).connect(a.destination); s.start() } };
+    const S = { ligado: !!(D && D.som), ctx, tocar(nome, vol = 1, taxa = 1) { if (!S.ligado) return; const a = ctx(); if (!a) return; const b = buf[nome]; if (!b) { const t = performance.now(); pega(nome).then(() => { if (buf[nome] && performance.now() - t < 500) S.tocar(nome, vol, taxa) }); return } const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.playbackRate.value = taxa; g.gain.value = vol * (GANHO[nome] || 1) * (calmo.matches ? .6 : 1) * .8; s.connect(g).connect(a.destination); s.start() } };
     return S;
   })();
 
