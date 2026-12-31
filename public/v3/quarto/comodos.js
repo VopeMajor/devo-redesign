@@ -113,7 +113,7 @@
         }
       },
       // a luz no personagem: sempre um pouco de vela, mais quente perto da parede das velas; escurece descendo a escada
-      luz(x, y) { return { quente: .10 + .06 * Math.max(0, Math.min(1, (215 - y) / 40)), escuro: x > 426 && x < 484 && y > 270 ? Math.min(.85, (y - 270) / 60) : 0 } },
+      luz(x, y) { return { vela: 1, quente: .10 + .06 * Math.max(0, Math.min(1, (215 - y) / 40)), escuro: x > 426 && x < 484 && y > 270 ? Math.min(.85, (y - 270) / 60) : 0 } },
       sombra: (FD, i) => tapeteVinho(FD, i) ? 'rgb(100,80,80)' : 'rgb(130,115,110)',
     };
   }

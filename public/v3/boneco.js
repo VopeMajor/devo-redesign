@@ -18,16 +18,27 @@ window.BONECO = (() => {
     return META;
   }
   const img = src => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src });
+  /* os passos (31/12): pernas e braços que alternam, por roupa, sem cabeça. Entram uma vez por folha, embaixo do cabelo de cada corte.
+     corpo_<roupa>_c: 128 + classe onde o corpo novo manda (8 sapato, 16 barra da calça: até onde a tinta da roupa vai). Fontes: prova-sistema/animacao/andar/jogador.py */
+  const corpos = new Map();
+  function corpo(roupa) {
+    if (!corpos.has(roupa)) corpos.set(roupa, Promise.all(['', '_c'].map(t => img(`${RAIZ}corpo_${roupa}${t}.webp`))).then(L => L.map(i => {
+      const cv = document.createElement('canvas'); cv.width = i.width; cv.height = i.height; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); return g.getImageData(0, 0, i.width, i.height).data;
+    })).catch(() => { corpos.delete(roupa); return null }));   // sem os passos novos, a folha vale como veio
+    return corpos.get(roupa);
+  }
   const nome = ap => `${ap.corte}_${ap.rosto}_${ap.barba}_${ap.roupa}`;
   function folha(ap) {
     const n = nome(ap);
-    if (!folhas.has(n)) { const p = Promise.all([img(RAIZ + n + '.webp'), img(RAIZ + n + '_c.webp')]).then(([a, c]) => {
+    if (!folhas.has(n)) { const p = Promise.all([img(RAIZ + n + '.webp'), img(RAIZ + n + '_c.webp'), corpo(ap.roupa)]).then(([a, c, B]) => {
       const cv = document.createElement('canvas'); cv.width = a.width; cv.height = a.height;
       const g = cv.getContext('2d', { willReadFrequently: true });
       g.drawImage(a, 0, 0); const A = g.getImageData(0, 0, a.width, a.height).data;
       g.clearRect(0, 0, a.width, a.height); g.drawImage(c, 0, 0); const C4 = g.getImageData(0, 0, a.width, a.height).data;
       const C = new Uint8Array(a.width * a.height); for (let i = 0; i < C.length; i++) C[i] = C4[i * 4];   // as classes: 1 byte por pixel
-      return { w: a.width, h: a.height, A, C };
+      const N = new Uint8Array(C.length);   // onde o corpo é novo: as tabelas de pixels exatos não valem ali
+      if (B) for (let i = 0; i < C.length; i++) { const k = B[1][i * 4]; if (k < 128 || (C[i] & 2)) continue; N[i] = 1; C[i] = k & 31; for (let q = i * 4, z = q + 4; q < z; q++) A[q] = B[0][q] }
+      return { w: a.width, h: a.height, A, C, N };
     }); folhas.set(n, p); p.catch(() => folhas.delete(n)) }   // falhou: a próxima vez baixa de novo
     const f = folhas.get(n); folhas.delete(n); folhas.set(n, f);   // a mais usada vai para o fim
     while (folhas.size > 6) folhas.delete(folhas.keys().next().value);   // no máximo 6 folhas decodificadas (~1,2 MB cada)
@@ -65,7 +76,7 @@ window.BONECO = (() => {
       o[i] = v >> 16; o[i + 1] = (v >> 8) & 255; o[i + 2] = v & 255;
     }
     // os pixels exatos (pele e cor com o olho base), depois o que o olho muda, depois os detalhes do rosto
-    const B = META.base, poe = (gi, v) => { const j = quadro ? g2o(gi) : gi * 4; if (j < 0) return; o[j] = v >> 16; o[j + 1] = (v >> 8) & 255; o[j + 2] = v & 255 };
+    const B = META.base, poe = (gi, v) => { if (F.N[gi]) return; const j = quadro ? g2o(gi) : gi * 4; if (j < 0) return; o[j] = v >> 16; o[j + 1] = (v >> 8) & 255; o[j + 2] = v & 255 };
     const aplica = L => { if (L) for (const E of L) { const v = E[0]; let gi = 0; for (let i = 1; i < E.length; i++) { if (E[i] < 0) { const d = E[i + 1]; for (let k = E[i]; k < 0; k++) poe(gi += d, v); i++ } else poe(gi += E[i], v) } } };
     aplica(X[`${ap.pele}|${ap.cor}|${B.olhos}`]);
     if (ap.olhos !== B.olhos) aplica(X[`${B.pele}|${B.cor}|${ap.olhos}`]);
@@ -106,8 +117,8 @@ window.BONECO = (() => {
     const poe = (x, y, v) => { const i = at(x, y); o[i] = v >> 16; o[i + 1] = (v >> 8) & 255; o[i + 2] = v & 255 };
     if (ap.tinta) {   // só o tecido escuro (e o colete do Social): laço, botões, camisa, pele e sapato ficam
       const T = K.tintas[ap.tinta], social = ap.roupa === 'social', G = [10, 42, 66, 104];
-      for (let y = Math.max(0, 45 + dy); y <= 84 + dy && y < H; y++) for (let x = 0; x < W; x++) {
-        const i = at(x, y); if (!o[i + 3] || (cl(x, y) & 3)) continue;
+      for (let y = Math.max(0, 45 + dy); y < H; y++) for (let x = 0; x < W; x++) {
+        const i = at(x, y); if (!o[i + 3] || (cl(x, y) & 11) || (y > 84 + dy && !(cl(x, y) & 16))) continue;
         const R = o[i], V = o[i + 1], B = o[i + 2], mn = Math.min(R, V, B); let mx = Math.max(R, V, B);
         const colete = social && R > V + 22 && R < 128 && V < 62 && B < 74 && y - dy >= 48; if (social && y - dy < 66 && mx > 84) mx = 255;
         if (!colete && !(mx < 120 && mx - mn < 34)) continue;

@@ -1,7 +1,7 @@
 /* DEVO v3 · ANIMA — um motor só para todos os personagens.
    Toda folha tem o mesmo formato: 8 colunas × 4 linhas de 80×96.
    Linhas: 0 frente, 1 esquerda, 2 direita, 3 costas.
-   Colunas: 0–3 andar, 4 parado, 5 boca aberta, 6 olhos fechados, 7 olhos fechados + boca aberta.
+   Colunas: 0–3 andar (contato, passagem, contato, passagem; `contato` diz em qual coluna está o primeiro: 0 nos NPCs, 1 no jogador), 4 parado, 5 boca aberta, 6 olhos fechados, 7 olhos fechados + boca aberta.
    Os tempos e as curvas são os mesmos para todos (TEMPO); cada personagem só muda a "personalidade" (perso),
    que multiplica esses tempos. Personagem novo = uma configuração: { folha, cintura, perso }.
    Só usa quadros que existem na folha: nada de girar, esticar ou balançar a imagem. */
@@ -27,14 +27,14 @@ window.ANIMA = (() => {
      rosto = [centro x, topo] da cabeça no quadro parado de frente (para retratos); perso multiplica os tempos */
   const aqui = document.currentScript ? document.currentScript.src : location.href;
   const ELENCO = {
-    jogador: { nome: 'Você', cintura: 68, rosto: [41, 12], perso: {} },   // a folha vem do BONECO (aparência do espelho)
-    galo: { nome: 'Galo', folha: '/v3/npc/galo-2.webp', cintura: 64, rosto: [40, 4], perso: { andar: .88, piscar: 1.35, respira: 1.2, fala: 1.2 } },
-    herdeiro: { nome: 'Herdeiro', folha: '/v3/npc/herdeiro.webp', cintura: 64, rosto: [40, 5], perso: { andar: .9, piscar: 1.5, respira: 1.3, fala: 1.05 } },
-    erick: { nome: 'Erick Zorak', folha: '/v3/npc/erick.webp', cintura: 62, rosto: [40, 1], perso: { andar: .8, piscar: 1.6, respira: 1.4, fala: 1.05 } },
-    rato: { nome: 'Rato', folha: '/v3/npc/rato.webp', cintura: 64, rosto: [42, 3], perso: { piscar: .8, fala: .85 } },
-    javali: { nome: 'Javali', folha: '/v3/npc/javali-2.webp', cintura: 62, rosto: [38, 4], perso: { andar: .92, piscar: 1.2, respira: 1.25, fala: .95 } },
-    simon: { nome: 'Simon', folha: '/v3/npc/simon-2.webp', cintura: 68, rosto: [41, 15], perso: { andar: 1.12, piscar: .9, respira: .95, fala: .82 } },
-    coruja: { nome: 'Coruja', folha: '/v3/npc/coruja.webp', cintura: 66, rosto: [40, 10], perso: { piscar: 1.5, respira: 1.15 } },
+    jogador: { nome: 'Você', contato: 1, cintura: 68, rosto: [41, 12], perso: {} },   // a folha vem do BONECO (aparência do espelho)
+    galo: { nome: 'Galo', folha: '/v3/npc/galo-3.webp', cintura: 64, rosto: [40, 4], perso: { andar: .88, piscar: 1.35, respira: 1.2, fala: 1.2 } },
+    herdeiro: { nome: 'Herdeiro', folha: '/v3/npc/herdeiro-2.webp', cintura: 64, rosto: [40, 5], perso: { andar: .9, piscar: 1.5, respira: 1.3, fala: 1.05 } },
+    erick: { nome: 'Erick Zorak', folha: '/v3/npc/erick-2.webp', cintura: 62, rosto: [40, 1], perso: { andar: .8, piscar: 1.6, respira: 1.4, fala: 1.05 } },
+    rato: { nome: 'Rato', folha: '/v3/npc/rato-2.webp', cintura: 64, rosto: [42, 3], perso: { piscar: .8, fala: .85 } },
+    javali: { nome: 'Javali', folha: '/v3/npc/javali-3.webp', cintura: 62, rosto: [38, 4], perso: { andar: .92, piscar: 1.2, respira: 1.25, fala: .95 } },
+    simon: { nome: 'Simon', folha: '/v3/npc/simon-3.webp', cintura: 68, rosto: [41, 15], perso: { andar: 1.12, piscar: .9, respira: .95, fala: .82 } },
+    coruja: { nome: 'Coruja', folha: '/v3/npc/coruja-2.webp', cintura: 66, rosto: [40, 10], perso: { piscar: 1.5, respira: 1.15 } },
   };
   const aleat = (a, b) => a + Math.random() * (b - a);
   const agoraMs = () => performance.now();
@@ -64,7 +64,7 @@ window.ANIMA = (() => {
   function ator(cfg) {
     const p = { andar: 1, piscar: 1, respira: 1, fala: 1, ...(cfg.perso || {}) };
     const a = {
-      nome: cfg.nome || '', folha: cfg.folha, cintura: cfg.cintura ?? 64, perso: p, sombra: cfg.sombra ?? true,
+      nome: cfg.nome || '', folha: cfg.folha, cintura: cfg.cintura ?? 64, contato: cfg.contato ?? 0, perso: p, sombra: cfg.sombra ?? true,
       x: cfg.x ?? 0, y: cfg.y ?? 0, dir: cfg.dir ?? 0, dirParado: cfg.dir ?? 0,
       vel: 0, mx: 0, my: 0, dist: 0, rota: null, vira: null, chegou: null, movido: false,
       fala: null, falaI: 0, falaT: 0, falaFim: null, aoMostrar: null,
@@ -107,6 +107,8 @@ window.ANIMA = (() => {
   // a direção do quadro sai do eixo que mais anda: 0 frente (descendo), 3 costas (subindo), 1 esquerda, 2 direita
   const dirDe = (dx, dy) => Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
 
+  /* em que quadro do passo ele está: 0 e 2 são o pé tocando o chão (o som cai aí), 1 e 3 a passagem */
+  const pisada = a => Math.floor(a.dist / TEMPO.passo) % 4;
   /* avança o tempo de um personagem; devolve true se o quadro mudou. vivo = false: fora da tela (só a lógica anda) */
   function atualiza(a, dt, t, vivo = true) {
     const p = a.perso, calmo = reduz.matches || !vivo;
@@ -158,7 +160,10 @@ window.ANIMA = (() => {
       const ciclo = TEMPO.respira * p.respira, f = ((t + a.respOff) % ciclo) / ciclo;   // pelo relógio: não depende do laço estar acordado
       r = f > .5 && f < .9 ? 1 : 0;
     }
-    a.col = andando ? Math.floor(a.dist / TEMPO.passo) % 4 : boca ? (olhos ? 7 : 5) : (olhos ? 6 : 4);
+    // andar: o primeiro quadro já é o passo (contato); no contato o peso cai: tronco e cabeça 1 px abaixo, pés no chão
+    const pisa = pisada(a);
+    if (andando && !calmo && pisa % 2 === 0) r = 1;
+    a.col = andando ? (pisa + a.contato) % 4 : boca ? (olhos ? 7 : 5) : (olhos ? 6 : 4);
     a.r = r;
     const k = `${a.dir}|${a.col}|${r}|${Math.round(a.x)}|${Math.round(a.y)}`;
     if (k === a.chave) return false;
@@ -167,7 +172,7 @@ window.ANIMA = (() => {
 
   /* o quadro atual: de onde recortar na folha e onde pôr (x = centro dos pés, y = chão) */
   function quadro(a) { return { sx: a.col * W, sy: a.dir * H, X: Math.round(a.x) - W / 2, Y: Math.round(a.y) - PE, r: a.r, c: a.cintura } }
-  /* recorta o quadro atual da folha e põe com o canto em (X, Y). Respirar: tronco e cabeça 1 px abaixo, pés parados
+  /* recorta o quadro atual da folha e põe com o canto em (X, Y). Respirar e pisar: tronco e cabeça 1 px abaixo, pés parados
      (a figura é cortada na cintura) */
   function recorta(g, a, X, Y, folha = a.folha) {
     if (!folha) return;
@@ -275,5 +280,5 @@ window.ANIMA = (() => {
     return imagens.get(src);
   }
 
-  return { acorda: liga, W, H, PE, TEMPO, ELENCO, roteiro, ator, atualiza, quadro, recorta, desenha, palco, relogio, folha, get calmo() { return reduz.matches } };
+  return { acorda: liga, W, H, PE, TEMPO, ELENCO, roteiro, ator, atualiza, pisada, quadro, recorta, desenha, palco, relogio, folha, get calmo() { return reduz.matches } };
 })();

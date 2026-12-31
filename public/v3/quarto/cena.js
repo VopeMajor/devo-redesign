@@ -118,7 +118,7 @@
   /* ---------- o jogador ---------- */
   const P = { x: 0, y: 0, r: 0, vel: 0, anda: false, rota: null, depois: null, auto: false };
   // os quadros (passo, piscar, respirar) vêm do motor único, com os mesmos tempos de todo personagem do jogo
-  const J = ANIMA.ator({ nome: 'Você', cintura: 68, sombra: false, x: 0, y: 0, dir: 0 });
+  const J = ANIMA.ator({ nome: 'Você', contato: 1, cintura: 68, sombra: false, x: 0, y: 0, dir: 0 });
   let FOLHA = null, ALTA = null, PES = [94, 94, 94, 94], versaoFolha = 0, quadroAnt = '';
   async function vestir() {
     // valores que não existem no catálogo voltam ao padrão
@@ -126,9 +126,9 @@
       const L = M.camadas, vale = { olhar: L.rosto, olho2: M.olhos, cor2: M.cores, tinta: L.tintas, mecha: { pontas: 1, raiz: 1, metade: 1, frente: 1 }, altura: { baixa: 1, media: 1 }, sobr: RETRATO.SOBR }; for (const k in vale) if (EU.ap[k] != null && !Object.hasOwn(vale[k], EU.ap[k])) delete EU.ap[k];
       if (EU.ap.mecha && !EU.ap.cor2) delete EU.ap.mecha; if (EU.ap.acess) { EU.ap.acess = EU.ap.acess.filter(x => Object.hasOwn(L.acess, x)); if (!EU.ap.acess.length) delete EU.ap.acess } } catch {}
     // aparência guardada que não existe mais (ou folha que não carrega): volta para a padrão, o jogo não fica preso
-    let c; try { c = await BONECO.canvas(EU.ap, true) } catch { EU.ap = { ...BONECO.PADRAO }; c = await BONECO.canvas(EU.ap, true) }
-    ALTA = EU.ap.altura ? await BONECO.canvas({ ...EU.ap, altura: undefined }, true).catch(() => c) : c;   // as quedas montam o corpo pelas medidas da estatura alta
-    PES = pes(c);
+    let c; try { c = await BONECO.canvas(EU.ap) } catch { EU.ap = { ...BONECO.PADRAO }; c = await BONECO.canvas(EU.ap) }   // na cor neutra: a vela é do lugar (vela, em luz())
+    ALTA = EU.ap.altura ? await BONECO.canvas({ ...EU.ap, altura: undefined }).catch(() => c) : c;   // as quedas montam o corpo pelas medidas da estatura alta
+    PES = pes(c); J.chao = chao(c, PES);
     ANIMA.ELENCO.jogador.rosto = [41, 12 + BONECO.desce(EU.ap)];
     FOLHA = c; J.folha = c; J.chave = ''; versaoFolha++;
     (window.requestIdleCallback || (f => setTimeout(f, 900)))(() => RETRATO.de(EU.ap, PONTE.d.genero));   // o seu desenho fica pronto antes da primeira conversa
@@ -141,6 +141,15 @@
     for (let v = 0; v < 4; v++) { const d = x.getImageData(320, v * 96, 80, 96).data; let b = 0; for (let y = 0; y < 96; y++) for (let i = 0; i < 80; i++) if (d[(y * 80 + i) * 4 + 3]) b = y; r[v] = b }
     return r;
   }
+  // onde os pés pisam em cada quadro: [centro, meia largura, trechos que tocam o chão]. Medido uma vez por folha; a sombra segue isto
+  function chao(c, pe) {
+    let x = c.getContext && c.getContext('2d'); if (!x) { const t = document.createElement('canvas'); t.width = c.width; t.height = c.height; x = t.getContext('2d'); x.drawImage(c, 0, 0) }
+    return pe.map((b, v) => Array.from({ length: 8 }, (_, col) => {
+      const d = x.getImageData(col * 80, v * 96, 80, 96).data, tem = (i, y0) => { for (let y = y0; y <= b; y++) if (d[(y * 80 + i) * 4 + 3]) return true; return false };
+      let x0 = 80, x1 = 0; const T = []; for (let i = 0; i < 80; i++) { if (tem(i, b - 7)) { x0 = Math.min(x0, i); x1 = i + 1 } if (tem(i, b - 1)) { const u = T[T.length - 1]; if (u && i - u[1] < 3) u[1] = i + 1; else T.push([i, i + 1]) } }
+      return x1 ? [(x0 + x1) / 2 - 40, Math.max(11, (x1 - x0) / 2 + 2), T.map(([p, q]) => [(p + q) / 2 - 40, (q - p) / 2 + 1])] : [0, 11, []];
+    }));
+  }
   const tmp = document.createElement('canvas'); tmp.width = 112; tmp.height = 96; const tg = tmp.getContext('2d');
 
   /* ---------- quem está de visita (o Galo ou o Simon na sala), com a folha do elenco ---------- */
@@ -152,7 +161,7 @@
       const a = ANIMA.ator({ nome: E.nome, cintura: E.cintura, perso: E.perso, sombra: false, x: f.x, y: f.y, dir: f.dir });
       NPC[id] = { ator: a, ficha: f, folha: null, pes: [94, 94, 94, 94], alfa: f.oculto ? 0 : 1, ...(f.oculto ? { oculto: true, alfaAlvo: 0 } : {}) };
       // sem a folha, ninguém de visita (e o lugar dele fica livre)
-      ANIMA.folha(E.folha).then(fl => { if (!NPC[id] || NPC[id].ator !== a) return; NPC[id].folha = fl; NPC[id].pes = pes(fl); a.troca(fl); quadroAnt = ''; ANIMA.acorda() })
+      ANIMA.folha(E.folha).then(fl => { if (!NPC[id] || NPC[id].ator !== a) return; NPC[id].folha = fl; NPC[id].pes = pes(fl); a.chao = chao(fl, NPC[id].pes); a.troca(fl); quadroAnt = ''; ANIMA.acorda() })
         .catch(e => { console.error(e); if (NPC[id] && NPC[id].ator === a) { delete NPC[id]; BLOQ = BLOQ.filter(b => b !== f.bloq); grade() } });
     }
   }
@@ -724,8 +733,8 @@
       // quem chegou com o dedo na cruz segue andando, sem soltar e apertar de novo; só não vale a direção que devolveria pela porta de onde veio
       if (dedosCruz.size && !travado && !emCena && !guiado && !pendente) { const hx = autoDe ? P.x - autoDe[0] : 0, hy = autoDe ? P.y - autoDe[1] : 0, V = { esq: [-1, 0], dir: [1, 0], cima: [0, -1], baixo: [0, 1] }; let foi = false; for (const d of dedosCruz) if (V[d][0] * hx + V[d][1] * hy >= 0) { segura.add(d); foi = true } if (foi) { P.rota = null; P.depois = null; P.pressa = false; mexeuJogador = true; somPasso.liga() } }
       autoDe = null; if (pendente) { const q = pendente; pendente = null; if (typeof q === 'string') vaiAte(q); else { const rota = caminho(P.x, P.y, q[0], q[1]); if (rota) { P.rota = rota; P.depois = null } } } }
-    const q = P.anda ? Math.floor(J.dist / TEMPO.passo) % 4 : -1;
-    if (q !== passoAnt && (q === 1 || q === 3)) somPasso.passo(...(C && C.passo || [])); passoAnt = q;
+    const q = P.anda ? ANIMA.pisada(J) : -1;
+    if (q !== passoAnt && (q === 0 || q === 2)) somPasso.passo(...(C && C.passo || [])); passoAnt = q;
   }
   // ao fim da rota de entrada o jogador fica virado para onde a entrada manda (na oficina, para a mesa)
   let ladoCam = 1, ladoPend = 0, ladoDesde = 0, advX = 0;
@@ -755,13 +764,16 @@
     if (C.foco) { const f = C.foco(VW, VH, ES); if (f) { if (f.x != null) camAlvoX = Math.max(0, Math.min(SW - VW, f.x)); if (f.y != null) camAlvoY = Math.max(0, Math.min(SH - VH, f.y)); if (f.v && !ja && !calmo.matches) { const k = 1 - Math.pow(f.v, DT * 60); camX += (camAlvoX - camX) * k; camY += (camAlvoY - camY) * k; return } } }   // o lugar aponta a câmera (v = mais devagar)
     if (ja || calmo.matches) { camX = camAlvoX; camY = camAlvoY } else { const k = 1 - Math.pow(.88, DT * 60); camX += (camAlvoX - camX) * k; camY += (camAlvoY - camY) * k }
   }
-  // um personagem com a luz do cômodo: sombra oval nos pés, o quadro do motor, o calor das velas e o escuro das passagens
+  // um personagem com a luz do cômodo: sombra oval sob os pés do quadro, mais escura onde eles tocam o chão, o quadro do motor, o calor das velas e o escuro das passagens
   const mk = document.createElement('canvas'), mg = mk.getContext('2d'); mk.width = 112; mk.height = 96;
   function pinta(a, folha, pe, x, y, extra) {
     const fx = Math.round(x), fy = Math.round(y), i = (Math.max(0, Math.min(SH - 1, fy)) * SW + Math.max(0, Math.min(SW - 1, fx))) * 4;
     const L = a === J && QUEDA.contra ? { quente: 0, escuro: .34, fio: { cor: '#ff8a2a', dy: 1 } } : C.luz(x, y);
-    if (L.escuro < .8 && !a.semSombra) { g.globalCompositeOperation = 'multiply'; g.fillStyle = C.sombra(FD, i); g.beginPath(); g.ellipse(fx, fy - 1, 11, 3, 0, 0, 6.283); g.fill(); g.globalCompositeOperation = 'source-over' }
+    if (L.escuro < .8 && !a.semSombra) { g.globalCompositeOperation = 'multiply'; g.fillStyle = C.sombra(FD, i); 
+      const [cx, meia, toca] = !a.pose && a.chao ? a.chao[a.dir][a.col] : [0, 11, []], px = a.pose ? fx : fx - (a.desvio || 0), alfa = g.globalAlpha; g.beginPath(); g.ellipse(px + cx, fy - 1, meia, 3, 0, 0, 6.283); g.fill();
+      g.globalAlpha = alfa * .55; for (const [tx, tm] of toca) { g.beginPath(); g.ellipse(px + tx, fy, tm, 1.6, 0, 0, 6.283); g.fill() } g.globalAlpha = alfa; g.globalCompositeOperation = 'source-over' }
     tg.clearRect(0, 0, 112, 96); tg.globalCompositeOperation = 'source-over'; if (a.pose) { tg.imageSmoothingEnabled = false; a.pose(tg) } else ANIMA.recorta(tg, a, 0, 0, folha);
+    if (L.vela) { mg.globalCompositeOperation = 'copy'; mg.drawImage(tmp, 0, 0); mg.globalCompositeOperation = 'source-in'; mg.fillStyle = 'rgb(255,237,209)'; mg.fillRect(0, 0, 112, 96); tg.globalCompositeOperation = 'multiply'; tg.drawImage(mk, 0, 0); tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = 'rgba(255,190,120,.08)'; tg.fillRect(0, 0, 112, 96) }   // a luz de vela do Quarto, igual para todos; nos outros lugares a cor é a da arte, como nos NPCs
     tg.globalCompositeOperation = 'source-atop';
     tg.fillStyle = `rgba(255,140,70,${L.quente.toFixed(3)})`; tg.fillRect(0, 0, 112, 96);
     if (L.escuro > 0) { tg.fillStyle = `rgba(14,6,6,${L.escuro.toFixed(2)})`; tg.fillRect(0, 0, 112, 96) }
@@ -813,8 +825,8 @@
     if (FOLHA) { anda(dt); camera(false); ANIMA.atualiza(J, dt, now, !FOTO) }
     for (const n of Object.values(NPC)) if (n.folha) ANIMA.atualiza(n.ator, dt, now, !FOTO);
     if (esperaJ && !P.rota) { const f = esperaJ; esperaJ = null; f() }
-    if (emCena && NPC[QV]) { const a = NPC[QV].ator, q = a.rota && !NPC[QV].oculto ? Math.floor(a.dist / TEMPO.passo) % 4 : -1;   // os passos dele também soam (mais graves)
-      if (q !== passoGalo && (q === 1 || q === 3)) somPasso.passo(.07, 380); passoGalo = q }
+    if (emCena && NPC[QV]) { const a = NPC[QV].ator, q = a.rota && !NPC[QV].oculto ? ANIMA.pisada(a) : -1;   // os passos dele também soam (mais graves)
+      if (q !== passoGalo && (q === 0 || q === 2)) somPasso.passo(.07, 380); passoGalo = q }
     for (const n of Object.values(NPC)) if (n.alfaAlvo != null && n.alfa !== n.alfaAlvo) { n.alfa = Math.max(0, Math.min(1, n.alfa + Math.sign(n.alfaAlvo - n.alfa) * dt / .22)); if (n.alfa === 0) n.oculto = true; quadroAnt = '' }
     if (emCena || noiteViva) luzes();
     if (emCena) { if (clarao.classList.contains('vai') && NPC[QV]) { clarao.style.setProperty('--es', ES); clarao.style.left = Math.round((ondeLuz[0] - camX) * ES) + 'px'; clarao.style.top = Math.round((ondeLuz[1] - camY) * ES) + 'px' } }

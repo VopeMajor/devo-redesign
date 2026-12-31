@@ -180,13 +180,13 @@ window.JAN = (() => {
 </section>`);
     const J = v.firstElementChild, bon = $('#espBon', J), lista = $('#espOp', J);
     const VISTAS = [0, 2, 3, 1], NV = ['De frente', 'Direita', 'De costas', 'Esquerda'];
-    const E = ANIMA.ator({ nome: 'Reflexo', cintura: 68, sombra: false, x: 40, y: ANIMA.PE, dir: 0 });   // pisca e respira como no Quarto
+    const E = ANIMA.ator({ nome: 'Reflexo', contato: 1, cintura: 68, sombra: false, x: 40, y: ANIMA.PE, dir: 0 });   // pisca e respira como no Quarto
     let pedido = 0; const ret = $('#espRet', J); ret.onclick = () => { girando = false; RETRATO.amplia(ap, PONTE.d.genero) };
     async function retrato() { const n = pedido; if (ret.firstChild) await new Promise(ok => setTimeout(ok, 160)); if (n !== pedido) return; const s = await RETRATO.de(ap, PONTE.d.genero); if (n !== pedido || !ret.isConnected) return; ret.hidden = !s; if (s) { const i = new Image(); i.alt = ''; i.src = s; await i.decode().catch(() => {}); if (n === pedido) ret.replaceChildren(i) } }
     async function redesenha() { const n = ++pedido; retrato(); const im = await sheet(ap); if (n !== pedido) return; E.folha = emCanvas(im); desenhaBon() }
     function desenhaBon() { if (E.dir !== VISTAS[vista]) E.olha(VISTAS[vista]); ANIMA.atualiza(E, 0, performance.now()); if (E.folha) poe(bon, E) }
     let tmMeio = 0;
-    function gira(d, user = true) { vista = (vista + d + 4) % 4; if (!calmo.matches) { E.movido = true; E.dist = ANIMA.TEMPO.passo; clearTimeout(tmMeio); tmMeio = setTimeout(() => { E.movido = false; E.dist = 0; desenhaBon() }, ANIMA.TEMPO.meioPasso) }   // meio passo ao virar, como no Status
+    function gira(d, user = true) { vista = (vista + d + 4) % 4; if (!calmo.matches) { E.movido = true; E.dist = 0; clearTimeout(tmMeio); tmMeio = setTimeout(() => { E.movido = false; E.dist = 0; desenhaBon() }, ANIMA.TEMPO.meioPasso) }   // meio passo ao virar, como no Status
       const rot = $('#espVista', J); if (user) { girando = false; SOM.tocar('passa', .5); $('#espVistaLe', J).textContent = 'Reflexo: ' + NV[vista] } rot.textContent = NV[vista]; desenhaBon() }
     $('#espEsq', J).onclick = () => gira(-1); $('#espDir', J).onclick = () => gira(1);
     // arrastar o boneco também gira
@@ -293,7 +293,7 @@ window.JAN = (() => {
 <footer><div class="custo" id="grCusto" role="status"></div><div class="botoes"><button class="bt sim" id="grOk"><span>Vestir</span></button></div></footer>
 </section>`);
     const J = v.firstElementChild, lista = $('#grOp', J), mais = $('#grMais', J), bon = $('#grBon', J);
-    const G = ANIMA.ator({ nome: 'Provador', cintura: 68, sombra: false, x: 40, y: ANIMA.PE, dir: 0 });   // anda no lugar sobre o pedestal
+    const G = ANIMA.ator({ nome: 'Provador', contato: 1, cintura: 68, sombra: false, x: 40, y: ANIMA.PE, dir: 0 });   // anda no lugar sobre o pedestal
     let vivo = true;
     // as três roupas com a cor e os acessórios escolhidos: refeitas ao voltar para a aba
     let feita = ''; async function pintaRoupas() {
