@@ -354,3 +354,5 @@ html[data-tema="claro"] .cl-veu{--gl-miolo:#fff}
 :where(.t-calendario) .rever+.dia>:first-child,:where(.t-calendario) .rever+.dia h3{padding-right:52px}
 @media (hover:hover){:where(.t-calendario) .rever:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--fio) 35%,transparent)}}
 @media (max-width:760px) and (max-height:700px){:where(.t-calendario) .dia li:not(:only-child) small{display:none}}
+/* notebook: a presença e o resgate da data comemorativa cabem sem rolar */
+@media (min-width:761px) and (max-height:800px){:where(.t-calendario) :is(.cl-ck,.cl-prox)>header.cab{margin-bottom:12px}:where(.t-calendario) .cl-ck .tira li{padding-block:6px;min-height:0}:where(.t-calendario) .cl-ck .diario .acao{margin:10px 0 8px}:where(.t-calendario) .cl-ck .regra{margin-top:6px}:where(.t-calendario) .cl-ck .extra{padding-block:10px;margin-top:0}:where(.t-calendario) .cl-ck .prox-ev{margin-block:6px}}
