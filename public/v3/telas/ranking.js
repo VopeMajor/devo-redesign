@@ -21,8 +21,8 @@
   SIS.telas.ranking = {
     montar(el) {
       let viva = true, fora = null, te = 0;
-      const vazia = () => { clearTimeout(te); el.classList.remove('cd-estado', 'ce-tranca', 'fim'); [...el.children].forEach(n => n.tagName !== 'H1' && n.remove()) };
-      const diz = o => { const tinha = el.contains(document.activeElement), h = el.querySelector('h1'); CD.estado(el, { titulo: 'Ranking', ...o }); if (h) el.prepend(h); if (tinha && h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } };
+      const vazia = () => { clearTimeout(te); el.classList.remove('cd-estado', 'ce-tranca', 'fim', 'rk-fora'); [...el.children].forEach(n => n.tagName !== 'H1' && n.remove()) };
+      const diz = o => { const tinha = el.contains(document.activeElement), h = el.querySelector('h1'); CD.estado(el, { titulo: 'Ranking', ...o }); if (h) el.prepend(h); el.classList.toggle('rk-fora', o.tipo === 'fora'); if (o.tipo === 'fora') el.insertAdjacentHTML('afterbegin', '<i class="rk-salao" aria-hidden="true"></i>'); if (tinha && h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } };
       const abre = async foco => {
         fora && fora(); fora = null; vazia(); te = setTimeout(() => viva && diz({ k: 'Abrindo…', tipo: 'carregando' }), 180);
         const r = await PONTE.busca('ranking'); if (!viva) return; vazia();

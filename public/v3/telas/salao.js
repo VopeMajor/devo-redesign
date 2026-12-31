@@ -28,7 +28,7 @@
   function geo(TT, { cx, area, borda, desvio }) {
     const c = cel.matches, A = innerHeight, bar = c ? 62 : 68, men = c ? 0 : 84, alto = A - (c ? 128 : 96), alta = c || area / alto < 1.02, B = alta ? [.152, .848, .165] : [.212, .787, .15];
     let fw = alta ? Math.max(area * (c ? 1.1 : 1.06), alto * .6) : Math.min(alto * 1.5, area * .8 / (B[1] - B[0])); if (alta) fw = Math.min(fw, area * 1.24); else if (borda === innerWidth) fw = Math.max(fw, area * 1.03, cx * 2 + 4);
-    const top = c ? bar - 6 : 46, fh = Math.max(fw * (alta ? 1.5 : 1 / 1.5), A - (c ? 66 : 0) - top), cx0 = cx + (alta ? 0 : desvio), bw = fw * (B[1] - B[0]), bt0 = top + fh * B[2];
+    const top = c ? bar + (A >= 700 || TT.classList.contains('a-espera') ? 18 : -6) : 46, fh = Math.max(fw * (alta ? 1.5 : 1 / 1.5), A - (c ? 66 : 0) - top), cx0 = cx + (alta ? 0 : desvio), bw = fw * (B[1] - B[0]), bt0 = top + fh * B[2];
     const Q = TT.querySelector('.tt-quadro'), src = IMG(alta ? 'quadro-cel' : 'quadro-pc'); if (!Q.src.endsWith(src)) Q.src = src;
     Object.entries({ fx: cx0 - fw / 2, fy: top, fw, fh, fr: Math.max(0, cx0 + fw / 2 - borda), bx: cx0 - bw / 2, by: bt0, bw, bh: A - bt0, ax: men, aw: borda - men + 40 }).forEach(([k, v]) => TT.style.setProperty('--' + k, v + 'px'));
     return { A, bar, bw, bt0, topo: Math.round(top + fh * (alta ? .238 : .222) - bar), desvio: cx0 - cx };
@@ -148,10 +148,10 @@ ${[['leiloes', 'Leilões'], ['mercado', 'Mercado'], ['anuncios', 'Anúncios'], [
 
       /* ---------- a cena: carta no pedestal, placa do lote e a fila (celular) ---------- */
       function cena(ir = 0) {
-        if (virando) return; const L = naVista(), C = $('#saCe'), fx = C.querySelector('.sa-fila')?.scrollLeft || 0, velha = ir && !calmo.matches && C.querySelector('.sa-ct')?.cloneNode(true), l = L.find(x => x.num === foco) || (D.aberto ? L[0] : null); foco = l ? l.num : null; TT.classList.toggle('com-carta', !!l && D.aberto);
+        if (virando) return; const L = naVista(), C = $('#saCe'), fx = C.querySelector('.sa-fila')?.scrollLeft || 0, velha = ir && !calmo.matches && C.querySelector('.sa-ct')?.cloneNode(true), l = L.find(x => x.num === foco) || (D.aberto ? L[0] : null); foco = l ? l.num : null; TT.classList.toggle('com-carta', !!l && D.aberto); TT.classList.toggle('a-espera', !l && D.aberto);
         const fila = `<div class="sa-fila" role="group" aria-label="${D.aberto ? 'Lotes desta edição' : 'Lotes da próxima edição'}">${L.map(x => `<button type="button" data-lt="${x.num}" ${D.aberto ? `aria-pressed="${x.num === foco}"` : ''} aria-label="Lote ${x.num}, ${CARTA(x.c).n}${selo(x) ? ', ' + selo(x)[0] : ''}">${mini(x.c)}${selo(x) ? `<i class="${selo(x)[1]}"></i>` : ''}</button>`).join('')}${fechados().length || (D.aberto && proxima().length) ? `<button type="button" class="ou" id="saOu"><img src="${IMG('ic-leiloes')}" alt=""><span>Outros lotes</span></button>` : ''}</div>`;
         if (!D.aberto) { C.className = 'sa-cena fech'; C.innerHTML = `<p class="sa-fl">${L.length ? 'Na próxima edição' : 'Nenhum lote aprovado ainda'}</p>` + fila; }
-        else if (!l) { C.className = 'sa-cena vaz'; C.innerHTML = `<div class="sa-ped"></div><div class="sa-placa sis-janela">${CD.LUZ}${vazio('Palco vazio', 'Nenhum lote nesta edição. Os itens aprovados na Bandeja entram na próxima.')}</div>` + fila }
+        else if (!l) { C.className = 'sa-cena vaz'; C.innerHTML = `<div class="sa-ped"><img class="sa-cav" src="${IMG('cavalete')}" alt="" draggable="false"></div><div class="sa-placa sis-janela">${CD.LUZ}${vazio('Palco vazio', 'Nenhum lote nesta edição. Os itens aprovados na Bandeja entram na próxima.')}</div>` + fila }
         else {
           const c = CARTA(l.c), s = selo(l); C.className = 'sa-cena com' + (l.lidero ? ' lid' : '');
           C.innerHTML = `<div class="sa-ped"><button type="button" class="sa-ct ${ir ? (ir > 0 ? 'vem-d' : 'vem-e') : ''}" id="saCt" aria-label="Ver ${c.n} de perto">${CARTA_PALCO(c)}</button></div>

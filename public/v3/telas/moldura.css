@@ -11,7 +11,7 @@ html[data-tema="claro"] .sis-luz{filter:drop-shadow(0 1px 0 rgba(255,255,255,.95
   background:linear-gradient(160deg,#fcfbf9 0%,#e4dac8 28%,#8c8577 60%,#ede6d9 100%) 0 0/100% 100%;
   -webkit-mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,url(../ornamentos/canto-bl.webp) bottom left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-br.webp) bottom right/var(--os) var(--os) no-repeat,url(../ornamentos/trilho-h.webp) left var(--os) top 0/calc(100% - 2 * var(--os)) var(--th) no-repeat,url(../ornamentos/trilho-hb.webp) left var(--os) bottom 0/calc(100% - 2 * var(--os)) var(--th) no-repeat,url(../ornamentos/trilho-v.webp) left 0 top var(--os)/var(--th) calc(100% - 2 * var(--os)) no-repeat,url(../ornamentos/trilho-vr.webp) right 0 top var(--os)/var(--th) calc(100% - 2 * var(--os)) no-repeat;
   mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,url(../ornamentos/canto-bl.webp) bottom left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-br.webp) bottom right/var(--os) var(--os) no-repeat,url(../ornamentos/trilho-h.webp) left var(--os) top 0/calc(100% - 2 * var(--os)) var(--th) no-repeat,url(../ornamentos/trilho-hb.webp) left var(--os) bottom 0/calc(100% - 2 * var(--os)) var(--th) no-repeat,url(../ornamentos/trilho-v.webp) left 0 top var(--os)/var(--th) calc(100% - 2 * var(--os)) no-repeat,url(../ornamentos/trilho-vr.webp) right 0 top var(--os)/var(--th) calc(100% - 2 * var(--os)) no-repeat}
-html[data-tema="claro"] .sis-orn,html[data-tema="claro"] .sis-metal{background:linear-gradient(160deg,#b9af9e 0%,#696359 38%,#333236 70%,#91897b 100%) 0 0/100% 100%}
+html[data-tema="claro"] .sis-orn,html[data-tema="claro"] .sis-metal{background:linear-gradient(to bottom right,#b9af9e 0%,#91897b 26%,#696359 54%,#333236 100%) 0 0/100% 100%}
 /* placa pequena: dois cantos de cima, filete em cima e embaixo, laterais esmaecendo */
 .sis-orn.cab{
   -webkit-mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,
@@ -101,9 +101,10 @@ html:not([data-tema="claro"]) .sis-janela{--texto3:#b8b4ad}
 .veu .resultado .item{animation:surge .3s .12s var(--ease) both}
 @media (max-width:760px){.jan.aviso .linha{flex-wrap:wrap;row-gap:2px}.jan.aviso .linha strong.ouro{flex-basis:100%;text-align:right}}
 
+/* 31/12: uma luz só na moldura, de cima à esquerda: o canto superior esquerdo é o mais claro e o inferior direito o mais escuro */
 /* 21/12: o dono escolheu a moldura em aço no escuro e tirou o brasão de cima (só a moldura) */
 .sis-brasao,.sis-brasao-f{display:none!important}
-html[data-tema="escuro"] .sis-orn,html[data-tema="escuro"] .sis-metal{background:linear-gradient(160deg,#eeedeb 0%,#a9a6a2 30%,#585550 62%,#d0cfcd 100%) 0 0/100% 100%!important}
+html[data-tema="escuro"] .sis-orn,html[data-tema="escuro"] .sis-metal{background:linear-gradient(to bottom right,#eeedeb 0%,#d0cfcd 22%,#a9a6a2 52%,#585550 100%) 0 0/100% 100%!important}
 html[data-tema="escuro"] .sis-div::after{background:linear-gradient(180deg,#eeedeb,#a9a6a2 45%,#585550)!important}
 html[data-tema="escuro"] .sis-luz{filter:drop-shadow(0 1px 0 rgba(0,0,0,.6)) drop-shadow(0 0 6px rgba(196,193,189,.18))!important}
 
@@ -116,3 +117,5 @@ html[data-tema="escuro"] .sis-luz{filter:drop-shadow(0 1px 0 rgba(0,0,0,.6)) dro
 /* 22/12: no celular o trilho fino sumia entre dois pontos da tela; ali o filete é uma linha firme */
 @media (max-width:760px){.sis-orn:not(.cab){-webkit-mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,url(../ornamentos/canto-bl.webp) bottom left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-br.webp) bottom right/var(--os) var(--os) no-repeat,linear-gradient(#000,#000) left var(--os) top var(--oi)/calc(100% - 2 * var(--os)) 1.6px no-repeat,linear-gradient(#000,#000) left var(--os) bottom var(--oi)/calc(100% - 2 * var(--os)) 1.6px no-repeat,linear-gradient(#000,#000) left var(--oi) top var(--os)/1.6px calc(100% - 2 * var(--os)) no-repeat,linear-gradient(#000,#000) right var(--oi) top var(--os)/1.6px calc(100% - 2 * var(--os)) no-repeat;mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,url(../ornamentos/canto-bl.webp) bottom left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-br.webp) bottom right/var(--os) var(--os) no-repeat,linear-gradient(#000,#000) left var(--os) top var(--oi)/calc(100% - 2 * var(--os)) 1.6px no-repeat,linear-gradient(#000,#000) left var(--os) bottom var(--oi)/calc(100% - 2 * var(--os)) 1.6px no-repeat,linear-gradient(#000,#000) left var(--oi) top var(--os)/1.6px calc(100% - 2 * var(--os)) no-repeat,linear-gradient(#000,#000) right var(--oi) top var(--os)/1.6px calc(100% - 2 * var(--os)) no-repeat}}
 @media (max-width:400px){.aviso-visita>header.cab{white-space:nowrap;letter-spacing:.16em}.aviso-visita>header.cab .num{display:none}}
+/* 31/12: o corte inclinado do botão da Casa ficava para fora da ficha e em cima da cantoneira */
+.ficha-comodo .botoes{padding-inline:12px 16px}
