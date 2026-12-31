@@ -139,5 +139,5 @@ html.com-veu .ar-aro,[inert] .ar-aro{animation-play-state:paused}
 @media (max-width:760px){.al-tr{grid-template-columns:repeat(4,1fr)}}
 /* notebook: a tela inteira cabe na altura, sem cortar a base da janela */
 @media (min-width:1001px) and (max-height:800px){
-  .t-arcanos .ar-esc li>*{min-height:38px}.t-arcanos .ar-est.sis-janela{padding-bottom:18px}.t-arcanos .ar-esc .ro{width:34px;height:34px}
+  .t-arcanos .ar-info.sis-janela,.t-arcanos .ar-est.sis-janela{--osc:62px;margin-top:4px}.t-arcanos .ar-esc li>*{min-height:38px}.t-arcanos .ar-est.sis-janela{padding-bottom:18px}.t-arcanos .ar-esc .ro{width:34px;height:34px}
 }

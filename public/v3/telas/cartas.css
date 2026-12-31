@@ -178,6 +178,6 @@ html[data-tema="claro"] .au-veu{--r-comum:#b9c9dc;--r-incomum:#6fdcb6;--r-rara:#
 }
 /* notebook: a tela inteira cabe na altura, sem cortar a base da janela */
 @media (min-width:1001px) and (max-height:800px){
-  .t-cartas .cr-col.sis-janela{padding-block:24px 34px}.t-cartas .cr-leque{height:204px;margin-top:10px}
+  .t-cartas .sis-janela.pg{--osc:62px}.t-cartas .cr-col.sis-janela{padding-block:22px 44px}.t-cartas .cr-leque{height:198px;margin-top:8px}
   .t-cartas .cr-acoes{grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.t-cartas .cr-ac{grid-template-columns:1fr;justify-items:center;gap:3px;padding:8px 4px;text-align:center;min-height:78px}.t-cartas .cr-ac small{display:none}.t-cartas .cr-ac b{font-size:13px;line-height:1.15}
 }
