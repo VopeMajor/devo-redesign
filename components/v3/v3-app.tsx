@@ -716,8 +716,8 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
   const lugarRef = useRef(lugar)
   lugarRef.current = lugar
   const entra = useCallback((onde: string, visita = false) => {
-    const [c, torre, galo] = onde.split(':') // 'torre:imperador:galo': a torre, com a apresentação do Galo
-    setLugar((l) => ({ n: (l?.n ?? 0) + 1, src: `/v3/cena?c=${COMODOS.includes(c) ? c : 'sala'}${visita ? '&visita' : ''}${c === 'torre' ? `&t=${encodeURIComponent(torre ?? '')}${galo ? '&galo' : ''}` : ''}${new URLSearchParams(window.location.search).has('foto') ? '&foto' : ''}`, nome: c === 'torre' ? 'A torre' : c === 'igreja' ? 'A Catedral' : 'A Casa', estado: 'abre' }))
+    const [c, torre, galo] = onde.split(':') // 'torre:imperador:galo': a torre, com a apresentação do Galo; 'sala:relogio': o cômodo, e o boneco já vai até o objeto
+    setLugar((l) => ({ n: (l?.n ?? 0) + 1, src: `/v3/cena?c=${COMODOS.includes(c) ? c : 'sala'}${visita ? '&visita' : ''}${c === 'torre' ? `&t=${encodeURIComponent(torre ?? '')}${galo ? '&galo' : ''}` : torre ? `&ir=${encodeURIComponent(torre)}` : ''}${new URLSearchParams(window.location.search).has('foto') ? '&foto' : ''}`, nome: c === 'torre' ? 'A torre' : c === 'igreja' ? 'A Catedral' : 'A Casa', estado: 'abre' }))
   }, [])
   const saiLugar = useCallback((depois?: () => void) => {
     const tinha = lugarRef.current && (window.history.state as { v3Lugar?: boolean } | null)?.v3Lugar

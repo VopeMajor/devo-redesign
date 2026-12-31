@@ -1286,3 +1286,9 @@
 @utility dv-amethyst-halo {
   background: radial-gradient(closest-side, var(--dv-amethyst-glow), rgb(var(--dv-amethyst-rgb) / 0.08) 60%, transparent);
 }
+
+/* o campo de senha já tem o próprio olho: o do Edge ficaria em dobro */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}

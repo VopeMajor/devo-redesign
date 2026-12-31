@@ -138,7 +138,8 @@ window.CONVERSA = (() => {
         if (fechada) return;
         const [s] = ps[i];
         if (rubrica(s)) { if (ctx.rubrica) ctx.rubrica(s); texto.innerHTML = pintaTexto(ps.slice(0, i + 1)); if (!pulando) await pausa(320); continue }
-        const mostra = parte => { ps[i][1] = parte; texto.innerHTML = pintaTexto(ps.slice(0, i + 1)) };
+        const falta = i + 1 < ps.length ? ' ' + pintaTexto(ps.slice(i + 1).map(([x]) => [x, x])) : '';   // o resto já ocupa o lugar dele, invisível: nenhuma palavra troca de linha no meio da escrita
+        const mostra = parte => { ps[i][1] = parte; const r = s.startsWith(parte) ? esc(s.slice(parte.length)) + falta : ''; texto.innerHTML = pintaTexto(ps.slice(0, i + 1)) + (r && `<span class="por-vir" aria-hidden="true">${r}</span>`) };
         const fala = fala1(s, mostra);
         ANIMA.acorda();
         if (pulando) { cena && cena.conclui(); rosto && rosto.conclui() }

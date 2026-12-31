@@ -228,9 +228,11 @@ html.foto .guarda .corpo::before,html.foto .guarda .corpo::after{display:none}
 /* saída pela escada: os anéis do Sistema (mesmo desenho da Casa) */
 .link{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:all;background:rgba(6,6,7,0);animation:link-fundo 1.3s ease-in forwards}
 @keyframes link-fundo{60%{background:rgba(6,6,7,.75)}100%{background:#fff}}
+html[data-tema="claro"] .link{animation-name:link-fundo-cla}@keyframes link-fundo-cla{60%{background:rgba(242,240,236,.86)}100%{background:var(--fundo0)}}
+html[data-tema="claro"] .link b{color:var(--texto);text-shadow:none}
 html:not([data-tema="claro"]) .link{animation-name:link-fundo-esc}
 @keyframes link-fundo-esc{60%{background:rgba(6,6,7,.8)}100%{background:var(--fundo0)}}
-.link i{position:absolute;left:50%;top:50%;border-radius:50%;border:2px solid #fff;box-shadow:0 0 18px var(--fio);width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);animation:link-anel 1s var(--ease) forwards;animation-delay:var(--t)}
+.link i{position:absolute;left:50%;top:50%;border-radius:50%;border:2px solid var(--link-anel,#fff);box-shadow:0 0 18px var(--fio);width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);animation:link-anel 1s var(--ease) forwards;animation-delay:var(--t)}
 @keyframes link-anel{from{transform:scale(1.6);opacity:0}30%{opacity:1}to{transform:scale(0);opacity:1}}
 .link b{position:relative;font-size:13px;letter-spacing:.6em;color:#fff;text-transform:uppercase;text-shadow:0 0 12px var(--fio);animation:surge .4s .2s both}
 .link.calmo{animation:link-calmo .15s forwards}.link.calmo b{animation:none}
@@ -928,3 +930,5 @@ html[data-tema="escuro"] .esp-ret{background:linear-gradient(#3a3940,#1d1d21)}
 /* o botão do pé da caixa não encosta no ornamento do canto: no computador recua para o lado; em pé, onde a largura é contada, sobe */
 @media (min-width:600px){.cv-pe{padding-right:10px}.conversa.escolhendo[data-quem="painel"] .cv-sai{margin-right:0}}
 @media (max-width:599px){.conversa:not(.escolhendo) .cv-pe{margin-bottom:12px}.conversa.fim:not(.escolhendo) .cv-sai:not(.confirma){display:none}}   /* na última fala, Encerrar já faz o que Sair faria */
+html[data-tema="claro"] .link{--link-anel:var(--fio)}
+.por-vir{visibility:hidden}

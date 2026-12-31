@@ -103,6 +103,7 @@
     $('#auSegue').onclick = segue; $('#auPula').onclick = O.fecha; $('#auVolta').onclick = () => { if (!i) return; SOM.tocar('toque', .6); quiz = null; resposta = null; do i--; while (i > 0 && A.passos[i][0] === 'quiz'); pinta() };
     { const cx = J.querySelector('.au-caixa'), alt = () => cx.parentElement.style.setProperty('--cxh', cx.offsetHeight + 'px'); new ResizeObserver(alt).observe(cx); alt() }
     J.querySelector('.au-caixa').addEventListener('click', e => { if (!e.target.closest('button')) segue() });
+    J.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.repeat && !e.target.closest('button')) { e.preventDefault(); segue() } });   // quem tocou na caixa segue pelo Enter do mesmo jeito
     pinta(); return O;
   }
   window.CD = { chave, LUZ, cab, sobre, abas, leitor, estado, aula };

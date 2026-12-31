@@ -465,3 +465,4 @@ html[data-tema="claro"] :where(.t-votos) .slots b.eu{background:linear-gradient(
 @media (max-width:760px){.t-votos .miolo-caso .botoes{padding-inline:28px;margin-bottom:6px}}
 
 @media (max-width:760px){.t-votos .fic{column-gap:20px}.t-votos .fic dt{letter-spacing:.12em}}
+.t-votos .cab .num:empty,.cab .num:empty{display:none}

@@ -23,7 +23,7 @@
   <button type="button" class="cr-passa e" id="crE" aria-label="Carta anterior">${ICONE.voltar}</button>
   <div class="cr-carta" id="crC"><div class="cr-inclina"><div class="cr-gira" id="crG"><div class="cr-lado f" id="crFr"></div><div class="cr-lado v" id="crV"></div></div></div></div>
   <button type="button" class="cr-passa d" id="crD" aria-label="Próxima carta">${ICONE.seta}</button>
-  <div class="cr-lados" role="group" aria-label="Lado da carta"><button type="button" id="crBf" aria-pressed="true">Frente</button><button type="button" id="crBv" aria-pressed="false">Verso</button></div><a class="bt sim cr-adq" href="#trocas"><span>Adquirir carta</span></a>
+  <div class="cr-lados" role="group" aria-label="Lado da carta"><button type="button" id="crBf" aria-pressed="true">Frente</button><button type="button" id="crBv" aria-pressed="false">Verso</button></div><a class="bt sim cr-adq" href="#trocas"><span>Sala de Trocas</span></a>
   <p class="cr-dica"></p></div>
 <section class="cr-col sis-janela" id="crL" aria-labelledby="crLT">${CD.LUZ}${CD.cab('Coleção', `${dois(tipos)} / ${dois(C.length)}`, 'crLT')}<div class="corpo">
   <p class="cr-soma"><b>${soma}</b> ${soma === 1 ? 'carta' : 'cartas'}<i></i><b>${tipos}</b> ${tipos === 1 ? 'tipo' : 'tipos'}</p>
@@ -32,7 +32,7 @@
   <div class="cr-vazio" id="crVz" hidden><span class="cp-mini costas"><img class="m" src="/v3/img-carta/verso-nada-m.webp" alt=""></span><p>Nenhuma carta desta raridade.</p></div>
   <ul class="cr-series" aria-label="Coleções Arcanas">${COL.map(([n, ids]) => { const t = ids.filter(id => TEM[id]).length; return `<li class="${t === ids.length ? 'cheia' : ''}"><span>${n}</span><span class="ls" aria-hidden="true">${ids.map(id => `<i class="${TEM[id] ? 'on' : ''}"></i>`).join('')}</span><b>${dois(t)}/${dois(ids.length)}</b></li>` }).join('')}</ul>
   <div class="cr-acoes"><button type="button" class="cr-ac" id="crEmb" aria-disabled="${!jogos || !soma}"><i class="im emb" aria-hidden="true"><s></s><s></s><s></s></i><span><b>Embaralhar</b><small>${jogos ? 'Sorteia uma das suas cartas para ver.' : 'Desperta junto com a Sala de Jogos.'}</small></span></button>
-  <a class="cr-ac" href="#trocas" id="crAdq"><i class="im adq" aria-hidden="true">${CARTA_MINI(C[0], '')}</i><span><b>Adquirir carta</b><small>Na Sala de Trocas.</small></span></a>
+  <a class="cr-ac" href="#trocas" id="crAdq"><i class="im adq" aria-hidden="true">${CARTA_MINI(C[0], '')}</i><span><b>Sala de Trocas</b><small>Uma carta sua por outra.</small></span></a>
   <button type="button" class="cr-ac" id="crAula"><i class="im cor" aria-hidden="true"><img src="/v3/rostos/coruja-120.webp" alt=""></i><span><b>Aula da Coruja</b><small>Ver de novo.</small></span></button></div>
 </div></section><p class="so-leitor" id="crAn" aria-live="polite"></p>`;
       const $ = s => el.querySelector(s), T = new Set(), depois = (f, ms) => { const id = setTimeout(() => { T.delete(id); f() }, ms); T.add(id) };
@@ -54,12 +54,13 @@
         depois(() => { pend = false; if (v !== vira) return; pintaCarta(); roda(meio + 180, 430); P.classList.remove('passa-luz'); void P.offsetWidth; P.classList.add('passa-luz') }, meio === b ? 20 : 230);
       }
       /* a ficha */
+      const naMesa = () => !!(PONTE.d.mesaT && PONTE.d.mesaT.minha);
       const DEFS = [['carta', 'Na carta'], ['desc', 'Descrição'], ['rito', 'Rito'], ['peso', 'Peso']];
       function pintaFicha() {
         const c = C[escolhida], k = tem(escolhida), F = $('#crFC'), [cn, ids] = colDe(c), p = c.peso ?? PESO[c.r]; solta && solta(); solta = null;
         $('#crSerie').textContent = `№ ${String(escolhida + 1).padStart(3, '0')}`;
-        if (!soma) { F.innerHTML = `<div class="cr-nada"><h3>Nenhuma carta</h3><div class="sis-div" aria-hidden="true"></div><p>As cartas que você conseguir ficam guardadas aqui.</p><a class="bt sim" href="#trocas"><span>Adquirir carta</span></a></div>`; return }
-        if (!k) { F.innerHTML = `<div class="cr-nada"><h3>Carta ${dois(escolhida + 1)}</h3><p class="cr-lin">${cn} · ${dois(ids.indexOf(c.id) + 1)}/${dois(ids.length)}</p><div class="sis-div" aria-hidden="true"></div><p>Você ainda não tem esta carta.</p><a class="bt sim" href="#trocas"><span>Adquirir carta</span></a></div>`; return }
+        if (!soma) { F.innerHTML = `<div class="cr-nada"><h3>${naMesa() ? 'Carta na mesa' : 'Nenhuma carta'}</h3><div class="sis-div" aria-hidden="true"></div><p>${naMesa() ? 'A sua carta está na mesa da Sala de Trocas. Se a troca não acontecer, ela volta.' : 'As cartas que você conseguir ficam guardadas aqui.'}</p><a class="bt sim" href="#trocas"><span>Sala de Trocas</span></a></div>`; return }
+        if (!k) { F.innerHTML = `<div class="cr-nada"><h3>Carta ${dois(escolhida + 1)}</h3><p class="cr-lin">${cn} · ${dois(ids.indexOf(c.id) + 1)}/${dois(ids.length)}</p><div class="sis-div" aria-hidden="true"></div><p>Você ainda não tem esta carta.</p><a class="bt sim" href="#trocas"><span>Sala de Trocas</span></a></div>`; return }
         F.innerHTML = `<div class="cr-topo"><p class="cr-rar"><i class="gema" aria-hidden="true"></i>${RN[c.r]}<span>${pl(k, 'cópia', 'cópias')}</span></p><h3>${c.n}</h3></div><div id="crAb"></div><div class="cr-painel" id="crPn" tabindex="0"></div>`;
         CD.abas($('#crAb'), $('#crPn'), DEFS, aba, id => { aba = id; solta && solta(); solta = null; const B = $('#crPn'); B.className = 'cr-painel ' + id + (B.classList.contains('entra') ? ' entra' : '');
           const pips = `<span class="cr-pips" role="img" aria-label="Peso ${p}">${Array.from({ length: Math.max(4, p) }, (_, n) => `<i class="${n < p ? 'on' : ''}"></i>`).join('')}</span>`;

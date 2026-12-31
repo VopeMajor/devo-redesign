@@ -347,6 +347,11 @@ export function PrologueScreen({
   const [index, setIndex] = useState(() => Math.min(Math.max(0, startIndex), PROLOGUE.length - 1))
   // caixa de fala atual (a Melissa se ancora nela: kit/npc-anchor)
   const [fala, setFala] = useState<HTMLElement | null>(null)
+  // com uma resposta só, o Enter segue: o foco já vem nela
+  useEffect(() => {
+    const b = fala?.tagName === 'DIV' ? fala.querySelectorAll('button') : null
+    if (b?.length === 1 && !fala?.querySelector('input')) b[0].focus({ preventScroll: true })
+  }, [fala, index])
   const lastStage = useRef<StageId | null>(null)
   const lastAct = useRef<Act | null>(null)
 

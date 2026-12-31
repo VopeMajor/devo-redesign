@@ -233,7 +233,7 @@
 
       function resultado(r) {
         janela(`<header class="cab"><span class="ex" aria-hidden="true">${SIS_ORN.alerta}</span>Do fundo do Poço</header>
-<div class="corpo">${arteR(r)}<div class="cat">${r.lixo ? 'Nada de valor' : r.rar}</div><h2 id="pT">${nomeDe(r)}</h2>${r.texto ? `<div id="pD" class="po-texto${r.capsula ? ' carta' : ''}"></div>` : ''}${r.prov ? '<p class="po-peq">Texto provisório</p>' : ''}<p class="po-peq" id="pO">${r.destino}</p>
+<div class="corpo">${arteR(r)}<div class="cat">${r.lixo ? 'Nada de valor' : r.rar}</div><h2 id="pT">${nomeDe(r)}</h2>${r.texto ? `<div id="pD" class="po-texto${r.capsula ? ' carta' : ''}"></div>` : ''}${r.prov && PONTE.d.cargo === 'owner' ? '<p class="po-peq">Texto provisório</p>' : ''}<p class="po-peq" id="pO">${r.destino}</p>
 <div class="botoes"><button class="bt sim" id="pOk" data-foco><span>${r.lixo ? 'Devolver ao poço' : 'Guardar'}</span></button></div>
 <details class="po-selo"><summary>Selo do sorteio · ${r.acertos} ${r.acertos === 1 ? 'acerto' : 'acertos'}</summary><dl><dt>Compromisso (sha256)</dt><dd>${r.selo.hash}</dd><dt>Segredo revelado</dt><dd>${r.selo.seed}</dd><dt>Giro</dt><dd>${r.selo.id}</dd></dl></details></div>`, 'resultado', 'pT', (j, fecha, cabe) => {
           j.style.setProperty('--rc', corDe(r)); const B = j.querySelector('#pD'); if (B) B.innerHTML = r.texto.split(/\n+/).map(p => `<p>${p}</p>`).join('');

@@ -12,6 +12,7 @@ window.VISITANTES = (() => {
   const porta = () => D && D.porta;
   const espera = () => porta() && porta().estado === 'espera' ? porta() : null, dentro = () => porta() && porta().estado === 'dentro' ? porta() : null;
 
+  let deve = '';
   const O = { galo: 'o Galo', herdeiro: 'o Herdeiro' }, artigo = q => O[q] || (D && D.vinculos.find(v => v.npc === q) || {}).nome || 'a visita';
   const maius = t => t.charAt(0).toUpperCase() + t.slice(1);
   const sem = t => PONTE.cru(t).replace(/^\[([^\[\]]*)\]$/, '$1');   // narração e pensamento já aparecem em itálico: os colchetes do texto sobram
@@ -64,7 +65,7 @@ window.VISITANTES = (() => {
       // a resposta pode ter sido gravada sem a tela saber (rede caiu no meio): confere e segue de onde o servidor está
       if (!r.ok) { await traz(); const q = porta(); if (!(q && q.npc === npc && q.estado === 'dentro' && q.conversa && q.conversa.n > n)) { api.segura(false); return r } r = await pede('responder', { n, opcao: o.i }); if (!r.ok) r = { ok: true } }
       const c = cv(), feita = c.feitas[c.feitas.length - 1], av = avisos(npc, r.efeito, antes, vinculo(npc));
-      if (!(r.efeito && r.efeito.minutos)) api.segura(false);
+      if (!(r.efeito && r.efeito.minutos)) api.segura(false); else deve = `Conversa com ${artigo(npc)}: ${av.find(a => a.palco).e}`;   // o que ela só leria mais adiante: se sair antes, a sala conta
       o.resp = [...feita.r.map(linha), ...av, ...(c.fim ? [] : [mesa(c)])]; return { ok: true };
     }
     return { passos, escolheu };
@@ -72,5 +73,5 @@ window.VISITANTES = (() => {
   /* o presente entregue: a fala e o que ele valeu */
   const agradece = (npc, r, antes) => [{ g: PONTE.cru(r.fala), pose: r.pose }, ...avisos(npc, { essencia: r.essencia }, antes, vinculo(npc))];
 
-  return { traz, pede, porta, espera, dentro, roteiro, agradece, vinculo, artigo, maius, get D() { return D }, get erro() { return erro } };
+  return { get deve() { return deve }, contou() { deve = '' }, traz, pede, porta, espera, dentro, roteiro, agradece, vinculo, artigo, maius, get D() { return D }, get erro() { return erro } };
 })();

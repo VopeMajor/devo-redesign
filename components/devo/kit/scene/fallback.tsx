@@ -17,6 +17,9 @@ const BASE: Record<ScenePreset, string> = {
  * Fundo estático de cada preset: aparece na primeira pintura e quando o WebGL não está disponível.
  * Desenho em SVG/CSS (leve). `showArt=false` mantém só o gradiente (o 3D já está por cima).
  */
+/** Duas casas bastam no desenho; com todas, o servidor e o navegador discordam na última e a página reclama. */
+const num = (v: number) => Math.round(v * 100) / 100
+
 export function SceneFallback({ preset, focus, alert, showArt }: { preset: ScenePreset; focus?: SceneFocus; alert?: boolean; showArt: boolean }) {
   return (
     <div className={cn('absolute inset-0', BASE[preset])}>
@@ -41,12 +44,12 @@ function Dial({ className }: { className?: string }) {
       {Array.from({ length: 60 }, (_, i) => {
         const a = (i / 60) * Math.PI * 2
         const r1 = i % 5 === 0 ? 85 : 89
-        return <line key={i} x1={100 + Math.sin(a) * r1} y1={100 - Math.cos(a) * r1} x2={100 + Math.sin(a) * 93} y2={100 - Math.cos(a) * 93} strokeWidth={i % 5 === 0 ? 1.2 : 0.5} />
+        return <line key={i} x1={num(100 + Math.sin(a) * r1)} y1={num(100 - Math.cos(a) * r1)} x2={num(100 + Math.sin(a) * 93)} y2={num(100 - Math.cos(a) * 93)} strokeWidth={i % 5 === 0 ? 1.2 : 0.5} />
       })}
       {Array.from({ length: 12 }, (_, i) => {
         const a = (i / 12) * Math.PI * 2
         return (
-          <text key={i} x={100 + Math.sin(a) * 75} y={100 - Math.cos(a) * 75 + 3} textAnchor="middle" fill="currentColor" stroke="none" fontSize="8" style={{ fontFamily: 'var(--font-card-title)' }}>
+          <text key={i} x={num(100 + Math.sin(a) * 75)} y={num(100 - Math.cos(a) * 75 + 3)} textAnchor="middle" fill="currentColor" stroke="none" fontSize="8" style={{ fontFamily: 'var(--font-card-title)' }}>
             {toRoman(i === 0 ? 12 : i)}
           </text>
         )

@@ -2,9 +2,9 @@
 (function () {
   const { SOM } = SIS;
   const COM = {
-    sala: { k: 'Térreo', n: 'A sala', r: [44, 254, 336, 146], d: 'M44 254H380V400H44Z', obj: ['A porta da rua', 'A janela da lua', 'A mesa de xadrez', 'A lareira acesa e o relógio', 'O sofá', 'A escada para o quarto'] },
-    oficina: { k: 'Térreo', n: 'A oficina', r: [386, 254, 214, 146], d: 'M386 254H600V400H386Z', leva: [['confeccao', 'Confecção', 'A mesa'], ['pacotes', 'Pacotes', 'O baú'], ['livro', 'Receitas', 'O livro no atril'], ['historico', 'Histórico', 'O gaveteiro']] },
-    quarto: { k: 'Andar de cima', n: 'O seu quarto', r: [44, 120, 336, 126], d: 'M44 246V194L115.7 120H308.3L380 194V246Z', obj: ['O criado-mudo', 'A cama', 'A janela redonda da lua', 'O espelho da penteadeira', 'O guarda-roupa'] },
+    sala: { k: 'Térreo', n: 'A sala', r: [44, 254, 336, 146], d: 'M44 254H380V400H44Z', vai: [['relogio', 'Relógio', 'Sobre a lareira', [195, 316, 42, 32]], ['janela', 'Janela', 'A lua', [111, 293, 40, 31]], ['xadrez', 'Xadrez', 'O tabuleiro', [109, 360, 52, 40]]] },
+    oficina: { k: 'Térreo', n: 'A oficina', r: [386, 254, 214, 146], d: 'M386 254H600V400H386Z', leva: [['confeccao', 'Confecção', 'A mesa', [462, 358, 62, 42]], ['pacotes', 'Pacotes', 'O baú', [411, 376, 35, 27]], ['livro', 'Receitas', 'O livro no atril', [519, 330, 46, 35]], ['historico', 'Histórico', 'O gaveteiro', [557, 312, 46, 35]]] },
+    quarto: { k: 'Andar de cima', n: 'O seu quarto', r: [44, 120, 336, 126], d: 'M44 246V194L115.7 120H308.3L380 194V246Z', vai: [['espelho', 'Espelho', 'A penteadeira', [229, 176, 58, 44]], ['guarda', 'Armário', 'As roupas', [278, 168, 57, 43]], ['janela', 'Janela', 'A lua', [182, 165, 60, 46]]] },
   };
   // onde o jogador estava por último na Casa (gravado pela cena); é ali que fica o "VOCÊ"
   let ONDE = 'sala'; const acha = () => { try { const v = localStorage.getItem('v3t-comodo'); if (v in COM) ONDE = v } catch {} };
@@ -146,7 +146,7 @@
     s += p('o', 'M109 112H315L322 120H102Z') + p('sd', 'M104 117H319.5L322 120H102Z') + p('f', 'M118 114.5H176M190 115.2H204M222 114.3H268M284 115H312') + tesoura(212, 8, 112, 46) + tesoura(500, 132, 246, 48);
     s += lados(212, 4, -1, 186, [.23, .45]) + lados(212, 4, 1, 186, [.23, .45]) + lados(500, 128, -1, 113, [.36, .72]) + lados(500, 128, 1, 121, [.33, .67]);
     s += p('o', 'M205.5 9Q206 .5 212 .5Q218 .5 218.5 9L212 4.5Z') + p('m', 'M212 .5V-20M206.5 -11H217.5') + p('rubi', 'M212 -31L216 -25.5L212 -20L208 -25.5Z') + p('o', 'M493.5 133Q494 124.5 500 124.5Q506 124.5 506.5 133L500 128.5Z') + p('m', 'M500 124.5V114') + p('rubi', 'M500 106L503.2 110.5L500 115L496.8 110.5Z');
-    s += `<g clip-path="url(#plQua)">${quarto()}</g><g clip-path="url(#plSala)">${sala()}</g><g clip-path="url(#plOfi)">${oficina()}</g>`;
+    s += `<g clip-path="url(#plQua)"><g id="plG-quarto" class="planta-g">${quarto()}</g></g><g clip-path="url(#plSala)"><g id="plG-sala" class="planta-g">${sala()}</g></g><g clip-path="url(#plOfi)"><g id="plG-oficina" class="planta-g">${oficina()}</g></g>`;
     // o que a faca do corte atravessa: paredes, piso entre os andares, laje e sapatas
     s += p('corte hc', 'M38 400V200L44 194V246H326V254H44V400Z') + p('corte hc', 'M380 400V254H372V246H380V194L386 200V246H600V247L606 253V400H600V254H386V400Z') + p('corte hc', 'M22 400H622V407H609V414H597V407H389V414H377V407H47V414H35V407H22Z') + p('terra', 'M12 400H22M622 400H630M24 409l-4 4M31 409l-4 4M618 409l4 4M612 409l4 4');
     s += '</g><g aria-hidden="true" class="cotas"><path class="cota" d="M44 426H600M44 420v12M600 420v12M383 420v12"/><path class="cota-n" d="M41 429l6 -6M380 429l6 -6M597 429l6 -6M15 403l6 -6M15 257l6 -6M15 123l6 -6"/><text class="cota-t" x="212" y="422" text-anchor="middle">6,7 M</text><text class="cota-t" x="492" y="422" text-anchor="middle">4,3 M</text>';
@@ -187,11 +187,11 @@
 <div class="corpo"><div class="carimbo"><div><small>Pavimento</small><b>${c.k}</b></div><div><small>Escala</small><b>1:50</b></div><div><small>Cômodo</small><b>${{ sala: 'Sala', oficina: 'Oficina', quarto: 'Quarto' }[sel]}</b></div><div><small>Ocupante</small><b>${visita(sel) ? 'O Galo' : sel === ONDE ? 'Você' : '—'}</b></div></div>
 <h2 id="fcT">${c.n}</h2>
 ${visita(sel) ? '<div class="quem"><div class="hex" aria-hidden="true"><div></div></div><div>O <b>Galo</b> está na porta, esperando.</div></div>' : ''}${sel === ONDE ? '<div class="quem eu">Você está aqui.</div>' : ''}
-${fechado ? `<p class="fala-porta">${FALA}</p><p class="fala-motivo">${MOTIVO}</p>` : c.leva ? `<h3 class="filete-t">Abrir direto</h3><div class="direto">${c.leva.map(([k, n, o]) => `<a href="#oficina" data-aba="${k}"><b>${n}</b><small>${o}</small></a>`).join('')}</div>` : `<h3 class="filete-t">Aqui dentro</h3><ul>${c.obj.map(o => `<li>${o}</li>`).join('')}</ul>${sel === 'sala' ? '<p class="origem">Oferecida pela Melissa, da Companhia de Despertados. Já pertenceu a outros Records no passado.</p>' : ''}`}
+${fechado ? `<p class="fala-porta">${FALA}</p><p class="fala-motivo">${MOTIVO}</p>` : `<h3 class="filete-t">${c.leva ? 'Abrir direto' : 'Ir direto'}</h3><div class="direto n${(c.leva || c.vai).length}">${(c.leva || c.vai).map(([k, n, o, v]) => `<a href="${c.leva ? '#oficina' : '#casa'}" ${c.leva ? 'data-aba' : 'data-vai'}="${k}"><svg class="planta-ic" viewBox="${v.join(' ')}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#plG-${sel}"/></svg><span><b>${n}</b><small>${o}</small></span></a>`).join('')}</div>${sel === 'sala' ? '<p class="origem">Oferecida pela Melissa, da Companhia de Despertados. Já pertenceu a outros Records no passado.</p>' : ''}`}
 <div class="botoes"><button class="bt sim" id="entrar"${fechado ? ' aria-disabled="true"' : ''}><span>${fechado ? 'Trancado' : `Entrar ${c.n.replace(/^(A|O) (seu )?/, m => m.startsWith('A') ? 'na ' : 'no ')}`}</span></button></div></div>`;
         F.classList.remove('cascata'); void F.offsetWidth; F.classList.add('cascata');
-        F.querySelector('#entrar').onclick = entrar;
-        F.querySelectorAll('.direto a').forEach(a => a.addEventListener('click', () => OFICINA.pede({ aba: a.dataset.aba })));
+        F.querySelector('#entrar').onclick = () => entrar();
+        F.querySelectorAll('.direto a').forEach(a => a.addEventListener('click', e => { if (a.dataset.aba) return OFICINA.pede({ aba: a.dataset.aba }); e.preventDefault(); entrar(a.dataset.vai) }));   // na sala e no quarto, o boneco já vai até o objeto
         if (retrato) { retrato.palco.solta(); retrato = null }   // o Galo da ficha anterior sai do relógio
         const hx = F.querySelector('.quem .hex>div'); if (hx && window.SIS_RETRATO) retrato = SIS_RETRATO(hx, 'galo');   // o Galo na sala, vivo
       }
@@ -208,10 +208,10 @@ ${fechado ? `<p class="fala-porta">${FALA}</p><p class="fala-motivo">${MOTIVO}</
       if (caixa) caixa.addEventListener('scroll', borda, { passive: true });
       el.querySelectorAll('.comodo').forEach(r => r.addEventListener('focus', () => { if (r.dataset.c !== sel) { sel = r.dataset.c; escolhidoEm = performance.now(); SOM.tocar('passa', .4); pinta(); dica() } mostra() }));
       function mostra(liso = true) { if (!caixa || caixa.scrollWidth <= caixa.clientWidth) return; const [x, , w] = COM[sel].r, k = caixa.scrollWidth / 640; caixa.scrollTo({ left: (x + w / 2) * k - caixa.clientWidth / 2, behavior: liso && !SIS.calmo.matches ? 'smooth' : 'auto' }) }
-      function entrar() {
+      function entrar(ate) {
         if (document.querySelector('.link')) return;
         if (preso && sel === 'quarto') { SOM.tocar('erro', .5); SIS.toast(MOTIVO); return }
-        const abre = () => PONTE.entra(sel); if (PONTE.d.galo && PONTE.convite && PONTE.convite(abre)) return;   // com o Galo na porta, pergunta antes
+        const abre = () => PONTE.entra(ate ? `${sel}:${ate}` : sel); if (PONTE.d.galo && PONTE.convite && PONTE.convite(abre)) return;   // com o Galo na porta, pergunta antes
         SOM.tocar('link'); if (SIS.naJanela || SIS.calmo.matches) { abre(); return }
         const L = document.createElement('div'); L.className = 'link'; L.setAttribute('role', 'status');
         L.innerHTML = [520, 400, 300, 210, 140, 80].map((d, i) => `<i style="--d:${d}vmin;--t:${i * .06}s"></i>`).join('') + `<b>Entrando · ${COM[sel].n}</b>`;

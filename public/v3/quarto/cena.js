@@ -359,11 +359,11 @@
     breu: () => { apaga(1, 0); escuro(0, 0); galoEm(52, 178, 0); NPC[QV].alfa = NPC[QV].alfaAlvo = 0; NPC[QV].oculto = true; P.x = 52; P.y = 176; P.rota = null; P.auto = false; vira(0); camera(true) },
     chega: async () => { somCena.porta(); apaga(0, 1600); await espera(500); await jogadorVai([[52, 204], [150, 226]], 2) },
     portaAtras: () => somCena.fecha(),
-    tempo: () => {   // o relógio de cima mostra o tempo recebido na hora em que ele é anunciado
+    tempo: () => { VISITANTES.contou();   // o relógio de cima mostra o tempo recebido na hora em que ele é anunciado
       seguraTempo = false; pintaTempo();
       const q = $('#tempoQ'); q.classList.remove('sobe'); void q.offsetWidth; q.classList.add('sobe');
     },
-    tempoCai: () => { seguraTempo = false; pintaTempo(); const q = $('#tempoQ'); q.classList.remove('cai', 'sobe'); void q.offsetWidth; q.classList.add('cai') },
+    tempoCai: () => { VISITANTES.contou(); seguraTempo = false; pintaTempo(); const q = $('#tempoQ'); q.classList.remove('cai', 'sobe'); void q.offsetWidth; q.classList.add('cai') },
     senta: async () => { await jogadorVai([DECORA.tem('poltrona-de-veludo') ? [372, 262] : [368, 246]], 2) },   // perto da poltrona
     escurece: () => escuro(.6, 1600),
     sonho: () => apaga(1, 1600),
@@ -517,6 +517,7 @@
       pronto: () => Promise.resolve(atual), adianta, painelMudou: () => { painelOff = null },
       fecha: async () => {
         const inteira = ctxCena.completa, ignorou = ctxCena.saida === 'ignorou'; olhoFecha(); adianta(); await atual; const lenta = setTimeout(() => aviso('Aguarde…'), 800); await Promise.race([voando, new Promise(ok => setTimeout(ok, 8000))]).catch(() => {}); clearTimeout(lenta);   // saiu com um pedido no ar: a sala segue o que o servidor disser
+        const deve = VISITANTES.deve; VISITANTES.contou();   // Tempo que a conversa ainda ia contar
         atual = null; foco = null; pressa = false; seguraTempo = false; pintaTempo();
         emCena = false; conversando = false; travado = false; document.body.classList.remove('em-cena');
         const ficou = VISITANTES.dentro();
@@ -525,6 +526,7 @@
         porta(); if (!entrando) hospeda(); etiquetas(); marcasPos(); acaoPinta(); ANIMA.acorda(); cv.focus({ preventScroll: true }); proximaVisita();
         anuncia(inteira || ignorou ? 'Fim da conversa.' : ficou ? 'A conversa continua de onde parou.' : 'Fim da conversa.');
         if (!ignorou && ficou && !entrando) await APRESENTA.mostra(npc);
+        if (deve) { PALCO[/−/.test(deve) ? 'tempoCai' : 'tempo'](); aviso(deve); anuncia(deve) }
         if (aoFim) aoFim();
       },
     });
@@ -944,6 +946,7 @@
     PONTE.cenaPronta(); if (!naIgreja && !naTorre) { CASA.carrega(); IGREJA.traz().catch(() => {}) }   // a oficina, a mesa trabalhando e o que há lá fora
     if (qs.has('visita') && naPorta() === 'galo') abreVisita();
     if (qs.get('abrir') && OBJ[qs.get('abrir')]) setTimeout(() => { const id = qs.get('abrir'); P.x = OBJ[id].alvo[0]; P.y = OBJ[id].alvo[1]; P.rota = null; P.auto = false; perto = id; examina(id) }, 200);
+    if (qs.get('ir') && inicial === qs.get('c')) irAte(qs.get('ir'));   // veio da planta: vai direto ao objeto tocado
     // o mesmo relógio de todos os personagens. Com "reduzir movimento" (nada pulsa) ou com uma janela aberta, ele dorme
     // quando nada se mexe e acorda com qualquer tecla, toque ou mudança de tamanho
     const janela = () => coberta() || travado && !atravessando && !(C && C.sempre) && /janela|com-oficina/.test(document.body.className);

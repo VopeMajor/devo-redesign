@@ -4,21 +4,21 @@
 .folha{position:relative;width:min(100%,calc((100vh - var(--barra) - 96px) * 1.322));margin:0 auto}
 .planta{width:100%;height:auto;display:block;overflow:visible}
 /* a gravura: traço (l), hachura da sombra (h), corpo do móvel (c), parede do fundo (p) e vão escuro (n) */
-.planta{--pl-l:#dccfb8;--pl-h:#0b0b0d;--pl-c:#57534c;--pl-p:#232225;--pl-n:#070708;--pl-v:#efe6d4}
-html[data-tema="claro"] .planta{--pl-l:#37332c;--pl-h:#4b463d;--pl-c:#fcfbf9;--pl-p:#efeeea;--pl-n:#3a3630;--pl-v:#f6f3ec}
-.planta path{stroke-linejoin:round}
-.planta .corte{stroke:var(--pl-l);stroke-width:2.3}.planta .hc{fill:url(#plC)}
-.planta .o,.planta .tel{fill:var(--pl-c);stroke:var(--pl-l);stroke-width:1}.planta .o.m,.planta .m,.planta .tel{stroke-width:.75}
-.planta .m:not(.o),.planta .f,.planta .luz,.planta .grade2,.planta .vara,.planta .oculto,.planta .terra{fill:none;stroke:var(--pl-l)}
-.planta .f{stroke-width:.42}.planta .leve{stroke-opacity:.45}
-.planta .sx{fill:url(#plD);opacity:.75}.planta .sj{fill:url(#plS)}.planta .sd{fill:url(#plD)}
-.planta .parede-i{fill:var(--pl-p)}.planta .desvao{fill:url(#plT)}
-.planta .n{fill:var(--pl-n)}.planta .tinta{fill:var(--pl-l)}
-.planta .luz{stroke:var(--pl-v);stroke-width:.6;stroke-opacity:.85}.planta .lua{fill:var(--pl-v)}.planta .rosto{fill:var(--pl-v);stroke:var(--pl-l);stroke-width:.4}
-.planta .grade2{stroke:var(--pl-v);stroke-width:1}.planta .vara{stroke:var(--pl-c);stroke-width:2.2}
-.planta .carta{fill:var(--pl-v);stroke:var(--pl-l);stroke-width:.4}
-.planta .chama{fill:var(--pl-v);stroke:var(--pl-l);stroke-width:.4}.planta .fogo,.planta .rubi,.planta .fita{fill:var(--carmim)}.planta .miolo{fill:var(--pl-v)}
-.planta .oculto{stroke-width:.8;stroke-dasharray:4 2.6;stroke-opacity:.8}.planta .terra{stroke-width:.8}
+.planta,.planta-ic{--pl-l:#dccfb8;--pl-h:#0b0b0d;--pl-c:#57534c;--pl-p:#232225;--pl-n:#070708;--pl-v:#efe6d4}
+html[data-tema="claro"] .planta,html[data-tema="claro"] .planta-ic{--pl-l:#37332c;--pl-h:#4b463d;--pl-c:#fcfbf9;--pl-p:#efeeea;--pl-n:#3a3630;--pl-v:#f6f3ec}
+:is(.planta,.planta-g) path{stroke-linejoin:round}
+:is(.planta,.planta-g) .corte{stroke:var(--pl-l);stroke-width:2.3}:is(.planta,.planta-g) .hc{fill:url(#plC)}
+:is(.planta,.planta-g) .o,:is(.planta,.planta-g) .tel{fill:var(--pl-c);stroke:var(--pl-l);stroke-width:1}:is(.planta,.planta-g) .o.m,:is(.planta,.planta-g) .m,:is(.planta,.planta-g) .tel{stroke-width:.75}
+:is(.planta,.planta-g) .m:not(.o),:is(.planta,.planta-g) .f,:is(.planta,.planta-g) .luz,:is(.planta,.planta-g) .grade2,:is(.planta,.planta-g) .vara,:is(.planta,.planta-g) .oculto,:is(.planta,.planta-g) .terra{fill:none;stroke:var(--pl-l)}
+:is(.planta,.planta-g) .f{stroke-width:.42}:is(.planta,.planta-g) .leve{stroke-opacity:.45}
+:is(.planta,.planta-g) .sx{fill:url(#plD);opacity:.75}:is(.planta,.planta-g) .sj{fill:url(#plS)}:is(.planta,.planta-g) .sd{fill:url(#plD)}
+:is(.planta,.planta-g) .parede-i{fill:var(--pl-p)}:is(.planta,.planta-g) .desvao{fill:url(#plT)}
+:is(.planta,.planta-g) .n{fill:var(--pl-n)}:is(.planta,.planta-g) .tinta{fill:var(--pl-l)}
+:is(.planta,.planta-g) .luz{stroke:var(--pl-v);stroke-width:.6;stroke-opacity:.85}:is(.planta,.planta-g) .lua{fill:var(--pl-v)}:is(.planta,.planta-g) .rosto{fill:var(--pl-v);stroke:var(--pl-l);stroke-width:.4}
+:is(.planta,.planta-g) .grade2{stroke:var(--pl-v);stroke-width:1}:is(.planta,.planta-g) .vara{stroke:var(--pl-c);stroke-width:2.2}
+:is(.planta,.planta-g) .carta{fill:var(--pl-v);stroke:var(--pl-l);stroke-width:.4}
+:is(.planta,.planta-g) .chama{fill:var(--pl-v);stroke:var(--pl-l);stroke-width:.4}:is(.planta,.planta-g) .fogo,:is(.planta,.planta-g) .rubi,:is(.planta,.planta-g) .fita{fill:var(--carmim)}:is(.planta,.planta-g) .miolo{fill:var(--pl-v)}
+:is(.planta,.planta-g) .oculto{stroke-width:.8;stroke-dasharray:4 2.6;stroke-opacity:.8}:is(.planta,.planta-g) .terra{stroke-width:.8}
 .planta .cota-n{stroke:var(--fio);stroke-width:1.1}
 .planta .titulo-p{fill:var(--texto);font-family:var(--serifa);font-style:italic;font-size:15px}
 .planta .cota{stroke:var(--fio);stroke-opacity:.45;stroke-width:.8}
@@ -179,3 +179,18 @@ html:not([data-tema="claro"]) .link{animation-name:link-fundo-esc}
 .planta .marca-t{stroke-width:6px}
 @media (max-width:760px){.planta .rotulo,.planta .rotulo.h{paint-order:stroke;stroke:var(--pl-p);stroke-width:7px;stroke-linejoin:round}.planta .marca-t{stroke-width:9px;letter-spacing:.08em}.planta .comodo~g .voce{opacity:1}}
 @media (max-width:760px){.planta .rotulo.h{stroke-width:11px}}
+
+/* cada botão mostra o próprio objeto, recortado do desenho da planta (Rup, 31/12: o mesmo formato nos três cômodos) */
+.direto a{flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;padding:5px 6px 5px 5px;min-width:0}
+.direto a>span{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.planta-ic{flex:none;width:50px;height:42px;display:block;overflow:hidden;background:var(--pl-p);box-shadow:inset 0 0 0 1px var(--vidro-borda);clip-path:polygon(6px 0,100% 0,100% 100%,0 100%,0 6px)}
+.direto.n3{grid-template-columns:1fr}
+@media (max-width:760px),(min-width:600px) and (max-height:560px){
+  .direto a{flex-direction:column;justify-content:center;gap:3px;padding:4px 3px 5px;text-align:center}
+  .planta-ic{width:calc(100% - 4px);height:38px;clip-path:polygon(7px 0,100% 0,100% 100%,0 100%,0 7px)}
+  .direto a>span{align-items:center}
+  .ficha-comodo .direto.n3{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:760px) and (min-height:520px) and (max-height:760px){.ficha-comodo{flex-basis:226px}}
+@media (max-width:760px),(min-width:600px) and (max-height:560px){.ficha-comodo:has(.hex) .direto{display:none}}
+@media (min-width:600px) and (max-height:560px){.direto a{flex-direction:row;justify-content:flex-start;text-align:left;gap:6px;padding:4px 5px}.planta-ic{width:34px;height:34px}.direto a>span{align-items:flex-start}.ficha-comodo .direto.n3{grid-template-columns:1fr}.direto.n3 a{min-height:40px;padding:2px 5px}.direto.n3 .planta-ic{width:44px}}

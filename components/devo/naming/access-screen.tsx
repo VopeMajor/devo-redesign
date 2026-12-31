@@ -24,6 +24,11 @@ const WIPE_SWAP_MS = 330
 function cleanName(value: string) {
   return value.trim().replace(/\s+/g, ' ')
 }
+/** O código do convite entra com os traços no lugar, mesmo digitado sem eles (DEVO-XXXX-XXXX). */
+function comTracos(value: string) {
+  const m = /^DEVO([A-Z0-9]{4})([A-Z0-9]{4})$/.exec(value.trim())
+  return m ? `DEVO-${m[1]}-${m[2]}` : value
+}
 const INVITE_HEADER = 'x-devo-invite'
 const CHARACTER_HEADER = 'x-devo-character'
 const CHARACTER_MAX = 40
@@ -113,13 +118,21 @@ export function AccessScreen({
     }
   }, [antes])
 
+  const avisouSair = useRef(false)
   /** Teclado: Escape volta à capa e o Tab gira dentro do documento. */
   const teclas = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape' && !pending && !accepted) {
       e.preventDefault()
+      // com algo já escrito, o primeiro Escape só pergunta: ninguém perde o cadastro por engano
+      if (step === 'register' && (username || character || password) && !avisouSair.current) {
+        avisouSair.current = true
+        fail('Aperte Esc de novo para sair. O que você escreveu será apagado.', null)
+        return
+      }
       onCancel()
       return
     }
+    if (e.key !== 'Tab') avisouSair.current = false
     if (e.key !== 'Tab' || !folha.current) return
     const alvos = [...folha.current.querySelectorAll<HTMLElement>('button, input, a[href]')].filter((x) => !x.hasAttribute('disabled') && x.tabIndex >= 0 && x.offsetParent)
     const [primeiro, ultimo] = [alvos[0], alvos[alvos.length - 1]]
@@ -318,7 +331,7 @@ export function AccessScreen({
                   <span aria-hidden="true" className="font-impact text-[52px] font-semibold leading-[0.78] text-dv-gold-deep/70 -skew-x-[8deg]">
                     {meta.index}
                   </span>
-                  <h2 id="devo-access-title" className="min-w-0 font-display text-[30px] font-semibold uppercase leading-[1.02] tracking-[0.05em] text-dv-paper-ink">
+                  <h2 id="devo-access-title" className={cn('min-w-0 whitespace-nowrap font-display font-semibold uppercase leading-[1.02] text-dv-paper-ink', step === 'login' ? 'text-[20px] tracking-normal md:text-[25px]' : 'text-[clamp(24px,7.4vw,30px)] tracking-[0.05em]')}>
                     {title}
                   </h2>
                 </div>
@@ -354,7 +367,7 @@ export function AccessScreen({
                         maxLength: 32,
                         value: code,
                         onChange: (e) => {
-                          setCode(e.target.value.toUpperCase())
+                          setCode(comTracos(e.target.value.toUpperCase()))
                           clearError()
                           playSfx('type')
                         },

@@ -388,3 +388,5 @@ html[data-tema="claro"] .t-status .palco .ped{filter:drop-shadow(0 8px 8px rgba(
 /* celular baixo: as setas de girar ficam aos lados do pedestal, inteiras */
 @media (max-width:760px) and (max-height:700px){.t-status .palco .girar{gap:0;width:calc(100% - 4px);justify-content:space-between;bottom:7%}}
 .t-status .numeros small{letter-spacing:.12em}
+/* sem personagem: o texto fica abaixo da peça de aço, nunca atrás dela */
+.t-status .palco .st-criar{top:calc(93% + 14px);bottom:auto}.t-status .palco .st-criar.preso{width:min(340px,92%);font-size:13.5px;text-wrap:balance}
