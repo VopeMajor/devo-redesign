@@ -349,3 +349,9 @@ html:not(.tecla) :is(.t-mesa,.me-veu) :focus-visible:not(input,textarea,select){
 /* no painel escuro da pessoa escolhida, o nome da conta em tom claro nos dois temas */
 .t-mesa .me-pn small.me-ct,.t-mesa .me-vale small.me-ct{color:#d1cec9}
 @media (max-width:380px){.fr-pe [data-seg] small{font-size:11.5px;letter-spacing:-.02em;white-space:nowrap}}
+/* a lista de seções cabe inteira na moldura; quando sobram duas na última fileira, elas ficam no meio, longe dos cantos */
+.me-ses .me-sc>li:nth-child(4n+1):nth-last-child(2){grid-column:2}
+@media (max-width:760px) and (min-height:701px) and (max-height:800px){.me-ses .corpo:has(.me-sc~.me-sc~.me-sc) .me-md{width:43px;height:43px}.me-ses .corpo:has(.me-sc~.me-sc~.me-sc) .me-gp~.me-gp{margin-top:5px!important}.me-ses .corpo:has(.me-sc~.me-sc~.me-sc) .me-sc{gap:3px 0}.me-ses .corpo:has(.me-sc~.me-sc~.me-sc) .me-sc button{gap:3px}}
+@media (min-width:761px) and (max-height:800px){.me-ses .corpo:has(.me-sc~.me-sc~.me-sc) .me-md{width:45px;height:45px}.me-ses .corpo:has(.me-sc~.me-sc~.me-sc) .me-gp{margin-block:6px 4px!important}.me-ses .corpo:has(.me-sc~.me-sc~.me-sc) .me-sc{gap:4px}.me-ses .corpo:has(.me-sc~.me-sc~.me-sc) .me-sc button{gap:4px}}
+/* três filtros com contagem cabem numa linha só no celular */
+@media (max-width:760px){.me-dlg .me-fl button{padding-inline:3px}.me-dlg .me-fl b{margin-left:4px}}
