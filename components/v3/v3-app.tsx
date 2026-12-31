@@ -224,7 +224,8 @@ function erroDaSala(j: unknown) {
 function arteDoItem(i: Pick<InventoryItem, 'key' | 'kind' | 'meta'>): string | null {
   // peça com figura própria (Loja de Karma): só do que já está no v3
   if (typeof i.meta.arte === 'string' && /^\/v3\/img-conflito\/[a-z0-9-]+\.webp$/.test(i.meta.arte)) return i.meta.arte
-  if (i.kind === 'pacote') return `/images/pacotes/${i.key.replace(/^pacote:/, '')}/arte-384.webp`
+  // o envelope fechado, com a cena impressa (as mesmas seis coleções de lib/devo/pacotes.ts)
+  if (i.kind === 'pacote') return `/v3/img-inv/pacote-${i.key.replace(/^pacote:/, '')}.webp`
   if (i.kind === 'essencia') return arteEssencia(i.key, 64)?.src ?? null
   if (i.kind === 'cosmetico') {
     const img = lerImagem(i.meta.imagem)
@@ -234,7 +235,7 @@ function arteDoItem(i: Pick<InventoryItem, 'key' | 'kind' | 'meta'>): string | n
   if (poco) return `/images/poco/itens/${i.kind === 'moeda' ? 'dracma' : 'balde'}-${poco[1]}-128.webp`
   // o que tem desenho na Catedral ou na loja do telefone aparece com ele na mochila
   const oferenda = /^oferenda:(arroz|tambor|flauta|mascara)$/.exec(i.key)
-  if (oferenda) return `/v3/objetos/oferenda-${oferenda[1]}.webp`
+  if (oferenda) return `/v3/objetos/oferenda-${oferenda[1]}-tinta.webp`
   const daLoja = /^(?:presente|decoracao):([a-z0-9-]+)$/.exec(i.key)
   if (daLoja) return `/v3/objetos/${daLoja[1]}.webp`
   if (i.kind === 'fragmento') return '/images/poco/itens/fragmento-128.webp'

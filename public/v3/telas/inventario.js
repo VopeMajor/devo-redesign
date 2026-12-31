@@ -28,7 +28,7 @@
 
   // tipos (a ordem do jogo) com o rótulo, o retrato do filtro e para onde o item leva
   const TIPO = [
-    ['carta', 'Cartas', MINI('xadrez_rainha')], ['pacote', 'Pacotes', '/images/pacotes/presente/arte-384.webp'], ['essencia', 'Essências', '/images/essencias/galo-128.webp'],
+    ['carta', 'Cartas', MINI('xadrez_rainha')], ['pacote', 'Pacotes', '/v3/img-inv/pacote-presente.webp'], ['essencia', 'Essências', '/images/essencias/galo-128.webp'],
     ['chave', 'Chaves', null], ['fragmento', 'Fragmentos', POCO('fragmento', 64)], ['moeda', 'Moedas', POCO('dracma-comum', 64)],
     ['capsula', 'Cápsulas', POCO('capsula', 64)], ['cosmetico', 'Cosméticos', '/images/cosmeticos/rosa-sangue/emblema-96.webp'], ['outro', 'Outros', POCO('balde-madeira', 64)],
   ], ROT = Object.fromEntries(TIPO.map(t => [t[0], t[1]]));

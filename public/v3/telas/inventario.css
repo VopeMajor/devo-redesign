@@ -268,8 +268,6 @@ html[data-tema="claro"] :where(.t-inventario) .rar{color:var(--rc)}
 .t-inventario .r-comum{--rc:var(--ri-comum)}.t-inventario .r-incomum{--rc:var(--ri-incomum)}.t-inventario .r-raro{--rc:var(--ri-raro)}.t-inventario .r-epico{--rc:var(--ri-epico)}.t-inventario .r-lendario{--rc:var(--ri-lendario)}.t-inventario .r-arcano{--rc:var(--ri-arcano)}
 @media (max-width:760px) and (max-height:720px){.t-inventario .visor.de-carta .art{width:66px;height:92px}}
 @media (max-width:760px){.t-inventario .iv-detalhe .bt{min-height:max(46px,calc(45px / var(--z,1)))}}
-/* as oferendas são em pixel, como na Catedral */
-:where(.t-inventario) .art img[src*="/oferenda-"]{image-rendering:pixelated}
 /* notebook: a tela inteira cabe na altura, sem cortar a base da janela */
 @media (min-width:1001px) and (max-height:800px){
   .t-inventario{padding-top:14px;padding-bottom:14px}.t-inventario .sis-janela.pg{padding-block:26px 40px}

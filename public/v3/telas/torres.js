@@ -5,6 +5,8 @@
 (function () {
   const { SOM, ICONE } = SIS, esc = s => String(s ?? ''), cru = PONTE.cru;   // o texto já chega limpo pela ponte
   const { ROM, veste, CRISTAL, CHAVE } = TORRES;
+  // na janela, o rosto ilustrado (o pixel fica dentro da Torre)
+  const BUSTO = { galo: 'galo-neutro', coruja: 'coruja-neutro', javali: 'javali-neutro', rato: 'rato-confiante', erick: 'erick-neutro', simon: 'simon-sorriso' };
   let ULTIMO = null, VISTOS = null, galoChamado = false, refletiu = false;   // vale enquanto o Sistema está aberto
   // a gravura da ilha tem 1536×1024: caixa de toque, recorte da torre, ponto do rótulo e janelas (de baixo para cima)
   const GR = {
@@ -63,7 +65,7 @@
           const dir = st === 'vencido' ? 'Vencido' : st === 'pronto' ? 'Pronto' : a.falta;
           return `<li data-st="${st}"><span class="rn" aria-hidden="true">${ROM[k + 1]}</span><span class="tt" aria-hidden="true">${esc(a.t)}</span><span class="es" aria-hidden="true">${st === 'trancado' ? ICONE.cadeado : st === 'preso' ? (a.faltaEss ? `<span class="ft">${CRISTAL(t, 1)}−${a.faltaEss}</span>` : `<span class="ft">${CHAVE(t)}</span>`) : dir}</span><span class="so-leitor">Andar ${ROM[k + 1]}, ${esc(a.t)}: ${dir}.</span></li>`;
         }).join('');
-        const npc = window.ANIMA && ANIMA.ELENCO[t.npc.id] ? `<div class="hex" aria-hidden="true"><div></div></div>` : `<div class="hex sem" aria-hidden="true">${SEM_ROSTO}</div>`;
+        const npc = window.ANIMA && ANIMA.ELENCO[t.npc.id] ? BUSTO[t.npc.id] ? `<div class="hex sem busto" aria-hidden="true"><div><img src="/v3/gente/${BUSTO[t.npc.id]}.webp" alt=""></div></div>` : `<div class="hex" aria-hidden="true"><div></div></div>` : `<div class="hex sem" aria-hidden="true">${SEM_ROSTO}</div>`;
         return `<header class="cab"><span class="ex" aria-hidden="true">${ORN}</span><span>Torre ${t.tipo === 'principal' ? 'principal' : 'secundária'}</span></header>
 <div class="corpo">
   <h2 id="toT">${esc(t.nome)}</h2><p class="tema">${esc(t.tema)}</p>

@@ -627,3 +627,5 @@ html[data-tema="claro"] .t-torres header.cab .ex{color:var(--cor-txt)}
   .t-torres .leitura .andares{margin-top:2px}.t-torres .leitura .andares li{min-height:26px;padding-block:0}
   .t-torres .leitura .pe-l{gap:8px;padding-top:4px}.t-torres .leitura .prox-c{padding:8px 0 0}
 }
+/* o busto ilustrado no medalhão */
+.t-torres .anfitriao .hex.busto{display:block}.t-torres .anfitriao .hex.busto>div{position:relative}.t-torres .anfitriao .hex.busto img{position:absolute;left:-25%;top:-14%;width:150%;height:auto;max-width:none;image-rendering:auto}

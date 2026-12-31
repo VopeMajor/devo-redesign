@@ -68,7 +68,7 @@ ${st === 'ocupada' ? `<g><rect x="22" y="98" width="56" height="16" rx="1.5" fil
 
       /* ---------------- o corredor ---------------- */
       const estadoDe = (s, tranca) => tranca && s === 'livre' ? 'trancada' : s;
-      const portaHtml = (n, st) => `<span class="folha" aria-hidden="true"><span class="luz-dentro"></span><span class="m e"></span><span class="m d"></span>${ARCO(st)}<span class="placa">${ROM[n]}</span><span class="fresta"></span></span>
+      const portaHtml = (n, st) => `<span class="folha p${[1, 3, 2, 1, 2, 1, 3, 2][n - 1] || 1}" aria-hidden="true"><span class="luz-dentro"></span><span class="m e"></span><span class="m d"></span><span class="bat"></span><span class="placa">${ROM[n]}</span><span class="fresta"></span></span>
       <span class="leg" aria-hidden="true"><b>${LEGENDA[st][0]}</b><small>${LEGENDA[st][1]}</small></span>`;
       const vestePorta = (b, n, st) => { b.dataset.s = st; b.setAttribute('aria-label', `Sala ${ROM[n]}, ${LEGENDA[st][0]}: ${LEGENDA[st][1]}`); st === 'livre' || st === 'sua' ? b.removeAttribute('aria-disabled') : b.setAttribute('aria-disabled', 'true'); b.innerHTML = portaHtml(n, st) };
       const contaHtml = tranca => { const S = PONTE.d.salas, L = S.filter(x => x.s === 'livre').length, O = S.filter(x => x.s === 'ocupada').length; return tranca ? `<b>0</b> de ${S.length} portas abertas<span class="sep" aria-hidden="true"> · </span><span class="oc">sem cartas</span>` : `<b>${L}</b> de ${S.length} ${L === 1 ? 'sala livre' : 'salas livres'}<span class="sep" aria-hidden="true"> · </span><span class="oc">${O} ${O === 1 ? 'ocupada' : 'ocupadas'}</span>` };
