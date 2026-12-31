@@ -160,7 +160,7 @@
     async pega() {
       if (pegando) return; pegando = true; const t = '“Hm? O que é isso brilhando?”'; SOM.tocar('brilho', .5); SIS.toast(t); QUARTO.trava(true);
       const pede = I.fragmento(); await espera(1500); QUARTO.trava(false); const r = await pede; pegando = false;   // a rede lenta não prende ninguém: só o segundo pedido espera
-      if (!r.ok) { SIS.toast(r.erro); return }
+      if (!r.ok) { SIS.falha(r.erro); return }
       delete QUARTO.OBJ.brilho; delete obj.brilho; if (r.novo) { tFr = SIS.calmo.matches ? 0 : performance.now(); SOM.tocar('premio', .6); const m = 'Você encontrou: Grande Fragmento Arcano'; SIS.toast(m) } QUARTO.acorda();
     } };
   function fragmento(g, t, vivo) {
@@ -480,7 +480,7 @@ ${pu ? `<p class="al-hoje ${u.sim ? 'ok' : 'nao'}"><small>Sua prece de hoje</sma
     async function espera(qual, pedido, f) {
       const n = await pedido; indo = false;   // o sorteio é do servidor e sai antes da cena
       if (fechou) { if (!document.querySelector('.ig-al')) I.recebe(); return }   // fechou o altar esperando: o resultado aparece quando ele abrir de novo
-      if (n.erro) { SOM.tocar('erro', .5); pinta(); (f && f.isConnected ? f : $('.al-vai:not([disabled]),[role=radio][aria-checked=true]', C)).focus({ preventScroll: true }); SIS.toast(n.erro); return }
+      if (n.erro) { SOM.tocar('erro', .5); pinta(); (f && f.isConnected ? f : $('.al-vai:not([disabled]),[role=radio][aria-checked=true]', C)).focus({ preventScroll: true }); SIS.falha(n.erro); return }
       fecha(() => mostra(qual, n));
     }
     if (voltando) espera(voltando.qual, voltando.p, null);
@@ -534,7 +534,7 @@ ${pu ? `<p class="al-hoje ${u.sim ? 'ok' : 'nao'}"><small>Sua prece de hoje</sma
   if (porta) {
     delete porta.sai; Object.assign(porta, { abre: 'rua', fixa: true, acao: 'Sair de casa', verbo: 'sair de casa', ir: 'Sair de casa (escolher o destino)' });
     S.janela = async (o, ctx) => {
-      const tE = setTimeout(() => SIS.toast('Abrindo a porta…'), 600); if (!I.E.pronta) try { await I.traz() } catch (e) { clearTimeout(tE); SIS.toast(e.name === 'Error' && e.message || 'Sem resposta do servidor. Confira a conexão.'); ctx.fecha(); return }
+      const tE = setTimeout(() => SIS.toast('Abrindo a porta…'), 600); if (!I.E.pronta) try { await I.traz() } catch (e) { clearTimeout(tE); SIS.falha(e.name === 'Error' && e.message || 'Sem resposta do servidor. Confira a conexão.'); ctx.fecha(); return }
       clearTimeout(tE); const tA = performance.now(), c = I.E.descoberta, v = document.createElement('div'); v.className = 'veu veu-q veu-t ig-rua';
       const D = [['catedral', c ? 'Catedral de Damasco' : '???', c ? 'Igreja Ortodoxa de Damasco' : 'Ouvi dizer que existe uma igreja nas redondezas...', 'igreja'], ['sistema', 'Voltar ao Sistema', 'O sistema do DEVO', 'casa']];
       v.innerHTML = `<section class="jan sis-janela" role="dialog" aria-modal="true" aria-labelledby="igV" hidden>${LUZ}<header class="cab"><h2 id="igV">Sair de casa</h2><button class="x" type="button" aria-label="Ficar em casa">${XIS}</button></header><ul class="ig-dest">${D.map(([k, n, d]) => `<li><button type="button" data-k="${k}"${k === 'catedral' && !c ? ' class="oculta"' : ''}><i class="vista ${k}" aria-hidden="true"></i><span><b>${n}</b><small>${d}</small></span></button></li>`).join('')}</ul></section>`;

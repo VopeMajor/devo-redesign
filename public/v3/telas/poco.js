@@ -137,7 +137,7 @@
 
       /* ---------- lançar: a moeda cai e afunda ---------- */
       const faz = async c => { const r = await PONTE.poco(c); return r };
-      function falha(erro) { SIS.toast(erro); ocupado = false; SIS.segura = false; abismo.classList.remove('desce', 'subindo', 'lixo'); lote = null; fase = 'erro'; semRede(); SOM.tocar('erro', .6); diz(erro); carrega().then(() => { if (vivo && fase === 'erro') diz(erro) }) }
+      function falha(erro) { SIS.falha(erro); ocupado = false; SIS.segura = false; abismo.classList.remove('desce', 'subindo', 'lixo'); lote = null; fase = 'erro'; semRede(); SOM.tocar('erro', .6); diz(erro); carrega().then(() => { if (vivo && fase === 'erro') diz(erro) }) }
       async function lanca(c) {
         ocupado = true; pedido++; btn.setAttribute('aria-disabled', 'true'); rot.textContent = 'Lançando…';
         const img = moeda(c.gratis ? D.giroGratis.categoria : c.moeda)?.img, r = await faz({ action: 'moeda.lancar', ...c });

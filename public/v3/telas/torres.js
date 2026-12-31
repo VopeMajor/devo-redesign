@@ -200,7 +200,7 @@
       let pedido = 0;
       async function carrega() {
         const meu = ++pedido, r = await PONTE.busca('torres'); if (!vivo || meu !== pedido) return;
-        if (!r.ok) { if (!entrou) erro(r.erro); else SIS.toast(r.erro); return }
+        if (!r.ok) { if (!entrou) erro(r.erro); else SIS.falha(r.erro); return }
         const mudouTranca = entrou && tranca !== !r.d.liberado, novas = entrou && (r.d.torres || []).map(t => t.id).join() !== T.map(t => t.id).join();
         recebe(r.d);
         if (tranca && entrou && !mudouTranca) return;

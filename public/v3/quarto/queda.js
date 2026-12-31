@@ -242,7 +242,7 @@ window.QUEDA = (() => {
     const { P, J } = QUARTO, F = QUARTO.ALTA; poses(F); const x0 = P.x, y0 = P.y; P.r = 3; P.anda = false;
     const veste1 = c => { J.pose = c && (g => g.drawImage(c, 0, Math.round(94 - 94 * porte()), c.width, Math.round(c.height * porte()))) }, ida = calmo.matches ? null : roda(420, k => { P.x = x0 + (241 - x0) * suave(k); P.y = y0 + (211 - y0) * suave(k); P.r = 3; veste1(k > .2 && k < .55 ? POSE.passo : null); QUARTO.cola() });
     const r = denovo ? { ok: true } : await PONTE.torre({ op: 'lareira' }); await ida;
-    if (!r.ok) { forca = null; correndo = false; J.pose = null; QUARTO.cola(); QUARTO.trava(false); SIS.toast(r.erro); return }
+    if (!r.ok) { forca = null; correndo = false; J.pose = null; QUARTO.cola(); QUARTO.trava(false); SIS.falha(r.erro); return }
     QUARTO.EU.lareira = true; acabouDeCair = !denovo; let falha = null, chegou = false;
     const torre = denovo ? (chegou = true) : Promise.race([TORRE.traz('imperador', true).then(() => QUARTO.arte('torre')), espera(12000).then(() => { throw new Error('a torre demorou') })]).catch(e => { falha = e }).then(() => { chegou = true });   // os dados e a pintura
     cobre(true); QUARTO.anuncia(denovo ? 'Você salta no fogo da lareira.' : 'Você tropeça no tapete e cai no fogo da lareira.');

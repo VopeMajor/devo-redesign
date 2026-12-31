@@ -131,7 +131,7 @@
         if (indo) return; if (bm.getAttribute('aria-disabled') === 'true') return SIS.toast('A presença de hoje já foi marcada. Volte amanhã.');
         indo = SIS.segura = true; bm.setAttribute('aria-busy', 'true'); bm.querySelector('span').textContent = 'Marcando…';
         const r = await PONTE.checkin({ tipo: 'diario' }); indo = false; setTimeout(() => { SIS.segura = false }, 1600); if (!el.isConnected || !bm.isConnected) { if (r.ok) SIS.toast(SIS.ganhou(r, 'Check-in de hoje')); return } bm.removeAttribute('aria-busy');
-        if (!r.ok) { bm.querySelector('span').textContent = 'Marcar presença'; SOM.tocar('erro', .5); return SIS.toast(r.erro) }
+        if (!r.ok) { bm.querySelector('span').textContent = 'Marcar presença'; SOM.tocar('erro', .5); return SIS.falha(r.erro) }
         const li = el.querySelectorAll('.dias li')[HOJE], q = li.getBoundingClientRect();
         pintei = HOJE; SOM.tocar('premio'); if (q.width) SIS.estoura(q.left + q.width / 2, q.top + q.height / 2, 34);
         li.classList.remove('hoje'); li.classList.add('feito', 'agora'); const sq = el.querySelectorAll('.seq b')[HOJE]; sq.className = 'ok'; el.querySelector('.seq .n').textContent = `${HOJE + 1}/${N}`; if (!li.querySelector('b.ok')) li.insertAdjacentHTML('beforeend', '<b class="ok" aria-hidden="true">✓</b>'); li.querySelector('.so-leitor').textContent = `${CK[HOJE][0]}: ${PONTE.cru(CK[HOJE][1])}, resgatado`;
@@ -150,7 +150,7 @@
           if (DV.peso !== null) { SOM.tocar('toque'); SIS.pedeVoto = DV.id; SIS.irFoco(); return SIS.ir('votos') }
           votouSig = [DV.id, DV.insc, DV.ini]; indo = SIS.segura = true; bi.setAttribute('aria-busy', 'true'); bi.querySelector('span').textContent = 'Enviando…';
           const r = await PONTE.voto({ acao: 'join', id: DV.id, leva: null }); indo = false; setTimeout(() => { SIS.segura = false; votou = -1; SIS.refaz() }, r.ok ? 2600 : 0); bi.removeAttribute('aria-busy');
-          if (!r.ok) { bi.querySelector('span').textContent = VT.acaoDe(DV); SOM.tocar('erro', .6); return SIS.toast(r.erro) }
+          if (!r.ok) { bi.querySelector('span').textContent = VT.acaoDe(DV); SOM.tocar('erro', .6); return SIS.falha(r.erro) }
           votou = PONTE.d.votosEm; SOM.tocar('confirma'); SIS.toast(`${DV.adm === 'aprovacao' ? 'Pedido enviado' : 'Inscrição feita'}: <strong>${VT.num(DV.n)} · ${DV.tit}</strong>`); if (!bi.isConnected) return;
           const q = bi.getBoundingClientRect(); if (q.width) SIS.estoura(q.left + q.width / 2, q.top + q.height / 2, 30);
           bi.setAttribute('aria-disabled', 'true'); bi.querySelector('span').textContent = DV.adm === 'aprovacao' ? 'Pedido enviado' : 'Inscrição feita'; el.querySelector('.ponto-a')?.remove(); el.querySelector('#abaLado .so-leitor')?.remove();
@@ -182,7 +182,7 @@
   // pedir o Calendário de novo: o botão volta se ele continuar sem responder
   SIS.deNovo = async b => {
     if (b.getAttribute('aria-disabled') === 'true') return; SOM.tocar('toque'); b.setAttribute('aria-disabled', 'true');
-    if (await PONTE.recarrega('calendario') || !b.isConnected) return; b.removeAttribute('aria-disabled'); SOM.tocar('erro', .5); SIS.toast('O Calendário não respondeu. Tente de novo.');
+    if (await PONTE.recarrega('calendario') || !b.isConnected) return; b.removeAttribute('aria-disabled'); SOM.tocar('erro', .5); SIS.falha('O Calendário não respondeu. Tente de novo.');
   };
 
   // naCasa: o jogador vai entrar na Casa com o Galo ainda na porta; o convite volta e deixa entrar sem atender (naCasa = o que abre)

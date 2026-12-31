@@ -97,7 +97,7 @@
     
   </button></li>`).join('')}${proximos.length > 5 ? `<li class="mais">e mais ${proximos.length - 5} · veja no Mês</li>` : ''}</ul><p class="rodape">Toque para ver no mês</p>` : '<p class="vazio">Nada programado por enquanto. A Companhia avisa quando houver.</p>'}
 </section>`;
-      el.querySelector('#clRever')?.addEventListener('click', () => PONTE.chama('melissa-calendario', true) || SIS.toast('A Melissa não atendeu. Tente de novo.'));
+      el.querySelector('#clRever')?.addEventListener('click', () => PONTE.chama('melissa-calendario', true) || SIS.falha('A Melissa não atendeu. Tente de novo.'));
       const PG = SIS.paginas(el, [[el.querySelector('#clMes'), 'Mês'], [el.querySelector('#clCk'), 'Check-in', { aviso: !marcado || ativosCk.some(e => !e.ck.feitosHoje && e.ck.feitos < e.ck.premios.length) }], [el.querySelector('#clProx'), 'Próximos']]);
 
       // ---------- o mês ----------
@@ -210,7 +210,7 @@
         const r = await PONTE.checkin(alvo); indo = false; SIS.segura = false; b.removeAttribute('aria-busy'); rot.textContent = antes;
         if (!el.isConnected) { if (r.ok) SIS.toast(SIS.ganhou(r, 'Resgatado')); return }
         le(); puxa(); pintaCk();
-        if (!r.ok) { SOM.tocar('erro', .5); return SIS.toast(r.erro) }
+        if (!r.ok) { SOM.tocar('erro', .5); return SIS.falha(r.erro) }
         mostra(r);
       };
       el.querySelector('#clMarca').onclick = e => {

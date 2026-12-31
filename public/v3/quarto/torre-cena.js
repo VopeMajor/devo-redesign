@@ -331,22 +331,22 @@ ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini"
       const sobe = $('#faSobe', F); if (sobe) sobe.onclick = async () => {
         if (pagando) return; if (performance.now() - tAbriu < 600) { cedo(); return } pagando = true; const n = sel; sobe.setAttribute('aria-disabled', 'true'); sobe.setAttribute('aria-busy', 'true'); sobe.firstElementChild.textContent = 'Subindo…';
         if (andar(n).prova) {   // a prova: entrar não custa nada
-          try { await TRONO.traz() } catch { pagando = false; SOM.tocar('erro', .5); SIS.toast(SEMSALAO); pintaFicha(); ($('#faSobe', F) || L.querySelector('[tabindex="0"]')).focus({ preventScroll: true }); return }   // o salão chega antes de a prova começar
+          try { await TRONO.traz() } catch { pagando = false; SOM.tocar('erro', .5); SIS.falha(SEMSALAO); pintaFicha(); ($('#faSobe', F) || L.querySelector('[tabindex="0"]')).focus({ preventScroll: true }); return }   // o salão chega antes de a prova começar
           const e = await PONTE.torre({ op: 'prova', torre: tid, andar: n }); pagando = false;
           if (e.ok) { fecha(() => prova(n, e, (k, i) => PONTE.torre({ op: 'responde', torre: tid, andar: n, pergunta: k, escolha: i }), ctx)); return }
           const b = await PONTE.busca('torres'); if (b.ok && b.d.liberado) recebe(b.d.torres.find(t => t.id === tid)); if (fechou) return;
           if (andar(n).st === 'vencido') { fecha(() => revela(n, { chaves: 0 }, ctx)); return }   // a vitória ficou guardada e a resposta se perdeu
-          SOM.tocar('erro', .5); SIS.toast(e.erro); pintaLista(); pintaFicha(); ($('#faSobe', F) || L.querySelector('[tabindex="0"]')).focus({ preventScroll: true }); return;
+          SOM.tocar('erro', .5); SIS.falha(e.erro); pintaLista(); pintaFicha(); ($('#faSobe', F) || L.querySelector('[tabindex="0"]')).focus({ preventScroll: true }); return;
         }
         const r = await PONTE.torre({ op: 'sobe', torre: tid, andar: n });
         if (!r.ok) {   // nada foi cobrado, ou a resposta não veio: a ficha mostra o motivo e o estado de agora
           const b = await PONTE.busca('torres'); pagando = false; if (b.ok && b.d.liberado) recebe(b.d.torres.find(t => t.id === tid)); if (fechou) return;
           if (andar(n).st === 'vencido') { fecha(() => subir(n, ctx, { chaves: 0 })); return }   // as respostas se perderam, mas o andar é seu
-          SOM.tocar('erro', .5); SIS.toast(r.erro); pintaLista(); pintaFicha(); ($('#faSobe', F) || L.querySelector('[tabindex="0"]')).focus({ preventScroll: true }); return
+          SOM.tocar('erro', .5); SIS.falha(r.erro); pintaLista(); pintaFicha(); ($('#faSobe', F) || L.querySelector('[tabindex="0"]')).focus({ preventScroll: true }); return
         }
         pagando = false; const antes = T.chave ? T.chave.q : 0; recebe(r.torre); fecha(() => subir(n, ctx, { chaves: Math.max(0, (T.chave ? T.chave.q : 0) - antes) }));
       };
-      const rever = $('#faRever', F); if (rever) rever.onclick = async () => { if (pagando) return; if (andar(sel).prova) { pagando = true; rever.firstElementChild.textContent = 'Abrindo…'; const foi = await TRONO.traz().then(() => true, () => false); pagando = false; if (fechou) return; if (!foi) { SOM.tocar('erro', .5); SIS.toast(SEMSALAO); pintaFicha(); $('#faRever', F).focus({ preventScroll: true }); return } } fecha(() => { const P = andar(sel).prova; P && P.rever ? prova(sel, { velas: 3, antes: P.rever.antes, capitulo: P.rever.capitulo, passos: [...P.rever.entrada, ...P.rever.desafio], pergunta: pergunta(P.rever, 0) }, ensaio(P.rever), ctx, true) : cena(sel, true, ctx) }) };
+      const rever = $('#faRever', F); if (rever) rever.onclick = async () => { if (pagando) return; if (andar(sel).prova) { pagando = true; rever.firstElementChild.textContent = 'Abrindo…'; const foi = await TRONO.traz().then(() => true, () => false); pagando = false; if (fechou) return; if (!foi) { SOM.tocar('erro', .5); SIS.falha(SEMSALAO); pintaFicha(); $('#faRever', F).focus({ preventScroll: true }); return } } fecha(() => { const P = andar(sel).prova; P && P.rever ? prova(sel, { velas: 3, antes: P.rever.antes, capitulo: P.rever.capitulo, passos: [...P.rever.entrada, ...P.rever.desafio], pergunta: pergunta(P.rever, 0) }, ensaio(P.rever), ctx, true) : cena(sel, true, ctx) }) };
       const nao = $('#faNao', F); if (nao) nao.onclick = () => { SOM.tocar('erro', .5); if (!calmo.matches) { J.animate([{ translate: '0 0' }, { translate: '-4px 0' }, { translate: '4px 0' }, { translate: '0 0' }], { duration: 260, iterations: 2 }); return } J.classList.add('nega-jan'); setTimeout(() => J.classList.remove('nega-jan'), 600) };
     }
     function tecla(e) {
@@ -445,7 +445,7 @@ ${naCenaJa || !a.provisorio ? `<p class="quem"><span>Em destaque</span> ${esc(a.
       if (!o.completa && !pulou) { volta(ctx); return }   // desistiu antes de subir: nada começou
     }
     SOM.tocar('confirma', .7); flash = calmo.matches ? 0 : 1; portaAlvo = 1; QUARTO.acorda(); QUARTO.P.r = 3;
-    let TR; try { TR = await TRONO.abre($('#palco')) } catch { SIS.toast(SEMSALAO); volta(ctx); return }
+    let TR; try { TR = await TRONO.abre($('#palco')) } catch { SIS.falha(SEMSALAO); volta(ctx); return }
     document.body.classList.add('no-trono');
     const larga = async () => { document.body.classList.remove('trono-cheio'); await TR.sai(); document.body.classList.remove('no-trono') };
     if (!await TR.capitulo(cru(E.capitulo))) { await larga(); volta(ctx); return }

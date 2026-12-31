@@ -114,9 +114,9 @@
           const r = await PONTE.conflito(corpo); indo = false; const acao = corpo.action; if (acao === 'comprar') { if (r.rede) { const n = comprei(corpo.item), T0 = D.temporada.numero; guarda(corpo, d => d.temporada.numero === T0 && (d.compras[corpo.item] || 0) > n) } else { achei(corpo); delete CONFLITO_IDEM[corpo.item] } }
           if (!viva) { if (r.ok) SIS.toast('Pedido concluído.'); return }
           if (r.ok && !r.d || r.rede) perdeu = true; 
-          if (outra(r.d) && !(r.ok && acao === 'lado')) { SOM.tocar(r.ok ? 'confirma' : 'erro', .5); SIS.toast(r.ok ? 'Pedido concluído.' : r.erro); if (O.viva()) O.fecha(); return recomeca() }
+          if (outra(r.d) && !(r.ok && acao === 'lado')) { SOM.tocar(r.ok ? 'confirma' : 'erro', .5); r.ok ? SIS.toast('Pedido concluído.') : SIS.falha(r.erro); if (O.viva()) O.fecha(); return recomeca() }
           if (r.d) le(r.d); if (r.ok) return feito(r);
-          b.removeAttribute('aria-busy'); b.querySelector('span').innerHTML = t; SOM.tocar('erro', .5); if (!O.viva()) return SIS.toast(r.erro);
+          b.removeAttribute('aria-busy'); b.querySelector('span').innerHTML = t; SOM.tocar('erro', .5); if (!O.viva()) return SIS.falha(r.erro);
           let e = O.J.querySelector('.cf-recusa'); if (!e) { e = document.createElement('p'); e.className = 'cf-recusa'; e.setAttribute('role', 'alert'); O.J.querySelector('.cf-bts').before(e) } e.textContent = ''; setTimeout(() => { e.innerHTML = r.erro }, 60);
           if (!r.rede) { perdeu = true; b.remove(); O.J.querySelector('.cf-bts').classList.add('um'); const n = O.J.querySelector('#cfOn'); n.querySelector('span').textContent = 'Voltar'; n.focus({ preventScroll: true }); falhou && falhou() }
         };
@@ -183,7 +183,7 @@
         if (!viva) { if (r.ok && !r.ja) SIS.toast(`Marco ${i + 1}: <strong>${lista(r.recebeu)}</strong>`, 'cf-marco'); return }
         const muda = outra(r.d); if (!muda && r.d) le(r.d); if (r.ok && !r.d) { perdeu = true; D.pegos.push(i + 1) } if (r.rede) perdeu = true;
         const repinta = () => { if (muda) recomeca(); else if (aba === 'marcos' && D.lado && !apurando) segue(marcos) };
-        if (!r.ok) { SOM.tocar('erro', .5); SIS.toast(r.erro, 'cf-marco'); if (b.isConnected && !muda && r.rede) { b.removeAttribute('aria-busy'); b.querySelector('span').textContent = 'Receber'; b.setAttribute('aria-label', nb) } else repinta(); return }
+        if (!r.ok) { SOM.tocar('erro', .5); SIS.falha(r.erro, 'cf-marco'); if (b.isConnected && !muda && r.rede) { b.removeAttribute('aria-busy'); b.querySelector('span').textContent = 'Receber'; b.setAttribute('aria-label', nb) } else repinta(); return }
         if (r.ja) { SIS.toast(`O prêmio do Marco ${i + 1} já é seu.`, 'cf-marco'); return repinta() }
         SOM.tocar('premio', .8); SIS.toast(`Marco ${i + 1}: <strong>${lista(r.recebeu)}</strong>`, 'cf-marco'); if (muda || !b.isConnected) return repinta(); const q = b.getBoundingClientRect(); SIS.estoura(q.left + q.width / 2, q.top + q.height / 2, 30, D.lado === 'ordem' ? '#ffb14a' : '#8fe3ff'); feito();
       }
@@ -196,7 +196,7 @@
         b.onclick = async () => {
           if (indo) return; indo = true; b.setAttribute('aria-busy', 'true'); b.querySelector('span').textContent = 'Aguarde…'; const veio = [], T0 = D.temporada.numero; let r = { ok: true }, falhou = 0;
           for (const m of A.marcos) { const c = { action: 'resgatar', marco: m, numero: A.numero }; r = await PONTE.conflito(c); r.rede ? guarda(c, d => !!d.temporada && d.temporada.numero === T0 && !d.atrasados?.marcos.includes(m)) : achei(c); if (!r.ok) { falhou = m; break } if (!r.ja) veio.push(...r.recebeu) }
-          const muda = viva && outra(r.d); if (r.d && viva && !muda) le(r.d); if (!r.d) perdeu = true; if (veio.length) { SOM.tocar('premio', .8); SIS.toast(`<strong>${lista(veio)}</strong>`) } if (!r.ok) { SOM.tocar('erro', .5); SIS.toast(r.erro); if (viva && !muda && r.rede && O.viva()) { A.marcos.splice(0, A.marcos.indexOf(falhou)); indo = false; b.removeAttribute('aria-busy'); b.querySelector('span').textContent = 'Tentar de novo'; return } } if (O.viva()) O.fecha(); if (muda) recomeca();
+          const muda = viva && outra(r.d); if (r.d && viva && !muda) le(r.d); if (!r.d) perdeu = true; if (veio.length) { SOM.tocar('premio', .8); SIS.toast(`<strong>${lista(veio)}</strong>`) } if (!r.ok) { SOM.tocar('erro', .5); SIS.falha(r.erro); if (viva && !muda && r.rede && O.viva()) { A.marcos.splice(0, A.marcos.indexOf(falhou)); indo = false; b.removeAttribute('aria-busy'); b.querySelector('span').textContent = 'Tentar de novo'; return } } if (O.viva()) O.fecha(); if (muda) recomeca();
         };
       }
 

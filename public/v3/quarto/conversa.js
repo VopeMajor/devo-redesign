@@ -292,7 +292,7 @@ window.CONVERSA = (() => {
             const tA = setTimeout(() => { $('span', segue).textContent = 'Aguarde…'; segue.setAttribute('aria-disabled', 'true') }, 400);
             const r = await ctx.escolheu(p.id, i); clearTimeout(tA); segue.removeAttribute('aria-disabled'); $('span', segue).textContent = 'Continuar'; if (fechada) return;
             if (r.ok) { i = r.opcao ?? i; break }
-            SIS.toast(r.erro, 'cena'); i = await escolha(ops.map(o => o.t), r.erro);
+            SIS.falha(r.erro, 'cena'); i = await escolha(ops.map(o => o.t), r.erro);
           }
           if (fechada) return;
           const o = ops[i]; const depois = [...(o.acao ? [] : [{ j: o.t }]), ...(o.resp || [])];

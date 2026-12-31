@@ -157,7 +157,9 @@
   function ganhaTempo() { pintaTempo(); document.dispatchEvent(new CustomEvent('tempo')) }   // quem credita é o servidor: aqui só repinta
 
   /* ---------- avisos dourados ---------- */
-  function toast(html, chave) { if (chave) document.querySelectorAll('#toasts .toast').forEach(n => { if (n.dataset.k === chave) n._some ? n._some() : n.remove() }); while ($('#toasts').children.length >= 3) $('#toasts').firstChild.remove(); const t = document.createElement('div'); t.className = 'toast'; if (chave) t.dataset.k = chave; t.innerHTML = `<span class="ic"></span><span>${html}</span>`; $('#toasts').append(t); setTimeout(() => t.remove(), 4700) }
+  function toast(html, chave, tipo) { if (chave) document.querySelectorAll('#toasts .toast').forEach(n => { if (n.dataset.k === chave) n._some ? n._some() : n.remove() }); while ($('#toasts').children.length >= 3) $('#toasts').firstChild.remove(); const t = document.createElement('div'); t.className = 'toast' + (tipo ? ' ' + tipo : ''); if (chave) t.dataset.k = chave; t.innerHTML = `<span class="ic"></span><span>${html}</span>`; if (tipo === 'erro') { t.setAttribute('role', 'alert'); t.onclick = () => t.remove() } $('#toasts').append(t); setTimeout(() => t.remove(), tipo === 'erro' ? 8000 : 4700) }
+  // o que falhou não pode parecer prêmio: aviso carmim, fica 8 s (ou até tocar) e é lido na hora pelo leitor de tela
+  const falha = (html, chave) => toast(html || 'Não deu certo. Tente de novo.', chave, 'erro');
 
   /* ---------- abrir uma janela do Sistema (linha de luz) ---------- */
   function inerte(on) { ['.barra', '.menu', '.miolo', '.dk-js', '.dk-d'].forEach(q => { const n = $(q); if (n) n.inert = on }) }
@@ -381,5 +383,5 @@
     tela.classList.add('com-paginas'); if (atual) tr.scrollTo({ left: atual * tr.clientWidth, behavior: 'instant' });   // a tela se refez: fica na mesma página
     return { vai, encaixa, solta: () => { cel.removeEventListener('change', papeis); tr.removeEventListener('scroll', rola); cancelAnimationFrame(q); ro.disconnect(); tEnc.forEach(clearTimeout); removeEventListener("resize", encaixa) } };
   }
-  window.SIS = { camada, perfil, refaz, ir, fora: url => { location.href = url }, desdobra, atual: () => atual, irFoco: () => { irFoco = true }, trocaTema, temaPref, inerte, paginas, $, calmo, fino, SOM, estoura, poeira, raios, ICONE, EST, fmtTempo, pintaTempo, ganhaTempo, toast, abrir, fechar, telas: TELAS, vai, montar, cor };
+  window.SIS = { camada, perfil, refaz, ir, fora: url => { location.href = url }, desdobra, atual: () => atual, irFoco: () => { irFoco = true }, trocaTema, temaPref, inerte, paginas, $, calmo, fino, SOM, estoura, poeira, raios, ICONE, EST, fmtTempo, pintaTempo, ganhaTempo, toast, falha, abrir, fechar, telas: TELAS, vai, montar, cor };
 })();

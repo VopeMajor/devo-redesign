@@ -157,7 +157,7 @@
         /* espera o que ainda está a caminho. Se alguma mudança voltou atrás, o caso já não é o que a pessoa mandou aplicar */
         const r = await espera($('#meM'), async () => { await M.assenta(); return falta(c).length || JSON.stringify(M.visto(c)) !== antes ? { ok: false, erro: `${ultima ? ultima + ' ' : 'Uma mudança não foi gravada. '}Confira e aplique de novo.` } : M.faz('record', { action: 'apply', voteId: c.id, visto }, () => !!c.aplicado) }); if (!viva) return;
         /* a pessoa abriu outro caso enquanto este era aplicado: o recado diz de qual ele fala, sem selo nem erro na mesa errada */
-        if (C() !== c) { if (r.ok) { SOM.tocar('premio', .6); recibo(`${num(c)}: resultado aplicado`) } else if (r.erro) { SOM.tocar('erro', .5); SIS.toast(`${num(c)}: nada foi aplicado. ${esc(r.erro)}`) } repinta(); return }
+        if (C() !== c) { if (r.ok) { SOM.tocar('premio', .6); recibo(`${num(c)}: resultado aplicado`) } else if (r.erro) { SOM.tocar('erro', .5); SIS.falha(`${num(c)}: nada foi aplicado. ${esc(r.erro)}`) } repinta(); return }
         if (!r.ok) { if (r.erro) { erro = `Nada foi aplicado. ${esc(r.erro)}`; SOM.tocar('erro', .5) } proximo(); pinta(); erro = ''; return }
         if (r.velho && !c.aplicado) { c.aplicado = M.data(Date.now()); agenda() }
         sel = null; foco = '.me-tt h2'; pinta(); SOM.tocar('premio', .6); efeito('sela', 1500); fala('Resultado aplicado aos perfis.');
@@ -224,7 +224,7 @@ ${fora.length ? `<h3 class="me-gp"><span>A seguir</span></h3><ol class="me-ls" r
       function cabe() { const l = $('.me-ls'); if (!l) return; const li = [...l.children]; li.forEach(n => n.hidden = false); const h = l.clientHeight; let n = 0, y = 0; for (const i of li) { y += i.offsetHeight + 6; if (y - 6 > h + 1) break; n++ } li.forEach((i, k) => i.hidden = k >= n); l.previousElementSibling.hidden = !n }
       async function resolve(sim, x = $('#meD .corpo')._x, n) {
         const r = await espera($('#meD .corpo'), () => M.faz(...x.pede(sim, n))); if (!viva) return;
-        if (!r.ok) { if (!r.erro) return; SOM.tocar('erro', .5); decidir(); conta(); const e = dId === x.id && $('.me-vale .me-er'); if (e) { e.textContent = r.erro; ($('.me-vale .me-dois button') || $('#meDt')).focus({ preventScroll: true }) } else { limpa(); SIS.toast(esc(r.erro)) } return }
+        if (!r.ok) { if (!r.erro) return; SOM.tocar('erro', .5); decidir(); conta(); const e = dId === x.id && $('.me-vale .me-er'); if (e) { e.textContent = r.erro; ($('.me-vale .me-dois button') || $('#meDt')).focus({ preventScroll: true }) } else { limpa(); SIS.falha(esc(r.erro)) } return }
         delete M.PARECER[x.id]; delete RA()['re-' + x.id]; delete RA()['pa-' + x.id]; if (r.velho) { feitos.set(x.id, PARTE[x.t]); agenda() } recibo(esc(sim ? x.ok : x.no)); SOM.tocar(sim ? 'acerto' : 'toque', .5); sai();
       }
       function sai(x) { const a = $('.me-vale'), f = () => { if (x && x.caso === C()) proximo(); pinta(true); ($('.me-vale .me-dois button') || $('#meDt')).focus?.({ preventScroll: true }) }; if (calmo.matches || !a) return f(); $('#meD .corpo').inert = true; a.classList.add('sai'); depois(() => { $('#meD .corpo').inert = false; f() }, 230) }
