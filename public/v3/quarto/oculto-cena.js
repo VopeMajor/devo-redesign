@@ -161,11 +161,15 @@ window.OCULTO = (() => {
     return o;
   }
   const CORRIDAS = new WeakMap();
-  function corre() {
-    const { P, J, FOLHA } = QUARTO, on = P.foge && (P.r === 1 || P.r === 2) && (P.anda || P.rota); if (!on) { if (J.pose && J.pose.corre) { J.pose = null; J.desvio = 0 } return } if (J.pose) return;
+  function folhaDaCorrida() {   // montada durante a conversa, para a fuga não engasgar no primeiro passo
+    const { FOLHA } = QUARTO; if (!FOLHA) return null;
     if (!CORRIDAS.has(FOLHA)) { const f = document.createElement('canvas'); f.width = FOLHA.width; f.height = FOLHA.height; f.getContext('2d').drawImage(FOLHA, 0, 0); const d = f.getContext('2d').getImageData(0, 0, f.width, f.height).data, c = document.createElement('canvas'); c.width = 448; c.height = 96; c.getContext('2d').putImageData(new ImageData(folhaCorrida((x, y) => { const i = (y * f.width + x) * 4; return [d[i], d[i + 1], d[i + 2], d[i + 3]] }, BONECO.linhas(QUARTO.EU.ap)), 448, 96), 0, 0); CORRIDAS.set(FOLHA, c) }
-    const F = CORRIDAS.get(FOLHA); let ant = -1;
-    J.pose = g => { const q = (J.col + 3) % 4; if (q !== ant) { ant = q; if (q % 2 && !calmo.matches) for (let i = 0; i < 3; i++) po.push({ x: P.x + (P.r === 1 ? 9 : -9) + Math.random() * 6, y: P.y - 1, vx: (P.r === 1 ? 1 : -1) * (14 + Math.random() * 26), vy: -12 - Math.random() * 22, k: .3 + Math.random() * .25, c: i ? '#6d6a60' : '#8d897c' }) } if (P.r === 2) { g.save(); g.translate(108, 0); g.scale(-1, 1) } g.drawImage(F, q * 112, 0, 112, 96, 0, 0, 112, 96); if (P.r === 2) g.restore() }; J.pose.corre = true; J.desvio = 14;
+    return CORRIDAS.get(FOLHA);
+  }
+  function corre() {
+    const { P, J } = QUARTO, on = P.foge && (P.r === 1 || P.r === 2) && (P.anda || P.rota); if (!on) { if (J.pose && J.pose.corre) { J.pose = null; J.desvio = 0 } return } if (J.pose) return;
+    const F = folhaDaCorrida(); let ant = -1;
+    J.pose = g => { const q = (J.col + 3) % 4; if (q !== ant) { ant = q; if (q % 2 && !calmo.matches) for (let i = 0; i < 3; i++) po.push({ x: P.x + (P.r === 1 ? 9 : -9) + Math.random() * 6, y: P.y - 1, vx: (P.r === 1 ? 1 : -1) * (14 + Math.random() * 26), vy: -12 - Math.random() * 22, k: .3 + Math.random() * .25, c: i ? '#6d6a60' : '#8d897c' }) } if (P.r === 2) { g.save(); g.translate(108, 0); g.scale(-1, 1) } g.drawImage(F, q * 112, 0, 112, 96, 0, QUARTO.CID === 'escadaria' && P.x > 122 ? 4 : 0, 112, 96); if (P.r === 2) g.restore() }; J.pose.corre = true; J.desvio = 14;
   }
   function caca(DT) {   // a perseguição: ele espera um instante, e depois não para
     const { P } = QUARTO, f = fera; if (saiu) return; P.foge = true;
@@ -242,7 +246,7 @@ window.OCULTO = (() => {
 
   /* ---------- a travessia ---------- */
   function travessia() {
-    const { P } = QUARTO; QUARTO.trava(true); QUARTO.guia(true); QUARTO.ligaPasso(); cena(false); noEscuro(); document.body.classList.add('em-cena');
+    const { P } = QUARTO; QUARTO.trava(true); QUARTO.guia(true); QUARTO.ligaPasso(); cena(false); setTimeout(folhaDaCorrida, 900); noEscuro(); document.body.classList.add('em-cena');
     modo = 'anda'; nivel = nivelAlvo = .3; verm = vermAlvo = 0; fera = caiVela = null; racha = null; olhaEsc = 0; po = []; saiu = false; P.foge = false; for (const v of VELAS) v.on = v.vai = 1;
     let atual = null, cancelada = false, correu = false, bate = 0; const w = ms => cancelada || correu ? Promise.resolve() : espera(ms), n = erick(), vai = (pts, d) => { if (cancelada) return null; const q = QUARTO.jogadorVai(pts, d); if (correu) adiante(); return q };
     const chega = async (dist = 70) => {   // passos calmos e silenciosos

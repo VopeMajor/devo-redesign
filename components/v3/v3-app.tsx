@@ -401,6 +401,7 @@ const PARA_SEM_SESSAO = { isPaused: () => semSessao }
 /** `capa`: o v3 está aberto a todos, e sair volta para a página inicial com `?capa` (sem ela, a página inicial traria de volta para cá). */
 /** As travessias do Caminho Oculto começadas nesta página e ainda sem fim aplicado no relógio. */
 const travessias = new Set<string>()
+const descontadas = new Set<string>()
 
 export function V3App({ conta, capa = false, tema = null, cartas = [], ...props }: { conta: string; capa?: boolean; /** As cartas criadas na Mesa que estão no jogo. */ cartas?: CartaCriada[]; tema?: 'claro' | 'escuro' | 'aparelho' | null; initialPlayerName: string | null; initialCharacterName: string | null; initialSave: SaveData | null }) {
   useState(() => registraCartas(cartas)) // antes de qualquer tela olhar o catálogo
@@ -1166,7 +1167,11 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
           if (!r.ok || !j?.ok) return { ok: false, erro: j?.error ?? 'A Catedral não respondeu. Tente de novo.' }
           // a mesma morte pode ser respondida duas vezes (rede ruim). O desconto inteiro só vale na página que viu a travessia começar, e uma vez;
           // depois de recarregar, o relógio já veio descontado: entra só o que ainda estava por chegar
-          if (c.op === 'ocultoFim' && c.chave) { if (j.repetida && !travessias.has(c.chave)) j.timeDeltaMs = j.veioMs; travessias.delete(c.chave) }
+          if (c.op === 'ocultoFim' && c.chave) {
+            if (descontadas.has(c.chave)) j.timeDeltaMs = (j.timeDeltaMs || 0) + (j.perdeu || 0) * 60_000   // a primeira resposta chegou depois da segunda
+            else if (j.repetida && !travessias.has(c.chave)) j.timeDeltaMs = j.veioMs
+            descontadas.add(c.chave)
+          }
           if (j.timeDeltaMs) dispatch({ type: 'ADD_TIME', ms: j.timeDeltaMs })
           return j
         } catch {
