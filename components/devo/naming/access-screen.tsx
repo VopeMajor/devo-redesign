@@ -103,6 +103,32 @@ export function AccessScreen({
   const [touched, setTouched] = useState<Partial<Record<FieldId, boolean>>>({})
   const timers = useRef<number[]>([])
   const view = useVisibleViewport()
+  const folha = useRef<HTMLDivElement>(null)
+
+  // ao fechar, o foco volta ao botão que abriu o documento (a capa ainda está inerte neste instante)
+  const [antes] = useState(() => (typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null)))
+  useEffect(() => {
+    return () => {
+      window.setTimeout(() => antes?.isConnected && antes.focus({ preventScroll: true }), 60)
+    }
+  }, [antes])
+
+  /** Teclado: Escape volta à capa e o Tab gira dentro do documento. */
+  const teclas = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape' && !pending && !accepted) {
+      e.preventDefault()
+      onCancel()
+      return
+    }
+    if (e.key !== 'Tab' || !folha.current) return
+    const alvos = [...folha.current.querySelectorAll<HTMLElement>('button, input, a[href]')].filter((x) => !x.hasAttribute('disabled') && x.tabIndex >= 0 && x.offsetParent)
+    const [primeiro, ultimo] = [alvos[0], alvos[alvos.length - 1]]
+    if (!primeiro) return
+    if (e.shiftKey ? document.activeElement === primeiro : document.activeElement === ultimo) {
+      e.preventDefault()
+      ;(e.shiftKey ? ultimo : primeiro).focus()
+    }
+  }
 
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), [])
 
@@ -224,6 +250,8 @@ export function AccessScreen({
 
   return (
     <div
+      ref={folha}
+      onKeyDown={teclas}
       role="dialog"
       aria-modal="true"
       aria-labelledby="devo-access-title"
@@ -264,7 +292,7 @@ export function AccessScreen({
                   <br />
                   <span className="text-dv-paper-ink">Admissão · DEVO</span>
                 </p>
-                <p className="dv-label shrink-0 text-right text-[10px] leading-relaxed text-dv-paper-ink/60">
+                <p className="dv-label shrink-0 text-right text-[10px] leading-relaxed text-dv-paper-ink/75">
                   Form. A-72
                   <br />
                   Etapa {meta.index}/{meta.of}
@@ -464,13 +492,14 @@ export function AccessScreen({
               </div>
 
               <div
+                key={error ? 'erro' : 'dica'}
                 id="devo-access-hint"
-                role="alert"
+                role={error ? 'alert' : undefined}
                 className={cn(
                   'mt-4 flex min-h-6 items-start gap-2',
                   error
                     ? 'border-l-[3px] border-dv-blood bg-[color-mix(in_oklab,var(--dv-blood)_8%,transparent)] px-3 py-2 font-sans text-[14px] leading-snug text-[var(--dv-blood)]'
-                    : 'dv-label text-[10px] text-dv-paper-ink/60',
+                    : 'dv-label text-[10px] text-dv-paper-ink/75',
                 )}
               >
                 {error && <GlyphAlert className="mt-[1px] size-4 shrink-0 text-dv-blood" />}
@@ -587,7 +616,7 @@ function DocField({
           aria-invalid={error}
           aria-describedby={message ? `${id}-msg devo-access-hint` : 'devo-access-hint'}
           className={cn(
-            'w-full border-b-2 bg-white/35 py-3 pl-3 font-sans text-[17px] text-dv-paper-ink outline-none transition-[border-color,background-color] duration-[220ms] placeholder:text-dv-paper-ink/40',
+            'w-full border-b-2 bg-white/35 py-3 pl-3 font-sans text-[17px] text-dv-paper-ink outline-none transition-[border-color,background-color] duration-[220ms] placeholder:text-dv-paper-ink/70',
             secret ? 'pr-14' : 'pr-10',
             error
               ? 'border-dv-blood bg-[color-mix(in_oklab,var(--dv-blood)_6%,transparent)]'

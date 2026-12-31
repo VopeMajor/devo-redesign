@@ -170,8 +170,10 @@ html[data-tema="claro"] .rk-fora .cd-porta{background:#fbfaf8!important}
   .rk-salao{inset:58px 0 150px;background-size:cover}
   .rk-salao{background-image:url(../img-ranking/salao-escuro-m.webp)}html[data-tema="claro"] .rk-salao{background-image:url(../img-ranking/salao-claro-m.webp)}
 }
-@media (min-width:761px){.t-ranking.rk-fora{padding-right:84px;padding-bottom:14px}.rk-fora .cd-porta{width:auto;min-width:0;max-width:480px;grid-template-columns:auto auto;padding:20px 40px}}
+@media (min-width:761px){.t-ranking.rk-fora{padding-right:112px;padding-bottom:14px}.rk-fora .cd-porta{width:auto;min-width:0;max-width:520px;grid-template-columns:auto auto;padding:20px 52px 20px 44px}}
 .rk-fora .cd-fig{filter:brightness(1.6) saturate(1.1)}html[data-tema="claro"] .rk-fora .cd-fig{filter:none}
 /* computador: a gravura começa abaixo da barra e se apaga nas quatro bordas, sem linha de recorte */
-@media (min-width:761px){.rk-salao,html[data-tema="claro"] .rk-salao{inset:52px auto auto 50%;height:max(620px,calc(100vh - 56px));aspect-ratio:3/2;translate:-50% 0;background-size:100% 100%;-webkit-mask:linear-gradient(90deg,transparent 1%,#000 16%,#000 84%,transparent 99%),linear-gradient(transparent,#000 9%,#000 80%,transparent 99%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 1%,#000 16%,#000 84%,transparent 99%) intersect,linear-gradient(transparent,#000 9%,#000 80%,transparent 99%)}}
+@media (min-width:761px){.rk-salao,html[data-tema="claro"] .rk-salao{inset:52px auto auto 50%;height:max(620px,calc(100vh - 56px));aspect-ratio:3/2;translate:-50% 0;background-size:100% 100%;-webkit-mask:linear-gradient(90deg,transparent 1%,#000 16%,#000 84%,transparent 99%),linear-gradient(transparent 1%,rgba(0,0,0,.5) 9%,#000 22%,#000 80%,transparent 99%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 1%,#000 16%,#000 84%,transparent 99%) intersect,linear-gradient(transparent 1%,rgba(0,0,0,.5) 9%,#000 22%,#000 80%,transparent 99%)}}
 @media (min-width:761px){.rk-fora .cd-porta{justify-content:center}}
+/* a gravura se mede pela janela: esta tela entra só por opacidade, senão ela pula no fim da entrada */
+.t-ranking.entra{animation:aparece .3s both}

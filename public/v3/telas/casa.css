@@ -178,3 +178,4 @@ html:not([data-tema="claro"]) .link{animation-name:link-fundo-esc}
 /* nomes e "você" com o papel por trás: o traço do desenho não passa por dentro das letras */
 .planta .marca-t{stroke-width:6px}
 @media (max-width:760px){.planta .rotulo,.planta .rotulo.h{paint-order:stroke;stroke:var(--pl-p);stroke-width:7px;stroke-linejoin:round}.planta .marca-t{stroke-width:9px;letter-spacing:.08em}.planta .comodo~g .voce{opacity:1}}
+@media (max-width:760px){.planta .rotulo.h{stroke-width:11px}}

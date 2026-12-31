@@ -120,7 +120,7 @@ export function LandingScreen({
       <ScreenFrame tone="gold" className={cn('transition-opacity duration-[360ms]', veiled && 'opacity-0')} />
 
       {/* Barra superior: identidade do sistema + som */}
-      <header className={cn('dv-safe-top relative z-20 flex items-center justify-between px-7 pt-3 transition-opacity duration-[360ms]', veiled && 'pointer-events-none opacity-0')}>
+      <header inert={veiled} className={cn('dv-safe-top relative z-20 flex items-center justify-between px-7 pt-3 transition-opacity duration-[360ms]', veiled && 'pointer-events-none opacity-0')}>
         <p className="dv-label animate-dv-fade text-[11px] text-dv-text-2">
           Devo<span className="text-dv-gold">.System</span>
         </p>

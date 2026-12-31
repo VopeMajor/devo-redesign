@@ -5,7 +5,7 @@
 (function () {
   const { SOM, ICONE, EST, calmo } = SIS, { FALAS, AVISO, CFG, LE, ROT, ST_LOTE, ST_AN } = SALAO, { cru } = PONTE, { bt, vazio, lista, emPaginas, esc, cel } = CD;
   const baixa = matchMedia('(max-width:760px) and (max-height:760px)'), H = 36e5, DIA = 864e5, FOTO = () => document.documentElement.classList.contains('foto');
-  const IMG = n => `/v3/img-salao/${n}.webp`, ARTE = c => `/images/cartas/${c.id}/arte-256.webp`, ARTEG = c => CARTAS_ART(c.id), LAM = r => IMG('carta-' + r)
+  const IMG = n => `/v3/img-salao/${n}.webp`, M = n => matchMedia('(max-width:760px)').matches ? n + '-m' : n, ARTE = c => `/images/cartas/${c.id}/arte-256.webp`, ARTEG = c => CARTAS_ART(c.id), LAM = r => IMG('carta-' + r)
   const CAT = {}, indexa = () => CARTAS_DADOS.forEach(c => CAT[c.id] = c); indexa(); PONTE.aoCat.push(indexa);
   const CARTA = id => CAT[id] || { id, n: 'Carta', r: 'comum', ef: '', fl: '', t: '', peso: 1 }, RN = CARTAS_RN, ORD = ['comum', 'incomum', 'rara', 'ultra_rara', 'lendaria', 'unica', 'promocional'], serve = c => ORD.indexOf(c.r) >= ORD.indexOf(CFG.minima);
   const T = m => { const h = Math.floor(m / 60), r = m % 60; return (h ? `${h}h` : '') + (h && r ? ' ' : '') + (r || !h ? `${r}min` : '') };
@@ -23,13 +23,13 @@
   /* true = mudou alguma coisa. Uma leitura que saiu antes de um pedido não apaga o que o pedido trouxe. */
   document.addEventListener('destranca', () => { if (D && D.trancada) { vez++; D = null; foto = erro = '' } });
   async function busca() { const a = foto + erro, v = vez, r = await PONTE.busca('salao'); if (v !== vez) return false; if (r.ok) { const { agora, ...f } = r.d; if (JSON.stringify(f) === foto) { if (r.d.liberado) D.dif = agora - Date.now(); return false } poeD(r.d) } else if (!D) erro = r.erro; return foto + erro !== a }
-  const TEATRO = aberto => `<div class="sa-teatro ${aberto ? 'aberto' : ''}" aria-hidden="true"><div class="tt-boca"><img class="tt-fundo" src="${IMG('fundo')}" alt=""><img class="tt-luz" src="${IMG('facho')}" alt=""><i class="tt-cort e"></i><i class="tt-cort d"></i><i class="tt-som"></i></div><img class="tt-quadro" alt="" fetchpriority="high"><img class="tt-gente" src="${IMG('plateia')}" alt=""><i class="tt-veu"></i><p class="sa-espera">Abrindo as cortinas…</p></div>`;
+  const TEATRO = aberto => `<div class="sa-teatro ${aberto ? 'aberto' : ''}" aria-hidden="true"><div class="tt-boca"><img class="tt-fundo" src="${IMG(M('fundo'))}" alt=""><img class="tt-luz" src="${IMG(M('facho'))}" alt=""><i class="tt-cort e"></i><i class="tt-cort d"></i><i class="tt-som"></i></div><img class="tt-quadro" alt="" fetchpriority="high"><img class="tt-gente" src="${IMG(M('plateia'))}" alt=""><i class="tt-veu"></i><p class="sa-espera">Abrindo as cortinas…</p></div>`;
   /* a boca de cena acompanha a área do palco: cx = centro, area = largura livre, borda = onde começa a janela da direita */
   function geo(TT, { cx, area, borda, desvio }) {
     const c = cel.matches, A = innerHeight, bar = c ? 62 : 68, men = c ? 0 : 84, alto = A - (c ? 128 : 96), alta = c || area / alto < 1.02, B = alta ? [.152, .848, .165] : [.212, .787, .15];
     let fw = alta ? Math.max(area * (c ? 1.1 : 1.06), alto * .6) : Math.min(alto * 1.5, area * .8 / (B[1] - B[0])); if (alta) fw = Math.min(fw, area * 1.24); else if (borda === innerWidth) fw = Math.max(fw, area * 1.03, cx * 2 + 4);
     const top = c ? bar + (A >= 700 || TT.classList.contains('a-espera') ? 18 : -6) : 46, fh = Math.max(fw * (alta ? 1.5 : 1 / 1.5), A - (c ? 66 : 0) - top), cx0 = cx + (alta ? 0 : desvio), bw = fw * (B[1] - B[0]), bt0 = top + fh * B[2];
-    const Q = TT.querySelector('.tt-quadro'), src = IMG(alta ? 'quadro-cel' : 'quadro-pc'); if (!Q.src.endsWith(src)) Q.src = src;
+    const Q = TT.querySelector('.tt-quadro'), src = IMG(alta ? c ? 'quadro-m' : 'quadro-cel' : 'quadro-pc'); if (!Q.src.endsWith(src)) Q.src = src;
     Object.entries({ fx: cx0 - fw / 2, fy: top, fw, fh, fr: Math.max(0, cx0 + fw / 2 - borda), bx: cx0 - bw / 2, by: bt0, bw, bh: A - bt0, ax: men, aw: borda - men + 40 }).forEach(([k, v]) => TT.style.setProperty('--' + k, v + 'px'));
     return { A, bar, bw, bt0, topo: Math.round(top + fh * (alta ? .238 : .222) - bar), desvio: cx0 - cx };
   }
@@ -151,7 +151,7 @@ ${[['leiloes', 'Leilões'], ['mercado', 'Mercado'], ['anuncios', 'Anúncios'], [
         if (virando) return; const L = naVista(), C = $('#saCe'), fx = C.querySelector('.sa-fila')?.scrollLeft || 0, velha = ir && !calmo.matches && C.querySelector('.sa-ct')?.cloneNode(true), l = L.find(x => x.num === foco) || (D.aberto ? L[0] : null); foco = l ? l.num : null; TT.classList.toggle('com-carta', !!l && D.aberto); TT.classList.toggle('a-espera', !l && D.aberto);
         const fila = `<div class="sa-fila" role="group" aria-label="${D.aberto ? 'Lotes desta edição' : 'Lotes da próxima edição'}">${L.map(x => `<button type="button" data-lt="${x.num}" ${D.aberto ? `aria-pressed="${x.num === foco}"` : ''} aria-label="Lote ${x.num}, ${CARTA(x.c).n}${selo(x) ? ', ' + selo(x)[0] : ''}">${mini(x.c)}${selo(x) ? `<i class="${selo(x)[1]}"></i>` : ''}</button>`).join('')}${fechados().length || (D.aberto && proxima().length) ? `<button type="button" class="ou" id="saOu"><img src="${IMG('ic-leiloes')}" alt=""><span>Outros lotes</span></button>` : ''}</div>`;
         if (!D.aberto) { C.className = 'sa-cena fech'; C.innerHTML = `<p class="sa-fl">${L.length ? 'Na próxima edição' : 'Nenhum lote aprovado ainda'}</p>` + fila; }
-        else if (!l) { C.className = 'sa-cena vaz'; C.innerHTML = `<div class="sa-ped"><img class="sa-cav" src="${IMG('cavalete')}" alt="" draggable="false"></div><div class="sa-placa sis-janela">${CD.LUZ}${vazio('Palco vazio', 'Nenhum lote nesta edição. Os itens aprovados na Bandeja entram na próxima.')}</div>` + fila }
+        else if (!l) { C.className = 'sa-cena vaz'; C.innerHTML = `<div class="sa-ped"><img class="sa-cav" src="${IMG(M('cavalete'))}" alt="" draggable="false"></div><div class="sa-placa sis-janela">${CD.LUZ}${vazio('Palco vazio', 'Nenhum lote nesta edição. Os itens aprovados na Bandeja entram na próxima.')}</div>` + fila }
         else {
           const c = CARTA(l.c), s = selo(l); C.className = 'sa-cena com' + (l.lidero ? ' lid' : '');
           C.innerHTML = `<div class="sa-ped"><button type="button" class="sa-ct ${ir ? (ir > 0 ? 'vem-d' : 'vem-e') : ''}" id="saCt" aria-label="Ver ${c.n} de perto">${CARTA_PALCO(c)}</button></div>

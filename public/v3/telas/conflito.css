@@ -228,6 +228,9 @@ html[data-tema="claro"] .t-conflito .cd-porta{background:#fbfaf8!important}
 html[data-tema="claro"] .t-conflito.cd-estado .cf-ceu img{filter:brightness(1.55)}html[data-tema="claro"] .t-conflito.cd-estado .cf-fig{filter:brightness(1.3)}
 @media (max-width:760px){.t-conflito.cd-estado{padding:0 14px 104px}.t-conflito .cd-porta{width:100%;padding:20px 24px;column-gap:14px}.t-conflito .cd-porta>.cd-selo{width:60px;height:60px}.t-conflito .cd-porta h2{font-size:25px}}
 /* a placa no mesmo eixo da ampulheta, com o conjunto selo e texto no meio dela */
-@media (min-width:761px){.t-conflito.cd-estado{padding-right:84px;padding-bottom:14px}.t-conflito .cd-porta{width:auto;min-width:0;max-width:480px;grid-template-columns:auto auto;padding:20px 40px}}
+@media (min-width:761px){.t-conflito.cd-estado{padding-right:98px;padding-bottom:14px}.t-conflito .cd-porta{width:auto;min-width:0;max-width:374px;grid-template-columns:auto auto;padding:20px 40px}}
 .cd-porta .cd-fig{filter:brightness(1.6) saturate(1.1)}html[data-tema="claro"] .cd-porta .cd-fig{filter:none}
 @media (min-width:761px){.t-conflito .cd-porta{justify-content:center}}
+/* tema claro: a noite da gravura se esfuma no papel da barra e do menu, em vez de ser cortada a régua */
+@media (min-width:761px){html[data-tema="claro"] .t-conflito.cd-estado .cf-cena{-webkit-mask:linear-gradient(90deg,transparent 78px,#000 190px),linear-gradient(transparent 66px,rgba(0,0,0,.45) 100px,#000 170px);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 78px,#000 190px) intersect,linear-gradient(transparent 66px,rgba(0,0,0,.45) 100px,#000 170px);background:none}}
+@media (max-width:760px){html[data-tema="claro"] .t-conflito.cd-estado .cf-cena{-webkit-mask:linear-gradient(transparent 54px,#000 120px,#000 calc(100% - 190px),transparent calc(100% - 90px));mask:linear-gradient(transparent 54px,#000 120px,#000 calc(100% - 190px),transparent calc(100% - 90px));background:none}}

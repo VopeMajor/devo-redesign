@@ -277,3 +277,6 @@ html[data-tema="claro"] :where(.t-inventario) .rar{color:var(--rc)}
 }
 /* as oferendas na mesma temperatura dos outros objetos */
 .t-inventario .art img[src*="/oferenda-"]{filter:saturate(.68) brightness(.92)}
+
+/* celular: sem o nome do tipo, o retrato fica no meio do botão e um pouco maior */
+@media (max-width:760px){.t-inventario .iv-filtros button{align-content:center;padding:0}.t-inventario .iv-filtros .fi{width:34px;height:34px}}

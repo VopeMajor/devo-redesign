@@ -181,3 +181,5 @@ html[data-tema="claro"] .au-veu{--r-comum:#b9c9dc;--r-incomum:#6fdcb6;--r-rara:#
   .t-cartas .sis-janela.pg{--osc:62px}.t-cartas .cr-col.sis-janela{padding-block:22px 44px}.t-cartas .cr-leque{height:198px;margin-top:8px}
   .t-cartas .cr-acoes{grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.t-cartas .cr-ac{grid-template-columns:1fr;justify-items:center;gap:3px;padding:8px 4px;text-align:center;min-height:78px}.t-cartas .cr-ac small{display:none}.t-cartas .cr-ac b{font-size:13px;line-height:1.15}
 }
+
+@media (min-width:761px) and (max-width:1420px){.cr-filtros button{padding:0 8px 0 6px!important;letter-spacing:-.01em}.cr-filtros .gema{width:7px;height:10px}}

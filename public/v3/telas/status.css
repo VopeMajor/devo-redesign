@@ -384,3 +384,7 @@ html[data-tema="claro"] .t-status .palco .ped{filter:drop-shadow(0 8px 8px rgba(
 /* as setas ladeiam o palco no computador e ficam embaixo dele no celular */
 .t-status .palco .girar{width:calc(var(--pl) + 120px);gap:0;justify-content:space-between;bottom:calc(7% + 6px)}
 @media (max-width:760px){.t-status .palco .girar{width:auto;gap:92px;bottom:calc(7% - 62px)}.t-status .palco .boneco{bottom:calc(7% + 20px)}}
+
+/* celular baixo: as setas de girar ficam aos lados do pedestal, inteiras */
+@media (max-width:760px) and (max-height:700px){.t-status .palco .girar{gap:0;width:calc(100% - 4px);justify-content:space-between;bottom:7%}}
+.t-status .numeros small{letter-spacing:.12em}

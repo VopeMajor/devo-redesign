@@ -58,7 +58,7 @@ html[data-tema="claro"] #cena{box-shadow:0 0 0 1px var(--vidro-borda),0 18px 50p
 .acao:disabled{opacity:.55;cursor:default}
 .acao:active:not(:disabled){transform:scale(.97)}
 @media (pointer:fine) and (min-width:761px){.cruz{display:none}.ctl{justify-content:flex-end}.acao:disabled{visibility:hidden}}
-.dica-teclas{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:14;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--texto2);padding:8px 14px;background:var(--vidro2);border:1px solid var(--vidro-borda);transition:opacity .8s}
+.dica-teclas{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:14;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--texto2);padding:8px 14px;background:var(--fundo0);border:1px solid var(--vidro-borda);transition:opacity .8s}
 .dica-teclas b{color:var(--fio)}
 .dica-teclas.some{opacity:0;pointer-events:none}
 body.janela .ctl,body.janela .dica-teclas{opacity:0;pointer-events:none}

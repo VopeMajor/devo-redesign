@@ -183,3 +183,5 @@ html[data-tema="claro"] :where(.t-ajustes) .aj-switch[aria-checked="true"] .tril
   .t-ajustes .heroi .hex{width:80px;height:80px}.t-ajustes .heroi .hex-in{width:74px;height:74px}
   .t-ajustes .acao{justify-content:center}.t-ajustes #ajSair{flex:0 0 210px;width:210px;max-width:210px;margin-inline:auto}
 }
+
+@media (min-width:761px){.t-ajustes .aj-numeros{grid-template-columns:1fr 1fr 1.35fr}}

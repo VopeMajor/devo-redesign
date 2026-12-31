@@ -363,3 +363,8 @@ body:has(.sa-her .conta) .t-salao :is(.sa-teatro,#saPl){translate:23vw -14px!imp
   .t-salao .vaz .sa-placa{--osc:38px;width:calc(100% - 24px);padding:9px 20px 11px;margin:8px 0 0}.t-salao .vaz .sa-placa :is(p,span){font-size:14px;line-height:1.35}.t-salao .vaz .sa-placa :is(h3,b){font-size:16px}
   .t-salao .vaz .sa-fila{margin-top:2px;padding-block:3px}
 }
+
+@media (max-width:760px){html[data-tema="escuro"] .t-salao .pg-abas button:not([aria-selected="true"]){background:rgba(18,18,20,.9)}}
+@media (max-width:760px) and (max-height:680px){.t-salao .vaz .sa-placa{padding:9px 38px 13px}.sa-cav{margin-bottom:4px}}
+
+@media (max-width:760px){.tt-cort{background-image:url(../img-salao/cortina-m.webp)}}

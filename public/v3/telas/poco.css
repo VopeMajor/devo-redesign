@@ -345,3 +345,5 @@ html[data-tema="claro"] .t-poco{--po-f:url(../img-poco/poco-c.webp);--po-r:url(.
   :where(.t-poco) .mostrador .leit b{font-size:21px}
   :where(.t-poco) .mostrador .leit small{letter-spacing:.14em}
 }
+
+.t-poco .manivela .dica{color:var(--texto)}@media (max-width:760px){.t-poco .manivela .dica{margin-top:8px}}@media (min-width:761px) and (min-height:820px){.t-poco .manivela .dica{margin-top:8px}}
