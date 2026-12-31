@@ -286,6 +286,16 @@ async function pilotoDaBomba(c: PoolClient, room: RoomRow, s: BombState, side: S
     await saveState(c, room)
   }
 }
+/** Ninguém salta: o ponto que o aparelho manda só anda, desde a última posição, o que dá para correr no tempo que passou (com folga para a rede). */
+function ateOnde(room: RoomRow, side: Side, x: number, y: number, now: number) {
+  const p = ondeEsta(room, side)
+  const s = room.state as BombState
+  const quer = naPlataforma(x, y)
+  const d = Math.hypot(quer.x - p.x, quer.y - p.y)
+  const desde = p.t || s.comeca || s.passAt
+  const pode = 2.5 + (10 * Math.max(0, now - desde)) / 1000
+  return d <= pode ? quer : { x: p.x + ((quer.x - p.x) * pode) / d, y: p.y + ((quer.y - p.y) * pode) / d }
+}
 const guardaPos = (c: PoolClient, id: string, side: Side, live: Record<string, number>) => q(`UPDATE arcade_rooms SET ${side}_live = $2 WHERE id = $1`, [id, live], c)
 
 function passaBomba(s: BombState, side: Side, now: number) {
@@ -449,7 +459,7 @@ async function applyAction(c: PoolClient, room: RoomRow, side: Side, action: Act
   const s = room.state as BombState
   if (action.type === 'pos') {
     if (!Number.isFinite(action.x) || !Number.isFinite(action.y)) return
-    const live = { ...naPlataforma(action.x, action.y), h: Number.isFinite(action.h) ? Math.min(6, Math.max(0, action.h)) : 0, t: now }
+    const live = { ...ateOnde(room, side, action.x, action.y, now), h: Number.isFinite(action.h) ? Math.min(6, Math.max(0, action.h)) : 0, t: now }
     if (side === 'a') room.a_live = live
     else room.b_live = live
     await guardaPos(c, room.id, side, live)
@@ -460,7 +470,7 @@ async function applyAction(c: PoolClient, room: RoomRow, side: Side, action: Act
     // Pedido que ficou preso na rede não passa a bomba depois que os dois já se separaram.
     if (Number.isFinite(action.em) && now - action.em! > 3000) return
     // Tolerância maior que o toque visual (1.1) para absorver a latência do polling.
-    const eu = Number.isFinite(action.x) && Number.isFinite(action.y) ? naPlataforma(action.x!, action.y!) : ondeEsta(room, side)
+    const eu = Number.isFinite(action.x) && Number.isFinite(action.y) ? ateOnde(room, side, action.x!, action.y!, now) : ondeEsta(room, side)
     // quem caiu antes de mandar a primeira posição continua onde nasceu: dá para passar a bomba a ele
     const ele = ondeEsta(room, other(side))
     const d = Math.hypot(eu.x - ele.x, eu.y - ele.y)

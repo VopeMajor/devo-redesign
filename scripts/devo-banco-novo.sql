@@ -3754,3 +3754,16 @@ CREATE TRIGGER zz_sinal_gente AFTER UPDATE ON players FOR EACH ROW WHEN (NEW.ava
 DROP TRIGGER IF EXISTS zz_sinal_eu ON players;
 CREATE TRIGGER zz_sinal_eu AFTER UPDATE ON players FOR EACH ROW WHEN (NEW.role IS DISTINCT FROM OLD.role OR NEW.karma IS DISTINCT FROM OLD.karma OR NEW.arcano IS DISTINCT FROM OLD.arcano OR NEW.arcano_estagio IS DISTINCT FROM OLD.arcano_estagio OR NEW.avatar_updated_at IS DISTINCT FROM OLD.avatar_updated_at) EXECUTE FUNCTION devo_sinal('eu', 'id');
 
+
+-- =============================================================================================
+-- scripts/numeros-30-12-migration.sql
+-- =============================================================================================
+-- 30/12: números aprovados pelo dono. Só troca o valor que ainda é o antigo: o que foi ajustado na Mesa fica como está.
+-- Poço: cada coleta de Fragmentos traz de 2 a 4 (era 1 a 2).
+UPDATE devo_config SET value = jsonb_set(value, '{fragmento}', '[2, 4]'::jsonb)
+ WHERE key = 'poco.quantidades' AND value->'fragmento' = '[1, 2]'::jsonb;
+-- Check-in: o Dia 3 dá 5 Fragmentos Arcanos (eram 2).
+UPDATE devo_config SET value = jsonb_set(value, '{2,quantidade}', '5'::jsonb)
+ WHERE key = 'calendario.checkin.ciclo'
+   AND value->2->>'tipo' = 'item' AND value->2->>'item' = 'fragmento_arcano' AND value->2->'quantidade' = '2'::jsonb;
+

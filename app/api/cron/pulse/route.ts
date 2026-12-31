@@ -27,11 +27,14 @@ export async function GET(req: Request) {
       hoursLeft <= 12
         ? `${row.name}, restam só ${hoursLeft}h no seu pulso. Que pena se acabasse agora! Hihihi.`
         : `${row.name}, seu pulso marca ${hoursLeft}h. As salas de troca não vão esperar por você.`
-    sent += await sendPushToPlayer(row.id, { title: 'Pulso', body, tag: 'devo-pulse' })
-    await db
+    // marca antes de mandar: duas chamadas ao mesmo tempo não avisam a mesma pessoa duas vezes
+    const minha = await db
       .update(playerSaves)
       .set({ lastPulseAt: sql`now()` })
-      .where(and(eq(playerSaves.playerId, row.id)))
+      .where(and(eq(playerSaves.playerId, row.id), or(isNull(playerSaves.lastPulseAt), lt(playerSaves.lastPulseAt, sql`now() - interval '20 hours'`))))
+      .returning({ id: playerSaves.playerId })
+    if (!minha.length) continue
+    sent += await sendPushToPlayer(row.id, { title: 'Pulso', body, tag: 'devo-pulse' })
   }
 
   return Response.json({ ok: true, players: rows.length, sent })

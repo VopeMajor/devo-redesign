@@ -21,10 +21,10 @@ const CONTAS: Record<Categoria, string> = {
   votos: `SELECT e.player_id AS pid, count(*)::bigint AS v, max(v.results_applied_at) AS em ${CASO} AND e.outcome = 'sobreviveu' GROUP BY 1`,
   mortes: `SELECT e.player_id AS pid, count(*)::bigint AS v, max(v.results_applied_at) AS em ${CASO} AND e.outcome = 'eliminado' GROUP BY 1`,
   eliminacoes: `SELECT e.eliminado_por AS pid, count(*)::bigint AS v, max(v.results_applied_at) AS em ${CASO} AND e.outcome = 'eliminado' AND e.eliminado_por IS NOT NULL AND e.eliminado_por <> e.player_id GROUP BY 1`,
-  // carta que só voltou para a dona (leilão sem lance, oferta retirada, combinação sem efeito), passou dentro da Corporação ou veio no lugar de outra (Sala de Trocas) não é aquisição
+  // carta que só voltou para a dona (leilão sem lance, oferta retirada, combinação sem efeito), passou dentro da Corporação veio no lugar de outra (Sala de Trocas) ou é a metade que a Oficina devolve não é aquisição
   cartas: `SELECT d.player_id AS pid, count(*)::bigint AS v, max(d.created_at) AS em FROM card_deliveries d
      WHERE ${NO_PERIODO('d.created_at')} AND to_jsonb(d)->>'revoked_at' IS NULL
-       AND coalesce(d.idem_key, '') NOT LIKE '%:devolucao' AND coalesce(d.idem_key, '') NOT LIKE '%:volta:%' AND coalesce(d.idem_key, '') NOT LIKE 'corp:transf:%' AND coalesce(d.idem_key, '') NOT LIKE 'troca:%'
+       AND coalesce(d.idem_key, '') NOT LIKE '%:devolucao' AND coalesce(d.idem_key, '') NOT LIKE '%:volta:%' AND coalesce(d.idem_key, '') NOT LIKE 'confeccao:%:metade:%' AND coalesce(d.idem_key, '') NOT LIKE 'corp:transf:%' AND coalesce(d.idem_key, '') NOT LIKE 'troca:%'
      GROUP BY 1`,
   tempo: `SELECT g.player_id AS pid, sum(g.ms)::bigint AS v, max(g.ultimo_em) AS em FROM tempo_ganhos g
      WHERE ${NO_PERIODO(inicioDoDia('g.dia'))} GROUP BY 1`,

@@ -1,7 +1,7 @@
 import 'server-only'
 import { pool } from '@/lib/db'
 import { RecordError } from './errors'
-import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
+import { type Queryable, run, semTabela, txAs, UUID_RE } from './fundacao-db'
 import { anotaTempo } from './temporada-server'
 import type { CardDelivery, InventoryItem, ItemKind, ItemRarity } from './progresso'
 
@@ -178,7 +178,7 @@ export async function claimCards(playerId: string): Promise<CardDelivery[]> {
 
 /** Cartas de recompensas desfeitas: o save não aceita de volta (o uid no save é `dlv-<entrega>`). Banco antigo: nenhuma. */
 export async function uidsRevogados(playerId: string, q: Queryable = pool): Promise<Set<string>> {
-  const rows = await run<{ id: string }>(q, 'SELECT id FROM card_deliveries WHERE player_id = $1 AND revoked_at IS NOT NULL', [playerId]).catch(() => [])
+  const rows = await run<{ id: string }>(q, 'SELECT id FROM card_deliveries WHERE player_id = $1 AND revoked_at IS NOT NULL', [playerId]).catch(semTabela)
   return new Set(rows.map((r) => `dlv-${r.id}`))
 }
 

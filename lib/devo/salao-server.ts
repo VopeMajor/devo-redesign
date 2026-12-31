@@ -7,7 +7,7 @@ import { drainTime } from './arcade/server'
 import { getCard } from './cards'
 import { can, seesAllSystems } from './cargos'
 import { RecordError } from './errors'
-import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
+import { type Queryable, run, semTabela, txAs, UUID_RE } from './fundacao-db'
 import { umaVez } from './mesa-pedidos'
 import { creditMinutes, deliverCard, pendingCardCount } from './inventario-server'
 import { requireActor, requireCan } from './permissoes-server'
@@ -203,7 +203,7 @@ export async function uidsNoSalao(playerId: string, q: Queryable = pool): Promis
     q,
     'SELECT card_uid AS uid FROM salao_lotes WHERE seller_id = $1 UNION SELECT card_uid FROM salao_mercado WHERE seller_id = $1',
     [playerId],
-  ).catch(() => [])
+  ).catch(semTabela)
   return new Set(rows.map((r) => r.uid))
 }
 

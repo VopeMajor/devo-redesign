@@ -56,6 +56,7 @@ FILES=(
   scripts/lareira-torres-migration.sql
   scripts/perfil-migration.sql
   scripts/tempo-real-migration.sql
+  scripts/numeros-30-12-migration.sql
 )
 {
   echo "-- DEVO — banco novo de produção (gerado; NÃO editar à mão)."

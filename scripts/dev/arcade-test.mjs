@@ -566,6 +566,10 @@ await test('Bomba Quente: o começo da rodada não muda quando a bomba passa, e 
     assert(v.json.state.holder === dono, 'longe demais não passa')
     v = await quem(outro).arcade('room', { roomId, act: { type: 'tag', x: 6, y: 0 } })
     assert(v.json.state.holder === dono, 'quem não tem a bomba não passa')
+    // quem está longe e diz que está encostado não passa: não dá tempo de ter corrido até lá
+    v = await quem(dono).arcade('room', { roomId, act: { type: 'tag', x: 0, y: 0 } })
+    assert(v.json.state.holder === dono, 'salto não passa a bomba')
+    await sleep(700)
     v = await quem(dono).arcade('room', { roomId, act: { type: 'tag', x: 1, y: 0, em: Date.now() - 3500 } })
     assert(v.json.state.holder === dono, 'pedido preso na rede por mais de 3 s não passa')
     v = await quem(dono).arcade('room', { roomId, act: { type: 'tag', x: 1, y: 0, em: Date.now() - 2000 } })

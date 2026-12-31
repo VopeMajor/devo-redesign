@@ -39,7 +39,7 @@ import {
   type Requisito,
 } from './corporacoes'
 import { RecordError } from './errors'
-import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
+import { type Queryable, run, semTabela, txAs, UUID_RE } from './fundacao-db'
 import { creditMinutes, deliverCard, pendingCardCount } from './inventario-server'
 import { requireActor, requireCan } from './permissoes-server'
 import { getConfig, hasUnlock, requireUnlock } from './progresso-server'
@@ -801,7 +801,7 @@ export async function transferirCarta(playerId: string, input: { uid: unknown; p
 /** Uids que saíram do save por transferência (o /api/save descarta: cópia velha do cliente não ressuscita a carta). */
 export async function uidsTransferidos(playerId: string, q: Queryable = pool): Promise<Set<string>> {
   if (!UUID_RE.test(playerId)) return new Set()
-  const rows = await run<{ uid: string }>(q, 'SELECT card_uid AS uid FROM corporacao_transferencias WHERE de_id = $1', [playerId]).catch(() => [])
+  const rows = await run<{ uid: string }>(q, 'SELECT card_uid AS uid FROM corporacao_transferencias WHERE de_id = $1', [playerId]).catch(semTabela)
   return new Set(rows.map((r) => r.uid))
 }
 

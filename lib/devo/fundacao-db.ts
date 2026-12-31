@@ -26,6 +26,12 @@ export async function txAs<T>(actorId: string | null, fn: (c: PoolClient) => Pro
   }
 }
 
+/** Tabela ou coluna que o banco ainda não tem = lista vazia. Qualquer outro erro sobe: tratar uma falha de leitura como "nada saiu" devolveria carta já gasta. */
+export const semTabela = (err: unknown): [] => {
+  if ((err as { code?: string })?.code === '42P01' || (err as { code?: string })?.code === '42703') return []
+  throw err
+}
+
 const DB_ERRORS: [RegExp, string, number][] = [
   [/SALDO_INSUFICIENTE/, 'Saldo insuficiente.', 409],
   [/ITEM_DESCONHECIDO/, 'Item desconhecido.', 400],

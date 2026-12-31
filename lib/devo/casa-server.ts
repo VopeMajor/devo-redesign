@@ -27,7 +27,7 @@ import {
   type TentativaStatus,
 } from './confeccao'
 import { RecordError } from './errors'
-import { type Queryable, run, txAs, UUID_RE } from './fundacao-db'
+import { type Queryable, run, semTabela, txAs, UUID_RE } from './fundacao-db'
 import { consumeItem, deliverCard, grantItem, pendingCardCount } from './inventario-server'
 import { escolherPorPeso, getPacote, itemDoPacote, type Pacote, PACOTES, type PacotePremio, PESO_CARTA, PESO_ITEM, sortearLinhas, sortearPremio } from './pacotes'
 import { requireActor, requireCan } from './permissoes-server'
@@ -137,7 +137,7 @@ async function retirarDoSave(c: PoolClient, playerId: string, uidsRaw: unknown, 
 /** Uids que entraram numa tentativa: o /api/save não deixa uma cópia antiga do save trazê-los de volta. */
 export async function uidsNaConfeccao(playerId: string, q: Queryable = pool): Promise<Set<string>> {
   if (!UUID_RE.test(playerId)) return new Set()
-  const rows = await run<{ uid: string }>(q, 'SELECT card_uid AS uid FROM confeccao_materiais WHERE player_id = $1', [playerId]).catch(() => [])
+  const rows = await run<{ uid: string }>(q, 'SELECT card_uid AS uid FROM confeccao_materiais WHERE player_id = $1', [playerId]).catch(semTabela)
   return new Set(rows.map((r) => r.uid))
 }
 
