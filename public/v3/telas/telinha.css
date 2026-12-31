@@ -16,6 +16,8 @@
   .t-cartas .cr-dica{display:none}
   .t-cartas .cr-luz{width:250px}
   .tela.t-cartas{padding-top:0;gap:14px}
+  .tela.t-ajustes .aj-opcoes[data-grupo="amb"] button{padding-inline:4px}
+  .tela.t-ajustes .aj-opcoes[data-grupo="amb"] button span{font-size:11px;letter-spacing:.02em;white-space:nowrap}
   .tela.t-arcanos{padding-top:0}
   .tela.t-arcanos .ar-roda{padding-top:16px}
   .tela.t-arcanos .ar-zona{width:min(100%,240px)}
