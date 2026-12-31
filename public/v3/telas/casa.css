@@ -3,18 +3,32 @@
 .planta-caixa{position:relative;align-self:stretch;display:flex;flex-direction:column;justify-content:center;min-height:0}
 .folha{position:relative;width:min(100%,calc((100vh - var(--barra) - 96px) * 1.322));margin:0 auto}
 .planta{width:100%;height:auto;display:block;overflow:visible}
-.planta .grade line{stroke:var(--fio);stroke-opacity:.07}
-.planta .traco{fill:none;stroke:var(--fio);stroke-width:1.4;stroke-linejoin:round}
-.planta .fino{fill:none;stroke:var(--fio);stroke-width:.8;stroke-opacity:.7}
-.planta .parede{fill:url(#hachura);stroke:var(--fio);stroke-width:1.4}
+/* a gravura: traço (l), hachura da sombra (h), corpo do móvel (c), parede do fundo (p) e vão escuro (n) */
+.planta{--pl-l:#dccfb8;--pl-h:#0b0b0d;--pl-c:#57534c;--pl-p:#232225;--pl-n:#070708;--pl-v:#efe6d4}
+html[data-tema="claro"] .planta{--pl-l:#37332c;--pl-h:#4b463d;--pl-c:#fcfbf9;--pl-p:#efeeea;--pl-n:#3a3630;--pl-v:#f6f3ec}
+.planta path{stroke-linejoin:round}
+.planta .corte{stroke:var(--pl-l);stroke-width:2.3}.planta .hc{fill:url(#plC)}
+.planta .o,.planta .tel{fill:var(--pl-c);stroke:var(--pl-l);stroke-width:1}.planta .o.m,.planta .m,.planta .tel{stroke-width:.75}
+.planta .m:not(.o),.planta .f,.planta .luz,.planta .grade2,.planta .vara,.planta .oculto,.planta .terra{fill:none;stroke:var(--pl-l)}
+.planta .f{stroke-width:.42}.planta .leve{stroke-opacity:.45}
+.planta .sx{fill:url(#plD);opacity:.75}.planta .sj{fill:url(#plS)}.planta .sd{fill:url(#plD)}
+.planta .parede-i{fill:var(--pl-p)}.planta .desvao{fill:url(#plT)}
+.planta .n{fill:var(--pl-n)}.planta .tinta{fill:var(--pl-l)}
+.planta .luz{stroke:var(--pl-v);stroke-width:.6;stroke-opacity:.85}.planta .lua{fill:var(--pl-v)}.planta .rosto{fill:var(--pl-v);stroke:var(--pl-l);stroke-width:.4}
+.planta .grade2{stroke:var(--pl-v);stroke-width:1}.planta .vara{stroke:var(--pl-c);stroke-width:2.2}
+.planta .carta{fill:var(--pl-v);stroke:var(--pl-l);stroke-width:.4}
+.planta .chama{fill:var(--pl-v);stroke:var(--pl-l);stroke-width:.4}.planta .fogo,.planta .rubi,.planta .fita{fill:var(--carmim)}.planta .miolo{fill:var(--pl-v)}
+.planta .oculto{stroke-width:.8;stroke-dasharray:4 2.6;stroke-opacity:.8}.planta .terra{stroke-width:.8}
+.planta .cota-n{stroke:var(--fio);stroke-width:1.1}
+.planta .titulo-p{fill:var(--texto);font-family:var(--serifa);font-style:italic;font-size:15px}
 .planta .cota{stroke:var(--fio);stroke-opacity:.45;stroke-width:.8}
 .planta .cota-t{fill:var(--texto3);font-family:var(--fonte);font-size:9px;letter-spacing:.14em}
 .planta .rotulo{fill:var(--texto);font-family:var(--serifa);font-style:italic;font-size:17px;pointer-events:none}
 .planta .rotulo-k{fill:var(--fio);font-family:var(--fonte);font-size:8.5px;letter-spacing:.32em;pointer-events:none}
 .planta .comodo{fill:transparent;stroke:transparent;stroke-width:2;cursor:pointer;transition:fill .25s}
 .planta .comodo:hover{fill:color-mix(in srgb,var(--fio) 10%,transparent)}
-.planta .comodo.sel{fill:url(#hachuraSel);stroke:var(--carmim)}
-.planta .comodo:focus-visible{outline:none;stroke:var(--fio);stroke-dasharray:4 4}
+.planta .comodo.sel{fill:color-mix(in srgb,var(--carmim) 9%,transparent);stroke:var(--carmim);stroke-width:2.6}
+.planta .comodo:focus{outline:none}.planta .comodo:focus-visible{stroke-width:4.5}
 .folha .onda{position:absolute;left:10%;top:87.6%;width:3.4%;aspect-ratio:1;margin:-1.7% 0 0 -1.7%;border-radius:50%;border:2px solid var(--carmim);pointer-events:none;animation:onda 1.8s ease-out infinite;will-change:transform}
 @keyframes onda{from{transform:scale(.4);opacity:1}to{transform:scale(2.6);opacity:0}}
 .planta .marca-t{font-family:var(--fonte);font-size:9px;font-weight:700;letter-spacing:.26em}
@@ -158,3 +172,6 @@ html:not([data-tema="claro"]) .link{animation-name:link-fundo-esc}
 @media (max-width:760px) and (max-height:700px){.ficha-comodo .botoes:has([aria-disabled="true"]){display:none}.fala-porta{font-size:14px}}
 /* o nome da marca não se mistura com o traço dos móveis */
 .planta .marca-t{paint-order:stroke;stroke:var(--fundo0);stroke-width:3px;stroke-linejoin:round}
+
+/* no celular o traço da prancha engrossa para não sumir na redução */
+@media (max-width:760px){.planta .o{stroke-width:1.35}.planta .o.m,.planta .m,.planta .tel{stroke-width:1}.planta .f{stroke-width:.6}.planta .corte{stroke-width:3}.planta .rotulo.h{paint-order:stroke;stroke:var(--pl-p);stroke-width:4px;stroke-linejoin:round}.planta:has([data-c=oficina].sel) .rotulo.h{stroke:color-mix(in srgb,var(--carmim) 9%,var(--pl-p))}}

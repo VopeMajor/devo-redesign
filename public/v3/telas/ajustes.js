@@ -10,7 +10,16 @@
   const GEAR = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M14.2 3.5h3.6l.7 3.4 2.6 1.1 2.9-1.9 2.6 2.6-1.9 2.9 1.1 2.6 3.4.7v3.6l-3.4.7-1.1 2.6 1.9 2.9-2.6 2.6-2.9-1.9-2.6 1.1-.7 3.4h-3.6l-.7-3.4-2.6-1.1-2.9 1.9-2.6-2.6 1.9-2.9-1.1-2.6-3.4-.7v-3.6l3.4-.7 1.1-2.6-1.9-2.9 2.6-2.6 2.9 1.9 2.6-1.1z" fill="currentColor" fill-opacity=".18"/><circle cx="16" cy="16" r="5.4"/><circle cx="16" cy="16" r="3" stroke-width="1"/><path d="M16 14.2l1.8 1.8-1.8 1.8-1.8-1.8z" fill="var(--carmim)" stroke="none"/></svg>';
   const switchH = (id, on, rot) => `<button type="button" class="aj-switch" role="switch" id="${id}" aria-checked="${on}" aria-label="${rot}"><span class="trilho" aria-hidden="true"><i></i></span><span class="st" aria-hidden="true">${on ? 'Ligado' : 'Desligado'}</span></button>`;
   const opcoes = (nome, rot, lista, atual) => `<div class="aj-opcoes" role="radiogroup" aria-label="${rot}" data-grupo="${nome}">${lista.map(([v, t, extra, ar]) => `<button type="button" role="radio" data-v="${v}"${ar ? ` aria-label="${ar}"` : ''} aria-checked="${v === atual}" tabindex="${v === atual ? 0 : -1}">${extra || ''}<span>${t}</span></button>`).join('')}</div>`;
-  const amostra = t => `<span class="amostra ${t}" aria-hidden="true"><i class="b"></i><i class="j"></i><i class="j2"></i><i class="m"></i></span>`;
+  // a amostra é a própria janela do Sistema em miniatura: a moldura de aço, as gemas, o título, as linhas e o botão; "do aparelho" mostra as duas, cortadas ao meio
+  const mini = t => `<span class="mini-j ${t}"><i class="orn"></i><i class="gema tl"></i><i class="gema tr"></i><i class="gema bl"></i><i class="gema br"></i><b>Sistema</b><i class="l"></i><i class="l c"></i><i class="bot"></i></span>`;
+  const amostra = t => `<span class="amostra ${t}" aria-hidden="true">${t === 'aparelho' ? mini('escuro') + mini('claro') : mini(t)}</span>`;
+  // sem foto: um busto a bico de pena, sem rosto, de casaco e lenço com o alfinete de rubi; a sombra em hachura cai à direita
+  const hac = (x, y, n, p, k) => Array.from({ length: n }, (_, i) => `M${x + i * p} ${y}l${-k} ${k}`).join('');
+  const BUSTO = `<svg viewBox="0 0 120 120"><defs><clipPath id="ajS1"><path d="M66 26Q80 34 79 52Q77 68 66 76L62 78Q70 62 68 46Q67 34 60 27Z"/></clipPath><clipPath id="ajS2"><path d="M74 87L97 97Q106 103 109 122H70L78 104Z"/></clipPath></defs>
+<path class="c" d="M10 122Q12 103 23 97L47 87L60 97L73 87L97 97Q108 103 110 122Z"/><path class="r" d="M49 73V88L60 99L71 88V73Z"/><path class="r" d="M42 50Q41 32 60 30Q79 32 78 50Q77 66 68 74Q60 80 52 74Q43 66 42 50Z"/>
+<path class="k" d="M41 56Q34 42 40 30Q46 18 60 18Q66 14 73 19Q86 25 84 42Q84 50 79 57Q79 46 73 39Q62 42 52 36Q44 42 43 50Q43 54 41 56Z"/><path class="v" d="M47 27Q54 21 63 22M45 33Q52 26 62 26.500Q71 27 77 34M68 21Q77 24 80 33"/>
+<path class="c" d="M47 84L38 92L48 108L60 99L72 108L82 92L73 84L60 96Z"/><path class="k" d="M54 100L60 96L66 100L63.500 105L69 122H51L56.500 105Z"/><path class="t" d="M38 92L30 97L42 104L36 109L50 122M82 92L90 97L78 104L84 109L70 122M23 97Q28 108 27 122M97 97Q92 108 93 122"/>
+<path class="h" clip-path="url(#ajS1)" d="${hac(64, 24, 18, 3.4, 60)}"/><path class="h" clip-path="url(#ajS2)" d="${hac(72, 84, 24, 3.4, 60)}"/><path class="h" d="M52 78l-3 3M57 80l-7 7M62 81l-9 9M67 80l-11 11M71 81l-11 11M71 86l-8 8"/><path class="g" d="M60 107L64 112L60 117L56 112Z"/></svg>`.replace(/\.500/g, '.5');
 
   SIS.telas.ajustes = {
     montar(el) {
@@ -45,7 +54,7 @@
 <section class="aj-sessao sis-janela" id="ajSessao" aria-labelledby="ajSesT">${LUZ}
   <header class="cab"><h2 id="ajSesT">Sessão</h2></header>
   <div class="heroi">
-    <span class="hex" aria-hidden="true"><span class="hex-in"><svg viewBox="0 0 120 120"><circle cx="60" cy="44" r="22"/><path d="M14 120c0-28 20-46 46-46s46 18 46 46z" opacity=".8"/></svg></span></span>
+    <span class="hex" aria-hidden="true"><span class="hex-in"></span></span>
     <p class="quem">${EST.nome}</p>${PONTE.d.conta ? `<p class="conta">Conta · ${PONTE.d.conta}</p>` : ''}
     ${EST.estagioTx ? `<p class="estagio">${EST.estagioTx} · ${EST.arcanoNome}</p>` : ''}
   </div>
@@ -107,7 +116,7 @@
       pintaApp();
       const pintaInterface = () => { el.querySelector('#ajInterface').textContent = cel.matches ? 'Smartphone' : 'Área de trabalho' };
       pintaInterface(); cel.addEventListener('change', pintaInterface);
-      const pintaN = () => { el.querySelector('#ajCartas').textContent = PONTE.d.cartas; el.querySelector('#ajTrocas').textContent = PONTE.d.trocas; const n = PONTE.d.sac, b = el.querySelector('#ajAtN'); b.hidden = !n; el.querySelector('#ajCtL').hidden = !PONTE.d.contas; b.textContent = n; b.setAttribute('aria-hidden', 'true'); el.querySelector('#ajAt').setAttribute('aria-label', `Abrir: falar com a equipe${n ? `. ${n} ${n === 1 ? 'resposta nova' : 'respostas novas'}` : ''}`); pintaApp() }; pintaN(); document.addEventListener('ponte', pintaN);
+      const pintaN = () => { el.querySelector('#ajCartas').textContent = PONTE.d.cartas; el.querySelector('#ajTrocas').textContent = PONTE.d.trocas; const n = PONTE.d.sac, b = el.querySelector('#ajAtN'); b.hidden = !n; el.querySelector('#ajCtL').hidden = !PONTE.d.contas; b.textContent = n; b.setAttribute('aria-hidden', 'true'); el.querySelector('#ajAt').setAttribute('aria-label', `Abrir: falar com a equipe${n ? `. ${n} ${n === 1 ? 'resposta nova' : 'respostas novas'}` : ''}`); pintaApp(); pintaFoto() }, pintaFoto = () => { if (foto === EST.foto) return; foto = EST.foto; const h = el.querySelector('.heroi .hex-in'); h.innerHTML = foto ? `<img src="${foto}" alt="">` : BUSTO; const i = h.querySelector('img'); if (i) i.onerror = () => { h.innerHTML = BUSTO } }; let foto = 0; pintaN(); document.addEventListener('ponte', pintaN);
       el.querySelector('#ajAt').onclick = () => { SOM.tocar('toque'); SIS.atendimento() };
       el.querySelector('#ajCt').onclick = () => { SOM.tocar('toque'); SIS.contas() };
       el.querySelector('#ajLimpa').onclick = () => { SOM.tocar('toque'); if (SIS.limpaAvisos) SIS.limpaAvisos(); SIS.toast('Central de avisos <strong>limpa</strong>') };

@@ -38,19 +38,21 @@ html[data-tema="claro"] :where(.t-ajustes) .aj-switch .trilho{background:linear-
 :where(.t-ajustes) .aj-opcoes button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--fio)}
 @media (hover:hover){:where(.t-ajustes) .aj-opcoes button:hover{color:var(--texto);border-color:color-mix(in srgb,var(--fio) 60%,transparent)}}
 
-/* amostras do tema: uma janelinha pintada em cada um */
-:where(.t-ajustes) .amostra{position:relative;width:100%;max-width:96px;aspect-ratio:16/10;display:block;overflow:hidden;border:1px solid rgba(255,255,255,.25);box-shadow:0 4px 10px rgba(0,0,0,.35)}
-:where(.t-ajustes) .amostra i{position:absolute;display:block}
-:where(.t-ajustes) .amostra.escuro{background:radial-gradient(ellipse at 50% 30%,#1f1f24,#08080a)}
-:where(.t-ajustes) .amostra.claro{background:radial-gradient(ellipse at 50% 30%,#fff,#e7e6e4)}
-:where(.t-ajustes) .amostra.aparelho{background:linear-gradient(115deg,#08080a 0 50%,#f3f2f0 50% 100%)}
-:where(.t-ajustes) .amostra .b{left:0;right:0;top:0;height:14%;background:rgba(225,214,194,.25)}
-:where(.t-ajustes) .amostra.claro .b{background:rgba(128,121,109,.18)}
-:where(.t-ajustes) .amostra .j{left:10%;top:26%;width:46%;height:58%;border:1px solid #a9a6a2;background:rgba(107,101,91,.55)}
-:where(.t-ajustes) .amostra .j2{left:62%;top:26%;width:28%;height:58%;border:1px solid #a9a6a2;background:rgba(107,101,91,.35)}
-:where(.t-ajustes) .amostra.claro .j,:where(.t-ajustes) .amostra.claro .j2{border-color:#696359;background:rgba(255,255,255,.9)}
-:where(.t-ajustes) .amostra.aparelho .j2{border-color:#696359;background:#fff}
-:where(.t-ajustes) .amostra .m{left:22%;top:44%;width:8px;height:8px;transform:rotate(45deg);background:#ff3b5c}
+/* amostras do tema: a janela do Sistema em miniatura, com a moldura de aço de verdade */
+:where(.t-ajustes) .amostra{position:relative;width:100%;max-width:96px;aspect-ratio:5/6;display:block;overflow:hidden}
+:where(.t-ajustes) .mini-j{--os:28px;--oi:1.2px;position:absolute;inset:0;display:block;background:#1b1b1f;color:#f6f5f3}
+:where(.t-ajustes) .mini-j.claro{background:#fdfcfb;color:#1c1c20}
+:where(.t-ajustes) .aparelho .mini-j.claro{clip-path:polygon(66% 0,100% 0,100% 100%,34% 100%)}
+:where(.t-ajustes) .mini-j i{position:absolute;display:block}
+:where(.t-ajustes) .mini-j .orn{inset:3px;background:linear-gradient(160deg,#eeedeb,#a9a6a2 30%,#77736c 62%,#d0cfcd);-webkit-mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,url(../ornamentos/canto-bl.webp) bottom left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-br.webp) bottom right/var(--os) var(--os) no-repeat,linear-gradient(#000,#000) left var(--os) top var(--oi)/calc(100% - 2 * var(--os)) 1px no-repeat,linear-gradient(#000,#000) left var(--os) bottom var(--oi)/calc(100% - 2 * var(--os)) 1px no-repeat,linear-gradient(#000,#000) left var(--oi) top var(--os)/1px calc(100% - 2 * var(--os)) no-repeat,linear-gradient(#000,#000) right var(--oi) top var(--os)/1px calc(100% - 2 * var(--os)) no-repeat;mask:url(../ornamentos/canto-tl.webp) top left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-tr.webp) top right/var(--os) var(--os) no-repeat,url(../ornamentos/canto-bl.webp) bottom left/var(--os) var(--os) no-repeat,url(../ornamentos/canto-br.webp) bottom right/var(--os) var(--os) no-repeat,linear-gradient(#000,#000) left var(--os) top var(--oi)/calc(100% - 2 * var(--os)) 1px no-repeat,linear-gradient(#000,#000) left var(--os) bottom var(--oi)/calc(100% - 2 * var(--os)) 1px no-repeat,linear-gradient(#000,#000) left var(--oi) top var(--os)/1px calc(100% - 2 * var(--os)) no-repeat,linear-gradient(#000,#000) right var(--oi) top var(--os)/1px calc(100% - 2 * var(--os)) no-repeat}
+:where(.t-ajustes) .mini-j.claro .orn{background:linear-gradient(160deg,#91897b,#696359 38%,#333236 70%,#7d766a)}
+:where(.t-ajustes) .mini-j .gema{width:5px;height:7px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#ff3b5c}:where(.t-ajustes) .mini-j.claro .gema{background:#d01c42}
+:where(.t-ajustes) .mini-j .gema.tl{left:2.5px;top:2px}:where(.t-ajustes) .mini-j .gema.tr{right:2.5px;top:2px}:where(.t-ajustes) .mini-j .gema.bl{left:2.5px;bottom:2px}:where(.t-ajustes) .mini-j .gema.br{right:2.5px;bottom:2px}
+:where(.t-ajustes) .mini-j b{position:absolute;left:0;right:0;top:27%;text-align:center;font:italic 700 12px/1 var(--serifa);letter-spacing:0;text-transform:none}
+:where(.t-ajustes) .mini-j .l{left:20%;right:20%;top:47%;height:1px;background:currentColor;opacity:.5}:where(.t-ajustes) .mini-j .l.c{top:55%;right:38%}
+:where(.t-ajustes) .mini-j .bot{left:25%;right:25%;top:66%;height:11%;transform:skewX(-14deg);background:#d01c42}
+/* a marca da escolha fica no filete de baixo, para não cobrir a miniatura */
+:where(.t-ajustes) [data-grupo="tema"] button[aria-checked="true"]::after{right:auto;left:50%;top:auto;bottom:3px;margin-left:-3.5px;width:6px;height:6px}
 
 /* app: selo de estado + uma ação */
 :where(.t-ajustes) .selo{display:flex!important;align-items:center;gap:7px;font-size:11px!important;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
@@ -73,7 +75,10 @@ html[data-tema="claro"] :where(.t-ajustes) .aj-switch .trilho{background:linear-
 :where(.t-ajustes) .hex{width:112px;height:112px;display:grid;place-items:center;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:linear-gradient(135deg,#eeedeb,#a9a6a2 45%,#585550)}
 html[data-tema="claro"] :where(.t-ajustes) .hex{background:linear-gradient(135deg,#b9af9e,#696359 45%,#333236)}
 :where(.t-ajustes) .hex-in{width:104px;height:104px;clip-path:inherit;display:grid;place-items:end center;overflow:hidden;background:radial-gradient(circle at 50% 35%,var(--fundo1),var(--fundo0))}
-:where(.t-ajustes) .hex-in svg{width:70%;height:70%;fill:var(--fio)}
+:where(.t-ajustes) .hex-in svg{width:94%;height:94%;stroke:var(--fio);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none}
+:where(.t-ajustes) .hex-in img{width:100%;height:100%;object-fit:cover;place-self:stretch}
+:where(.t-ajustes) .hex-in .c{fill:color-mix(in srgb,var(--fio) 30%,var(--fundo0))}:where(.t-ajustes) .hex-in .r{fill:#f1eadd}:where(.t-ajustes) .hex-in .k{fill:#2a2830}:where(.t-ajustes) .hex-in .v{stroke:#b9b2a4;stroke-width:1.1}:where(.t-ajustes) .hex-in .t{stroke-width:1.2}:where(.t-ajustes) .hex-in .h{stroke:#121114;stroke-width:1.1}:where(.t-ajustes) .hex-in .g{fill:var(--carmim)}
+html[data-tema="claro"] :where(.t-ajustes) .hex-in .c{fill:#d9d5cd}html[data-tema="claro"] :where(.t-ajustes) .hex-in .h{stroke:#4b463d}
 :where(.t-ajustes) .quem{margin:10px 0 0;font-family:var(--serifa);font-size:28px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--texto)}
 :where(.t-ajustes) .estagio{margin:0;font-size:11.5px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:var(--fio)}
 :where(.t-ajustes) .aj-numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 0}
@@ -118,7 +123,7 @@ html[data-tema="claro"] :where(.t-ajustes) .hex{background:linear-gradient(135de
   .t-ajustes .pg-trilho>.pg{align-self:start;margin-top:6px}
 }
 @media (max-width:760px) and (max-height:720px){
-  :where(.t-ajustes) .amostra{max-width:68px}
+  :where(.t-ajustes) .amostra{max-width:68px;aspect-ratio:1/1}:where(.t-ajustes) .mini-j{--os:21px}:where(.t-ajustes) .mini-j b{font-size:10px}
   :where(.t-ajustes) .heroi .hex{width:76px;height:76px}:where(.t-ajustes) .heroi .hex-in{width:70px;height:70px}
 }
 @media (max-width:760px){:where(.t-ajustes) .sis-janela{padding:26px 26px 64px}}
@@ -160,7 +165,7 @@ html[data-tema="claro"] :where(.t-ajustes) .aj-switch[aria-checked="true"] .tril
   :where(.t-ajustes) [data-grupo="tema"] button span{letter-spacing:.06em}
 }
 :where(.t-ajustes) .sis-div{flex:none}
-@media (max-width:760px) and (max-height:600px){:where(.t-ajustes) .amostra{max-width:56px}}
+@media (max-width:760px) and (max-height:600px){:where(.t-ajustes) .amostra{max-width:56px;aspect-ratio:16/10}:where(.t-ajustes) .mini-j{--os:14px}:where(.t-ajustes) .mini-j b{font-size:9px}}
 :where(.t-ajustes) .conta{margin:2px 0 0;font-size:12.5px;color:var(--texto2);overflow-wrap:anywhere}
 /* celular muito baixo: o enfeite entre App e Sistema dá lugar à linha da Cerimônia */
 @media (max-width:760px) and (max-height:619px){.t-ajustes #ajApp .sis-div{display:none}.t-ajustes #ajApp header.cab.sub{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}.t-ajustes #ajApp .aj-ficha{margin-top:8px}}
