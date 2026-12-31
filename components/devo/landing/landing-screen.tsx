@@ -137,7 +137,7 @@ export function LandingScreen({
         )}
       >
         {/* Hero: o astrolábio 3D fica atrás deste bloco. */}
-        <div ref={heroRef} className="relative flex min-h-[210px] w-full flex-1 items-end justify-center lg:h-full lg:min-h-0 lg:items-center">
+        <div ref={heroRef} className="relative flex min-h-[210px] [@media(max-width:1023px)_and_(max-height:760px)]:min-h-[88px] w-full flex-1 items-end justify-center lg:h-full lg:min-h-0 lg:items-center">
           <span className="sr-only">Símbolo do Deadly Vote: estrela de quatro pontas atravessada por uma órbita, dentro de um astrolábio</span>
         </div>
 
@@ -149,7 +149,7 @@ export function LandingScreen({
 
           {/* 150–500ms: título-marca em dois cortes + faixa cobalto + brilho que atravessa */}
           <h1 className="relative mt-3 flex flex-col items-center">
-            <span className="animate-dv-cut-in block font-serif text-[62px] font-medium uppercase leading-[0.84] tracking-[0.02em] text-dv-text [animation-delay:150ms] [text-shadow:0_4px_30px_color-mix(in_oklab,var(--dv-ink)_90%,transparent)] lg:text-[96px]">
+            <span className="animate-dv-cut-in block font-serif text-[62px] [@media(max-width:1023px)_and_(max-height:690px)]:text-[50px] font-medium uppercase leading-[0.84] tracking-[0.02em] text-dv-text [animation-delay:150ms] [text-shadow:0_4px_30px_color-mix(in_oklab,var(--dv-ink)_90%,transparent)] lg:text-[96px]">
               Deadly{' '}
             </span>
             <span className="relative block overflow-visible">
@@ -161,7 +161,7 @@ export function LandingScreen({
                 <span className="dv-marble-dark absolute inset-0 opacity-90" />
                 <span className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--dv-champagne)_30%,var(--dv-champagne-strong)_50%,var(--dv-champagne)_70%,transparent)] opacity-70" />
               </span>
-              <span className="animate-dv-cut-in relative block font-serif text-[62px] font-medium uppercase leading-[0.84] tracking-[0.02em] text-dv-text [animation-delay:230ms] [text-shadow:0_4px_30px_color-mix(in_oklab,var(--dv-ink)_70%,transparent)] lg:text-[96px]">
+              <span className="animate-dv-cut-in relative block font-serif text-[62px] [@media(max-width:1023px)_and_(max-height:690px)]:text-[50px] font-medium uppercase leading-[0.84] tracking-[0.02em] text-dv-text [animation-delay:230ms] [text-shadow:0_4px_30px_color-mix(in_oklab,var(--dv-ink)_70%,transparent)] lg:text-[96px]">
                 Vote
               </span>
             </span>
@@ -173,7 +173,7 @@ export function LandingScreen({
               <span className="translate-x-[0.31em]">Record System</span>
               <span aria-hidden="true" className="size-[5px] rotate-45 bg-dv-amethyst shadow-[0_0_8px_rgb(var(--dv-amethyst-rgb)/0.9)]" />
             </span>
-            <span lang="ja" className="animate-dv-fade mt-1 block text-[11px] tracking-[0.3em] text-dv-text-3 [animation-delay:420ms]">
+            <span lang="ja" className="animate-dv-fade mt-1 block text-[11px] tracking-[0.3em] text-dv-text-3 [animation-delay:420ms] [@media(max-width:1023px)_and_(max-height:690px)]:hidden">
               デッドリーボート・記録
             </span>
           </h1>
@@ -184,8 +184,8 @@ export function LandingScreen({
           </p>
 
           {playerName && (
-            <p className="animate-dv-fade mt-2.5 text-[11px] uppercase tracking-[0.3em] text-dv-text-3 [animation-delay:460ms]">
-              {playerText('{Bem-vindo|Bem-vinda}', { gender })} de volta, <span className="text-dv-text">{playerName}</span>
+            <p className="animate-dv-fade mt-2.5 whitespace-nowrap text-[11px] uppercase tracking-[0.12em] text-dv-text-3 [animation-delay:460ms] lg:tracking-[0.3em] [@media(max-width:1023px)_and_(max-height:760px)]:mt-0">
+              {playerText('{Bem-vindo|Bem-vinda}', { gender })} de volta, <span className="inline-block max-w-[38vw] truncate align-bottom text-dv-text lg:max-w-60">{playerName}</span>
               {onSignOut && (
                 <>
                   {' · '}
@@ -206,7 +206,7 @@ export function LandingScreen({
           </p>
 
           {/* Relógio do pulso: 72h — "bilhete" com filetes dourados que se abrem do centro. */}
-          <div className="animate-dv-rise relative isolate mt-4 flex items-center gap-3 px-5 py-2 [animation-delay:500ms]">
+          <div className="animate-dv-rise relative isolate mt-4 [@media(max-width:1023px)_and_(max-height:760px)]:mt-2 flex items-center gap-3 px-5 py-2 [animation-delay:500ms]">
             <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--dv-ink-2)_85%,transparent)_18%,color-mix(in_oklab,var(--dv-ink-2)_85%,transparent)_82%,transparent)]" />
             <span aria-hidden="true" className="en-rule-in absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--dv-champagne)_20%,var(--dv-champagne-strong)_50%,var(--dv-champagne)_80%,transparent)] opacity-80 [animation-delay:540ms]" />
             <span aria-hidden="true" className="en-rule-in absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,var(--dv-champagne)_20%,var(--dv-champagne-strong)_50%,var(--dv-champagne)_80%,transparent)] opacity-80 [animation-delay:600ms]" />
@@ -217,7 +217,7 @@ export function LandingScreen({
           </div>
 
           {/* Ações por último. Só opacidade (sem transform): estáveis para toque e para o roteiro de captura. */}
-          <div className="mt-5 flex w-full flex-col gap-3">
+          <div className="mt-5 [@media(max-width:1023px)_and_(max-height:760px)]:mt-3.5 flex w-full flex-col gap-3">
             <div className="animate-dv-fade [animation-delay:560ms]">
               <EntradaButton
                 tone="porcelain"
@@ -251,7 +251,7 @@ export function LandingScreen({
             </div>
           </div>
 
-          <div className="animate-dv-fade mt-4 w-full max-w-[220px] [animation-delay:680ms]">
+          <div className="animate-dv-fade mt-4 [@media(max-width:1023px)_and_(max-height:760px)]:hidden w-full max-w-[220px] [animation-delay:680ms]">
             <Divider variant="clock" tone="gold" className="opacity-70" />
           </div>
           <p className="dv-label animate-dv-fade mt-2 h-4 text-[10px] tracking-[0.2em] text-dv-text-3 [animation-delay:700ms]" aria-live="polite">
