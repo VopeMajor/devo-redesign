@@ -1,0 +1,28 @@
+/* GERADO por scripts/dev/folhas-soltas.mjs a partir de mesa.css: as regras que outras telas também usam. Não edite aqui. */
+.pg-abas [data-k="1"] em{font-style:normal;letter-spacing:0;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--carmim-bt,#c81f3d);color:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:700}
+[data-seg]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+.en{position:absolute;inset:0;background:linear-gradient(90deg,#6d4a11,#8f611a);transform:scaleX(0);transform-origin:0 50%;transition:transform .18s}
+@media (max-height:520px) and (orientation:landscape){
+.q1{display:grid!important;grid-template-columns:1fr 1.25fr;grid-template-rows:auto 1fr;gap:0 16px}
+}
+.cs em{text-align:right}
+.cs em i{display:block;margin-top:2px;font-style:normal;font-size:12px;color:#ffc05a}
+html[data-tema=claro] .cs em i{color:#8a4d00}
+.cs .q{color:var(--texto)!important;font-weight:600}
+.jg button{min-height:78px;align-content:start;padding-top:8px}
+.jg img{width:42px;height:42px}
+.jg span{font-size:12px;line-height:1.15;text-align:center}
+.jg img{width:46px;height:46px}
+@media (max-height:520px) and (orientation:landscape){
+.jg{grid-template-columns:repeat(3,1fr)!important}
+.jg button{min-height:84px}
+}
+@media (orientation:portrait) and (max-width:760px){
+.cs button{position:relative}
+.cs em{position:absolute;right:2px;top:50%;translate:0 -50%;line-height:1.2}
+.cs em i{position:absolute;right:0;top:100%}
+.cs small span{display:none}
+}
+@media (max-height:520px) and (orientation:landscape){
+.nd{display:none}
+}

@@ -1,0 +1,6 @@
+/* GERADO por scripts/dev/folhas-soltas.mjs a partir de poco.css: as regras que outras telas também usam. Não edite aqui. */
+.veu .resultado{width:min(420px,92vw);text-align:center}
+.veu .resultado .item{width:120px;height:120px;margin:6px auto 10px;display:block;object-fit:contain;filter:drop-shadow(0 0 18px var(--rc,var(--ouro)));color:var(--texto2)}
+.veu .resultado .cat{font-size:11px;letter-spacing:.38em;color:var(--rc,var(--ouro));font-weight:700;text-transform:uppercase}
+.veu .resultado h2{font-family:var(--serifa);font-style:italic;font-size:32px;margin:4px 0 8px;line-height:1.1;letter-spacing:0;color:var(--texto);text-transform:none}
+.veu .resultado p{font-size:15px;color:var(--texto2);margin:0 0 6px;line-height:1.5}

@@ -4,7 +4,7 @@
 (function () {
   const { SOM, ICONE, EST, calmo } = SIS, { GAMES, PATENTES, FALAS, LINHAS, FIM, AGENDA, REGRA, APOSTA, PREMIOS, CRITICO, ORDEM, ART, status, patente, LE, AG } = JOGOS, { cru } = PONTE, { bt, vazio, lista, emPaginas, cel } = CD;
   const esc = s => PONTE.limpa(cru(s)), D_ = 864e5, FOTO = () => document.documentElement.classList.contains('foto');
-  const IMG = n => `/v3/img-jogos/nt-${n}.webp`, JAV = n => IMG('jo-' + n), OBJ = g => IMG(ART[g]), CARTA = g => IMG('c-' + ART[g]);
+  const IMG = n => `/v3/img-jogos/nt-${n}.webp`, JAV = n => IMG('jo-' + n), OBJ = g => IMG(ART[g]), CARTA = g => IMG('c-' + ART[g]), CARTAP = g => IMG('c-' + ART[g] + (cel.matches ? '-m' : ''));   // no telefone o cartaz da lista aparece com 80 px
   const T = m => { const h = Math.floor(m / 60), r = m % 60; return (h ? `${h}h` : '') + (h && r ? ' ' : '') + (r || !h ? `${r}min` : '') };
   const PT = n => n.toLocaleString('pt-BR'), ODD = o => o.toFixed(2).replace('.', ',') + '×', N3 = n => String(n).padStart(3, '0'), D2 = n => String(n).padStart(2, '0');
   const fmt = (ms, o) => new Date(ms).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', ...o }), hora = ms => { const [h, m] = fmt(ms, { hour: '2-digit', minute: '2-digit' }).split(':'); return +h + 'h' + (m === '00' ? '' : m) };
@@ -71,7 +71,7 @@ ${CENA()}
 <section class="jo-mesa" aria-label="A mesa de jogo">
 <dl class="jo-top" id="joTop"></dl>
 <button type="button" class="jo-fala" id="joFala"><b>Javali</b><span id="joFt"></span><i>Ouvir a apresentação</i></button><svg class="jo-bico" id="joBi" aria-hidden="true"><path/></svg>
-<div class="jo-objs" role="group" aria-label="Escolha o jogo" id="joOb">${ORDEM.map(g => `<button type="button" class="jo-o" data-g="${g}" aria-label="${GAMES[g].name}"><i aria-hidden="true"></i><span class="ctl"><img src="${CARTA(g)}" alt="" draggable="false"><b aria-hidden="true">${placaDe(g)}</b></span></button>`).join('')}</div>
+<div class="jo-objs" role="group" aria-label="Escolha o jogo" id="joOb">${ORDEM.map(g => `<button type="button" class="jo-o" data-g="${g}" aria-label="${GAMES[g].name}"><i aria-hidden="true"></i><span class="ctl"><img src="${CARTAP(g)}" alt="" draggable="false"><b aria-hidden="true">${placaDe(g)}</b></span></button>`).join('')}</div>
 <section class="jo-placa sis-janela" id="joPl" aria-label="Jogo escolhido"></section>
 <div class="jo-faixa" id="joFx"></div></section>
 <div class="cd-abas jo-abas" id="joAb" role="tablist" aria-label="Partes da Sala"></div>

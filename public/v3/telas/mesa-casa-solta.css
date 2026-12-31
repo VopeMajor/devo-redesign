@@ -1,0 +1,13 @@
+/* GERADO por scripts/dev/folhas-soltas.mjs a partir de mesa-casa.css: as regras que outras telas também usam. Não edite aqui. */
+.dois{display:none!important}
+@media (max-height:520px) and (orientation:landscape){
+.dois{display:grid!important}
+[data-v=kaj] textarea{height:84px}
+[data-v=kane] textarea{height:84px}
+}
+@media (max-height:520px) and (orientation:landscape){
+[data-v=kane] textarea,[data-v=kaj] textarea{height:62px}
+}
+@media (max-height:520px) and (orientation:landscape){
+[data-v=kane] textarea{height:66px}
+}

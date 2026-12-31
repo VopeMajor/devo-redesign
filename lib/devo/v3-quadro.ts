@@ -1,6 +1,6 @@
 /** Os arquivos do quadro do Sistema v3 (public/v3), na ordem do protótipo. A versão vem do conteúdo deles (next.config.mjs). */
 const V = process.env.V3_VERSAO ?? '1'
-const css = ['base', 'apresenta', 'telas/inicio', 'telas/moldura', 'telas/ornamentos', 'telas/calendario', 'telas/ajustes', 'telas/avisos', 'telas/anuncios', 'telas/carta-face', 'telas/cartas', 'telas/status', 'telas/mensagens', 'telas/votos', 'telas/trocas', 'telas/chave-g', 'telas/inventario', 'telas/arcanos', 'telas/poco', 'telas/casa', 'telas/torres', 'telas/oficina', 'telas/corporacoes', 'perfil/gente', 'telas/salao', 'telas/jogos', 'telas/conflito', 'telas/ranking', 'telas/mesa', 'telas/mesa-sup', 'telas/atendimento', 'telas/contas', 'telas/sancao', 'telas/mesa-casa', 'telas/mesa-cartas', 'telas/desktop', 'telas/guia-telas', 'telas/cerimonia', 'telas/chamada', 'telas/neblina', 'telas/oferta']
+const css = ['base', 'apresenta', 'telas/inicio', 'telas/moldura', 'telas/ornamentos', 'telas/calendario', 'telas/ajustes', 'telas/avisos', 'telas/anuncios', 'telas/carta-face', 'telas/cartas', 'telas/status', 'telas/mensagens', 'telas/votos', 'telas/trocas', 'telas/chave-g', 'telas/inventario', 'telas/arcanos-solta', 'telas/arcanos', 'telas/poco-solta', 'telas/poco', 'telas/casa', 'telas/torres', 'telas/oficina-solta', 'telas/oficina', 'telas/corporacoes', 'perfil/gente', 'telas/salao', 'telas/jogos-solta', 'telas/jogos', 'telas/conflito', 'telas/ranking', 'telas/mesa-solta', 'telas/mesa', 'telas/mesa-sup-solta', 'telas/mesa-sup', 'telas/atendimento', 'telas/contas', 'telas/sancao-solta', 'telas/sancao', 'telas/mesa-casa-solta', 'telas/mesa-casa', 'telas/mesa-cartas-solta', 'telas/mesa-cartas', 'telas/desktop', 'telas/guia-telas', 'telas/cerimonia', 'telas/chamada', 'telas/neblina', 'telas/oferta']
 const js = ['ponte', 'imagem', 'base', 'apresenta', 'telas/inicio', 'orn', 'anima', 'boneco', 'retrato2d', 'retratos', 'telas/carta-face', 'telas/compendio', 'telas/aula-coruja', 'telas/votos', 'telas/trocas', 'telas/status', 'telas/mensagens', 'telas/cartas', 'telas/arcanos', 'telas/neblina', 'telas/poco-agua', 'telas/poco', 'telas/torres-dados', 'telas/torres', 'telas/casa-dados', 'telas/oficina', 'telas/casa', 'telas/inventario', 'telas/calendario', 'telas/ajustes', 'telas/atendimento', 'telas/contas', 'telas/avisos', 'telas/anuncios', 'telas/corp-dados', 'telas/brasao-meta', 'telas/brasao', 'perfil/gente', 'telas/corporacoes', 'telas/salao-dados', 'telas/salao', 'telas/jogos-dados', 'telas/jogos', 'telas/conflito-dados', 'telas/conflito', 'telas/ranking-dados', 'telas/ranking', 'telas/mesa-dados', 'telas/mesa-sup-dados', 'telas/mesa-casa-dados', 'telas/mesa-fichas', 'telas/mesa-secoes', 'telas/sancao', 'telas/mesa-supervisao', 'telas/mesa-atende', 'telas/mesa-casa', 'telas/mesa-cartas', 'telas/mesa', 'telas/desktop', 'telas/guia-telas', 'telas/cerimonia', 'telas/chamada', 'telas/oferta']
 
 /** A cena em pixel (app/v3/cena): os cômodos da Casa, a Catedral e o interior das torres, para andar. */
@@ -20,10 +20,10 @@ export const V3_CSS = css.map(noCss)
  * As dependências cruzadas foram medidas no navegador (estilo calculado de cada nó, com e sem a folha) e conferidas pelas classes
  * que cada telas/*.js escreve: o Início usa o selo de Votos e peças do Calendário; Poço e Trocas usam janelas de Votos; Trocas usa
  * o losango de raridade do Salão; Salão e Jogos usam peças das Corporações; a Casa usa a passagem das Torres.
- * Ficam comuns de propósito, por terem regras soltas (sem o nome da tela na frente) que valem na barra ou em outras telas:
- * `telas/jogos` (nome na barra em tela estreita), `telas/oficina` (.fic do Início e de Votos, .g dos ícones), `telas/inventario`
- * (cores de raridade que a Oficina lê), `telas/casa` (.legenda do Calendário, .carimbo de Votos), `telas/cartas` (compêndio),
- * `telas/arcanos` e `telas/poco` (.giro, .ct, .veu .resultado). Na dúvida, tire a folha das listas: ela volta a valer sempre.
+ * As folhas `-solta` são geradas (scripts/dev/folhas-soltas.mjs): as poucas regras de uma folha grande que outras telas também usam
+ * (.fic, .g, .rc, o nome na barra em tela estreita…). Valem sempre e vêm logo antes da folha de origem, na mesma ordem da cascata.
+ * Ficam comuns de propósito `telas/casa` (.legenda do Calendário, .link) e `telas/cartas` (janelas .cd-* e o compêndio).
+ * Na dúvida, tire a folha das listas: ela volta a valer sempre.
  * `V3_FOLHAS_POR_TELA = false` desliga tudo de uma vez; /v3?folhas=todas faz o mesmo só para quem abre.
  */
 export const V3_FOLHAS_POR_TELA = true
@@ -34,16 +34,20 @@ const folhasDaTela: Record<string, string[]> = {
   votos: T('votos'),
   mensagens: T('mensagens'),
   calendario: T('calendario'),
-  poco: T('neblina', 'votos', 'corporacoes'),
+  arcanos: T('arcanos'),
+  inventario: T('inventario'),
+  oficina: T('oficina', 'inventario'),
+  poco: T('poco', 'neblina', 'votos', 'corporacoes'),
   trocas: T('trocas', 'votos', 'salao'),
   corporacoes: [...T('corporacoes', 'salao'), 'perfil/gente'],
   casa: T('torres'),
   torres: T('torres'),
-  jogos: [...T('corporacoes', 'salao'), 'perfil/gente'],
+  jogos: [...T('jogos', 'corporacoes', 'salao'), 'perfil/gente'],
   salao: [...T('salao', 'corporacoes'), 'perfil/gente'],
   conflito: T('conflito'),
   ranking: T('ranking', 'conflito'),
   ajustes: T('ajustes', 'contas'),
+  mesa: T('mesa', 'mesa-sup', 'sancao', 'mesa-casa', 'mesa-cartas'),
   // a chamada da Melissa abre por cima de qualquer tela e usa peças das Corporações (base.js liga enquanto PONTE.d.chamada existir)
   '@chamada': T('corporacoes'),
 }
@@ -51,9 +55,15 @@ const porTela = new Set(Object.values(folhasDaTela).flat())
 /** Cada folha do quadro e as telas em que ela vale ('' = sempre). A Mesa (só equipe) usa peças de quase todas: liga tudo. */
 export const V3_FOLHAS = css.map((f) => ({
   href: noCss(f),
-  telas: V3_FOLHAS_POR_TELA && porTela.has(f) ? [...Object.keys(folhasDaTela).filter((t) => folhasDaTela[t].includes(f)), 'mesa'].join(' ') : '',
+  telas: V3_FOLHAS_POR_TELA && porTela.has(f) ? [...new Set([...Object.keys(folhasDaTela).filter((t) => folhasDaTela[t].includes(f)), 'mesa'])].join(' ') : '',
 }))
 export const V3_JS = js.map(noJs)
+
+/**
+ * O que é só da Mesa da equipe: quem joga não baixa (eram 27% do código). `telas/mesa-dados` fica para todos: os Deadly Votes e o
+ * painel de telas leem dele. Quem ganha um cargo com o jogo aberto recarrega o quadro ao abrir a Mesa (public/v3/base.js, vai).
+ */
+export const soDaEquipe = (href: string) => /\/telas\/(mesa(?!-dados)[a-z-]*|sancao)\.(css|js)/.test(href) && !href.includes('-solta.')
 export const V3_CENA_CSS = cenaCss.map(noCss)
 export const V3_CENA_JS = cenaJs.map(noJs)
 /** O aviso de advertência, suspensão ou banimento (app/conta): só a janela, sem o Sistema. */

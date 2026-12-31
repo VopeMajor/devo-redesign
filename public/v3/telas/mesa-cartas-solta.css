@@ -1,0 +1,4 @@
+/* GERADO por scripts/dev/folhas-soltas.mjs a partir de mesa-cartas.css: as regras que outras telas também usam. Não edite aqui. */
+@media (max-width:760px) and (min-height:700px) and (orientation:portrait){
+.of input[data-c=nome]{letter-spacing:-.025em;padding-inline:7px}
+}

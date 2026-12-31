@@ -204,6 +204,8 @@
     // o Pulso é uma janela do Status: abre lá, e o endereço fica no Status
     if (nome === 'pulso') { history.replaceState(null, '', '#status'); SIS.pedePulso = true; if (atual === 'status') { document.dispatchEvent(new CustomEvent('pulso')); return } nome = 'status' }
     if (nome === 'perfil') { history.replaceState(null, '', '#' + (atual || 'inicio')); setTimeout(perfil); if (atual) return; nome = 'inicio' }
+    // a Mesa só vem para quem tem cargo; quem ganhou um com o jogo aberto recarrega uma vez para recebê-la
+    if (nome === 'mesa' && !TELAS.mesa) { let ja = 0; try { ja = +sessionStorage.getItem('devo-v3-mesa') || 0; sessionStorage.setItem('devo-v3-mesa', Date.now()) } catch { ja = Date.now() } if (PONTE.d.cargo !== 'player' && Date.now() - ja > 60000) { try { sessionStorage.setItem('devo-v3-tela', 'mesa') } catch {} location.reload(); return } nome = 'inicio'; history.replaceState(null, '', '#inicio') }
     if (!TELAS[nome] && nome !== 'inicio' && NOMES[nome]) { if (atual) history.replaceState(null, '', '#' + atual); PONTE.abre(nome); if (atual) return }   // ainda não chegou ao v3: abre a versão atual por cima
     if (!TELAS[nome]) nome = 'inicio'; if (nome === atual) return;
     const miolo = $('#miolo'); if (!miolo) return;   // o quadro ainda está nascendo: montar() lê o endereço

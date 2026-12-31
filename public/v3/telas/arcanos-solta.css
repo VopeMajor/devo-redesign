@@ -1,0 +1,8 @@
+/* GERADO por scripts/dev/folhas-soltas.mjs a partir de arcanos.css: as regras que outras telas também usam. Não edite aqui. */
+.ct::before{content:"";position:absolute;left:11%;right:11%;top:9.500%;bottom:12%;background:radial-gradient(72% 52% at 50% 44%,#2c2a2b,#19191c 62%,#0c0c0e)}
+.ct .ml{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ct{position:relative;display:block;width:100%;aspect-ratio:985/1514}
+.giro{position:absolute;inset:0;transition:transform .6s var(--ease)}
+@media (prefers-reduced-motion:reduce){
+.giro{transition:none!important}
+}

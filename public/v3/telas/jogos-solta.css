@@ -1,0 +1,76 @@
+/* GERADO por scripts/dev/folhas-soltas.mjs a partir de jogos.css: as regras que outras telas também usam. Não edite aqui. */
+.co-ini{overflow:hidden}
+.co-veu h2{margin:0}
+.fi .bt{flex:none;min-width:200px;min-height:48px;color:#fff;letter-spacing:.08em;text-transform:none;font-size:15px;margin-top:8px}
+.jo-virada{position:fixed;inset:0;z-index:60;display:grid;place-items:center;align-content:center;background:rgba(6,6,7,.95);animation:cdEntra .2s both}
+.jo-virada img{height:26vh;filter:drop-shadow(0 12px 12px #000);animation:joPuxa .7s var(--ease) both}
+.jo-virada b{position:relative;font-family:var(--serifa);font-size:clamp(34px,6vw,60px);color:#fff;padding:10px 60px;margin-top:10px;background:linear-gradient(90deg,transparent,rgba(184,25,58,.85) 22% 78%,transparent);animation:joFaixa .5s .08s var(--ease) both}
+.jo-virada.t b{background:linear-gradient(90deg,transparent,rgba(101,95,85,.9) 22% 78%,transparent)}
+.jo-virada.sai{opacity:0;transition:opacity .3s}
+.pa{position:absolute;inset:0;overflow:hidden;--ch:0px}
+.pa p{margin:0}
+#paF{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px}
+#paF .co-in{width:100%;min-height:48px;padding:0 12px;font:inherit;font-size:16px;color:#fff;background:rgba(8,8,10,.9);border:1px solid #a29e98;border-radius:0}
+#paF .co-in::placeholder{color:#b8b4ad}
+#paF .co-in:focus{outline:none;border-color:var(--fio);box-shadow:inset 0 0 0 1px var(--fio)}
+.apaga :is(.pg-abas,.pg-pontos){opacity:0;transition:opacity .4s}
+@media (min-width:761px){
+.apresenta{--sobe:calc(var(--cxh,200px) + 18px)}
+}
+@media (max-width:760px){
+.apresenta{--sobe:140px}
+}
+@media (prefers-reduced-motion:reduce){
+.jo-virada,.jo-virada *{animation:none!important;transition:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+.apaga>*{transition:none!important}
+}
+.sa-ct2 dd small{display:block;font-size:13px;font-weight:600;line-height:1.2;color:var(--texto2)}
+.jo-virada{display:block;background:radial-gradient(60% 60% at var(--fx,50%) 45%,#1a1a1e,#060607 75%)}
+.jo-virada img{position:absolute;height:auto;object-fit:contain;animation:none;transform-origin:50% 50%;filter:drop-shadow(0 16px 12px rgba(0,0,0,.7))}
+.jo-virada b,.jo-virada.t b{position:absolute;left:0;right:0;top:var(--fb,60%);margin:0;padding:3px 0;text-align:center;background:linear-gradient(90deg,#494746,#eeedeb 22%,#a9a6a2 48%,#f2f1ef 76%,#494746);box-shadow:0 14px 34px rgba(0,0,0,.6)}
+.jo-virada b span{display:block;padding:12px 16px 14px;padding-left:calc(var(--fx,50vw)*2 - 100vw + 16px);line-height:1.1;background:linear-gradient(90deg,#4d0d1e,#a81836 30% 70%,#4d0d1e);box-shadow:inset 0 1px 0 #1a0409,inset 0 -1px 0 #1a0409}
+.jo-virada.t b span{background:linear-gradient(90deg,#26262b,#655f55 30% 70%,#26262b);box-shadow:inset 0 1px 0 #0f0f12,inset 0 -1px 0 #0f0f12}
+@media (min-width:761px) and (max-height:760px){
+.fi .bt{margin-top:2px;min-height:44px}
+}
+@media (max-width:760px){
+.jo-virada b{font-size:32px}
+}
+@media (max-width:760px) and (max-height:480px){
+.jo-virada b{top:auto;bottom:14px}
+}
+.jo-virada.chat{--ch:360px}
+.jo-virada{isolation:isolate;background:#070709}
+.jo-virada b{display:flex;align-items:stretch}
+.jo-virada b,.jo-virada.t b{padding:3px 0}
+.jo-virada b span{flex:1;padding-inline:calc(var(--fx,50vw)*2 - 100vw + 16px) 16px;padding-left:max(16px,calc(var(--fx,50vw)*2 - 100vw + 16px))}
+.jo-virada.chat b span{padding-left:16px;padding-right:376px}
+.jo-virada b i{position:absolute;top:50%;left:calc(var(--fx) + var(--l,250px));width:150px;height:30px;translate:-50% -50%;background:linear-gradient(#fff,#bcbab7 55%,#817e79);-webkit-mask:url(../ornamentos/divisor-centro.webp) center/contain no-repeat;mask:url(../ornamentos/divisor-centro.webp) center/contain no-repeat}
+.jo-virada b i:first-child{left:calc(var(--fx) - var(--l,250px))}
+.jo-virada b::after,.jo-virada b::before{content:"";position:absolute;left:0;right:0;height:12px;background:url(../ornamentos/trilho-h.webp) center/auto 100% repeat-x;opacity:.0}
+@media (max-width:760px){
+.jo-virada b i,.jo-virada b i:first-child{left:50%;top:-22px;width:170px;height:34px}
+.jo-virada b i:last-child{top:auto;bottom:-42px}
+.jo-virada b span{padding-inline:16px!important}
+}
+body[data-tela="jogos"] .fundo .chao i{animation:none}
+.jo-virada b i{--l:min(360px,32vw)}
+@media (max-width:760px){
+.jo-virada b i:first-child{display:none}
+.jo-virada b i:last-child{top:calc(100% + 10px);bottom:auto;left:50%;translate:-50% 0}
+}
+.co-ini.ft{padding:0}
+.co-ini.ft img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
+.jo-virada:is(.fim,.sai) :is(b,.vi-o){visibility:hidden}
+.jo-virada{--pw:max(170vw,230vh)}
+.jo-virada{background:#110e0f}
+@media (max-width:760px){
+.jo-virada{--pw:max(200vw,230vh)}
+}
+@media (max-width:374px){
+.barra .nome small{display:none}
+}
+@keyframes joPuxa{from{transform:scale(.7);opacity:0}}
+@keyframes joFaixa{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}

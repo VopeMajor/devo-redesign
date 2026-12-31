@@ -18,7 +18,7 @@
   let n = 0;
   window.CARTA_ARQ = c => c.arq;
   window.CARTA_COSTAS = (r = 'nada') => `<img class="cp-costas" src="${B}verso-${r === 'nada' ? r : M(r)}.webp" alt="" draggable="false">`;
-  window.CARTA_MINI = (c, arte, r) => arte ? `<span class="cp-mini"><img class="a" src="${arte}" alt="" loading="lazy" decoding="async" draggable="false"><img class="m" src="${B}mini-${M(r || c.r)}.webp" alt="" draggable="false"></span>` : `<span class="cp-mini costas"><img class="m" src="${B}verso-nada.webp" alt="" draggable="false"></span>`;
+  window.CARTA_MINI = (c, arte, r) => arte ? `<span class="cp-mini"><img class="a" src="${arte}" alt="" loading="lazy" decoding="async" draggable="false"><img class="m" src="${B}mini-${M(r || c.r)}.webp" alt="" draggable="false"></span>` : `<span class="cp-mini costas"><img class="m" src="${B}verso-nada-m.webp" alt="" draggable="false"></span>`;
   window.CARTA_FECHADA = (c, arte) => arte ? `<span class="cp-mini fechada"><img class="a" src="${arte}" alt="" loading="lazy" decoding="async" draggable="false"><img class="m" src="${B}fechada-${M(c.r)}.webp" alt="" draggable="false"></span>` : CARTA_MINI(c, arte);
   window.CARTA_FACE = function (c, arte, RN, peso) {
     const id = 'cpF' + (++n), t = PONTE.cru(c.ef).length, fs = t < 60 ? 3.35 : t < 85 ? 3 : t < 106 ? 2.75 : 2.45, tf = PONTE.cru(c.fl || '').length, max = Math.max(4, peso);

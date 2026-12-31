@@ -1,0 +1,26 @@
+/* GERADO por scripts/dev/folhas-soltas.mjs a partir de sancao.css: as regras que outras telas também usam. Não edite aqui. */
+.sn-veu{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:12px;background:radial-gradient(circle at 50% 40%,rgba(29,29,33,.93),rgba(9,9,11,.98))}
+.sn{display:grid;justify-items:center;gap:8px;text-align:center}
+.sn>img{width:128px;height:128px;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.55))}
+.sn p{margin:0;font-size:15px;line-height:1.45;color:var(--texto)}
+.sn dl{display:grid;gap:1px;margin:2px 0;padding:9px 22px;border-block:1px solid var(--fio2);width:100%;box-sizing:border-box}
+.sn dt{margin:0;font-size:12.5px;font-weight:600;color:var(--texto2)}
+.sn dd{margin:0;font-family:var(--serifa);font-size:19px;font-weight:600;color:var(--texto)}
+.sn dd small{display:block;font-family:var(--fonte);font-size:13px;font-weight:500;color:var(--texto2)}
+@media (max-width:760px) and (max-height:700px){
+.sn>img{width:96px;height:96px}
+}
+html[data-tema=claro] .sn-veu{background:radial-gradient(circle at 50% 40%,rgba(237,236,234,.94),rgba(207,204,197,.98))}
+.sn-veu{animation:snV .3s ease-out both}
+@media (prefers-reduced-motion:reduce){
+.sn-veu{animation:none}
+}
+.sn-veu{overflow:auto;place-items:safe center}
+.sn-veu{grid-template-columns:minmax(0,1fr)}
+@media (max-width:300px){
+.sn dl{padding-inline:0}
+}
+@media (max-height:520px) and (orientation:landscape){
+[data-v=sanc] .lt-n{padding-top:0;min-height:44px}
+}
+@keyframes snV{from{opacity:0}}
