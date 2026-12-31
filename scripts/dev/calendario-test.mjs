@@ -149,7 +149,7 @@ await test('Calendário liberado desde o início para um Jogador novo (sem tutor
   assert(r.status === 200 && r.json?.liberado === true, `liberado: ${r.status} ${r.text.slice(0, 200)}`)
   assert(r.json.diario.posicao === 1 && r.json.diario.feitoHoje === false, 'começa no Dia 1, sem presença')
   assert(r.json.diario.slots.length === 7, '7 dias no ciclo')
-  assert(r.json.diario.slots.map((s) => s.recompensa.rotulo).join(' | ') === '50 PP | 75 PP | +2 Fragmentos Arcanos | +2 Horas | +5 Dracmas Comuns | +2 Dracmas Incomuns | Carta Incomum', `rótulos do dono: ${r.json.diario.slots.map((s) => s.recompensa.rotulo).join(' | ')}`)
+  assert(r.json.diario.slots.map((s) => s.recompensa.rotulo).join(' | ') === '50 PP | 75 PP | +5 Fragmentos Arcanos | +2 Horas | +5 Dracmas Comuns | +2 Dracmas Incomuns | Carta Incomum', `rótulos do dono: ${r.json.diario.slots.map((s) => s.recompensa.rotulo).join(' | ')}`)
   assert(r.json.eventos.some((e) => e.titulo === 'Natal' && e.ocorrencia.endsWith('-12-25')), 'Natal (25/12) na lista')
   assert(r.json.extras.some((x) => x.evento === 'Noite dos Arcanos'), 'check-in extra do evento de hoje')
   assert(r.json.podeEditar === false, 'Jogador não edita')
@@ -200,11 +200,11 @@ await test('o ciclo anda só com o resgate e cada dia entrega a recompensa certa
   let r = await A.checkin()
   assert(r.status === 200 && r.json.posicao === 2 && r.json.recompensa.rotulo === '75 PP', `Dia 2: ${r.text.slice(0, 160)}`)
   assert(r.json.aplicado.pp === 50, `teto do Estágio: entram 50 (veio ${r.json.aplicado.pp})`)
-  // Dia 3: +2 Fragmentos Arcanos
+  // Dia 3: +5 Fragmentos Arcanos
   await ontem(A.id)
   const f0 = await saldo(A.id, 'fragmento_arcano')
   r = await A.checkin()
-  assert(r.json?.posicao === 3 && (await saldo(A.id, 'fragmento_arcano')) === f0 + 2, `Dia 3: fragmentos ${f0} → ${await saldo(A.id, 'fragmento_arcano')}`)
+  assert(r.json?.posicao === 3 && (await saldo(A.id, 'fragmento_arcano')) === f0 + 5, `Dia 3: fragmentos ${f0} → ${await saldo(A.id, 'fragmento_arcano')}`)
   // Dia 4: +2 Horas (livro-caixa → drainTime → relógio do save)
   await ontem(A.id)
   const t0 = await timer(A.id)
