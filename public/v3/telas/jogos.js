@@ -43,7 +43,7 @@
     montar(el) {
       const ts = [], soltas = [], P = {}; let pedeCara = 0, viva = true, jogando = false, novo = null, novoB = null, aba = 'mesa', S0 = null, apr = null, PG = null, sel = ORDEM[0], diaSel = null, rk = 'geral', modoAp = 'duelos', assina = '', tq = 0, ocupado = false;
       const falaDele = () => `“${txc(LINHAS[nl]).split(' ').map(w => { const d = document.createElement('i'); d.textContent = w; return w.includes('-') ? `<u>${d.innerHTML}</u>` : d.innerHTML }).join(' ')}”`; let nl = new Date().getDate() % LINHAS.length;
-      const depois = (f, ms) => { const t = setTimeout(() => viva && f(), ms); ts.push(t); return t }, $ = s => el.querySelector(s), aviso = t => SIS.toast(t);
+      const depois = (f, ms) => { const t = setTimeout(() => viva && f(), ms); ts.push(t); return t }, $ = s => el.querySelector(s), aviso = (t, mal) => (mal ? SIS.falha : SIS.toast)(t);
       const porta = (k, texto, tipo, refaz) => { CD.estado(el, { titulo: 'Sala de Jogos', k, texto, tipo, refaz }); if (tipo === 'trancado') return () => {}; el.insertAdjacentHTML('afterbegin', CENA()); $('.cd-selo').insertAdjacentHTML('afterend', `<img class="jo-psel" src="${IMG('i-mesa')}" alt="">`); const m = () => { const e = cel.matches ? 0 : 84, a = innerWidth - e; { const u = Math.min(1.3, innerHeight / (cel.matches ? 760 : 820)); geo($('.jo-cena'), { cx: e + a / 2, t: innerHeight * .44, u }) } }; m(); addEventListener('resize', m); el.classList.add('porta'); return () => { removeEventListener('resize', m); el.classList.remove('porta') } };
       if (fechada()) { const solta = porta('Ainda trancado', 'A Sala de Jogos abre depois que você visitar todos os aplicativos iniciais.', 'trancado'), ve = () => { if (viva && !fechada()) SIS.refaz(true) }; document.addEventListener('ponte', ve); return () => { viva = false; document.removeEventListener('ponte', ve); solta() } }
       if (!D) {
@@ -133,7 +133,7 @@ ${[['mesa', 'Na sala'], ['agenda', 'Agenda'], ['ranking', 'Ranking'], ['apostas'
         if (D.premio) { F.innerHTML = `<div class="fx-p"><img src="${IMG('i-ranking')}" alt=""><span><small>Prêmio da semana</small><b>Ficou em #${D.premio.pos}</b></span>${bt('', 'Resgatar', 'azul', 'data-premio')}</div><button type="button" class="fx-s so" id="joSala" aria-label="Na sala"><img src="${IMG('i-falas')}" alt=""></button>`; $('#joSala').onclick = () => janela('sala'); return }
         const ao = e && status(e) === 'LIVE'; F.innerHTML = `${e ? `<button type="button" class="fx-e" data-det="${e.id}"><img src="${OBJ(e.g)}" alt=""><span><small>${ao ? 'Agora' : 'Próxima partida'}</small><b>${nomeEv(e)}</b></span><em>${ao ? (e.eu ? 'Jogar<u> agora</u>' : 'Ao vivo') : `<i data-ate="${e.ini}">${falta(e.ini - AG())}</i>`}</em></button>` : '<p class="fx-v">Nenhuma partida programada nesta semana.</p>'}<button type="button" class="fx-s" id="joSala"><img src="${IMG('i-falas')}" alt=""><span>Na sala</span></button>`; $('#joSala').onclick = () => janela('sala');
       }
-      async function resgata(b) { const r = await faz({ action: 'resgatar' }, b); if (!r || !viva) return; if (!r.ok) return aviso(r.erro); SOM.tocar('premio'); if (document.activeElement === document.body) (cel.matches ? $('.fx-e') : cx('mesa').firstChild)?.focus({ preventScroll: true }); aviso(`Recompensa da semana: +${r.horas}h de Tempo.`) }
+      async function resgata(b) { const r = await faz({ action: 'resgatar' }, b); if (!r || !viva) return; if (!r.ok) return aviso(r.erro, 1); SOM.tocar('premio'); if (document.activeElement === document.body) (cel.matches ? $('.fx-e') : cx('mesa').firstChild)?.focus({ preventScroll: true }); aviso(`Recompensa da semana: +${r.horas}h de Tempo.`) }
 
       /* ---------- peças ---------- */
       const cab = (ic, t, mais) => `<h3 class="jo-h"><img src="${IMG(ic)}" alt=""><span>${t}</span>${mais ? `<button type="button" class="co-g" data-ir="${mais[1]}">${mais[0]}</button>` : ''}</h3>`;
@@ -202,7 +202,7 @@ ${modoAp === 'duelos' ? (ds.length || dec.length || fech.length ? lista([...(ds.
       });
       async function fazEv(e, a, b) {
         if (a === 'inscreve') {
-          if (status(e) !== 'REGISTRATION') return aviso('As inscrições não estão abertas.'); const r = await faz({ action: 'inscrever', id: e.id }, b); if (!r || !viva) return; if (!r.ok) return aviso(r.erro);
+          if (status(e) !== 'REGISTRATION') return aviso('As inscrições não estão abertas.'); const r = await faz({ action: 'inscrever', id: e.id }, b); if (!r || !viva) return; if (!r.ok) return aviso(r.erro, 1);
           SOM.tocar('confirma'); aviso(`Inscrição feita: ${nomeEv(e)}, ${quando(e.ini).toLowerCase()}.`); return true
         }
         if (a === 'joga') return fila(e.g, 'evento', e.id); if (a === 'aposta') { modoAp = 'duelos'; P.apDe = ''; pApostas(); return irPara('apostas') }
@@ -243,7 +243,7 @@ ${conta([['Seu Tempo agora', T(EST.tempoMin)], ['Depois da aposta', T(Math.max(0
             B.querySelector('#apS').onclick = async () => {
               if (!S.viva() || indo) return; if (!pode(v)) return erra(); if (!d.l[l]) { SOM.tocar('erro', .5); return er('Escolha um lado primeiro.') } if (!vale()) { SOM.tocar('erro', .5); return er(FECHOU()) }
               const s = d.l[l], val = v; indo = true; const r = await faz({ action: 'apostar', duelo: d.id, em: cru(s.nome), minutos: val, odd: s.odd }, Ok); indo = false; if (!r || !viva) return;
-              if (!r.ok) { if (S.viva()) { S.repinta(true); er(r.erro) } else aviso(r.erro); return }
+              if (!r.ok) { if (S.viva()) { S.repinta(true); er(r.erro) } else aviso(r.erro, 1); return }
               novo = d.id; novoB = D.bilhetes[0]?.id; if (S.viva()) S.fecha(); comFoco(() => { pApostas(); pMesa() }); novo = null; SOM.tocar('confirma'); aviso(`Aposta feita: ${T(val)} em ${esc(s.nome)}, paga ${ODD(r.odd)}.`);
             };
             if (f) B.querySelector(f)?.focus({ preventScroll: true });
@@ -311,7 +311,7 @@ ${conta([['Seu Tempo agora', T(EST.tempoMin)], ['Depois da aposta', T(Math.max(0
         /* voltou da partida: os números novos chegam antes da janela do resultado, se não demorarem */
         if (r.ok && r.tipo === 'fim' && !treino) { const era = D; await Promise.race([busca().then(m => m && viva && chega(era, true)), new Promise(r => setTimeout(r, 1500))]) }
         jogando = SIS.segura = false; solta && solta(); depois(confere, r.tipo === 'saiu' ? 1200 : 60); SIS.inerte(false); f.classList.add('sai'); setTimeout(() => f.remove(), 320); if (!viva) return; if (F && F.isConnected) F.focus({ preventScroll: true }); focaMesa();
-        if (!r.ok) { SOM.tocar('erro', .7); return aviso(r.erro) }
+        if (!r.ok) { SOM.tocar('erro', .7); return aviso(r.erro, 1) }
         if (r.tipo === 'saiu') { if (r.guardado === true) { aviso('O resultado entra quando a corrida terminar.'); depois(confere, 10000) } else if (!treino && !r.guardado) { cara('desdem'); aviso('Você desistiu da partida. Conta como derrota.') } return }
         if (r.tipo === 'fim' && demo) return fimDemo(g); resultado(g, modo, op || 'Javali', r);
       }
