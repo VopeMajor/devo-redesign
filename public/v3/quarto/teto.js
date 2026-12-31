@@ -8,7 +8,7 @@ window.TETO = (() => {
   const prepara = () => { if (!img) { img = new Image(); img.src = '/v3/quarto/img/sotao-alto.webp' } };
   const pinta = g => { if (sobe != null && img) g.drawImage(img, 0, -ALTO) };
   // para onde a câmera vai, medido a cada quadro: girar o aparelho no meio não corta o alçapão
-  const foco = (VW, VH) => sobe == null ? null : { teto: suave(sobe), x: Math.max(0, 256 - VW / 2), y: VH < 200 ? -212 : -ALTO };
+  const foco = VW => sobe == null ? null : { teto: suave(sobe), x: Math.max(0, 256 - VW / 2), y: -ALTO };
   async function examina() {
     if (correndo) return; correndo = true; QUARTO.trava(true); SOM.tocar('toque', .4); prepara();
     const demora = setTimeout(() => SIS.toast('Abrindo…', 'teto'), 800);

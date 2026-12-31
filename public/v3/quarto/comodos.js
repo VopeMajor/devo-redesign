@@ -78,7 +78,7 @@
       // de onde se chega: a subida da escada (o jogador aparece no pé dela e sobe)
       entradas: { sala: { pos: [455, 318], rota: [[455, 238]], dir: 0, calmo: [455, 238] } },
       entrada: 'sala',
-      foco: (VW, VH) => TETO.foco(VW, VH), limpo: () => TETO.correndo,
+      foco: VW => TETO.foco(VW), limpo: () => TETO.correndo,
       velas: [[51, 124], [316, 123], [373, 123]],
       prepara(FD, SW, SH) {
         CEU.casa.prepara('quarto', FD, SW, SH); TETO.prepara();
