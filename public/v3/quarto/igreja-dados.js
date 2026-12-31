@@ -102,7 +102,7 @@ window.IGREJA = (() => {
   async function traz() {
     const r = await PONTE.busca('catedral'); if (!r.ok) throw new Error(PONTE.cru(r.erro)); const d = r.d;
     if (!d.liberado) throw new Error(PONTE.cru(d.motivo));
-    E.eu = d.eu; le(); E.descoberta = d.descoberta; E.caos = d.caos; E.of = d.oferendas; E.ritual = d.ritual; E.fragmento = !!d.fragmento; hoje(d.prece); E.pronta = true;
+    E.eu = d.eu; le(); E.descoberta = d.descoberta; E.caos = d.caos; E.of = d.oferendas; E.ritual = d.ritual; E.fragmento = !!d.fragmento; E.oculto = d.oculto; hoje(d.prece); E.pronta = true;
   }
   /* a prece do dia: vira à meia-noite de Brasília, pelo relógio do servidor */
   function hoje(p) { E.preces = !!p; if (p) { E.vira = Date.now() + p.viraMs; E.ultima = p.hoje && resumo(p.hoje) } }

@@ -150,6 +150,8 @@
   let foco = null, R = null, primeiraVez = false, saindo = false, ocupado = false;
 
   const obj = {
+    // o limite da tela, atrás das colunas da esquerda: sem marca nem aviso (o Caminho Oculto, oculto-cena.js)
+    limite: { rot: '', n: '', marca: false, soZona: true, vai: 'oculto', zona: [-9, -9, -8, -8], olha: 1, alvo: [13, 420], caixa: [0, 0, 1, 1], ancora: [0, 0], pisa: (P, dx) => dx < -.5 && P.x < 14.5 && P.y > 361, antes: () => OCULTO.atravessa() },
     altar: { rot: 'Altar', n: 'o altar', acao: 'Ir ao altar', verbo: 'usar o altar', ir: 'Ir até o altar (orar e oferendas)', abre: 'altar', zona: [M - 28, 296, M + 12, 346], olha: 3, get alvo() { return [M, PE()] }, caixa: [M - 46, 138, M + 46, 244], ancora: [M - 40, 172], lado: -20 },
     erick: { rot: 'Erick', n: 'Erick Zorak', acao: 'Falar', verbo: 'falar', ir: 'Falar com Erick Zorak', abre: 'erick', olha: 2, lado: 84 },
     sair: { rot: 'Sair', n: 'a porta da Catedral', acao: 'Sair', verbo: 'sair', ir: 'Sair da Catedral (volta para casa)', sai: true, fixa: true, zona: [M - 44, 484, M + 44, 508], olha: 0, alvo: [M, 498], caixa: [M - 44, 486, M + 44, 510], ancora: [M, 508], pisa: (P, dx, dy) => dy > .5 && P.y > 503 && Math.abs(P.x - M) < 46 },

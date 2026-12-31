@@ -381,7 +381,7 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
   mapa: async () => {
     const m = await pede<CasaMapaPayload>('/api/casa/mapa')
     if (!m.liberado) return m
-    return { liberado: true, ap: m.boneco ?? bonecoInicial(m.aparencia, null), novo: !m.boneco && !m.aparencia, espelhoUsado: m.espelhoUsado, custo: ESPELHO_MINUTOS, reserva: m.reserva, pecas: m.pecas ?? [], lareira: m.lareira, etapa: m.equipe ? 3 : m.etapa, visita: m.simon?.resultado === 'atendeu' ? null : ('simon' as const), timeDeltaMs: m.timeDeltaMs }
+    return { liberado: true, ap: m.boneco ?? bonecoInicial(m.aparencia, null), novo: !m.boneco && !m.aparencia, espelhoUsado: m.espelhoUsado, custo: ESPELHO_MINUTOS, reserva: m.reserva, pecas: m.pecas ?? [], lareira: m.lareira, sangue: m.sangue, etapa: m.equipe ? 3 : m.etapa, visita: m.simon?.resultado === 'atendeu' ? null : ('simon' as const), timeDeltaMs: m.timeDeltaMs }
   },
   catedral: () => pede<CatedralPayload>('/api/catedral'),
   corporacoes: () => pede<CorpPayload>('/api/corporacoes'),
@@ -399,6 +399,9 @@ type Aviso = { id: string; app: string; titulo: string; corpo: string; tom?: str
 /** Com a sessão vencida, as consultas periódicas das telas (SWR) param até a pessoa entrar de novo. */
 const PARA_SEM_SESSAO = { isPaused: () => semSessao }
 /** `capa`: o v3 está aberto a todos, e sair volta para a página inicial com `?capa` (sem ela, a página inicial traria de volta para cá). */
+/** As travessias do Caminho Oculto começadas nesta página e ainda sem fim aplicado no relógio. */
+const travessias = new Set<string>()
+
 export function V3App({ conta, capa = false, tema = null, cartas = [], ...props }: { conta: string; capa?: boolean; /** As cartas criadas na Mesa que estão no jogo. */ cartas?: CartaCriada[]; tema?: 'claro' | 'escuro' | 'aparelho' | null; initialPlayerName: string | null; initialCharacterName: string | null; initialSave: SaveData | null }) {
   useState(() => registraCartas(cartas)) // antes de qualquer tela olhar o catálogo
   return (
@@ -1142,7 +1145,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
       cenaPronta: (erro?: string) => setLugar((l) => l && { ...l, estado: erro || 'pronto' }),
       /** O espelho e o guarda-roupa. A mesma chave no segundo pedido: se o primeiro chegou, não cobra de novo. */
       // a Catedral: o servidor sorteia; o pedido repetido (resposta perdida) devolve o mesmo resultado
-      catedral: async (c: { op: string; prece?: string; oferenda?: string; chave?: string; fim?: string; escolhas?: string[] }) => {
+      catedral: async (c: { op: string; prece?: string; oferenda?: string; chave?: string; fim?: string; escolhas?: string[]; como?: string; viu?: boolean }) => {
         const f = new URLSearchParams(window.location.search).get('forca')
         const forca = f !== null && /^\d$/.test(f) ? { forca: Number(f) } : {}
         const corpo =
@@ -1150,13 +1153,20 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
           : c.op === 'ritual' ? { action: 'ritual', oferenda: c.oferenda, idem: c.chave, ...forca }
           : c.op === 'fragmento' ? { action: 'fragmento' }
           : c.op === 'caos' ? { action: 'visita.caos' }
+          : c.op === 'oculto' ? { action: 'oculto.entra', idem: c.chave, viu: c.viu }
+          : c.op === 'ocultoFim' ? { action: 'oculto.fim', idem: c.chave, como: c.como }
+          : c.op === 'ocultoLivro' ? { action: 'oculto.livro' }
           : c.op === 'fim' ? { action: 'visita.fim', fim: c.fim, escolhas: c.escolhas }
           : null
         if (!corpo) return { ok: false, erro: 'Ação desconhecida.' }
+        if (c.op === 'oculto' && c.chave && !c.viu) travessias.add(c.chave)
         const manda = () => comPrazo('/api/catedral', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) })
         try {
           const { r, j } = await manda().catch(manda)
           if (!r.ok || !j?.ok) return { ok: false, erro: j?.error ?? 'A Catedral não respondeu. Tente de novo.' }
+          // a mesma morte pode ser respondida duas vezes (rede ruim). O desconto inteiro só vale na página que viu a travessia começar, e uma vez;
+          // depois de recarregar, o relógio já veio descontado: entra só o que ainda estava por chegar
+          if (c.op === 'ocultoFim' && c.chave) { if (j.repetida && !travessias.has(c.chave)) j.timeDeltaMs = j.veioMs; travessias.delete(c.chave) }
           if (j.timeDeltaMs) dispatch({ type: 'ADD_TIME', ms: j.timeDeltaMs })
           return j
         } catch {

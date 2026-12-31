@@ -271,6 +271,54 @@ await test('Catedral: o Grande Fragmento atrás da coluna sai uma vez só, e só
   assert((await A.get('/api/catedral')).json.fragmento === false, 'sumiu')
 })
 
+await test('Caminho Oculto: a fuga não custa nada, a morte tira de 20 a 26 horas uma vez só, e ninguém fica com menos de uma', async () => {
+  const faz = (action, x = {}) => A.req('POST', '/api/catedral', { action, ...x })
+  const relogio = async () => Number((await q("SELECT (s.data->>'timerEndsAt')::bigint + COALESCE(a.time_pending_ms, 0) AS f FROM player_saves s LEFT JOIN arcade_profiles a ON a.player_id = s.player_id WHERE s.player_id = $1", [A.id]))[0]?.f)
+  const poe = (h) => q("UPDATE player_saves SET data = jsonb_set(data, '{timerEndsAt}', to_jsonb($2::bigint)) WHERE player_id = $1", [A.id, Date.now() + h * 3_600_000])
+  await A.get('/api/casa/mapa') // o que estava pendente entra antes de medir
+  await poe(60)
+  let e = (await A.get('/api/catedral')).json.oculto
+  assert(e && !e.visto && !e.berco && !e.livro, JSON.stringify(e))
+  assert((await faz('oculto.entra', { idem: 'x' })).status === 400, 'chave curta')
+  assert((await faz('oculto.fim', { idem: 'nunca-entrou', como: 'morte' })).status === 409, 'sem entrar não há fim')
+  assert((await faz('oculto.livro')).status === 403, 'o livro só depois do Berço')
+  // foge
+  const t0 = await relogio()
+  assert((await faz('oculto.entra', { idem: 'travessia-1' })).status === 200, 'entra')
+  assert((await faz('oculto.fim', { idem: 'travessia-1', como: 'voa' })).status === 400, 'fim inválido')
+  const f = (await faz('oculto.fim', { idem: 'travessia-1', como: 'fuga' })).json
+  assert(f.perdeu === 0 && f.oculto.berco && (await relogio()) === t0, JSON.stringify(f))
+  assert((await faz('oculto.fim', { idem: 'travessia-1', como: 'morte' })).json.como === 'fuga', 'o fim não muda depois')
+  let m = (await A.get('/api/casa/mapa')).json.sangue
+  assert(!m.fresco && !m.mao, 'fugir não suja a casa')
+  assert((await faz('oculto.livro')).json.novo === true && (await faz('oculto.livro')).json.novo === false, 'livro uma vez')
+  // morre, com o pedido repetido e em dobro
+  await faz('oculto.entra', { idem: 'travessia-2' })
+  const [a, b] = await Promise.all([faz('oculto.fim', { idem: 'travessia-2', como: 'morte' }), faz('oculto.fim', { idem: 'travessia-2', como: 'morte' })])
+  const perdeu = a.json.perdeu
+  assert(perdeu >= 1200 && perdeu <= 1560 && b.json.perdeu === perdeu, JSON.stringify([a.json, b.json]))
+  assert(Math.abs(t0 - (await relogio()) - perdeu * 60_000) < 1000, 'desconta uma vez')
+  assert([a, b].every((r) => r.json.timeDeltaMs === -perdeu * 60_000), 'as duas respostas acertam o relógio da tela')
+  m = (await A.get('/api/casa/mapa')).json.sangue
+  assert(m.fresco && m.mao, 'cama, pegadas e espelho')
+  // com poucas horas, sobra uma
+  await poe(5)
+  await faz('oculto.entra', { idem: 'travessia-3' })
+  await faz('oculto.fim', { idem: 'travessia-3', como: 'morte' })
+  const sobra = (await relogio()) - Date.now()
+  assert(sobra > 58 * 60_000 && sobra < 62 * 60_000, `sobrou ${sobra}`)
+  // com menos de uma hora, nada muda
+  await poe(0.5)
+  const antes = await relogio()
+  await faz('oculto.entra', { idem: 'travessia-4' })
+  assert((await faz('oculto.fim', { idem: 'travessia-4', como: 'morte' })).json.perdeu === 0 && (await relogio()) === antes, 'não tira de quem quase não tem')
+  // as pegadas somem em três dias; a mão fica
+  await q("UPDATE casa_visitas SET detalhe = jsonb_set(detalhe, '{morteEm}', to_jsonb($2::bigint)) WHERE player_id = $1 AND npc = 'caminho-oculto'", [A.id, Date.now() - 3 * 86_400_000 - 1000])
+  m = (await A.get('/api/casa/mapa')).json.sangue
+  assert(!m.fresco && m.mao, 'só a mão')
+  await poe(60)
+})
+
 await test('acabaram as conversas: fala curta; entradas inválidas são recusadas', async () => {
   await q('UPDATE casa_vinculos SET vistas = $2 WHERE player_id = $1 AND npc = $3', [A.id, FALAS.herdeiro.possibilidades.map((p) => p.id), 'herdeiro'])
   await q("UPDATE casa_porta SET npc = 'herdeiro', estado = 'espera', conversa = NULL, verificado_em = now() WHERE player_id = $1", [A.id])

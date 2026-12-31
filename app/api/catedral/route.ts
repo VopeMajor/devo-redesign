@@ -1,6 +1,7 @@
 import { getCurrentPlayer } from '@/app/actions/player'
 import { caosPrimeiraVisita, fimPrimeiraVisita, fragmentoEscondido, getCatedral, orar, ritual } from '@/lib/devo/catedral-server'
 import { RecordError } from '@/lib/devo/errors'
+import { entraOculto, fimOculto, livroOculto } from '@/lib/devo/oculto-server'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,6 +14,7 @@ export const dynamic = 'force-dynamic'
  *   'fragmento' → { novo } (o Grande Fragmento Arcano atrás da coluna: um por jogador)
  *   'ritual' { oferenda, idem, forca? } → { oferenda, resultado, restam } (forca: só a equipe, para testar)
  *   'orar' { prece: 'saude'|'estab'|'rel', idem, forca? } → { prece, atendida, ganho, viraMs, timeDeltaMs } (uma por dia de Brasília)
+ *   'oculto.entra' { idem } · 'oculto.fim' { idem, como: 'morte'|'fuga' } → { como, perdeu, timeDeltaMs } · 'oculto.livro'
  */
 
 function fail(err: unknown) {
@@ -51,6 +53,12 @@ export async function POST(req: Request) {
         return Response.json({ ok: true, ...(await ritual(player.id, body)) })
       case 'orar':
         return Response.json({ ok: true, ...(await orar(player.id, body)) })
+      case 'oculto.entra':
+        return Response.json({ ok: true, ...(await entraOculto(player.id, body)) })
+      case 'oculto.fim':
+        return Response.json({ ok: true, ...(await fimOculto(player.id, body)) })
+      case 'oculto.livro':
+        return Response.json({ ok: true, ...(await livroOculto(player.id)) })
       default:
         return Response.json({ ok: false, error: 'Ação desconhecida.' }, { status: 400 })
     }

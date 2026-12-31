@@ -173,5 +173,5 @@ window.BONECO = (() => {
     const f = await canvas(ap), c = document.createElement('canvas'); c.width = W * 3; c.height = H * 4; const g = c.getContext('2d');
     g.drawImage(f, 4 * W, 0, W, H * 4, 0, 0, W, H * 4); g.drawImage(f, W, 0, W, H * 4, 2 * W, 0, W, H * 4); solta(); return c;
   }
-  return { W, H, PADRAO, desce: ap => (LINHAS[ap && ap.altura] || []).length, folhaStatus, carregaMeta, pinta, canvas, solta, get META() { return META } };
+  return { W, H, PADRAO, desce: ap => (LINHAS[ap && ap.altura] || []).length, linhas: ap => LINHAS[ap && ap.altura] || [], folhaStatus, carregaMeta, pinta, canvas, solta, get META() { return META } };
 })();

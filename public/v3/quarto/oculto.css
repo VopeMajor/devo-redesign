@@ -1,0 +1,78 @@
+/* DEVO v3 · o Caminho Oculto: o breu, o susto, a vela do Erick, o nome do Berço e o livro dos rituais */
+.oc-negro{position:fixed;inset:0;z-index:50;background:#030204;opacity:0;pointer-events:none;transition:opacity .6s linear}
+body.oc-cena #marcas,body.oc-cena #ctl,body.oc-cena .dica-teclas{opacity:0;pointer-events:none;transition:opacity .25s}
+body.no-oculto .palco{background:#050406}body.no-oculto .palco::before{opacity:0}
+body.no-oculto .mundo::before,body.no-oculto .mundo::after{display:none}
+body.no-oculto #mundo{border-color:transparent;box-shadow:none}body.no-oculto #cena{box-shadow:none}
+.conversa[data-quem=criatura] .cv-nome{color:#ff6a5a}html[data-tema=claro] .conversa[data-quem=criatura] .cv-nome{color:#9a1410}
+.conversa[data-quem=criatura] .cv-texto{letter-spacing:.06em}
+/* o Erick e a vela: três quadros da mesma arte, na altura da tela */
+.oc-vela{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:rgba(4,3,4,.86);opacity:0;transition:opacity .9s linear;overflow:hidden}
+.oc-vela.on{opacity:1}
+.oc-vela div{position:relative;overflow:hidden;height:min(100%,682px);aspect-ratio:170/341;border:1px solid #0a0708;box-shadow:0 0 0 2px #8d6433,0 0 0 3px #0a0708,0 0 0 6px #1b1412,0 0 0 7px #5d4122}
+.oc-vela i{position:absolute;inset:0;background:url(oculto/erick-vela.webp) 0 0/300% 100% no-repeat;image-rendering:pixelated}
+@media (max-width:760px) and (orientation:portrait){.oc-vela div{height:100%;aspect-ratio:auto;width:100%;border:0;box-shadow:none}.oc-vela i{inset:auto;left:50%;top:50%;height:max(100%,calc(100vw * 341 / 170));aspect-ratio:170/341;transform:translate(-50%,-50%)}}
+body.no-oculto #btTema{visibility:hidden}
+body.no-oculto .toasts{top:auto;bottom:24px}
+@media (max-width:760px) and (orientation:portrait){body.no-oculto .toasts{bottom:172px}}
+/* o susto: enche a tela e avança */
+.oc-susto{position:fixed;inset:0;z-index:70;background:#020102;visibility:hidden}
+.oc-susto.on{visibility:visible}
+.oc-susto i{position:absolute;inset:-6%;background:url(oculto/susto.webp) 52% 34%/cover no-repeat;image-rendering:pixelated;animation:oc-avanca 1.15s cubic-bezier(.1,.9,.2,1) both,oc-treme .09s steps(2) infinite}
+@media (orientation:portrait){.oc-susto i{background-position:51% 40%}}
+@keyframes oc-avanca{0%{scale:.62;filter:brightness(.4)}14%{scale:1.06;filter:brightness(1.35)}100%{scale:1.32;filter:brightness(1)}}
+@keyframes oc-treme{0%{translate:-5px 3px}100%{translate:5px -4px}}
+/* o nome do lugar */
+.oc-nome{position:absolute;left:0;right:0;top:20%;z-index:4;display:flex;align-items:center;justify-content:center;gap:18px;opacity:0;transform:translateY(8px);transition:opacity .9s,transform .9s;pointer-events:none;padding:26px 16px;background:linear-gradient(90deg,transparent,rgba(6,4,5,.78) 24% 76%,transparent)}
+.oc-nome.on{opacity:1;transform:none}
+.oc-nome b{font:600 clamp(24px,3.4vw,42px)/1.1 "Noto Serif",serif;letter-spacing:.06em;color:#ecdcb8;text-align:center;text-shadow:0 2px 0 #000}
+.oc-nome span{flex:0 1 120px;height:9px;background:linear-gradient(#a97c3a,#a97c3a) 0 4px/100% 1px no-repeat}.oc-nome span:first-child{-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}.oc-nome span:last-child{-webkit-mask:linear-gradient(-90deg,transparent,#000);mask:linear-gradient(-90deg,transparent,#000)}
+/* o livro: capa de couro, páginas de pergaminho com a gravura */
+.veu.oc-veu{padding:12px;z-index:36;display:grid;place-items:center;background:rgba(5,3,4,.86);opacity:0;transition:opacity .22s}
+.oc-veu.on{opacity:1}
+.oc-livro{position:relative;outline:0;width:min(980px,calc(100vw - 48px));display:grid;gap:14px;color:#2a1a10;transform:translateY(12px);transition:transform .3s cubic-bezier(.2,.7,.3,1)}
+.oc-veu.on .oc-livro{transform:none}
+.oc-livro .folhas{position:relative;height:min(620px,calc(100dvh - 130px));display:grid;grid-template-columns:1fr 1fr;padding:14px 18px 18px;background:linear-gradient(90deg,#2b120d,#4a1f16 3% 97%,#2b120d);border-radius:5px;box-shadow:0 0 0 1px #0c0504,0 0 0 3px #6d3a22,0 0 0 4px #0c0504,0 26px 50px #000;touch-action:pan-y;user-select:none}
+.oc-livro .gravura,.oc-livro .escrito{margin:0;min-width:0;min-height:0;background-color:#d9b783}
+.oc-livro .gravura{background-size:cover;background-position:50% 50%;border-radius:2px 0 0 2px;box-shadow:inset -34px 0 34px -20px rgba(48,22,8,.62),inset 0 0 30px rgba(92,52,20,.35),-3px 2px 0 #b8935e,-5px 4px 0 #8f6c40}
+.oc-livro .escrito::before{content:"";position:absolute;inset:0;z-index:-1;background:url(oculto/papel.webp) 50%/cover}
+.oc-livro .p2::before{background-position:0 0;background-size:128% auto}.oc-livro .p3::before{transform:scaleY(-1)}.oc-livro .p4::before{background-position:0 0;background-size:134% auto;transform:scaleY(-1)}
+.oc-livro .escrito{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:34px clamp(22px,4vw,54px);border-radius:0 2px 2px 0;box-shadow:inset 34px 0 34px -20px rgba(48,22,8,.62),inset 0 0 30px rgba(92,52,20,.35),3px 2px 0 #b8935e,5px 4px 0 #8f6c40}
+.g-radiancia{background-image:url(oculto/livro-radiancia.webp)}.g-ressurreicao{background-image:url(oculto/livro-ressurreicao.webp)}.g-incorporacao{background-image:url(oculto/livro-incorporacao.webp)}.g-ego{background-image:url(oculto/livro-ego.webp)}.g-divinacao{background-image:url(oculto/livro-divinacao.webp)}
+.oc-livro .g-ego{background-position:0 0}
+.oc-livro .g-radiancia,.oc-livro .g-ressurreicao,.oc-livro .g-incorporacao{background-position:50% 45%}
+.oc-livro .escrito h2{margin:0;font:700 clamp(28px,3.4vw,42px)/1.05 "Noto Serif",serif;color:#5c1410;letter-spacing:.02em}
+.oc-livro .escrito i{width:min(220px,70%);height:13px;background:linear-gradient(#5c1410,#5c1410) 0 6px/calc(50% - 14px) 1px no-repeat,linear-gradient(#5c1410,#5c1410) 100% 6px/calc(50% - 14px) 1px no-repeat,conic-gradient(from 45deg,#5c1410 0 0) 50% 50%/7px 7px no-repeat}
+.oc-livro .escrito p{margin:0;font:500 clamp(18px,1.9vw,23px)/1.5 "Noto Serif",Georgia,serif;color:#2a1a10;text-wrap:balance;max-width:22em}
+.oc-livro[data-p=capa] .folhas{width:auto;max-width:100%;aspect-ratio:640/956;justify-self:center;grid-template-columns:1fr;padding:0;background:url(oculto/capa.webp) 0 0/100% 100%;border-radius:3px;box-shadow:0 26px 50px #000;cursor:pointer}
+.oc-livro .capa{display:grid;align-content:start;padding:52% 28% 0 23%;text-align:center}
+.oc-livro .capa h2{margin:0;font:700 clamp(18px,3.4dvh,27px)/1.35 "Noto Serif",serif;color:#e3bf80;text-shadow:0 -2px 0 #1a0805,0 1px 0 rgba(255,226,170,.25)}
+.oc-livro .capa h2 span{display:block;font-size:.8em;font-weight:600}
+.oc-livro nav{display:grid;grid-template-columns:1fr 48px 64px 48px 1fr;align-items:center;gap:14px;color:#ecdcb8}
+.oc-livro nav .vira:first-child{grid-column:2}.oc-livro nav .x{grid-column:5;justify-self:end;position:static;margin:0;inset:auto;transform:none}
+.oc-livro .so-leitor{position:absolute}
+.oc-livro .conta{min-width:64px;text-align:center;font:600 15px/1 "Chakra Petch",sans-serif;letter-spacing:.08em}
+.oc-livro button{width:48px;height:48px;display:grid;place-items:center;padding:0;border:1px solid #8d6433;background:#1a0f0c;color:#ecdcb8;cursor:pointer;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
+.oc-livro button svg{width:24px;height:24px}.oc-livro button:hover:not(:disabled){background:#3a1a12;color:#fff}.oc-livro button:disabled{opacity:.35;cursor:default}
+.oc-livro button:focus-visible{outline:0;box-shadow:inset 0 0 0 3px #ffe066}
+@media (max-width:760px) and (orientation:portrait){
+  .oc-livro{width:calc(100vw - 24px)}
+  .oc-livro .folhas{height:min(600px,calc(100dvh - 120px));grid-template-columns:1fr;grid-template-rows:minmax(0,1.5fr) auto;padding:10px 12px 14px;background:url(oculto/papel.webp) 0 0/130% auto content-box,linear-gradient(90deg,#2b120d,#4a1f16 3% 97%,#2b120d)}
+  .oc-livro .g-ego{position:relative}.oc-livro .g-ego::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:40px;background:url(oculto/rasgo.webp) 0 0/100% 100%;filter:drop-shadow(0 -2px 3px rgba(12,5,2,.75))}
+  .oc-livro .escrito::before{display:none}.oc-livro .gravura{background-color:transparent}.oc-livro .gravura:not(.g-ego){-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}.oc-livro .escrito{background:none!important}
+  .oc-livro .gravura{border-radius:2px 2px 0 0;background-position:50% 32%;box-shadow:none}
+  .oc-livro .escrito{gap:12px;padding:20px 20px 24px;border-radius:0 0 2px 2px;box-shadow:none}
+  .oc-livro[data-p=capa] .folhas{height:auto;width:min(calc(100vw - 32px),calc((100dvh - 130px) * .669));grid-template-rows:1fr;padding:0;background:url(oculto/capa.webp) 0 0/100% 100%}
+}
+@media (max-height:560px) and (orientation:landscape){
+  .oc-livro{width:min(calc((100dvh - 24px) * 1.5),calc(100vw - 170px))}
+  .oc-livro .folhas{height:calc(100dvh - 24px);padding:10px 12px 12px}
+  .oc-livro[data-p=capa] .folhas{padding:0}
+  .oc-livro nav{position:absolute;inset:0 -62px;pointer-events:none;display:block}.oc-livro nav button,.oc-livro nav .x{pointer-events:auto;position:absolute;top:calc(50% - 24px)}
+  .oc-livro nav .vira:first-child{left:0}.oc-livro nav .vira{right:0}.oc-livro nav .vira:first-child{right:auto}.oc-livro nav .x{right:0;top:0}.oc-livro .conta{display:none}
+  .oc-livro .escrito{padding:14px 20px;gap:10px}.oc-livro .escrito h2{font-size:25px}.oc-livro .escrito p{font-size:16.5px}
+}
+/* a palma no vidro do espelho, de perto */
+.oc-palma{position:absolute;left:46%;top:24%;width:32%;height:auto;aspect-ratio:15/18;image-rendering:pixelated;opacity:.82;rotate:9deg;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.oc-susto i,.oc-vela.acesa::before{animation:none}.oc-nome,.oc-veu,.oc-livro,.oc-vela{transition:none}}
+@media (max-width:380px){body.no-oculto .onde .n{font-size:13px;line-height:1;white-space:normal}}

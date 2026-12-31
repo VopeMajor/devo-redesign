@@ -3,6 +3,8 @@
  * (docs/redesign/v2/NOTAS-RUP-02-11.md, item 10).
  */
 
+import type { OcultoEstado } from './oculto'
+
 export type OferendaId = 'arroz' | 'tambor' | 'flauta' | 'mascara'
 
 export const OFERENDAS: { id: OferendaId; nome: string; descricao: string; resultados: [string, number][] }[] = [
@@ -104,6 +106,8 @@ export type CatedralPayload =
       oferendas: Record<OferendaId, number>
       /** o Grande Fragmento Arcano ainda está atrás da coluna */
       fragmento: boolean
+      /** o que a pessoa já viu do Caminho Oculto */
+      oculto: OcultoEstado
       equipe: boolean
       /** null: o banco ainda não tem a tabela das preces */
       prece: PreceDia | null

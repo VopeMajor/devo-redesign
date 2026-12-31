@@ -1,0 +1,117 @@
+import 'server-only'
+import { randomInt } from 'node:crypto'
+import { pool } from '@/lib/db'
+import { drainTime } from './arcade/server'
+import { RecordError } from './errors'
+import { type Queryable, run, txAs } from './fundacao-db'
+import { creditMinutes } from './inventario-server'
+import { OCULTO_PERDE_H, OCULTO_SANGUE_DIAS, OCULTO_SOBRA_MIN, type OcultoEstado, type Sangue } from './oculto'
+import { hasUnlock } from './progresso-server'
+
+/**
+ * O Caminho Oculto, servidor. O estado mora em casa_visitas (npc 'caminho-oculto', detalhe jsonb), sem tabela nova.
+ * Cada travessia tem a chave que a tela cria: o fim dela (morrer ou escapar) só vale uma vez, e o pedido repetido devolve o
+ * mesmo resultado. Quanto Tempo se perde é sorteado aqui.
+ */
+
+const NPC = 'caminho-oculto'
+type Fim = { chave: string; como: 'morte' | 'fuga'; perdeu: number }
+type Detalhe = { visto?: boolean; berco?: boolean; livro?: boolean; mao?: boolean; morteEm?: number; travessia?: string; fim?: Fim }
+
+const chaveDe = (v: unknown) => {
+  if (typeof v !== 'string' || !/^[A-Za-z0-9_-]{6,64}$/.test(v)) throw new RecordError('Travessia inválida.')
+  return v
+}
+
+async function le(playerId: string, q: Queryable = pool): Promise<Detalhe> {
+  const [r] = await run<{ detalhe: Detalhe }>(q, 'SELECT detalhe FROM casa_visitas WHERE player_id = $1 AND npc = $2', [playerId, NPC])
+  return r?.detalhe ?? {}
+}
+
+const guarda = (c: Queryable, playerId: string, d: Detalhe, nova = false) =>
+  run(
+    c,
+    `INSERT INTO casa_visitas (player_id, npc, resultado, detalhe) VALUES ($1, $2, 'atendeu', $3::jsonb)
+     ON CONFLICT (player_id, npc) DO UPDATE SET detalhe = EXCLUDED.detalhe, vezes = casa_visitas.vezes + $4, ultima_em = now()`,
+    [playerId, NPC, JSON.stringify(d), nova ? 1 : 0],
+  )
+
+const estado = (d: Detalhe): OcultoEstado => ({ visto: !!d.visto, berco: !!d.berco, livro: !!d.livro })
+
+export const getOculto = async (playerId: string) => estado(await le(playerId))
+
+/** A cama e o chão sujos por alguns dias; a mão no espelho, para sempre. */
+export async function getSangue(playerId: string): Promise<Sangue> {
+  const d = await le(playerId)
+  return { fresco: !!d.morteEm && Date.now() - d.morteEm < OCULTO_SANGUE_DIAS * 86_400_000, mao: !!d.mao }
+}
+
+/** Só quem já terminou a primeira visita à Catedral acha a passagem. */
+async function podeEntrar(playerId: string, c: Queryable) {
+  if (!(await hasUnlock(playerId, 'galo_casa'))) throw new RecordError('Você ainda não tem para onde voltar.', 403)
+  const [v] = await run<{ resultado: string }>(c, "SELECT resultado FROM casa_visitas WHERE player_id = $1 AND npc = 'catedral'", [playerId])
+  if (v?.resultado !== 'atendeu') throw new RecordError('A Catedral ainda não foi descoberta.', 403)
+}
+
+const trava = (c: Queryable, playerId: string) => run(c, 'SELECT 1 FROM players WHERE id = $1 FOR UPDATE', [playerId])
+
+/** Atravessou a beira da nave. */
+export async function entraOculto(playerId: string, input: { idem?: unknown; viu?: unknown }) {
+  const chave = chaveDe(input.idem)
+  return txAs(playerId, async (c) => {
+    await trava(c, playerId)
+    await podeEntrar(playerId, c)
+    const d = await le(playerId, c)
+    // a cena da vela só conta como vista quando a passagem abriu de verdade
+    const visto = !!d.visto || input.viu === true
+    if ((d.travessia !== chave && d.fim?.chave !== chave) || visto !== !!d.visto)
+      await guarda(c, playerId, { ...d, visto, ...(d.fim?.chave === chave ? {} : { travessia: chave }) }, true)
+    return { oculto: { ...estado(d), visto } }
+  })
+}
+
+/** O fim da travessia. 'fuga': chegou à escadaria. 'morte': acorda em casa com 20 a 26 horas a menos, nunca com menos de uma. */
+export async function fimOculto(playerId: string, input: { idem?: unknown; como?: unknown }) {
+  const chave = chaveDe(input.idem)
+  const como = input.como === 'morte' || input.como === 'fuga' ? input.como : null
+  if (!como) throw new RecordError('Fim inválido.')
+  const { fim, repetida, d } = await txAs(playerId, async (c) => {
+    await trava(c, playerId)
+    const d = await le(playerId, c)
+    if (d.fim?.chave === chave) return { fim: d.fim, repetida: true, d }
+    if (d.travessia !== chave) throw new RecordError('Essa travessia já acabou.', 409)
+    let perdeu = 0
+    if (como === 'morte') {
+      await run(c, 'INSERT INTO arcade_profiles (player_id) VALUES ($1) ON CONFLICT DO NOTHING', [playerId])
+      const [s] = await run<{ fim: string | null; falta: string | null }>(
+        c,
+        `SELECT s.data->>'timerEndsAt' AS fim, a.time_pending_ms AS falta FROM player_saves s
+           LEFT JOIN arcade_profiles a ON a.player_id = s.player_id WHERE s.player_id = $1 FOR UPDATE OF s`,
+        [playerId],
+      )
+      const resta = s?.fim ? Math.floor((Number(s.fim) + Number(s.falta ?? 0) - Date.now()) / 60_000) : 0
+      const [de, ate] = OCULTO_PERDE_H
+      perdeu = Math.max(0, Math.min(randomInt(de * 60, ate * 60 + 1), resta - OCULTO_SOBRA_MIN))
+      if (perdeu) await creditMinutes(playerId, -perdeu, c)
+    }
+    const fim: Fim = { chave, como, perdeu }
+    const novo: Detalhe = { ...d, travessia: undefined, fim, ...(como === 'fuga' ? { berco: true } : { morteEm: Date.now(), mao: true }) }
+    await guarda(c, playerId, novo)
+    return { fim, repetida: false, d: novo }
+  })
+  // a resposta perdida: outra tela pode ter aplicado o desconto, e o relógio desta ainda não sabe
+  const veio = fim.perdeu ? await drainTime(playerId) : 0
+  const timeDeltaMs = repetida && fim.perdeu ? Math.min(veio, -fim.perdeu * 60_000) : veio
+  return { como: fim.como, perdeu: fim.perdeu, oculto: estado(d), timeDeltaMs, veioMs: veio, repetida }
+}
+
+/** Abriu o livro do altar pela primeira vez (só quem já chegou ao Berço). */
+export async function livroOculto(playerId: string) {
+  return txAs(playerId, async (c) => {
+    await trava(c, playerId)
+    const d = await le(playerId, c)
+    if (!d.berco) throw new RecordError('Você ainda não encontrou o livro.', 403)
+    if (!d.livro) await guarda(c, playerId, { ...d, livro: true })
+    return { oculto: { ...estado(d), livro: true }, novo: !d.livro }
+  })
+}

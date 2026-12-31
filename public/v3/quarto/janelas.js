@@ -177,7 +177,7 @@ window.JAN = (() => {
   </div>
 </div>
 <footer><div class="custo" id="espCusto" role="status"></div><div class="botoes"><button class="bt" id="espVolta"><span>Desfazer</span></button><button class="bt sim" id="espOk"><span>Gravar</span></button></div></footer>
-</section>`);
+</section>`); OCULTO.noVidro(document.querySelector('.espelho .oval'));
     const J = v.firstElementChild, bon = $('#espBon', J), lista = $('#espOp', J);
     const VISTAS = [0, 2, 3, 1], NV = ['De frente', 'Direita', 'De costas', 'Esquerda'];
     const E = ANIMA.ator({ nome: 'Reflexo', contato: 1, cintura: 68, sombra: false, x: 40, y: ANIMA.PE, dir: 0 });   // pisca e respira como no Quarto

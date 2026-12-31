@@ -9,6 +9,7 @@ import { seesAllSystems } from './cargos'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs } from './fundacao-db'
 import { grantItem } from './inventario-server'
+import { getSangue } from './oculto-server'
 import { requireActor } from './permissoes-server'
 import { hasUnlock } from './progresso-server'
 
@@ -30,7 +31,7 @@ async function liberada(playerId: string) {
 
 export async function getCasaMapa(playerId: string): Promise<CasaMapaPayload & { timeDeltaMs?: number }> {
   if (!(await hasUnlock(playerId, 'galo_casa'))) return { liberado: false, motivo: MOTIVO_TRANCADO }
-  const [ator, ap, fab, simon, timeDeltaMs, reserva, donas, lareira] = await Promise.all([
+  const [ator, ap, fab, simon, timeDeltaMs, reserva, donas, lareira, sangue] = await Promise.all([
     requireActor(playerId),
     run<{ aparencia: unknown }>(pool, 'SELECT aparencia FROM casa_aparencia WHERE player_id = $1', [playerId]),
     contaFabricacoes(playerId),
@@ -41,6 +42,7 @@ export async function getCasaMapa(playerId: string): Promise<CasaMapaPayload & {
     reservaDoTempo(),
     pecasDaPessoa(playerId),
     run(pool, "SELECT 1 FROM casa_visitas WHERE player_id = $1 AND npc = 'lareira'", [playerId]),
+    getSangue(playerId),
   ])
   const equipe = seesAllSystems(ator.cargo)
   const etapa: CasaEtapa = equipe || fab.total > 0 ? 3 : 2
@@ -56,6 +58,7 @@ export async function getCasaMapa(playerId: string): Promise<CasaMapaPayload & {
     simon: s ? { resultado: s.resultado, detalhe: s.detalhe ?? {} } : null,
     trocaMinutos: TROCA_MINUTOS,
     lareira: lareira.length > 0,
+    sangue,
     equipe,
     ...lerV3(ap[0]?.aparencia),
     reserva,

@@ -192,7 +192,7 @@
   let shift = false, corrida = false; try { corrida = localStorage.getItem('v3-correr') === '1' } catch {}
   const btCorre = $('#correr'), pintaCorre = () => { btCorre.setAttribute('aria-pressed', corrida ? 'true' : 'false') }; pintaCorre();
   btCorre.addEventListener('click', () => { corrida = !corrida; try { localStorage.setItem('v3-correr', corrida ? '1' : '0') } catch {} SOM.tocar(corrida ? 'toque' : 'passa', .4); pintaCorre(); ANIMA.acorda() });
-  const correndo = () => !P.auto && !emCena && !guiado && !atravessando && (shift || corrida || P.pressa);
+  const correndo = () => P.foge || !P.auto && !emCena && !guiado && !atravessando && (shift || corrida || P.pressa);
   document.querySelectorAll('.cruz button').forEach(b => {
     const d = b.dataset.d;
     b.addEventListener('pointerdown', e => { e.preventDefault(); dedosCruz.add(d); if (atravessando || travado) { try { b.setPointerCapture(e.pointerId) } catch {} if (atravessando) b.classList.add('on'); return } dedoNaCruz = performance.now(); if (P.auto) { b.setPointerCapture(e.pointerId); b.classList.add('on'); SOM.tocar('passa', .2); return } b.setPointerCapture(e.pointerId); segura.add(d); P.rota = null; P.depois = null; P.pressa = false; pendente = null; mexeuJogador = true; b.classList.add('on'); somPasso.liga() });
@@ -235,6 +235,7 @@
     if (P.auto) { pendente = id; return }
     pendente = null; mexeuJogador = true;
     const o = OBJ[id];
+    if (o.soBotao && dentro(o.zona, P.x, P.y)) { P.rota = null; P.r = o.olha; perto = id; acaoPinta(); return }   // tocar no objeto só leva até ele: quem age é o botão
     if (dentro(o.zona, P.x, P.y) || deLonge(o)) { P.rota = null; P.depois = null; examina(id); return }
     const rota = caminho(P.x, P.y, o.alvo[0], o.alvo[1]); if (!rota) return;
     P.rota = rota; P.depois = id; P.pressa = true; alvoChao(o.alvo);
@@ -265,7 +266,7 @@
     if (o.hospede) { falaHospede(); return }
     if (o.vai || o.sai) { atravessa(id); return }
     if (o.abre === 'ceu') { travado = true; SOM.tocar('toque', .5); CEU.abre({ folha: FOLHA, comodo: CID, fecha: () => { travado = false; ANIMA.acorda(); cv.focus({ preventScroll: true }) } }); return }
-    if (o.pega) { o.pega(); return }
+    if (o.pega) { o.pega(chegou); return }
     if (o.abre && o.abre !== 'telefone' && C.janela) { travado = true; segura.clear(); C.janela(o, { fecha: () => { travado = false; ANIMA.acorda(); cv.focus({ preventScroll: true }) } }); return }   // janelas próprias do lugar (a ficha do andar da torre, a porta da rua na sala); o telefone tem a dele
     if (o.abre) { abreJanela(o); return }
     SOM.tocar('toque', .5);
@@ -601,7 +602,7 @@
   // a fala do personagem diante da porta trancada (texto do Rup), e o motivo
   const TRANCADO = ['[Ainda não é uma boa ideia entrar aqui.]', 'O andar dos quartos abre depois da sua primeira fabricação na mesa.'], avisaTranca = () => { SOM.tocar('erro', .5); aviso(`<span class="fala-t"><em>${TRANCADO[0]}</em><small>${TRANCADO[1]}</small></span>`); anuncia(TRANCADO.join(' ')) };
   function atravessa(id) {
-    if (atravessando) return; const o = OBJ[id];
+    if (atravessando) return; const o = OBJ[id]; if (o.antes) { segura.clear(); o.antes(); return }   // a passagem tem a sua cena (o Caminho Oculto)
     if (o.vai === 'quarto' && EU.etapa < 3) { segura.clear(); P.rota = null; if (travado || performance.now() - tranca < 2500) return; tranca = performance.now();
       travado = true; traz().catch(() => {}).then(() => { travado = false; ANIMA.acorda(); if (EU.etapa >= 3) atravessa(id); else avisaTranca() }); return }   // a primeira fabricação pode ter acabado de começar: pergunta antes de recusar
     if (o.sai && C.sair) { C.sair(); return }   // o lugar tem a sua despedida
@@ -719,7 +720,7 @@
     const m = Math.hypot(dx, dy);
     if (m > 0) {
       dx /= m; dy /= m;
-      const corre = correndo(), vMax = VEL * (P.auto && !emCena ? (autoDe ? 1.1 : .8) : corre ? 1.9 : 1), ac = vMax / TEMPO.acel;
+      const corre = correndo(), vMax = VEL * (P.auto && !emCena && !P.foge ? (autoDe ? 1.1 : .8) : corre ? 1.9 : 1), ac = vMax / TEMPO.acel;
       let resta = Infinity; if (!segura.size && P.rota && !atravessando) { resta = 0; let px = P.x, py = P.y; for (const [qx, qy] of P.rota) { resta += Math.hypot(qx - px, qy - py); px = qx; py = qy } }   // saindo por uma passagem: não freia, some andando
       P.vel = Math.min(P.vel + ac * dt, vMax, Math.sqrt(2 * ac * resta) + 4);
       const v = P.vel * dt, x0 = P.x, y0 = P.y;
@@ -858,7 +859,7 @@
     const p = ALCAPAO.correndo || TETO.correndo || QUEDA.correndo ? perto : quemPerto(); if (p !== perto) { perto = p; acaoPinta(); marcasPos(); if (p && dentro(OBJ[p].zona, P.x, P.y)) SOM.tocar('passa', .35) }
     if (travado && !atravessando && !C.sempre && /janela|com-oficina|trono-cheio/.test(document.body.className)) return;
     // com movimento reduzido nada pulsa: só redesenha quando algo mudou
-    const vivoL = !calmo.matches && !FOTO, qk = vivoL ? '' : [CID, CID === 'sala' ? DECORA.chave() : 0, P.x, P.y, P.r, P.anda, J.col, J.r, camX, camY, perto, sobre, faisca.length, brilho, versaoFolha, atravessando, marcaChao ? Math.round(marcaChao.t * 20) : -1, Object.values(NPC).map(n => n.ator.chave + (n.folha ? 1 : 0)).join('/')].join();
+    const vivoL = !calmo.matches && !FOTO, qk = vivoL && !C.chave ? '' : [CID, C.chave ? C.chave() : 0, CID === 'sala' ? DECORA.chave() : 0, P.x, P.y, P.r, P.anda, J.col, J.r, camX, camY, perto, sobre, faisca.length, brilho, versaoFolha, atravessando, marcaChao ? Math.round(marcaChao.t * 20) : -1, Object.values(NPC).map(n => n.ator.chave + (n.folha ? 1 : 0)).join('/')].join();
     if (vivoL || qk !== quadroAnt) { quadroAnt = qk; desenha(now) }
     const cq = Math.round(camX * ES) + ',' + Math.round(camY * ES); if (cq !== camAnt && !TETO.correndo) { const yMudou = camAnt.split(',')[1] !== cq.split(',')[1]; camAnt = cq; marcasPos(); if (yMudou && emCena && ctxCena && ctxCena.camMudou) ctxCena.camMudou() }   // o topo da janela só depende da altura
   }
@@ -942,10 +943,10 @@
   /* ---------- começar ---------- */
   addEventListener('resize', () => { painelOff = null }); addEventListener('resize', medir);
   cv.tabIndex = 0;
-  let inicial = COMODOS[qs.get('c')] ? qs.get('c') : 'sala'; if (qs.has('visita')) inicial = 'sala'; const naIgreja = inicial === 'igreja', naTorre = qs.get('c') === 'torre';
+  let inicial = COMODOS[qs.get('c')] && !COMODOS[qs.get('c')].oculto ? qs.get('c') : 'sala'; if (qs.has('visita')) inicial = 'sala'; const naIgreja = inicial === 'igreja', naTorre = qs.get('c') === 'torre';
   // na torre, quem ainda não tem a Casa anda com o boneco de fábrica
   if (!naTorre && !naIgreja) arte(inicial).catch(() => {});   // a arte vem junto com os dados
-  Promise.all([naTorre ? traz().catch(() => {}) : traz(), naIgreja && IGREJA.traz(), naTorre && TORRE.traz(qs.get('t'), qs.has('galo'))]).then(() => { if (naTorre) inicial = 'torre'; if (inicial === 'quarto' && EU.etapa < 3) { inicial = 'sala'; setTimeout(avisaTranca, 1600) } if (naIgreja) inicial = IGREJA.comeco(); return Promise.all([arte(inicial), vestir()]) }).then(async () => {
+  Promise.all([naTorre ? traz().catch(() => {}) : traz(), naIgreja && IGREJA.traz(), naTorre && TORRE.traz(qs.get('t'), qs.has('galo'))]).then(() => { if (naTorre) inicial = 'torre'; if (inicial === 'quarto' && EU.etapa < 3 && !(window.OCULTO && OCULTO.acorda)) { inicial = 'sala'; setTimeout(avisaTranca, 1600) } if (naIgreja) inicial = IGREJA.comeco(); return Promise.all([arte(inicial), vestir()]) }).then(async () => {
     medir();
     await entra(inicial, null);
     PONTE.cenaPronta(); if (!naIgreja && !naTorre) { CASA.carrega(); IGREJA.traz().catch(() => {}) }   // a oficina, a mesa trabalhando e o que há lá fora
@@ -955,10 +956,10 @@
     // o mesmo relógio de todos os personagens. Com "reduzir movimento" (nada pulsa) ou com uma janela aberta, ele dorme
     // quando nada se mexe e acorda com qualquer tecla, toque ou mudança de tamanho
     const janela = () => coberta() || travado && !atravessando && !(C && C.sempre) && /janela|com-oficina/.test(document.body.className);
-    ANIMA.relogio(laco, () => !janela() && (J.fala || esperaJ || Object.values(NPC).some(n => n.ator.fala || n.ator.rota || (n.alfaAlvo != null && n.alfa !== n.alfaAlvo)) || (!calmo.matches && !FOTO) || P.anda || P.rota || P.auto || atravessando || segura.size || marcaChao || brilho > 0 || faisca.length || Math.abs(camAlvoX - camX) > .3 || Math.abs(camAlvoY - camY) > .3));
+    ANIMA.relogio(laco, () => !janela() && (J.fala || esperaJ || (C.vivo && C.vivo()) || Object.values(NPC).some(n => n.ator.fala || n.ator.rota || (n.alfaAlvo != null && n.alfa !== n.alfaAlvo)) || (!calmo.matches && !FOTO) || P.anda || P.rota || P.auto || atravessando || segura.size || marcaChao || brilho > 0 || faisca.length || Math.abs(camAlvoX - camX) > .3 || Math.abs(camAlvoY - camY) > .3));
     // click: o leitor de tela ativa só com click
     for (const ev of ['keydown', 'pointerdown', 'pointermove', 'click', 'resize', 'focus']) addEventListener(ev, () => ANIMA.acorda(), { capture: true, passive: true });
     document.body.classList.add('pronto');
   }).catch(e => { console.error(e); if (!document.body.classList.contains('pronto')) PONTE.cenaPronta(e && e.name === 'Error' && e.message ? e.message : naTorre ? 'A torre não respondeu.' : naIgreja ? 'A Catedral não respondeu.' : 'A Casa não respondeu.') });   // a página de fora oferece tentar de novo
-  window.QUARTO = { EU, segura(on) { seguraTempo = !!on; pintaTempo() }, arte, abreVisita, guia(on) { guiado = !!on }, jogadorVai: (p, d) => jogadorVai(p, d), camera: () => ({ x: camX, y: camY, ES, VW, VH }), corta: () => { camera(true); marcasPos(); quadroAnt = '' }, refaz: () => grade(), presenca, afasta, cola: () => { J.x = P.x; J.y = P.y; J.dir = P.r; quadroAnt = ''; ANIMA.acorda() }, caminho: (x, y) => caminho(P.x, P.y, x, y), passo: (...a) => somPasso.passo(...a), ligaPasso: () => somPasso.liga(), P, J, get OBJ() { return OBJ }, livre: (x, y) => livre(x, y), EU, get C() { return C }, get CID() { return CID }, NPC, entra, get FOLHA() { return FOLHA }, get ALTA() { return ALTA || FOLHA }, traz, trava(on) { travado = !!on; if (on) { segura.clear(); P.rota = null; P.anda = false } else { ANIMA.acorda(); cv.focus({ preventScroll: true }) } }, linkSai: (u, r) => linkSai(u, r), anuncia: t => anuncia(t), acorda: () => { quadroAnt = ''; ANIMA.acorda() } };
+  window.QUARTO = { EU, segura(on) { seguraTempo = !!on; pintaTempo() }, arte, abreVisita, guia(on) { guiado = !!on }, jogadorVai: (p, d) => jogadorVai(p, d), camera: () => ({ x: camX, y: camY, ES, VW, VH }), corta: () => { camera(true); marcasPos(); quadroAnt = '' }, refaz: () => grade(), etiquetas: () => { etiquetas(); marcasPos(); acaoPinta() }, presenca, afasta, cola: () => { J.x = P.x; J.y = P.y; J.dir = P.r; quadroAnt = ''; ANIMA.acorda() }, caminho: (x, y) => caminho(P.x, P.y, x, y), passo: (...a) => somPasso.passo(...a), ligaPasso: () => somPasso.liga(), P, J, get OBJ() { return OBJ }, livre: (x, y) => livre(x, y), EU, get C() { return C }, get CID() { return CID }, NPC, entra, get FOLHA() { return FOLHA }, get ALTA() { return ALTA || FOLHA }, traz, trava(on) { travado = !!on; if (on) { segura.clear(); P.rota = null; P.anda = false } else { ANIMA.acorda(); cv.focus({ preventScroll: true }) } }, linkSai: (u, r) => linkSai(u, r), anuncia: t => anuncia(t), acorda: () => { quadroAnt = ''; ANIMA.acorda() } };
 })();

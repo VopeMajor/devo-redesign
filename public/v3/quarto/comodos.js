@@ -48,7 +48,7 @@
       k: 'Andar de cima', n: 'O seu quarto', titulo: 'O seu quarto',
       rotulo: 'O seu quarto, no sótão. Ande com as setas ou WASD; E examina o que estiver perto.',
       nada: 'Nada para examinar aqui. Chegue perto da janela, do espelho, do guarda-roupa ou da escada.',
-      img: '/v3/quarto/img/sotao-2.webp',
+      img: '/v3/quarto/img/sotao-3.webp',
       borda: [12, 152, 500, 326],
       bloq: [
         [37, 150, 67, 177],    // criado-mudo
@@ -56,8 +56,8 @@
         [80, 202, 143, 245],   // baú
         [12, 150, 52, 268],    // cabideiro (e o vão atrás dele)
         [306, 150, 482, 184],  // penteadeira e guarda-roupa (sem fresta entre os dois)
-        [398, 216, 427, 331],  // corrimão da esquerda
-        [482, 216, 504, 331],  // corrimão da direita
+        [388, 208, 419, 331],  // corrimão da esquerda e a moldura do vão
+        [478, 208, 505, 331],  // corrimão da direita
         [68, 302, 100, 323],   // o livro caído
         // ao lado dos móveis, atrás da linha da base deles: o corpo (mais largo que os pés) não pode invadir o desenho
         [158, 146, 166, 224], [67, 150, 73, 177], [143, 202, 149, 245], [52, 150, 58, 268], [299, 150, 306, 184],
@@ -70,15 +70,16 @@
         guarda: { rot: 'Guarda-roupa', n: 'o guarda-roupa', acao: 'Abrir o armário', ir: 'Ir até o guarda-roupa', abre: 'guarda', zona: [402, 184, 482, 206], olha: 3, alvo: [441, 194], caixa: [400, 58, 482, 184], ancora: [441, 66] },
         escada: {
           rot: 'Descer', n: 'a escada', acao: 'Descer', verbo: 'descer', ir: 'Descer a escada', vai: 'sala', exigeOlhar: true,
-          zona: [428, 246, 482, 286], olha: 0, alvo: [455, 262], caixa: [426, 262, 484, 330], ancora: [455, 208],
-          saida: P => P.y > 262 ? [[455, 322]] : [[455, 262], [455, 322]], solto: true,
-          pisa: (P, dx, dy) => dy > .5 && P.x > 430 && P.x < 480 && P.y > 280,   // pisar descendo também desce (evento de tocar do RPG Maker)
+          zona: [422, 206, 476, 286], olha: 0, alvo: [448, 232], caixa: [392, 206, 502, 330], ancora: [448, 198],
+          saida: P => P.y > 236 ? [[448, 322]] : [[448, 236], [448, 322]], solto: true,
+          pisa: (P, dx, dy) => dy > .5 && P.x > 420 && P.x < 478 && P.y > 248,   // pisar descendo também desce (evento de tocar do RPG Maker)
         },
       },
       // de onde se chega: a subida da escada (o jogador aparece no pé dela e sobe)
-      entradas: { sala: { pos: [455, 318], rota: [[455, 238]], dir: 0, calmo: [455, 238] } },
+      entradas: { sala: { pos: [448, 318], rota: [[448, 206], [430, 200]], dir: 0, calmo: [430, 200] } },
       entrada: 'sala',
-      foco: VW => TETO.foco(VW), limpo: () => TETO.correndo,
+      frenteDe: [{ base: 340, rects: [[392, 256, 420, 330], [420, 314, 478, 330], [478, 256, 504, 330]] }],   // os postes da frente e a moldura escondem quem desce
+      foco: VW => OCULTO.focoCama(VW) || TETO.foco(VW), limpo: () => TETO.correndo, entrou() { OCULTO.despertou() },
       velas: [[51, 124], [316, 123], [373, 123]],
       prepara(FD, SW, SH) {
         CEU.casa.prepara('quarto', FD, SW, SH); TETO.prepara();
@@ -107,7 +108,7 @@
       },
       // por baixo dos personagens: o luar (respira devagar) e a poeira que passa nele
       atras(g, t, vivo, DT) {
-        TETO.pinta(g); CEU.casa.pinta(g); g.globalAlpha = vivo ? .86 + .14 * Math.sin(t / 1300) : 1; if (CEU.casa.noite) g.drawImage(luar, 0, 0); g.globalAlpha = 1;
+        TETO.pinta(g); CEU.casa.pinta(g); OCULTO.sangue(g, 'quarto'); g.globalAlpha = vivo ? .86 + .14 * Math.sin(t / 1300) : 1; if (CEU.casa.noite) g.drawImage(luar, 0, 0); g.globalAlpha = 1;
         if (vivo) for (const p of POEIRA) {
           p.y -= p.v * DT * 6; p.x += Math.sin(t / 900 + p.f) * .05; if (p.y < 100) { p.y = 186; p.x = 236 + Math.random() * 40 }
           const a = p.y > 158 ? .35 : (p.y - 100) / 58 * .35; g.fillStyle = `rgba(200,214,255,${a.toFixed(3)})`; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
@@ -122,7 +123,7 @@
         }
       },
       // a luz no personagem: sempre um pouco de vela, mais quente perto da parede das velas; escurece descendo a escada
-      luz(x, y) { return { vela: 1, lado: lado([[345, 184, 120, .5], [51, 178, 90, .4]], x, y), quente: .10 + .06 * Math.max(0, Math.min(1, (215 - y) / 40)), escuro: x > 426 && x < 484 && y > 270 ? Math.min(.85, (y - 270) / 60) : 0 } },
+      luz(x, y) { return { vela: 1, lado: lado([[345, 184, 120, .5], [51, 178, 90, .4]], x, y), quente: .10 + .06 * Math.max(0, Math.min(1, (215 - y) / 40)), escuro: x > 420 && x < 478 && y > 222 ? Math.min(.9, (y - 222) / 84) : 0 } },
       sombra: (FD, i) => tapeteVinho(FD, i) ? 'rgb(100,80,80)' : 'rgb(130,115,110)',
     };
   }
@@ -172,7 +173,7 @@
       limpo: () => ALCAPAO.correndo,
       // o fogo: um clarão quente que respira na boca da lareira e no chão à frente
       atras(g, t, vivo) {
-        CEU.casa.pinta(g); ALCAPAO.chao(g); QUEDA.fogo(g, t, vivo); const L = QUEDA.luz();
+        CEU.casa.pinta(g); OCULTO.sangue(g, 'sala'); ALCAPAO.chao(g); QUEDA.fogo(g, t, vivo); const L = QUEDA.luz();
         const n = vivo ? (Math.sin(t / 210) + Math.sin(t / 133 + 1) * .7 + Math.sin(t / 71) * .3) / 2 : 0;
         g.globalCompositeOperation = 'lighter';
         const gr = g.createRadialGradient(240, 186, 0, 240, 186, 70); gr.addColorStop(0, `rgba(255,130,40,${((.13 + n * .04) * L).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,100,30,0)');

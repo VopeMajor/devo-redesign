@@ -4,6 +4,7 @@
  * desbloqueada; trocar depois é no guarda-roupa do quarto e custa 1 hora de Tempo; o avatar e o chibi são só da Casa.
  */
 
+import type { Sangue } from './oculto'
 import type { Boneco, Peca } from './casa-boneco'
 
 /** Índices de catálogo (as cores e as peças estão em components/v2/casa/avatar-cor.ts). */
@@ -94,6 +95,8 @@ export type CasaMapaPayload =
       trocaMinutos: number
       /** já caiu na lareira: ela virou passagem para as Torres */
       lareira: boolean
+      /** o que o Caminho Oculto deixou na Casa: a cama e o chão sujos por uns dias, a mão no espelho para sempre */
+      sangue: Sangue
       equipe: boolean
       /** O boneco do v3 (null = ainda não passou pelo espelho nem pelo guarda-roupa) e se a primeira vez do espelho já foi. */
       boneco: Boneco | null
