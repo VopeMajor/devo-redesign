@@ -275,5 +275,5 @@ html[data-tema="claro"] :where(.t-inventario) .rar{color:var(--rc)}
   .t-inventario{padding-top:14px;padding-bottom:14px}.t-inventario .sis-janela.pg{padding-block:26px 40px}
   .t-inventario .iv-resumo>*{padding-block:4px}.t-inventario .iv-filtros{margin-top:10px;gap:6px}.t-inventario .iv-filtros button{min-height:38px}
   .t-inventario .iv-bandeja{margin-top:10px;padding:10px}.t-inventario .iv-grade{gap:7px}.t-inventario .iv-grade .slot{aspect-ratio:auto;height:64px}
-  .t-inventario .iv-pag{margin-top:6px}
+  .t-inventario .iv-pag{margin-top:6px}.t-inventario .iv-detalhe .visor{margin-bottom:-4px}.t-inventario .iv-detalhe .desc{padding-bottom:16px}
 }
