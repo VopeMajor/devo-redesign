@@ -72,5 +72,8 @@ body[data-tela="jogos"] .fundo .chao i{animation:none}
 @media (max-width:374px){
 .barra .nome small{display:none}
 }
+@media (min-width:761px){
+body[data-tela="jogos"] .fundo::after{content:"";position:absolute;inset:0 0 auto;height:84px;background:linear-gradient(rgba(10,9,14,.82) 30%,transparent);pointer-events:none}
+}
 @keyframes joPuxa{from{transform:scale(.7);opacity:0}}
 @keyframes joFaixa{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}

@@ -63,7 +63,7 @@
   <header class="cab"><span class="ex" aria-hidden="true">${SIS_ORN.alerta}</span><span id="dvCab">Convocação</span><span class="num" id="dvNum"></span></header>
   <div class="corpo"><div class="abertos" id="dvAb" role="group" aria-label="Casos abertos"></div><div class="miolo-caso" id="dvMiolo"></div></div>
 </section>
-<section class="arquivo sis-janela leve cascata" id="dvArq" aria-labelledby="dvA"><span class="sis-luz" aria-hidden="true"><span class="sis-orn cab"></span><i class="sis-gm tl"></i><i class="sis-gm tr"></i></span>
+<section class="arquivo sis-janela leve cascata" id="dvArq" aria-labelledby="dvA"><span class="sis-luz" aria-hidden="true"><span class="sis-orn"></span><i class="sis-gm tl"></i><i class="sis-gm tr"></i><i class="sis-gm bl"></i><i class="sis-gm br"></i></span>
   <header class="cab"><span class="ex" aria-hidden="true">${SIS_ORN.alerta}</span><h2 id="dvA">Arquivo de casos</h2></header>
   <div class="corpo"><dl class="estados" id="dvEst"></dl><div class="sis-div" aria-hidden="true"></div><ul class="casos" id="dvCs"></ul>
     <div class="marca-arq" aria-hidden="true">${BALANCA}</div>

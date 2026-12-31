@@ -52,7 +52,6 @@ html[data-tema="claro"] :where(.t-ajustes) .aj-switch .trilho{background:linear-
 :where(.t-ajustes) .mini-j .l{left:20%;right:20%;top:47%;height:1px;background:currentColor;opacity:.5}:where(.t-ajustes) .mini-j .l.c{top:55%;right:38%}
 :where(.t-ajustes) .mini-j .bot{left:25%;right:25%;top:66%;height:11%;transform:skewX(-14deg);background:#d01c42}
 /* a marca da escolha fica no filete de baixo, para não cobrir a miniatura */
-:where(.t-ajustes) [data-grupo="tema"] button[aria-checked="true"]::after{right:auto;left:50%;top:auto;bottom:3px;margin-left:-3.5px;width:6px;height:6px}
 
 /* app: selo de estado + uma ação */
 :where(.t-ajustes) .selo{display:flex!important;align-items:center;gap:7px;font-size:11px!important;font-weight:700;letter-spacing:.16em;text-transform:uppercase}

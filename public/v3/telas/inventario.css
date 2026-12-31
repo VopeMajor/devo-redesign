@@ -275,3 +275,5 @@ html[data-tema="claro"] :where(.t-inventario) .rar{color:var(--rc)}
   .t-inventario .iv-bandeja{margin-top:10px;padding:10px}.t-inventario .iv-grade{gap:7px}.t-inventario .iv-grade .slot{aspect-ratio:auto;height:64px}
   .t-inventario .iv-pag{margin-top:6px}.t-inventario .iv-detalhe .visor{margin-bottom:-4px}.t-inventario .iv-detalhe .desc{padding-bottom:16px}
 }
+/* as oferendas na mesma temperatura dos outros objetos */
+.t-inventario .art img[src*="/oferenda-"]{filter:saturate(.68) brightness(.92)}

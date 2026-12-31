@@ -219,7 +219,7 @@
   window.DESK = { painel, vaiTela, lista: () => TODAS.flatMap(g => g[1]).filter(x => vista(x[0])).map(x => ({ k: x[0], nome: x[1], presa: presa(x[0]) })), entra, abre, leva, principal, de, J };
   SIS.aoMontar.push(() => {
     $('.menu').insertAdjacentHTML('beforeend', `<button type="button" class="dk-tudo" id="btTudo" aria-label="Todas as telas" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="Control+K"><span class="bola">${GRADE}</span><span class="rot" aria-hidden="true">Todas as telas</span></button>`);
-    bt = $('#btTudo'); bt.onclick = () => { SOM.tocar('toque'); painel(bt) };
+    bt = $('#btTudo'); bt.classList.toggle('aqui', !!location.hash && !$('.menu a[aria-current]')); bt.onclick = () => { SOM.tocar('toque'); painel(bt) };
     $('.acoes').insertAdjacentHTML('beforebegin', '<p class="dk-hora"><time id="dkH"></time><span id="dkD"></span></p>');
     const hora = () => { const d = new Date(), dia = d, t = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); $('#dkH').textContent = t; $('#dkH').dateTime = t; $('#dkD').textContent = dia.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' }).replace(/\./g, '').replace(' de ', ' '); if (DO) { const t2 = DO.querySelector('time'); if (t2) t2.textContent = t } };
     const pulsa = () => { hora(); setTimeout(pulsa, 60200 - Date.now() % 6e4) }; pulsa(); document.addEventListener('visibilitychange', hora);

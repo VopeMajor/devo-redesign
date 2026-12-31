@@ -43,7 +43,7 @@
     assina: () => 'poco',
     montar(el) {
       el.innerHTML = `
-<section class="fundo-lista sis-janela cascata" aria-labelledby="fT"><span class="sis-luz" aria-hidden="true"><span class="sis-orn cab"></span><i class="sis-gm tl"></i><i class="sis-gm tr"></i></span>
+<section class="fundo-lista sis-janela cascata" aria-labelledby="fT"><span class="sis-luz" aria-hidden="true"><span class="sis-orn"></span><i class="sis-gm tl"></i><i class="sis-gm tr"></i><i class="sis-gm bl"></i><i class="sis-gm br"></i></span>
   <header class="cab"><span class="ex" aria-hidden="true">${ICONE.poco}</span><h2 id="fT">O que mora no fundo</h2></header>
   <div class="corpo"><div class="po-qual" id="poQual"></div><ul id="poChances"></ul><div class="dv-pg" id="poPg" hidden></div>
   <p class="nota">Cada acerto na manivela afasta um pouco do lixo.</p><button type="button" class="po-equipe" id="poEquipe" hidden>Probabilidades</button></div><span class="ponteira" aria-hidden="true"></span></section>

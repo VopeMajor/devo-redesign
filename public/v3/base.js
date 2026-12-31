@@ -221,6 +221,7 @@
     if (!el.querySelector('h1')) el.insertAdjacentHTML('afterbegin', `<h1 class="so-leitor" tabindex="-1">${NOMES[nome][1]} · ${NOMES[nome][0]}</h1>`);
     if (!primeira && (tinhaFoco || irFoco || document.activeElement === document.body)) el.querySelector('h1').focus({ preventScroll: true }); irFoco = false;
     document.querySelectorAll('.menu a').forEach(a => { if (a.dataset.t === (nome === 'oficina' ? 'casa' : nome)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') });
+    { const t = $('#btTudo'); if (t) t.classList.toggle('aqui', !document.querySelector('.menu a[aria-current]')) }   // tela que não mora no menu: acende Todas as telas
     document.title = 'DEVO · ' + NOMES[nome][1]; if (!SIS.naJanela) PONTE.titulo(document.title);
     if (!primeira) SOM.tocar(SOM_TELA[nome] || 'troca', SOM_TELA[nome] ? .55 : .8);
     desdobra(el);

@@ -501,3 +501,4 @@ html[data-tema="claro"] .t-inicio .cartaz{background:linear-gradient(180deg,#fff
 @media (max-width:760px),(min-width:561px) and (max-height:520px) and (orientation:landscape),(max-width:900px) and (orientation:portrait){.t-inicio .nav .com a.nav-ev:not(.rk,.companhia,.ordem) img{display:block;width:27px;height:27px}.t-inicio .nav .nav-evs.com a.nav-ev:not(.rk,.companhia,.ordem){gap:2px;padding-inline:3px}}
 /* Dia 07 no celular: a carta e o prêmio juntos, no meio da faixa */
 @media (max-width:760px){.t-inicio .dias li.grande{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px;padding:8px 14px}.t-inicio .dias li.grande .gl{position:static}.t-inicio .dias li.grande .gl svg{width:40px;height:48px}}
+@media (max-width:760px){.t-inicio .nav .com a.nav-ev:not(.rk,.companhia,.ordem) img{width:21px;height:21px}.t-inicio .nav .nav-evs.com a.nav-ev:not(.rk,.companhia,.ordem){gap:6px}}

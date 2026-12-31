@@ -209,3 +209,6 @@ html.na-janela .t-torres .pg-abas.pg-abas{margin-inline:16px}
 @media (min-width:1100px) and (max-height:680px){body.com-janelas .t-inicio .holo{scale:.72}}
 /* e "Todas as telas" sobe para o nome não sumir atrás da barra */
 @media (min-width:1100px) and (max-height:799px){body.com-janelas #btTudo{translate:0 -48px}}
+/* a tela aberta não mora no menu: Todas as telas fica marcada */
+.dk-tudo.aqui .bola{box-shadow:0 0 0 2px var(--carmim),0 0 14px color-mix(in srgb,var(--carmim) 45%,transparent)}
+html[data-tema="claro"] .menu .dk-tudo.aqui .bola{box-shadow:0 0 0 2px var(--carmim),0 2px 8px rgba(168,31,59,.3)}

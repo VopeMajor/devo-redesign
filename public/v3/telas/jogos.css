@@ -458,3 +458,7 @@ html[data-tema="claro"] .cn-nv{background:linear-gradient(rgba(243,242,240,.97),
 @media (max-width:350px) and (orientation:portrait){.jv-l{margin:0 -4px}.jv-p{top:8%;bottom:8%;width:48%;padding:10px 6px 9px;gap:1px}.jv-p b{font-size:18px}.jv-p span{font-size:12px;letter-spacing:-.03em;line-height:1.15}.jv-p em{font-size:12px;letter-spacing:-.02em;white-space:nowrap}}
 @media (max-height:560px) and (orientation:landscape){.jo-veu .co-jn.j-treino{--osc:62px}.j-treino .corpo{padding-top:0}.jo-veu .jv-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.j-treino>.cab>*{display:none}.j-treino>.cab::after{content:"Contra qual Javali?";font-family:var(--serifa);font-size:20px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--texto)}.jv-l{gap:14px;width:min(100%,640px,(100dvh - 138px)*2.72)}.jv{padding-bottom:44px}.jv-q img{aspect-ratio:540/482}.jv-p{height:88px;padding:11px 12px 10px;gap:0}.jv-p b{font-size:18px}.jv-p span{font-size:13px;line-height:1.15}.jv-f{display:none}}
 @media (prefers-reduced-motion:reduce){.jv{transition:none}}
+.t-jogos .pl-e{justify-content:flex-start}
+@media (max-width:760px){.t-jogos .pl-b .bt:not(.sim){font-size:12.5px;padding:0 2px;letter-spacing:0}.t-jogos .pl-b .bt.sim{flex:1.35;min-width:104px}}
+/* a barra de cima sobre a prateleira: véu para o Tempo e o título se lerem */
+@media (min-width:761px){body[data-tela="jogos"] .fundo::after{content:"";position:absolute;inset:0 0 auto;height:84px;background:linear-gradient(rgba(10,9,14,.82) 30%,transparent);pointer-events:none}}

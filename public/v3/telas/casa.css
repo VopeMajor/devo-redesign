@@ -175,3 +175,6 @@ html:not([data-tema="claro"]) .link{animation-name:link-fundo-esc}
 
 /* no celular o traço da prancha engrossa para não sumir na redução */
 @media (max-width:760px){.planta .o{stroke-width:1.35}.planta .o.m,.planta .m,.planta .tel{stroke-width:1}.planta .f{stroke-width:.6}.planta .corte{stroke-width:3}.planta .rotulo.h{paint-order:stroke;stroke:var(--pl-p);stroke-width:4px;stroke-linejoin:round}.planta:has([data-c=oficina].sel) .rotulo.h{stroke:color-mix(in srgb,var(--carmim) 9%,var(--pl-p))}}
+/* nomes e "você" com o papel por trás: o traço do desenho não passa por dentro das letras */
+.planta .marca-t{stroke-width:6px}
+@media (max-width:760px){.planta .rotulo,.planta .rotulo.h{paint-order:stroke;stroke:var(--pl-p);stroke-width:7px;stroke-linejoin:round}.planta .marca-t{stroke-width:9px;letter-spacing:.08em}.planta .comodo~g .voce{opacity:1}}
