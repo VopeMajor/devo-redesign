@@ -1,15 +1,15 @@
-/* DEVO v3 · o Caminho Oculto: textos LITERAIS do Rup (Guia 2; aprovado pelo dono em 31/12/2026). Lido por oculto-cena.js.
+/* DEVO v3 · o Caminho Oculto: textos do Rup (Guia 2; aprovado pelo dono em 31/12/2026, que pediu os acertos: sempre "você", tudo no presente). Lido por oculto-cena.js.
    Só a formatação muda, como em igreja-dados.js: os colchetes da narração viram itálico.
    n = narração · j = você fala · g = a criatura fala · e = aviso do Sistema · esc = escolha · palco = o que acontece na cena */
 window.OCULTO_TXT = (() => {
   const TRANSFORMA = [
-    { esc: ['Padre Erick, é você?', 'O que foi? Essa é uma área proibida?', 'Eu estou perdido. Pode me ajudar?'] },
+    { esc: ['Padre Erick, é você?', 'O que foi? Essa é uma área proibida?', 'Eu estou perdid{o|a}. Pode me ajudar?'] },
     { palco: 'quieto', n: 'Mas o sacerdote não responde.' },
     { n: 'Muito pelo contrário...' },
     { palco: 'prato', n: 'Ele solta o prato no chão, fazendo a vela se apagar em meio a faíscas irregulares.' },
     { palco: 'abraca', n: 'Na sequência, reúne as mãos próximas à barriga, abraçando a si próprio enquanto a coluna se curva para a frente.' },
     { n: 'Ele parece tremer de dor. Muita dor.' },
-    { n: 'E, no segundo seguinte, seu corpo começa...' },
+    { n: 'E, no segundo seguinte, o corpo dele começa...' },
     { palco: 'estremece', n: '...a estremecer.' },
     { palco: 'contorce', n: 'Carne, ossos e entranhas: tudo no sacerdote parece se contorcer ao mesmo tempo.' },
     { palco: 'costelas', n: 'Das costas dele, saltam quatro costelas, como espinhos laminados.' },
@@ -18,14 +18,14 @@ window.OCULTO_TXT = (() => {
     { palco: 'derrete', n: 'E o rosto, antes tranquilo, começa a derreter como lava, revelando uma face vermelha e disforme.' },
     { palco: 'olhos', n: 'Uma face de aparência quase animalesca, cuja única característica preservada são os olhos esbugalhados, repletos de algo nefasto.' },
     { n: 'Instintivamente, você sabe.' },
-    { n: 'Só existem duas opções naquela situação.' },
+    { n: 'Só existem duas opções nesta situação.' },
     { esc: [
       { t: 'Correr. [Viver]', acao: true, resp: [{ fim: 'corre' }] },
       { t: 'Ficar. [Morrer]', acao: true, resp: [
-        { palco: 'besta', n: 'O sacerdote... Não. O monstro que estava ali era completamente diferente de qualquer outra coisa que você já tivesse visto em um Deadly Vote.' },
-        { n: 'A cada respiração, emanava a mais temível sensação de morte e um desejo insaciável por violência.' },
-        { palco: 'pulsa', n: 'O mundo parecia se tornar mais vermelho, pulsante e quente.' },
-        { n: 'Então, da forma mais inesperada, aquela besta falou:' },
+        { palco: 'besta', n: 'O sacerdote... Não. O monstro que está ali é completamente diferente de qualquer outra coisa que você já tenha visto em um Deadly Vote.' },
+        { n: 'A cada respiração, emana a mais temível sensação de morte e um desejo insaciável por violência.' },
+        { palco: 'pulsa', n: 'O mundo parece se tornar mais vermelho, pulsante e quente.' },
+        { n: 'Então, da forma mais inesperada, aquela besta fala:' },
         { palco: 'agua', g: 'Água... Água... Água...' },
         { palco: 'erro', e: 'Erro.' },
         { fim: 'morre' },
@@ -40,10 +40,10 @@ window.OCULTO_TXT = (() => {
     { palco: 'para', n: 'Em algum momento, você percebe que há algo errado. Não é seguro aqui.', espera: true },
     { esc: [
       { t: 'Eu deveria voltar. [Ir embora]', acao: true, resp: [
-        { palco: 'volta', n: 'Ao tentar virar para trás, o personagem percebe que alguém vem em passos calmos e silenciosos.' },
-        { n: 'À medida que se aproxima, aquela pessoa se revela ser o sacerdote.' },
+        { palco: 'volta', n: 'Ao tentar virar para trás, você percebe que alguém vem em passos calmos e silenciosos.' },
+        { n: 'À medida que se aproxima, aquela pessoa revela ser o sacerdote.' },
         { palco: 'perto', n: 'Ele segura um pratinho de prata com uma vela acesa em uma das mãos. Seu semblante é indiferente demais para ser considerado ocasional.' },
-        { palco: 'encara', n: 'O sacerdote parece estranho. Como se houvesse algo por trás de seus olhos. Algo que o observa.', espera: true },
+        { palco: 'encara', n: 'O sacerdote parece estranho. Como se houvesse algo por trás de seus olhos. Algo que observa você.', espera: true },
       ] },
       { t: 'Acho que vou continuar. [Continuar o caminho]', acao: true, resp: [
         { palco: 'segue', n: 'Você continua caminhando por mais alguns metros, sem encontrar sinais de ameaça.' },
