@@ -38,7 +38,7 @@ html.alheio,html.alheio body{background:none!important}
 /* quadros da mesma linha com a mesma altura, animados ou não */
 .pc-b.t-molduras{height:100%}
 /* balões com bichinho: corpo liso, com espaço em cima para quem pousa no canto */
-.alto>.fala{left:-16px;top:-25px;height:calc(100% + 39px)}.t-baloes .bl.alto{padding-top:11px;top:4px}.nochat .l:has(.bl.alto){margin-top:20px}.nochat .bl.com.alto{padding:9px 18px 10px 22px}.nochat .bl.alto b{padding-right:36px}.bl-m.com.alto{padding-right:18px!important;padding-left:20px!important}.mini .bl-m.com.alto{margin-top:25px!important}
+.alto>.fala{left:-16px;top:-25px;height:calc(100% + 39px)}.t-baloes .bl.alto{padding-top:11px;top:4px}.t-baloes .bl.alto>span{position:absolute;inset-inline:0;text-align:center}.t-baloes .bl.alto::after{content:'\a0'}.nochat .l:has(.bl.alto){margin-top:20px}.nochat .bl.com.alto{padding:9px 18px 10px 22px}.nochat .bl.alto b{padding-right:36px}.bl-m.com.alto{padding-right:18px!important;padding-left:20px!important}.mini .bl-m.com.alto{margin-top:25px!important}
 /* a etiqueta desce para não tampar o bichinho nem a ponta do balão */
 .pc-b.t-baloes .us{top:auto;bottom:0;clip-path:polygon(9px 0,100% 0,100% 100%,0 100%)}
 /* celular baixo: o aviso de onde a peça aparece cabe numa linha */
