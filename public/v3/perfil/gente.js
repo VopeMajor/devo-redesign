@@ -3,7 +3,8 @@
 (() => {
   const V = new Map(), pedidos = new Map(), LUZES = 21, NOMES = ['coroa', 'gotico', 'neon', 'brasa', 'falha', 'pena', 'veneno', 'prisma', 'astral', 'trovao', 'vitral', 'companhia', 'rosa', 'ferro', 'rubi', 'alma', 'aspide', 'eclipse'];
   const claro = () => document.documentElement.dataset.tema === 'claro', q = window.DEVO_V ? '?v=' + window.DEVO_V : '';
-  const arq = (t, k, n) => `/v3/perfil/chat/${t}${k}${k < n ? (claro() ? '-c' : '-e') : ''}.webp`;
+  const NOVAS = new Set([...Array(21).keys(), 41]);   // molduras refeitas: uma imagem só, igual nos dois temas
+  const arq = (t, k, n) => t === 'm' && NOVAS.has(k) ? `/v3/perfil/chat/n${k}.webp` : `/v3/perfil/chat/${t}${k}${k < n ? (claro() ? '-c' : '-e') : ''}.webp`;
   let letras = false; const comLetras = () => { if (letras) return; letras = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/v3/perfil/nomes.css' + q; document.head.append(l) };
   /* os balões saem do mesmo desenho do perfil, buscado só quando alguém da conversa usa um */
   let des = null; const desenho = () => des ||= fetch(`/v3/perfil/baloes.js${q}`).then(r => { if (!r.ok) throw 0; return r.text() }).then(t => new Function(t + '\n;return{GBL,BAL}')()).catch(() => { des = null; return null });

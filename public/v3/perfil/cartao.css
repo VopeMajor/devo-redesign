@@ -115,3 +115,16 @@
  .pf.prova .cl::before,.pf.prova .cl>.sis-luz{display:none!important}.pf.prova .kc{background:linear-gradient(180deg,var(--c1) 52%,var(--c2))}.pf.prova .nochat{display:block;margin-top:8px;padding-top:0;border:0}.pf.prova .nochat .l{margin-top:15px;padding-left:4px}.pf.prova .pc{margin-top:10px;padding-top:10px}
 }
 @media (prefers-reduced-motion:reduce){.pf.prova .cl{animation:none}}
+/* bordas que são um objeto inteiro: o cartão recua para os cantos caberem na tela */
+.kt.borda-o>.bd{inset:-50px;width:calc(100% + 100px);height:calc(100% + 100px)}
+.mini.borda-o>.bd{inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px)}
+@media (min-width:761px){.kt.borda-o{margin:30px 14px 20px}.pf.visto .kt.borda-o{margin:30px 0}}
+@media (max-width:760px){
+ .kt.borda-o{margin:27px 17px 9px;--m:24px}.kt.borda-o>.bd{inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px)}.kt.borda-o .ac{margin-bottom:20px}
+ .pf.visto .kt.borda-o{margin:0 27px 24px;padding:0}.visto .kt.borda-o .kc{border-radius:18px;max-height:calc(96dvh - 62px)}.visto .kt.borda-o .kc::before{display:none}
+ .mini.borda-o{margin:12px 12px 22px!important}
+}
+.pf:is(.prova,.visto) .kt.borda-o .qd:not(:has(+.mus:not([hidden]))),.pf:is(.prova,.visto) .kt.borda-o .mus:not([hidden]){margin-bottom:66px}
+@media (max-width:760px){.pf:is(.prova,.visto) .kt.borda-o .qd:not(:has(+.mus:not([hidden]))),.pf:is(.prova,.visto) .kt.borda-o .mus:not([hidden]){margin-bottom:42px}}
+/* com moldura, a foto ocupa mais: o nome, o recado e a beira do cartão abrem espaço para ela */
+.com-mold .topo{gap:calc(var(--d)*.2);margin-left:calc(var(--m) + var(--d)*.1)}.com-mold .topo .foto{margin-bottom:calc(var(--d)*.14)}

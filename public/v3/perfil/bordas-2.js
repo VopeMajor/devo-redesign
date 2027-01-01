@@ -90,3 +90,21 @@ vec4 eclipseb(vec2 p,float w){vec2 c=con(p);float s=c.x,y=c.y+4.;vec3 k=vec3(0.)
  for(int i=0;i<1;i++){vec2 q=(p-vec2(0.,H.y-3.))*.84;float r=length(q),a=atan(q.y,q.x),f=float(i);float fa=(w-sin(w))+f*1.571;float ra=.55+.45*ns(vec2(cos(a),sin(a))*4.+f*7.+.3*vec2(sin(w),cos(w)));o+=luz((vec3(1.,.45,.10)*exp(-max(r-14.,0.)/(9.*ra)*2.)*1.1+vec3(1.,.88,.60)*gl(r-14.4,1.1)*1.2)*S(12.,14.5,r),.6);o=cor(o,mix(vec3(.05,.03,.05),vec3(.01,.008,.015),S(0.,12.,length(q-vec2(-4.,5.)))),bp(r-13.6));vec2 b=q-14.*dr(fa);o+=luz(vec3(1.,.96,.88)*(gl(length(b),1.8)*2.+estr(b/60.,.34)*1.4),.7);}
  return o;}
 `;
+/* Bordas que são um objeto inteiro (dono, 01/01/2027): imagem de 640x960 com os quatro cantos próprios. `c`: o meio dos trilhos (esquerda,
+   direita, alto, baixo), que cai na beira do cartão; `t` e `b`: os trechos lisos do alto e de baixo; `v`: o trecho liso dos lados. */
+window.BOBJ = (() => {
+  const P = { 1: { c: [52, 588, 64, 888], t: [204, 206, 426, 428], b: [350, 462], v: [205, 385] } }, I = [];
+  const img = k => I[k] ||= (() => { const i = new Image(); i.src = `/v3/perfil/bd-${k}.webp`; i.vez = i.decode().then(() => i.ok = 1).catch(() => 0); return i })();
+  // x: contexto; z: px do aparelho por px da tela; fora: sobra do canvas em volta do cartão; e: escala da peça
+  const f = (x, k, z, fora, e, depois) => {
+    const c = x.canvas, i = img(k), { c: [l, r, a, d], t, b, v } = P[k], W = c.width, H = c.height; if (!i.ok) { x.clearRect(0, 0, W, H); i.vez.then(() => i.ok && depois && depois()); return }
+    const L = fora * z, R = W - L, A = fora * z, B = H - A; let s = e * z; s = Math.min(s, (B - A) / (v[0] - a + d - v[1] + 24), (R - L) / (t[0] - l + t[2] - t[1] + r - t[3] + 12)); x.clearRect(0, 0, W, H); x.imageSmoothingQuality = 'high';
+    const n = Math.round, X0 = L - l * s, X1 = R + (640 - r) * s, Y0 = A - a * s, Y1 = B + (960 - d) * s, ya = n(Y0 + v[0] * s), yb = n(Y1 - (960 - v[1]) * s), M = (L + R) / 2, mw = (t[2] - t[1]) * s;
+    const p = (sx, sy, sw, sh, x0, y0, x1, y1) => x1 > x0 && y1 > y0 && x.drawImage(i, sx, sy, sw, sh, n(x0), n(y0), n(x1) - n(x0), n(y1) - n(y0));
+    const linha = (q, sy, sh, y0, y1) => { for (const [s0, s1, x0, x1] of q) p(s0, sy, s1 - s0, sh, x0, y0, x1, y1) };
+    linha([[0, t[0], X0, X0 + t[0] * s], [t[0], t[1], X0 + t[0] * s, M - mw / 2], [t[1], t[2], M - mw / 2, M + mw / 2], [t[2], t[3], M + mw / 2, X1 - (640 - t[3]) * s], [t[3], 640, X1 - (640 - t[3]) * s, X1]], 0, v[0], Y0, ya);
+    linha([[0, 240, X0, X0 + 240 * s], [400, 640, X1 - 240 * s, X1]], v[0], v[1] - v[0], ya, yb);
+    linha([[0, b[0], X0, X0 + b[0] * s], [b[0], b[1], X0 + b[0] * s, X1 - (640 - b[1]) * s], [b[1], 640, X1 - (640 - b[1]) * s, X1]], v[1], 960 - v[1], yb, Y1);
+  };
+  f.tem = k => k in P; return f;
+})();
