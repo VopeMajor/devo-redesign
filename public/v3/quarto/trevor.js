@@ -68,7 +68,7 @@ window.TREVOR = (() => {
   async function mexendo() { if (remexe) return; remexe = true; let n = 0; while (remexe && emCena) { if (calmo.matches) { veste(celula(POSES.mexe)); return } if (n++ % 2) { som.mexe(); papeis.push({ x: 108 + Math.random() * 12, y: 226, vx: (Math.random() - .4) * 46, vy: -46 - Math.random() * 30, v: 1, c: Math.random() < .5 ? '#e0b06a' : '#7d2a34' }) } const l = n % 2 ? 1 : -1; const t0 = performance.now(); while (performance.now() - t0 < 230 && remexe) { const k = (performance.now() - t0) / 230; veste(celula(POSES.mexe, l * (k < .5 ? 1 : 0), Math.round(Math.sin(k * Math.PI) * 2))); await new Promise(requestAnimationFrame) } } }
   async function flutua() { if (calmo.matches) return; ar = true; const a = ator(), t0 = performance.now(), h = a.alto, x = a.x; while (ar && emCena && ator() === a) { const t = (performance.now() - t0) / 1000, e = 1 - Math.exp(-t / 5); poe(x + 2 * e, a.y, h + 15 * e); veste(celula(POSES.salto, Math.round(Math.sin(t * 1.7)), 0, 1 - .07 * e, 1 + .12 * e)); await new Promise(requestAnimationFrame) } }
   // amarrado, a cara do boneco acompanha a do retrato
-  const CARA = { superior: 'liso', calmo: 'liso', duvida: 'liso', cochicho: 'liso', choque: 'choque', orgulho: 'brilha', riso: 'brilha', brilho: 'sombrio', ameaca: 'sombrio' };
+  const CARA = { superior: 'liso', calmo: 'liso', duvida: 'choque', cochicho: 'liso', choque: 'choque', orgulho: 'brilha', riso: 'brilha', brilho: 'sombrio', ameaca: 'sombrio' };
   const preso = (dx = 0) => g => { const a = ator(), r = document.querySelector('.conversa .cv-retrato[data-quem="trevor"]'), c = CARA[r && (r.dataset.pose || '').replace('preso-', '')] || 'preso', fala = a && (a.col === 5 || a.col === 7); celula(fala && POSES[c + 'Fala'] || POSES[c], dx)(g) };
   function acende(m) { if (!luz) { luz = document.createElement('div'); luz.className = 'tv-luz'; luz.setAttribute('aria-hidden', 'true'); (document.getElementById('palco') || document.body).append(luz) } if (m === 'sol') { const c = QUARTO.camera(), a = ator(), r = document.getElementById('mundo').getBoundingClientRect(), p = luz.parentNode.getBoundingClientRect(); if (a) { luz.style.setProperty('--lx', Math.round((a.x - c.x) * c.ES + r.left - p.left) + 'px'); luz.style.setProperty('--ly', Math.round((a.y - 24 - c.y) * c.ES + r.top - p.top) + 'px') } } void luz.offsetWidth; luz.dataset.m = m }
 
@@ -78,16 +78,16 @@ window.TREVOR = (() => {
     const dt = Math.min(.05, Math.max(0, (t - tP) / 1000)); tP = t; treme = Math.max(0, treme - dt * 3.4);
     for (const p of papeis) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 130 * dt; p.v -= dt * .8; if (p.v > 0) { g.fillStyle = p.c; const l = Math.abs(Math.sin(t / 90 + p.vx)); g.fillRect(Math.round(p.x), Math.round(p.y), 4, 1 + Math.round(l * 3)) } } papeis = papeis.filter(p => p.v > 0 && p.y < 262);
     if (ator() && fase() === 'solto' && !emCena) for (let i = 0; i < 3; i++) {   // as estrelas de quem apagou
-      const u = (vivo ? t / 900 : 0) + i * 2.094, x = Math.round(CHAO[0] + Math.cos(u) * 15), y = Math.round(CHAO[1] - 43 + Math.sin(u) * 4); g.fillStyle = Math.sin(u) > 0 ? '#ffe08a' : '#c98f3c'; g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3);
+      const u = (vivo ? t / 900 : 0) + i * 2.094, x = Math.round(CHAO[0] - 13 + Math.cos(u) * 15), y = Math.round(CHAO[1] - 41 + Math.sin(u) * 4); g.fillStyle = Math.sin(u) > 0 ? '#ffe08a' : '#c98f3c'; g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3);
     }
   }
-  let tCx = 0, vao = 999;
+  let tCx = 0, vao = 999, agora = 999;
   const foco = (VW, VH, ES) => {
     const tr = treme && !calmo.matches ? Math.sin(performance.now() / 17) * 2.4 * treme : 0;
     if (!emCena || !alvo) return null; const pe = document.body.classList.contains('conversa-pe'), baixa = innerHeight <= 500;
     // em pé, a caixa cresce com a fala e com as respostas: a cena sobe junto e ele nunca fica atrás dela
-    if (pe && performance.now() - tCx > 150) { tCx = performance.now(); const cx = document.querySelector('.conversa .cv-jan'), m = document.getElementById('mundo'); vao = Math.min(vao, cx ? (cx.getBoundingClientRect().top - m.getBoundingClientRect().top) / ES : VH) }
-    return { x: alvo[0] - VW / 2 - (pe ? 12 : 0) + tr, y: alvo[1] - (pe ? Math.max(46, Math.min(VH * .36, vao - 46)) : VH * (baixa ? .3 : .42)), v: treme ? .5 : alvo[2], sobra: pe ? Math.max(0, VH - vao - 6) : 0 };
+    if (pe && performance.now() - tCx > 150) { tCx = performance.now(); const cx = document.querySelector('.conversa .cv-jan'), m = document.getElementById('mundo'); agora = cx ? (cx.getBoundingClientRect().top - m.getBoundingClientRect().top) / ES : VH; vao = Math.min(vao, agora) }
+    return { x: alvo[0] - VW / 2 - (pe ? 12 : 0) + tr, y: alvo[1] - (pe ? Math.max(alvo[1] === 168 ? 62 : 46, Math.min(VH * .36, vao - 46)) : VH * (baixa ? .3 : .42)), v: treme ? .5 : alvo[2], sobra: pe ? Math.max(0, VH - agora - 6) : 0 };
   };
 
   /* ---------- quem está no quarto e o que dá para examinar ---------- */

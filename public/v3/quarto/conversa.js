@@ -45,7 +45,7 @@ window.CONVERSA = (() => {
       } catch {}
       medidas.set(src, m);
     }
-    const x = Math.max(30, Math.min(70, m.x)); i.style.setProperty('--qt', m.t.toFixed(1)); i.style.setProperty('--qx', x.toFixed(1)); i.style.setProperty('--qz', (.97 / (1 - m.t / 100) * (/herdeiro/.test(src) ? 1.75 : 1)).toFixed(3)); i.style.setProperty('--qk', (50 / Math.min(x, 100 - x)).toFixed(3));
+    const x = Math.max(30, Math.min(70, m.x)); i.style.setProperty('--qt', m.t.toFixed(1)); i.style.setProperty('--qx', x.toFixed(1)); i.style.setProperty('--qz', (.97 / (1 - m.t / 100) * (/herdeiro/.test(src) ? 1.75 : 1)).toFixed(3)); i.style.setProperty('--qk', (50 / Math.min(x, 100 - x) * (/trevor-surpreso/.test(src) ? .86 : 1)).toFixed(3));
   }
 
   let aberta = null, fechaJa = null;   // fechaJa: a cena de fora encerra a conversa (falha de rede)
