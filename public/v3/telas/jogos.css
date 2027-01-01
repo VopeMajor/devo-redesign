@@ -462,3 +462,5 @@ html[data-tema="claro"] .cn-nv{background:linear-gradient(rgba(243,242,240,.97),
 @media (max-width:760px){.t-jogos .pl-b .bt:not(.sim){font-size:12.5px;padding:0 2px;letter-spacing:0}.t-jogos .pl-b{grid-template-columns:.78fr 1.24fr 1.26fr;gap:6px}}
 /* a barra de cima sobre a prateleira: véu para o Tempo e o título se lerem */
 @media (min-width:761px){body[data-tela="jogos"] .fundo::after{content:"";position:absolute;inset:0 0 auto;height:84px;background:linear-gradient(rgba(10,9,14,.82) 30%,transparent);pointer-events:none}}
+/* Bomba Quente em pé no celular: o jogo gira sozinho, e a ficha avisa antes (Art Pass) */
+.jo-placa .deita{display:none}@media (max-width:760px) and (orientation:portrait){.jo-placa .deita{display:flex;white-space:nowrap}}

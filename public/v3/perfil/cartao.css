@@ -91,3 +91,4 @@
 .mus.vz .mu-p{display:none}.mus .poe{min-height:44px;padding:0 14px;text-align:center;border:1px dashed var(--texto2);border-radius:12px}
 @media (max-width:760px) and (max-height:830px){.txt form:has([name="musica"]) textarea{height:72px}.txt form:has([name="musica"]){gap:7px}}
 @media (min-width:761px) and (max-height:900px){.txt form:has([name="musica"]) textarea{height:92px}}
+.sb[hidden]+.nums{border-top:0;padding-top:0}
