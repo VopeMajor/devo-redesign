@@ -51,7 +51,9 @@
     ['Coroa de cristal', 'cristal', 'cfe0ff', [300,90,34,716,90,34,70,706,42,942,788,46]],
     ['Valsa das borboletas', 'borboletas', '9fc4ff', [122,683,42,305,98,34,744,110,30,926,488,28]],
     ['Viúva-negra', 'viuva', 'ff5068', [785,112,34,709,212,28,780,297,36]],
-    ['Senhor dos mortos', 'morto']], NL = T.molduras.L.length, EMA = [...EMB, ...EMT];
+    ['Senhor dos mortos', 'morto'],
+    // réplicas das que o dono mandou (01/01/2027); o movimento de todas está em vivas.js
+    ['Fogo rosa', 'n69', 'ff5fae', [785,790,30]], ['Portal violeta', 'n70', 'c98bff', [785,790,30]], ['Cartas de néon', 'n71', 'ff7ad0', [785,790,30]], ['Argolas de ouro', 'n72', 'ffd873', [785,790,30]], ['Borboletas negras', 'n73', 'ffffff', [785,790,30]]], NL = T.molduras.L.length, EMA = [...EMB, ...EMT];
   const imE = [], tintaE = k => imE[k] ||= (() => { const i = new Image(); i.src = `/v3/perfil/t-${EMA[k][1]}.webp`; i.decode().then(() => { ems.forEach(x => x.ok = 0); grade.forEach((g, n) => g && tipo === 'emblemas' && n === k && mini(n, .6)); quadro(ja()) }).catch(() => 0); return i })();
   const GEM = (x, k, t) => { const i = tintaE(k), c = x.canvas; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); if (i.complete && i.naturalWidth) { x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height) } };
   // as de luz que viraram cena desenhada (dono, 01/01/2027): número da moldura, cor e estrelas
