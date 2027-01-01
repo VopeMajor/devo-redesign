@@ -349,3 +349,4 @@ html[data-tema="claro"] .t-poco{--po-f:url(../img-poco/poco-c.webp);--po-r:url(.
 .t-poco .manivela .dica{color:var(--texto)}@media (max-width:760px){.t-poco .manivela .dica{margin-top:8px}}@media (min-width:761px) and (min-height:820px){.t-poco .manivela .dica{margin-top:8px}}
 /* os dois painéis terminam na mesma linha, com ou sem a contagem do giro grátis */
 @media (min-width:1101px) and (min-height:701px){.t-poco :is(.fundo-lista,.giros).sis-janela{min-height:min(598px,100vh - 170px)}.t-poco .fundo-lista .ponteira{display:none}}
+

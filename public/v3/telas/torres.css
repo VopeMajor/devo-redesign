@@ -629,3 +629,4 @@ html[data-tema="claro"] .t-torres header.cab .ex{color:var(--cor-txt)}
 }
 /* o busto ilustrado no medalhão */
 .t-torres .anfitriao .hex.busto{display:block}.t-torres .anfitriao .hex.busto>div{position:relative}.t-torres .anfitriao .hex.busto img{position:absolute;left:-25%;top:-14%;width:150%;height:auto;max-width:none;image-rendering:auto}
+@media (min-width:1101px){.t-torres .leitura.sis-janela{margin-left:14px;margin-right:-14px}}

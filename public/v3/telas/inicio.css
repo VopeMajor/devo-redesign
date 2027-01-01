@@ -508,3 +508,4 @@ html[data-tema="claro"] .t-inicio .cartaz{background:linear-gradient(180deg,#fff
 /* celular estreito: "Escolha um lado" ocupa o botão todo; a faixa de duas cores já conta os dois lados */
 @media (max-width:400px){.t-inicio .nav .com a.nav-ev:not(.rk,.companhia,.ordem) img{display:none}}
 @media (max-width:760px) and (orientation:portrait){.t-inicio .nav .nav-evs{margin-bottom:8px}}
+@media (min-width:761px){.t-inicio .nav small{font-size:11.5px;letter-spacing:.06em}}

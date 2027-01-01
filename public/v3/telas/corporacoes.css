@@ -422,3 +422,5 @@ html[data-tema="claro"] .com-parede .co-ch.sis-janela{background:linear-gradient
 .co-chx .co-tres[aria-expanded="true"]{background:color-mix(in srgb,var(--fio) 20%,transparent)}.co-chx .co-tres[aria-expanded="true"] svg{color:var(--texto)}
 .co-mn ul{right:max(12px,calc(50% - 560px))}.co-chx .co-chc:has(.co-tres){padding-right:max(8px,calc(50% - 564px))}.co-chx .co-tres{margin-right:0;isolation:isolate}
 .co-chx .co-tres[aria-expanded="true"]{background:none}.co-chx .co-tres[aria-expanded="true"]::after{content:"";position:absolute;inset:4px;z-index:-1;background:color-mix(in srgb,var(--fio) 13%,transparent);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+/* a barra de cima continua legível sobre qualquer papel de parede */
+.co-parede::before{content:"";position:absolute;z-index:1;left:0;right:0;top:0;height:calc(var(--barra) + 28px);background:linear-gradient(rgba(11,11,13,.78),rgba(11,11,13,.56) 66%,transparent)}html[data-tema="claro"] .co-parede::before{background:linear-gradient(rgba(246,244,240,.86),rgba(246,244,240,.6) 66%,transparent)}

@@ -602,3 +602,9 @@ html.com-veu :is(.of-fundo i,.of-mesa .pronta),html.com-veu .of-bancada::before,
 /* madeira clara com corpo: o tampo não some no papel da janela e a prensa ganha contraste */
 html[data-tema="claro"] .of-bancada{background:linear-gradient(200deg,rgba(150,132,108,.34),rgba(92,80,68,.46)) center/100% 100% no-repeat border-box,var(--tampo) center/calc(100% + 18px) calc(100% + 18px) no-repeat border-box,#dcdad7 border-box}
 .of-livro{user-select:none;-webkit-user-select:none}
+/* celular: três raridades em cima, duas embaixo, com folga nas divisórias; os espaços vazios dizem o que são */
+@media (max-width:760px) and (min-height:701px) and (orientation:portrait){.of-alvos{grid-template-columns:repeat(6,1fr)}.of-alvos button{grid-column:span 2;min-height:46px;padding:3px 6px}.of-alvos button:nth-child(n+4){grid-column:span 3;border-top:1px solid var(--vidro-borda)}.of-alvos button:nth-child(4){border-left:0}.of-alvos b{font-size:14px;letter-spacing:0}.of-alvos em{display:inline}.of-alvos small,.of-alvos button:last-child small{font-size:12px;letter-spacing:0;white-space:nowrap}.of-topo .of-abas button{padding-inline:4px}.of-pe{gap:14px}}
+@media (min-width:761px){.of-mesa .nv{margin-left:12px}.p-confeccao .of-pe{padding-bottom:10px}}
+@media (max-width:380px) and (min-height:701px){.of-mesa .esp .livre{position:relative}.of-mesa .esp .livre .tx{display:grid;position:absolute;inset:0;place-items:center}.of-mesa .esp .livre .tx small{display:none}.of-mesa .esp .livre .tx b{font-size:11px;line-height:1}}
+@media (max-width:380px) and (min-height:701px){.of-mesa .esp .livre{padding:0 3px;justify-content:center}.of-mesa .esp .livre .mv{width:38px}.of-mesa .esp .livre .tx b{font-size:11.5px}.p-confeccao.p-confeccao{gap:4px;padding-top:12px}.p-confeccao .of-bancada{flex:0 0 76px}.p-confeccao .of-pe{padding-bottom:0}}
+@media (max-width:760px){.of-abas button:focus-visible{outline-offset:-4px}}

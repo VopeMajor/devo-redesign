@@ -282,3 +282,5 @@ html[data-tema="claro"] :where(.t-inventario) .rar{color:var(--rc)}
 @media (max-width:760px){.t-inventario .iv-filtros button{align-content:center;padding:0}.t-inventario .iv-filtros .fi{width:34px;height:34px}}
 /* celular: com todos os filtros abertos o total já está no alto; e a grade termina antes dos cantos da moldura */
 @media (max-width:760px){.t-inventario .iv-filtro-nome.tudo{display:none}.t-inventario .iv-bandeja{margin-bottom:16px}:where(.t-inventario) .sis-janela{--osc:44px}}
+/* celular: as setas de página cabem dentro da janela (ficavam escondidas abaixo da grade) */
+@media (max-width:760px) and (min-height:701px) and (orientation:portrait){.tela.t-inventario{padding-bottom:100px}.t-inventario .iv-grade .slot{aspect-ratio:1/.88}.t-inventario .iv-bandeja{margin-bottom:0;padding:7px}.t-inventario .iv-pag{margin-top:4px}.t-inventario .iv-mochila.sis-janela{padding-top:18px;padding-bottom:12px}}
