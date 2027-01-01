@@ -415,3 +415,8 @@ html[data-tema="claro"] .com-parede .co-ch.sis-janela{background:linear-gradient
 @keyframes coMn{from{opacity:0;transform:scale(.94) translateY(-6px)}}@media (prefers-reduced-motion:reduce){.co-mn ul{animation:none}}
 /* o campo escondido de arquivo aparecia no celular e empurrava os papéis para fora da janela */
 .pa-g{grid-template-columns:repeat(4,minmax(0,1fr))}.pa-g>[hidden]{display:none!important}
+.co-mn ul{top:calc(max(8px,env(safe-area-inset-top)) + 62px);right:max(10px,calc(50% - 560px));--k:11px;border:0;padding:7px 1px;background:linear-gradient(var(--barra),var(--barra)) padding-box,var(--linha);filter:none;clip-path:polygon(0 0,calc(100% - var(--k)) 0,100% var(--k),100% 100%,var(--k) 100%,0 calc(100% - var(--k)));box-shadow:none}
+.co-mn ul::before{content:"";position:absolute;inset:1px;z-index:-1;background:var(--barra);clip-path:polygon(0 0,calc(100% - var(--k)) 0,100% var(--k),100% 100%,var(--k) 100%,0 calc(100% - var(--k)))}
+.co-mn ul{background:var(--linha);isolation:isolate}.co-mn{filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
+.co-mn li:has(.td){margin-top:7px;border-top:1px solid var(--linha)}.co-mn li:has(.td) button{padding-block:13px 14px}
+.co-chx .co-tres[aria-expanded="true"]{background:color-mix(in srgb,var(--fio) 20%,transparent)}.co-chx .co-tres[aria-expanded="true"] svg{color:var(--texto)}

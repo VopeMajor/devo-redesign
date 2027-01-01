@@ -23,8 +23,8 @@
 /* o aro aparece em volta da inicial também com moldura só de enfeite */
 .co-ini.gp:has(.gp-m){box-shadow:0 0 0 1.5px color-mix(in srgb,var(--texto) 42%,transparent)!important}
 /* laço, rabo de coelha e borboleta pousam no canto de baixo: a hora e o fim do texto passam longe deles */
-.co-msg>div.gp-bal.alto[data-bal="48"]{padding-right:42px!important}.co-msg>div.gp-bal.alto:is([data-bal="49"],[data-bal="54"]){padding-right:30px!important}
-.co-msg.eu>div.gp-bal.alto[data-bal="48"]{padding-left:42px!important;padding-right:18px!important}.co-msg.eu>div.gp-bal.alto:is([data-bal="49"],[data-bal="54"]){padding-left:30px!important;padding-right:18px!important}
+.co-msg>div.gp-bal.alto[data-bal="48"]{padding-right:42px!important}.co-msg>div.gp-bal.alto[data-bal="49"]{padding-right:23px!important}
+.co-msg.eu>div.gp-bal.alto[data-bal="48"]{padding-left:42px!important;padding-right:18px!important}.co-msg.eu>div.gp-bal.alto[data-bal="49"]{padding-left:23px!important;padding-right:18px!important}
 .co-msg.eu>div.gp-bal.alto[data-bal="51"]{padding-left:32px!important}
 /* peças que avançam para dentro do balão: o texto e a hora ficam longe delas */
 .co-msg>div.gp-bal.alto[data-bal="8"]{padding-right:36px!important}.co-msg>div.gp-bal.alto:is([data-bal="0"],[data-bal="7"],[data-bal="12"]){padding-right:23px!important}
@@ -43,13 +43,13 @@
 /* a última mensagem guarda espaço para o pé do balão */
 .co-msg:last-child:has(>div.gp-bal){margin-bottom:18px}
 /* Soninho: a lua dorme no canto de baixo, o bico fica acima dela */
-.co-msg>div.gp-bal.alto[data-bal="64"]{padding-block:10px 24px!important}.co-msg>div.gp-bal.alto[data-bal="63"]{padding-block:10px 19px!important}.co-msg>div.gp-bal.alto[data-bal="58"]{padding-block:14px 18px!important}
+.co-msg>div.gp-bal.alto[data-bal="64"]{padding-block:16px 18px!important}.co-msg>div.gp-bal.alto[data-bal="63"]{padding-block:13px 16px!important}.co-msg>div.gp-bal.alto[data-bal="58"]{padding-block:14px 18px!important}
 .co-msg>div.gp-bal.alto:is([data-bal="10"],[data-bal="66"]){padding-block:14px 16px!important}.co-msg>div.gp-bal[data-bal="70"],.co-msg>div.gp-bal.alto[data-bal="70"]{padding-block:14px 18px!important}.co-msg>div.gp-bal.alto[data-bal="68"]{padding-block:16px 20px!important}.co-msg>div.gp-bal.alto[data-bal="72"]{padding-block:14px 16px!important;padding-left:42px!important}.co-msg.eu>div.gp-bal.alto[data-bal="72"]{padding-left:20px!important;padding-right:42px!important}.co-msg>div.gp-bal.alto[data-bal="73"]{padding-block:16px 15px!important}.co-msg:has(>div.gp-bal[data-bal="73"]){margin-top:20px!important}.co-msg>div.gp-bal.alto[data-bal="71"]{padding-bottom:20px!important}
 /* 30/12: régua comum. O corpo é a caixa do texto, na mesma medida do balão padrão */
 .co-msg>div.gp-bal.alto.pinto.regua.regua{padding:9px 14px 8px 11px!important}.co-msg.eu>div.gp-bal.alto.pinto.regua.regua{padding:9px 11px 8px 14px!important}.co-msg>div.gp-bal.alto.pinto.regua.regua b,.co-msg.eu>div.gp-bal.alto.pinto.regua.regua b{padding-inline:0}
 .co-msg>div.gp-bal.alto.pinto.regua.regua:is([data-bal="3"],[data-bal="67"]){padding-inline:11px 18px!important}.co-msg.eu>div.gp-bal.alto.pinto.regua.regua:is([data-bal="3"],[data-bal="67"]){padding-inline:18px 11px!important}.co-msg>div.gp-bal.alto.pinto.regua.regua:is([data-bal="3"],[data-bal="68"],[data-bal="67"]){padding-block:10px 9px!important}
 .co-msg:has(>div.regua){margin-block:15px 5px!important;gap:12px!important}.co-msg.eu>div.gp-bal.alto.regua:is([data-bal="59"],[data-bal="60"]) .gp-b{transform:scaleX(-1);left:-12px}
-.co-msg:not(.eu)>div.gp-bal.alto.pinto.regua.regua[data-bal="73"] b{padding-right:20px}.co-msg.eu>div.gp-bal.alto.pinto.regua.regua[data-bal="73"]{padding-left:23px!important;padding-right:11px!important}
+.co-msg:not(.eu)>div.gp-bal.alto.pinto.regua.regua[data-bal="73"] b{padding-right:20px}.co-msg.eu>div.gp-bal.alto.pinto.regua.regua[data-bal="73"]{padding-left:27px!important;padding-right:11px!important}
 .co-msg>div.gp-bal.alto.pinto.regua.regua[data-bal="67"]{padding:10px 27px 9px 11px!important}.co-msg.eu>div.gp-bal.alto.pinto.regua.regua[data-bal="67"]{padding:10px 11px 9px 27px!important}
 html:not([data-tema="claro"]) .co-msg>div.regua b{filter:brightness(1.3)}
 /* a rolha da Poção pende para dentro: o texto fica longe dela */
