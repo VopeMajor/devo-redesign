@@ -11,7 +11,9 @@ const BAL = [['Temporal', '#3a2e5c', '#f4efff', 2], ['Fogueira', '#2a0f10', '#ff
   // 30/12: mangá, janela e fofos. O 4º valor diz que o balão é de papel: claro também no tema escuro, com letra escura
   ['Mangá', '#f7f4ec', '#17151a', 1], ['Grito', '#fffdf6', '#17151a', 1], ['Shoujo', '#fdf6f4', '#1d171b', 1], ['Janela', '#15171f', '#f2f3f8'], ['Travada', '#1c1216', '#fdeef0'], ['Ursinho', '#33231a', '#fff3e2'], ['Morango', '#3c1620', '#fff1f2'], ['Patinha', '#1d2b3d', '#eef6ff'], ['Soninho', '#2b2447', '#f6f1ff'],
   // o objeto é o balão. 4º valor 2 = escuro nos dois temas, com letra clara
-  ['Pincelada', '#26398f', '#f4f6ff', 2], ['Bilhete', '#fdf8e8', '#17151a', 1], ['Ingresso', '#f8ebcb', '#17151a', 1], ['Faixa', '#175c69', '#fdf6e4', 2], ['Fantasma', '#f7f5fd', '#17151a', 1], ['Oito bits', '#161a3a', '#f7f5ff', 2], ['Gosma', '#b2e35c', '#17151a', 1], ['Pensamento', '#fdfdff', '#17151a', 1], ['Lanterna', '#fff0c4', '#17151a', 1], ['Constelação', '#142452', '#fff8e6', 2]];
+  ['Pincelada', '#26398f', '#f4f6ff', 2], ['Bilhete', '#fdf8e8', '#17151a', 1], ['Ingresso', '#f8ebcb', '#17151a', 1], ['Faixa', '#175c69', '#fdf6e4', 2], ['Fantasma', '#f7f5fd', '#17151a', 1], ['Oito bits', '#161a3a', '#f7f5ff', 2], ['Gosma', '#b2e35c', '#17151a', 1], ['Pensamento', '#fdfdff', '#17151a', 1], ['Lanterna', '#fff0c4', '#17151a', 1], ['Constelação', '#142452', '#fff8e6', 2],
+  // 01/01/2027 (dono, com prints: "é essa a direção que quero"): o objeto inteiro é o balão. 5º valor = cor da hora
+  ['Gato comprido', '#2b2930', '#f8f1e4', 2, '#f0c452'], ['Javali', '#5a3118', '#fff4e2', 2, '#ffcf8c'], ['Ataúde', '#8d0a20', '#fff1ee', 2, '#ffc6bf'], ['Lua e corvo', '#f1eeea', '#1d2231', 1, '#46608a'], ['Página rasgada', '#ffffff', '#141318', 1, '#b01c2a'], ['Carta lacrada', '#efdcb9', '#2c1e15', 1, '#7c1c2a'], ['Ouro e serpente', '#04200f', '#fdecd2', 2, '#eec061'], ['Cortina', '#780d22', '#fff2e4', 2, '#ffcf78']];
 const GBL = (() => {
   // forma, linha de fora, linha clara, fundo no tema claro, desenho de dentro
   const R = [
@@ -607,8 +609,38 @@ const GBL = (() => {
       if (espia) for (const g of [.36, .56]) { const X = onde[0] + onde[2] * g; x.fillStyle = '#2b2350'; x.fillRect(X, solo - 1.5, 4.5, 2.5); x.fillRect(X, solo + 1, 1.2, 1.6); x.fillRect(X + 3.3, solo + 1, 1.2, 1.6) } }
     return Object.assign(new Set(Object.keys(D).map(Number)), { acende, assenta, bicho });
   })();
+  /* o objeto inteiro é o balão (dono, 01/01/2027, com prints). Duas artes por peça: a larga (até três linhas), com as pontas pintadas na altura toda,
+     e a alta (mensagem comprida). O trecho liso se repete sem emenda; a parte pintada não estica. Medidas em pontos da imagem, feitas por corta.py:
+     larga: caixa (esquerda, cima, direita, baixo), trecho que repete na largura, faixas que crescem na ponta esquerda e na direita
+     alta: caixa, trecho que repete na largura, trecho que repete na altura, tamanho na tela */
+  const LARGA = {75: [38.5, 88.2, 1033.2, 253.4, 383, 727, [[115.5, 212.1]], [[233.8, 251.3]]], 76: [45.5, 70.7, 1043.0, 259.7, 329, 679, [[144.2, 240.8]], [[208.6, 252.0]]], 77: [49.7, 4.2, 1041.6, 257.6, 401, 719, [[155.4, 221.9]], [[20.3, 117.6]]], 78: [44.1, 7.0, 1033.2, 272.3, 385, 586, [[123.2, 219.8]], [[20.3, 74.2]]], 79: [112.2, 35.7, 1690.6, 237.2, 568, 1110, [[114.8, 182.8]], [[39.9, 58.6], [218.4, 229.5]]], 80: [44.1, 8.4, 1043.7, 265.3, 399, 750, [[203.7, 251.3]], [[16.1, 37.8]]], 81: [103.7, 43.4, 1691.5, 272.0, 395, 1356, [[151.3, 162.3], [232.9, 245.7]], [[106.2, 134.3], [189.5, 203.2]]], 82: [56.7, 7.7, 1029.0, 251.3, 341, 710, [[47.6, 107.1], [123.9, 156.1]], [[11.2, 26.6], [204.4, 237.3]]]},
+    ALTA = {75: [1.6, 40.0, 850.4, 743.2, 318, 553, 294, 571, 0.3401], 76: [5.6, 12.8, 582.4, 741.6, 170, 373, 310, 563, 0.3239], 77: [93.6, 0.8, 1199.2, 577.6, 382, 759, 238, 368, 0.2348], 78: [59.2, 0.8, 1133.6, 571.2, 314, 845, 190, 288, 0.2267], 79: [75.2, 20.8, 560.8, 736.8, 223, 390, 211, 569, 0.2753], 80: [60.0, 9.6, 584.8, 716.8, 262, 382, 197, 467, 0.2348], 81: [74.4, 28.0, 556.8, 548.0, 262, 358, 260, 422, 0.2915], 82: [71.2, 8.8, 587.2, 750.4, 244, 417, 359, 624, 0.2753]},
+    BICO = {75: [0.0, 43.4, 28.0, 43.6], 76: [0.0, 77.3, 0.0, 90.0], 77: [0.0, 94.5, 0.0, 186.0], 78: [0.0, 69.6, 0.8, 88.4], 79: [0.0, 97.8, 0.0, 104.4], 80: [0.0, 83.3, 0.0, 87.6], 81: [0.0, 92.2, 0.0, 115.2], 82: [0.0, 69.3, 0.0, 105.6]}, MO = [26, 42, 18, 26], ESTICA = new Set([75, 76, 77, 78, 82]); let PO = null;
+  const faixa = (y, F) => { let p = y; for (const [a, b, g] of F) if (y > a) p += g * Math.min(1, (y - a) / (b - a)); return p };
+  function objeto(x, k, esc, dn) {
+    const c = x.canvas, [ml, mt, mr, mb] = c._obj ? MO : M, alta = c._alta || c.height / esc - mt - mb > (ESTICA.has(k) ? 92 : 66), i = im('ob-' + k, alta ? 't' : ''), q = Math.round;
+    x._bal = [k, c.width, c.height] + ''; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
+    if (!i.pronta) { if (!dn) { const eh = x._bal; i.vez.then(v => v && x._bal === eh && pinta(x, k, 0, esc, 1)) } return }
+    const iw = i.naturalWidth, ih = i.naturalHeight, l = ml * esc, t = mt * esc, r = c.width - mr * esc, b = c.height - mb * esc;
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    // um pedaço da arte, repetido quantas vezes couber no tamanho certo
+    const peca = (g, sx, sy, sw, sh, X, Y, X2, Y2, s, rx, ry) => { const nx = rx ? Math.max(1, q((X2 - X) / (sw * s * rx))) : 1, ny = ry ? Math.max(1, q((Y2 - Y) / (sh * s))) : 1; for (let a = 0; a < nx; a++) for (let o = 0; o < ny; o++) { const u = q(X + (X2 - X) * a / nx), v = q(Y + (Y2 - Y) * o / ny); g.drawImage(i, sx, sy, sw, sh, u, v, q(X + (X2 - X) * (a + 1) / nx) - u, q(Y + (Y2 - Y) * (o + 1) / ny) - v) } };
+    if (alta) {
+      const [e, cm, d, bx, x0, x1, y0, y1, z] = ALTA[k], fixo = y0 - cm + bx - y1, [, , px, py] = BICO[k], aneis = k === 81 ? Math.max(0, q(((b - t) / (z * esc) - fixo) / (y1 - y0))) : 1,   // a serpente entra por anéis inteiros
+        s = k === 81 ? Math.min((b - t) / (fixo + aneis * (y1 - y0)), (r - l) / (x0 - e + d - x1 + 8)) : Math.min(z * esc, (b - t) / (fixo + 8), (r - l) / (x0 - e + d - x1 + 8)), X = [0, x0, x1, iw], Y = [0, y0, y1, ih], U = [l - e * s, l + (x0 - e) * s, r - (d - x1) * s, r + (iw - d) * s].map(q), V = [t - cm * s, t + (y0 - cm) * s, b - (bx - y1) * s, b + (ih - bx) * s].map(q);
+      c._bico = [(e - px) * s / esc, ((Math.min(py, y0) - cm) * s + Math.max(0, py - y0) / (y1 - y0) * (V[2] - V[1])) / esc]; for (let a = 0; a < 3; a++) for (let o = 0; o < 3; o++) if (o !== 1 || aneis) peca(x, X[a], Y[o], X[a + 1] - X[a], Y[o + 1] - Y[o], U[a], V[o], U[a + 1], V[o + 1], s, a !== 1 || k < 79 || (k === 82 && o < 2) ? 0 : 1, o === 1 && k > 78 && k < 82); return
+    }
+    const [e, cm, d, bx, x0, x1, FE, FD] = LARGA[k], H = bx - cm, s = Math.min((b - t) / H, (k < 77 ? 62 : 54) * esc / H, (r - l) / (x0 - e + d - x1 + 30)), sobra = b - t - H * s, X0 = l + (x0 - e) * s, X1 = r - (d - x1) * s, pe = 30, [px, py] = BICO[k], tf = FE.reduce((a, [p, f]) => a + f - p, 0); c._bico = [(e - px) * s / esc, (faixa((py - cm) * s, FE.map(([p, f]) => [(p - cm) * s, (f - cm) * s, sobra * (f - p) / tf]))) / esc];
+    // uma coluna da arte: o que é pintado fica no tamanho certo, as faixas lisas crescem
+    const col = (g, sx, sw, dx, dw, F, rx) => { const tot = F.reduce((a, [p, f]) => a + f - p, 0), y = [0], Y = [t - cm * s]; let soma = 0; for (const [p, f] of F) { y.push(p, f); Y.push(t + (p - cm) * s + soma); soma += sobra * (f - p) / tot; Y.push(t + (f - cm) * s + soma) } y.push(ih); Y.push(t + (ih - cm) * s + sobra); for (let j = 0; j < y.length - 1; j++) peca(g, sx, y[j], sw, y[j + 1] - y[j], dx, q(Y[j]), dx + dw, q(Y[j + 1]), s, rx, 0) };
+    col(x, x0, x1 - x0, q(X0), q(X1) - q(X0), [[cm + H * .3, cm + H * .7]], 1);
+    // as pontas entram por cima do meio com a beirada desfeita, sem emenda
+    const ponta = (sx, sw, dx, dw, F, lado) => { PO = tela(PO, c.width, c.height); PO.imageSmoothingQuality = 'high'; col(PO, sx, sw, dx, dw, F); PO.globalCompositeOperation = 'destination-in'; const z = pe * s, g = lado ? PO.createLinearGradient(dx, 0, dx + z, 0) : PO.createLinearGradient(dx + dw - z, 0, dx + dw, 0); g.addColorStop(lado ? 0 : 1, 'rgba(0,0,0,0)'); g.addColorStop(lado ? 1 : 0, '#000'); PO.fillStyle = g; PO.fillRect(0, 0, c.width, c.height); PO.globalCompositeOperation = 'source-over'; x.drawImage(PO.canvas, 0, 0) };
+    ponta(0, x0 + pe, l - e * s, (x0 + pe) * s, FE, 0); ponta(x1 - pe, iw - x1 + pe, r - (d - x1 + pe) * s, (iw - x1 + pe) * s, FD, 1);
+  }
   /* desenha já e, quando o personagem termina de chegar, desenha de novo sozinho */
   function pinta(x, k, t, esc, dn, dia = document.documentElement.classList.contains('claro')) {
+    if (LARGA[k]) return objeto(x, k, esc, dn);
     if (NOVO[k]) { const c = x.canvas; x._bal = [k, c.width, c.height, dia] + ''; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.setTransform(esc, 0, 0, esc, 0, 0); return NOVO[k](x, M[0], M[1], c.width / esc - M[2], c.height / esc - M[3], t % 4.8, dia, esc) }
     if (VIVOS[k]) return vivo(x, k, t % 4.8, esc, dn, dia); if (INT[k]) return inteiro(x, k, t, esc, dn, dia); if (!R[k - ANTIGOS]) return; const c = x.canvas, cl = dia, [f, cor, luz, fundo, de] = R[k - ANTIGOS], px = f === 'pixel', W = c.width / esc, H = c.height / esc, [ML, MT, MR, MB] = M, l = ML, tp = MT, r = W - MR, b = H - MB, p = forma(f, l, tp, r, b);
     x._bal = [k, c.width, c.height, cl] + ''; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.setTransform(esc, 0, 0, esc, 0, 0); x.lineJoin = px ? 'miter' : 'round'; x.lineCap = px ? 'butt' : 'round';
@@ -621,6 +653,7 @@ const GBL = (() => {
   }
   pinta.alto = k => k >= 0;   // quem tem figura saindo por cima da borda pede mais folga
   pinta.regua = REGUA; pinta.vivo = k => REGUA.has(k) ? k === 9 || k === 15 || k === 73 || k === 74 : k === 60 || !!VIVOS[k];   // os que se mexem
-  pinta.espera = k => NOVO[k] || !INT[k] ? Promise.resolve(1) : typeof VIVOS[k] === 'string' ? Promise.all([im(MOLD(k), '').vez, im(VIVOS[k], '').vez]).then(l => l.every(Boolean)) : k === 42 ? Promise.all([im(MOLD(42), '').vez, im('halo', '').vez]).then(l => l.every(Boolean)) : im(MOLD(k), '').vez;   // o chat só tira o balão comum quando o desenho chegou
+  pinta.objeto = k => !!LARGA[k];
+  pinta.espera = k => LARGA[k] ? Promise.all([im('ob-' + k, '').vez, im('ob-' + k, 't').vez]).then(v => v.every(Boolean)) : NOVO[k] || !INT[k] ? Promise.resolve(1) : typeof VIVOS[k] === 'string' ? Promise.all([im(MOLD(k), '').vez, im(VIVOS[k], '').vez]).then(l => l.every(Boolean)) : k === 42 ? Promise.all([im(MOLD(42), '').vez, im('halo', '').vez]).then(l => l.every(Boolean)) : im(MOLD(k), '').vez;   // o chat só tira o balão comum quando o desenho chegou
   return pinta;
 })();
