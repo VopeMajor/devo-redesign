@@ -93,7 +93,7 @@
   <header class="cab"><h2 id="clProxT">Próximos eventos</h2><span class="num">${proximos.length}</span></header>
   ${proximos.length ? `<ul class="evs">${proximos.map(e => `<li class="${e.enf}${e.ck ? ' especial' : ''}"><button type="button" data-vai="${e.ini.getFullYear()}-${e.ini.getMonth()}-${e.ini.getDate()}">
     <span class="arte">${ARTE(e) ? `<img src="${ARTE(e)}" alt="" width="52" height="52" loading="lazy" decoding="async">` : ''}<b>${e.ini.getDate()}</b><small>${MES3[e.ini.getMonth()]}</small></span>
-    <span class="txt"><small>${curta(e.ini, e.fim)}${e.ck ? ` · <em class="enf ck">Check-in</em>${e.enf !== 'normal' ? `<span class="so-leitor">, ${ROT[e.enf]}</span>` : ''}` : ''}${e.enf !== 'normal' && !e.ck ? ` · <em class="enf">${ROTC[e.enf]}<span class="so-leitor"> (${ROT[e.enf]})</span></em>` : ''}${e.ck && dias(HOJE, e.ini) <= 0 ? '' : ` · <span class="qd">${quando(e.ini, e.fim)}</span>`}</small><strong>${e.titulo}</strong><span class="desc">${e.desc}</span></span>
+    <span class="txt"><small>${curta(e.ini, e.fim)}${e.ck ? ` · <em class="enf ck">Check-in</em>${e.enf !== 'normal' ? `<span class="so-leitor">, ${ROT[e.enf]}</span>` : ''}` : ''}${e.enf !== 'normal' && !e.ck ? ` · <em class="enf">${ROTC[e.enf]}<span class="so-leitor"> (${ROT[e.enf]})</span></em>` : ''}${e.ck && dias(HOJE, e.ini) <= 0 ? '' : `<i class="pt"> · </i><span class="qd">${quando(e.ini, e.fim)}</span>`}</small><strong>${e.titulo}</strong><span class="desc">${e.desc}</span></span>
     
   </button></li>`).join('')}${proximos.length > 5 ? `<li class="mais">e mais ${proximos.length - 5} · veja no Mês</li>` : ''}</ul><p class="rodape">Toque para ver no mês</p>` : '<p class="vazio">Nada programado por enquanto. A Companhia avisa quando houver.</p>'}
 </section>`;
@@ -155,6 +155,8 @@
         else return;
         e.preventDefault(); if (!dentro(v)) { SOM.tocar('erro', .3); return }
         sel = v; if (v.getMonth() !== mes.getMonth() || v.getFullYear() !== mes.getFullYear()) troca(v > mes ? 1 : -1); else pintaMes(); foca(v) });
+      /* o ponto que separa a contagem some quando ela desce para a linha de baixo */
+      const evs = el.querySelector('.evs'); if (evs) new ResizeObserver(() => evs.querySelectorAll('.qd').forEach(q => { const p = q.previousElementSibling; p.classList.remove('so'); p.classList.toggle('so', q.getClientRects()[0].top > p.parentElement.getBoundingClientRect().top + 8) })).observe(evs);
       el.querySelector('.evs')?.addEventListener('click', e => { const b = e.target.closest('[data-vai]'); if (!b) return; const [a, m, di] = b.dataset.vai.split('-').map(Number); sel = new Date(a, m, di); const alvo = new Date(a, m, 1), n = (alvo.getFullYear() - mes.getFullYear()) * 12 + alvo.getMonth() - mes.getMonth(); if (n) { SOM.tocar('troca', .5); troca(n, false, true) } else { SOM.tocar('toque', .6); pintaMes() } PG.vai?.(0); el.querySelector(`.c[data-d="${b.dataset.vai}"]`)?.focus({ preventScroll: true }) });
 
       // ---------- check-in ----------
