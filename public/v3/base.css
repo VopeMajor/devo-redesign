@@ -327,3 +327,5 @@ html[data-tema="claro"] .bt.sim:is(:disabled,[aria-disabled="true"]){box-shadow:
 /* as abas ficam na mesma altura em todas as telas do celular */
 @media (max-width:760px) and (min-height:701px) and (orientation:portrait){.tela.tela.com-paginas{padding-top:8px}}
 .toast .tx-f{min-width:28px;min-height:28px;margin:-4px -8px -4px 2px;padding:0;border:0;background:none;color:var(--texto2);font-size:20px;line-height:1;cursor:pointer}
+/* celular: nome, barra e Tempo cabem na mesma altura do retrato e dos botões, sem encostar no topo */
+@media (max-width:760px){.eu .nome{line-height:1}.tempo{margin-top:5px;height:13px}.tempo-txt{margin-top:5px;line-height:1;align-items:baseline}}
