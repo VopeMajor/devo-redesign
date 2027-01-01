@@ -2,7 +2,7 @@ import 'server-only'
 import { createHmac } from 'node:crypto'
 import type { PoolClient } from 'pg'
 import { pool } from '@/lib/db'
-import { KIT_INICIAL, ORIGEM_KIT, semKitAntigo, trocaveisPor } from './cards'
+import { KIT_INICIAL, ORIGEM_KIT, semKitAntigo, cartaDaMesa } from './cards'
 import { uidsNaConfeccao } from './casa-server'
 import { uidsTransferidos } from './corporacoes-server'
 import { RecordError } from './errors'
@@ -82,12 +82,13 @@ export async function gravaSave(playerId: string, data: SaveData) {
  * A carta que o negociante traz para esta carta, hoje. Sai de uma conta com a chave do servidor: o aparelho não escolhe nem
  * sorteia de novo entrando e saindo da sala. Muda a cada dia.
  */
-function daMesa(playerId: string, uid: string, cardId: string, dia: number) {
-  const podem = trocaveisPor(cardId)
-  if (!podem.length) return null
-  const n = createHmac('sha256', process.env.BETTER_AUTH_SECRET ?? 'devo').update(`troca:${playerId}:${uid}:${dia}`).digest().readUInt32BE(0)
-  return podem[n % podem.length].id
+function daMesa(playerId: string, minha: Pick<OwnedCard, 'uid' | 'cardId' | 'origin' | 'acquiredAt'>, dia: number) {
+  const h = createHmac('sha256', process.env.BETTER_AUTH_SECRET ?? 'devo').update(`troca:${playerId}:${minha.uid}:${dia}`).digest()
+  // a que veio de uma troca neste mesmo dia não sobe de raridade outra vez
+  const veioHoje = minha.origin === ORIGEM_TROCA && Math.floor(Number(minha.acquiredAt) / DIA_MS) >= dia
+  return cartaDaMesa(minha.cardId, h.readUInt32BE(0) / 2 ** 32, h.readUInt32BE(4) / 2 ** 32, !veioHoje)?.id ?? null
 }
+const ORIGEM_TROCA = 'Sala de Trocas'
 const DIA_MS = 86_400_000
 const hoje = () => Math.floor(Date.now() / DIA_MS)
 /** Só logo depois da virada a carta de ontem ainda pode estar na mesa; fora disso, aceitá-la deixaria escolher entre duas. */
@@ -95,10 +96,10 @@ const VIRADA_MS = 15 * 60_000
 
 /** O negociante sentou: a carta que ele põe virada na mesa. */
 export async function ofertaDaTroca(playerId: string, uid: string): Promise<string> {
-  const [s] = await run<{ id: string | null }>(pool, "SELECT x->>'cardId' AS id FROM player_saves, jsonb_array_elements(data->'inventory') x WHERE player_id = $1 AND x->>'uid' = $2 LIMIT 1", [playerId, uid])
-  if (!s?.id) throw new RecordError('Esta carta não está mais com você.', 409)
-  const id = daMesa(playerId, uid, s.id, hoje())
-  if (!id) throw new RecordError('Não existe outra carta desta raridade para trocar.', 409)
+  const [s] = await run<{ carta: OwnedCard | null }>(pool, "SELECT x AS carta FROM player_saves, jsonb_array_elements(data->'inventory') x WHERE player_id = $1 AND x->>'uid' = $2 LIMIT 1", [playerId, uid])
+  if (!s?.carta?.cardId) throw new RecordError('Esta carta não está mais com você.', 409)
+  const id = daMesa(playerId, s.carta, hoje())
+  if (!id) throw new RecordError('Esta carta não pode ser trocada.', 409)
   return id
 }
 
@@ -117,15 +118,15 @@ export async function fechaTroca(playerId: string, input: { uid?: unknown; dele?
     const inv = Array.isArray(s?.inv) ? s.inv : []
     const minha = inv.find((x) => x.uid === uid)
     if (!minha) throw new RecordError('Esta carta não está mais com você.', 409)
-    const naMesa = [hoje(), ...(Date.now() % DIA_MS < VIRADA_MS ? [hoje() - 1] : [])].map((d) => daMesa(playerId, uid, minha.cardId, d))
+    const naMesa = [hoje(), ...(Date.now() % DIA_MS < VIRADA_MS ? [hoje() - 1] : [])].map((d) => daMesa(playerId, minha, d))
     const cardId = naMesa.find((x) => x === input.dele) ?? naMesa[0]
-    if (!cardId) throw new RecordError('Não existe outra carta desta raridade para trocar.', 409)
+    if (!cardId) throw new RecordError('Esta carta não pode ser trocada.', 409)
     const [d] = await run<{ id: string; created_at: Date }>(
       c,
       'INSERT INTO card_deliveries (player_id, card_id, origin, ref, idem_key, claimed_at) VALUES ($1, $2, $3, $4, $5, now()) RETURNING id, created_at',
-      [playerId, cardId, 'Sala de Trocas', refTroca(uid), idem],
+      [playerId, cardId, ORIGEM_TROCA, refTroca(uid), idem],
     )
-    const nova: OwnedCard = { uid: `dlv-${d.id}`, cardId, origin: 'Sala de Trocas', acquiredAt: d.created_at.getTime() }
+    const nova: OwnedCard = { uid: `dlv-${d.id}`, cardId, origin: ORIGEM_TROCA, acquiredAt: d.created_at.getTime() }
     await run(
       c,
       `UPDATE player_saves SET data = data || jsonb_build_object('inventory', $2::jsonb, 'tradesCompleted', coalesce((data->>'tradesCompleted')::int, 0) + 1), updated_at = now() WHERE player_id = $1`,

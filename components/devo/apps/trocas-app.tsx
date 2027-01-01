@@ -337,7 +337,7 @@ function DoorArt({ status, className }: { status: Room['status']; className?: st
 }
 
 type HouseRule = 'raridade' | 'oculta' | 'chat' | 'revela'
-const HOUSE_SIGILS: HouseRule[] = ['raridade', 'oculta', 'chat', 'revela']
+const HOUSE_SIGILS: HouseRule[] = ['oculta', 'chat', 'revela']
 
 /** Sigilos da regra da casa (traço fino, família dos glifos do kit), um por passo do Rato. */
 function HouseSigil({ rule, className }: { rule: HouseRule; className?: string }) {
@@ -500,7 +500,7 @@ function HouseRuleBanner({ expanded }: { expanded: boolean }) {
   return (
     <div
       role="note"
-      aria-label="Regra da casa: mesma raridade, às cegas até a revelação"
+      aria-label="Regra da casa: às cegas até a revelação"
       className="relative isolate animate-dv-cut-in overflow-hidden border border-dv-line-strong bg-[linear-gradient(100deg,rgba(44,44,49,0.95),rgba(21,21,23,0.92)_55%,rgb(var(--dv-ink-rgb)/0.9))] [animation-delay:120ms]"
     >
       <div className="flex items-stretch">
@@ -513,7 +513,6 @@ function HouseRuleBanner({ expanded }: { expanded: boolean }) {
         <div className="min-w-0 py-2.5 pl-3 pr-4">
           <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-dv-text-3">Regra da casa</p>
           <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
-            <span className="font-display text-[16px] font-semibold uppercase tracking-[0.12em] text-dv-text">Mesma raridade</span>
             <span className="font-body text-[14px] italic text-dv-text-2 [word-spacing:0.08em]">Às cegas até a revelação.</span>
           </p>
         </div>
@@ -537,7 +536,7 @@ function TradeTable({ trade }: { trade: TradeSession }) {
   const revealing = trade.stage === 'revealing'
   const revealed = revealing || trade.stage === 'done'
   const partnerLeft = trade.endReason === 'partner-left'
-  // A raridade é a mesma nas duas (garantida); só a carta do outro fica oculta até a revelação.
+  // A carta do outro fica oculta, com a raridade dela, até a revelação.
   const myRarity = trade.myCard ? RARITY_META[getCard(trade.myCard.cardId).rarity] : null
   const theirRarity = trade.partnerCardId && revealed && !partnerLeft ? RARITY_META[getCard(trade.partnerCardId).rarity] : null
 
@@ -600,7 +599,7 @@ function TradeTable({ trade }: { trade: TradeSession }) {
             !revealed ? (
               <span className="flex items-center gap-2 text-dv-text-2">
                 <RarityMark color={myRarity.color} />
-                <span className="text-dv-text">{myRarity.label}</span> · garantida nas duas
+                Sua: <span className="text-dv-text">{myRarity.label}</span>
               </span>
             ) : (
               <span className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-dv-text-3">
@@ -616,8 +615,8 @@ function TradeTable({ trade }: { trade: TradeSession }) {
             )
           ) : (
             <span className="flex items-center gap-2 text-dv-text-3">
-              <HouseSigil rule="raridade" className="size-4" />
-              Mesma raridade nas duas
+              <HouseSigil rule="oculta" className="size-4" />
+              Às cegas
             </span>
           )}
         </div>

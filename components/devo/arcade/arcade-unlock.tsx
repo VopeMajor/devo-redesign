@@ -6,18 +6,16 @@ import { EmblemJogos } from '../kit/emblems'
 import { Stamp } from '../kit/stamp'
 import { useDevo } from '../state/devo-store'
 
-const INITIAL_APPS = ['pulso', 'mensagens', 'cartas', 'trocas', 'ajustes'] as const
-
-/** Libera a Sala de Jogos quando o jogador já abriu todos os apps iniciais e mostra a revelação. `propria`: o v3 desenha a dele. */
+/** Libera a Sala de Jogos quando o jogador já entrou na Sala de Trocas e passou pela aula da Coruja (as duas coisas; dono, 01/01/2027) e mostra a revelação. `propria`: o v3 desenha a dele. */
 export function ArcadeUnlock({ propria = false }: { propria?: boolean }) {
   const { state, dispatch } = useDevo()
-  const seenAll = INITIAL_APPS.every((id) => state.seenApps.includes(id))
+  const pronto = state.seenApps.includes('trocas') && state.owlMet
 
   useEffect(() => {
-    if (state.arcadeUnlocked || !seenAll) return
+    if (state.arcadeUnlocked || !pronto) return
     const t = window.setTimeout(() => dispatch({ type: 'UNLOCK_ARCADE' }), 1200)
     return () => window.clearTimeout(t)
-  }, [seenAll, state.arcadeUnlocked, dispatch])
+  }, [pronto, state.arcadeUnlocked, dispatch])
 
   useEffect(() => {
     if (!state.arcadeReveal || propria) return

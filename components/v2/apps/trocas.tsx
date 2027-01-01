@@ -217,7 +217,7 @@ function Sala({ trade }: { trade: TradeSession }) {
           </div>
         </div>
         <p className="t-regra">
-          <b>Mesma raridade.</b> Às cegas até a revelação.
+          Às cegas até a revelação.
           {minhaRar && !revelou ? ` Esta mesa: ${minhaRar.label}.` : ''}
         </p>
         <div className={'t-mesa fundo' + (e === 'placing' ? ' vazia' : fim ? ' grande' : '') + (e === 'revealing' ? ' revela' : '')}>

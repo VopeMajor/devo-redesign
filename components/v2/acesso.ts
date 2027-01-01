@@ -19,7 +19,7 @@ export function useTravaDe() {
   )
 }
 
-/** Abrir um sistema conta para o progresso: o Galo visita quem explora e os 5 apps iniciais revelam a Sala de Jogos. */
+/** Abrir um sistema conta para o progresso: o Galo visita quem explora e entrar na Sala de Trocas é metade do que revela a Sala de Jogos. */
 export function useMarcaVisto() {
   const { dispatch } = useDevo()
   return useCallback(

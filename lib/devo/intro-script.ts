@@ -38,7 +38,7 @@ export const INTRO_SCRIPT: DialogueLine[] = [
   { speaker: 'rato', expression: 'malicia', text: 'Existe apenas um pequeno detalhe… você não sabe o que está recebendo. Interessante, não? Então sente-se, {nome}. O Rato explica.' },
   { speaker: 'rato', expression: 'apresenta', step: '1. Escolha uma sala', visual: 'rooms', text: 'Primeiro, procure uma sala de troca disponível. Duas negociações no mesmo lugar seria uma tremenda confusão. Escolha uma sala livre e entre. Simples assim.' },
   { speaker: 'rato', expression: 'sorriso', step: '2. Coloque sua carta', visual: 'slot', text: 'Dentro da sala há dois espaços. Um deles é o SEU ESPAÇO. Coloque nele a carta que deseja oferecer. E você não poderá escolher o que o outro vai colocar.' },
-  { speaker: 'rato', expression: 'trama', step: '3. A oferta misteriosa', visual: 'clock', text: 'Agora espere. Alguém vai entrar do outro lado da mesa. A carta dele terá a mesma raridade que a sua. Fora isso… surpresa.' },
+  { speaker: 'rato', expression: 'trama', step: '3. A oferta misteriosa', visual: 'clock', text: 'Agora espere. Alguém vai entrar do outro lado da mesa. Fora isso… surpresa.' },
   { speaker: 'rato', expression: 'desdem', visual: 'hidden', text: 'Você não saberá qual carta foi oferecida. Ele também não saberá a sua. Onde estaria a graça se todos soubessem o que estão recebendo?' },
   { speaker: 'rato', expression: 'segredo', visual: 'chat', text: 'Enquanto isso, usem o chat da sala para negociar, convencer… ou mentir. Uma dica do Rato: não confie muito em promessas.' },
   { speaker: 'rato', expression: 'confiante', step: '4. Aceite… se tiver coragem!', visual: 'accept', text: 'Depois de conversarem, os dois decidem. Se ambos aceitarem, as cartas são finalmente reveladas.' },

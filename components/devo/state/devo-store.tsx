@@ -42,7 +42,7 @@ export type DevoState = {
   trade: TradeSession | null
   tradesCompleted: number
   arcadeUnlocked: boolean
-  /** Apps iniciais já visitados — ao ver todos, a Sala de Jogos é revelada. */
+  /** Apps iniciais já visitados. A Sala de Jogos pede 'trocas' aqui e a aula da Coruja (`owlMet`). */
   seenApps: AppId[]
   arcadeReveal: boolean
   /** A Coruja já se apresentou no app de Cartas. */

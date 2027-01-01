@@ -575,3 +575,14 @@ html .t-trocas .porta.porta:focus-visible .folha{box-shadow:none}
 /* notebook: as duas fileiras de portas cabem inteiras, com os letreiros longe da moldura */
 @media (min-width:761px) and (min-height:600px) and (max-height:820px){.t-trocas .corredor .portas{margin-top:12px;row-gap:10px}.t-trocas .corredor .porta{gap:7px}.t-trocas .corredor .folha{max-width:min(106px,calc((100vh - 556px)*.366))}}
 @media (max-width:760px){.t-trocas .botoes:has(#trVolta){padding-inline:6px}.t-trocas #trVolta{max-width:100%;min-width:0;margin-inline:0}}
+/* o corredor ocupa a tela sozinho: a ala inteira de portas numa fila (sem o painel de regras, a pedido do dono) */
+.t-trocas:has(>.corredor){grid-template-columns:minmax(0,1fr)}
+@media (min-width:761px){.t-trocas:has(>.corredor){max-width:860px}.t-trocas>.corredor .dica-c{margin-top:18px}}
+@media (min-width:1100px){.t-trocas:has(>.corredor){max-width:1180px}
+  .t-trocas>.corredor{display:flex;flex-direction:column}.t-trocas>.corredor>.corpo{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .t-trocas>.corredor .topo-c,.t-trocas>.corredor .dica-c{flex:none}
+  .t-trocas .corredor .portas.portas,.t-trocas .corredor:has(.aviso-tr) .portas.portas{grid-template-columns:repeat(8,minmax(0,1fr));gap:0 16px;margin:clamp(16px,4.5vh,44px) 26px clamp(12px,3.4vh,34px)}
+  .t-trocas .corredor .portas .porta .folha{max-width:min(132px,calc((100vh - 400px)*.42))}}
+@media (max-width:760px) and (min-height:701px){.t-trocas .corredor .portas .folha{width:100%;max-width:72px}.t-trocas .corredor .portas.portas{row-gap:16px;margin-top:10px}}
+@media (max-width:760px) and (max-height:700px){.t-trocas .corredor .portas .porta .folha{width:60px;max-width:60px}}
+@media (min-width:761px) and (max-width:1099px) and (min-height:600px){.t-trocas>.corredor .portas .porta .folha{max-width:min(104px,calc((100vh - 450px)*.34))}}

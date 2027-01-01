@@ -2,9 +2,13 @@
 // Bênçãos e Maldições do altar valem (lib/devo/save-server.ts, ritos-server.ts).
 // Uso: DATABASE_URL=... DEVO_URL=http://localhost:3000 node scripts/dev/save-test.mjs
 import { acerta, amigoDeHoje, chanceComRitos, janelas, sobram, vezesDoVoto } from '../../lib/devo/ritos.ts'
+import { registerHooks } from 'node:module'
 import { randomUUID } from 'node:crypto'
 import pg from 'pg'
 
+// cards.ts importa sem a extensão, como o Next permite; aqui ela é completada
+registerHooks({ resolve: (e, c, n) => n(/^\.\.?\//.test(e) && !/\.\w+$/.test(e) ? `${e}.ts` : e, c) })
+const { ALL_RARITIES, CARDS, RARITY_META, cartaDaMesa, vaiAMesa } = await import('../../lib/devo/cards.ts')
 const BASE = process.env.DEVO_URL ?? 'http://localhost:3000'
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL })
 
@@ -158,11 +162,26 @@ await test('conta sem save: a entrega e as horas esperam', async () => {
   await q('INSERT INTO player_saves (player_id, data) VALUES ($1, $2)', [k.id, JSON.stringify({ ...antes, welcomed: true })])
   eq([(await k.post('/api/eu', { action: 'tempo.resgatar' })).json.timeDeltaMs, (await k.post('/api/eu', { action: 'cartas.resgatar' })).json.cartas.length], [H, 1], 'chegam depois')
 })
-await test('troca: sai uma, entra uma da mesma raridade, uma vez só', async () => {
+const ordem = (id) => RARITY_META[CARDS.find((c) => c.id === id).rarity].order
+await test('Sala de Trocas: a raridade do outro lado não é garantida, e a que veio de uma troca hoje não sobe de novo', async () => {
+  // a conta: 70% igual, 22% uma abaixo, 7% uma acima, 1% duas acima; sem raridade abaixo, fica a própria
+  const passo = (a, sobe) => ordem(cartaDaMesa('xadrez_bispo', a, 0.5, sobe).id) - ordem('xadrez_bispo')
+  eq([0, 0.69, 0.71, 0.91, 0.93, 0.98].map((a) => passo(a, true)), [0, 0, -1, -1, 1, 1], 'degraus'); eq([0.93, 0.995].map((a) => passo(a, false)), [0, 0], 'a de hoje não sobe')
+  eq(ordem(cartaDaMesa('escudo', 0.8, 0.5).id), 0, 'comum não desce')
+  for (const c of CARDS) for (const a of [0, 0.75, 0.95, 0.995]) { const x = cartaDaMesa(c.id, a, 0.99); assert(x ? !RARITY_META[x.rarity].secreta && vaiAMesa(c.id) : !vaiAMesa(c.id), `${c.id} ${a}`) }
+  assert(ALL_RARITIES.length > 4, 'raridades')
+  // no servidor: 60 cartas novas variam de raridade; 60 vindas de troca hoje nunca sobem
+  const antes = await inv(j.id), poe = (l) => q("UPDATE player_saves SET data = jsonb_set(data, '{inventory}', $2::jsonb) WHERE player_id = $1", [j.id, JSON.stringify(l)])
+  const oferece = async (origem, em, p) => { const l = Array.from({ length: 60 }, (_, n) => ({ ...carta(`${p}${n}-${sfx}`, 'xadrez_bispo', origem), acquiredAt: em })); await poe(l); return (await Promise.all(l.map((c) => j.get(`/api/trocas?uid=${c.uid}`)))).map((r) => ordem(r.json.dele) - ordem('xadrez_bispo')) }
+  const livres = await oferece('Teste', 1, 'lv'), deHoje = await oferece('Sala de Trocas', Date.now(), 'hj'); await poe(antes)
+  assert(livres.some((d) => d !== 0), 'raridades variam'); assert(deHoje.every((d) => d <= 0), `subiu: ${deHoje}`)
+})
+await test('troca: sai uma, entra a da mesa, uma vez só', async () => {
   const minha = (await inv(j.id)).find((c) => c.cardId === 'xadrez_bispo').uid
   eq((await j.post('/api/trocas', { uid: 'nao-tenho', dele: 'xadrez_rainha' })).status, 409, 'carta que não tenho')
-  const pede = () => j.post('/api/trocas', { uid: minha, dele: 'xadrez_rainha' }), [a, b] = await Promise.all([pede(), pede()]); ok200(a, 'troca'); ok200(b, 'repetida'); eq(a.json.carta.uid, b.json.carta.uid, 'a mesma carta')
-  const i = await inv(j.id); eq([i.length, i.some((c) => c.uid === minha), i.some((c) => c.uid === a.json.carta.uid)], [2, false, true], 'no save'); assert(a.json.carta.cardId !== 'xadrez_rainha', 'não vale pedir outra raridade')
+  const mesa = (await j.get(`/api/trocas?uid=${minha}`)).json.dele, pedida = mesa === 'xadrez_rainha' ? 'xadrez_torre' : 'xadrez_rainha'
+  const pede = () => j.post('/api/trocas', { uid: minha, dele: pedida }), [a, b] = await Promise.all([pede(), pede()]); ok200(a, 'troca'); ok200(b, 'repetida'); eq(a.json.carta.uid, b.json.carta.uid, 'a mesma carta')
+  const i = await inv(j.id); eq([i.length, i.some((c) => c.uid === minha), i.some((c) => c.uid === a.json.carta.uid)], [2, false, true], 'no save'); if (Date.now() % (24 * H) > 16 * 60_000) eq(a.json.carta.cardId, mesa, 'veio a da mesa, não a pedida')
   eq((await q("SELECT data->>'tradesCompleted' AS n FROM player_saves WHERE player_id = $1", [j.id]))[0].n, '1', 'conta')
   ok200(await j.post('/api/save', corpo({ inventory: [carta(minha, 'xadrez_bispo'), a.json.carta] })), 'save velho'); eq((await inv(j.id)).some((c) => c.uid === minha), false, 'a trocada não volta')
   eq((await j.post('/api/eu', { action: 'cartas.resgatar' })).json.cartas.length, 0, 'não chega de novo como entrega')
@@ -264,10 +283,10 @@ await test('troca: o servidor diz a carta da mesa; pedir outra entrega a da mesa
   const uid = `tr-${sfx}`
   await q("UPDATE player_saves SET data = jsonb_set(data, '{inventory}', $2::jsonb || coalesce(data->'inventory', '[]'::jsonb)) WHERE player_id = $1", [j.id, JSON.stringify([carta(uid, 'xadrez_bispo')])])
   const o = await j.get(`/api/trocas?uid=${uid}`); ok200(o, 'oferta'); const dele = o.json.dele
-  assert(typeof dele === 'string' && dele && dele !== 'xadrez_bispo' && dele !== 'xadrez_rainha', `oferta da mesma raridade, outra carta: ${o.text}`)
+  assert(typeof dele === 'string' && dele && dele !== 'xadrez_bispo', `oferta, outra carta: ${o.text}`)
   eq((await j.get(`/api/trocas?uid=${uid}`)).json.dele, dele, 'sair e voltar não sorteia outra'); eq((await j.get('/api/trocas?uid=nao-tenho')).status, 409, 'carta que não tenho')
   assert(Array.isArray((await j.get('/api/trocas')).json.presas), 'sem uid, continua devolvendo as cartas presas')
-  // outra rara, que o servidor antigo aceitava por ser da mesma raridade
+  // outra carta qualquer, que não é a da mesa
   const outra = ['xadrez_rei', 'xadrez_cavalo', 'xadrez_torre'].find((x) => x !== dele)
   const a = await j.post('/api/trocas', { uid, dele: outra }); ok200(a, 'troca')
   // nos 15 minutos depois da virada do dia (UTC) a carta de ontem ainda vale: aí o pedido pode coincidir com ela

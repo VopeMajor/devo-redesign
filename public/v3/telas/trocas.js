@@ -5,7 +5,7 @@
 (function () {
   const { SOM, ICONE } = SIS, K = PONTE.cat, POR = {}, RN = K.raridades, indexa = () => K.cartas.forEach(c => POR[c.id] = c); indexa(); PONTE.aoCat.push(indexa);
   const MINI = id => `/images/cartas/${id}/arte-256.webp`;
-  const PROTOCOLO = K.trocas.protocolo, FRASES = K.trocas.frases;
+  const FRASES = K.trocas.frases;
   const ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
   const LEGENDA = { livre: ['Livre', 'Mesa vazia'], ocupada: ['Ocupada', 'Negociando'], sua: ['Sua sala', 'Sua carta espera'], trancada: ['Trancada', 'Sem cartas'] };
   const carta = id => POR[id] || null;
@@ -85,18 +85,9 @@ ${st === 'ocupada' ? `<g><rect x="22" y="98" width="56" height="16" rx="1.5" fil
     <ul class="portas">${S.map(x => `<li><button type="button" class="porta" id="trP${x.n}" data-n="${x.n}"></button></li>`).join('')}</ul>
     <p class="dica-c" id="trDica" aria-live="polite">${tranca ? '' : 'Escolha uma porta acesa.'}</p>
   </div>
-</section>
-<section class="protocolo sis-janela" id="trPro" aria-labelledby="trP">${LUZ}
-  <header class="cab"><span class="ex" aria-hidden="true">${ORN}</span><h2 id="trP">Protocolo</h2></header>
-  <div class="corpo">
-    <ol class="regras">${PROTOCOLO.map((r, k) => `<li><span class="rn" aria-hidden="true">${ROM[k + 1]}</span><span>${r}</span></li>`).join('')}</ol>
-    <div class="pe-pro"><div class="sis-div" aria-hidden="true"></div>
-    <figure class="herdeiro"><blockquote>“Uma troca às cegas é um teste de caráter.”</blockquote><figcaption>— Herdeiro</figcaption></figure></div>
-  </div>
 </section>`;
         h1(); el.querySelectorAll('.porta').forEach((b, k) => vestePorta(b, S[k].n, estadoDe(S[k].s, tranca)));
-        PG = SIS.paginas(el, [[el.querySelector('#trCor'), 'Portas'], [el.querySelector('#trPro'), 'Protocolo']]);
-        const mira = f => { const r = f.getBoundingClientRect(), t = el.getBoundingClientRect(); el.style.setProperty('--ox', (r.left + r.width / 2 - t.left) + 'px'); el.style.setProperty('--oy', (r.top + r.height / 2 - t.top) + 'px') };
+                const mira = f => { const r = f.getBoundingClientRect(), t = el.getBoundingClientRect(); el.style.setProperty('--ox', (r.left + r.width / 2 - t.left) + 'px'); el.style.setProperty('--oy', (r.top + r.height / 2 - t.top) + 'px') };
         el.querySelectorAll('.porta').forEach(b => b.addEventListener('click', () => {
           const st = b.dataset.s, n = +b.dataset.n, dica = el.querySelector('#trDica'); if (abrindo) return;
           if (st !== 'livre' && st !== 'sua') { SOM.tocar('erro', .5); treme(b); dica.textContent = st === 'ocupada' ? `Sala ${ROM[n]}: dois estranhos já estão à mesa.` : 'Sem cartas, sem troca.'; return }
@@ -110,7 +101,7 @@ ${st === 'ocupada' ? `<g><rect x="22" y="98" width="56" height="16" rx="1.5" fil
       function portas() {
         const tranca = !pode(), S = PONTE.d.salas; let mudou = false;
         S.forEach((x, k) => { const b = el.querySelector(`#trP${x.n}`), st = estadoDe(x.s, tranca); if (!b || b.dataset.s === st) return; mudou = true; vestePorta(b, x.n, st); el.querySelectorAll('#trRegua li')[k].dataset.s = st; b.classList.remove('mudou'); void b.offsetWidth; b.classList.add('mudou') });
-        const A = el.querySelector('#trAv'), h = avisoHtml(tranca); if (A.hidden === tranca || (tranca && A._h !== h)) { A.hidden = !tranca; A.innerHTML = A._h = h; el.querySelector('#trDica').textContent = tranca ? '' : 'Escolha uma porta acesa.'; mudou = true; PG.encaixa() }
+        const A = el.querySelector('#trAv'), h = avisoHtml(tranca); if (A.hidden === tranca || (tranca && A._h !== h)) { A.hidden = !tranca; A.innerHTML = A._h = h; el.querySelector('#trDica').textContent = tranca ? '' : 'Escolha uma porta acesa.'; mudou = true }
         if (mudou) el.querySelector('#trConta').innerHTML = contaHtml(tranca);
       }
 
@@ -125,7 +116,6 @@ ${st === 'ocupada' ? `<g><rect x="22" y="98" width="56" height="16" rx="1.5" fil
 <section class="mesa-j sis-janela" id="trMesa" aria-labelledby="trS">${LUZ}
   <header class="cab"><span class="ex" aria-hidden="true">${ORN}</span><h2 id="trS" tabindex="-1">Sala ${ROM[n]} · Corredor B</h2></header>
   <div class="corpo">
-    <div class="regra-casa" role="note"><span class="rk">Regra da casa</span><b>Mesma raridade</b><i>Às cegas até a revelação.</i></div>
     <div class="mesa" id="trTab">
       <div class="lugar ele" id="trEle"><p class="quem"><small>Negociante do Sistema</small><b id="trEleN">Vazio</b><span class="st" id="trEleSt"></span></p><div class="slot" id="trSlotEle"></div></div>
       <div class="meio" aria-hidden="true"><i></i><b class="gm"></b><i></i></div>

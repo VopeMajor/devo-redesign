@@ -4,7 +4,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import type { TutorialVisual } from '@/lib/devo/intro-script'
 import { cn } from '@/lib/utils'
 import { formatDuration } from '../hooks'
-import { GlyphCard, GlyphCheck, GlyphClock, GlyphDiamond, GlyphHourglass, GlyphKeyhole, GlyphSpark, toRoman } from '../kit/glyphs'
+import { GlyphCard, GlyphCheck, GlyphClock, GlyphHourglass, GlyphKeyhole, GlyphSpark, toRoman } from '../kit/glyphs'
 import { Stamp } from '../kit/stamp'
 import { TimeDigits } from '../kit/time'
 import { CardBack, CardFace } from '../shared/devo-card'
@@ -325,10 +325,6 @@ function HiddenVisual() {
           ))}
         </div>
       </Table>
-      <span className="dv-cut-diag flex items-center gap-2 bg-dv-ink-3 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-dv-text shadow-[inset_0_0_0_1px_rgba(186,176,159,0.35)]" style={{ '--dv-cut': '8px' } as CSSProperties}>
-        <GlyphDiamond className="size-3 text-dv-amethyst" filled />
-        Mesma raridade
-      </span>
     </div>
   )
 }

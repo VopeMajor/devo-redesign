@@ -12,7 +12,7 @@ import dynamic from 'next/dynamic'
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ambienteEntra, ambientePreferencia, calaSfx, isMuted, playMusic, preloadMusic, setAmbientePreferencia, setArcadeAmbienceMuffled, setMuted, startArcadeAmbience, stopAmbient, stopArcadeAmbience, stopMusic, subscribeMuted, type AmbientePreferencia } from '@/lib/devo/audio'
 import { promptInstall, requestNotifications, sendTestPush, usePwa } from '@/lib/devo/pwa'
-import { ALL_RARITIES, CARDS, cartaExiste, getCard, getCardArquetipo, getCardMeta, getCardPeso, getCardRadius, getCollections, PESO_TEXTO, RARITY_META, registraCartas, trocaveisPor } from '@/lib/devo/cards'
+import { ALL_RARITIES, CARDS, cartaExiste, getCard, getCardArquetipo, getCardMeta, getCardPeso, getCardRadius, getCollections, PESO_TEXTO, RARITY_META, registraCartas, vaiAMesa } from '@/lib/devo/cards'
 import { type CartaCriada, ehCriada } from '@/lib/devo/cartas-criadas'
 import { stackInventory } from '@/components/devo/shared/deck-panel'
 import { arteDaCarta } from '@/lib/devo/cartas-arte'
@@ -24,7 +24,7 @@ import { availableChoices, getNpc, isAcao, semAsteriscos, STICKER_PREFIX } from 
 import { withName } from '@/lib/devo/player-name'
 import type { EfeitoAtivo } from '@/lib/devo/ritos'
 import { humorDito, partnerReply } from '@/lib/devo/trade-bots'
-import { QUICK_PHRASES, TRADE_PROTOCOL } from '@/lib/devo/trade-rooms'
+import { QUICK_PHRASES } from '@/lib/devo/trade-rooms'
 import type { MesaPoll } from '@/lib/devo/arcade/rooms'
 import { arcLabel, sortVotes } from '@/lib/devo/deadly-votes'
 import { recordAction, useDeadlyVotes } from '@/components/devo/system/use-deadly-votes'
@@ -934,7 +934,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
         raridades: Object.fromEntries(ALL_RARITIES.map((r) => [r, RARITY_META[r].label])),
         colecoes: getCollections().map((c) => [c.name, c.cards]),
         peso: PESO_TEXTO,
-        trocas: { protocolo: TRADE_PROTOCOL, frases: QUICK_PHRASES },
+        trocas: { frases: QUICK_PHRASES },
         jogos: Object.fromEntries(Object.values(GAMES).map(({ accent: _a, thumbnail: _t, ...g }) => [g.id, g])),
         patentes: PATENTES,
       }),
@@ -1101,7 +1101,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
           if (sala) dispatch({ type: 'TRADE_ENTER', roomId: sala.id })
         } else if (c.acao === 'poe') {
           const carta = saveRef.current.inventory.find((x) => x.cardId === c.id && !presasRef.current.has(x.uid))
-          if (carta && !trocaveisPor(carta.cardId).length) notify({ appId: 'pulso', title: 'Esta carta não vai à mesa', body: 'Não existe outra da mesma raridade para trocar.' })
+          if (carta && !vaiAMesa(carta.cardId)) notify({ appId: 'pulso', title: 'Esta carta não vai à mesa', body: 'Ela não pode ser trocada.' })
           else if (carta) dispatch({ type: 'TRADE_PLACE', uid: carta.uid })
         } else if (c.acao === 'aceita') dispatch({ type: 'TRADE_ACCEPT' })
         else if (c.acao === 'sai') {

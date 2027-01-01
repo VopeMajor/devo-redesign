@@ -230,12 +230,40 @@ export function randomCardOfRarity(rarity: Rarity, excludeId?: string): CardDef 
   return CARDS[0]
 }
 
-/** As cartas que podem estar do outro lado numa troca: mesma raridade, de preferência diferente da sua. Vazio = esta não vai à mesa. */
-export function trocaveisPor(cardId: string): CardDef[] {
-  const r = CARD_MAP.get(cardId)?.rarity
+/** As cartas de sorteio de uma raridade, de preferência sem a própria. */
+const daRaridade = (r: Rarity | undefined, menos: string) => {
   const todas = r ? cartasDeSorteio().filter((c) => c.rarity === r) : []
-  const outras = todas.filter((c) => c.id !== cardId)
+  const outras = todas.filter((c) => c.id !== menos)
   return outras.length ? outras : todas
+}
+
+/** Esta carta pode ir à mesa? As de raridade secreta ficam de fora. */
+export const vaiAMesa = (cardId: string) => daRaridade(CARD_MAP.get(cardId)?.rarity, cardId).length > 0
+
+/**
+ * Sala de Trocas: a raridade do outro lado não é garantida, é o risco da mesa (dono, 01/01/2027).
+ * Chances em % pela distância até a raridade da sua carta. PROVISÓRIAS, ajustáveis aqui.
+ */
+export const CHANCE_DA_MESA: [degraus: number, chance: number][] = [[0, 70], [-1, 22], [1, 7], [2, 1]]
+
+/**
+ * A carta do negociante. `a` e `b` são dois sorteios de 0 a 1 (raridade e carta). `sobe: false` = carta que já veio de uma troca hoje:
+ * ela não sobe de novo no mesmo dia, senão trocar sem parar levaria qualquer carta até o topo. Sem carta na raridade sorteada, vale a da sua.
+ */
+export function cartaDaMesa(cardId: string, a: number, b: number, sobe = true): CardDef | null {
+  const minha = CARD_MAP.get(cardId)?.rarity
+  if (!minha || !vaiAMesa(cardId)) return null
+  let resto = a * 100
+  let degraus = 0
+  for (const [d, chance] of CHANCE_DA_MESA) {
+    if (resto < chance) { degraus = d; break }
+    resto -= chance
+  }
+  if (degraus > 0 && !sobe) degraus = 0
+  const alvo = ALL_RARITIES.find((r) => RARITY_META[r].order === RARITY_META[minha].order + degraus && !RARITY_META[r].secreta)
+  const sorteadas = daRaridade(alvo, cardId)
+  const podem = sorteadas.length ? sorteadas : daRaridade(minha, cardId)
+  return podem[Math.min(podem.length - 1, Math.floor(b * podem.length))]
 }
 
 let uidCounter = 0
