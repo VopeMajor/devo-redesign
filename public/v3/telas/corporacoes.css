@@ -154,8 +154,11 @@ html[data-tema="claro"] :where(.fora) .co-cod i{--ar:linear-gradient(160deg,#898
 html[data-tema="claro"] :where(.dentro) .co-msg>div{--bo:#b2aca1;--fu:#fff}
 :where(.dentro) .co-msg b{display:block;margin-bottom:2px;font-size:14px;color:var(--fio)}:where(.dentro) .co-msg b small{font-weight:500;font-size:13px;color:var(--texto2)}
 :where(.dentro) .co-msg p{font-size:16px;line-height:1.45;color:var(--texto);overflow-wrap:anywhere}
-:where(.dentro) .co-msg time{display:block;margin-top:2px;font-size:12px;text-align:right;color:var(--texto2);font-variant-numeric:tabular-nums}
+:where(.dentro) .co-msg time{display:block;margin-top:1px;font-size:11.5px;line-height:1.2;text-align:right;color:var(--texto2);opacity:.78;font-variant-numeric:tabular-nums}
 :where(.dentro) .co-msg.eu{align-self:flex-end}
+/* a marca do dia, entre uma data e outra: a data não se repete dentro dos balões */
+.co-dia{align-self:stretch;display:flex;align-items:center;gap:10px;margin:8px 6px 0;color:var(--texto2);font-size:12px;line-height:1.3;letter-spacing:.01em}.co-dia::before,.co-dia::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--fio) 55%,transparent))}.co-dia::after{transform:scaleX(-1)}
+.co-dia span{padding:3px 11px;background:color-mix(in srgb,var(--texto) 8%,transparent);clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%,0 50%)}
 :where(.dentro) .co-msg.eu>div{--bo:#c3b9a7!important;--fu:linear-gradient(100deg,#4e4a45,#3a383b)!important}:where(.dentro) .co-msg.eu :is(p,time){color:#f9f8f6}
 :where(.dentro) .co-msg.nova{animation:surge .28s var(--ease)}
 :where(.dentro) .co-ev{display:grid;grid-template-columns:1fr 52px;gap:8px}
@@ -379,10 +382,10 @@ html[data-tema="claro"] .com-parede .co-ch.sis-janela{background:linear-gradient
   :where(.dentro) .co-ch .co-fl .pp-l{gap:8px;padding:2px 4px 6px 2px;-webkit-mask:linear-gradient(transparent,#000 14px);mask:linear-gradient(transparent,#000 14px)}
   .co-ch .co-msg{gap:8px}.co-ch .co-msg .co-ini{width:32px;height:32px;font-size:15px}
   .co-ch .co-msg>div{padding:5px 11px 5px;display:flow-root}.co-ch .co-msg b{margin:0;font-size:13px;line-height:1.3}.co-ch .co-msg b small{font-size:12px}
-  .co-ch .co-msg p{display:inline;font-size:15px;line-height:1.35}.co-ch .co-msg time{float:right;margin:4px 0 0 12px}
+  .co-ch .co-msg p{display:inline;font-size:15px;line-height:1.35}.co-ch .co-msg time{float:right;margin:8px 0 -1px 10px;font-size:11px}
 }
 @media (min-width:761px){.co-ch.lid .co-pa{margin-right:44px}.co-ch.lid>.co-pa{translate:-44px 0;margin:0}}
-.com-parede .co-ant{padding:0 12px;background:rgba(17,17,20,.86)}html[data-tema=claro] .com-parede .co-ant{background:rgba(252,251,249,.94)}
+.com-parede .co-dia::before,.com-parede .co-dia::after{display:none}.com-parede .co-dia{justify-content:center}.com-parede .co-dia span{color:#d9d4cb;background:rgba(17,17,20,.8)}html[data-tema=claro] .com-parede .co-dia span{color:#55504a;background:rgba(252,251,249,.92)}.com-parede .co-ant{padding:0 12px;background:rgba(17,17,20,.86)}html[data-tema=claro] .com-parede .co-ant{background:rgba(252,251,249,.94)}
 /* ---------- conversa ampliada: tela inteira, sem moldura (30/12, pedido do dono) ---------- */
 .co-veu.co-chx{padding:0;display:block;backdrop-filter:none;-webkit-backdrop-filter:none;--barra:#1b1b1f;--linha:rgba(220,209,189,.26);background:#121215}html[data-tema="claro"] .co-veu.co-chx{--barra:#fbfaf7;--linha:rgba(98,88,70,.3);background:#eceae4}
 .co-chx>:has(>.co-cheia){width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0}
