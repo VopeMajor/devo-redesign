@@ -181,7 +181,7 @@ body.em-igreja[data-c=fachada] #cena{box-shadow:none}
 /* com muitas horas no pulso (906h), o nome do lugar cabe inteiro na barra */
 @media (max-width:420px){body.em-igreja .barra-q{column-gap:6px}body.em-igreja .barra-q .acoes{gap:4px}body.em-igreja .onde{flex:1 0 auto}body.em-igreja .onde .n{font-size:13.5px}body.em-igreja .tempo-q strong{font-size:13px;letter-spacing:0}}
 /* celular deitado: o Erick à esquerda, a caixa à direita, para o rosto nunca ficar coberto */
-body.ig-lado .ig-fig img{left:16.5%}body.ig-lado .ig-fig .luz{background:radial-gradient(34% 60% at 18% 40%,rgba(255,186,96,.46),rgba(190,110,50,.18) 55%,transparent)}
+body.ig-lado .ig-fig img{left:16.5%}body.ig-lado .ig-fig[data-modo=perto]::before{content:'';position:absolute;z-index:1;inset:0 auto 0 0;width:46px;background:linear-gradient(90deg,#050304,transparent)}body.ig-lado .ig-fig .luz{background:radial-gradient(34% 60% at 18% 40%,rgba(255,186,96,.46),rgba(190,110,50,.18) 55%,transparent)}
 body.ig-lado .ig-fig[data-modo=perto]::after{height:90px}
 body.ig-lado .conversa:not([data-quem=painel]){left:auto;right:10px;margin:0;width:64%;bottom:8px}
 body.ig-lado .conversa .cv-texto{font-size:16px;line-height:1.42}body.ig-lado .conversa .cv-jan{padding:8px 14px 6px}body.ig-lado .conversa .cv-corpo{gap:6px}body.ig-lado .conversa .cv-pe{margin-top:4px}body.ig-lado .conversa .cv-escolhas{gap:6px;grid-template-columns:1fr 1fr}body.ig-lado .cv-escolhas>li:last-child:nth-child(odd){grid-column:1/-1}

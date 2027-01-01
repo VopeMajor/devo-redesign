@@ -192,6 +192,7 @@ window.ANIMA = (() => {
   const palcos = new Set(), relogios = new Map();   // relógio → precisa() (sem ela: sempre precisa)
   let raf = 0, ult = 0, dormindo = 0;
   function laco(t) {
+    if (window.VIRA && VIRA.virando && !document.hidden) { ult = 0; raf = requestAnimationFrame(laco); return }   // com uma folha no ar, a cena atrás da janela espera menos de um segundo
     raf = 0; const dt = ult ? Math.min(t - ult, 50) / 1000 : 0; ult = t;   // aparelho lento: câmera lenta, nunca parado; depois de dormir: dt 0
     for (const P of palcos) {
       if (!P.cv.isConnected) { P.solta(); continue }   // a tela trocou e o canvas saiu da página: o palco sai junto

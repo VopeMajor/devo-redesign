@@ -26,7 +26,7 @@ window.CONVERSA = (() => {
     herdeiro: 'neutro confiante desdem entediado malicia riso sorriso surpreso trama',
   };
   for (const k in GENTE) GENTE[k] = GENTE[k].split(' ');
-  const arteDe = (quem, pose) => GENTE[quem] && `/v3/${quem === 'herdeiro' ? 'herdeiro/v3/' : `gente/${quem}-`}${GENTE[quem].includes(pose) ? pose : GENTE[quem][0]}${quem === 'erick' && /^(suspiro|decepcionado)$/.test(pose) ? 2 : ''}.webp`;
+  const arteDe = (quem, pose) => GENTE[quem] && `/v3/${quem === 'herdeiro' ? 'herdeiro/v3/' : `gente/${quem}-`}${GENTE[quem].includes(pose) ? pose : GENTE[quem][0]}${quem === 'erick' && /^(suspiro|decepcionado|convite|sorriso)$/.test(pose) ? 2 : ''}.webp`;
 
   let aberta = null, fechaJa = null;   // fechaJa: a cena de fora encerra a conversa (falha de rede)
 

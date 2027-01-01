@@ -20,45 +20,49 @@ window.VIRA = (() => {
   /* um pedaço da foto: a janela [x, x + w] × [y, y + h] do livro */
   const pedaco = (f, x, y, w, h, some) => { const d = el('vp-ped', `width:${w}px;height:${h}px`), c = f.c.cloneNode(true); if (some) c.querySelectorAll(some).forEach(n => n.replaceChildren()); c.style.left = -x + 'px'; c.style.top = -y + 'px'; d.append(c); return d };
 
-  /* o: { livro, dentro (a folha vira por dentro dele, debaixo das setas), regiao() → [x0, y0, x1, y1] em px do livro, d: 1|-1, uma (página única), lombada (px cobertos pela fita), capa (couro: abre sem dobrar), lados (seletores do que só aparece à esquerda e à direita, para a cópia ficar leve), apara, corta, tiras, troca(), fim() }
+  /* o: { livro, dentro (a folha vira por dentro dele, debaixo das setas), regiao() → [x0, y0, x1, y1] em px do livro, d: 1|-1, uma (página única), lombada (px cobertos pela fita), capa (couro: abre sem dobrar), avesso (página única: o verso é a própria folha vista por trás, sem o que este seletor marca), tinta (cor da sombra), lados (seletores do que só aparece à esquerda e à direita, para a cópia ficar leve), apara, corta, tiras, troca(), fim() }
      A cena é sempre "para a frente", de A (folha aberta à direita) a B (folha pousada à esquerda); voltar toca a mesma cena ao contrário. */
   function prepara(o) {
     if (atual) atual.acaba(); const { livro, d } = o, mede = () => ({ f: foto(livro, o.apara), r: o.regiao(), l: livro.offsetLeft, t: livro.offsetTop, b: livro.getBoundingClientRect() });
     const velho = mede(); o.troca(); const novo = mede(), [A, B] = d > 0 ? [velho, novo] : [novo, velho];
-    const [x0, y0, x1, y1] = B.r, H = y1 - y0, eixo = o.uma ? x0 : (x0 + x1) / 2, W = x1 - eixo, N = o.tiras || 9, lb = !o.uma && o.lombada || 0, sw = (W - lb) / N, vivo = o.capa, leva = vivo ? .05 : LEVA, [E, D] = o.uma ? [] : o.lados || [];   // lb: a fita no meio do livro fica de fora da folha
+    const [x0, y0, x1, y1] = B.r, H = y1 - y0, eixo = o.uma ? x0 : (x0 + x1) / 2, W = x1 - eixo, N = o.tiras || (o.capa && !o.uma ? 8 : o.uma ? 6 : 8), lb = !o.uma && o.lombada || 0, sw = (W - lb) / N, vivo = o.capa, leva = vivo ? .05 : LEVA, [E, D] = o.uma ? [] : o.lados || [];   // lb: a fita no meio do livro fica de fora da folha
+    /* a ponta da folha vem para perto e cresce: em tela baixa o olho se afasta, para ela não sair da tela */
+    const vao = Math.max(0, Math.min(B.b.top, innerHeight - B.b.bottom) - 8) / (B.b.height || 1), longe = Math.max(4.2, Math.min(16, 1 + .5 / (vao || .01))), tinta = o.tinta || '26,13,8';
     const palco = el('vp', `left:${o.dentro ? 0 : B.l}px;top:${o.dentro ? 0 : B.t}px;width:${B.f.w}px;height:${B.f.h}px;${o.corta ? `clip-path:${o.corta}` : ''}`), g = el('vp-g', '', palco), poe = (n, x, y) => { n.style.left = x + 'px'; n.style.top = y + 'px'; g.append(n); return n }; palco.setAttribute('aria-hidden', 'true'); palco.inert = true;
     if (o.uma) poe(pedaco(B.f, x0, y0, x1 - x0, H), x0, y0); else { if (!vivo) poe(pedaco(A.f, x0, y0, eixo - x0, H, D), x0, y0); poe(pedaco(B.f, eixo, y0, W, H, E), eixo, y0) }
     const somD = poe(el('vp-som d', `width:${W}px;height:${H}px`), eixo, y0), somE = o.uma || vivo ? null : poe(el('vp-som e', `width:${eixo - x0}px;height:${H}px`), x0, y0);
-    const cena = el('vp-cena', `left:${eixo}px;top:${y0}px;width:${W}px;height:${H}px;perspective:${Math.round(W * 4.2)}px`, g), T = []; let pai = cena;
+    const cena = el('vp-cena', `left:${eixo}px;top:${y0}px;width:${W}px;height:${H}px;perspective:${Math.round(W * longe)}px`, g), T = []; let pai = cena; const luz = f => ['270deg', '90deg'].map(r => el('vp-luz', `background:linear-gradient(${r},rgba(${tinta},0),rgb(${tinta}))`, f));   // duas rampas prontas por face: só a força muda, o papel não é repintado
     for (let i = 0; i < N; i++) {
       const t = el('vp-t', `width:${sw}px;height:${H}px;left:${i ? sw : lb}px${i ? '' : `;transform-origin:${-lb}px 50%`}`, pai), ga = i ? 2 : 0, gb = i < N - 1 ? 2 : 0, lg = sw + ga + gb, fr = el('vp-f', `width:${lg}px;height:${H}px;left:${-ga}px`, t), vs = el('vp-f vp-v', `width:${lg}px;height:${H}px;left:${-ga}px`, t);   // as tiras se cobrem por 2 px, para a emenda não aparecer
       if (vivo) { const e = pedaco(A.f, 0, 0, A.f.w, A.f.h); e.style.cssText += `;transform-origin:0 0;transform:translateX(${ga - i * sw}px) scale(${W / A.f.w},${H / A.f.h})`; fr.append(e) } else fr.append(pedaco(A.f, eixo + lb + i * sw - ga, y0, lg, H, E));
-      if (o.uma) vs.classList.add('papel'); else vs.append(pedaco(B.f, eixo - lb - (i + 1) * sw - gb, y0, lg, H, D)); if (o.uma && typeof o.verso === 'string') vs.style.background = o.verso; else if (o.uma && o.verso) { const [img, a, b, c, e] = o.verso, lw = W / (c - a), lh = H / (e - b); vs.style.background = `url(${img}) ${-(a * lw + (N - i - 1) * sw - gb)}px ${-b * lh}px/${lw}px ${lh}px`; }
-      T.push({ t, a: el('vp-luz', '', fr), b: el('vp-luz', '', vs) }); pai = t;
+      if (o.uma && o.avesso && !vivo) { const e = pedaco(A.f, eixo + lb + i * sw - ga, y0, lg, H, o.avesso); e.style.transform = 'scaleX(-1)'; vs.append(e) } else if (o.uma) vs.classList.add('papel'); else vs.append(pedaco(B.f, eixo - lb - (i + 1) * sw - gb, y0, lg, H, D)); if (o.uma && o.verso) { const [img, a, b, c, e] = o.verso, lw = W / (c - a), lh = H / (e - b); vs.style.background = `url(${img}) ${-(a * lw + (N - i - 1) * sw - gb)}px ${-b * lh}px/${lw}px ${lh}px`; }
+      if (vivo) { vs.style.transform = 'translateZ(-5px) rotateY(180deg)'; if (i === N - 1) el('vp-lado', `left:${sw}px;height:${H}px`, t) }   // a grossura do couro
+      T.push({ t, a: luz(fr), b: luz(vs) }); pai = t;
     }
     if (lb) poe(pedaco(A.f, eixo - lb, y0, lb * 2, H), eixo - lb, y0);
-    (o.dentro ? livro : livro.parentNode).append(palco); if (vivo) livro.style.opacity = 0;
+    (o.dentro ? livro : livro.parentNode).append(palco); const veu = livro.closest('.veu'); if (veu) veu.classList.add('virando');   /* o desfoque do fundo descansa enquanto a folha está no ar */ if (vivo) livro.style.opacity = 0;
     const cw = A.f.w / W, ch = A.f.h / H;   // a capa é menor que o livro aberto: ele cresce enquanto ela abre
     function poeP(p) {
-const ang = u => 180 * suave(lim(p * (1 + leva) - leva * (1 - u))), luzA = a => .5 * (1 - Math.cos(Math.min(a, 90) * Math.PI / 180)), luzB = a => .4 * Math.sin(a * Math.PI / 180), tom = (l, v, w) => { l.style.background = `linear-gradient(90deg,rgba(26,13,8,${v.toFixed(3)}),rgba(26,13,8,${w.toFixed(3)}))` };
+const ang = u => 180 * suave(lim(p * (1 + leva) - leva * (1 - u))), luzA = a => .5 * (1 - Math.cos(Math.min(a, 90) * Math.PI / 180)), luzB = a => .4 * Math.sin(a * Math.PI / 180), tom = (l, v, w) => { l[0].style.opacity = v.toFixed(3); l[1].style.opacity = w.toFixed(3) };
       let ant = 0; T.forEach((x, i) => { const a = ang((i + .5) / N), e = ang(i / N), f = ang((i + 1) / N); x.t.style.transform = `rotateY(${(-(a - ant)).toFixed(2)}deg)`; ant = a; if (a < 100) tom(x.a, luzA(e), luzA(f)); if (a > 80) tom(x.b, luzB(f), luzB(e)) });   // a luz corre de uma tira para a outra, sem degraus
-      const m = Math.sin(Math.PI * lim(p)); somD.style.opacity = (.55 * (1 - p) * lim(p * 12)).toFixed(3); if (somE) somE.style.opacity = (p > .45 ? .6 * m : 0).toFixed(3);
+      const m = Math.sin(Math.PI * lim(p)); somD.style.opacity = (.55 * (1 - p) * lim(p * 12)).toFixed(3); if (somE) somE.style.opacity = (p > .45 ? .6 * m : 0).toFixed(3); if (o.uma) cena.style.opacity = (1 - lim((p - .62) / .14)).toFixed(3);   // na página única, a folha some depois da lombada
       if (vivo) { const q = suave(lim(p * 1.15)), sx = cw + (1 - cw) * q, sy = ch + (1 - ch) * q, x = (A.b.left - B.b.left - eixo * cw) * (1 - q), y = (A.b.top - B.b.top - y0 * ch) * (1 - q); g.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})` }
     }
-    let p = d > 0 ? 0 : 1, raf = 0, feito = false; const dir = v => d > 0 ? v : 1 - v; poeP(p);
-    const eu = { poe(v) { p = dir(lim(v)); poeP(p) }, acaba() { if (feito) return; feito = true; cancelAnimationFrame(raf); palco.remove(); if (vivo) livro.style.opacity = ''; if (atual === eu) atual = null; if (eu.volta && o.desfaz) o.desfaz(); o.fim && o.fim(!eu.volta) },
-      toca(ate = 1, ms = o.ms || 760) { const de = p, para = dir(ate), t0 = performance.now(), dur = Math.max(160, ms * Math.abs(para - de)), solto = de !== dir(0); eu.volta = ate === 0; cancelAnimationFrame(raf); const q = () => { const t = lim((performance.now() - t0) / dur); p = de + (para - de) * (solto ? 1 - (1 - t) ** 2 : t); poeP(p); t < 1 ? raf = requestAnimationFrame(q) : eu.acaba() }; q() } };
+    let p = d > 0 ? 0 : 1, raf = 0, feito = false, decidiu = false; const dir = v => d > 0 ? v : 1 - v; poeP(p);
+    const eu = { poe(v) { p = dir(lim(v)); poeP(p) }, get feito() { return feito }, acaba() { if (feito) return; feito = true; if (!decidiu) eu.volta = true;  cancelAnimationFrame(raf); palco.remove(); if (veu) veu.classList.remove('virando'); if (vivo) livro.style.opacity = ''; if (atual === eu) atual = null; if (eu.volta && o.desfaz) o.desfaz(); o.fim && o.fim(!eu.volta) },
+      toca(ate = 1, ms = o.ms || 760) { if (feito) return; decidiu = true; const de = p, para = dir(ate), t0 = performance.now(), dur = Math.max(160, ms * Math.abs(para - de)), solto = de !== dir(0); eu.volta = ate === 0; cancelAnimationFrame(raf); const q = () => { const t = lim((performance.now() - t0) / dur); p = de + (para - de) * (solto ? 1 - (1 - t) ** 2 : t); poeP(p); t < 1 ? raf = requestAnimationFrame(q) : eu.acaba() }; q() } };
     return atual = eu;
   }
-  function vira(o) { if (calmo.matches || !o.livro.offsetWidth) { o.troca(); o.fim && o.fim(true); return null } const c = prepara(o); papel(); c.toca(); return c }
+  function vira(o) { if (calmo.matches || !o.livro.offsetWidth) { papel(); o.troca(); o.fim && o.fim(true); return null } const c = prepara(o); papel(); c.toca(); return c }
 
   /* o dedo leva a folha. cena(d) devolve as opções de vira (com `desfaz`) ou nada, se não há página daquele lado */
   function arrasta(alvo, cena) {
-    let x = null, y = 0, id = 0, c = null, d = 0, w = 1, t0 = 0, calou = 0; alvo.style.touchAction = 'pan-y'; alvo.style.userSelect = alvo.style.webkitUserSelect = 'none';
-    alvo.addEventListener('pointerdown', e => { if (!e.isPrimary || e.button || c) return; x = e.clientX; y = e.clientY; id = e.pointerId; t0 = performance.now() });
+    let x = null, y = 0, id = 0, c = null, d = 0, w = 1, t0 = 0, calou = 0; alvo.style.touchAction = 'pan-y pinch-zoom'; alvo.style.userSelect = alvo.style.webkitUserSelect = 'none';
+    alvo.addEventListener('pointerdown', e => { if (!e.isPrimary) { const k = c; c = null; x = null; if (k) { calou = performance.now(); k.toca(0, 300) } return }   // segundo dedo: é para ampliar, a folha volta
+      if (e.button || c) return; x = e.clientX; y = e.clientY; id = e.pointerId; t0 = performance.now() });
     alvo.addEventListener('pointermove', e => {
-      if (x === null || e.pointerId !== id) return; const dx = e.clientX - x, dy = e.clientY - y;
-      if (!c) { if (Math.abs(dx) < 9) return; if (Math.abs(dx) < Math.abs(dy) * 1.4) { x = null; return } d = dx < 0 ? 1 : -1; const o = cena(d); if (!o) { x = null; return } w = o.livro.getBoundingClientRect().width * (o.uma ? .95 : .8); if (calmo.matches) { o.troca(); o.fim && o.fim(true); calou = performance.now(); x = null; return } c = prepara(o); papel(.8); try { alvo.setPointerCapture(id) } catch {} }
+      if (x === null || e.pointerId !== id) return; if (c ? c.feito : !e.buttons) { c = null; x = null; return } const dx = e.clientX - x, dy = e.clientY - y;
+      if (!c) { if (Math.abs(dx) < 9) return; if (Math.abs(dx) < Math.abs(dy) * 1.4) { x = null; return } d = dx < 0 ? 1 : -1; if (atual) atual.acaba(); const o = cena(d); if (!o) { x = null; return } w = o.livro.getBoundingClientRect().width * (o.uma ? .95 : .8); if (calmo.matches) { papel(.8); o.troca(); o.fim && o.fim(true); calou = performance.now(); x = null; return } c = prepara(o); papel(.8); try { alvo.setPointerCapture(id) } catch {} }
       c.poe(lim(-dx * d / w, 0, .96));
     });
     const solta = e => { if (e.pointerId !== id) return; const k = c, dx = e.clientX - x; x = null; if (!k) return; c = null; calou = performance.now(); const v = -dx * d / w, rapido = performance.now() - t0 < 320 && v > .06; k.toca(e.type === 'pointerup' && (v > .3 || rapido) ? 1 : 0, 560) };

@@ -7,6 +7,10 @@
 .vp-t{position:absolute;top:0;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
 .vp-f{position:absolute;top:0;left:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .vp-v{transform:rotateY(180deg)}.vp-v.papel{background:#e6d3ae}
-.vp-luz{position:absolute;inset:0}
-.vp-som{opacity:0}.vp-som.d{background:linear-gradient(90deg,rgba(14,7,5,.9),rgba(14,7,5,.45) 40%,transparent)}.vp-som.e{background:linear-gradient(270deg,rgba(14,7,5,.9),rgba(14,7,5,.4) 45%,transparent)}
+.vp-lado{position:absolute;top:0;width:5px;transform-origin:0 50%;transform:rotateY(90deg);background:linear-gradient(90deg,#8a3a2c,#4a1712 30%,#2a0c0a)}
+.vp-luz{position:absolute;inset:0;opacity:0;will-change:opacity}
+.vp-som{opacity:0;will-change:opacity}.vp-som.d{background:linear-gradient(90deg,rgba(14,7,5,.9),rgba(14,7,5,.45) 40%,transparent)}.vp-som.e{background:linear-gradient(270deg,rgba(14,7,5,.9),rgba(14,7,5,.4) 45%,transparent)}
 .vp *{animation:none!important;transition:none!important}
+.veu.virando{backdrop-filter:none;-webkit-backdrop-filter:none}
+/* a janela já é quase opaca: desfocar de novo por baixo dela não aparece e custava metade dos quadros */
+.veu-q .jan.sis-janela{backdrop-filter:none;-webkit-backdrop-filter:none}

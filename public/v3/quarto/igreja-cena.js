@@ -318,7 +318,7 @@
   const BRASA = document.createElement('canvas');
 
   /* ---------- o Erick desenhado: no quadro da conversa ele é como os outros (gente/erick-<pose>.webp); aqui, só quando ocupa a tela ---------- */
-  const POSES = ['neutro', 'livro', 'sorriso', 'suspiro', 'observando', 'interessado', 'decepcionado', 'convite'], GENTE = '/v3/gente/erick-', arqDe = p => 'g-' + p + (/^(suspiro|decepcionado)$/.test(p) ? 2 : '');
+  const POSES = ['neutro', 'livro', 'sorriso', 'suspiro', 'observando', 'interessado', 'decepcionado', 'convite'], GENTE = '/v3/gente/erick-', arqDe = p => 'g-' + p + (/^(suspiro|decepcionado|convite|sorriso)$/.test(p) ? 2 : '');
   let pose = 'neutro';
   const src = modo => GENTE + (modo === 'perto' ? arqDe(pose) : 'inteiro2') + '.webp';
   const adianta = roteiro => { if (!primeiraVez) return; const l = new Set(['neutro']), anda = r => { for (const p of r || []) { if (p.pose) l.add(p.pose); for (const e of p.esc || []) if (e.resp) anda(e.resp) } }; anda(roteiro); const fila = ['inteiro2', ...[...l].map(arqDe)], um = () => { const n = fila.shift(); if (!n) return; const i = new Image(); i.onload = i.onerror = um; i.src = `${GENTE}${n}.webp` }; um() };   // uma de cada vez
