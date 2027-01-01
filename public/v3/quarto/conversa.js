@@ -24,9 +24,29 @@ window.CONVERSA = (() => {
     simon: 'sorriso animado malicia decepcionado nervoso irritado surpreso cantando',
     erick: 'neutro livro sorriso suspiro observando interessado decepcionado convite',
     herdeiro: 'neutro confiante desdem entediado malicia riso sorriso surpreso trama',
+    trevor: 'neutro alegre surpreso desdem riso pensativo furioso malicia dengo sombrio birra preso-furioso preso-emburrado preso-superior preso-riso preso-brilho preso-orgulho preso-duvida preso-choque preso-cochicho preso-aperto preso-ameaca preso-calmo',
   };
   for (const k in GENTE) GENTE[k] = GENTE[k].split(' ');
   const arteDe = (quem, pose) => GENTE[quem] && `/v3/${quem === 'herdeiro' ? 'herdeiro/v3/' : `gente/${quem}-`}${GENTE[quem].includes(pose) ? pose : GENTE[quem][0]}${quem === 'erick' && /^(suspiro|decepcionado|convite|sorriso)$/.test(pose) ? 2 : ''}.webp`;
+
+  /* enquadramento: a cabeça encosta no alto do quadro e a figura enche a caixa, seja ela baixa ou alta.
+     Mede uma vez por desenho onde começa o cabelo e onde está a cabeça; quem tem orelha, chapéu ou pata no caminho diz o lugar do rosto. */
+  const ROSTO = { trevor: 43.5, 'trevor-alegre': 43, 'trevor-birra': 46, 'trevor-dengo': 47, 'trevor-furioso': 47, 'trevor-malicia': 41, 'trevor-neutro': 43, 'trevor-pensativo': 41, 'trevor-riso': 42, 'trevor-sombrio': 42, 'trevor-surpreso': 43, 'trevor-desdem': 43 };
+  const medidas = new Map();
+  function enquadra(i, src) {
+    let m = medidas.get(src);
+    if (!m) {
+      m = { t: 0, x: 50 };
+      try {
+        const N = 60, c = document.createElement('canvas'), A = Math.round(N * i.naturalHeight / i.naturalWidth); c.width = N; c.height = A; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0, N, A);
+        const d = g.getImageData(0, 0, N, A).data, on = (x, y) => d[(y * N + x) * 4 + 3] > 120; let t = 0; fora: for (; t < A; t++) for (let x = 0; x < N; x++) if (on(x, t)) break fora;
+        let n = 0, sx = 0; for (let y = t; y < Math.min(A, t + A * .42); y++) for (let x = 0; x < N; x++) if (on(x, y)) { n++; sx += x }
+        const q = (/gente\/([\w-]+?)\.webp/.exec(src) || [])[1] || ''; m = { t: Math.min(40, t / A * 100), x: ROSTO[q] ?? ROSTO[q.split('-')[0]] ?? (n ? sx / n / N * 100 + .8 : 50) };
+      } catch {}
+      medidas.set(src, m);
+    }
+    const x = Math.max(30, Math.min(70, m.x)); i.style.setProperty('--qt', m.t.toFixed(1)); i.style.setProperty('--qx', x.toFixed(1)); i.style.setProperty('--qz', (.97 / (1 - m.t / 100) * (/herdeiro/.test(src) ? 1.75 : 1)).toFixed(3)); i.style.setProperty('--qk', (50 / Math.min(x, 100 - x)).toFixed(3));
+  }
 
   let aberta = null, fechaJa = null;   // fechaJa: a cena de fora encerra a conversa (falha de rede)
 
@@ -80,7 +100,7 @@ window.CONVERSA = (() => {
       if (quadro.dataset.src === src) return; quadro.dataset.src = src || '';
       if (!src) { quadro.replaceChildren(); return }
       const i = new Image(); i.alt = ''; i.src = src;
-      const entra = () => { if (quadro.dataset.src !== src) return; const velhas = [...quadro.children]; quadro.append(i); if (velhas.length) i.classList.add('troca'); setTimeout(() => velhas.forEach(v => v.remove()), calmo.matches ? 0 : 240) };
+      const entra = () => { if (quadro.dataset.src !== src) return; const velhas = [...quadro.children]; enquadra(i, src); quadro.append(i); if (velhas.length) i.classList.add('troca'); setTimeout(() => velhas.forEach(v => v.remove()), calmo.matches ? 0 : 240) };
       i.decode().then(entra, entra);
     }
     // as expressões da cena chegam antes de serem precisas

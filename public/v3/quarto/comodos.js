@@ -79,7 +79,7 @@
       entradas: { sala: { pos: [448, 318], rota: [[448, 206], [430, 200]], dir: 0, calmo: [430, 200] } },
       entrada: 'sala',
       frenteDe: [{ base: 262, rects: [[23, 157, 29, 158],[22, 158, 29, 164],[14, 166, 18, 168],[32, 166, 36, 169],[14, 168, 19, 170],[15, 170, 20, 172],[23, 164, 29, 172],[31, 169, 36, 172],[15, 172, 29, 173],[30, 172, 35, 173],[15, 173, 34, 174],[18, 174, 33, 175],[20, 175, 33, 176],[21, 176, 32, 177],[22, 177, 31, 178],[35, 177, 36, 178],[31, 178, 37, 180],[23, 178, 29, 182],[30, 180, 38, 182],[23, 182, 39, 184],[23, 184, 40, 186],[23, 186, 41, 188],[23, 188, 42, 190],[23, 190, 43, 193],[23, 193, 44, 195],[23, 195, 45, 200],[23, 200, 46, 205],[23, 205, 45, 210],[23, 210, 46, 214],[23, 214, 47, 217],[23, 217, 48, 221],[23, 221, 49, 224],[30, 224, 49, 225],[32, 225, 49, 226],[33, 226, 50, 227],[34, 227, 50, 233],[34, 233, 51, 243],[36, 243, 49, 244],[38, 244, 48, 245],[40, 245, 46, 246],[23, 224, 29, 252]] }, { base: 340, rects: [[392, 256, 420, 330], [420, 314, 478, 330], [478, 256, 504, 330]] }],   // o cabideiro com o casaco, e os postes da frente e a moldura, que escondem quem desce
-      foco: VW => OCULTO.focoCama(VW) || TETO.foco(VW), limpo: () => TETO.correndo, entrou() { OCULTO.despertou() },
+      foco: (VW, VH, ES) => TREVOR.foco(VW, VH, ES) || OCULTO.focoCama(VW) || TETO.foco(VW), limpo: () => TETO.correndo, entrou() { OCULTO.despertou(); TREVOR.entrou() }, get npc() { return TREVOR.ficha() }, ajusta: O => TREVOR.ajusta(O),
       velas: [[51, 124], [316, 123], [373, 123]],
       prepara(FD, SW, SH) {
         CEU.casa.prepara('quarto', FD, SW, SH); TETO.prepara();
@@ -108,7 +108,7 @@
       },
       // por baixo dos personagens: o luar (respira devagar) e a poeira que passa nele
       atras(g, t, vivo, DT) {
-        TETO.pinta(g); CEU.casa.pinta(g); OCULTO.sangue(g, 'quarto'); g.globalAlpha = vivo ? .86 + .14 * Math.sin(t / 1300) : 1; if (CEU.casa.noite) g.drawImage(luar, 0, 0); g.globalAlpha = 1;
+        TETO.pinta(g); CEU.casa.pinta(g); OCULTO.sangue(g, 'quarto'); TREVOR.atras(g); g.globalAlpha = vivo ? .86 + .14 * Math.sin(t / 1300) : 1; if (CEU.casa.noite) g.drawImage(luar, 0, 0); g.globalAlpha = 1;
         if (vivo) for (const p of POEIRA) {
           p.y -= p.v * DT * 6; p.x += Math.sin(t / 900 + p.f) * .05; if (p.y < 100) { p.y = 186; p.x = 236 + Math.random() * 40 }
           const a = p.y > 158 ? .35 : (p.y - 100) / 58 * .35; g.fillStyle = `rgba(200,214,255,${a.toFixed(3)})`; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
@@ -121,9 +121,10 @@
           const c = (t % 6200) / 6200; if (c < .1) { const k = Math.sin(c / .1 * Math.PI), r = Math.round(1 + k * 3); g.fillStyle = `rgba(255,250,235,${(.8 * k).toFixed(2)})`; g.fillRect(360 - r, 89, r * 2 + 1, 1); g.fillRect(360, 89 - r, 1, r * 2 + 1) }
           if (CEU.casa.noite) pisca(g, t, ESTRELAS);
         }
+        TREVOR.frente(g, t, vivo);
       },
       // a luz no personagem: sempre um pouco de vela, mais quente perto da parede das velas; escurece descendo a escada
-      luz(x, y) { return { vela: 1, lado: lado([[345, 184, 120, .5], [51, 178, 90, .4]], x, y), quente: .10 + .06 * Math.max(0, Math.min(1, (215 - y) / 40)), escuro: x > 420 && x < 478 && y > 222 ? Math.min(.9, (y - 222) / 84) : 0 } },
+      luz(x, y) { return { vela: 1, lado: lado([[345, 184, 120, .5], [51, 178, 90, .4]], x, y), quente: .10 + .06 * Math.max(0, Math.min(1, (215 - y) / 40)), escuro: x > 420 && x < 478 && y > 222 ? Math.min(.9, (y - 222) / 84) : TREVOR.escuro(x) } },
       sombra: (FD, i) => tapeteVinho(FD, i) ? 'rgb(100,80,80)' : 'rgb(130,115,110)',
     };
   }

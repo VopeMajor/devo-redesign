@@ -1,6 +1,7 @@
 import { getCurrentPlayer } from '@/app/actions/player'
 import { desbloquearPeca, fimVisitaSimon, getCasaMapa, salvarAparencia, salvarBoneco } from '@/lib/devo/casa-mapa-server'
 import { RecordError } from '@/lib/devo/errors'
+import { passoTrevor } from '@/lib/devo/trevor-server'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,6 +13,7 @@ export const dynamic = 'force-dynamic'
  *   'boneco.salvar' { boneco, idem, genero } → { boneco, espelhoUsado, mudou, minutos, timeDeltaMs } (v3: espelho 1ª grátis, depois 1 hora; roupa grátis)
  *   'peca.desbloquear' { peca, idem } → { peca, minutos, timeDeltaMs } (paga o Tempo da peça uma vez; é dela para sempre)
  *   'visita.simon' { fim: 'atendeu'|'ignorou', guardaChuva?: 'ficou'|'deu', escolhas? } → { resultado, guardaChuva }
+ *   'visita.trevor' { passo, fim?, opcao? } → { trevor, opcao? }
  */
 
 function fail(err: unknown) {
@@ -48,6 +50,8 @@ export async function POST(req: Request) {
         return Response.json({ ok: true, ...(await desbloquearPeca(player.id, body)) })
       case 'visita.simon':
         return Response.json({ ok: true, ...(await fimVisitaSimon(player.id, body)) })
+      case 'visita.trevor':
+        return Response.json({ ok: true, ...(await passoTrevor(player.id, body)) })
       default:
         return Response.json({ ok: false, error: 'Ação desconhecida.' }, { status: 400 })
     }

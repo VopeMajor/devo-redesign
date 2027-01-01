@@ -49,6 +49,7 @@
     catedral: async c => limpa(await P.catedral(c)), torre: async c => limpa(await P.torre(c)),
     // os visitantes da Casa: quem bate, a conversa, os presentes, o vínculo e as decorações
     visitantes: async c => { const r = limpa(await P.visitantes(c)); PONTE.d = limpa(P.estado()); return r },
+    trevor: async c => limpa(await P.trevor(c)),
     visita: async c => { const r = limpa(await P.visita(c)); PONTE.d = limpa(P.estado()); return r },
     boneco: async ap => { const r = limpa(await P.boneco(ap)); PONTE.d = limpa(P.estado()); return r }, peca: async (k, idem) => { const r = limpa(await P.peca(k, idem)); PONTE.d = limpa(P.estado()); return r }, dialogo: async c => { const r = limpa(await P.dialogo(c)); PONTE.d = limpa(P.estado()); return r },
     votos: () => { if (PONTE.d.votosEm !== votosEm) { votos = limpa(P.votos()); votosEm = PONTE.d.votosEm } return votos },

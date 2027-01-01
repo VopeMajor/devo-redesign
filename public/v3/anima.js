@@ -35,6 +35,7 @@ window.ANIMA = (() => {
     javali: { nome: 'Javali', folha: '/v3/npc/javali-3.webp', cintura: 62, rosto: [38, 4], perso: { andar: .92, piscar: 1.2, respira: 1.25, fala: .95 } },
     simon: { nome: 'Simon', folha: '/v3/npc/simon-3.webp', cintura: 68, rosto: [41, 15], perso: { andar: 1.12, piscar: .9, respira: .95, fala: .82 } },
     coruja: { nome: 'Coruja', folha: '/v3/npc/coruja-2.webp', cintura: 66, rosto: [40, 10], perso: { piscar: 1.5, respira: 1.15 } },
+    trevor: { nome: 'Trevor', folha: '/v3/npc/trevor.webp', cintura: 78, rosto: [40, 44], perso: { andar: 1.3, piscar: .9, respira: .8, fala: .8 } },
   };
   const aleat = (a, b) => a + Math.random() * (b - a);
   const agoraMs = () => performance.now();

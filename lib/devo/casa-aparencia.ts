@@ -81,6 +81,9 @@ export type CasaEtapa = 1 | 2 | 3
 
 export type VisitaResultado = 'atendeu' | 'ignorou'
 
+/** `pode`: o barulho pode acontecer na próxima subida, com esta `chance`. `fase`: '' ainda não viu · solto · preso · fim. */
+export type TrevorEstado = { pode: boolean; chance: number; fase: '' | 'solto' | 'preso' | 'fim'; corda: boolean }
+
 export type CasaMapaPayload =
   | { liberado: false; motivo: string }
   | {
@@ -92,6 +95,8 @@ export type CasaMapaPayload =
       /** Visita que está na porta agora (o Simon, até ser atendido). */
       visita: 'simon' | null
       simon: { resultado: VisitaResultado; detalhe: Record<string, unknown> } | null
+      /** o encontro com Trevor, no quarto (trevor-server.ts) */
+      trevor: TrevorEstado
       trocaMinutos: number
       /** já caiu na lareira: ela virou passagem para as Torres */
       lareira: boolean

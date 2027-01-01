@@ -21,7 +21,7 @@ export async function temaDaConta(playerId: string): Promise<Tema | null | undef
   }
 }
 
-const APRESENTAVEIS: readonly unknown[] = ['galo', 'simon', 'erick', 'javali', 'rato', 'coruja', 'melissa', 'herdeiro', 'xisto', 'telas', 'guia'] // 'guia': o do botão "Todas as telas" (telas/guia-telas.js); 'telas': a marca antiga, que se gastava sem o guia aparecer
+const APRESENTAVEIS: readonly unknown[] = ['galo', 'simon', 'erick', 'javali', 'rato', 'coruja', 'melissa', 'herdeiro', 'xisto', 'trevor', 'telas', 'guia'] // 'guia': o do botão "Todas as telas" (telas/guia-telas.js); 'telas': a marca antiga, que se gastava sem o guia aparecer
 
 const AVISO_RE = /^an:[a-z0-9-]{1,40}$/ // 'an:<id>': o anúncio que já se abriu sozinho para esta conta (telas/anuncios.js)
 

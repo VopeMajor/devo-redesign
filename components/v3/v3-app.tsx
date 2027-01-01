@@ -381,7 +381,7 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
   mapa: async () => {
     const m = await pede<CasaMapaPayload>('/api/casa/mapa')
     if (!m.liberado) return m
-    return { liberado: true, ap: m.boneco ?? bonecoInicial(m.aparencia, null), novo: !m.boneco && !m.aparencia, espelhoUsado: m.espelhoUsado, custo: ESPELHO_MINUTOS, reserva: m.reserva, pecas: m.pecas ?? [], lareira: m.lareira, sangue: m.sangue, etapa: m.equipe ? 3 : m.etapa, visita: m.simon?.resultado === 'atendeu' ? null : ('simon' as const), timeDeltaMs: m.timeDeltaMs }
+    return { liberado: true, ap: m.boneco ?? bonecoInicial(m.aparencia, null), novo: !m.boneco && !m.aparencia, espelhoUsado: m.espelhoUsado, custo: ESPELHO_MINUTOS, reserva: m.reserva, pecas: m.pecas ?? [], lareira: m.lareira, sangue: m.sangue, trevor: m.trevor, etapa: m.equipe ? 3 : m.etapa, visita: m.simon?.resultado === 'atendeu' ? null : ('simon' as const), timeDeltaMs: m.timeDeltaMs }
   },
   catedral: () => pede<CatedralPayload>('/api/catedral'),
   corporacoes: () => pede<CorpPayload>('/api/corporacoes'),
@@ -1229,6 +1229,16 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
         try {
           const { r, j } = await manda().catch(manda)
           return r.ok && j?.ok ? { ok: true, guardaChuva: !!j.guardaChuva } : { ok: false, erro: j?.error ?? 'A casa não respondeu. Tente de novo.' }
+        } catch {
+          return { ok: false, erro: 'Sem resposta do servidor. Confira a conexão.' }
+        }
+      },
+      /** O encontro com Trevor no quarto: cada passo vai ao servidor, que devolve até onde se chegou. */
+      trevor: async (c: { passo: string; fim?: string; opcao?: number }) => {
+        const manda = () => comPrazo('/api/casa/mapa', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...c, action: 'visita.trevor' }) })
+        try {
+          const { r, j } = await manda().catch(manda)
+          return r.ok && j?.ok ? { ok: true, trevor: j.trevor, opcao: j.opcao } : { ok: false, erro: j?.error ?? 'A casa não respondeu. Tente de novo.' }
         } catch {
           return { ok: false, erro: 'Sem resposta do servidor. Confira a conexão.' }
         }

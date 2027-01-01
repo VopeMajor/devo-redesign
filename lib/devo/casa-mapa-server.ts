@@ -12,6 +12,7 @@ import { grantItem } from './inventario-server'
 import { getSangue } from './oculto-server'
 import { requireActor } from './permissoes-server'
 import { hasUnlock } from './progresso-server'
+import { getTrevor } from './trevor-server'
 
 /**
  * Casa em RPG Maker (DEVO v2) — servidor do mapa: aparência do avatar e visitas na porta.
@@ -31,7 +32,7 @@ async function liberada(playerId: string) {
 
 export async function getCasaMapa(playerId: string): Promise<CasaMapaPayload & { timeDeltaMs?: number }> {
   if (!(await hasUnlock(playerId, 'galo_casa'))) return { liberado: false, motivo: MOTIVO_TRANCADO }
-  const [ator, ap, fab, simon, timeDeltaMs, reserva, donas, lareira, sangue] = await Promise.all([
+  const [ator, ap, fab, simon, timeDeltaMs, reserva, donas, lareira, sangue, trevor] = await Promise.all([
     requireActor(playerId),
     run<{ aparencia: unknown }>(pool, 'SELECT aparencia FROM casa_aparencia WHERE player_id = $1', [playerId]),
     contaFabricacoes(playerId),
@@ -43,6 +44,7 @@ export async function getCasaMapa(playerId: string): Promise<CasaMapaPayload & {
     pecasDaPessoa(playerId),
     run(pool, "SELECT 1 FROM casa_visitas WHERE player_id = $1 AND npc = 'lareira'", [playerId]),
     getSangue(playerId),
+    getTrevor(playerId),
   ])
   const equipe = seesAllSystems(ator.cargo)
   const etapa: CasaEtapa = equipe || fab.total > 0 ? 3 : 2
@@ -59,6 +61,7 @@ export async function getCasaMapa(playerId: string): Promise<CasaMapaPayload & {
     trocaMinutos: TROCA_MINUTOS,
     lareira: lareira.length > 0,
     sangue,
+    trevor: trevor(s?.resultado === 'atendeu' && etapa >= 3, equipe),
     equipe,
     ...lerV3(ap[0]?.aparencia),
     reserva,
