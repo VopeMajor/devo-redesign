@@ -49,7 +49,7 @@ async function getCasa([, url]: typeof CHAVE_CASA): Promise<CasaMapaPayload & { 
 }
 const aplicados = new WeakSet<object>()
 
-const GALO: NpcRef = { id: 'galo', nome: 'O Galo', titulo: 'Anfitrião do Arcano do Imperador', pose: 'malicia' }
+const GALO: NpcRef = { id: 'galo', nome: 'Galo', titulo: 'Anfitrião do Arcano do Imperador', pose: 'malicia' }
 const COR_GALO = '#d9b65c'
 
 export function TorresV2() {

@@ -360,7 +360,7 @@
       "descricao": "Uma torre de vigia com cúpula de aço. Cada andar vencido entrega uma chave do Observatório.",
       "npc": {
         "id": "coruja",
-        "nome": "A Coruja",
+        "nome": "Coruja",
         "titulo": "Guardiã das cartas"
       },
       "essencia": {
@@ -472,8 +472,8 @@
       "descricao": "Uma torre de lona listrada onde a casa sempre ganha. Cada andar vencido entrega uma chave do Picadeiro.",
       "npc": {
         "id": "javali",
-        "nome": "O Javali",
-        "titulo": "Anfitrião da Sala de Jogos",
+        "nome": "Javali",
+        "titulo": "Anfitrião do Arcano da Fortuna",
         "pose": "convite"
       },
       "essencia": {
