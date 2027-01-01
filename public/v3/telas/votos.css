@@ -471,3 +471,6 @@ html[data-tema="claro"] :where(.t-votos) .slots b.eu{background:linear-gradient(
 @media (max-width:760px){.t-votos .fic:not(:has(>:nth-child(4))){grid-template-columns:1fr 1fr}.t-votos .fic:not(:has(>:nth-child(4)))>:first-child{grid-column:1/-1}}
 :where(.t-votos) .dv-vazio .bt{flex:none;align-self:center;width:230px;height:50px;min-height:50px;margin-top:6px}
 @media (max-width:760px){.t-votos .dv-vazio p{text-wrap:balance}}
+/* muitos casos: a fila sai de baixo dos cantos de metal e a última ficha aparece pela metade, para mostrar que há mais */
+@media (min-width:761px){.t-votos .abertos.muitos{margin:10px 0 8px}.t-votos .abertos.muitos.tem-d button{flex-basis:calc((100% - 33px)/5.5);justify-content:center}}
+@media (max-width:760px){.t-votos .abertos.muitos{margin:6px 0 6px}}
