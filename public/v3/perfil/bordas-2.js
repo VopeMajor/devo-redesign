@@ -93,6 +93,7 @@ vec4 eclipseb(vec2 p,float w){vec2 c=con(p);float s=c.x,y=c.y+4.;vec3 k=vec3(0.)
 /* Bordas que são um objeto inteiro (dono, 01/01/2027): imagem de 640x960 com os quatro cantos próprios. `c`: o meio dos trilhos (esquerda,
    direita, alto, baixo), que cai na beira do cartão; `t` e `b`: os trechos lisos do alto e de baixo; `v`: o trecho liso dos lados. */
 window.BOBJ = (() => {
+  const reduz = (i, w, h) => { const o = document.createElement('canvas'); o.width = w; o.height = h; const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, w, h); return o };
   const P = { 1: { c: [52, 588, 64, 888], t: [204, 206, 426, 428], b: [350, 462], v: [205, 385] },
     4: { c: [52, 588, 68, 890], t: [155, 318, 322, 485], b: [250, 485], v: [191, 601] },
     5: { c: [52, 587, 64, 888], t: [155, 315, 319, 480], b: [268, 485], v: [156, 482] },
@@ -104,11 +105,11 @@ window.BOBJ = (() => {
     2: { c: [52, 587, 64, 889], t: [155, 307, 311, 464], b: [292, 485], v: [156, 502] },
     3: { c: [64, 575, 65, 888], t: [155, 295, 299, 439], b: [299, 476], v: [176, 521] },
     10: { c: [51, 588, 68, 888], t: [162, 304, 308, 451], b: [266, 484], v: [256, 580] },
-    11: { c: [54, 583, 65, 888], t: [171, 307, 311, 447], b: [253, 461], v: [157, 490] },
+    11: { c: [52, 586, 66, 889], t: [155, 292, 296, 433], b: [264, 485], v: [219, 598] },
     12: { c: [50, 588, 65, 889], t: [176, 309, 313, 447], b: [280, 455], v: [272, 484] },
     13: { c: [52, 587, 66, 888], t: [155, 282, 286, 414], b: [260, 485], v: [189, 511] },
     14: { c: [52, 574, 64, 890], t: [172, 326, 330, 485], b: [193, 456], v: [335, 564] },
-    15: { c: [59, 580, 65, 877], t: [166, 304, 308, 447], b: [236, 485], v: [172, 676] },
+    15: { c: [52, 587, 64, 886], t: [169, 313, 317, 462], b: [278, 485], v: [181, 642] },
   }, I = [];
   // cor do reflexo de cada peça; `luz`: respira em vez de só refletir
   const COR = { 1: '235,238,255' }, LUZ = new Set([2, 3, 4, 7, 15]);
@@ -117,12 +118,14 @@ window.BOBJ = (() => {
   const f = (x, k, z, fora, e, depois) => {
     const c = x.canvas, i = img(k), { c: [l, r, a, d], t, b, v } = P[k], W = c.width, H = c.height; if (!i.ok) { x.clearRect(0, 0, W, H); i.vez.then(() => i.ok && depois && depois()); return }
     const L = fora * z, R = W - L, A = fora * z, B = H - A; let s = e * z; s = Math.min(s, (B - A) / (v[0] - a + d - v[1] + 24), (R - L) / (t[0] - l + t[2] - t[1] + r - t[3] + 12)); x.clearRect(0, 0, W, H); x.imageSmoothingQuality = 'high';
-    const n = Math.round, X0 = L - l * s, X1 = R + (640 - r) * s, Y0 = A - a * s, Y1 = B + (960 - d) * s, ya = n(Y0 + v[0] * s), yb = n(Y1 - (960 - v[1]) * s), M = (L + R) / 2, mw = (t[2] - t[1]) * s;
-    const p = (sx, sy, sw, sh, x0, y0, x1, y1) => x1 > x0 && y1 > y0 && x.drawImage(i, sx, sy, sw, sh, n(x0), n(y0), n(x1) - n(x0), n(y1) - n(y0));
-    const linha = (q, sy, sh, y0, y1) => { for (const [s0, s1, x0, x1] of q) p(s0, sy, s1 - s0, sh, x0, y0, x1, y1) };
-    linha([[0, t[0], X0, X0 + t[0] * s], ...(t[2] - t[1] < 12 ? [[t[0], t[3], X0 + t[0] * s, X1 - (640 - t[3]) * s]] : [[t[0], t[1], X0 + t[0] * s, M - mw / 2], [t[1], t[2], M - mw / 2, M + mw / 2], [t[2], t[3], M + mw / 2, X1 - (640 - t[3]) * s]]), [t[3], 640, X1 - (640 - t[3]) * s, X1]], 0, v[0], Y0, ya);
-    linha([[0, 240, X0, X0 + 240 * s], [400, 640, X1 - 240 * s, X1]], v[0], v[1] - v[0], ya, yb);
-    linha([[0, b[0], X0, X0 + b[0] * s], [b[0], b[1], X0 + b[0] * s, X1 - (640 - b[1]) * s], [b[1], 640, X1 - (640 - b[1]) * s, X1]], v[1], 960 - v[1], yb, Y1);
+    const n = Math.round, X0 = L - l * s, X1 = R + (640 - r) * s, Y0 = A - a * s, Y1 = B + (960 - d) * s, M = (L + R) / 2, mw = (t[2] - t[1]) * s;
+    // primeiro reduz a peça inteira, depois corta em pixel exato: o fio sai com a mesma nitidez no canto e no trecho esticado
+    const w = n(640 * s), h = n(960 * s), o = reduz(i, w, h), u = a => n(a * s), xl = n(X0), xr = n(X1) - w, yt = n(Y0), yb2 = n(Y1) - h;
+    const linha = (q, a, b, y0, y1) => { for (const [s0, s1, x0, x1] of q) if (s1 > s0 && b > a && x1 > x0 && y1 > y0) x.drawImage(o, s0, a, s1 - s0, b - a, x0, y0, x1 - x0, y1 - y0) };
+    const tt = t.map(u), bb = b.map(u), va = u(v[0]), vb = u(v[1]), m0 = n(M - mw / 2), m1 = m0 + tt[2] - tt[1], esq = tt[0] + xl, g = tt[3] + xr;
+    linha([[0, tt[0], xl, esq], ...(t[2] - t[1] < 12 ? [[tt[0], tt[3], esq, g]] : [[tt[0], tt[1], esq, m0], [tt[1], tt[2], m0, m1], [tt[2], tt[3], m1, g]]), [tt[3], w, g, xr + w]], 0, va, yt, yt + va);
+    linha([[0, u(240), xl, xl + u(240)], [u(400), w, xr + u(400), xr + w]], va, vb, yt + va, yb2 + vb);
+    linha([[0, bb[0], xl, xl + bb[0]], [bb[0], bb[1], xl + bb[0], xr + bb[1]], [bb[1], w, xr + bb[1], xr + w]], vb, h, yb2 + vb, yb2 + h);
   };
   f.tem = k => k in P;
   // f.anda: desenha a peça guardada (`base`, um canvas) no instante t
