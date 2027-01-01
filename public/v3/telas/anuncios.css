@@ -114,3 +114,5 @@ html[data-tema=escuro] .jan.anu-n{background:radial-gradient(ellipse 80% 70% at 
 .anu-m .an-ft{box-shadow:0 0 0 1px rgba(20,20,24,.55),0 4px 10px rgba(8,8,10,.2)}
 @media (min-width:761px) and (min-height:521px){.anu-n .alta .an-ft img{max-height:min(330px,48dvh)}.anu-n .alta p{font-size:18px}}
 @media (max-height:520px) and (orientation:landscape){.anu-m{--osc:32px;padding:3px 20px 10px}.anu-m .an-cab{min-height:36px}.anu-m .an-ft img{max-height:98px}.anu-n .an-pe .bt[data-f]:has(+.bt:not([hidden])){flex:0 0 150px}}
+/* celular: o nome do evento aparece inteiro */
+@media (max-width:760px) and (orientation:portrait){.anu-t b{white-space:normal;font-size:15px;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}}

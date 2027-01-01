@@ -133,7 +133,7 @@ export function IntroScreen({
         chapter={
           <p className="dv-label flex items-center gap-2 text-[10px] text-dv-text-2">
             <span className="font-impact text-[15px] leading-none tracking-normal text-dv-gold">{toRoman(index + 1)}</span>
-            <span className="whitespace-nowrap tracking-[0.14em] max-[359px]:hidden">Deadly Vote</span>
+            <span className="whitespace-nowrap tracking-[0.14em] max-[379px]:hidden">Deadly Vote</span>
           </p>
         }
       />

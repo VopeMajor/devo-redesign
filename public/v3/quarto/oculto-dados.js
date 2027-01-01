@@ -69,11 +69,11 @@ window.OCULTO_TXT = (() => {
   /* o livro. Os rituais ainda não acontecem: faltam as regras do Rup (o que se gasta, o que se ganha e o desenho de cada símbolo) */
   const CAPA = 'Rituais Proibidos e Suas Transformações';
   const PAGINAS = [
-    { id: 'radiancia', n: 'Radiância', t: 'Alimente algo maior utilizando algumas de suas Cartas.', alt: 'Gravura: alguém comendo alguma coisa. Sem olhos.' },
-    { id: 'ressurreicao', n: 'Ressurreição', t: 'Transforme um núcleo adquirido em um Núcleo Corrompido.', alt: 'Gravura: uma pessoa abraçando um cavalo. Sem cabeça.' },
-    { id: 'incorporacao', n: 'Incorporação', t: 'Absorva parte da força daqueles que se foram.', alt: 'Gravura: a metade superior do corpo de um homem de pé.' },
-    { id: 'ego', n: 'Ego', t: 'Perca todo o seu tempo de uma única vez.', alt: 'A parte da página que mostraria o desenho foi arrancada. Um rosto sorridente aparece desenhado em um dos cantos restantes.' },
-    { id: 'divinacao', n: 'Divinação', t: 'Adquira o conhecimento perdido.', alt: 'Gravura: duas mulheres se beijando.' },
+    { id: 'radiancia', n: 'Radiância', t: 'Alimente algo maior utilizando algumas de suas Cartas.', v: 'Cartas', alt: 'Desenho: alguém enorme comendo, sem olhos. Os dentes são cartas em branco, e uma pessoa pequena oferece mais uma.' },
+    { id: 'ressurreicao', n: 'Ressurreição', t: 'Transforme um núcleo adquirido em um Núcleo\u00a0Corrompido.', v: 'núcleo', alt: 'Desenho: uma pessoa abraçada a um cavalo. A pessoa não tem cabeça; a do cavalo paira sobre a gola vazia. Na mão dela, um núcleo atravessado por uma lasca preta.' },
+    { id: 'incorporacao', n: 'Incorporação', t: 'Absorva parte da força daqueles que se foram.', v: 'força', alt: 'Desenho: a metade superior do corpo de um homem de pé. Sob o chão, quatro mortos de cabeça para baixo; os pedaços que faltam neles estão no corpo do homem.' },
+    { id: 'ego', n: 'Ego', t: 'Perca todo o seu tempo de uma única vez.', alt: 'A parte da página que mostraria o desenho foi arrancada. Um rosto sorridente aparece desenhado em um dos cantos restantes.', v: 'tempo' },
+    { id: 'divinacao', n: 'Divinação', t: 'Adquira o conhecimento perdido.', v: 'conhecimento', alt: 'Desenho: duas mulheres abraçadas, rosto com rosto. Algo passa da boca da que já se foi para a que está viva e cria raiz dentro dela.' },
   ];
   return { TRAVESSIA, REPETE, NEVOA, LUGAR, ACHOU, PILHA, SEM_VOLTA, CAPA, PAGINAS };
 })();

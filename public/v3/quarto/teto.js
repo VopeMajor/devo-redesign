@@ -2,7 +2,7 @@
    cima, a câmera sobe com o olhar e mostra o alçapão bem alto, sem jeito de chegar. Depois volta.
    A arte (img/sotao-alto.webp) continua o quarto para cima e só é desenhada durante a cena. */
 window.TETO = (() => {
-  const { calmo, SOM } = SIS, ALTO = 218, FRASE = '“O que será que tem lá em cima? E como eu chego lá?”';
+  const { calmo, SOM } = SIS, ALTO = 218, FRASE = '“O que será que tem lá em cima? E como o antigo proprietário chegava lá?”';
   let img = null, sobe = null, correndo = false;   // sobe: quanto do caminho até o teto (0 a 1)
   const suave = k => k * k * (3 - 2 * k), espera = ms => new Promise(ok => setTimeout(ok, ms));
   const prepara = () => { if (!img) { img = new Image(); img.src = '/v3/quarto/img/sotao-alto.webp' } };

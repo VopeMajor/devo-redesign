@@ -52,15 +52,15 @@
       borda: [12, 152, 500, 326],
       bloq: [
         [37, 150, 67, 177],    // criado-mudo
-        [65, 146, 158, 224],   // cama
+        [59, 146, 158, 224],   // cama (à esquerda, a folga do corpo)
         [80, 202, 143, 245],   // baú
-        [12, 150, 52, 268],    // cabideiro (e o vão atrás dele)
+        [14, 252, 38, 268],    // o pé do cabideiro: dá para passar por trás dele, entre ele e a cama
         [306, 150, 482, 184],  // penteadeira e guarda-roupa (sem fresta entre os dois)
         [388, 208, 419, 331],  // corrimão da esquerda e a moldura do vão
         [478, 208, 505, 331],  // corrimão da direita
         [68, 302, 100, 323],   // o livro caído
         // ao lado dos móveis, atrás da linha da base deles: o corpo (mais largo que os pés) não pode invadir o desenho
-        [158, 146, 166, 224], [67, 150, 73, 177], [143, 202, 149, 245], [52, 150, 58, 268], [299, 150, 306, 184],
+        [158, 146, 166, 224], [67, 150, 73, 177], [143, 202, 149, 245], [299, 150, 306, 184],
       ],
       obj: {
         espelho: { rot: 'Espelho', n: 'o espelho', acao: 'Ver o espelho', ir: 'Ir até o espelho', abre: 'espelho', zona: [314, 184, 376, 206], olha: 3, alvo: [345, 194], caixa: [314, 52, 378, 184], ancora: [345, 46] },
@@ -78,7 +78,7 @@
       // de onde se chega: a subida da escada (o jogador aparece no pé dela e sobe)
       entradas: { sala: { pos: [448, 318], rota: [[448, 206], [430, 200]], dir: 0, calmo: [430, 200] } },
       entrada: 'sala',
-      frenteDe: [{ base: 340, rects: [[392, 256, 420, 330], [420, 314, 478, 330], [478, 256, 504, 330]] }],   // os postes da frente e a moldura escondem quem desce
+      frenteDe: [{ base: 262, rects: [[23, 157, 29, 158],[22, 158, 29, 164],[14, 166, 18, 168],[32, 166, 36, 169],[14, 168, 19, 170],[15, 170, 20, 172],[23, 164, 29, 172],[31, 169, 36, 172],[15, 172, 29, 173],[30, 172, 35, 173],[15, 173, 34, 174],[18, 174, 33, 175],[20, 175, 33, 176],[21, 176, 32, 177],[22, 177, 31, 178],[35, 177, 36, 178],[31, 178, 37, 180],[23, 178, 29, 182],[30, 180, 38, 182],[23, 182, 39, 184],[23, 184, 40, 186],[23, 186, 41, 188],[23, 188, 42, 190],[23, 190, 43, 193],[23, 193, 44, 195],[23, 195, 45, 200],[23, 200, 46, 205],[23, 205, 45, 210],[23, 210, 46, 214],[23, 214, 47, 217],[23, 217, 48, 221],[23, 221, 49, 224],[30, 224, 49, 225],[32, 225, 49, 226],[33, 226, 50, 227],[34, 227, 50, 233],[34, 233, 51, 243],[36, 243, 49, 244],[38, 244, 48, 245],[40, 245, 46, 246],[23, 224, 29, 252]] }, { base: 340, rects: [[392, 256, 420, 330], [420, 314, 478, 330], [478, 256, 504, 330]] }],   // o cabideiro com o casaco, e os postes da frente e a moldura, que escondem quem desce
       foco: VW => OCULTO.focoCama(VW) || TETO.foco(VW), limpo: () => TETO.correndo, entrou() { OCULTO.despertou() },
       velas: [[51, 124], [316, 123], [373, 123]],
       prepara(FD, SW, SH) {

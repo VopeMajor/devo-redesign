@@ -635,7 +635,7 @@
     L.innerHTML = [520, 400, 300, 210, 140, 80].map((d, i) => `<i style="--d:${d}vmin;--t:${i * .04}s"></i>`).join('') + `<b>Saindo · ${ROT}</b>`;
     document.body.append(L); setTimeout(() => { vaiPara(SAIDA_) }, 950);   // o último anel fecha aos 0,9 s
   }
-  $('#sair').addEventListener('click', e => { e.preventDefault(); if (C && travado && !atravessando) { document.querySelector('.cv-sai')?.click(); return } if (C && C.sair) { C.sair(); return } linkSai() });
+  $('#sair').addEventListener('click', e => { e.preventDefault(); if (C && travado && !atravessando) { document.querySelector('.cv-sai:not([hidden])')?.click(); return } if (C && C.sair) { C.sair(); return } linkSai() });
 
   /* ---------- entrar num cômodo ---------- */
   async function entra(id, deOnde) {
@@ -874,7 +874,7 @@
     for (const el of marcas.children) {
       const o = OBJ[el.dataset.o]; if (!o) continue;
       el.classList.toggle('on', perto === el.dataset.o); el.classList.toggle('aponta', sobre === el.dataset.o); el.classList.toggle('muda', CID === 'sala' && !(o.vai || o.sai || o.fixa) && el.dataset.o !== 'porta');   // antes de medir: a placa aberta é mais larga que o losango
-      const W = VW * ES, meia = (el.offsetWidth || 120) / 2 + 6;
+      const W = VW * ES, meia = (el.offsetWidth || 120) / 2 + 10;
       const [ca, cb, cc] = o.caixa, saida = !!(o.vai || o.sai || o.fixa), lo = Math.max(ca, camX + 12), hi = Math.min(cc, camX + VW - 12), ax = saida ? o.ancora[0] : lo > hi ? Math.max(ca, Math.min(cc, camX + VW / 2)) : Math.max(lo, Math.min(hi, o.ancora[0])), t = saida ? 0 : Math.min(1, Math.abs(o.ancora[0] - ax) / 24), ay = o.ancora[1] + (Math.max(o.ancora[1], cb + 26) - o.ancora[1]) * t;   // âncora fora da câmera: vai para o meio da parte visível do objeto
       const x0 = Math.round((ax + (o.desvio || 0) - camX) * ES) + (o.lado && (o.ancora[1] - camY) * ES < (el.offsetHeight || 28) + 8 ? o.lado : 0), x = Math.max(meia, Math.min(W - meia, x0));   // a etiqueta não sai da tela
       const topo = sobHud(x - meia, x + meia), alto = (el.offsetHeight || 28) + 8 + topo, y = Math.min(saida ? VH * ES - 4 : 1e6, Math.max(alto, Math.round((ay - camY) * ES)));   // nem por cima

@@ -504,3 +504,7 @@ html[data-tema="claro"] .t-inicio .cartaz{background:linear-gradient(180deg,#fff
 @media (max-width:760px){.t-inicio .nav .com a.nav-ev:not(.rk,.companhia,.ordem) img{width:21px;height:21px}.t-inicio .nav .nav-evs.com a.nav-ev:not(.rk,.companhia,.ordem){gap:6px}}
 @media (max-width:760px){.t-inicio .intro .nucleo-i b{font-size:14px;letter-spacing:.2em;margin-left:.2em}}
 .t-inicio .intro .nucleo-i small{color:var(--texto2);letter-spacing:.2em}@media (max-width:760px){.t-inicio .intro .nucleo-i small{letter-spacing:.1em}}
+@media (max-width:760px){.t-inicio .dias li.grande{gap:7px;padding:8px 6px}.t-inicio .dias li.grande small{white-space:nowrap;letter-spacing:.08em}.t-inicio .dias li.grande .gl svg{width:32px;height:38px}.t-inicio .dias li.grande .pr{min-width:0;font-size:12px}}
+/* celular estreito: "Escolha um lado" ocupa o botão todo; a faixa de duas cores já conta os dois lados */
+@media (max-width:400px){.t-inicio .nav .com a.nav-ev:not(.rk,.companhia,.ordem) img{display:none}}
+@media (max-width:760px) and (orientation:portrait){.t-inicio .nav .nav-evs{margin-bottom:8px}}

@@ -66,7 +66,7 @@
   <h2 class="filete-t">Do fundo, há pouco</h2><ul class="historico" id="hist" aria-live="off"></ul></div></section>`;
       const $ = s => el.querySelector(s), most = $('#mostSvg'), mostEl = $('#most'), btn = $('#girar'), dica = $('#dica'), abismo = $('#abismo'), sobe = $('#sobe'), rot = btn.querySelector('span'); const agua = POCO_AGUA(abismo);
       const calmo = () => SIS.calmo.matches;
-      let D = null, fase = 'carregando', ocupado = false, vivo = true, veu = null, soltaVeu = null, cenaPedida = false, qual = null, pgC = 0;
+      let D = null, fase = 'carregando', deGraca = false, ocupado = false, vivo = true, veu = null, soltaVeu = null, cenaPedida = false, qual = null, pgC = 0;
       let man = null, rodada = 0, acertos = 0, t0 = 0, inicio = 0, firme = true, calma = 0, toques = [], raf = 0, tmBrilho = null, pular = null, lote = null, achado = null;
       let pedido = 0, morto = false;
       const T = new Set(), depois = (f, ms) => { const id = setTimeout(() => { T.delete(id); if (vivo) f() }, ms); T.add(id); return id }, espera = ms => new Promise(ok => depois(ok, ms));
@@ -142,7 +142,7 @@
         ocupado = true; pedido++; btn.setAttribute('aria-disabled', 'true'); rot.textContent = 'Lançando…';
         const img = moeda(c.gratis ? D.giroGratis.categoria : c.moeda)?.img, r = await faz({ action: 'moeda.lancar', ...c });
         if (!r.ok) { if (vivo) falha(r.erro); return false } if (!vivo) return false;
-        D.aberto = r.aberto; if (c.gratis) D.giroGratis = { ...D.giroGratis, disponivel: false, restantes: 0 }; else { const m = moeda(c.moeda); if (m) m.quantidade = Math.max(0, m.quantidade - 1) }
+        D.aberto = r.aberto; deGraca = !!c.gratis; if (c.gratis) D.giroGratis = { ...D.giroGratis, disponivel: false, restantes: 0 }; else { const m = moeda(c.moeda); if (m) m.quantidade = Math.max(0, m.quantidade - 1) }
         pintaTudo(); SOM.tocar('toque', .8, 1.5);
         if (!calmo()) { const q = document.createElement('img'); q.className = 'po-cai'; q.src = img; q.alt = ''; abismo.append(q); depois(() => q.remove(), 760); await espera(620) }
         abismo.classList.add('toca'); SOM.tocar('toque', .5, .6); depois(() => abismo.classList.remove('toca'), 800); await espera(calmo() ? 60 : 320);
@@ -232,6 +232,7 @@
       const arteR = (r, cls = 'item') => r.img ? `<img class="${cls}" src="${grande(r.img)}" alt="">` : r.tempo ? AMPULHETA.replace('class="item"', `class="${cls}"`) : (r.lixo ? PEDRA : PRENDA).replace('class="vazio"', `class="${cls}"`);
 
       function resultado(r) {
+        if (r.lixo && deGraca && r.texto) r = { ...r, texto: r.texto.replace(/\s*O poço ficou com a moeda\./, '') };   // no giro grátis não houve moeda
         janela(`<header class="cab"><span class="ex" aria-hidden="true">${SIS_ORN.alerta}</span>Do fundo do Poço</header>
 <div class="corpo">${arteR(r)}<div class="cat">${r.lixo ? 'Nada de valor' : r.rar}</div><h2 id="pT">${nomeDe(r)}</h2>${r.texto ? `<div id="pD" class="po-texto${r.capsula ? ' carta' : ''}"></div>` : ''}${r.prov && PONTE.d.cargo === 'owner' ? '<p class="po-peq">Texto provisório</p>' : ''}<p class="po-peq" id="pO">${r.destino}</p>
 <div class="botoes"><button class="bt sim" id="pOk" data-foco><span>${r.lixo ? 'Devolver ao poço' : 'Guardar'}</span></button></div>

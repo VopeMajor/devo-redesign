@@ -58,8 +58,8 @@
 
 /* todos os itens da lista na mesma placa (a pedra também) */
 :where(.t-poco) .fundo-lista li img,:where(.t-poco) .fundo-lista li .vazio{width:40px;height:40px;padding:4px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--fio) 16%,transparent),transparent 70%),var(--vidro2);box-shadow:inset 0 0 0 1px var(--vidro-borda);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
-.t-poco>.jan.painel{align-self:start;margin-top:64px}
-@media (max-width:760px){.t-poco>.jan.painel{margin-top:0}}
+.t-poco .fundo-lista.sis-janela{min-height:min(580px,100vh - 188px)}
+@media (max-width:1000px),(max-height:700px){.t-poco .fundo-lista.sis-janela{min-height:0}}
 
 /* a garganta do poço: escurece até quase preto no fundo, nos dois temas (é um buraco) */
 :where(.t-poco) .abismo .sobe{top:80%}
@@ -347,3 +347,5 @@ html[data-tema="claro"] .t-poco{--po-f:url(../img-poco/poco-c.webp);--po-r:url(.
 }
 
 .t-poco .manivela .dica{color:var(--texto)}@media (max-width:760px){.t-poco .manivela .dica{margin-top:8px}}@media (min-width:761px) and (min-height:820px){.t-poco .manivela .dica{margin-top:8px}}
+/* os dois painéis terminam na mesma linha, com ou sem a contagem do giro grátis */
+@media (min-width:1101px) and (min-height:701px){.t-poco :is(.fundo-lista,.giros).sis-janela{min-height:min(598px,100vh - 170px)}.t-poco .fundo-lista .ponteira{display:none}}

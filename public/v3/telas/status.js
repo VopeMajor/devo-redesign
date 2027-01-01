@@ -159,6 +159,7 @@ return `<div class="base-caixa" aria-hidden="true"><img class="ped" src="/v3/img
       fichaA.after(fb);
       const ulV = el.querySelector('.virtudes ul'), divV = el.querySelector('.virtudes + .sis-div'), acV = el.querySelector('.acumulo');
       const reparte = () => { if (celSt.matches) { fb.querySelector('.v-lista').append(ulV); fb.querySelector('.corpo').append(divV, acV) } else { el.querySelector('.virtudes').append(ulV); fichaA.querySelector('.corpo').append(divV, acV) } };
+      const porta = fichaA.querySelector('.st-porta.preso'); if (porta && celSt.matches) fb.querySelector('.v-lista').append(porta.cloneNode(true));   // trancadas: a aba diz o motivo, em vez de uma caixa vazia
       reparte(); celSt.addEventListener('change', reparte);
       const PG = SIS.paginas(el, [[el.querySelector('.palco'), 'Personagem'], [fichaA, 'Ficha'], [fb, 'Virtudes']]);
       /* ---- buscas: a primeira vez pinta sem elas; quando chegam, a ficha se refaz sem animar de novo ---- */

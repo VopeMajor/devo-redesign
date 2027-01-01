@@ -12,7 +12,7 @@ window.CONVERSA = (() => {
   const rubrica = s => /^\[.*\]$/.test(s);
   const pensa = t => /^“[^”]*”$/.test(t.trim());   // fala entre aspas = pensamento: aparece, a boca não mexe
   const pintaTexto = ps => ps.map(([s, dita]) => rubrica(s) ? `<i class="rub">${esc(s)}</i>` : esc(dita ?? s)).join(' ');
-  const INERTES = ['.barra-q', '#ctl', '#atalhos', '#marcas', '#cena', '#toasts'];
+  const INERTES = ['#btTema', '#ctl', '#atalhos', '#marcas', '#cena', '#toasts'];
 
   /* o quadrinho de quem fala: a arte normal do personagem, com a expressão da fala (a primeira da lista é a de sempre).
      Só o personagem em pixel, na cena, mexe a boca. */
@@ -64,7 +64,8 @@ window.CONVERSA = (() => {
     const segue = $('.cv-segue', caixa), sai = $('.cv-sai', caixa), retratoCv = $('.cv-retrato canvas', caixa), retrato = $('.cv-retrato', caixa);
     const rotSair = () => { sai.innerHTML = esc(ctx.saiRot || (ctx.roteiro && !ctx.leve ? 'Sair da cena' : 'Sair da conversa')).replace(/^Sair( .+)$/, 'Sair<span class="cv-qual">$1</span>') };   // em pé, só "Sair" cabe ao lado do Continuar
     rotSair();
-    if (ctx.semSair) sai.hidden = true;   // uma fala só: nada para abandonar
+    const barraSai = $('#sair'), poeSair = h => { sai.hidden = h; if (barraSai) barraSai.inert = h };   // o Sair de cima acompanha o da caixa
+    poeSair(!!ctx.semSair);   // uma fala só: nada para abandonar
     segue.focus({ preventScroll: true });   // o foco entra na caixa já na primeira fala (Esc, E e Tab funcionam)
 
     // a região viva nasce vazia; o texto entra um instante depois (os leitores de tela ignoram o que já nasce escrito)
@@ -256,7 +257,7 @@ window.CONVERSA = (() => {
     }
     async function passo(p, ultimo) {
       if (fechada) return;
-      sai.hidden = !!(ctx.semSair || p.semSair);
+      poeSair(!!(ctx.semSair || p.semSair));
       if (p.fim) { ctx.saida = p.fim; fecha(); return }   // uma escolha que encerra a cena
       falando = true; pulando = false; segue.hidden = false; if (ctx.aoPasso) ctx.aoPasso(p); $('span', segue).textContent = 'Continuar';
       // o que acontece na sala começa junto com o texto; "Continuar" antes do fim adianta o movimento
@@ -289,7 +290,7 @@ window.CONVERSA = (() => {
         if (p.efeito && ctx.efeito) ctx.efeito(p.efeito);
         if (p.esc) {
           const ops = p.esc.map(o => typeof o === 'string' ? { t: o } : o);
-          let i = await escolha(ops.map(o => o.t));
+          let i = await escolha(ops.map(o => o.t), '', !!(ops[0].resp && ops[0].resp.some(r => r.fim)));
           while (!fechada && p.id && ctx.escolheu) {   // sem resposta do servidor a escolha volta à tela
             const tA = setTimeout(() => { $('span', segue).textContent = 'Aguarde…'; segue.setAttribute('aria-disabled', 'true') }, 400);
             const r = await ctx.escolheu(p.id, i); clearTimeout(tA); segue.removeAttribute('aria-disabled'); $('span', segue).textContent = 'Continuar'; if (fechada) return;
@@ -305,14 +306,14 @@ window.CONVERSA = (() => {
       }
     }
     let escolhe = null;
-    async function escolha(ops, antes = '') {
+    async function escolha(ops, antes = '', soltas) {   // soltas: a primeira opção encerra a cena, então nenhuma nasce marcada
       // as escolhas: dentro da caixa, embaixo da fala (a última fala continua à vista); os números no teclado
       segue.hidden = true; clearTimeout(tEsc); escCaixa.inert = false; caixa.classList.add('escolhendo');   // a caixa cresce suave (grid 0fr→1fr)
       lista.innerHTML = ops.map((t, i) => `<li><button type="button" data-i="${i}"><kbd>${i + 1}</kbd><span>${pintaTexto(partes(tx(t)).map(s => [s, s]))}</span></button></li>`).join('');
       lista.dataset.n = ops.length; lista.setAttribute('aria-label', 'Escolha o que dizer');
       lerAlto((antes ? antes + ' ' : '') + (ctx.leEscolha ? ctx.leEscolha() + ' ' : '') + 'Escolha o que dizer.');
       const tLista = performance.now(), i = await new Promise(ok => { lista.onclick = e => { const b = e.target.closest('button'); if (b && performance.now() - tLista > 450) ok(+b.dataset.i) };   // o toque que passou a fala não responde pela pessoa
-        escolhe = ok; if (ctx.leEscolha) { lista.tabIndex = -1; lista.focus({ preventScroll: true }) } else lista.querySelector('button').focus({ preventScroll: true }) });   // numa prova nenhuma resposta aparece realçada: pareceria dica
+        escolhe = ok; if (ctx.leEscolha || soltas) { lista.tabIndex = -1; lista.focus({ preventScroll: true }) } else lista.querySelector('button').focus({ preventScroll: true }) });   // numa prova nenhuma resposta aparece realçada: pareceria dica
       escolhe = null; desarma(); if (fechada) return;
       segue.hidden = false; segue.focus({ preventScroll: true });   // o foco passa ao "Continuar" ANTES de a lista sumir
       SOM.tocar('confirma', .6); escCaixa.inert = true; caixa.classList.remove('escolhendo');
@@ -370,7 +371,7 @@ window.CONVERSA = (() => {
       if (palco) palco.solta();
       caixa.classList.add('sai'); SIS.fechar(jan, () => {
         caixa.remove(); aberta = null;
-        INERTES.forEach(q => { const n = $(q); if (n) n.inert = false });
+        INERTES.forEach(q => { const n = $(q); if (n) n.inert = false }); poeSair(false);
         document.body.classList.remove('conversando', 'conversa-pe');
         ctx.fecha();
       });

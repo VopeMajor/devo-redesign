@@ -137,7 +137,7 @@ export function SpeakerPlate({ name, title, tone = 'cobalt', avatar }: { name: s
         <span className="flex min-w-0 skew-x-[14deg] items-center gap-2.5 whitespace-nowrap">
           {tone === 'system' && <span className="size-1.5 shrink-0 rotate-45 bg-dv-amethyst shadow-[0_0_6px_rgb(var(--dv-amethyst-rgb)/0.8)]" />}
           <span className={cn('shrink-0 font-display text-[15px] font-semibold uppercase tracking-[0.18em]', PLATE_NAME[tone])}>{name}</span>
-          {title && <span className="min-w-0 truncate pr-1 font-body text-[13px] italic max-[359px]:hidden text-dv-text-3">{title}</span>}
+          {title && <span className="min-w-0 pr-1 font-body text-[13px] italic max-[359px]:hidden text-dv-text-3 max-sm:line-clamp-2 max-sm:whitespace-normal max-sm:text-balance max-sm:text-[11px] max-sm:leading-[1.05] sm:truncate">{title}</span>}
         </span>
       </span>
     </span>

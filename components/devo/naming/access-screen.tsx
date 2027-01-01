@@ -319,10 +319,10 @@ export function AccessScreen({
                 text={meta.stamp}
                 ring={meta.ring}
                 tone="cobalt"
-                size={step === 'register' ? 70 : 76}
+                size={step === 'register' ? 56 : 76}
                 rotate={14}
                 animate
-                className={cn('pointer-events-none absolute right-3 top-[4.9rem] opacity-80 md:top-[4.2rem] transition-opacity', keyboard && 'opacity-0')}
+                className={cn('pointer-events-none absolute right-3 top-[4.9rem] opacity-80 max-md:right-2 md:top-[4.2rem] transition-opacity', keyboard && 'opacity-0')}
               />
 
               {/* O recorte do cut-in começa na borda do bloco: o respiro fica DENTRO dele (pt), senão o acento
@@ -332,7 +332,7 @@ export function AccessScreen({
                   <span aria-hidden="true" className="font-impact text-[52px] font-semibold leading-[0.78] text-dv-gold-deep/70 -skew-x-[8deg]">
                     {meta.index}
                   </span>
-                  <h2 id="devo-access-title" className={cn('min-w-0 whitespace-nowrap font-display font-semibold uppercase leading-[1.02] text-dv-paper-ink', step === 'login' ? 'text-[20px] tracking-normal md:text-[25px]' : 'text-[clamp(24px,7.4vw,30px)] tracking-[0.05em]')}>
+                  <h2 id="devo-access-title" className={cn('min-w-0 whitespace-nowrap font-display font-semibold uppercase leading-[1.02] text-dv-paper-ink', step === 'login' ? 'text-[20px] tracking-normal md:text-[25px]' : step === 'register' ? 'text-[clamp(19px,5.6vw,24px)] tracking-[0.02em] md:text-[30px]' : 'text-[clamp(24px,7.4vw,30px)] tracking-[0.05em]')}>
                     {title}
                   </h2>
                 </div>

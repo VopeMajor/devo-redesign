@@ -742,6 +742,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
       if (NO_V3.has(v3)) {
         const vai = () => {
           const w = quadro.current?.contentWindow
+          if (w) (w as Window & { PEDIU_IGREJA?: boolean }).PEDIU_IGREJA = nome === 'igreja'
           if (w && v3 !== 'avisos') w.location.hash = nome === 'pulso' ? '#pulso' : `#${v3}`
         }
         fecha(() => (lugarRef.current ? saiLugar(vai) : vai()))

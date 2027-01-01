@@ -230,7 +230,7 @@ html[data-tema="claro"] :where(.t-torres) .andares [data-st="vencido"] .es{color
 html[data-tema="claro"] .t-torres{--aco:linear-gradient(172deg,#454241,#2f2e33 45%,#242428);--G:url(../gravura/ilha-escura.webp)}
 .t-torres .leitura{position:absolute;left:0;top:22px;bottom:18px;width:372px;z-index:3;padding:34px 40px 50px}
 .t-torres .mapa{position:absolute;left:380px;right:0;top:0;bottom:112px;padding:0;display:flex;align-items:flex-end;justify-content:center}
-.t-torres .rec{position:absolute;left:408px;right:8px;bottom:18px;height:104px;z-index:2}
+.t-torres .rec{position:absolute;left:408px;right:26px;bottom:18px;height:104px;z-index:2}
 .ceu-torres .ceu-g{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#b8b3aa,#e8e6e4 60%,#b8b3aa);opacity:.42;-webkit-mask:url(../gravura/ceu-tinta.webp) 60% 0/cover;mask:url(../gravura/ceu-tinta.webp) 60% 0/cover}
 html[data-tema="claro"] .ceu-torres .ceu-g{background:#625c53;opacity:.3}
 .t-torres .palco-t{position:relative;width:min(100%,(100dvh - 300px) * 1.5);height:auto;max-height:none;aspect-ratio:3/2;overflow:visible;box-shadow:none;border-radius:0;isolation:auto}

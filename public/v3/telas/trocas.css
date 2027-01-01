@@ -572,3 +572,6 @@ html[data-tema="claro"] .t-trocas .porta:is([data-s="ocupada"],[data-s="trancada
 html .t-trocas .porta.porta:focus-visible{outline:3px solid var(--fio);outline-offset:4px}
 @media (max-width:760px){.t-trocas .folha .fresta{animation:none}}
 html .t-trocas .porta.porta:focus-visible .folha{box-shadow:none}
+/* notebook: as duas fileiras de portas cabem inteiras, com os letreiros longe da moldura */
+@media (min-width:761px) and (min-height:600px) and (max-height:820px){.t-trocas .corredor .portas{margin-top:12px;row-gap:10px}.t-trocas .corredor .porta{gap:7px}.t-trocas .corredor .folha{max-width:min(106px,calc((100vh - 556px)*.366))}}
+@media (max-width:760px){.t-trocas .botoes:has(#trVolta){padding-inline:6px}.t-trocas #trVolta{max-width:100%;min-width:0;margin-inline:0}}

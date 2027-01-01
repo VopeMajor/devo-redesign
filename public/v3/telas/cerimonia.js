@@ -30,6 +30,7 @@
 
   /* ---------- trancado: a porta fechada dentro da tela ---------- */
   function trancado(el, id, { motivo, nome, voltar } = {}) {
+    if (id === 'casa' && window.PEDIU_IGREJA) nome = 'Igreja'; window.PEDIU_IGREJA = false;   // a Igreja abre com a Casa; quem tocou nela lê o nome dela
     const s = S[id], h = el.querySelector('h1'); el.classList.add('ce-tranca'); el.dataset.porta = id; el._livre = !preso(id);
     el.innerHTML = `<section class="ce fechada" aria-labelledby="ceT"><button type="button" class="ce-bate" aria-label="Tentar abrir a porta">${porta()}</button><div class="ce-t"><p class="k">Trancado</p><h2 id="ceT">${nome || s.nome}</h2>${DIV}<p class="f">${motivo || s.trava}</p><p class="so-leitor" role="status" id="ceV"></p>${SIS.naJanela ? '' : '<button type="button" class="bt" id="ceB"><span>Voltar</span></button>'}</div></section>`; if (h) el.prepend(h);
     const b = el.querySelector('.ce-bate'), v = el.querySelector('#ceV'); let t = 0, tb = 0;

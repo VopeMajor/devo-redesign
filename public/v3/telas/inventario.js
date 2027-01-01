@@ -88,7 +88,7 @@
 
       const pintaFiltros = () => {
         el.querySelectorAll('.iv-filtros button').forEach(b => { const on = b.dataset.f === filtro; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; b.setAttribute('aria-label', `${b.dataset.f === 'tudo' ? 'Tudo' : ROT[b.dataset.f]}, ${b.querySelector('b').textContent} ${b.querySelector('b').textContent === '1' ? 'espaço' : 'espaços'}`) });
-        el.querySelector('#ivFN').innerHTML = `<span>${filtro === 'tudo' ? 'Tudo' : ROT[filtro]}</span><i>${lista().length} ${lista().length === 1 ? 'espaço' : 'espaços'}</i>`;
+        el.querySelector('#ivFN').classList.toggle('tudo', filtro === 'tudo'); el.querySelector('#ivFN').innerHTML = `<span>${filtro === 'tudo' ? 'Tudo' : ROT[filtro]}</span><i>${lista().length} ${lista().length === 1 ? 'espaço' : 'espaços'}</i>`;
       };
       const pintaGrade = (dir) => {
         const L = lista(), pp = porPagina(), paginas = Math.max(1, Math.ceil(L.length / pp));

@@ -31,7 +31,7 @@ window.TORRE = (() => {
   const romano = n => ROM[n] || String(n);
   const NPCID = ANIMA.ELENCO[T.npc.id] && ANIMA.ELENCO[T.npc.id].folha ? T.npc.id : null, SEMROSTO = T.npc.id === 'desconhecido';
   const NOMENPC = cru(T.npc.nome), curtoNpc = NOMENPC.replace(/^(O|A) /, ''), npcBaixo = NOMENPC.replace(/^O /, 'o ').replace(/^A /, 'a ');
-  const NX = 178, NY = 236;   // onde o Anfitrião espera: à esquerda da passadeira, de frente para quem chega
+  const NX = 192, NY = 236;   // onde o Anfitrião espera: à esquerda da passadeira, de frente para quem chega
 
   /* ---------- efeitos: o céu na janela, a luz da torre no chão, a porta do andar ---------- */
   let PREP = null, VIDRO = null, CEU = null, DECOR = null, LUZCHAO = null, ESTRELAS = [], porta = 0, portaAlvo = 0;

@@ -27,27 +27,27 @@ body.no-oculto .toasts{top:auto;bottom:24px}
 .oc-nome.on{opacity:1;transform:none}
 .oc-nome b{font:600 clamp(24px,3.4vw,42px)/1.1 "Noto Serif",serif;letter-spacing:.06em;color:#ecdcb8;text-align:center;text-shadow:0 2px 0 #000}
 .oc-nome span{flex:0 1 120px;height:9px;background:linear-gradient(#a97c3a,#a97c3a) 0 4px/100% 1px no-repeat}.oc-nome span:first-child{-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}.oc-nome span:last-child{-webkit-mask:linear-gradient(-90deg,transparent,#000);mask:linear-gradient(-90deg,transparent,#000)}
-/* o livro: capa de couro, páginas de pergaminho com a gravura */
+/* o livro: figuras chapadas sobre linho; o vermelho só marca o que troca de mãos (diretor de arte, 31/12) */
 .veu.oc-veu{backdrop-filter:none;-webkit-backdrop-filter:none;padding:12px;z-index:36;display:grid;place-items:center;background:rgba(5,3,4,.86);opacity:0;transition:opacity .22s}
 .oc-veu.on{opacity:1}
-.oc-livro{position:relative;outline:0;width:min(980px,calc(100vw - 48px));display:grid;gap:14px;color:#2a1a10;transform:translateY(12px);transition:transform .3s cubic-bezier(.2,.7,.3,1)}
+.oc-livro{position:relative;outline:0;width:min(980px,calc(100vw - 48px));display:grid;gap:14px;color:#1c1714;transform:translateY(12px);transition:transform .3s cubic-bezier(.2,.7,.3,1)}
 .oc-veu.on .oc-livro{transform:none}
-.oc-livro .folhas{position:relative;height:min(620px,calc(100dvh - 130px));display:grid;grid-template-columns:1fr 1fr;padding:14px 18px 18px;background:linear-gradient(90deg,#2b120d,#4a1f16 3% 97%,#2b120d);border-radius:5px;box-shadow:0 0 0 1px #0c0504,0 0 0 3px #6d3a22,0 0 0 4px #0c0504,0 26px 50px #000;touch-action:pan-y pinch-zoom;user-select:none}
-.oc-livro .gravura,.oc-livro .escrito{margin:0;min-width:0;min-height:0;background-color:#d9b783}
-.oc-livro .gravura{background-size:cover;background-position:50% 50%;border-radius:2px 0 0 2px;box-shadow:inset -34px 0 34px -20px rgba(48,22,8,.62),inset 0 0 30px rgba(92,52,20,.35),-3px 2px 0 #b8935e,-5px 4px 0 #8f6c40}
-.oc-livro .escrito::before{content:"";position:absolute;inset:0;z-index:-1;background:url(oculto/papel.webp) 50%/cover}
-.oc-livro .p2::before{background-position:0 0;background-size:128% auto}.oc-livro .p3::before{transform:scaleY(-1)}.oc-livro .p4::before{background-position:0 0;background-size:134% auto;transform:scaleY(-1)}
-.oc-livro .escrito{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:34px clamp(22px,4vw,54px);border-radius:0 2px 2px 0;box-shadow:inset 34px 0 34px -20px rgba(48,22,8,.62),inset 0 0 30px rgba(92,52,20,.35),3px 2px 0 #b8935e,5px 4px 0 #8f6c40}
-.g-radiancia{background-image:url(oculto/livro-radiancia.webp)}.g-ressurreicao{background-image:url(oculto/livro-ressurreicao.webp)}.g-incorporacao{background-image:url(oculto/livro-incorporacao.webp)}.g-ego{background-image:url(oculto/livro-ego.webp)}.g-divinacao{background-image:url(oculto/livro-divinacao.webp)}
-.oc-livro .g-ego{background-position:0 0}
-.oc-livro .g-radiancia,.oc-livro .g-ressurreicao,.oc-livro .g-incorporacao{background-position:50% 45%}
-.oc-livro .escrito h2{margin:0;font:700 clamp(28px,3.4vw,42px)/1.05 "Noto Serif",serif;color:#5c1410;letter-spacing:.02em}
-.oc-livro .escrito i{width:min(220px,70%);height:13px;background:linear-gradient(#5c1410,#5c1410) 0 6px/calc(50% - 14px) 1px no-repeat,linear-gradient(#5c1410,#5c1410) 100% 6px/calc(50% - 14px) 1px no-repeat,conic-gradient(from 45deg,#5c1410 0 0) 50% 50%/7px 7px no-repeat}
-.oc-livro .escrito p{margin:0;font:500 clamp(18px,1.9vw,23px)/1.5 "Noto Serif",Georgia,serif;color:#2a1a10;text-wrap:balance;max-width:22em}
-.oc-livro .folhas.ehcapa{width:auto;max-width:100%;aspect-ratio:640/956;justify-self:center;grid-template-columns:1fr;padding:0;background:url(oculto/capa.webp) 0 0/100% 100%;border-radius:3px;box-shadow:0 26px 50px #000;cursor:pointer}
-.oc-livro .capa{display:grid;align-content:start;padding:52% 28% 0 23%;text-align:center}
-.oc-livro .capa h2{margin:0;font:700 clamp(18px,3.4dvh,27px)/1.35 "Noto Serif",serif;color:#e3bf80;text-shadow:0 -2px 0 #1a0805,0 1px 0 rgba(255,226,170,.25)}
-.oc-livro .capa h2 span{display:block;font-size:.8em;font-weight:600}
+.oc-livro .folhas{position:relative;height:min(620px,calc(100dvh - 130px));display:grid;grid-template-columns:1fr 1fr;padding:14px 18px 18px;background:linear-gradient(90deg,#120e0c,#241d19 3% 97%,#120e0c);border-radius:4px;box-shadow:0 0 0 1px #0a0706,0 0 0 3px #8a5f26,0 0 0 4px #0a0706,0 26px 50px #000;touch-action:pan-y pinch-zoom;user-select:none}
+.oc-livro .gravura,.oc-livro .escrito{margin:0;min-width:0;min-height:0;background-color:#cdb98f}
+.oc-livro .gravura{background-size:100% 100%;background-repeat:no-repeat;border-radius:2px 0 0 2px;box-shadow:inset -30px 0 30px -20px rgba(40,26,12,.55),-3px 2px 0 #b09d76,-5px 4px 0 #867553}
+.g-radiancia{background-image:url(oculto/livro-radiancia4.webp)}.g-ressurreicao{background-image:url(oculto/livro-ressurreicao4.webp)}.g-incorporacao{background-image:url(oculto/livro-incorporacao4.webp)}.g-ego{background-image:url(oculto/livro-ego4.webp)}.g-divinacao{background-image:url(oculto/livro-divinacao4.webp)}
+/* o texto apoia na linha de chão do desenho, que atravessa a lombada na mesma altura */
+.e-radiancia{--chao:88.5%}.e-ressurreicao{--chao:88.9%}.e-incorporacao{--chao:51%}.e-ego{--chao:71.8%}.e-divinacao{--chao:94%}
+.oc-livro .escrito{position:relative;display:grid;grid-template-rows:var(--chao);align-content:start;border-radius:0 2px 2px 0;background:url(oculto/papel-3.webp) 50%/100% 100%;box-shadow:inset 30px 0 30px -20px rgba(40,26,12,.55),3px 2px 0 #b09d76,5px 4px 0 #867553}
+.oc-livro .escrito>div{align-self:end;display:grid;gap:12px;padding:0 clamp(22px,3.4vw,42px) 24px clamp(26px,4vw,50px)}
+.oc-livro .escrito::before{content:"";position:absolute;left:0;right:0;top:var(--chao);height:4px;margin-top:-2px;background:#1c1714}
+.oc-livro .escrito h2{margin:0;font:700 clamp(28px,3.3vw,40px)/1.05 "Noto Serif",serif;color:#1c1714}
+.oc-livro .escrito p{margin:0;font:500 clamp(18px,1.85vw,22px)/1.45 "Noto Serif",Georgia,serif;color:#1c1714;max-width:19em;text-wrap:pretty}
+.oc-livro .escrito em{font-style:normal;font-weight:700;color:#8a1f16}
+.oc-livro .folhas.ehcapa{width:auto;max-width:100%;aspect-ratio:640/956;justify-self:center;grid-template-columns:1fr;padding:0;background:url(oculto/capa-3.webp) 0 0/100% 100%;border-radius:3px;box-shadow:0 26px 50px #000;cursor:pointer}
+.oc-livro .capa{display:grid;align-content:start;padding:17% 12% 0 20%;text-align:left}
+.oc-livro .capa h2{margin:0;font:700 clamp(19px,3.7dvh,30px)/1.28 "Noto Serif",serif;color:#cdb98f}
+.oc-livro .capa h2 span{display:block;font-size:.72em;font-weight:500;color:#b8852f;margin-top:.35em}
 .oc-livro nav{display:grid;grid-template-columns:1fr 48px 64px 48px 1fr;align-items:center;gap:14px;color:#ecdcb8}
 .oc-livro nav .vira:first-child{grid-column:2}.oc-livro nav .x{grid-column:5;justify-self:end;position:static;margin:0;inset:auto;transform:none}
 .oc-livro .so-leitor{position:absolute}
@@ -57,12 +57,11 @@ body.no-oculto .toasts{top:auto;bottom:24px}
 .oc-livro button:focus-visible{outline:0;box-shadow:inset 0 0 0 3px #ffe066}
 @media (max-width:760px) and (orientation:portrait){
   .oc-livro{width:calc(100vw - 24px)}
-  .oc-livro .folhas{height:min(600px,calc(100dvh - 120px));grid-template-columns:1fr;grid-template-rows:minmax(0,1.5fr) auto;padding:10px 12px 14px;background:url(oculto/papel.webp) 0 0/130% auto content-box,linear-gradient(90deg,#2b120d,#4a1f16 3% 97%,#2b120d)}
-  .oc-livro .g-ego{position:relative}.oc-livro .g-ego::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:40px;background:url(oculto/rasgo.webp) 0 0/100% 100%;filter:drop-shadow(0 -2px 3px rgba(12,5,2,.75))}
-  .oc-livro .escrito::before{display:none}.oc-livro .gravura{background-color:transparent}.oc-livro .gravura:not(.g-ego){-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}.oc-livro .escrito{background:none!important}
-  .oc-livro .gravura{border-radius:2px 2px 0 0;background-position:50% 32%;box-shadow:none}
-  .oc-livro .escrito{gap:12px;padding:20px 20px 24px;border-radius:0 0 2px 2px;box-shadow:none}
-  .oc-livro .folhas.ehcapa{height:auto;width:min(calc(100vw - 32px),calc((100dvh - 130px) * .669));grid-template-rows:1fr;padding:0;background:url(oculto/capa.webp) 0 0/100% 100%}
+  .oc-livro .folhas{height:auto;grid-template-columns:1fr;grid-template-rows:auto auto;padding:10px 12px 14px}
+  .oc-livro .gravura{border-radius:2px 2px 0 0;box-shadow:none;aspect-ratio:820/1020;max-height:calc(100dvh - 300px);background-size:cover;background-position:50% 100%}
+  .oc-livro .escrito{display:block;min-height:158px;margin-top:-1px;border-radius:0 0 2px 2px;box-shadow:none}.oc-livro .escrito::before{inset:0;height:auto;margin:0;background:url(oculto/fio-margem.webp) 0 0/100% 100%}
+  .oc-livro .escrito>div{gap:6px;padding:14px 18px 18px 32px}
+  .oc-livro .folhas.ehcapa{height:auto;width:min(calc(100vw - 32px),calc((100dvh - 130px) * .669));grid-template-rows:1fr;padding:0;background:url(oculto/capa-3.webp) 0 0/100% 100%}
 }
 @media (max-height:560px) and (orientation:landscape){
   .oc-livro{width:min(calc((100dvh - 24px) * 1.5),calc(100vw - 170px))}
@@ -70,7 +69,7 @@ body.no-oculto .toasts{top:auto;bottom:24px}
   .oc-livro .folhas.ehcapa{padding:0}
   .oc-livro nav{position:absolute;inset:0 -62px;pointer-events:none;display:block}.oc-livro nav button,.oc-livro nav .x{pointer-events:auto;position:absolute;top:calc(50% - 24px)}
   .oc-livro nav .vira:first-child{left:0}.oc-livro nav .vira{right:0}.oc-livro nav .vira:first-child{right:auto}.oc-livro nav .x{right:0;top:0}.oc-livro .conta{display:none}
-  .oc-livro .escrito{padding:14px 20px;gap:10px}.oc-livro .escrito h2{font-size:25px}.oc-livro .escrito p{font-size:16.5px}
+  .oc-livro .escrito>div{padding:0 18px 12px 22px;gap:6px}.oc-livro .escrito h2{font-size:25px}.oc-livro .escrito p{font-size:16.5px}
 }
 /* a palma no vidro do espelho, de perto */
 .oc-palma{position:absolute;left:46%;top:24%;width:32%;height:auto;aspect-ratio:15/18;image-rendering:pixelated;opacity:.82;rotate:9deg;pointer-events:none}

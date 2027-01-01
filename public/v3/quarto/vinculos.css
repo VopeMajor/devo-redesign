@@ -117,7 +117,7 @@
   .vc-livro.pe{aspect-ratio:auto;width:92%}.vc-livro.pe::before{background:none;border:0 solid transparent;border-image:url(/v3/quarto/img/agenda-pe.webp) 14% 22% fill/40px}
 }
 /* notebook baixo e celular deitado: tudo numa tela, sem rolar */
-@media (min-width:761px) and (min-height:561px) and (max-height:720px){.veu-q .jan:is(.vc-tel,.vc-loja){margin-top:0;padding:32px 34px 26px;--osc:80px}.jan.vc-tel .corpo{padding:8px 20px 14px}.jan.vc-loja .corpo{padding:4px 20px 8px}.vc-livro{width:min(100%,calc((100dvh - var(--barra) - 176px)*1.375))}.lj-corn,.lj-pes{display:none}.lj-portas{position:relative;height:44px;margin-bottom:6px}.lj-luz{height:116px}.lj-luz img{width:108px;height:108px}.lj-txt h3{margin-top:6px;font-size:21px}.lj-txt p{font-size:14px;line-height:1.4}.vc-lado{gap:10px}.vc-fone{width:200px}}
+@media (min-width:761px) and (min-height:561px) and (max-height:820px){.veu-q .jan:is(.vc-tel,.vc-loja){margin-top:0;padding:32px 34px 26px;--osc:80px}.jan.vc-tel .corpo{padding:8px 20px 14px}.jan.vc-loja .corpo{padding:4px 20px 8px}.vc-livro{width:min(100%,calc((100dvh - var(--barra) - 176px)*1.375))}.lj-corn,.lj-pes{display:none}.lj-portas{position:relative;height:44px;margin-bottom:6px}.lj-luz{height:116px}.lj-luz img{width:108px;height:108px}.lj-txt h3{margin-top:6px;font-size:21px}.lj-txt p{font-size:14px;line-height:1.4}.vc-lado{gap:10px}.vc-fone{width:200px}}
 @media (min-width:560px) and (max-height:560px){
   .veu-q:has(.vc-tel,.vc-loja){grid-template-rows:minmax(0,1fr)}
   .veu-q .jan:is(.vc-tel,.vc-loja){padding:20px 28px 18px;margin-top:0;--osc:66px}

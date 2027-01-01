@@ -234,3 +234,7 @@ html[data-tema="claro"] .t-conflito.cd-estado .cf-ceu img{filter:brightness(1.55
 /* tema claro: a noite da gravura se esfuma no papel da barra e do menu, em vez de ser cortada a régua */
 @media (min-width:761px){html[data-tema="claro"] .t-conflito.cd-estado .cf-cena{-webkit-mask:linear-gradient(90deg,transparent 78px,#000 190px),linear-gradient(transparent 66px,rgba(0,0,0,.45) 100px,#000 170px);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 78px,#000 190px) intersect,linear-gradient(transparent 66px,rgba(0,0,0,.45) 100px,#000 170px);background:none}}
 @media (max-width:760px){html[data-tema="claro"] .t-conflito.cd-estado .cf-cena{-webkit-mask:linear-gradient(transparent 54px,#000 120px,#000 calc(100% - 190px),transparent calc(100% - 90px));mask:linear-gradient(transparent 54px,#000 120px,#000 calc(100% - 190px),transparent calc(100% - 90px));background:none}}
+/* o que fica perto dos cantos da moldura termina acima deles; no celular o preço é só o número (o saldo, logo acima, já diz Karma) */
+@media (min-width:761px){.cf-det{flex:none;margin-bottom:auto}.cf-trilha{margin-block:auto}}
+@media (max-width:760px) and (orientation:portrait){.cf-loja .cf-kk{display:none}[data-aba="loja"] .cf-jan{--osc:44px!important}[data-aba="loja"] .cf-jan .cf-loja{margin-bottom:14px}}
+@media (max-width:760px) and (orientation:portrait){[data-aba="marcos"] .cf-pn:has(.cf-placar) .cf-det{flex:0 1 auto;margin-bottom:26px;padding-bottom:14px}[data-aba="marcos"] .cf-trilha{margin-block:auto}.cf-jan .cf-pe{margin-bottom:24px}}

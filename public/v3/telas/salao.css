@@ -174,7 +174,7 @@ button.sa-fm{min-height:44px;transition:background .18s}@media (hover:hover){but
   .t-salao.com-paginas .pg-trilho>.sa-palco{align-self:stretch;height:100%;margin:0;flex:0 0 100%;max-width:100%;max-height:none}
   .t-salao .sa-palco{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:calc(var(--topo,150px) - 62px)}
   .sa-cam{display:contents}
-  .tt-quadro{-webkit-mask:none;mask:none}html[data-tema="claro"] .t-salao .pg-pontos{filter:none;padding:4px 10px;align-self:center;background:rgba(251,250,248,.9)}
+  .tt-quadro{-webkit-mask:none;mask:none}html[data-tema="claro"] .t-salao .pg-pontos{align-self:center;background:none}html[data-tema="claro"] .t-salao .pg-pontos i{border-color:#fff;opacity:.85;filter:drop-shadow(0 0 1px rgba(20,8,10,.9))}html[data-tema="claro"] .t-salao .pg-pontos i.on{background:#fff;opacity:1}
   .sa-cm{position:absolute;z-index:3;top:4px;left:12px;width:48px;height:48px;padding:0;place-content:center;gap:0}.sa-cm>img{width:36px;height:36px}.sa-cm i{width:38px;height:38px}.sa-cm.her{left:auto;right:12px}.sa-cm.eq{left:66px}
   .sa-cm span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .sa-placar{width:min(var(--boca),100%)}
