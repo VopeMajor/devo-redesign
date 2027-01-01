@@ -256,6 +256,26 @@ await test('presentes: gosto, fora do gosto, valor fixo, favorito +20%, dois por
   assert((await A.faz('presentear', { presente: 'arvore-de-natal', idem: 'da-ninguem' })).status === 409, 'sem ninguém em casa')
 })
 
+await test('amizade: cada nível novo entrega uma Essência da Torre, uma vez só; quem não cuida de Torre não entrega', async () => {
+  const saldo = async () => Number((await q("SELECT coalesce(sum(quantity), 0) AS n FROM player_items WHERE player_id = $1 AND item_key = 'essencia:galo'", [A.id])).rows[0].n)
+  const por = (npc, n) => q('UPDATE casa_vinculos SET pontos = $3, favorito_semana = NULL WHERE player_id = $1 AND npc = $2', [A.id, npc, n])
+  const da = async (idem) => { await q('SELECT devo_item_grant($1, $2, $3, $4)', [A.id, 'presente:microfone-dourado', 1, 'teste']); return (await A.faz('presentear', { presente: 'microfone-dourado', idem })).json }
+  await q("INSERT INTO casa_vinculos (player_id, npc) VALUES ($1, 'galo') ON CONFLICT DO NOTHING", [A.id])
+  await poe(A.id, 'galo', null)
+  // Galo é Classe D: Neutro em 50, Interesse em 100. De 49, um presente perfeito (70 ou mais) passa pelos dois
+  await por('galo', 49); const antes = await saldo()
+  const r = await da('torre-1')
+  assert(r.torre && r.torre.q === 2 && r.torre.torre === 'Torre do Imperador' && (await saldo()) === antes + 2, JSON.stringify([r.torre, antes, await saldo()]))
+  await da('torre-1'); assert((await saldo()) === antes + 2, 'pedido repetido não rende outra')
+  await por('galo', 49); const de = await da('torre-2')
+  assert(!de.torre && (await saldo()) === antes + 2, 'cair e subir de novo não rende outra')
+  await A.faz('encerrar'); await poe(A.id, 'herdeiro', null); await por('herdeiro', 0)
+  await q('SELECT devo_item_grant($1, $2, $3, $4)', [A.id, 'presente:notas-fiscais', 1, 'teste'])
+  const h = (await A.faz('presentear', { presente: 'notas-fiscais', idem: 'torre-h' })).json
+  assert(h.essencia >= 70 && !h.torre, 'o Herdeiro não cuida de Torre')
+  await A.faz('encerrar')
+})
+
 await test('Catedral: o Grande Fragmento atrás da coluna sai uma vez só, e só para quem já conhece a Catedral', async () => {
   const pega = () => A.req('POST', '/api/catedral', { action: 'fragmento' })
   const tem = async () => Number((await q("SELECT COALESCE(SUM(quantity), 0) AS n FROM player_items WHERE player_id = $1 AND item_key = 'grande_fragmento_arcano'", [A.id]))[0].n)

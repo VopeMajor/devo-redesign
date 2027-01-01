@@ -61,7 +61,7 @@
   });
   junto('calendario', d => {
     junta(Z.CAL, d.eventos.map(e => ({ id: e.id, tit: e.titulo, desc: e.descricao || '', ini: e.inicio, fim: e.fim, enf: e.enfase, anual: e.anual, arte: ARTE.exec(e.arte || '')?.[1] || e.arte || '', por: e.autor || 'Mesa alta', em: e.atualizadoEm, ck: e.checkin ? { tit: e.checkin.titulo, rs: e.checkin.recompensas.map(deRec) } : null })));
-    Z.CICLO = d.ciclo.map(r => [r.rotulo.replace(/ PP$/, ' P.P.').replace(/ Arcanos?$/, ''), ICONE[r.icone] || 'item']); Object.assign(Z.REGRAS, { falta: d.regras.falta, virt: d.regras.ppVirtude, pad: d.regras.ppVirtudePadrao, prov: d.regras.provisorio, rev: d.regras.rev }); Z.HOJE = d.hoje; Z.CKHOJE = d.checkinsHoje;
+    Z.CICLO = d.ciclo.map(r => [r.rotulo.replace(/ Pontos de Potencial$/, ' P.P.').replace(/ Arcanos?$/, ''), ICONE[r.icone] || 'item']); Object.assign(Z.REGRAS, { falta: d.regras.falta, virt: d.regras.ppVirtude, pad: d.regras.ppVirtudePadrao, prov: d.regras.provisorio, rev: d.regras.rev }); Z.HOJE = d.hoje; Z.CKHOJE = d.checkinsHoje;
   });
   junto('sac', d => junta(Z.SAC, d.chamados));
   junto('convites', d => { Z.PODE = d.canGrant; Z.CORTE = !!d.corte; junta(Z.INV, d.invites.map(i => ({ cod: i.code, papel: i.role, nota: i.note || '', por: i.createdBy || '', sup: i.supervisor || '', teste: i.isTest, em: isoDe(Date.parse(i.createdAt)), quem: i.usedBy || '', usado: i.usedAt ? isoDe(Date.parse(i.usedAt)) : '' })), 'cod') });

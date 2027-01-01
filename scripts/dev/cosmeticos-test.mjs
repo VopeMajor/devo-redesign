@@ -273,6 +273,20 @@ await test('Owner equipa qualquer cosmético, sem possuir (inclusive arcano e in
   }
 })
 
+await test('música do perfil: só faixa do Spotify, trancada para jogador até existir nível de conta, e a Mesa tira', async () => {
+  const LINK = 'https://open.spotify.com/intl-pt/track/11dFghVXANMlKmJXsNCbNl?si=abc', salva = (j, musica) => j.req('POST', '/api/perfil', { action: 'salvar', muda: { musica } })
+  assert((await salva(j1, LINK)).status === 403, 'jogador não abre a música')
+  assert((await j1.get('/api/perfil')).json.musicaAberta === false, 'a tela sabe que está trancada')
+  for (const ruim of ['https://open.spotify.com/album/11dFghVXANMlKmJXsNCbNl', 'https://exemplo.com/track/11dFghVXANMlKmJXsNCbNl', 'javascript:alert(1)']) assert((await salva(owner, ruim)).status === 400, ruim)
+  const r = await salva(owner, LINK)
+  assert(r.status === 200 && r.json.cartao.musica === '11dFghVXANMlKmJXsNCbNl', r.text.slice(0, 160))
+  assert((await j1.get(`/api/perfil?pid=${owner.id}`)).json.cartao.musica === '11dFghVXANMlKmJXsNCbNl', 'quem abre recebe a faixa')
+  ok200(await owner.req('POST', '/api/perfil', { action: 'salvar', muda: { recado: 'oi' } }), 'outra mudança')
+  assert((await owner.get('/api/perfil')).json.cartao.musica, 'a música fica')
+  ok200(await salva(owner, ''), 'tira')
+  assert((await owner.get('/api/perfil')).json.cartao.musica === '', 'sem música')
+})
+
 await test('payload público sem cargo de Owner (visuais, chat, miniperfil); Anfitrião é público', async () => {
   const v = await j1.get(`/api/cosmeticos?view=visuais&ids=${owner.id},${anf.id}`)
   ok200(v, 'visuais')

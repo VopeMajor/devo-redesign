@@ -145,7 +145,7 @@ type CorpRow = {
 
 const CORP_SELECT = `SELECT c.*, (SELECT count(*) FROM corporacao_membros m WHERE m.corporacao_id = c.id) AS membros FROM corporacoes c`
 
-const brasaoDe = (r: Pick<CorpRow, 'brasao_forma' | 'brasao_cor' | 'nome' | 'brasao_cor2' | 'brasao_divisao' | 'brasao_simbolo' | 'brasao_ornamento'>): Brasao => ({
+export const brasaoDe = (r: Pick<CorpRow, 'brasao_forma' | 'brasao_cor' | 'nome' | 'brasao_cor2' | 'brasao_divisao' | 'brasao_simbolo' | 'brasao_ornamento'>): Brasao => ({
   forma: isBrasaoForma(r.brasao_forma) ? r.brasao_forma : 'escudo',
   cor: isBrasaoCor(r.brasao_cor) ? r.brasao_cor : 'aco',
   inicial: inicialDe(r.nome),

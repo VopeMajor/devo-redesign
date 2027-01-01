@@ -608,7 +608,8 @@ function voteFields(input: Record<string, unknown>) {
  * e recompensas (privadas). `admission: 'aprovacao'` faz o dono aceitar cada inscrito (padrão do formulário).
  */
 export async function createVote(playerId: string, input: Record<string, unknown>) {
-  return txAs(playerId, async (c) => {
+  let criou = false
+  const id = await txAs(playerId, async (c) => {
     const ator = await requireStaff(playerId, c)
     // Deadly Vote tutorial (vencer desbloqueia os sistemas; ver scripts/fundacao-migration.sql §7): Owner/Anfitrião.
     const tutorial = input.tutorial === true
@@ -616,6 +617,7 @@ export async function createVote(playerId: string, input: Record<string, unknown
     const f = voteFields(input)
     const prizes = await cleanPrizes(c, input.prizes)
     return umaVez(c, ator.id, input.idem, input, async () => {
+      criou = tutorial
       const [row] = await run<{ id: string }>(
         c,
         `INSERT INTO deadly_votes (title, arc, briefing, starts_at, max_participants, created_by, whatsapp_url, is_tutorial, location, admission, peso_maximo)
@@ -627,6 +629,18 @@ export async function createVote(playerId: string, input: Record<string, unknown
       return row.id
     })
   })
+  if (criou) await avisaNovatos(String(id)).catch(() => 0)
+  return id
+}
+
+/** O caso tutorial abriu: quem ainda espera o primeiro recebe uma notificação (dono, 01/01/2027). Quem não ligou as notificações vê o caso em Deadly Votes. */
+async function avisaNovatos(voteId: string) {
+  const l = await run<{ id: string }>(
+    pool,
+    `SELECT DISTINCT p.id FROM players p JOIN push_subscriptions s ON s.player_id = p.id
+      WHERE p.role = 'player' AND NOT EXISTS (SELECT 1 FROM player_unlocks u WHERE u.player_id = p.id AND u.flag = ANY(devo_tutorial_flags())) LIMIT 500`,
+  )
+  for (let i = 0; i < l.length; i += 20) await Promise.all(l.slice(i, i + 20).map((p) => sendPushToPlayer(p.id, { title: 'Deadly Votes', body: 'Seu primeiro Deadly Vote abriu. Inscreva-se.', tag: `tutorial-${voteId}`, url: '/' }).catch(() => 0)))
 }
 
 /* Quem salva a ficha ou aplica o resultado manda junto o que estava vendo: se outra pessoa da equipe mudou no meio-tempo, não vale. */

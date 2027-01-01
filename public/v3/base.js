@@ -259,9 +259,9 @@
     }, 900);
   }
   addEventListener('online', voltou); document.addEventListener('visibilitychange', () => { if (!document.hidden) voltou() });
-  function perfil(pid = '') {
+  function perfil(pid = '', aba = '') {   // `aba`: abre direto numa coleção (o balão, a letra…)
     if (pfV) return; const volta = document.activeElement, cobria = !!document.querySelector('.veu:not(.sai) .jan:not([hidden]),.veu:not(.sai) [role=dialog]'), v = pfV = document.createElement('iframe'); let foi = false, tira; const cv = window.CD && volta && volta !== document.body ? CD.chave(volta) : '';   // se a lista se refizer com o cartão aberto, o foco volta ao mesmo lugar
-    v.className = 'pf-quadro'; v.title = pid ? 'Perfil de jogador' : 'O seu perfil'; v.src = `/v3/perfil?tema=${document.documentElement.dataset.tema}${pid ? `&pid=${encodeURIComponent(pid)}` : ''}`;
+    v.className = 'pf-quadro'; v.title = pid ? 'Perfil de jogador' : 'O seu perfil'; v.src = `/v3/perfil?tema=${document.documentElement.dataset.tema}${pid ? `&pid=${encodeURIComponent(pid)}` : ''}${aba ? `&pg=1&aba=${aba}` : ''}`;
     const fecha = depois => { if (foi) return; foi = true; pfV = null; tira(); SOM.tocar('fecha', .6); if (!cobria) inerte(false); v.classList.add('sai'); const fila = v.contentWindow && v.contentWindow.ESPERA ? v.contentWindow.ESPERA() : null;
       setTimeout(() => { v.style.display = 'none'; Promise.race([fila, new Promise(ok => setTimeout(ok, v.contentWindow && v.contentWindow.SOBE && v.contentWindow.SOBE() ? 60000 : 8000))]).finally(() => v.remove()) }, calmo.matches ? 0 : 180);   // o que ainda está sendo guardado termina antes de a página sumir
       const n = volta && volta.isConnected ? volta : cv && document.querySelector(cv); if (n) n.focus({ preventScroll: true }); if (typeof depois === 'function') depois() };

@@ -7,12 +7,12 @@ import { seesAllSystems } from './cargos'
 import { debitar, reservaDoTempo } from './casa-server'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs } from './fundacao-db'
-import { consumeItem, creditMinutes, grantItem } from './inventario-server'
+import { consumeItem, creditMinutes, grantItem, itemBalance } from './inventario-server'
 import { requireActor } from './permissoes-server'
 import { adjustKarma, getConfig, hasUnlock } from './progresso-server'
 import { amigoDeHoje } from './ritos'
 import { amigoDias, hojeBR, ritosDe } from './ritos-server'
-import { chances, CICLO_MIN, type Classe, CLASSES, type Decoracao, DECORACOES, encaixe, FAVORITO, GANHO, lerRegras, limiarDesgosto, nivelDe, NIVEL_NOME, NPCS, type Presente, PRESENTES, type Regras, somaPontos, sorteia } from './visitantes'
+import { chances, CICLO_MIN, type Classe, CLASSES, type Decoracao, DECORACOES, encaixe, FAVORITO, GANHO, lerRegras, limiarDesgosto, nivelDe, NIVEIS, NIVEL_NOME, NPCS, type Presente, PRESENTES, type Regras, somaPontos, sorteia } from './visitantes'
 import { genderForm } from './player-name'
 import { type Escolha, type Efeito, FALAS, type Linha, naForma, noCaminho } from './visitantes-falas'
 import { poseCurta, poseDe } from './visitantes-poses'
@@ -197,17 +197,32 @@ export async function getVisitantes(playerId: string) {
   })
 }
 
-/** Muda o vínculo uma vez por `idem`. Devolve o que mudou de verdade. */
+/** Quem cuida de uma Torre entrega Essência dela quando a amizade sobe (dono, 01/01/2027). */
+const TORRE_DE: Record<string, string> = { galo: 'Torre do Imperador', coruja: 'Torre do Observatório', javali: 'Torre do Picadeiro' }
+type Entrega = { q: number; torre: string }
+
+/** Uma Essência da Torre por nível de amizade alcançado. Cada nível paga uma vez só: cair e subir de novo não rende outra. */
+async function essenciaDaTorre(c: PoolClient, playerId: string, npc: string, antes: number, depois: number, r: Regras): Promise<Entrega | null> {
+  const torre = TORRE_DE[npc]
+  if (!torre || depois <= antes) return null
+  const ordem = (p: number) => NIVEIS.findIndex((n) => n.id === nivelDe(npc, p, r))
+  const item = `essencia:${npc}`, tinha = await itemBalance(playerId, item, c)
+  let saldo = tinha
+  for (let i = Math.max(0, ordem(antes)) + 1; i <= ordem(depois); i++) saldo = await grantItem({ playerId, item, quantidade: 1, motivo: 'vinculo', ref: npc, idem: `vinculo:${playerId}:${npc}:${NIVEIS[i].id}` }, c)
+  return saldo > tinha ? { q: saldo - tinha, torre } : null
+}
+
+/** Muda o vínculo uma vez por `idem`. Devolve o que mudou de verdade e a Essência da Torre, se um nível novo rendeu uma. */
 async function mudaVinculo(c: PoolClient, playerId: string, npc: string, delta: number, motivo: string, idem: string, r: Regras, ate?: 'desgosto') {
   await run(c, 'INSERT INTO casa_vinculos (player_id, npc) VALUES ($1, $2) ON CONFLICT DO NOTHING', [playerId, npc])
   const [{ pontos }] = await run<{ pontos: number }>(c, 'SELECT pontos FROM casa_vinculos WHERE player_id = $1 AND npc = $2 FOR UPDATE', [playerId, npc])
   let depois = somaPontos(npc, pontos, delta, r)
   if (ate) depois = Math.min(depois, limiarDesgosto(npc, r))
-  if (depois === pontos) return 0
+  if (depois === pontos) return { delta: 0, torre: null }
   const [novo] = await run<{ id: string }>(c, 'INSERT INTO casa_vinculo_log (player_id, npc, delta, saldo, motivo, idem_key) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (idem_key) DO NOTHING RETURNING id', [playerId, npc, depois - pontos, depois, motivo, idem])
-  if (!novo) return 0
+  if (!novo) return { delta: 0, torre: null }
   await run(c, 'UPDATE casa_vinculos SET pontos = $3, atualizado_em = now() WHERE player_id = $1 AND npc = $2', [playerId, npc, depois])
-  return depois - pontos
+  return { delta: depois - pontos, torre: await essenciaDaTorre(c, playerId, npc, pontos, depois, r) }
 }
 
 /** No Desgosto o esforço dobra (metade do ganho); favorito soma 20%. */
@@ -219,7 +234,7 @@ function ganho(base: number, npc: string, v: Vinculo | undefined, r: Regras) {
 }
 
 async function aplica(c: PoolClient, playerId: string, npc: string, e: Efeito, idem: string, r: Regras) {
-  const out: { karma?: number; essencia?: number; minutos?: number; nivel?: string; deuGuardaChuva?: true } = {}
+  const out: { karma?: number; essencia?: number; minutos?: number; nivel?: string; deuGuardaChuva?: true; torre?: Entrega } = {}
   const v = (await vinculos(playerId, c)).get(npc)
   if (e.daGuardaChuva) {
     await consumeItem({ playerId, item: GUARDA_CHUVA, quantidade: 1, motivo: 'visita', ref: npc, idem: `${idem}:guarda-chuva` }, c)
@@ -231,7 +246,9 @@ async function aplica(c: PoolClient, playerId: string, npc: string, e: Efeito, i
   }
   if (e.essencia !== undefined || e.ate) {
     const d = e.essencia === 'baixa' ? ganho(entre(r.baixa), npc, v, r) : e.essencia === 'perde-media' ? -entre(r.media) : (e.essencia ?? 0)
-    out.essencia = await mudaVinculo(c, playerId, npc, d, 'conversa', `${idem}:vinculo`, r, e.ate)
+    const m = await mudaVinculo(c, playerId, npc, d, 'conversa', `${idem}:vinculo`, r, e.ate)
+    out.essencia = m.delta
+    if (m.torre) out.torre = m.torre
   }
   if (e.minutos) {
     let m = e.minutos
@@ -331,10 +348,10 @@ export async function presentear(playerId: string, input: { presente?: unknown; 
     const v = (await vinculos(playerId, c)).get(npc)
     // fora do gosto da pessoa: ela aceita, mas não vale Essência
     const base = como === 'incompativel' ? 0 : p.q === 'especial' ? p.fixo! : entre(GANHO[p.q])
-    const delta = base ? await mudaVinculo(c, playerId, npc, ganho(base, npc, v, regras), 'presente', `${idem}:vinculo`, regras) : 0
+    const { delta, torre } = base ? await mudaVinculo(c, playerId, npc, ganho(base, npc, v, regras), 'presente', `${idem}:vinculo`, regras) : { delta: 0, torre: null }
     const fala = um(FALAS[npc][como])
     await run(c, 'INSERT INTO casa_presentes (player_id, npc, presente, encaixe, delta, fala, idem_key) VALUES ($1, $2, $3, $4, $5, $6, $7)', [playerId, npc, p.id, como, delta, fala, idem])
-    return { ...(await vista(c, playerId, porta, regras)), fala: naForma(fala, await formaDe(c, playerId)), pose: poseCurta(npc, como), essencia: delta, encaixe: como }
+    return { ...(await vista(c, playerId, porta, regras)), fala: naForma(fala, await formaDe(c, playerId)), pose: poseCurta(npc, como), essencia: delta, encaixe: como, ...(torre ? { torre } : {}) }
   })
 }
 

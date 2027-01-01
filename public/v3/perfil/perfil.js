@@ -73,7 +73,7 @@
   C.forEach(c => T.combos.L.push([c.n, 1]));
   const ORD = ['combos', 'banner', 'cores', 'molduras', 'bordas', 'nome', 'emblemas', 'baloes'], posto = c => PECAS.filter(k => T[k].usa === c.p[k]),
     combinado = () => { const v = i => i >= 0 && posto(C[i]).length === 5; return v(T.combos.ve) ? T.combos.ve : C.findIndex((c, i) => v(i)) };
-  let olhando = !!PID, tipo = 'molduras';
+  let olhando = !!PID, tipo = ['molduras', 'baloes', 'nome', 'emblemas'].find(k => k === Q.get('aba')) || 'molduras';
   const LUZ = '<span class="sis-luz" aria-hidden="true"><span class="sis-orn"></span><i class="sis-gm tl"></i><i class="sis-gm tr"></i><i class="sis-gm bl"></i><i class="sis-gm br"></i></span>';
   const PAL = [['Carmim', '#7d1519', '#2c0608'], ['Noite', '#22305e', '#080b1a'], ['Ametista', '#4c2f78', '#130a22'], ['Musgo', '#2d4a38', '#0a1610'], ['Bronze', '#6a4a22', '#1b1208'], ['Grafite', '#46464e', '#121216'], ['Mar', '#13566a', '#041820'], ['Vinho', '#96405e', '#2a0d1a'], ['Osso', '#efe7d8', '#c4b69c'], ['Pétala', '#f6cfd8', '#e59db0'], ['Breu', '#26262b', '#0b0b0d'], ['Brasa', '#a8401c', '#2b0c06'], ['Lilás', '#d9ccf2', '#a48fd0'], ['Geada', '#cfe4ee', '#8fb3c8'], ['Eclipse', '#7a1630', '#0c0a1c']];
   const eu = { cor: { usa: ['#7d1519', '#2c0608'], ve: ['#7d1519', '#2c0608'], lado: 0 }, tinge: {}, pos: {}, envio: null, recado: '', pron: '', sobre: '', ver: {} };
@@ -92,7 +92,7 @@
   const SEMF = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#2b2b31"/><circle cx="60" cy="46" r="21" fill="#a79f92"/><path d="M16 122c0-28 20-45 44-45s44 17 44 45z" fill="#a79f92"/></svg>');
   let F = D.foto || SEMF;
   const CARGO = { player: 'Participante', dealer: 'Dealer', anfitriao: 'Anfitrião', owner: 'Owner' };
-  const aplica = c => { PECAS.forEach(k => { T[k].usa = T[k].ve = c.pecas[k] }); T.banner.usa = T.banner.ve = aberto ? c.banner : -1; eu.cor.usa = [...c.cor]; eu.cor.ve = [...c.cor]; eu.tinge = { ...c.tinge }; eu.pos = { ...c.pos }; eu.recado = c.recado; eu.pron = c.pronomes; eu.sobre = c.sobre; eu.ver = { ...c.ver }; T.combos.usa = T.combos.ve = combinado() };
+  const aplica = c => { PECAS.forEach(k => { T[k].usa = T[k].ve = c.pecas[k] }); T.banner.usa = T.banner.ve = aberto ? c.banner : -1; eu.cor.usa = [...c.cor]; eu.cor.ve = [...c.cor]; eu.tinge = { ...c.tinge }; eu.pos = { ...c.pos }; eu.recado = c.recado; eu.pron = c.pronomes; eu.sobre = c.sobre; eu.musica = c.musica; eu.ver = { ...c.ver }; T.combos.usa = T.combos.ve = combinado() };
   aplica(D.cartao); eu.envio = D.bannerFoto;
   const foto = (px, id = '', ex = '') => `<div class="foto" ${id}><img src="${F}" alt=""><canvas width="${px}" height="${px}"></canvas>${ex}</div>`;
   // a letra segue o fundo em que está: no cartão, a cor escolhida; no resto, o tema
@@ -106,7 +106,8 @@
 <section class="kt" aria-label="${PID ? `Perfil de ${N1}` : 'O seu cartão'}"><canvas class="bd" aria-hidden="true"></canvas><div class="kc"><div class="capa"><img class="ban" alt=""></div>
 <button type="button" class="trocar" aria-label="Trocar foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 8.5h4l1.6-2.7h6.8L17 8.5h4V19H3z"/><circle cx="12" cy="13.4" r="3.6"/></svg></button>
 <div class="topo">${foto(500, 'id="grande"')}<div class="rec"><i></i><i></i><span></span><button type="button" class="poe" data-edita="recado">Escreva um recado</button></div></div>
-<h1 id="nomeG"></h1><div class="lin"><span class="pron"></span><ul class="pil" aria-label="Distintivos"><li class="cg">${CARGO[D.cargo] || CARGO.player}</li><li class="corp"><button type="button" class="selo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.2 8.3 8.3 2.2-8.3 2.2L12 22.5l-2.2-8.3L1.5 12l8.3-2.2z"/></svg><span>${esc(D.corp)}</span></button></li><li class="arc">${D.arcano ? `<button type="button" class="selo"><b>${esc(D.arcano.numero)}</b><span>${esc(D.arcano.nome)}</span></button>` : ''}</li></ul></div>
+<h1 id="nomeG"></h1><div class="lin"><span class="pron"></span><ul class="pil" aria-label="Distintivos"><li class="cg">${CARGO[D.cargo] || CARGO.player}</li><li class="corp"><button type="button" class="selo">${D.corp ? `${BRASAO(D.corp.brasao, { necro: D.corp.necro })}<span>${esc(D.corp.nome)}</span>` : ''}</button></li><li class="arc">${D.arcano ? `<button type="button" class="selo"><b>${esc(D.arcano.numero)}</b><span>${esc(D.arcano.nome)}</span></button>` : ''}</li></ul></div>
+<div class="mus" hidden><div class="mu-p"></div><button type="button" class="poe" data-edita="musica">Ponha uma música do Spotify</button></div>
 <div class="qd"><div class="sb"><h2>Sobre mim</h2><p></p><button type="button" class="poe" data-edita="sobre">Conte algo sobre o seu personagem</button><button type="button" class="tudo" hidden>Ver tudo</button></div>
 <dl class="nums"><div><dt>Ranking</dt><dd>${W && W.rank ? W.rank + 'º' : '—'}</dd></div><div><dt>Deadly Votes</dt><dd>${num(V && V.total)}</dd></div><div><dt>Vitórias</dt><dd>${num(V && V.survived)}</dd></div></dl><div class="pe"><p class="jogo"><b>Melhor jogo</b>${mg || 'Nenhum ainda'}</p><p class="desde"><b>Record desde</b>${quando || ''}</p></div></div>
 <div class="ac"><button type="button" class="edt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20l1.2-4.6L16.4 4.2l3.4 3.4L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/></svg>${D.escolheCargo ? 'Editar' : 'Textos'}</button><button type="button" class="tinta" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3.2c3.6 4.3 6 7.4 6 10.6a6 6 0 0 1-12 0c0-3.2 2.4-6.3 6-10.6z"/><path d="M8.8 14.2a3.3 3.3 0 0 0 2.6 3"/></svg>Cores</button><button type="button" class="olha" aria-label="Ver como os outros veem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Ver</button></div><button type="button" class="fecha" aria-label="Fechar">${XIS}</button></div></section>
@@ -119,6 +120,7 @@
 <div class="pc" aria-live="polite"><h2></h2><h3></h3><p></p><button type="button" class="eq"></button></div></section><p class="avi" role="status"></p><input type="file" accept="image/*" id="arqF" hidden>
 <dialog class="txt sis-janela" aria-labelledby="txT">${LUZ}<form method="dialog"><h2 id="txT">${D.escolheCargo ? 'Editar o cartão' : 'Textos do cartão'}</h2>
 <label>Recado<input name="recado" aria-describedby="n-recado" aria-label="Recado" maxlength="80"><small id="n-recado"></small></label><label>Pronomes<input name="pron" aria-describedby="n-pron" aria-label="Pronomes" maxlength="24"><small id="n-pron"></small></label><label>Sobre mim<textarea name="sobre" aria-describedby="n-sobre d-sobre" aria-label="Sobre mim" maxlength="300" rows="5"></textarea><small id="n-sobre"></small><em id="d-sobre">Use **duas estrelas** para negrito e __dois traços__ para sublinhar.</em></label>
+${D.musicaAberta ? `<label>Música<input name="musica" type="url" inputmode="url" autocomplete="off" aria-describedby="d-musica" aria-label="Música do perfil" placeholder="Link da música no Spotify"><em id="d-musica">Toca quando alguém abre o seu perfil.</em></label>` : ''}
 ${D.escolheCargo ? `<fieldset class="cgo"><legend>Cargo no cartão</legend>${Object.entries(CARGO).map(([k, n]) => `<label><input type="radio" name="cargo" value="${k}"><span>${n}</span></label>`).join('')}</fieldset>` : ''}
 <fieldset><legend>Mostrar no cartão</legend>${[['corp', 'Corporação'], ['arcano', 'Arcano'], ['jogo', 'Melhor jogo'], ['desde', 'Data do Record']].map(([k, n]) => `<button type="button" class="lig" role="switch" data-ver="${k}"><i></i>${n}</button>`).join('')}</fieldset>
 <p class="er" role="alert"></p><div class="bts"><button type="button" class="sai">Cancelar</button><button type="submit" class="ok">Guardar</button></div></form></dialog>
@@ -143,11 +145,28 @@ ${D.escolheCargo ? `<fieldset class="cgo"><legend>Cargo no cartão</legend>${Obj
   const legivel = (c, claro) => { let [h, s, l] = hsl(c), n = 0; while (n++ < 100 && (claro ? lum(c) < .3 : lum(c) > .155)) { l += claro ? 1 : -1; c = hex(h, s, l) } return c };
   // **negrito** e __sublinhado__ no Sobre mim
   const marca = x => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<u>$1</u>');
+  /* a música do perfil (Spotify): o tocador é o oficial, à vista. Começa sozinha para quem abre; se o navegador segurar o som, no
+     primeiro toque. Com o som do DEVO desligado, espera a pessoa tocar nela. Ao fechar o cartão, para. */
+  const FAIXA = /^(?:https:\/\/open\.spotify\.com\/(?:intl-[a-z-]{2,6}\/)?(?:embed\/)?track\/|spotify:track:)?[0-9A-Za-z]{22}(?:[?#].*)?$/, LINK = id => `https://open.spotify.com/track/${id}`;
+  const MUS = (() => {
+    let C = null, id = '', api = null, comecou = false, n = 0; const P = () => $('.mu-p');
+    const pega = () => api ||= new Promise((ok, no) => { window.onSpotifyIframeApiReady = ok; const s = document.createElement('script'); s.src = 'https://open.spotify.com/embed/iframe-api/v1'; s.async = true; s.onerror = () => { api = null; no() }; document.head.append(s); setTimeout(no, 12000) });
+    const toca = () => { if (C && !comecou && SOM.ligado !== false) try { C.play() } catch {} };
+    const aoTocar = () => { if (comecou) return document.removeEventListener('pointerup', aoTocar, true); toca() };
+    const para = () => { n++; document.removeEventListener('pointerup', aoTocar, true); if (C) try { C.destroy() } catch {} C = null; id = ''; comecou = false; const p = P(); if (p) p.replaceChildren() };
+    const poe = async nova => {
+      if (nova === id) return; para(); if (!nova) return; id = nova; const eu1 = n; P().innerHTML = `<a href="${LINK(nova)}" target="_blank" rel="noopener noreferrer">Abrindo a música…</a><div></div>`;
+      try { const A = await pega(); if (eu1 !== n) return; A.createController(P().lastElementChild, { uri: `spotify:track:${nova}`, width: '100%', height: 80 }, c => { if (eu1 !== n) { try { c.destroy() } catch {} return } C = c; c.addListener('ready', () => { if (eu1 !== n) return; P().classList.add('ok'); toca(); document.addEventListener('pointerup', aoTocar, true) }); c.addListener('playback_update', e => { if (e.data && !e.data.isPaused) comecou = true }) }) }
+      catch { if (eu1 === n && P().firstElementChild) P().firstElementChild.textContent = 'Ouvir no Spotify' }
+    };
+    return { poe, para };
+  })();
   const cartao = () => {
     const b = mostra('banner'), par = tipo === 'cores' && !olhando ? eu.cor.ve : eu.cor.usa, claro = tom(), [c1, c2] = par.map(c => legivel(c, claro)); eu.mexeu = c1 !== par[0] || c2 !== par[1];
     $$('.kt,.mini').forEach(e => { e.style.setProperty('--c1', c1); e.style.setProperty('--c2', c2); const [H, S, Z] = hsl(c1); e.style.setProperty('--ban', hex(H, Math.min(S, 68), Math.max(Z + 10, 40))); e.classList.toggle('dia', claro); e.classList.toggle('tinge', tg(b)); e.classList.toggle('semban', b === -1) });
     $$('.ban').forEach(i => { if (b !== -1) { const u = src(b); if (i.getAttribute('src') !== u) i.src = u } i.style.objectPosition = `50% ${eu.pos[b] ?? 50}%` });
     const conv = !PID && !olhando; $('.rec').hidden = !eu.recado && !conv; $('.rec').classList.toggle('vz', !eu.recado); $('.rec span').textContent = eu.recado; $('.pron').textContent = eu.pron; $('.pron').hidden = !eu.pron; $('.sb').hidden = !eu.sobre && !conv; $('.sb').classList.toggle('vz', !eu.sobre); $('.sb p').innerHTML = marca(eu.sobre);
+    $('.mus').hidden = !eu.musica && !(conv && D.musicaAberta); $('.mus').classList.toggle('vz', !eu.musica); MUS.poe(eu.musica || '');
     $('.corp').hidden = !D.corp || !eu.ver.corp; $('.arc').hidden = !D.arcano || !eu.ver.arcano; $('.jogo').hidden = !eu.ver.jogo; $('.desde').hidden = !D.desde || !eu.ver.desde; $('.pe').hidden = $('.jogo').hidden && $('.desde').hidden;
   };
   // página das cores: paletas prontas ou as duas cores à mão
@@ -184,7 +203,7 @@ ${[['Tom', 360], ['Força', 100], ['Luz', 100]].map(([n, m], i) => `<label class
   const guarda = (muda, quieto) => { naFila++; return vez = vez.then(async () => { try { D0 = (await pede('/api/perfil', { action: 'salvar', muda })).cartao; if (!quieto) avisa('Guardado'); FORA && FORA.mudou && FORA.mudou(); return true } catch (e) { falhou = true; SOM.tocar('erro', .5); fechando && FORA && FORA.avisa ? FORA.avisa('O perfil não foi guardado. Abra de novo e repita a última mudança.') : avisa(e.message, true); return false } finally { acabou() } }) };
   // só volta ao que está no servidor quando a última gravação termina: uma falha não apaga as escolhas que ainda estão a caminho
   const acabou = () => { if (--naFila || !falhou) return; falhou = false; const t = T[tipo] && T[tipo].ve; const c = { ...D0, ...ajuste }; for (const k of ['pecas', 'tinge', 'pos', 'ver']) c[k] = { ...D0[k], ...ajuste[k] }; eu.hs = null; aplica(c); if (T[tipo] && tipo === 'combos') T[tipo].ve = t; pinta() };
-  let fechando = false; window.ESPERA = () => { fechando = true; solta(); return vez }; window.SOBE = () => indo;   // quem fecha o perfil espera a fila esvaziar
+  let fechando = false; window.ESPERA = () => { fechando = true; MUS.para(); solta(); return vez }; window.SOBE = () => indo;   // quem fecha o perfil espera a fila esvaziar
   // tudo que vale no toque espera um instante e sobe junto, numa gravação só
   const logo = (m, mudo) => { for (const k in m) ajuste[k] = m[k] && typeof m[k] === 'object' && !Array.isArray(m[k]) ? { ...ajuste[k], ...m[k] } : m[k]; conta1 ||= !mudo; clearTimeout(tAj); tAj = setTimeout(solta, 600) }, depressa = (k, v) => { const b = mostra('banner'); if (b !== -1) logo({ [k]: { [b]: v } }, true) }, poeCor = () => { eu.cor.usa = [...eu.cor.ve]; logo({ cor: eu.cor.usa }) }, solta = () => { clearTimeout(tAj); if (!Object.keys(ajuste).length) return; const m = ajuste, q = !conta1; ajuste = {}; conta1 = false; guarda(m, q) };
   // uma miniatura por quadro, para abrir sem travar celular fraco
@@ -236,7 +255,7 @@ ${[['Tom', 360], ['Força', 100], ['Luz', 100]].map(([n, m], i) => `<label class
   });
   // o cartão que aparece para quem toca no nome: sem os botões de editar
   // o texto cortado em tela baixa ganha um botão que abre o cartão inteiro
-  const selos = () => { const l = $('.lin'); l.classList.remove('curta'); $$('.selo').forEach(b => { b.setAttribute('aria-label', b.querySelector('span').textContent); b.classList.remove('nomeia'); b.setAttribute('aria-expanded', 'false') }); if (l.clientHeight > 42) l.classList.add('curta'); $$('.selo').forEach(b => { b.disabled = !l.classList.contains('curta'); if (b.disabled) b.removeAttribute('aria-expanded') }) };
+  const selos = () => { const l = $('.lin'); l.classList.remove('curta'); $$('.selo').forEach(b => { b.setAttribute('aria-label', b.querySelector('span').textContent); b.classList.remove('nomeia'); b.setAttribute('aria-expanded', 'false') }); if (l.clientHeight > 46) l.classList.add('curta'); $$('.selo').forEach(b => { b.disabled = !l.classList.contains('curta'); if (b.disabled) b.removeAttribute('aria-expanded') }) };
   const corta = () => { const p = $('.sb p'); const c = !olhando && p.scrollHeight > p.clientHeight + 2; $('.tudo').hidden = !c; p.classList.toggle('some', c) };
   addEventListener('resize', () => { selos(); corta() }); document.fonts.ready.then(() => { selos(); corta() });
   const visto = on => { if (PID) return; olhando = on; pinta(); pf.classList.toggle('visto', on); selos(); const c = $('.kt'); if (on) { c.setAttribute('role', 'dialog'); c.setAttribute('aria-modal', 'true') } else { c.removeAttribute('role'); c.removeAttribute('aria-modal') } corta(); quadro(.6); $(on ? '.fecha' : '.olha').focus() };
@@ -249,7 +268,7 @@ ${[['Tom', 360], ['Força', 100], ['Luz', 100]].map(([n, m], i) => `<label class
   cel.addEventListener('change', () => pf.classList.contains('pinta') && folhaCor(false, false));
   window.VOLTA = () => { const d = document.querySelector('dialog[open]'); if (d) { if (!salvando) d.close(); return true } if (pf.classList.contains('pinta')) { folhaCor(false); return true } if (!PID && olhando) { visto(false); return true } return false };
   // textos do cartão
-  const janela = foco => { const d = $('.txt'), f = d.querySelector('form'); ['recado', 'pron', 'sobre'].forEach(k => { f[k].value = eu[k]; conta(f[k]) }); if (f.cargo) f.cargo.value = D.cargo; f.querySelector('.er').textContent = ''; d.querySelectorAll('[data-ver]').forEach(b => b.setAttribute('aria-checked', eu.ver[b.dataset.ver])); d.showModal(); if (foco) f[foco].focus() };
+  const janela = foco => { const d = $('.txt'), f = d.querySelector('form'); ['recado', 'pron', 'sobre'].forEach(k => { f[k].value = eu[k]; conta(f[k]) }); if (f.cargo) f.cargo.value = D.cargo; if (f.musica) f.musica.value = eu.musica ? LINK(eu.musica) : ''; f.querySelector('.er').textContent = ''; d.querySelectorAll('[data-ver]').forEach(b => b.setAttribute('aria-checked', eu.ver[b.dataset.ver])); d.showModal(); if (foco) f[foco].focus() };
   const conta = c => { c.parentElement.querySelector('small').textContent = `${c.value.length} de ${c.maxLength}` };
   pf.addEventListener('beforeinput', e => { if (e.target.name === 'sobre' && /insert(LineBreak|Paragraph)/.test(e.inputType) && e.target.value.split('\n').length > 9) e.preventDefault() });
   pf.addEventListener('input', e => { const c = e.target;
@@ -258,10 +277,11 @@ ${[['Tom', 360], ['Força', 100], ['Luz', 100]].map(([n, m], i) => `<label class
     else if ('pos' in c.dataset) { eu.pos[mostra('banner')] = +c.value; cartao(); depressa('pos', +c.value) } });
   let salvando = false; $('.txt').addEventListener('cancel', e => salvando && e.preventDefault()); $('.txt form').addEventListener('submit', async e => {
     e.preventDefault(); if (salvando) return; const f = $('.txt form'), d = $('.txt'), ok = f.querySelector('.ok'), er = f.querySelector('.er');
-    const m = { recado: f.recado.value.trim(), pronomes: f.pron.value.trim(), sobre: f.sobre.value.replace(/^\n+|\s+$/g, ''), ver: Object.fromEntries($$('[data-ver]').map(b => [b.dataset.ver, b.getAttribute('aria-checked') === 'true'])), ...(f.cargo ? { cargo: f.cargo.value } : {}) };
+    const m = { recado: f.recado.value.trim(), pronomes: f.pron.value.trim(), sobre: f.sobre.value.replace(/^\n+|\s+$/g, ''), ver: Object.fromEntries($$('[data-ver]').map(b => [b.dataset.ver, b.getAttribute('aria-checked') === 'true'])), ...(f.cargo ? { cargo: f.cargo.value } : {}), ...(f.musica ? { musica: f.musica.value.trim() } : {}) };
+    if (m.musica && !FAIXA.test(m.musica)) { er.textContent = 'Use o link de uma música do Spotify, do botão Compartilhar.'; f.musica.focus(); return SOM.tocar('erro', .5) }
     er.textContent = ''; salvando = true; ok.setAttribute('aria-busy', 'true'); ok.textContent = 'Guardando…'; solta(); const foi = await guarda(m); salvando = false; ok.removeAttribute('aria-busy'); ok.textContent = 'Guardar';
     if (!foi) { er.textContent = 'Não deu para guardar. O texto continua aqui: tente de novo.'; return }
-    eu.recado = D0.recado; eu.pron = D0.pronomes; eu.sobre = D0.sobre; eu.ver = { ...D0.ver }; if (m.cargo) { D.cargo = m.cargo; $('.cg').textContent = CARGO[m.cargo] } SOM.tocar('confirma', .6); cartao(); selos(); corta(); quadro(.6); d.close();
+    eu.recado = D0.recado; eu.pron = D0.pronomes; eu.sobre = D0.sobre; eu.musica = D0.musica; eu.ver = { ...D0.ver }; if (m.cargo) { D.cargo = m.cargo; $('.cg').textContent = CARGO[m.cargo] } SOM.tocar('confirma', .6); cartao(); selos(); corta(); quadro(.6); d.close();
     if (!document.activeElement || !document.activeElement.offsetParent || document.activeElement === document.body) $('.edt').focus()
   });
   /* ---------- imagens do aparelho: reduzidas aqui antes de subir ---------- */

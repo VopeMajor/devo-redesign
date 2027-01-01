@@ -107,7 +107,8 @@
         $('#dvNum').textContent = c ? num(c.n) : '';
         if (!c) {
           $('#dvCab').textContent = 'Convocação';
-          M.innerHTML = `<div class="dv-vazio"><span class="selo-vz" aria-hidden="true">${BALANCA}</span><h2 id="dvT">${PONTE.d.votosTuto ? 'Seu primeiro caso ainda não abriu' : 'Nenhuma convocação aberta'}</h2><p>${PONTE.d.votosTuto ? 'Todo Record começa pelo Deadly Vote tutorial. Quando a equipe abrir um, ele aparece aqui para inscrição. Os outros casos aparecem depois que você passar dele.' : 'Deadly Votes são os desafios do RPG. Quando um Dealer lançar uma edição, ela aparece aqui para inscrição.'}</p></div>`;
+          M.innerHTML = `<div class="dv-vazio"><span class="selo-vz" aria-hidden="true">${BALANCA}</span><h2 id="dvT">${PONTE.d.votosTuto ? 'Seu primeiro caso ainda não abriu' : 'Nenhuma convocação aberta'}</h2><p>${PONTE.d.votosTuto ? 'Todo Record começa pelo Deadly Vote tutorial. A equipe marca o dia, e o caso aparece aqui para você se inscrever. Até lá, o Calendário já está aberto.' : 'Deadly Votes são os desafios do RPG. Quando um Dealer lançar uma edição, ela aparece aqui para inscrição.'}</p>${PONTE.d.votosTuto ? '<button type="button" class="bt" id="dvCal">Ir ao Calendário</button>' : ''}</div>`;
+          const ca = $('#dvCal'); if (ca) ca.onclick = () => SIS.ir('calendario');
           PG.encaixa(); return;
         }
         const vivoC = c.st === 'em-progresso'; $('#dvCab').textContent = vivoC ? 'Em sessão' : 'Convocação';

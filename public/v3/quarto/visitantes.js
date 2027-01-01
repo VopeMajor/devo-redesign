@@ -30,6 +30,7 @@ window.VISITANTES = (() => {
     if (l.length) out.push({ e: l.join(' | '), com: npc, ...(e.minutos ? { palco: e.minutos > 0 ? 'tempo' : 'tempoCai' } : {}) });
     if (e.deuGuardaChuva) out.push({ e: `Guarda-chuva entregue a${artigo(npc)}`, com: npc });
     if (antes && depois && antes.nivel !== depois.nivel) out.push({ e: `Vínculo com ${artigo(npc)}: ${depois.nivelNome}`, cartao: { icone: 'vinculo', rot: `Vínculo com ${artigo(npc)}`, grande: depois.nivelNome }, com: npc });
+    if (e.torre) out.push({ e: `+${e.torre.q} ${e.torre.q === 1 ? 'Essência' : 'Essências'} para a ${e.torre.torre}`, com: npc });
     return out;
   }
   const vinculo = q => D && D.vinculos.find(v => v.npc === q);
@@ -71,7 +72,7 @@ window.VISITANTES = (() => {
     return { passos, escolheu };
   }
   /* o presente entregue: a fala e o que ele valeu */
-  const agradece = (npc, r, antes) => [{ g: PONTE.cru(r.fala), pose: r.pose }, ...avisos(npc, { essencia: r.essencia }, antes, vinculo(npc))];
+  const agradece = (npc, r, antes) => [{ g: PONTE.cru(r.fala), pose: r.pose }, ...avisos(npc, { essencia: r.essencia, torre: r.torre }, antes, vinculo(npc))];
 
   return { get deve() { return deve }, contou() { deve = '' }, traz, pede, porta, espera, dentro, roteiro, agradece, vinculo, artigo, maius, get D() { return D }, get erro() { return erro } };
 })();

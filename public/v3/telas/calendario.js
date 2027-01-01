@@ -40,7 +40,7 @@
   // o glifo do almanaque: folha de calendário com argolas, o dia marcado em carmim
   const ALM = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 8.5h22v18.5H5z" fill="var(--gl-miolo,transparent)"/><path d="M5 13h22" /><path d="M10 5.5v5M22 5.5v5" stroke-linecap="round" stroke-width="2.2"/><path d="M9 17h3M14.5 17h3M20 17h3M9 21.5h3M14.5 21.5h3" stroke-width="1.2" opacity=".7"/><path d="M21.5 19.8l2 1.9-2 1.9-2-1.9z" fill="var(--carmim)" stroke="none"/></svg>';
   const PRESENTE = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 17h26v18H7z" fill="var(--gl-miolo)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 12h30v5H5z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M20 12v23" stroke="currentColor" stroke-width="2"/><path d="M20 12c-3-6-10-7-10-3 0 3 6 3 10 3zM20 12c3-6 10-7 10-3 0 3-6 3-10 3z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M20 22l2 2.5-2 2.5-2-2.5z" fill="var(--carmim)"/></svg>';
-  const NOTA = { pp: 'Os Pontos de Potencial seguem para as suas Virtudes.', hora: 'O tempo já entrou no seu pulso.', carta: 'A carta foi para o seu inventário.' };
+  const NOTA = { pp: 'Pontos de Potencial fazem suas Virtudes crescerem. O resultado aparece quando você evolui de Estágio.', hora: 'O tempo já entrou no seu pulso.', carta: 'A carta foi para o seu inventário.' };
 
   // a lista de eventos mudou (a equipe mexeu, virou o dia): a tela se refaz; o check-in se repinta sozinho
   const eventosDe = c => c ? JSON.stringify([c.liberado, c.motivo, c.hoje, c.eventos, c.extras && c.extras.map(x => x.eventoId)]) : String(PONTE.d.calErro);

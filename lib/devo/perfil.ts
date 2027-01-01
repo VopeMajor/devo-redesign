@@ -1,4 +1,5 @@
 import { CARGOS, type CargoPublico } from './cargos'
+import type { Brasao } from './corporacoes'
 
 /**
  * O mini perfil (dono, 28/12/2026): sem raridade e sem trava, tudo de graça. Só o banner precisa ser aberto:
@@ -26,6 +27,8 @@ export type CartaoPerfil = {
   recado: string
   pronomes: string
   sobre: string
+  /** A faixa do Spotify que toca para quem abre o perfil ('' = sem música). */
+  musica: string
   ver: Record<(typeof MOSTRA_PERFIL)[number], boolean>
   /** O cargo que o Owner escolheu mostrar. Nunca sai para outra pessoa: o que vale em público é PerfilPublico.cargo. */
   cargo?: CargoPublico
@@ -40,6 +43,7 @@ export const CARTAO_PADRAO: CartaoPerfil = {
   recado: '',
   pronomes: '',
   sobre: '',
+  musica: '',
   // o Arcano começa escondido: quem quiser mostra
   ver: { corp: true, arcano: false, jogo: true, desde: true },
 }
@@ -52,6 +56,15 @@ const limpo = (v: unknown, max: number, linhas = 1) => {
   const t = v.replace(/\r\n?/g, '\n').replace(/\p{Cs}/gu, '').replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '')
   const l = t.split('\n').map((x) => x.trimEnd())
   return [...(linhas === 1 ? l.join(' ') : [...l.slice(0, linhas - 1), l.slice(linhas - 1).join(' ')].join('\n')).replace(/^\n+|\s+$/g, '')].slice(0, max).join('')
+}
+
+/** Nível de conta que libera a música do perfil (dono, 01/01/2027). O sistema de XP ainda não existe: ver `musicaAberta` no servidor. */
+export const MUSICA_NIVEL = 10
+/** A faixa dentro de um link do Spotify, ou o próprio código dela. Álbum, playlist e link encurtado não servem: null. */
+export function faixaDe(v: unknown): string | null {
+  if (typeof v !== 'string') return null
+  const m = /^(?:https:\/\/open\.spotify\.com\/(?:intl-[a-z-]{2,6}\/)?(?:embed\/)?track\/|spotify:track:)?([0-9A-Za-z]{22})(?:[?#].*)?$/.exec(v.trim())
+  return m ? m[1] : null
 }
 
 /** Lê o que veio do banco ou do aparelho e devolve um cartão sempre válido. */
@@ -68,6 +81,7 @@ export function lerCartao(v: unknown): CartaoPerfil {
     recado: limpo(d.recado, TEXTOS_PERFIL.recado),
     pronomes: limpo(d.pronomes, TEXTOS_PERFIL.pronomes),
     sobre: limpo(d.sobre, TEXTOS_PERFIL.sobre, 10),
+    musica: faixaDe(d.musica) ?? '',
     ver: Object.fromEntries(MOSTRA_PERFIL.map((k) => [k, typeof ver[k] === 'boolean' ? ver[k] : CARTAO_PADRAO.ver[k]])) as CartaoPerfil['ver'],
     ...((CARGOS as unknown[]).includes(d.cargo) ? { cargo: d.cargo as CargoPublico } : {}),
   }
@@ -81,7 +95,7 @@ export type PerfilPublico = {
   foto: string | null
   cartao: CartaoPerfil
   bannerFoto: string | null
-  corp: string | null
+  corp: { nome: string; brasao: Brasao; necro: boolean } | null
   arcano: { numero: string; nome: string; chave: string } | null
   desde: number | null
   eu: boolean
@@ -91,7 +105,9 @@ export type MeuPerfil = PerfilPublico & {
   banner: { aberto: boolean; vitorias: number; precisa: number; concedido: boolean }
   /** Só o Owner escolhe que cargo mostrar. */
   escolheCargo: boolean
+  /** A conta já pode pôr uma música no perfil? */
+  musicaAberta: boolean
 }
 /** O que aparece ao lado do nome numa conversa. */
 export type VisualPerfil = { id: string; pecas: CartaoPerfil['pecas']; foto: string | null }
-export type CartaoNaMesa = { aberto: boolean; vitorias: number; precisa: number; concedido: { por: string | null; em: number } | null; foto: string | null; imagem: string | null; recado: string; sobre: string; pronomes: string; podeMexer: boolean }
+export type CartaoNaMesa = { aberto: boolean; vitorias: number; precisa: number; concedido: { por: string | null; em: number } | null; foto: string | null; imagem: string | null; recado: string; sobre: string; pronomes: string; musica: string; podeMexer: boolean }

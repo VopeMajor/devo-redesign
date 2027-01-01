@@ -2,10 +2,11 @@ import 'server-only'
 import { pool } from '@/lib/db'
 import { arcanoInfo, isArcano } from './virtudes'
 import { autorVisivel, normalizeCargo, publicCargo, seesAllSystems } from './cargos'
+import { brasaoDe } from './corporacoes-server'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs } from './fundacao-db'
 import { consumeItem, itemBalance } from './inventario-server'
-import { BANNER_VITORIAS, type CartaoNaMesa, CARTAO_PADRAO, type CartaoPerfil, lerCartao, type MeuPerfil, type PerfilPublico, type VisualPerfil } from './perfil'
+import { BANNER_VITORIAS, type CartaoNaMesa, CARTAO_PADRAO, type CartaoPerfil, lerCartao, type MeuPerfil, MUSICA_NIVEL, type PerfilPublico, type VisualPerfil } from './perfil'
 import { requireActor } from './permissoes-server'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -39,13 +40,20 @@ async function bannerDe(id: string, role: string, daEquipe: boolean, c: Queryabl
   return { aberto: concedido || vitorias >= BANNER_VITORIAS || seesAllSystems(normalizeCargo(role)), vitorias, precisa: BANNER_VITORIAS, concedido }
 }
 
+/**
+ * A música do perfil abre no nível 10 da conta. O sistema de XP ainda não existe; até lá, só quem tem tudo liberado (Owner e
+ * Anfitrião) usa. Quando a conta tiver nível, ele entra aqui: `|| nivel >= MUSICA_NIVEL`.
+ */
+const musicaAberta = (role: string) => seesAllSystems(normalizeCargo(role))
+
 export async function getPerfil(euId: string, pid: string): Promise<PerfilPublico | MeuPerfil> {
   if (!UUID_RE.test(pid)) throw new RecordError('Jogador inválido.')
-  const [p] = await run<{ id: string; personagem: string | null; role: string; arcano: string | null; created_at: Date; avatar_updated_at: Date | null; tem_foto: boolean; dados: unknown; banner_em: Date | null; banner_id: string | null; corp: string | null }>(
+  const [p] = await run<{ id: string; personagem: string | null; role: string; arcano: string | null; created_at: Date; avatar_updated_at: Date | null; tem_foto: boolean; dados: unknown; banner_em: Date | null; banner_id: string | null; corp: (Parameters<typeof brasaoDe>[0] & { necro: boolean }) | null }>(
     pool,
     `SELECT p.id, nullif(btrim(coalesce(p.character_name, '')), '') AS personagem, p.role, p.arcano, p.created_at, p.avatar_updated_at, p.avatar IS NOT NULL AS tem_foto,
             c.dados, c.banner_em, b.id AS banner_id,
-            (SELECT k.nome FROM corporacao_membros m JOIN corporacoes k ON k.id = m.corporacao_id AND k.status = 'ativa' WHERE m.player_id = p.id) AS corp
+            (SELECT json_build_object('nome', k.nome, 'necro', k.classificacao = 'necro', 'brasao_forma', k.brasao_forma, 'brasao_cor', k.brasao_cor, 'brasao_cor2', k.brasao_cor2,
+                    'brasao_divisao', k.brasao_divisao, 'brasao_simbolo', k.brasao_simbolo, 'brasao_ornamento', k.brasao_ornamento) FROM corporacao_membros m JOIN corporacoes k ON k.id = m.corporacao_id AND k.status = 'ativa' WHERE m.player_id = p.id) AS corp
        FROM players p
        LEFT JOIN perfil_cartoes c ON c.player_id = p.id
        LEFT JOIN perfil_banners b ON b.player_id = p.id
@@ -58,6 +66,7 @@ export async function getPerfil(euId: string, pid: string): Promise<PerfilPublic
   const banner = await bannerDe(p.id, p.role, !!p.banner_em)
   if (cartao.banner === -2 && !p.banner_id) cartao.banner = -1
   if (!eu && !banner.aberto) cartao.banner = -1
+  if (!musicaAberta(p.role)) cartao.musica = ''
   const a = isArcano(p.arcano) ? arcanoInfo(p.arcano) : null
   const ve = (k: keyof CartaoPerfil['ver']) => eu || cartao.ver[k]
   const cargo = publicCargo(p.role, cartao.cargo)
@@ -69,11 +78,11 @@ export async function getPerfil(euId: string, pid: string): Promise<PerfilPublic
     foto: urlFoto(p.id, p.avatar_updated_at, p.tem_foto),
     cartao,
     bannerFoto: eu || cartao.banner === -2 ? urlBanner(p.banner_id) : null,
-    corp: ve('corp') ? p.corp : null,
+    corp: ve('corp') && p.corp ? { nome: p.corp.nome, brasao: brasaoDe(p.corp), necro: p.corp.necro } : null,
     arcano: a && ve('arcano') ? { numero: a.numeral, nome: a.titulo.replace(/^Arcano d(?:a|o|as|os|e) /, ''), chave: p.arcano! } : null,
     desde: ve('desde') ? p.created_at.getTime() : null,
     eu,
-    ...(eu ? { banner, escolheCargo: normalizeCargo(p.role) === 'owner' } : {}),
+    ...(eu ? { banner, escolheCargo: normalizeCargo(p.role) === 'owner', musicaAberta: musicaAberta(p.role) } : {}),
   }
 }
 
@@ -107,6 +116,10 @@ export async function salvarCartao(id: string, muda: unknown) {
     const junta = (k: 'pecas' | 'tinge' | 'pos' | 'ver') => ({ ...era[k], ...(m[k] && typeof m[k] === 'object' ? (m[k] as object) : {}) })
     const novo = lerCartao({ ...era, ...m, pecas: junta('pecas'), tinge: junta('tinge'), pos: junta('pos'), ver: junta('ver') })
     if (normalizeCargo(r.role) !== 'owner') delete novo.cargo
+    if (typeof m.musica === 'string' && m.musica.trim()) {
+      if (!musicaAberta(r.role)) throw new RecordError(`A música abre no nível ${MUSICA_NIVEL} da conta.`, 403)
+      if (!novo.musica) throw new RecordError('Use o link de uma música do Spotify, do botão Compartilhar.')
+    }
     if (novo.banner !== -1 && novo.banner !== era.banner) {
       if (!(await bannerDe(id, r.role, !!r.banner_em, c)).aberto) throw new RecordError(`O banner abre com ${BANNER_VITORIAS} vitórias em Deadly Vote.`, 403)
       if (novo.banner === -2 && !r.banner_id) throw new RecordError('Envie a imagem primeiro.')
@@ -157,8 +170,8 @@ export async function cartaoNaMesa(atorId: string, pid: string): Promise<CartaoN
     )
     if (!r) return null
     const { aberto, vitorias, precisa, concedido: porItem } = await bannerDe(pid, r.role, !!r.banner_em)
-    const { recado, sobre, pronomes } = lerCartao(r.dados)
-    return { aberto, vitorias, precisa, concedido: r.banner_em ? { por: autorVisivel(ator, r.por_id, r.por, r.por_role).nome, em: r.banner_em.getTime() } : porItem ? { por: null, em: 0 } : null, foto: r.foto_em ? `/api/arcade?view=avatar&pid=${pid}&v=${r.foto_em.getTime()}` : null, imagem: urlBanner(r.banner_id), recado, sobre, pronomes, podeMexer: seesAllSystems(ator.cargo) }
+    const { recado, sobre, pronomes, musica } = lerCartao(r.dados)
+    return { aberto, vitorias, precisa, concedido: r.banner_em ? { por: autorVisivel(ator, r.por_id, r.por, r.por_role).nome, em: r.banner_em.getTime() } : porItem ? { por: null, em: 0 } : null, foto: r.foto_em ? `/api/arcade?view=avatar&pid=${pid}&v=${r.foto_em.getTime()}` : null, imagem: urlBanner(r.banner_id), recado, sobre, pronomes, musica, podeMexer: seesAllSystems(ator.cargo) }
   } catch (e) {
     if (['42P01', '42703'].includes((e as { code?: string })?.code ?? '')) return null
     throw e
@@ -183,7 +196,7 @@ export async function concederBanner(atorId: string, pid: unknown, on: boolean) 
 }
 
 /** O que a Mesa pode tirar do perfil de alguém; 'imagem' é a do banner. */
-const RETIRA = ['foto', 'imagem', 'recado', 'pronomes', 'sobre'] as const
+const RETIRA = ['foto', 'imagem', 'recado', 'pronomes', 'sobre', 'musica'] as const
 /** Tira do ar só o que foi escolhido (dono, 28/12). 'textos', das versões abertas de antes, vale pelos três textos. */
 export async function limparCartao(atorId: string, pid: unknown, oQue: unknown) {
   await daMesaAlta(atorId)
@@ -197,7 +210,7 @@ export async function limparCartao(atorId: string, pid: unknown, oQue: unknown) 
     if (r) {
       const novo = lerCartao(r.dados)
       if (sai.includes('imagem') && novo.banner === -2) novo.banner = -1
-      for (const k of ['recado', 'pronomes', 'sobre'] as const) if (sai.includes(k)) [textos[k], novo[k]] = [novo[k], '']
+      for (const k of ['recado', 'pronomes', 'sobre', 'musica'] as const) if (sai.includes(k)) [textos[k], novo[k]] = [novo[k], '']
       await grava(c, pid, novo)
     }
     await run(c, 'INSERT INTO admin_log (actor_id, action, target_id, data) VALUES ($1, $2, $3, $4)', [atorId, 'perfil.retirado', pid, JSON.stringify({ sai, ...textos })])

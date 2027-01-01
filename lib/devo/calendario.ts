@@ -42,7 +42,7 @@ const ITEM_NOME: Record<string, [string, string, IconeRecompensa]> = {
 export function verRecompensa(r: Recompensa, nomes?: Record<string, string>): RecompensaVista {
   switch (r.tipo) {
     case 'pp':
-      return { recompensa: r, rotulo: `${r.quantidade} PP`, valor: String(r.quantidade), legenda: 'PP', icone: 'pp' }
+      return { recompensa: r, rotulo: `${r.quantidade} Pontos de Potencial`, valor: String(r.quantidade), legenda: 'PP', icone: 'pp' }
     case 'tempo': {
       const h = r.minutos / 60
       const inteiro = Number.isInteger(h)
