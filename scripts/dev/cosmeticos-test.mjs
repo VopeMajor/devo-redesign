@@ -93,6 +93,12 @@ console.log(`contas: owner=${owner.role} anf=${anf.role} j1=${j1.role} j2=${j2.r
 const MOLDURA = 'cosmetico:moldura-heranca-marfim'
 const ARCANO = 'cosmetico:moldura-ultima-badalada'
 
+await test('perfil: o servidor guarda todas as molduras que a tela oferece', async () => {
+  const limite = Number(/molduras: (\d+)/.exec(readFileSync('lib/devo/perfil.ts', 'utf8'))[1])
+  const ids = [...readFileSync('public/v3/perfil/perfil.js', 'utf8').matchAll(/, 'n(\d+)',/g)].map((m) => Number(m[1]))
+  assert(Math.max(...ids) + 1 === limite, `a tela vai até ${Math.max(...ids) + 1} e o servidor aceita ${limite}`)
+})
+
 await test('catálogo inicial: 8 molduras ×2, ≥10 emblemas, ≥5 balões, itens do Poço marcados', async () => {
   const r = await j1.get('/api/cosmeticos?view=catalogo')
   ok200(r, 'catálogo')

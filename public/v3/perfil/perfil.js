@@ -53,7 +53,7 @@
     ['Viúva-negra', 'viuva', 'ff5068', [785,112,34,709,212,28,780,297,36]],
     ['Senhor dos mortos', 'morto'],
     // réplicas das que o dono mandou (01/01/2027); o movimento de todas está em vivas.js
-    ['Fogo rosa', 'n69', 'ff5fae', [785,790,30]], ['Portal violeta', 'n70', 'c98bff', [785,790,30]], ['Cartas de néon', 'n71', 'ff7ad0', [785,790,30]], ['Argolas de ouro', 'n72', 'ffd873', [785,790,30]], ['Borboletas negras', 'n73', 'ffffff', [785,790,30]]], NL = T.molduras.L.length, EMA = [...EMB, ...EMT];
+    ['Fogo rosa', 'n69', 'ff5fae', [785,790,30]], ['Portal violeta', 'n70', 'c98bff', [785,790,30]], ['Cartas de néon', 'n71', 'ff7ad0', [785,790,30]], ['Argolas de ouro', 'n72', 'ffd873', [785,790,30]], ['Borboletas negras', 'n73', 'ffffff', [785,790,30]], ['Árvore seca', 'n74', 'ffffff', [785,790,30]], ['Bolha de sabão', 'n75', 'ffffff', [785,790,30]]], NL = T.molduras.L.length, EMA = [...EMB, ...EMT];
   const imE = [], tintaE = k => imE[k] ||= (() => { const i = new Image(); i.src = `/v3/perfil/t-${EMA[k][1]}.webp`; i.decode().then(() => { ems.forEach(x => x.ok = 0); grade.forEach((g, n) => g && tipo === 'emblemas' && n === k && mini(n, .6)); quadro(ja()) }).catch(() => 0); return i })();
   const GEM = (x, k, t) => { const i = tintaE(k), c = x.canvas; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); if (i.complete && i.naturalWidth) { x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height) } };
   // as de luz que viraram cena desenhada (dono, 01/01/2027): número da moldura, cor e estrelas
@@ -63,7 +63,9 @@
     14: ['', 'n14', 'ffe09a', [380,820,30,820,330,22]], 15: ['', 'n15', 'ffffff', [290,820,24,350,150,20]], 17: ['', 'n17', 'dfe6ff', [150,300,20,820,800,20]], 18: ['', 'n18', 'f0e2ff', [180,760,32,800,760,28,860,190,26]],
     19: ['', 'n19', 'ffffff', [430,810,20,640,800,20]], 20: ['', 'n20', 'ff9ab0', [870,560,28,420,848,24,200,220,20]],
     0: ['', 'n0', 'ffd890', [512,155,40,167,680,28,867,725,28]], 3: ['', 'n3', 'dfe6ff', [237,230,26,112,130,22]], 4: ['', 'n4', 'ffffff', [510,620,24,920,420,22]], 6: ['', 'n6', 'ff9a90', [300,185,34,230,700,22]],
-    9: ['', 'n9', 'c8ffd8', [860,164,24,743,148,30,509,938,20]], 13: ['', 'n13', 'ffe08a', [862,317,28]], 16: ['', 'n16', 'bcd4ff', [875,487,34,790,690,30,300,190,22]], 41: ['', 'n41', 'e6ecff', [910,287,26,176,834,22]]
+    9: ['', 'n9', 'c8ffd8', [860,164,24,743,148,30,509,938,20]], 13: ['', 'n13', 'ffe08a', [862,317,28]], 16: ['', 'n16', 'bcd4ff', [875,487,34,790,690,30,300,190,22]], 41: ['', 'n41', 'e6ecff', [910,287,26,176,834,22]],
+    42: ['', 'n42', 'bcd0ff', [860,560,20]], 43: ['', 'n43', 'ece6ff', [800,200,24]], 44: ['', 'n44', 'ffe29a', [480,140,30,140,505,28,706,660,22]], 45: ['', 'n45', 'ffe6b0', [860,690,24]],
+    46: ['', 'n46', 'ffe6a8', [512,890,34,430,870,18]], 47: ['', 'n47', 'e2f6ff', [300,820,18,780,300,20,520,130,20]], 48: ['', 'n48', 'ffe08a', [512,930,34,300,860,24]]
   };
   const imT = [], cheg = []; const pecaM = k => REF[k] || TINTA[k - NL]; const tinta = k => imT[k] ||= (() => { const i = new Image(); i.src = `/v3/perfil/m-${pecaM(k)[1]}.webp`; cheg.push(i.decode().then(() => { chat.eh = null; quadro(ja()); grade.forEach((g, n) => g && tipo === 'molduras' && n === k && mini(n, .6)) }).catch(() => 0)); return i })(); TINTA.forEach(m => T.molduras.L.push([m[0], m[3] ? 1 : 0]));
   // a tela da moldura é 1024/700 da foto; as de luz foram desenhadas para 1,4
