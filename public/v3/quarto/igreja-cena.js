@@ -328,7 +328,7 @@
   /* o Erick ocupando a tela na 1ª visita: inteiro quando aparece; depois de perto, com a caixa cobrindo da cintura para baixo */
   let fig = null, voz = false;   // voz: só se ouve, ainda não se vê quem fala
   function figura(modo) {
-    if (!modo) { if (fig) { const f = fig; fig = null; f.classList.remove('on'); setTimeout(() => f.remove(), calmo.matches ? 0 : 420) } return }
+    if (!modo) { document.body.classList.remove('ig-lado'); if (fig) { const f = fig; fig = null; f.classList.remove('on'); setTimeout(() => f.remove(), calmo.matches ? 0 : 420) } return }
     if (!fig) { fig = document.createElement('div'); fig.className = 'ig-fig'; fig.setAttribute('aria-hidden', 'true'); fig.innerHTML = '<i class="luz"></i><img alt="">'; (cel() ? $('#palco') : $('#mundo')).insertBefore(fig, $('.conversa')); fig.dataset.modo = modo; $('img', fig).src = src(modo); medeFig(); void fig.offsetWidth; fig.classList.add('on'); return }
     if (fig.dataset.modo === modo) return; const f = fig, i = $('img', f), n = new Image(); f.dataset.modo = modo; n.src = src(modo);
     const troca = () => { if (fig !== f || f.dataset.modo !== modo) return; i.src = src(modo); medeFig(); if (!calmo.matches) i.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 340, easing: 'cubic-bezier(.2,.7,.3,1)' }) };
@@ -336,7 +336,17 @@
   }
   function medeFig() {
     if (!fig) return; const h = fig.clientHeight, i = $('img', fig), perto = fig.dataset.modo === 'perto', base = cel() ? 168 : 150, topo = cel() ? (perto ? 44 : 34) : perto ? 14 : 20;   // base: a altura comum da caixa, para a figura não pular quando ela cresce
-    i.style.top = topo + 'px'; i.style.height = Math.max(200, h - base - topo + (perto ? 70 : 0)) + 'px';
+    const lado = perto && deitado(); document.body.classList.toggle('ig-lado', lado); if (lado) { i.style.top = '8px'; i.style.height = Math.round((h - 16) / .63) + 'px'; i.style.transform = ''; return }   // celular deitado: o rosto de um lado, a caixa do outro
+    i.style.top = topo + 'px'; i.style.height = Math.max(200, h - base - topo + (perto ? 70 : 0)) + 'px'; encaixa();
+  }
+  // a caixa cresce com falas longas e escolhas: de perto, o rosto sobe (e, se preciso, recua) para nunca ser cortado. O queixo fica a 53% da altura de todas as expressões
+  let olhaCx = null;
+  function encaixa() {
+    if (!fig) return; const i = $('img', fig), jan = document.querySelector('.conversa .cv-jan'); if (fig.dataset.modo !== 'perto' || !jan || deitado()) { i.style.transform = ''; return }
+    if (!olhaCx || olhaCx.de !== jan) { olhaCx && olhaCx.ro.disconnect(); olhaCx = { de: jan, ro: new ResizeObserver(encaixa) }; olhaCx.ro.observe(jan) }
+    const F = fig.getBoundingClientRect(), esc = F.height / fig.clientHeight || 1, livre = (jan.parentNode.getBoundingClientRect().top - F.top) / esc + jan.offsetTop, topo = parseFloat(i.style.top), H = parseFloat(i.style.height), sobra = livre - 10 - H * .53;   // onde o topo pode ficar
+    const y = Math.max(6, Math.min(topo, sobra)), k = Math.min(1, Math.max(120, livre - 16) / (H * .53));
+    i.style.transform = y === topo && k === 1 ? '' : `translate(-50%,${(y - topo).toFixed(1)}px) scale(${k.toFixed(4)})`;
   }
   addEventListener('resize', medeFig);
 

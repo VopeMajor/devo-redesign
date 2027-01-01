@@ -9,7 +9,7 @@ body.em-igreja #mundo{z-index:1}body.em-igreja .conversa{z-index:4}
 .ig-fig{position:absolute;inset:0;z-index:3;overflow:hidden;opacity:0;transition:opacity .4s linear;pointer-events:none;background:linear-gradient(180deg,rgba(8,5,6,.62) 45%,rgba(8,5,6,.97) 92%)}
 .ig-fig.on{opacity:1}
 .ig-fig .luz{position:absolute;inset:0;background:radial-gradient(48% 34% at 50% 30%,rgba(255,186,96,.46),rgba(190,110,50,.18) 55%,transparent)}
-.ig-fig img{position:absolute;left:50%;transform:translateX(-50%);max-width:none;filter:drop-shadow(0 12px 18px #000)}
+.ig-fig img{position:absolute;left:50%;transform:translate(-50%,0) scale(1);transform-origin:50% 0;transition:transform .32s cubic-bezier(.2,.7,.3,1);max-width:none;filter:drop-shadow(0 12px 18px #000)}
 .ig-fig[data-modo=perto] img{-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
 .ig-fig[data-modo=perto]::after{content:'';position:absolute;inset:auto 0 0;height:250px;background:linear-gradient(transparent,rgba(10,7,8,.9) 46%,#0a0708 62%)}
 /* a janela do altar */
@@ -178,3 +178,10 @@ body.em-igreja[data-c=fachada] #cena{box-shadow:none}
 /* a frase do Rup sobre orar sem oferenda: aparece onde há altura para ela */
 .al-mesmo{display:none;margin:0 6px 12px;text-align:center;font:italic 400 13px/1.45 var(--serifa);color:var(--texto2)}
 @media (min-width:761px) and (min-height:820px),(max-width:760px) and (min-height:800px){.al-mesmo{display:block}}
+/* com muitas horas no pulso (906h), o nome do lugar cabe inteiro na barra */
+@media (max-width:420px){body.em-igreja .barra-q{column-gap:6px}body.em-igreja .barra-q .acoes{gap:4px}body.em-igreja .onde{flex:1 0 auto}body.em-igreja .onde .n{font-size:13.5px}body.em-igreja .tempo-q strong{font-size:13px;letter-spacing:0}}
+/* celular deitado: o Erick à esquerda, a caixa à direita, para o rosto nunca ficar coberto */
+body.ig-lado .ig-fig img{left:16.5%}body.ig-lado .ig-fig .luz{background:radial-gradient(34% 60% at 18% 40%,rgba(255,186,96,.46),rgba(190,110,50,.18) 55%,transparent)}
+body.ig-lado .ig-fig[data-modo=perto]::after{height:90px}
+body.ig-lado .conversa:not([data-quem=painel]){left:auto;right:10px;margin:0;width:64%;bottom:8px}
+body.ig-lado .conversa .cv-texto{font-size:16px;line-height:1.42}body.ig-lado .conversa .cv-jan{padding:8px 14px 6px}body.ig-lado .conversa .cv-corpo{gap:6px}body.ig-lado .conversa .cv-pe{margin-top:4px}body.ig-lado .conversa .cv-escolhas{gap:6px;grid-template-columns:1fr 1fr}body.ig-lado .cv-escolhas>li:last-child:nth-child(odd){grid-column:1/-1}

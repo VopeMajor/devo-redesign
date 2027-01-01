@@ -443,17 +443,18 @@ window.OCULTO = (() => {
     const v = document.createElement('div'); v.className = 'veu veu-q oc-veu'; let p = 0, fechou = false; const tot = T.PAGINAS.length;
     v.innerHTML = `<section class="oc-livro" role="dialog" aria-modal="true" aria-label="${T.CAPA}" tabindex="-1"><div class="folhas"></div><nav><button type="button" class="vira" data-d="-1" aria-label="Página anterior">${setaL(-1)}</button><span class="conta" aria-hidden="true"></span><button type="button" class="vira" data-d="1" aria-label="Próxima página">${setaL(1)}</button><button type="button" class="x" aria-label="Fechar o livro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></nav><p class="so-leitor" role="status"></p></section>`;
     document.body.append(v); document.body.classList.add('janela'); const J = v.firstElementChild, F = $('.folhas', J), [ant, prox] = J.querySelectorAll('.vira'); for (const s of ['.barra-q', '#ctl', '#atalhos', '#marcas', '#cena']) { const e = $(s); if (e) e.inert = true }
-    function pinta(d = 0) {
-      const q = T.PAGINAS[p - 1]; J.dataset.p = p ? 'dentro' : 'capa';
+    function pinta() {
+      const q = T.PAGINAS[p - 1]; F.classList.toggle('ehcapa', !p);
       F.innerHTML = p ? `<figure class="gravura g-${q.id}" role="img" aria-label="${q.alt}"></figure><div class="escrito p${p}"><h2>${q.n}</h2><i aria-hidden="true"></i><p>${q.t}</p></div>` : `<div class="capa"><h2>${T.CAPA.replace(/ (e .*)/, " <span>$1</span>")}</h2></div>`;
       ant.disabled = !p; prox.disabled = p === tot; $('.conta', J).textContent = p ? `${p} / ${tot}` : ''; $('.so-leitor', J).textContent = p ? `${q.n}. ${q.t} ${q.alt}` : T.CAPA;
-      if (d && !calmo.matches) F.animate([{ opacity: .25, transform: `perspective(1200px) rotateY(${d * 14}deg)` }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.7,.3,1)' });
     }
-    const vai = d => { const n = lim(p + d, 0, tot); if (n === p) return; p = n; som.folha(); pinta(d); if (document.activeElement && document.activeElement.disabled) (d > 0 ? ant : prox).focus({ preventScroll: true }) };
-    const fecha = () => { if (fechou) return; fechou = true; solta(); document.removeEventListener('keydown', tecla); v.classList.remove('on'); som.folha(); setTimeout(() => { v.remove(); document.body.classList.remove('janela'); for (const s of ['.barra-q', '#ctl', '#atalhos', '#marcas', '#cena']) { const e = $(s); if (e) e.inert = false } QUARTO.trava(false) }, calmo.matches ? 0 : 220) }, solta = SIS.camada(fecha);
+    // a folha vira na lombada (vira-pagina.js); da capa para dentro, é a própria capa que abre
+    const cena = d => { const n = p + d, de = p, capa = !n || !p, uma = matchMedia('(max-width:760px) and (orientation:portrait)').matches; if (n < 0 || n > tot) return null; return { livro: F, d, uma, capa, lados: ['.gravura', '.escrito'], verso: ['/v3/quarto/oculto/papel.webp', 0, 0, 1, 1], ms: capa ? 900 : 760, corta: uma ? 'inset(-60px -60px -60px 0)' : '', regiao: () => { const s = getComputedStyle(F), q = capa ? [0, 0, 0, 0] : [s.paddingLeft, s.paddingTop, s.paddingRight, s.paddingBottom].map(parseFloat); return [q[0], q[1], F.offsetWidth - q[2], F.offsetHeight - q[3]] }, troca: () => { p = n; pinta() }, desfaz: () => { p = de; pinta() } } };
+    const vai = d => { const c = cena(d); if (!c) return; if (calmo.matches) som.folha(); VIRA.vira(c); if (document.activeElement && document.activeElement.disabled) (d > 0 ? ant : prox).focus({ preventScroll: true }) };
+    const fecha = () => { if (fechou) return; fechou = true; VIRA.acaba(); solta(); document.removeEventListener('keydown', tecla); v.classList.remove('on'); som.folha(); setTimeout(() => { v.remove(); document.body.classList.remove('janela'); for (const s of ['.barra-q', '#ctl', '#atalhos', '#marcas', '#cena']) { const e = $(s); if (e) e.inert = false } QUARTO.trava(false) }, calmo.matches ? 0 : 220) }, solta = SIS.camada(fecha);
     const tecla = e => { if (e.key === 'Escape') { e.preventDefault(); fecha() } else if (e.key === 'ArrowRight') vai(1); else if (e.key === 'ArrowLeft') vai(-1); else if (e.key === 'Tab') { const b = [...J.querySelectorAll('button:not(:disabled)')], k = b.indexOf(document.activeElement); e.preventDefault(); b[(k + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus() } };
     document.addEventListener('keydown', tecla); ant.onclick = () => vai(-1); prox.onclick = () => vai(1); $('.x', J).onclick = fecha; v.onclick = e => { if (e.target === v) fecha() };
-    let x0 = null; F.onpointerdown = e => { x0 = e.clientX }; F.onpointerup = e => { if (x0 == null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 40) vai(d < 0 ? 1 : -1); else if (!p) vai(1) };
+    VIRA.arrasta(F, cena); F.onclick = () => { if (!p) vai(1) };
     pinta(); som.folha(); void v.offsetWidth; v.classList.add('on'); prox.focus({ preventScroll: true });
   }
 

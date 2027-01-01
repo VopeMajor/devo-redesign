@@ -405,15 +405,18 @@ ${p ? `<p class="of-tx">Custa <b>${CASA.fmt(p.minutos)}</b> do seu Tempo. A chan
       D.querySelector('#lvV').onclick = () => { ver = false; SOM.tocar('troca', .5); pagina(); I.querySelector('[tabindex="0"]')?.focus({ preventScroll: true }) };
       if (anima && !calmo()) D.firstElementChild.nextElementSibling.animate([{ opacity: 0, transform: 'perspective(900px) rotateY(-34deg)', transformOrigin: '0 50%' }, { opacity: 1, transform: 'none', transformOrigin: '0 50%' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
-    const esc = (i, foco) => { clearTimeout(tEsc); k = i; ver = true; SOM.tocar('troca', .55); const n = pp(); if (Math.floor(i / n) !== pag) { pag = Math.floor(i / n); indice() } I.querySelectorAll('[role=option]').forEach(o => { const on = +o.dataset.i === k; o.setAttribute('aria-selected', on); o.tabIndex = on ? 0 : -1; if (on && foco) o.focus({ preventScroll: true }) }); pagina(true); if (cel.matches && !foco) D.querySelector('#lvV').focus({ preventScroll: true }) };
+    // a folha vira na lombada: outra receita vira a página da direita; outra página do índice vira a folha do meio (vira-pagina.js)
+    const folha = (d, troca, desfaz) => ({ livro: S, dentro: true, d, tiras: 7, uma: cel.matches, verso: document.documentElement.dataset.tema === 'claro' ? 'linear-gradient(90deg,#e4dac3,#f6f0e0)' : 'linear-gradient(90deg,#17171a,#232327)', lados: ['.fl.esq', '.fl.dir'], troca, desfaz, apara: c => c.querySelectorAll('.vp').forEach(x => x.remove()), regiao: () => { const b = S.getBoundingClientRect(), l = S.querySelector('.lv').getBoundingClientRect(), z = b.width / S.offsetWidth || 1, x = (l.left - b.left) / z, y = (l.top - b.top) / z, w = l.width / z, h = l.height / z; return [x + w * (cel.matches ? .502 : .1), y + h * .034, x + w * .9, y + h * .815] } });
+    const esc = (i, foco) => { if (cel.matches || i === k || calmo()) return escolhe(i, foco, true); VIRA.vira(folha(i > k ? 1 : -1, () => escolhe(i, foco, false))) };
+    const escolhe = (i, foco, anima) => { clearTimeout(tEsc); k = i; ver = true; if (anima) SOM.tocar('troca', .55); const n = pp(); if (Math.floor(i / n) !== pag) { pag = Math.floor(i / n); indice() } I.querySelectorAll('[role=option]').forEach(o => { const on = +o.dataset.i === k; o.setAttribute('aria-selected', on); o.tabIndex = on ? 0 : -1; if (on && foco) o.focus({ preventScroll: true }) }); pagina(anima); if (cel.matches && !foco) D.querySelector('#lvV').focus({ preventScroll: true }) };
     if (I) {
       pag = Math.floor(k / pp()); indice(); I.addEventListener('click', e => { const o = e.target.closest('[role=option]'); if (o) esc(+o.dataset.i) });
       I.addEventListener('keydown', e => { const o = e.target.closest('[role=option]'); if (!o) return; const i = +o.dataset.i; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); esc(i); return } const n = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: L.length - 1 }[e.key]; if (n === undefined) return; e.preventDefault(); e.stopPropagation(); if (L[n]) { const cl = cel.matches; esc(n, true); if (cl) { ver = false; S.classList.remove('ver') } } });
-      const muda = d => { const t = Math.ceil(L.length / pp()); if (pag + d < 0 || pag + d >= t) return; pag += d; SOM.tocar('troca', .5); indice(d) };
-      P.querySelectorAll('#lvP button').forEach(b => b.onclick = () => muda(+b.dataset.d)); arrasta(I, muda);
+      const cena = d => { const t = Math.ceil(L.length / pp()); if (pag + d < 0 || pag + d >= t || (cel.matches && ver)) return null; return folha(d, () => { pag += d; indice() }, () => { pag -= d; indice() }) }, muda = d => { const c = cena(d); if (c) VIRA.vira(c) };
+      P.querySelectorAll('#lvP button').forEach(b => b.onclick = () => muda(+b.dataset.d)); VIRA.arrasta(S, cena);
       if (escreve && !calmo()) { const b = I.querySelector('[aria-selected="true"]'); b && b.classList.add('escreve') }
     }
-    pagina(); const re = () => { if (I) { pag = Math.floor(k / pp()); indice() } }; cel.addEventListener('change', re); return () => { clearTimeout(tEsc); cel.removeEventListener('change', re) };
+    pagina(); const re = () => { if (I) { pag = Math.floor(k / pp()); indice() } }; cel.addEventListener('change', re); return () => { VIRA.acaba(); clearTimeout(tEsc); cel.removeEventListener('change', re) };
   };
 
   /* ================================================== Histórico ================================================== */
