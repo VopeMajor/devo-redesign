@@ -386,7 +386,7 @@ export function PrologueStage({
           loop
           playsInline
           // as velas saem do escuro: a borda de baixo do vídeo se apaga, em vez de cortá-las retas
-          className="absolute inset-0 m-auto aspect-[368/384] max-h-full w-full max-w-[calc(100dvh*368/384)] object-contain opacity-90 mix-blend-screen [mask-image:linear-gradient(#000_80%,transparent_98%)]"
+          className="absolute inset-0 m-auto aspect-[368/384] max-h-full w-full max-w-[calc(100dvh*368/384)] object-contain opacity-90 lg:bottom-[12dvh] lg:max-w-[calc(86dvh*368/384)] mix-blend-screen [mask-image:linear-gradient(#000_80%,transparent_98%)]"
         />}
       </Layer>
       <div
