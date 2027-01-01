@@ -257,7 +257,7 @@ await test('presentes: gosto, fora do gosto, valor fixo, favorito +20%, dois por
 })
 
 await test('amizade: cada nível novo entrega uma Essência da Torre, uma vez só; quem não cuida de Torre não entrega', async () => {
-  const saldo = async () => Number((await q("SELECT coalesce(sum(quantity), 0) AS n FROM player_items WHERE player_id = $1 AND item_key = 'essencia:galo'", [A.id])).rows[0].n)
+  const saldo = async () => Number((await q("SELECT coalesce(sum(quantity), 0) AS n FROM player_items WHERE player_id = $1 AND item_key = 'essencia:galo'", [A.id]))[0].n)
   const por = (npc, n) => q('UPDATE casa_vinculos SET pontos = $3, favorito_semana = NULL WHERE player_id = $1 AND npc = $2', [A.id, npc, n])
   const da = async (idem) => { await q('SELECT devo_item_grant($1, $2, $3, $4)', [A.id, 'presente:microfone-dourado', 1, 'teste']); return (await A.faz('presentear', { presente: 'microfone-dourado', idem })).json }
   await q("INSERT INTO casa_vinculos (player_id, npc) VALUES ($1, 'galo') ON CONFLICT DO NOTHING", [A.id])

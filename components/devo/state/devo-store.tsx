@@ -105,6 +105,7 @@ type Action =
   | { type: 'TRADE_PARTNER_LEAVE' }
   | { type: 'TRADE_CANCEL' }
   | { type: 'TRADE_EXIT' }
+  | { type: 'TRADE_VOLTA'; trade: TradeSession }
 
 function initialRooms(): Room[] {
   // Oito salas iguais (Direção 3 §8): só muda quem está dentro.
@@ -289,6 +290,17 @@ function reducer(state: DevoState, action: Action): DevoState {
           humor: null,
         },
       }
+    // a página recarregou no meio da conversa: a mesa volta como estava, se a carta ainda for da pessoa
+    case 'TRADE_VOLTA': {
+      const t = action.trade, carta = t.myCard && state.inventory.find((c) => c.uid === t.myCard!.uid)
+      if (state.trade || !state.rooms.some((r) => r.id === t.roomId) || (t.myCard && !carta)) return state
+      return {
+        ...state,
+        rooms: setRoomStatus(state.rooms, t.roomId, 'sua'),
+        inventory: carta ? state.inventory.filter((c) => c.uid !== carta.uid) : state.inventory,
+        trade: { ...t, myCard: carta || null, partnerTyping: false },
+      }
+    }
     case 'TRADE_PLACE': {
       const card = state.inventory.find((c) => c.uid === action.uid)
       if (!card || !state.trade || state.trade.stage !== 'placing') return state
@@ -467,6 +479,25 @@ export function postSave(state: DevoState, prazo?: number) {
     .catch(() => null)
 }
 
+/** A mesa de troca sobrevive a uma recarga da página: fica nesta aba por até dez minutos. Depois que os dois aceitam, quem manda é o servidor. */
+const MESA_K = 'devo-mesa-troca'
+function useMesaGuardada(state: DevoState, dispatch: React.Dispatch<Action>, conta: string | null) {
+  const pronta = state.hasSession && !!conta, leu = useRef(false), { trade } = state
+  useEffect(() => {
+    if (!pronta) return
+    try {
+      if (!leu.current) {
+        leu.current = true
+        const g = JSON.parse(sessionStorage.getItem(MESA_K) || 'null') as { de: string; em: number; trade: TradeSession } | null
+        if (g && g.de === conta && Date.now() - g.em < 600_000) return dispatch({ type: 'TRADE_VOLTA', trade: g.trade })
+      }
+      const vale = trade && ['waiting', 'negotiating'].includes(trade.stage) && !(trade.myAccept && trade.partnerAccept)
+      if (vale) sessionStorage.setItem(MESA_K, JSON.stringify({ de: conta, em: Date.now(), trade }))
+      else sessionStorage.removeItem(MESA_K)
+    } catch {}
+  }, [pronta, conta, trade, dispatch])
+}
+
 /** Grava o progresso no servidor pouco depois de cada mudança e ao sair da página. */
 function useAutosave(state: DevoState) {
   const latest = useRef(state)
@@ -513,6 +544,7 @@ export function DevoProvider({
   })
   const [state, dispatch] = useReducer(reducer, undefined, () => hydrate(initialPlayerName, initialSave, initialCharacterName))
   useAutosave(state)
+  useMesaGuardada(state, dispatch, conta)
   const notify = useCallback<DevoContextValue['notify']>((item) => {
     dispatch({ type: 'NOTIFY', item: { ...item, id: nextId('n'), createdAt: Date.now() } })
     showSystemNotification(item.title, item.body)

@@ -315,11 +315,12 @@ window.TORRE = (() => {
 ${!s.provisorio || naCena() ? `<p class="fa-npc"><span>Em destaque</span> ${esc(s.npc)}</p>` : ''}
 ${s.st === 'vencido' ? `<p class="fa-feito">O andar já foi vencido.</p>` : `
 <div class="fa-req"><span class="ic">${CRISTAL()}</span><span>Essência</span><b class="${ess >= s.custo ? 'ok' : 'falta'}">${Math.min(ess, s.custo)} / ${s.custo}</b></div>
+${s.st !== 'vencido' && ess < s.custo ? '<p class="fa-nota chaves">Essências vêm da amizade com quem cuida da Torre.</p>' : ''}
 ${s.prova ? '<p class="fa-nota">A essência só é gasta se você vencer.</p>' : ''}
 ${sel > 1 ? `<p class="fa-nota">Andar ${romano(sel)}: o dobro do anterior.</p>` : ''}
 ${chs ? `<ul class="fa-ch">${chs}</ul><p class="fa-nota chaves">${s.gasta ? 'As chaves são gastas ao subir.' : 'Basta ter as chaves; elas não são gastas.'}</p>` : ''}`}
 ${s.rec ? `<p class="fa-rec"><span>Recompensa</span>${T.chave ? `<i class="mini" aria-hidden="true">${CHAVE(T)}</i>` : ''}${esc(s.rec)}</p>` : ''}
-<div class="fa-pe">${bt}</div>${s.st !== 'vencido' && ess < s.custo ? '<p class="fa-nota fa-onde">Essências vêm da amizade com quem cuida da Torre.</p>' : ''}`;
+<div class="fa-pe">${bt}</div>`;
       const sobe = $('#faSobe', F); if (sobe) sobe.onclick = async () => {
         if (pagando) return; if (performance.now() - tAbriu < 600) { cedo(); return } pagando = true; const n = sel; sobe.setAttribute('aria-disabled', 'true'); sobe.setAttribute('aria-busy', 'true'); sobe.firstElementChild.textContent = 'Subindo…';
         if (andar(n).prova) {   // a prova: entrar não custa nada
