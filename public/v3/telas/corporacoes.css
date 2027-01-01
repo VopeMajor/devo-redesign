@@ -420,3 +420,5 @@ html[data-tema="claro"] .com-parede .co-ch.sis-janela{background:linear-gradient
 .co-mn ul{background:var(--linha);isolation:isolate}.co-mn{filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
 .co-mn li:has(.td){margin-top:7px;border-top:1px solid var(--linha)}.co-mn li:has(.td) button{padding-block:13px 14px}
 .co-chx .co-tres[aria-expanded="true"]{background:color-mix(in srgb,var(--fio) 20%,transparent)}.co-chx .co-tres[aria-expanded="true"] svg{color:var(--texto)}
+.co-mn ul{right:max(12px,calc(50% - 560px))}.co-chx .co-chc:has(.co-tres){padding-right:max(8px,calc(50% - 564px))}.co-chx .co-tres{margin-right:0;isolation:isolate}
+.co-chx .co-tres[aria-expanded="true"]{background:none}.co-chx .co-tres[aria-expanded="true"]::after{content:"";position:absolute;inset:4px;z-index:-1;background:color-mix(in srgb,var(--fio) 13%,transparent);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}

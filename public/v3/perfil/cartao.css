@@ -95,3 +95,4 @@
 /* 01/01/2027: a janela Editar com a Música respira longe dos cantos de metal */
 .txt input[name="musica"]{text-overflow:ellipsis}
 @media (max-width:760px){.txt form:has([name="musica"]){padding:30px 24px 30px}.txt form:has([name="musica"]) input:not([type="radio"]){padding-block:8px;height:42px}.txt form:has([name="musica"]) textarea{height:60px;padding-block:8px}.txt form:has([name="musica"]) em{font-size:12px;line-height:1.25}.txt form:has([name="musica"]) .bts{padding-inline:12px}.txt form:has([name="musica"]) .bts button{min-height:44px}}
+@media (max-width:760px){.txt form:has([name="musica"]){gap:10px}.txt form:has([name="musica"]) label{gap:4px}}

@@ -23,8 +23,8 @@
 /* o aro aparece em volta da inicial também com moldura só de enfeite */
 .co-ini.gp:has(.gp-m){box-shadow:0 0 0 1.5px color-mix(in srgb,var(--texto) 42%,transparent)!important}
 /* laço, rabo de coelha e borboleta pousam no canto de baixo: a hora e o fim do texto passam longe deles */
-.co-msg>div.gp-bal.alto[data-bal="48"]{padding-right:42px!important}.co-msg>div.gp-bal.alto[data-bal="49"]{padding-right:23px!important}
-.co-msg.eu>div.gp-bal.alto[data-bal="48"]{padding-left:42px!important;padding-right:18px!important}.co-msg.eu>div.gp-bal.alto[data-bal="49"]{padding-left:23px!important;padding-right:18px!important}
+.co-msg>div.gp-bal.alto[data-bal="48"]{padding-right:38px!important}.co-msg>div.gp-bal.alto[data-bal="49"]{padding-right:23px!important}
+.co-msg.eu>div.gp-bal.alto[data-bal="48"]{padding-left:38px!important;padding-right:18px!important}.co-msg.eu>div.gp-bal.alto[data-bal="49"]{padding-left:23px!important;padding-right:18px!important}
 .co-msg.eu>div.gp-bal.alto[data-bal="51"]{padding-left:32px!important}
 /* peças que avançam para dentro do balão: o texto e a hora ficam longe delas */
 .co-msg>div.gp-bal.alto[data-bal="8"]{padding-right:36px!important}.co-msg>div.gp-bal.alto:is([data-bal="0"],[data-bal="7"],[data-bal="12"]){padding-right:23px!important}

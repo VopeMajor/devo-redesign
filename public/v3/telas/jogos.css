@@ -465,3 +465,4 @@ html[data-tema="claro"] .cn-nv{background:linear-gradient(rgba(243,242,240,.97),
 /* Bomba Quente em pé no celular: o jogo gira sozinho, e a ficha avisa antes (Art Pass) */
 .jo-placa .deita{display:none}@media (max-width:760px) and (orientation:portrait){.jo-placa .deita{display:flex;white-space:nowrap}}
 @media (max-width:760px) and (orientation:portrait) and (min-height:700px){.t-jogos .jo-placa .pl-b{margin-top:5px}}
+@media (max-width:760px) and (orientation:portrait) and (min-height:700px){.t-jogos .jo-placa .pl-b{margin-top:8px}}
