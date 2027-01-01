@@ -249,7 +249,7 @@ html[data-tema="claro"] :where(.t-inventario) .rar{color:var(--rc)}
 /* r7 celular baixo: o botão recua 32 px de cada lado (longe dos cantos) e a descrição fica em 3 linhas */
 @media (max-width:760px) and (max-height:720px){
   :where(.t-inventario) .iv-detalhe .acao .bt{width:calc(100% - 64px);max-width:250px}
-  :where(.t-inventario) .iv-detalhe .desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+  :where(.t-inventario) .iv-detalhe .desc{line-height:1.32;font-size:13.5px}
 }
 @media (max-width:760px) and (max-height:720px){
   :where(.t-inventario) .iv-detalhe .visor{width:100px;height:100px}
@@ -284,3 +284,4 @@ html[data-tema="claro"] :where(.t-inventario) .rar{color:var(--rc)}
 @media (max-width:760px){.t-inventario .iv-filtro-nome.tudo{display:none}.t-inventario .iv-bandeja{margin-bottom:16px}:where(.t-inventario) .sis-janela{--osc:44px}}
 /* celular: as setas de página cabem dentro da janela (ficavam escondidas abaixo da grade) */
 @media (max-width:760px) and (min-height:701px) and (orientation:portrait){.tela.t-inventario{padding-bottom:100px}.t-inventario .iv-grade .slot{aspect-ratio:1/.88}.t-inventario .iv-bandeja{margin-bottom:0;padding:7px}.t-inventario .iv-pag{margin-top:4px}.t-inventario .iv-mochila.sis-janela{padding-top:18px;padding-bottom:12px}}
+@media (max-width:760px) and (min-height:701px) and (orientation:portrait){.t-inventario .iv-pag{padding-inline:10px}.t-inventario .iv-filtros button[data-f="tudo"] .fi{translate:-3px 3px}}

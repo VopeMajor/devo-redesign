@@ -179,3 +179,4 @@ html[data-tema="claro"] .rk-fora .cd-porta{background:#fbfaf8!important}
 .t-ranking.entra{animation:aparece .3s both}
 @media (min-width:1201px) and (min-height:561px){.t-ranking .rk-jan .rk-ab{margin:12px 18px 0}}
 @media (max-width:760px) and (min-height:701px){.t-ranking .rk-pod{bottom:-4px}.t-ranking .rk-jan .rk-ab{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (max-width:760px) and (min-height:701px) and (orientation:portrait){.rk-pal>.rk-eu{margin-top:14px;translate:0 2px}}

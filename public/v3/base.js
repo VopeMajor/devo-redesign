@@ -158,7 +158,7 @@
 
   /* ---------- avisos dourados ---------- */
   function toast(html, chave, tipo) { document.querySelectorAll('#toasts .toast').forEach(n => { if (n._html === html && !n._some) n.remove() });   // o mesmo aviso não se empilha
-    if (chave) document.querySelectorAll('#toasts .toast').forEach(n => { if (n.dataset.k === chave) n._some ? n._some() : n.remove() }); while ($('#toasts').children.length >= 3) $('#toasts').firstChild.remove(); const t = document.createElement('div'); t.className = 'toast' + (tipo ? ' ' + tipo : ''); t._html = html; if (chave) t.dataset.k = chave; t.innerHTML = `<span class="ic"></span><span>${html}</span>`; if (tipo === 'erro') { t.setAttribute('role', 'alert'); t.onclick = () => t.remove() } $('#toasts').append(t); setTimeout(() => t.remove(), tipo === 'erro' ? 8000 : 4700) }
+    if (chave) document.querySelectorAll('#toasts .toast').forEach(n => { if (n.dataset.k === chave) n._some ? n._some() : n.remove() }); while ($('#toasts').children.length >= 3) $('#toasts').firstChild.remove(); const t = document.createElement('div'); t.className = 'toast' + (tipo ? ' ' + tipo : ''); t._html = html; if (chave) t.dataset.k = chave; t.innerHTML = `<span class="ic"></span><span>${html}</span>`; if (tipo === 'erro') { t.setAttribute('role', 'alert'); t.onclick = () => t.remove(); t.insertAdjacentHTML('beforeend', '<button type="button" class="tx-f" aria-label="Fechar aviso">×</button>') } $('#toasts').append(t); setTimeout(() => t.remove(), tipo === 'erro' ? 8000 : 4700) }
   // o que falhou não pode parecer prêmio: aviso carmim, fica 8 s (ou até tocar) e é lido na hora pelo leitor de tela
   const falha = (html, chave) => toast(html || 'Não deu certo. Tente de novo.', chave, 'erro');
 

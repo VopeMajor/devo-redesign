@@ -93,7 +93,7 @@
   <header class="cab"><h2 id="clProxT">Próximos eventos</h2><span class="num">${proximos.length}</span></header>
   ${proximos.length ? `<ul class="evs">${proximos.map(e => `<li class="${e.enf}${e.ck ? ' especial' : ''}"><button type="button" data-vai="${e.ini.getFullYear()}-${e.ini.getMonth()}-${e.ini.getDate()}">
     <span class="arte">${ARTE(e) ? `<img src="${ARTE(e)}" alt="" width="52" height="52" loading="lazy" decoding="async">` : ''}<b>${e.ini.getDate()}</b><small>${MES3[e.ini.getMonth()]}</small></span>
-    <span class="txt"><small>${curta(e.ini, e.fim)}${e.ck ? ` · <em class="enf ck">Check-in</em>${e.enf !== 'normal' ? `<span class="so-leitor">, ${ROT[e.enf]}</span>` : ''}` : ''}${e.enf !== 'normal' && !e.ck ? ` · <em class="enf">${ROTC[e.enf]}<span class="so-leitor"> (${ROT[e.enf]})</span></em>` : ''}${e.ck && dias(HOJE, e.ini) <= 0 ? '' : ' · ' + quando(e.ini, e.fim)}</small><strong>${e.titulo}</strong><span class="desc">${e.desc}</span></span>
+    <span class="txt"><small>${curta(e.ini, e.fim)}${e.ck ? ` · <em class="enf ck">Check-in</em>${e.enf !== 'normal' ? `<span class="so-leitor">, ${ROT[e.enf]}</span>` : ''}` : ''}${e.enf !== 'normal' && !e.ck ? ` · <em class="enf">${ROTC[e.enf]}<span class="so-leitor"> (${ROT[e.enf]})</span></em>` : ''}${e.ck && dias(HOJE, e.ini) <= 0 ? '' : ` · <span class="qd">${quando(e.ini, e.fim)}</span>`}</small><strong>${e.titulo}</strong><span class="desc">${e.desc}</span></span>
     
   </button></li>`).join('')}${proximos.length > 5 ? `<li class="mais">e mais ${proximos.length - 5} · veja no Mês</li>` : ''}</ul><p class="rodape">Toque para ver no mês</p>` : '<p class="vazio">Nada programado por enquanto. A Companhia avisa quando houver.</p>'}
 </section>`;
@@ -125,12 +125,21 @@
         celas.innerHTML = h;
         pintaDia();
       };
+      /* o que não coube no quadro do dia (terceiro evento, descrição cortada) abre numa janela com tudo */
+      const cabeDia = (box, l) => {
+        const u = box.querySelector('ul'); if (!u || !u.isConnected) return; const li = [...u.children];
+        const some = li.filter(n => n.getBoundingClientRect().bottom > box.getBoundingClientRect().bottom + 2).length, corta = [...u.querySelectorAll('small')].some(s => !s.offsetParent || s.scrollHeight > s.clientHeight + 2);
+        if (!some && !corta) return;
+        if (some) { li.slice(1).forEach(n => n.remove()); u.insertAdjacentHTML('beforeend', `<li class="resto-d" aria-hidden="true"><span><strong>+${l.length - 1} eventos</strong></span></li>`) }
+        u.classList.add('tem-mais'); u.insertAdjacentHTML('beforeend', `<li class="ab-d"><button type="button" aria-haspopup="dialog" aria-label="Ver tudo de ${longa(sel)}"></button></li>`);
+        u.querySelector('.ab-d button').onclick = () => { SOM.tocar('abrir', .5); const S = CD.sobre({ cls: 'co-veu', rotulo: longa(sel), html: `<section class="co-jn sis-janela cl-djn">${LUZ}${CD.cab(longa(sel))}<button type="button" class="co-x" aria-label="Fechar">×</button><div class="corpo"><ul class="cl-dl" tabindex="0" aria-label="Eventos do dia">${l.map(e => `<li class="${e.enf}"><strong>${e.titulo}</strong><small>${curta(e.ini, e.fim)}</small><p>${e.desc}</p></li>`).join('')}</ul></div></section>` }); S.J.querySelector('.co-x').onclick = S.fecha };
+      };
       const pintaDia = () => {
         const box = el.querySelector('#clDia');
         if (sel.getMonth() !== mes.getMonth()) { box.innerHTML = ''; return }
         const l = doDia(sel);
         box.innerHTML = `<p class="data">${longa(sel)}${chave(sel) === chave(HOJE) ? '<em>Hoje</em>' : ''}</p>${l.length ? `<ul>${l.map(e => `<li class="${e.enf}"><i aria-hidden="true"></i><span><strong>${e.titulo}</strong><small>${e.desc}</small></span></li>`).join('')}</ul>` : '<p class="nada">Nenhum evento programado.</p>'}`;
-        PG.encaixa?.();
+        PG.encaixa?.(); requestAnimationFrame(() => cabeDia(box, l));
       };
       const troca = (n, leva, mudo) => { const v = new Date(mes.getFullYear(), mes.getMonth() + n, 1); if (v < MIN || v > MAX) { if (leva) SOM.tocar('erro', .3); return false } if (!mudo) SOM.tocar('troca', .5); mes = v;
         if (leva) sel = new Date(v.getFullYear(), v.getMonth(), Math.min(sel.getDate(), new Date(v.getFullYear(), v.getMonth() + 1, 0).getDate())); const g = el.querySelector('.grade'); g.classList.remove('clVemD', 'clVemE'); void g.offsetWidth; if (!SIS.calmo.matches) g.classList.add(n > 0 ? 'clVemD' : 'clVemE'); pintaMes(); return true };

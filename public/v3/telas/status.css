@@ -396,3 +396,4 @@ html[data-tema="claro"] .t-status .palco .ped{filter:drop-shadow(0 8px 8px rgba(
 .t-status .encaixe.e2 .q .cx:has(img){position:absolute;inset:3px;margin:0;translate:none;transform:none;overflow:hidden;width:auto;height:auto}.t-status .encaixe.e2 .q .cx img{position:absolute;inset:0;object-position:50% 52%}
 @media (max-width:760px){.t-status .palco a.st-criar::before{content:"";position:absolute;inset:-9px 0}}
 @media (min-width:761px) and (min-height:561px){.t-status .st-mais{margin-bottom:8px;padding-inline:8px}}
+@media (max-width:760px) and (min-height:701px) and (orientation:portrait){.t-status .encaixe{width:84px}.t-status .encaixe small{white-space:nowrap}}

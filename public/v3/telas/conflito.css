@@ -245,3 +245,5 @@ html[data-tema="claro"] .t-conflito.cd-estado .cf-ceu img{filter:brightness(1.55
 .cf-trilha button:not(.ok) img{filter:saturate(.7) brightness(1.18)}html[data-tema="claro"] .cf-trilha button:not(.ok) img{filter:saturate(.6) brightness(.92)}
 @media (min-width:761px){.cf-loja{margin-bottom:12px}}
 @media (max-width:760px) and (min-height:701px) and (orientation:portrait){.t-conflito .cf-prz p{width:min-content;min-width:186px}.cf-jan .cf-pe{margin-bottom:32px}}
+@media (max-width:760px) and (min-height:701px) and (orientation:portrait){.t-conflito .cf-prz{margin-top:10px}}
+@media (min-width:761px){.cf-cena::after{height:104px;background:linear-gradient(rgba(11,11,13,.88),rgba(11,11,13,.8) 58%,transparent)}.t-conflito:not([data-cam="meio"]) .cf-cena::after{opacity:1}[data-aba="loja"] .cf-jan .cf-loja{margin-bottom:22px}}
