@@ -225,6 +225,8 @@ export function PrologueStage({
       <Layer on={stage === 'dark' || stage === 'void' || stage === 'voice'}>
         <div className="absolute inset-0 bg-[radial-gradient(60%_45%_at_50%_0%,color-mix(in_oklab,var(--dv-porcelain)_7%,transparent),transparent_70%),radial-gradient(80%_60%_at_50%_42%,#1d1d20,var(--dv-ink)_75%)]" />
         <div className="absolute inset-x-[22%] top-0 h-[70%] bg-[linear-gradient(180deg,color-mix(in_oklab,var(--dv-porcelain)_12%,transparent),transparent)] [clip-path:polygon(38%_0,62%_0,100%_100%,0_100%)] blur-md" />
+        {/* o mostrador é só do escuro: no vazio o espelho ocupa o lugar dele, e os dois juntos se embolavam */}
+        <div className={cn('absolute inset-0 transition-opacity duration-700', stage === 'dark' ? 'opacity-100' : 'opacity-0')}>
         <div className="absolute left-1/2 top-[34%] size-[min(64vw,280px)] -translate-x-1/2 -translate-y-1/2" style={NEAR}>
           <svg viewBox="0 0 200 200" aria-hidden="true" className="en-sweep-hand-slow absolute inset-0 size-full text-dv-gold" fill="none" stroke="currentColor">
             <circle cx="100" cy="100" r="96" strokeWidth="0.6" opacity="0.4" />
@@ -238,6 +240,7 @@ export function PrologueStage({
           <div className="en-ignite absolute inset-[26%] text-dv-text">
             <DeadlyVoteSymbol variant="mark" className="size-full drop-shadow-[0_0_20px_color-mix(in_oklab,var(--dv-amethyst)_55%,transparent)]" />
           </div>
+        </div>
         </div>
         <Embers className="opacity-70" />
       </Layer>
