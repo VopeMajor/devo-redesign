@@ -285,3 +285,4 @@ html[data-tema="claro"] :where(.t-inventario) .rar{color:var(--rc)}
 /* celular: as setas de página cabem dentro da janela (ficavam escondidas abaixo da grade) */
 @media (max-width:760px) and (min-height:701px) and (orientation:portrait){.tela.t-inventario{padding-bottom:100px}.t-inventario .iv-grade .slot{aspect-ratio:1/.88}.t-inventario .iv-bandeja{margin-bottom:0;padding:7px}.t-inventario .iv-pag{margin-top:4px}.t-inventario .iv-mochila.sis-janela{padding-top:18px;padding-bottom:12px}}
 @media (max-width:760px) and (min-height:701px) and (orientation:portrait){.t-inventario .iv-pag{padding-inline:10px}.t-inventario .iv-filtros button[data-f="tudo"] .fi{translate:-3px 3px}}
+html[data-tema="claro"] .t-inventario .slot[aria-selected="true"]{border-color:#2b2925;box-shadow:inset 0 0 0 2px #2b2925,0 4px 10px rgba(40,36,30,.28)}

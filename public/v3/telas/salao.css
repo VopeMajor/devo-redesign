@@ -371,3 +371,5 @@ body:has(.sa-her .conta) .t-salao :is(.sa-teatro,#saPl){translate:23vw -14px!imp
 .sa-of em.vd{display:grid;justify-items:start}.sa-of em.vd>i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sa-of em.vd>span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 @media (min-width:761px){.t-salao .sa-of{column-gap:10px}.t-salao .sa-of .bt{padding-inline:14px;min-width:0;font-size:13.5px}.t-salao .sa-of .tx b{font-size:15.5px;white-space:nowrap}}
 @media (max-width:760px){.t-salao .sa-of .bt{margin-right:5px}}
+@media (max-width:760px){html[data-tema="claro"] .sa-teatro:not(.aberto) .tt-cort{filter:brightness(1.18) saturate(.85)}}
+@media (min-width:761px){html[data-tema="claro"] .sa-teatro:not(.aberto) .tt-cort{filter:brightness(1.45) saturate(.82)}}

@@ -509,3 +509,5 @@ html[data-tema="claro"] .t-inicio .cartaz{background:linear-gradient(180deg,#fff
 @media (max-width:400px){.t-inicio .nav .com a.nav-ev:not(.rk,.companhia,.ordem) img{display:none}}
 @media (max-width:760px) and (orientation:portrait){.t-inicio .nav .nav-evs{margin-bottom:8px}}
 @media (min-width:761px){.t-inicio .nav small{font-size:11.5px;letter-spacing:.06em}}
+@media (min-width:761px){.t-inicio .nav li small,.t-inicio .nav a small{font-size:12.5px;letter-spacing:.03em}html[data-tema="claro"] .t-inicio .nav a small{color:#57524a}.t-inicio .leit{font-size:11px}html[data-tema="claro"] .t-inicio .leit{opacity:1}}
+@media (max-width:760px){html[data-tema="claro"] .t-inicio .abas button[aria-selected="true"]{color:#fff;background:linear-gradient(180deg,#736d62,#4c4945);border-color:#3a393b}html[data-tema="claro"] .t-inicio .abas button[aria-selected="true"]::after{background:#fff}}

@@ -611,3 +611,4 @@ html[data-tema="claro"] .of-bancada{background:linear-gradient(200deg,rgba(150,1
 @media (min-width:761px){.of-mesa .nv{margin-left:0}.p-confeccao.p-confeccao{padding-top:10px}}
 @media (max-width:380px) and (min-height:701px){.of-topo .of-abas{gap:0}.of-topo .of-abas{margin-inline:-4px -6px}.of-topo .of-abas button{font-size:12.5px;padding-inline:7px;letter-spacing:-.01em}.of-topo .of-volta{width:36px}.p-confeccao .of-mesa .nv{margin-left:0}.p-confeccao .of-mesa{margin-top:8px}}
 @media (min-width:761px){.p-confeccao .of-lin{padding-left:8px}}
+html[data-tema="claro"] .of-bancada .bercos li{outline:1.5px solid #5f594f;outline-offset:-1px}
