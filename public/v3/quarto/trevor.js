@@ -1,11 +1,11 @@
 /* DEVO v3 · o encontro com Trevor (texto do Rup, guia 3; falas literais). Um barulho no andar de cima, ao subir a escada; quem sobe
    devagar flagra o bicho mexendo no baú. Ele foge, erra a janela e apaga; a corda está debaixo da cama; amarrado, ele fala.
    O servidor guarda até onde se chegou (casa_visitas, npc 'trevor'): sair no meio volta ao começo daquele pedaço.
-   Artes: npc/trevor.webp (a folha de andar), img/trevor-poses.webp (8 poses de 112 × 96) e img/bau-aberto.webp. */
+   Artes: npc/trevor.webp (a folha de andar), img/trevor-poses.webp (16 poses de 112 × 96: o encontro, as caras amarrado e o carinho no baú) e img/bau-aberto.webp. */
 window.TREVOR = (() => {
   const { calmo, SOM } = SIS, lim = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), suave = k => k * k * (3 - 2 * k);
   const estado = () => QUARTO.EU.trevor || {}, fase = () => estado().fase || '';
-  const POSES = { mexe: 0, susto: 1, aponta: 2, salto: 3, vidro: 4, apagado: 5, preso: 6, presoFala: 7 };
+  const POSES = { mexe: 0, susto: 1, aponta: 2, salto: 3, vidro: 4, apagado: 5, preso: 6, presoFala: 7, liso: 8, lisoFala: 9, choque: 10, brilha: 11, sombrio: 12, sombrioFala: 13, alisa: 14 };
   const BAU = [112, 250], CHAO = [256, 177], PRESO = [214, 192], JANELA = [256, 160], ALTO = 70;
   let poses = null, bau = null, aberto = false, modo = null, emCena = false, alvo = null, treme = 0, calor = [], papeis = [], tP = 0, escondido = false, resolve = null, pulou = false, luz = null;
   const carrega = () => { if (!poses) { poses = new Image(); poses.src = '/v3/quarto/img/trevor-poses.webp'; bau = new Image(); bau.src = '/v3/quarto/img/bau-aberto.webp' } return Promise.all([poses.decode(), bau.decode()]) };
@@ -47,7 +47,7 @@ window.TREVOR = (() => {
     flagra: async () => { alvo = [122, 218, .955]; mexendo(); await pausa(1700) },
     susto: async () => { papeis = []; remexe = false; toca('pulo'); veste(celula(POSES.susto)); await roda(260, k => poe(BAU[0], BAU[1], 15 * Math.sin(k * Math.PI))); escondido = false },
     baú: async () => { await pausa(200); aberto = false; toca('tampa'); treme = 1; await pausa(180); await pula([BAU[0], BAU[1], 0], [112, 246, 32], 20, 340, POSES.susto); veste(celula(POSES.aponta)); await aponta(5) },
-    desce: async () => { await pula([112, 246, 32], [162, 242, 0], 8, 300, POSES.susto); veste(passo(1, 4)); await roda(1500, k => { veste(passo(1, k > .25 && k < .8 ? 6 : 4, Math.round(Math.sin(k * 16) * 1))); poe(160 + Math.sin(k * 16) * 1.5, 242) }) },
+    desce: async () => { await pula([112, 246, 32], [160, 242, 0], 8, 300, POSES.susto); veste(passo(1, 4)); await roda(300, () => {}); await roda(2200, k => veste(celula(POSES.alisa + (Math.sin(k * 25) > 0 ? 1 : 0)))) },
     grita: async () => { veste(celula(POSES.aponta)); await aponta(7) },
     corre: async () => { alvo = [224, 160, .95]; let u = -1; const r = [[162, 242], [206, 214], [246, 184]]; for (let i = 0; i < 2; i++) await roda(360, k => { const [a, b] = [r[i], r[i + 1]]; poe(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.abs(Math.sin(k * 9.4)) * 4); const q = Math.floor(k * 6); if (q !== u) { u = q; if (q % 2) toca('pe') } veste(passo(2, q % 4)) }); veste(passo(3, 4)) },
     xinga: async () => { veste(celula(POSES.aponta)); await aponta(4) },
@@ -66,8 +66,10 @@ window.TREVOR = (() => {
   const aponta = n => roda(n * 150, k => veste(celula(POSES.aponta, 0, k < 1 ? -Math.round(Math.abs(Math.sin(k * n * Math.PI)) * 2) : 0)));
   let remexe = false, ar = false;
   async function mexendo() { if (remexe) return; remexe = true; let n = 0; while (remexe && emCena) { if (calmo.matches) { veste(celula(POSES.mexe)); return } if (n++ % 2) { som.mexe(); papeis.push({ x: 108 + Math.random() * 12, y: 226, vx: (Math.random() - .4) * 46, vy: -46 - Math.random() * 30, v: 1, c: Math.random() < .5 ? '#e0b06a' : '#7d2a34' }) } const l = n % 2 ? 1 : -1; const t0 = performance.now(); while (performance.now() - t0 < 230 && remexe) { const k = (performance.now() - t0) / 230; veste(celula(POSES.mexe, l * (k < .5 ? 1 : 0), Math.round(Math.sin(k * Math.PI) * 2))); await new Promise(requestAnimationFrame) } } }
-  async function flutua() { if (calmo.matches) return; ar = true; const a = ator(), t0 = performance.now(), h = a.alto, x = a.x; while (ar && emCena && ator() === a) { const t = (performance.now() - t0) / 1000, e = 1 - Math.exp(-t / 5); poe(x + 2 * e, a.y, h + 15 * e); veste(celula(POSES.salto, Math.round(Math.sin(t * 1.7)), 0)); await new Promise(requestAnimationFrame) } }
-  const preso = (dx = 0) => g => { const a = ator(); celula(a && (a.col === 5 || a.col === 7) ? POSES.presoFala : POSES.preso, dx)(g) };
+  async function flutua() { if (calmo.matches) return; ar = true; const a = ator(), t0 = performance.now(), h = a.alto, x = a.x; while (ar && emCena && ator() === a) { const t = (performance.now() - t0) / 1000, e = 1 - Math.exp(-t / 5); poe(x + 2 * e, a.y, h + 15 * e); veste(celula(POSES.salto, Math.round(Math.sin(t * 1.7)), 0, 1 - .07 * e, 1 + .12 * e)); await new Promise(requestAnimationFrame) } }
+  // amarrado, a cara do boneco acompanha a do retrato
+  const CARA = { superior: 'liso', calmo: 'liso', duvida: 'liso', cochicho: 'liso', choque: 'choque', orgulho: 'brilha', riso: 'brilha', brilho: 'sombrio', ameaca: 'sombrio' };
+  const preso = (dx = 0) => g => { const a = ator(), r = document.querySelector('.conversa .cv-retrato[data-quem="trevor"]'), c = CARA[r && (r.dataset.pose || '').replace('preso-', '')] || 'preso', fala = a && (a.col === 5 || a.col === 7); celula(fala && POSES[c + 'Fala'] || POSES[c], dx)(g) };
   function acende(m) { if (!luz) { luz = document.createElement('div'); luz.className = 'tv-luz'; luz.setAttribute('aria-hidden', 'true'); (document.getElementById('palco') || document.body).append(luz) } if (m === 'sol') { const c = QUARTO.camera(), a = ator(), r = document.getElementById('mundo').getBoundingClientRect(), p = luz.parentNode.getBoundingClientRect(); if (a) { luz.style.setProperty('--lx', Math.round((a.x - c.x) * c.ES + r.left - p.left) + 'px'); luz.style.setProperty('--ly', Math.round((a.y - 24 - c.y) * c.ES + r.top - p.top) + 'px') } } void luz.offsetWidth; luz.dataset.m = m }
 
   /* ---------- o que se desenha no quarto ---------- */

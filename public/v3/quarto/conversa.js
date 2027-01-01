@@ -117,7 +117,7 @@ window.CONVERSA = (() => {
     function retratoDe(quem, pose, pixel) {
       if (quem === 'eu' && !pixel) return eu2d(); if (quem) vezEu++; if (document.activeElement === lupa) segue.focus({ preventScroll: true }); lupa.hidden = true;
       const livre = !ctx.retratoArte || ctx.retratoArte(quem, retrato) == null, a = livre && quem && arteDe(quem, pose); if (quem) { retrato.classList.toggle('ilustrado', !!a); APRESENTA.prepara(quem) }
-      if (a) { if (palco) { palco.solta(); palco = null; rosto = null } quemRet = quem; retrato.dataset.quem = quem; arte(a); return }
+      if (a) { if (palco) { palco.solta(); palco = null; rosto = null } quemRet = quem; retrato.dataset.quem = quem; retrato.dataset.pose = pose || ''; arte(a); return }
       if (quem) arte('');
       if (quem === quemRet) return; quemRet = quem;
       if (palco) { palco.solta(); palco = null; rosto = null }

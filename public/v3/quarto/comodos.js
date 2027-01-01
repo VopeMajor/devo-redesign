@@ -134,7 +134,7 @@
     let ESTRELAS = [];
     const hora = () => { const d = new Date(); return `O relógio da lareira marca ${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}.` };
     C.sala = {
-      k: 'Térreo', n: 'A sala', titulo: 'A sala',
+      k: 'Térreo', n: 'A sala', titulo: 'A sala', foco: (VW, VH, ES) => TREVOR.foco(VW, VH, ES),
       rotulo: 'A sala, no térreo. Ande com as setas ou WASD; E examina o que estiver perto.',
       nada: 'Nada para examinar aqui. Chegue perto da lareira, da janela, do xadrez, da porta, da escada ou da passagem.',
       img: '/v3/quarto/img/sala-3.webp',   // sem poltrona: ela só existe para quem compra a de veludo (dono, 27/12)
