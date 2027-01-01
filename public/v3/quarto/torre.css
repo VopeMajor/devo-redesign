@@ -280,3 +280,5 @@ body.no-trono .palco{z-index:30}
 @media (max-height:420px){.trono .conversa .cv-jan{max-height:calc(100dvh - 20px);overflow:hidden auto}}
 @media (max-height:500px) and (min-width:480px){.trono .cv-escolhas[data-n="5"]:has(li){grid-template-columns:1fr 1fr;gap:4px}.trono .cv-escolhas[data-n="5"] button{min-height:44px;padding-block:3px;font-size:14px;line-height:1.2}.trono .conversa.escolhendo .cv-corpo{min-height:0}.trono .conversa.escolhendo .cv-jan{padding-block:12px 8px}}
 @media (prefers-reduced-motion:reduce){.trono,.tr-cena,.trono.devagar .tr-cena,.tr-cap,.trono .conversa{transition:none}.trono.fim .tr-cena canvas{transform:none;transition:none}.trono.fim .tr-noite{transition:none}}
+/* sete andares (Ruptura): a fila cabe na largura, sem barra de rolagem de lado */
+.ficha-and .fa-corpo{overflow-x:hidden}
