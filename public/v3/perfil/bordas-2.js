@@ -94,6 +94,8 @@ vec4 eclipseb(vec2 p,float w){vec2 c=con(p);float s=c.x,y=c.y+4.;vec3 k=vec3(0.)
    direita, alto, baixo), que cai na beira do cartão; `t` e `b`: os trechos lisos do alto e de baixo; `v`: o trecho liso dos lados. */
 window.BOBJ = (() => {
   const P = { 1: { c: [52, 588, 64, 888], t: [204, 206, 426, 428], b: [350, 462], v: [205, 385] } }, I = [];
+  // cor do reflexo de cada peça; `luz`: respira em vez de só refletir
+  const COR = { 1: '235,238,255' }, LUZ = new Set([2, 3, 4, 7, 15]);
   const img = k => I[k] ||= (() => { const i = new Image(); i.src = `/v3/perfil/bd-${k}.webp`; i.vez = i.decode().then(() => i.ok = 1).catch(() => 0); return i })();
   // x: contexto; z: px do aparelho por px da tela; fora: sobra do canvas em volta do cartão; e: escala da peça
   const f = (x, k, z, fora, e, depois) => {
@@ -106,5 +108,12 @@ window.BOBJ = (() => {
     linha([[0, 240, X0, X0 + 240 * s], [400, 640, X1 - 240 * s, X1]], v[0], v[1] - v[0], ya, yb);
     linha([[0, b[0], X0, X0 + b[0] * s], [b[0], b[1], X0 + b[0] * s, X1 - (640 - b[1]) * s], [b[1], 640, X1 - (640 - b[1]) * s, X1]], v[1], 960 - v[1], yb, Y1);
   };
-  f.tem = k => k in P; return f;
+  f.tem = k => k in P;
+  // f.anda: desenha a peça guardada (`base`, um canvas) no instante t
+  f.anda = (x, k, base, t) => {
+    const W = x.canvas.width, H = x.canvas.height; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'copy'; x.drawImage(base, 0, 0); x.globalCompositeOperation = 'source-over';
+    if (LUZ.has(k)) { const a = k === 3 ? Math.max(Math.exp(-(t % 3.4) * 7), t % 3.4 > .3 ? .8 * Math.exp(-(t % 3.4 - .3) * 6) : 0) * .8 : .16 + .16 * Math.sin(t * 2); if (a > .02) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = a; x.drawImage(base, 0, 0); x.globalAlpha = 1 } }
+    const u = (t % 5.2) / 1.9; if (u < 1) { const d = W + H, c = -d * .15 + u * d * 1.3, l = d * .07, g = x.createLinearGradient(c - l, 0, c + l, l * 1.2), q = COR[k] || '255,255,255'; g.addColorStop(0, `rgba(${q},0)`); g.addColorStop(.5, `rgba(${q},.62)`); g.addColorStop(1, `rgba(${q},0)`); x.globalCompositeOperation = 'source-atop'; x.fillStyle = g; x.fillRect(0, 0, W, H) }
+    x.globalCompositeOperation = 'source-over' };
+  return f;
 })();
