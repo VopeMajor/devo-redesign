@@ -75,3 +75,6 @@ position:absolute;left:0;top:0;width:var(--w,100%);height:var(--h,100%);overflow
 .pc .bq-pl{width:240px}.pc .bq-pl.op{grid-template-columns:auto minmax(0,1fr)}.pc .bq-pl.op .bq-nm{justify-self:end;max-width:100%}.bq:not(.pc) .bq-pl.op small{display:none}.bq:not(.pc) .bq-pl.op{grid-template-columns:minmax(0,1fr)}.bq:not(.pc) .bq-pl.op .bq-nm{justify-self:end}.bq:not(.pc):not(.estreito) .bq-pl.op .bq-nm{max-width:98px}.estreito .bq-pl.op.ur>img:not(.bq-bb){right:0}
 /* deitado no celular, o aviso cabe entre "Andar" e "Pular" */
 .baixo:not(.pc) .bq-cai{max-width:calc(100% - 280px);padding-inline:30px}
+
+/* o papel nunca fica sem fundo, mesmo se o desenho dele não chegar */
+.bq-folha{background:var(--cre) padding-box}

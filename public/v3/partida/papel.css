@@ -66,3 +66,6 @@ position:absolute;left:0;top:0;width:var(--w,100%);height:var(--h,100%);overflow
 @media(prefers-reduced-motion:reduce){.bq *,.bq *::before,.bq *::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important;transition-delay:0s!important}.bq-msg.num b,.bq-msg.vai b{animation:none}.bq-voa img{animation:none}.bq-inv,.bq-cl,.bq-esp1,.bq-msg.faixa b{animation:none!important}}
 .foto .bq *{animation:none!important;transition:none!important}
 .raso .abre .bq-folha>p:not(.bq-voce){max-width:none;padding:0 6px}
+
+/* o papel nunca fica sem fundo, mesmo se o desenho dele não chegar */
+.bq-folha{background:var(--cre) padding-box}
