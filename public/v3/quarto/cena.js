@@ -835,7 +835,7 @@
     faisca = faisca.filter(f => f.v > 0);
     if (C.frente) C.frente(g, t, vivo); if (CID === 'sala') QUEDA.faiscas(g, vivo ? DT : 0, true);
     // destaque do que está perto (ou sob o mouse): cantoneiras do Sistema em volta
-    const d = conversando || (C.limpo && C.limpo()) || QUEDA.correndo ? null : perto || sobre;   // conversando, a cena é palco: sem cantoneiras
+    const d = conversando || (window.OCULTO && OCULTO.limpando) || (C.limpo && C.limpo()) || QUEDA.correndo ? null : perto || sobre;   // conversando, a cena é palco: sem cantoneiras
     if (d && OBJ[d] && !OBJ[d].soZona) {
       const o = OBJ[d], [a, b, c, e] = o.caixa, k = vivo ? (Math.sin(t / 260) + 1) / 2 : 1, m = 2 + Math.round(k);
       g.globalCompositeOperation = 'source-over'; g.fillStyle = perto ? 'rgba(225,214,194,.9)' : 'rgba(225,214,194,.55)';

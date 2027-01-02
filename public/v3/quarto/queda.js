@@ -165,7 +165,10 @@ window.QUEDA = (() => {
       if (!frente) bracos(); g.drawImage(tronco(l), 0, OMBRO - 1, 80, CINT - OMBRO + 2, 0, o, 80, q - o + 3); if (frente) bracos();
       g.drawImage(cabeca(n === 1 ? 6 : 4, l), 0, o - OMBRO + 3 + (n ? 1 : 0)); return c;
     }
-    POSE = { pega: puxa(4, 31, 78, 48, 70, 73, 65, 1), puxa: [puxa(6, 33, 71, 40, 62, 73, 62, 1), puxa(6, 32, 71, 39, 61, 73, 61, 1)], tranco: puxa(4, 32, 74, 44, 66, 73, 63, 1), empurra: [0, 1, 0, 2].map(n => empurra(false, n)), traz: [0, 1, 0, 2].map(n => empurra(true, n)), passo: q(1, 3)[0], abre: tropeca(), mergulho: [.35, .65, .85, 1].map(mergulha), cai: [0, 1, 2, 3, 4, 5, 6, 7].map(n => gira([f1, f2, f3][(n >> 1) % 3], n)), deita: deita(6), deitaAbre: deita(4), levanta: senta(4, .5), senta: senta(4), sentaPisca: senta(6) }; return POSE;
+    /* agachada, de perfil, esfregando com um pano: no chão ou na cama; três pontos da passada */
+    const pano = (c, x, y, n) => { const g = c.getContext('2d'); [[-6, -2, 11, 5, '#3a2320'], [-5, -3, 9, 5, '#d8c6b4'], [-5, -3, 7, 2, '#f1e5d4'], [n ? 2 : -4, -1, 2, 2, '#b06a62'], [n === 1 ? -7 : 4, 0, 2, 2, '#d8c6b4']].forEach(([a, b, w, h, cor]) => { g.fillStyle = cor; g.fillRect(x + a, y + b, w, h) }); return c };
+    const esfrega = { chao: [66, 70, 74].map((mx, n) => pano(puxa(4, 31 + n, 78, 58 + n * 2, 82 + n * 2, mx, 86, 1), mx + 3, 90, n)), cama: [64, 69, 74].map((mx, n) => pano(puxa(4, 33 + n, 74, 34 + n * 3, 54 + n * 3, mx, 62, 1), mx + 3, 65, n)) };
+    POSE = { esfrega, pega: puxa(4, 31, 78, 48, 70, 73, 65, 1), puxa: [puxa(6, 33, 71, 40, 62, 73, 62, 1), puxa(6, 32, 71, 39, 61, 73, 61, 1)], tranco: puxa(4, 32, 74, 44, 66, 73, 63, 1), empurra: [0, 1, 0, 2].map(n => empurra(false, n)), traz: [0, 1, 0, 2].map(n => empurra(true, n)), passo: q(1, 3)[0], abre: tropeca(), mergulho: [.35, .65, .85, 1].map(mergulha), cai: [0, 1, 2, 3, 4, 5, 6, 7].map(n => gira([f1, f2, f3][(n >> 1) % 3], n)), deita: deita(6), deitaAbre: deita(4), levanta: senta(4, .5), senta: senta(4), sentaPisca: senta(6) }; return POSE;
   }
 
   /* ---------- o filme: o que cobre a cena inteira ---------- */

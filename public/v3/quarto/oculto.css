@@ -75,3 +75,5 @@ body.no-oculto .toasts{top:auto;bottom:24px}
 .oc-palma{position:absolute;left:46%;top:24%;width:32%;height:auto;aspect-ratio:15/18;image-rendering:pixelated;opacity:.82;rotate:9deg;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.oc-susto i,.oc-vela.acesa::before{animation:none}.oc-nome,.oc-veu,.oc-livro,.oc-vela{transition:none}}
 @media (max-width:380px){body.no-oculto .onde .n{font-size:13px;line-height:1;white-space:normal}}
+body.oc-cena.oc-limpa #ctl{opacity:.38}
+body.oc-limpa #acao{visibility:hidden}

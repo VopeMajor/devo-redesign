@@ -527,39 +527,57 @@ g.fillStyle = 'rgba(20,2,6,.34)'; for (let y = 148; y < 192; y++) { const m = Ma
     const suja = sujo(onde);
     if (suja && cama_ && lava.cama > 0) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = lava.cama; const m = mancha(); g.drawImage(m, 0, 2, 92, 72, 66, 128, 92, 72); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over' }
     if (cama_) cama(g); if (!s) return; if (cama_ && s.mao) mao(g, 341, 91); if (!suja) return;
-    PEGADAS[onde].forEach(([x, y, d, lado], n) => { if (n < lava.ate) return; const f = (.94 - Math.min(.46, (onde === 'sala' ? 12 + n : n) * .017)).toFixed(2);
+    PEGADAS[onde].forEach(([x, y, d, lado], n) => { if (n < lava.ate) return; const f = (.96 - Math.min(.3, (onde === 'sala' ? 12 + n : n) * .012)).toFixed(2);
       PE.forEach((l, j) => { for (let i = 0; i < 6; i++) { if (l[lado > 0 ? i : 5 - i] === '.' || (n > 4 && !((i * 7 + j * 5 + n) % 13))) continue; const [X, Y] = d === 3 ? [i - 3, j - 7] : d === 0 ? [i - 3, 6 - j] : d === 2 ? [6 - j, i - 3] : [j - 7, i - 3]; g.fillStyle = `rgba(${j && PE[j - 1][lado > 0 ? i : 5 - i] !== '.' ? '46,2,7' : '92,10,14'},${f})`; g.fillRect(Math.round(x) + X, Math.round(y) + Y, 1, 1) } }) });
   }
   /* limpar (dono, 02/01/2027): um pensamento avisa, e a pessoa esfrega a cama e as pegadas, uma a uma. A palma no espelho não sai (Rup) */
   const lava = { cama: 1, ate: 0, on: false }, sujo = onde => { const s = window.QUARTO && QUARTO.EU.sangue; return !!(s && s.fresco && !(s.limpo || []).includes(onde)) };
   const PENSA = { quarto: '“Quanto sangue… É melhor limpar isso.”', sala: '“As pegadas vão até a porta. É melhor limpar isso também.”' }, pensou = {};
-  function repara(onde, k = 0) { if (k > 40 || pensou[onde] || acorda || !sujo(onde)) return; setTimeout(() => { if (pensou[onde] || !sujo(onde) || QUARTO.CID !== onde) return; if (QUARTO.ocupado || QUARTO.P.auto) { repara(onde, k + 1); return } pensou[onde] = true; QUARTO.aviso(PENSA[onde]) }, 900) }
+  function repara(onde, k = 0) { if (k > 40 || pensou[onde] || acorda || !sujo(onde)) return; setTimeout(() => { if (pensou[onde] || !sujo(onde) || QUARTO.CID !== onde) return; if (QUARTO.ocupado || QUARTO.P.auto) { repara(onde, k + 1); return } pensou[onde] = true; for (const e of document.querySelectorAll('#toasts > *')) e.remove(); QUARTO.aviso(PENSA[onde]) }, 900) }
   async function esfrega(onde) {
     if (lava.on || !sujo(onde)) return; const { P, J } = QUARTO, pts = PEGADAS[onde], F = QUARTO.ALTA || QUARTO.FOLHA; lava.on = true; lava.cama = 1; lava.ate = 0; QUARTO.trava(true); QUARTO.etiquetas();
     const r = await prazo(manda({ op: 'ocultoLimpa', onde }, 2), 8000);
     if (!r || !r.ok) { lava.on = false; QUARTO.trava(false); QUARTO.etiquetas(); SIS.falha((r && r.erro) || 'Não deu para limpar agora. Confira a conexão.'); return }
-    const baixa = n => { J.pose = g => { const k = QUEDA.porte(), h = Math.round(96 * k) - n; g.drawImage(F, 0, P.r * 96, 80, 96, 0, 94 - Math.round(94 * k) + n, 80, h) } };
-    const esfregada = async (ms, cada) => { const t0 = agora(); let v = -1; while (agora() - t0 < ms) { const k = (agora() - t0) / ms, q = Math.floor((agora() - t0) / 190); if (q !== v) { v = q; som.esfrega(); baixa(q % 2 ? 13 : 9); espuma(onde) } cada && cada(k); QUARTO.acorda(); await new Promise(ok => requestAnimationFrame(ok)) } cada && cada(1); J.pose = null; QUARTO.cola() };
-    cena(true); QUARTO.guia(true);
+    for (const e of document.querySelectorAll('#toasts > *')) e.remove();
+    // a limpeza já está guardada: dá para pular a cena a qualquer momento
+    let pulou = false; const pula = document.createElement('button'); pula.type = 'button'; pula.className = 'queda-pula'; pula.textContent = 'Pular';
+    const adianta = () => { pulou = true }; pula.onclick = adianta; const tecla = e => { if (e.key === 'Escape') { e.preventDefault(); adianta() } else if (e.key === 'Tab') { e.preventDefault(); pula.focus() } }, larga = SIS.camada(adianta);
+    try {
+    const S = QUEDA.poses(F).esfrega, k0 = QUEDA.porte();
+    // o pano vai e volta três vezes; a mancha sai enquanto ele passa
+    const esfregada = async (lugar, vezes, cada) => {
+      const esq = P.r === 1, L = S[lugar], ms = vezes * 440; let v = -1; J.semSombra = false; const t0 = agora();
+      while (!pulou && agora() - t0 < ms) {
+        const d = agora() - t0, q = Math.floor(d / 110);
+        if (q !== v) { v = q; const n = [0, 1, 2, 1][q % 4], c = L[n], h = Math.round(c.height * k0); if (q % 4 === 1 || q % 4 === 3) som.esfrega(); J.pose = g => { g.save(); if (esq) { g.translate(80, 0); g.scale(-1, 1) } g.drawImage(c, 0, Math.round(94 - 94 * k0), c.width, h); g.restore() }; if (q % 2) espuma(P.x + (esq ? -1 : 1) * (28 + n * 4), P.y - (lugar === 'cama' ? 27 : 3)) }
+        cada(d / ms); QUARTO.acorda(); await new Promise(ok => requestAnimationFrame(ok));
+      }
+      cada(1); J.pose = null; QUARTO.cola();
+    };
+    cena(true); document.body.classList.add('oc-limpa'); QUARTO.guia(true);
+    if (!calmo.matches) { document.addEventListener('keydown', tecla); document.body.append(pula); setTimeout(() => pula.classList.add('on'), 400) }
     if (calmo.matches) { lava.cama = 0; lava.ate = pts.length }
     else {
-      if (onde === 'quarto') await esfregada(1900, k => { lava.cama = 1 - k });
-      const passo = onde === 'quarto' ? 4 : 5;   // de poucas em poucas pegadas, abaixa e esfrega
-      for (let n = 0; n < pts.length; n += passo) {
-        const m = Math.min(pts.length - 1, n + (passo >> 1)), ate = Math.min(pts.length, n + passo), [x, y] = pts[m], rota = QUARTO.caminho(x, Math.max(y - 4, 188)) || [[x, Math.max(y, 196)]];
-        if (rota.length) await prazo(QUARTO.jogadorVai(rota, 0), 6000); await esfregada(720, k => { lava.ate = n + Math.round((ate - n) * k) }); lava.ate = ate;
+      if (onde === 'quarto') { P.r = 1; await esfregada('cama', 4, k => { lava.cama = 1 - k }) }
+      const passo = 4;   // de poucas em poucas pegadas, a pessoa para ao lado, agacha e esfrega
+      for (let n = 0; n < pts.length && !pulou; n += passo) {
+        const ate = Math.min(pts.length, n + passo), G = pts.slice(n, ate), x = G.reduce((a, q) => a + q[0], 0) / G.length, y = G.reduce((a, q) => a + q[1], 0) / G.length, lado = onde === 'sala' ? 1 : 2;
+        const rota = QUARTO.caminho(x + (lado === 1 ? 30 : -30), Math.max(y + 2, 196)) || QUARTO.caminho(x, Math.max(y + 2, 196)) || [];
+        if (rota.length) await Promise.race([prazo(QUARTO.jogadorVai(rota, lado), 6000), new Promise(ok => { const v = setInterval(() => { if (pulou || !lava.on) { clearInterval(v); ok() } }, 60) })]); if (pulou) break; P.r = P.x > x ? 1 : 2; await esfregada('chao', 2, k => { lava.ate = n + Math.round((ate - n) * k) }); lava.ate = ate;
       }
     }
+    } catch (e) { console.warn('limpeza', e) } finally { J.pose = null; J.semSombra = false; larga(); document.removeEventListener('keydown', tecla); pula.remove(); document.body.classList.remove('oc-limpa') }
     QUARTO.EU.sangue = r.sangue; lava.on = false; lava.cama = 1; lava.ate = 0; bolhas.length = 0; cena(false); QUARTO.guia(false); QUARTO.trava(false); QUARTO.etiquetas(); QUARTO.acorda();
     QUARTO.aviso(onde === 'quarto' && r.sangue.mao ? '“O sangue saiu. A marca no espelho, não.”' : '“Pronto. Não sobrou nada.”');
   }
   const bolhas = [];
-  function espuma(onde) { const { P } = QUARTO, cama_ = onde === 'quarto' && P.r === 1; for (let i = 0; i < 7; i++) bolhas.push({ x: P.x + (cama_ ? -26 - Math.random() * 34 : Math.random() * 30 - 15), y: P.y + (cama_ ? -30 + Math.random() * 20 : Math.random() * 9 - 1), t0: agora() + i * 22, r: 1 + Math.random() * 2 | 0 }) }
-  function pintaEspuma(g) { for (let i = bolhas.length; i--;) { const b = bolhas[i], k = (agora() - b.t0) / 620; if (k > 1) { bolhas.splice(i, 1); continue } if (k < 0) continue; g.globalAlpha = 1 - k * k; g.fillStyle = '#e9dcd6'; g.fillRect(Math.round(b.x), Math.round(b.y - k * 7), b.r + 1, b.r + 1); g.fillStyle = '#fffaf2'; g.fillRect(Math.round(b.x), Math.round(b.y - k * 7), b.r, b.r) } g.globalAlpha = 1 }
+  const BOLHA = [['#'], ['##', '##'], ['.##.', '####', '####', '.##.']];
+  function espuma(x, y) { for (let i = 0; i < 4; i++) bolhas.push({ x: x + Math.random() * 20 - 10, y: y + Math.random() * 6 - 4, t0: agora() + i * 40, r: i % 3, d: 420 + Math.random() * 320 }) }
+  function pintaEspuma(g) { for (let i = bolhas.length; i--;) { const b = bolhas[i], k = (agora() - b.t0) / b.d; if (k > 1) { bolhas.splice(i, 1); continue } if (k < 0) continue; const X = Math.round(b.x), Y = Math.round(b.y - k * 6); g.globalAlpha = .9 * (1 - k * k); g.fillStyle = b.r === 1 ? '#d9a79b' : '#e6d3bf'; BOLHA[b.r].forEach((l, j) => { for (let a = 0; a < l.length; a++) if (l[a] === '#') g.fillRect(X + a, Y + j, 1, 1) }); if (b.r) { g.fillStyle = '#f7ecdc'; g.fillRect(X + (b.r > 1 ? 1 : 0), Y + (b.r > 1 ? 1 : 0), 1, 1) } } g.globalAlpha = 1 }
   const PALMA = ['......bb.......', '...b..bb..b....', '...bb.bb..bb...', '...bb.bbb.bb...', '....bb.bb.bb.b.', 'b...bb.bb.bb.bb', 'bb..bbabbabb.bb', '.bb..bbbbbbbabb', '.abb.bbbbbbbbb.', '..bbbbbbbbbbbb.', '...bbbbabbbbb..', '....bbbbbabbb..', '.....bbbbbbba..', '.....abbbbba...', '......abbba....', '......a.b.a....', '......a...a....', '......a........'];
   const mao = (g, x, y) => PALMA.forEach((l, j) => [...l].forEach((q, i) => { if (q !== '.') { g.fillStyle = q === 'b' ? 'rgba(126,14,18,.88)' : 'rgba(84,10,16,.7)'; g.fillRect(x + i, y + j, 1, 1) } }));
   // de perto, no vidro do espelho
   function noVidro(oval) { if (!(QUARTO.EU.sangue && QUARTO.EU.sangue.mao) || !oval) return; const c = document.createElement('canvas'); c.width = 15; c.height = 18; c.className = 'oc-palma'; mao(c.getContext('2d'), 0, 0); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Uma marca de palma humana no vidro'); oval.append(c) }
   if (acorda) breu(1, 0);
-  return { atravessa, sangue, sujo: onde => !lava.on && sujo(onde), esfrega, repara, espuma: pintaEspuma, focoCama: VW => naCama ? { x: 104 - VW / 2 } : null, noVidro, despertou, som, retoma, larga() { volta_ = curso = null }, get acorda() { return acorda }, get modo() { return modo }, get fera() { return fera } };
+  return { atravessa, sangue, sujo: onde => !lava.on && sujo(onde), esfrega, get limpando() { return lava.on }, repara, espuma: pintaEspuma, focoCama: VW => naCama ? { x: 104 - VW / 2 } : null, noVidro, despertou, som, retoma, larga() { volta_ = curso = null }, get acorda() { return acorda }, get modo() { return modo }, get fera() { return fera } };
 })();
