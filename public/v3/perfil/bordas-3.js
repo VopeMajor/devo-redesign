@@ -47,7 +47,7 @@ window.BNOVA = (() => {
     else if (m.g === 'raio') { const u = t % 4.6, q = u < .7 ? Math.max(Math.exp(-u * 13), u > .16 ? .75 * Math.exp(-(u - .16) * 9) : 0) : 0; x.globalAlpha = Math.min(1, .08 + .05 * Math.sin(w / 2.7) + q * .9); x.drawImage(x.luz, 0, 0) }
     else if (m.g === 'fogo') {
       // a chama dança: a luz dela sobe e escorrega em duas velocidades; e saem brasas do alto e dos cantos
-      for (const [v, a, d] of [[1.3, .2, 2.2], [.77, .16, -1.7]]) { x.globalAlpha = a * (.75 + .25 * Math.sin(w / v * 1.7)); x.drawImage(x.luz, Math.sin(w / v) * d * z * 2, -Math.abs(Math.sin(w / v / 2)) * 5 * z) }
+      for (const [v, a, d] of [[1.3, .2, 2.2], [.77, .16, -1.7]]) { x.globalAlpha = a * (.75 + .25 * Math.sin(w / v * 1.7)); x.drawImage(x.luz, Math.round(Math.sin(w / v) * d * z * 2), -Math.round(Math.abs(Math.sin(w / v / 2)) * 5 * z)) }
       for (let i = 0; i < 9; i++) { const r = (i * .618) % 1, d = 3 + r * 2, u = (t / d + r * 7) % 1, X = ([512, 430, 595, 925, 100, 910, 95, 960, 60][i] + Math.sin(u * 7 + i) * 14) * z, V = Y([60, 110, 110, 90, 90, 1200, 1210, 700, 760][i]) - u * 74 * z, R = (3.2 - 1.8 * u) * z * 1.5, a = Math.sin(Math.PI * u); x.globalAlpha = a; x.fillStyle = u < .5 ? '#ffc35a' : '#ff6a24'; x.beginPath(); x.arc(X, V, R, 0, 7); x.fill(); x.globalAlpha = a * .25; x.beginPath(); x.arc(X, V, R * 2.6, 0, 7); x.fill() }
     }
     x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; return 1;
