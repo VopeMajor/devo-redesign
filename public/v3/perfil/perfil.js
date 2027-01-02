@@ -18,7 +18,8 @@
   const NOMES = [['Coroa', 'coroa', 1], ['Gótico', 'gotico', 0], ['Neon', 'neon', 1], ['Brasa', 'brasa', 1], ['Falha', 'falha', 1], ['Pena', 'pena', 0], ['Veneno', 'veneno', 1], ['Prisma', 'prisma', 1], ['Astral', 'astral', 1], ['Trovão', 'trovao', 1], ['Vitral', 'vitral', 1], ['Companhia', 'companhia', 1], ['Rosa', 'rosa', 1], ['Ferro', 'ferro', 0], ['Rubi', 'rubi', 1], ['Alma', 'alma', 1], ['Áspide', 'aspide', 1], ['Eclipse', 'eclipse', 1]];
   const BORDA = ['Correntes', 'Roseiral', 'Chamas', 'Tempestade', 'Constelação', 'Carmesim', 'Arcos da catedral', 'Código do Sistema', 'Torre da Companhia', 'Veneno', 'Cristal', 'Estilhaços', 'Relógio', 'Almas', 'Escamas', 'Eclipse',
     // em camadas (bordas-3.js)
-    'Cárcere', 'Rosas de aço', 'Obsidiana', 'Vendaval', 'Astrolábio', 'Espinho e rubi'];
+    'Cárcere', 'Rosas de aço', 'Obsidiana', 'Vendaval', 'Astrolábio', 'Espinho e rubi',
+    'Catedral de marfim', 'Falha do Sistema', 'Chave da Companhia', 'Alquimista', 'Geleira', 'Espelho partido', 'Relojoeiro', 'Almas perdidas', 'Serpente', 'Coroa do eclipse'];
   const BAN = [['Galhos', 'galhos'], ['Catedral', 'catedral'], ['Torre do relógio', 'relogio'], ['Corvos', 'corvos'], ['Xadrez', 'xadrez'], ['Correntes', 'correntes'], ['Teatro', 'teatro'], ['Lírios', 'lirios']];
   // emblemas à tinta: entram depois dos de luz
   const EMT = [['Lírio-aranha', 'lirio'], ['Cavalo coroado', 'cavalo'], ['Cartas em chamas', 'cartas'], ['Teatro vazio', 'teatro'], ['Penas cruzadas', 'penas'], ['Gato das horas', 'gato'], ['Chave de osso', 'chave'], ['Ampulheta quebrada', 'ampulheta'], ['Crânio de corvo', 'cranio'], ['Rosácea', 'rosacea']];
@@ -65,7 +66,9 @@
     ['Viúva-negra', 'viuva', 'ff5068', [785,112,34,709,212,28,780,297,36]],
     ['Senhor dos mortos', 'morto'],
     // réplicas das que o dono mandou (01/01/2027); o movimento de todas está em vivas.js
-    ['Fogo rosa', 'n69', 'ff5fae', [785,790,30]], ['Portal violeta', 'n70', 'c98bff', [785,790,30]], ['Cartas de néon', 'n71', 'ff7ad0', [785,790,30]], ['Argolas de ouro', 'n72', 'ffd873', [785,790,30]], ['Borboletas negras', 'n73', 'ffffff', [785,790,30]], ['Árvore seca', 'n74', 'ffffff', [785,790,30]], ['Bolha de sabão', 'n75', 'ffffff', [785,790,30]]], NL = T.molduras.L.length, EMA = [...EMB, ...EMT];
+    ['Fogo rosa', 'n69', 'ff5fae', [785,790,30]], ['Portal violeta', 'n70', 'c98bff', [785,790,30]], ['Cartas de néon', 'n71', 'ff7ad0', [785,790,30]], ['Argolas de ouro', 'n72', 'ffd873', [785,790,30]], ['Borboletas negras', 'n73', 'ffffff', [785,790,30]], ['Árvore seca', 'n74', 'ffffff', [785,790,30]], ['Bolha de sabão', 'n75', 'ffffff', [785,790,30]],
+    // 02/01/2027: aro trabalhado, cada uma com o seu bicho ou objeto
+    ['Mariposa de prata', 'n76', 'ffffff', [785,790,30]], ['Guardião da chave', 'n77', 'ffffff', [785,790,30]], ['Lobo de espinhos', 'n78', 'ffffff', [785,790,30]], ['Medusa do abismo', 'n79', 'ffffff', [785,790,30]], ['Carpa imperial', 'n80', 'ffffff', [785,790,30]], ['Coelho do relógio', 'n81', 'ffffff', [785,790,30]], ['Candelabro', 'n82', 'ffffff', [785,790,30]], ['Espinheiro de ametista', 'n83', 'ffffff', [785,790,30]], ['Cervo do bosque', 'n84', 'ffffff', [785,790,30]], ['Ratinho da fortuna', 'n85', 'ffffff', [785,790,30]], ['Dragão da pérola', 'n86', 'ffffff', [785,790,30]], ['Borboletas das horas', 'n87', 'ffffff', [785,790,30]]], NL = T.molduras.L.length, EMA = [...EMB, ...EMT];
   const imE = [], tintaE = k => imE[k] ||= (() => { const i = new Image(); i.src = `/v3/perfil/t-${EMA[k][1]}.webp`; i.decode().then(() => { ems.forEach(x => x.ok = 0); grade.forEach((g, n) => g && tipo === 'emblemas' && n === k && mini(n, .6)); quadro(ja()) }).catch(() => 0); return i })();
   const GEM = (x, k, t) => { const i = tintaE(k), c = x.canvas; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); if (i.complete && i.naturalWidth) { x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height) } };
   // as de luz que viraram cena desenhada (dono, 01/01/2027): número da moldura, cor e estrelas
