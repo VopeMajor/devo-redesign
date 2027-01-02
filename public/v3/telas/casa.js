@@ -215,8 +215,8 @@ ${fechado ? `<p class="fala-porta">${FALA}</p><p class="fala-motivo">${MOTIVO}</
         const abre = () => PONTE.entra(ate ? `${sel}:${ate}` : sel); if (PONTE.d.galo && PONTE.convite && PONTE.convite(abre)) return;   // com o Galo na porta, pergunta antes
         SOM.tocar('link'); if (SIS.naJanela || SIS.calmo.matches) { abre(); return }
         const L = document.createElement('div'); L.className = 'link'; L.setAttribute('role', 'status');
-        L.innerHTML = [520, 400, 300, 210, 140, 80].map((d, i) => `<i style="--d:${d}vmin;--t:${i * .06}s"></i>`).join('') + `<b>Entrando · ${COM[sel].n}</b>`;
-        document.body.append(L); setTimeout(abre, 1250); setTimeout(() => L.remove(), 2200);
+        L.classList.add('mos'); L.innerHTML = '<span class="lk-m" aria-hidden="true"><s></s><u></u><em></em></span>' + `<b>Entrando · ${COM[sel].n}</b>`;
+        document.body.append(L); setTimeout(abre, 620); setTimeout(() => L.remove(), 2200);
       }
       marca(); pinta(); dica(); requestAnimationFrame(() => { mostra(false); borda() });
       return () => { vivo = false; document.removeEventListener('ponte-volta', voltou); if (retrato) retrato.palco.solta() };

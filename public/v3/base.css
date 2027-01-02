@@ -330,3 +330,16 @@ html[data-tema="claro"] .bt.sim:is(:disabled,[aria-disabled="true"]){box-shadow:
 .toast .tx-f{min-width:28px;min-height:28px;margin:-4px -8px -4px 2px;padding:0;border:0;background:none;color:var(--texto2);font-size:20px;line-height:1;cursor:pointer}
 /* celular: nome, barra e Tempo cabem na mesma altura do retrato e dos botões, sem encostar no topo */
 @media (max-width:760px){.eu .nome{line-height:1}.tempo{margin-top:5px;height:13px}.tempo-txt{margin-top:5px;line-height:1;align-items:baseline}}
+
+/* ---------- a passagem para outro lugar (Entrando, Saindo): o mesmo mostrador da espera, no mesmo ponto da tela ---------- */
+html[data-tema] .link.mos{--lk:min(60vw,46dvh,300px);background:none;animation:none}
+.link.mos::before{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,rgba(216,190,138,.15),transparent) 50%/calc(var(--lk)*1.7) calc(var(--lk)*1.7) no-repeat,radial-gradient(ellipse 85% 65% at 50% 38%,#1f1f24,#151518 50%,#08080a);animation:lkFundo .26s ease-out both}
+html[data-tema="claro"] .link.mos::before{background:radial-gradient(closest-side,rgba(255,255,255,.95),transparent) 50%/calc(var(--lk)*1.6) calc(var(--lk)*1.6) no-repeat,radial-gradient(ellipse 85% 65% at 50% 38%,#e7e6e4,#f3f2f0 50%,#faf9f7)}
+.lk-m{position:relative;width:var(--lk);height:var(--lk);animation:lkVem .34s cubic-bezier(.2,.7,.3,1) both}
+.lk-m>*{position:absolute;inset:0;margin:auto;background:image-set(url(espera/aro-escuro.avif) type("image/avif"),url(espera/aro-escuro.webp) type("image/webp")) center/contain no-repeat}
+.lk-m u{width:64.6%;height:64.6%;background-image:image-set(url(espera/engrenagem-escuro.avif) type("image/avif"),url(espera/engrenagem-escuro.webp) type("image/webp"));animation:lkGira 1.5s cubic-bezier(.3,0,.3,1) both}
+.lk-m em{width:22%;height:22%;background-image:image-set(url(espera/miolo-escuro.avif) type("image/avif"),url(espera/miolo-escuro.webp) type("image/webp"));animation:lkEstrela .6s .08s cubic-bezier(.2,.7,.3,1) both}
+html[data-tema="claro"] .lk-m s{background-image:image-set(url(espera/aro-claro.avif) type("image/avif"),url(espera/aro-claro.webp) type("image/webp"))}html[data-tema="claro"] .lk-m u{background-image:image-set(url(espera/engrenagem-claro.avif) type("image/avif"),url(espera/engrenagem-claro.webp) type("image/webp"))}html[data-tema="claro"] .lk-m em{background-image:image-set(url(espera/miolo-claro.avif) type("image/avif"),url(espera/miolo-claro.webp) type("image/webp"))}
+html[data-tema] .link.mos b{position:absolute;left:20px;right:20px;top:calc(50% + var(--lk)/2 + 24px);font:italic 500 20px/1.3 var(--serifa);letter-spacing:0;text-transform:none;text-align:center;text-shadow:none;color:var(--texto);animation:lkFundo .2s .1s ease-out both}
+@keyframes lkFundo{from{opacity:0}}@keyframes lkVem{from{opacity:0;transform:scale(1.16)}}@keyframes lkGira{from{transform:rotate(-80deg)}}@keyframes lkEstrela{from{transform:rotate(-90deg) scale(.5);opacity:0}}
+.link.mos.calmo :is(.lk-m,.lk-m *,b),.link.mos.calmo::before{animation:none!important}

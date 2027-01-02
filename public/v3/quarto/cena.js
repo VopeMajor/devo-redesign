@@ -633,9 +633,9 @@
     SOM.tocar('link');
     const SAIDA_ = destino, ROT = rot.replace(/^Abrir no /, 'O ');
     const L = document.createElement('div'); L.className = 'link'; L.setAttribute('role', 'status');
-    if (calmo.matches) { L.classList.add('calmo'); L.innerHTML = `<b>Saindo · ${ROT}</b>`; document.body.append(L); setTimeout(() => { vaiPara(SAIDA_) }, 180); return }
-    L.innerHTML = [520, 400, 300, 210, 140, 80].map((d, i) => `<i style="--d:${d}vmin;--t:${i * .04}s"></i>`).join('') + `<b>Saindo · ${ROT}</b>`;
-    document.body.append(L); setTimeout(() => { vaiPara(SAIDA_) }, 950);   // o último anel fecha aos 0,9 s
+    if (calmo.matches) { L.classList.add('calmo', 'mos'); L.innerHTML = '<span class="lk-m" aria-hidden="true"><s></s><u></u><em></em></span>' + `<b>Saindo · ${ROT}</b>`; document.body.append(L); setTimeout(() => { vaiPara(SAIDA_) }, 180); return }
+    L.classList.add('mos'); L.innerHTML = '<span class="lk-m" aria-hidden="true"><s></s><u></u><em></em></span>' + `<b>Saindo · ${ROT}</b>`;
+    document.body.append(L); setTimeout(() => { vaiPara(SAIDA_) }, 620);   // o mostrador chega aos 0,35 s e segue o mesmo na espera do outro lugar
   }
   $('#sair').addEventListener('click', e => { e.preventDefault(); if (C && travado && !atravessando) { document.querySelector('.cv-sai:not([hidden])')?.click(); return } if (C && C.sair) { C.sair(); return } linkSai() });
 
