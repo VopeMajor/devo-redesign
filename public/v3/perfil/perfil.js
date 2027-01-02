@@ -18,7 +18,7 @@
   const NOMES = [['Coroa', 'coroa', 1], ['Gótico', 'gotico', 0], ['Neon', 'neon', 1], ['Brasa', 'brasa', 1], ['Falha', 'falha', 1], ['Pena', 'pena', 0], ['Veneno', 'veneno', 1], ['Prisma', 'prisma', 1], ['Astral', 'astral', 1], ['Trovão', 'trovao', 1], ['Vitral', 'vitral', 1], ['Companhia', 'companhia', 1], ['Rosa', 'rosa', 1], ['Ferro', 'ferro', 0], ['Rubi', 'rubi', 1], ['Alma', 'alma', 1], ['Áspide', 'aspide', 1], ['Eclipse', 'eclipse', 1]];
   const BORDA = ['Correntes', 'Roseiral', 'Chamas', 'Tempestade', 'Constelação', 'Carmesim', 'Arcos da catedral', 'Código do Sistema', 'Torre da Companhia', 'Veneno', 'Cristal', 'Estilhaços', 'Relógio', 'Almas', 'Escamas', 'Eclipse',
     // em camadas (bordas-3.js)
-    'Coração acorrentado', 'Rosas de aço', 'Obsidiana viva', 'Olho da tempestade', 'Mesa do astrônomo', 'Espinho e rubi'];
+    'Cárcere', 'Rosas de aço', 'Obsidiana', 'Vendaval', 'Astrolábio', 'Espinho e rubi'];
   const BAN = [['Galhos', 'galhos'], ['Catedral', 'catedral'], ['Torre do relógio', 'relogio'], ['Corvos', 'corvos'], ['Xadrez', 'xadrez'], ['Correntes', 'correntes'], ['Teatro', 'teatro'], ['Lírios', 'lirios']];
   // emblemas à tinta: entram depois dos de luz
   const EMT = [['Lírio-aranha', 'lirio'], ['Cavalo coroado', 'cavalo'], ['Cartas em chamas', 'cartas'], ['Teatro vazio', 'teatro'], ['Penas cruzadas', 'penas'], ['Gato das horas', 'gato'], ['Chave de osso', 'chave'], ['Ampulheta quebrada', 'ampulheta'], ['Crânio de corvo', 'cranio'], ['Rosácea', 'rosacea']];
