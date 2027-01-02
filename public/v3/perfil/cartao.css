@@ -235,3 +235,10 @@ html.claro .pc-b.t-baloes{background:radial-gradient(circle at 50% 40%,color-mix
 @media (max-width:760px){.pf.vitrine:is([data-tipo="bordas"],[data-tipo="molduras"]) .gr .pc-b{grid-template-rows:minmax(0,1fr) auto;align-content:stretch;align-items:center;padding:3px 3px 5px}.pf.vitrine:is([data-tipo="bordas"],[data-tipo="molduras"]) .gr .pc-b b{white-space:normal;text-wrap:balance;min-height:2.3em;line-height:1.15;display:grid;align-content:center}.pf.vitrine[data-tipo="bordas"] .cartinha.bn{width:40px;height:60px}.pf:not(.visto) .kt.borda-n[data-b="25"]{margin-bottom:88px}}
 @media (max-width:760px){.pf:not(.visto,.vitrine,.prova) .kt.borda-n[data-b="31"]{margin-inline:21px 17px}.pf:not(.visto,.vitrine,.prova) .kt.borda-n[data-b="28"]{margin-inline:16px 20px}}
 .pc-b:is([data-i="23"],[data-i="24"],[data-i="27"],[data-i="31"]) .cartinha.bn::before{bottom:12.4%}
+/* molduras de bigode, galho e folha: o recado e o trilho ficam longe delas */
+.com-mold:is([data-m="77"],[data-m="79"],[data-m="84"],[data-m="85"],[data-m="86"],[data-m="87"]) .topo{gap:calc(var(--d)*.2);margin-left:calc(var(--m) + var(--d)*.1 + 4px)}
+@media (max-width:760px){.com-mold:is([data-m="77"],[data-m="79"],[data-m="84"],[data-m="85"],[data-m="86"],[data-m="87"]) .topo{gap:calc(var(--d)*.2 + 5px)}}
+@media (min-width:761px){.com-mold:is([data-m="77"],[data-m="79"],[data-m="84"],[data-m="85"],[data-m="86"],[data-m="87"]) .rec{margin-right:-10px;padding-inline:13px}.com-mold:is([data-m="77"],[data-m="79"],[data-m="84"],[data-m="85"],[data-m="86"],[data-m="87"]) .topo{gap:calc(var(--d)*.2 + 3px)}}
+@media (max-width:760px){.pf:not(.visto,.vitrine,.prova) .kt.borda-n[data-b="26"]{margin-top:42px;margin-bottom:76px}.pf:not(.visto,.vitrine,.prova) .kt.borda-n[data-b="22"]{margin-top:41px}.pf:not(.visto,.vitrine,.prova) .kt.borda-n[data-b="31"]{margin-inline:25px 19px;margin-top:42px}.pf.vitrine .pc-b[data-i="22"] .cartinha.bn{width:37px;height:56px}}
+.kt.borda-n[data-b="27"] :is(.trocar,.fecha){right:33px;top:58px}
+.kt.borda-n[data-b="24"] :is(.trocar,.fecha){right:31px;top:56px}
