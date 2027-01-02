@@ -504,12 +504,12 @@
   const SAI = { sala: [[446, 204], [446, 186], [440, 162]], quarto: [[448, 212], [448, 318]] }, VEM = { sala: [[440, 162], [446, 186], [446, 204]], quarto: [[448, 318], [448, 212]] };   // pela escada
   async function levaH(npc, pts, dir) { const n = NPC[npc]; if (!n) return false; const pr = n.ator.anda(pts, { vira: dir }); ANIMA.acorda(); return await pr && NPC[npc] === n }
   // levanta, vai até o lugar novo (pela escada, se for em outro cômodo) e se acomoda. Um passeio novo, uma cena ou a troca de cômodo encerra este
-  async function passeia(v, l) { const q = passeia_(v, l), id = andaH; indo = id; try { await q } finally { if (indo === id) indo = 0 } }
-  async function passeia_(v, l) {
+  async function passeia(v, l, via = []) { const q = passeia_(v, l, via), id = andaH; indo = id; try { await q } finally { if (indo === id) indo = 0 } }
+  async function passeia_(v, l, via) {
     const id = ++andaH, npc = v.npc, de = CID, n = NPC[npc], ok = () => id === andaH && CID === de && !emCena && NPC[npc] === n, de0 = lugar(v), sai = de0.antes && Math.hypot(n.ator.x - de0.x, n.ator.y - de0.y) < 3 ? de0 : {};
     MANIAS.para(); MANIAS.vaiPara(l); soltaH(); grade(); etiquetas(); marcasPos(); acaoPinta(); const a = n.ator;
-    if (l.c === CID) { const f = l.antes || [l.x, l.y], pts = [...(sai.antes && sai !== l ? [sai.antes] : []), ...rotaDe(...(sai.antes || [a.x, a.y]), ...f), [l.x, l.y]]; if (!await levaH(npc, pts, l.dir) || !ok()) return; a.parado(l.dir); MANIAS.posa(a, npc, l); hospeda(); return }
-    const S = SAI[CID]; if (!await levaH(npc, [...(sai.antes ? [sai.antes] : []), ...rotaDe(...(sai.antes || [a.x, a.y]), ...S[0]), ...S.slice(1)], CID === 'sala' ? 3 : 0) || !ok()) return;
+    if (l.c === CID) { const f = l.antes || [l.x, l.y], pts = [...(sai.antes && sai !== l ? [sai.antes] : []), ...via, ...rotaDe(...(via[via.length - 1] || sai.antes || [a.x, a.y]), ...f), [l.x, l.y]]; if (!await levaH(npc, pts, l.dir) || !ok()) return; a.parado(l.dir); MANIAS.posa(a, npc, l); hospeda(); return }
+    const S = SAI[CID]; if (!await levaH(npc, [...(sai.antes ? [sai.antes] : []), ...via, ...rotaDe(...(via[via.length - 1] || sai.antes || [a.x, a.y]), ...S[0]), ...S.slice(1)], CID === 'sala' ? 3 : 0) || !ok()) return;
     n.alfaAlvo = 0; await espera(260); if (!ok()) return; visitas(C.npc || {}); avisouH = npc + l.c;
     const t = `${VISITANTES.maius(VISITANTES.artigo(npc))} ${CID === 'sala' ? 'subiu para o quarto' : 'desceu para a sala'}.`; aviso(t); anuncia(t); etiquetas(); marcasPos(); acaoPinta();
   }
@@ -540,7 +540,7 @@
     // rede de segurança: o corpo, o cômodo e a conversa têm de bater com o lugar dela
     if (n && n.folha && !n.oculto && (l.c !== CID || Math.hypot(n.ator.x - l.x, n.ator.y - l.y) > 3)) { if (calmo.matches) { MANIAS.para(); visitas(); hospeda(); dizOnde() } else passeia(v, l); return }
     if (!n && l.c === CID) { if (performance.now() > semFolha) { visitas(); hospeda() } return }
-    if (n && n.folha && (!OBJ.hospede || l.pose && !l.vira && !MANIAS.posando && !calmo.matches)) { MANIAS.posa(n.ator, v.npc, l, calmo.matches); hospeda() }
+    if (n && n.folha && (!OBJ.hospede || l.pose && !l.vira && !MANIAS.posando && !calmo.matches && MANIAS.pronta(v.npc))) { MANIAS.posa(n.ator, v.npc, l, calmo.matches); hospeda() }
     const aqui = n && n.folha && l.c === CID, perto_ = aqui && longe_ < 46;
     if (aqui && perto_) { if (MANIAS.fazendo) MANIAS.larga(n.ator, v.npc, l); if (!l.pose || l.vira) { if (MANIAS.posando) MANIAS.para(); encara() } MANIAS.adia(6000); return }
     if (aqui && l.vira && !MANIAS.posando) { n.ator.olha(l.dir); MANIAS.posa(n.ator, v.npc, l, calmo.matches) }
@@ -563,7 +563,10 @@
     const n = NPC[npc], v = hospede(); if (!n || !v) return hospeda(); QV = npc; const l = lugar(v);
     if (calmo.matches || !anda) { if (l.c === CID) { galoEm(l.x, l.y, l.dir); MANIAS.posa(n.ator, npc, l, calmo.matches) } else { visitas(C.npc || {}); dizOnde() } return hospeda() }
     if (l === MANIAS.PADRAO) { await galoVai([[84, 204], [300, 204], [l.x, l.y]], l.dir); if (CID !== 'sala' || emCena) return; return hospeda() }
-    const pr = passeia(v, l); parouEm = indo; await pr;   // quem acaba de entrar vai direto ao lugar
+    // à porta: você dá passagem para a frente e a visita passa por trás, longe da carta no chão
+    const porta_ = CID === 'sala' && n.ator.x < 110, via = porta_ ? [[78, 204], [186, 204]] : [];
+    if (porta_ && P.x < 200 && P.y < 236) { const r = livre(160, 242) && caminho(P.x, P.y, 160, 242); if (r && r.length) { P.rota = r; P.depois = null; ANIMA.acorda(); await espera(420); if (CID !== 'sala' || emCena || NPC[npc] !== n) return } }
+    const pr = passeia(v, l, via); parouEm = indo; await pr;   // quem acaba de entrar vai direto ao lugar
   }
   function recebe(entrando) {
     const v = VISITANTES.porta(); if (emCena || !v) return Promise.resolve();

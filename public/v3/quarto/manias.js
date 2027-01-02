@@ -12,7 +12,7 @@ window.MANIAS = (() => {
       folha: '/v3/npc/galo-manias-1.webp', queixo: 37,
       lugares: [
         { id: 'espelho', c: 'quarto', x: 276, y: 194, dir: 2, bloq: [267, 188, 285, 196], alvo: [310, 202], olha: 1, manias: ['cabelo', 'espelhinho', 'bola', 'sapateado'] },
-        { id: 'sofa', c: 'sala', x: 381, y: 204, dir: 0, pose: 'sentado', antes: [381, 216], bloq: [369, 196, 393, 207], alvo: [336, 213], olha: 2, tira: 'sofa', manias: ['perna'] },
+        { id: 'sofa', c: 'sala', x: 376, y: 191, dir: 0, pose: 'sentado', antes: [376, 214], bloq: [364, 184, 388, 195], alvo: [334, 210], olha: 2, tira: 'sofa', manias: ['perna'] },
         { id: 'fliperama', c: 'sala', x: 124, y: 197, dir: 3, pose: 'joga', vira: true, precisa: 'maquina-de-fliperama', bloq: [115, 190, 133, 199], alvo: [158, 204], olha: 1, manias: ['ganhou'] },
       ],
       // [célula, ms, { som, brilho }]
@@ -27,7 +27,7 @@ window.MANIAS = (() => {
       },
     },
   };
-  const folhas = {}, pega = npc => { const G = GENTE[npc]; if (!G) return null; if (!folhas[npc]) { const i = folhas[npc] = new Image(); i.onerror = () => { delete folhas[npc] }; i.src = G.folha } return folhas[npc] };
+  const folhas = {}, pega = npc => { const G = GENTE[npc]; if (!G) return null; if (!folhas[npc]) { const i = folhas[npc] = new Image(); i.onerror = () => { setTimeout(() => { delete folhas[npc] }, 8000) }; i.src = G.folha } return folhas[npc] };
   const pronta = npc => { const i = pega(npc); return i && i.complete && i.naturalWidth ? i : null };
 
   /* ---------- onde a visita está ---------- */
@@ -94,7 +94,7 @@ window.MANIAS = (() => {
 
   return {
     PADRAO, lugar, outro, vaiPara, pausa, segue, get pausada() { return performance.now() < pausaAte }, get posando() { return !!curso }, esquece, posa, mania, larga, marca, para() { fazendo = false; para() },
-    tem: q => !!GENTE[q], get onde() { return onde && onde.id }, get fazendo() { return fazendo },
+    tem: q => !!GENTE[q], pronta: q => !!pronta(q), get onde() { return onde && onde.id }, get fazendo() { return fazendo },
     adia(ms) { maniaEm = Math.max(maniaEm, performance.now() + ms) },
     get horaDeMudar() { return performance.now() > mudaEm }, get horaDaMania() { return performance.now() > maniaEm },
     // só para conferir no teste
