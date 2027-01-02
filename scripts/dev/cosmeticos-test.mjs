@@ -279,10 +279,11 @@ await test('Owner equipa qualquer cosmético, sem possuir (inclusive arcano e in
   }
 })
 
-await test('música do perfil: só faixa do Spotify, trancada para jogador até existir nível de conta, e a Mesa tira', async () => {
+await test('música do perfil: só faixa do Spotify, aberta a todos, e a Mesa tira', async () => {
   const LINK = 'https://open.spotify.com/intl-pt/track/11dFghVXANMlKmJXsNCbNl?si=abc', salva = (j, musica) => j.req('POST', '/api/perfil', { action: 'salvar', muda: { musica } })
-  assert((await salva(j1, LINK)).status === 403, 'jogador não abre a música')
-  assert((await j1.get('/api/perfil')).json.musicaAberta === false, 'a tela sabe que está trancada')
+  ok200(await salva(j1, LINK), 'jogador põe música')
+  assert((await owner.get(`/api/perfil?pid=${j1.id}`)).json.cartao.musica === '11dFghVXANMlKmJXsNCbNl', 'e os outros ouvem')
+  ok200(await salva(j1, ''), 'jogador tira')
   for (const ruim of ['https://open.spotify.com/album/11dFghVXANMlKmJXsNCbNl', 'https://exemplo.com/track/11dFghVXANMlKmJXsNCbNl', 'javascript:alert(1)']) assert((await salva(owner, ruim)).status === 400, ruim)
   const r = await salva(owner, LINK)
   assert(r.status === 200 && r.json.cartao.musica === '11dFghVXANMlKmJXsNCbNl', r.text.slice(0, 160))

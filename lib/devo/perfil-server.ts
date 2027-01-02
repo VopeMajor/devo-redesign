@@ -7,7 +7,7 @@ import { cartaExiste } from './cards'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs } from './fundacao-db'
 import { consumeItem, itemBalance } from './inventario-server'
-import { BANNER_VITORIAS, type CartaoNaMesa, CARTAO_PADRAO, type CartaoPerfil, lerCartao, MAX_DESTAQUES, type MeuPerfil, MUSICA_NIVEL, type PerfilPublico, type VisualPerfil } from './perfil'
+import { BANNER_VITORIAS, type CartaoNaMesa, CARTAO_PADRAO, type CartaoPerfil, lerCartao, MAX_DESTAQUES, type MeuPerfil, type PerfilPublico, type VisualPerfil } from './perfil'
 import { requireActor } from './permissoes-server'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -40,12 +40,6 @@ async function bannerDe(id: string, role: string, daEquipe: boolean, c: Queryabl
   const concedido = daEquipe || (await itemBalance(id, ITEM_BANNER, c)) > 0
   return { aberto: concedido || vitorias >= BANNER_VITORIAS || seesAllSystems(normalizeCargo(role)), vitorias, precisa: BANNER_VITORIAS, concedido }
 }
-
-/**
- * A música do perfil abre no nível 10 da conta. O sistema de XP ainda não existe; até lá, só quem tem tudo liberado (Owner e
- * Anfitrião) usa. Quando a conta tiver nível, ele entra aqui: `|| nivel >= MUSICA_NIVEL`.
- */
-const musicaAberta = (role: string) => seesAllSystems(normalizeCargo(role))
 
 /** Das cartas pedidas, as que a pessoa ainda tem (vendida, trocada ou usada, ela sai do cartão sozinha). */
 const asQueTem = async (id: string, cartas: string[], c: Queryable = pool) => {
@@ -86,7 +80,6 @@ export async function getPerfil(euId: string, pid: string): Promise<PerfilPublic
   const banner = await bannerDe(p.id, p.role, !!p.banner_em)
   if (cartao.banner === -2 && !p.banner_id) cartao.banner = -1
   if (!eu && !banner.aberto) cartao.banner = -1
-  if (!musicaAberta(p.role)) cartao.musica = ''
   const [bio, tem] = await Promise.all([bioDe(p.id), asQueTem(p.id, cartao.destaques)])
   cartao.destaques = tem
   const a = isArcano(p.arcano) ? arcanoInfo(p.arcano) : null
@@ -105,7 +98,7 @@ export async function getPerfil(euId: string, pid: string): Promise<PerfilPublic
     arcano: a && ve('arcano') ? { numero: a.numeral, nome: a.titulo.replace(/^Arcano d(?:a|o|as|os|e) /, ''), chave: p.arcano! } : null,
     desde: ve('desde') ? p.created_at.getTime() : null,
     eu,
-    ...(eu ? { banner, escolheCargo: normalizeCargo(p.role) === 'owner', musicaAberta: musicaAberta(p.role), bioAberta: bio !== undefined } : {}),
+    ...(eu ? { banner, escolheCargo: normalizeCargo(p.role) === 'owner', bioAberta: bio !== undefined } : {}),
   }
 }
 
@@ -140,7 +133,6 @@ export async function salvarCartao(id: string, muda: unknown) {
     const novo = lerCartao({ ...era, ...m, pecas: junta('pecas'), tinge: junta('tinge'), pos: junta('pos'), ver: junta('ver') })
     if (normalizeCargo(r.role) !== 'owner') delete novo.cargo
     if (typeof m.musica === 'string' && m.musica.trim()) {
-      if (!musicaAberta(r.role)) throw new RecordError(`A música abre no nível ${MUSICA_NIVEL} da conta.`, 403)
       if (!novo.musica) throw new RecordError('Use o link de uma música do Spotify, do botão Compartilhar.')
     }
     if (Array.isArray(m.destaques)) {

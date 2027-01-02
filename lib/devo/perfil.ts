@@ -61,8 +61,6 @@ const limpo = (v: unknown, max: number, linhas = 1) => {
   return [...(linhas === 1 ? l.join(' ') : [...l.slice(0, linhas - 1), l.slice(linhas - 1).join(' ')].join('\n')).replace(/^\n+|\s+$/g, '')].slice(0, max).join('')
 }
 
-/** Nível de conta que libera a música do perfil (dono, 01/01/2027). O sistema de XP ainda não existe: ver `musicaAberta` no servidor. */
-export const MUSICA_NIVEL = 10
 /** A faixa dentro de um link do Spotify, ou o próprio código dela. Álbum, playlist e link encurtado não servem: null. */
 export function faixaDe(v: unknown): string | null {
   if (typeof v !== 'string') return null
@@ -114,8 +112,6 @@ export type MeuPerfil = PerfilPublico & {
   banner: { aberto: boolean; vitorias: number; precisa: number; concedido: boolean }
   /** Só o Owner escolhe que cargo mostrar. */
   escolheCargo: boolean
-  /** A conta já pode pôr uma música no perfil? */
-  musicaAberta: boolean
   /** A imagem da Bio já pode ser enviada? (falso até o banco ter a tabela) */
   bioAberta: boolean
 }
