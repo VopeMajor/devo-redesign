@@ -1,0 +1,6 @@
+$ next start
+▲ Next.js 16.5.3
+- Local:         http://localhost:3000
+- Network:       http://10.1.1.6:3000
+✓ Ready in 84ms
+✓ Running next.config.mjs took 51ms
