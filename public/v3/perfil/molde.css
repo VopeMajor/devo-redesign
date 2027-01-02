@@ -25,4 +25,4 @@
 .co-msg:has(>.molde) .co-ini{width:calc(41px*var(--bz,1));height:calc(41px*var(--bz,1));font-size:calc(18px*var(--bz,1))}
 .co-msg:has(>.molde) .co-ini.co-ini:not(:has(.gp-m)){box-shadow:0 0 0 1.5px #0c0b0d,0 0 0 3px var(--bh)!important}
 @media (min-width:761px){.co-msg>div.molde.molde.molde.molde.molde{max-width:460px}}
-@media (max-width:760px){.co-ch .co-fl .pp-l:has(.molde){padding-inline:3px 4px!important}}
+@media (max-width:760px){.co-ch:not(.co-cheia) .co-fl .pp-l:has(.molde){padding-inline:9px 5px!important}}

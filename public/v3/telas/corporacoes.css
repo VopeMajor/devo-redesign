@@ -373,7 +373,9 @@ html[data-tema="claro"] .com-parede .co-ch.sis-janela{background:linear-gradient
 .co-ch .co-amp{position:absolute;z-index:4;right:26px;top:18px;display:grid;place-items:center;width:44px;height:44px;color:var(--fio)}.co-ch.lid .co-amp{right:26px}
 .co-ch .co-amp svg{width:24px;height:24px;transition:transform .2s var(--ease)}@media (hover:hover){.co-ch .co-amp:hover svg{transform:scale(1.14)}}
 .co-ch .co-amp:focus-visible,.co-chx :is(.co-volta,.co-fim):focus-visible,.co-ch .co-fim:focus-visible{outline:2px solid var(--fio);outline-offset:2px}
-.co-ch .co-fim{position:absolute;z-index:2;left:50%;bottom:8px;translate:-50% 0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 12px;font-size:14px;font-weight:700;white-space:nowrap;color:#17171a;background:linear-gradient(120deg,#f7f1e4,#cfc3ae);clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}.co-ch .co-fim[hidden]{display:none}.co-ch .co-fim svg{width:18px;height:18px;rotate:-90deg}
+.co-ch .co-fim{position:absolute;z-index:2;right:12px;bottom:10px;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;color:#e9d9b4;background:radial-gradient(circle at 38% 30%,#2b2b30,#17171a 62%,#0e0e10);box-shadow:0 0 0 1px #a98c58,inset 0 0 0 3px #17171a,inset 0 0 0 4px rgba(169,140,88,.55),0 3px 10px rgba(0,0,0,.5)}.co-ch .co-fim[hidden]{display:none}.co-ch .co-fim svg{width:18px;height:18px;rotate:-90deg}
+.co-ch .co-fim.tem::after{content:"";position:absolute;right:0;top:-2px;width:13px;height:13px;rotate:45deg;background:linear-gradient(135deg,#ff7d92,#b8193a 60%);box-shadow:0 0 0 2px #17171a}.co-chx .co-fim{right:max(14px,calc(50% - 560px))}
+html[data-tema="claro"] .co-ch .co-fim{color:#5d5547;background:radial-gradient(circle at 38% 30%,#fff,#f6f3ee 60%,#e2ddd3);box-shadow:0 0 0 1px #a98c58,inset 0 0 0 3px #fbfaf8,inset 0 0 0 4px rgba(169,140,88,.55),0 3px 10px rgba(83,79,71,.3)}html[data-tema="claro"] .co-ch .co-fim.tem::after{box-shadow:0 0 0 2px #fbfaf8}
 .co-ant{align-self:center;text-align:center}.co-ant small{font-size:13px;color:var(--texto2)}
 .co-chx .corpo{position:relative;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;padding:0}
 .co-chx .co-ev button:focus-visible{outline:none;box-shadow:inset 0 0 0 3px #fff}
@@ -401,7 +403,7 @@ html[data-tema="claro"] .com-parede .co-ch.sis-janela{background:linear-gradient
 .co-chx .co-cheia .co-ev{position:relative;z-index:3;flex:none;grid-template-columns:1fr 56px;gap:10px;padding:10px max(18px,calc(50% - 560px));padding-bottom:max(10px,env(safe-area-inset-bottom));background:var(--barra);border-top:1px solid var(--linha)}
 .co-chx .co-cheia .co-er{left:max(18px,calc(50% - 560px));bottom:72px;z-index:4;min-height:0}.co-chx .co-cheia .co-er:not(:empty){padding:3px 10px;background:var(--barra);box-shadow:0 0 0 1px var(--linha)}
 @media (min-width:761px){.co-chx .co-cheia .co-msg{max-width:min(76%,660px)}}
-@media (max-width:760px){.co-chx .co-cheia .co-fl .pp-l{padding:28px 24px 14px 10px!important}.co-chx .co-cheia .co-ev{padding-inline:10px;grid-template-columns:1fr 52px;gap:8px}.co-chx .co-cheia .co-er{left:10px}.co-chx.co-tc .co-chc{min-height:52px;padding-block:2px}.co-chx.co-tc .co-cbr{height:40px;width:36px}}
+@media (max-width:760px){.co-chx .co-cheia .co-fl .pp-l{padding:28px 22px 14px 17px!important}.co-chx .co-cheia .co-ev{padding-inline:10px;grid-template-columns:1fr 52px;gap:8px}.co-chx .co-cheia .co-er{left:10px}.co-chx.co-tc .co-chc{min-height:52px;padding-block:2px}.co-chx.co-tc .co-cbr{height:40px;width:36px}}
 /* sem Corporação: o escudo cabe inteiro com o aro, e Convites e Fundar têm a mesma altura */
 @media (min-width:1101px){.t-corporacoes.fora .sis-janela{min-height:min(480px,100vh - 250px)}}
 @media (min-width:761px) and (min-height:761px) and (max-height:900px){.t-corporacoes.fora:not(:has(.previa)) .co-lugar{width:204px;margin-top:20px}.t-corporacoes.fora .co-reg{gap:28px}}
@@ -442,3 +444,4 @@ html[data-tema="claro"] .com-parede .co-ch.sis-janela{background:linear-gradient
 .co-chx .co-cheia .co-ev button:focus-visible{outline:2px solid #f0dcb6;outline-offset:2px;box-shadow:none}html[data-tema="claro"] .co-chx .co-cheia .co-ev button:focus-visible{outline-color:#4a0f1b}@media (hover:hover){.co-chx .co-cheia .co-ev button:not([aria-disabled="true"]):hover{filter:brightness(1.18)}}
 .co-chx .co-cheia .co-er{bottom:76px}
 @media (max-width:760px){.co-chx .co-cheia .co-ev{grid-template-columns:1fr 54px;gap:8px;padding-inline:15px}.co-chx.co-tc .co-cheia .co-ev{padding-block:8px}.co-chx.co-tc .co-cheia .co-ev::before{inset:1px 5px}}
+@media (max-width:340px){.co-chx .co-cnm h2{font-size:17px}.co-chx .co-cnm p{font-size:12px}}

@@ -37,7 +37,7 @@ export function Mostrador({ tema }: { tema: TemaEspera }) {
   useEffect(() => {
     let vivo = true
     const imgs = [...(caixa.current?.querySelectorAll('img') ?? [])]
-    void Promise.allSettled(imgs.map((i) => i.decode())).then((r) => vivo && r.every((x) => x.status === 'fulfilled') && setInteira(true))
+    void Promise.allSettled(imgs.map((i) => i.decode())).then((r) => vivo && /abre|parou/.test(caixa.current?.closest<HTMLElement>('.v3-espera')?.dataset.fase ?? '') && r.every((x) => x.status === 'fulfilled') && setInteira(true))
     return () => {
       vivo = false
     }
