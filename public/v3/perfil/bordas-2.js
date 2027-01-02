@@ -111,8 +111,6 @@ window.BOBJ = (() => {
     14: { c: [52, 574, 64, 890], t: [172, 326, 330, 485], b: [193, 456], v: [335, 564] },
     15: { c: [52, 587, 64, 886], t: [169, 313, 317, 462], b: [278, 485], v: [181, 642] },
   }, I = [];
-  // cor do reflexo de cada peça; `luz`: respira em vez de só refletir
-  const COR = { 1: '235,238,255' }, LUZ = new Set([2, 3, 4, 7, 15]);
   const img = k => I[k] ||= (() => { const i = new Image(); i.src = `/v3/perfil/bd-${k}.webp`; i.vez = i.decode().then(() => i.ok = 1).catch(() => 0); return i })();
   // x: contexto; z: px do aparelho por px da tela; fora: sobra do canvas em volta do cartão; e: escala da peça
   const f = (x, k, z, fora, e, depois) => {
@@ -126,13 +124,61 @@ window.BOBJ = (() => {
     linha([[0, tt[0], xl, esq], ...(t[2] - t[1] < 12 ? [[tt[0], tt[3], esq, g]] : [[tt[0], tt[1], esq, m0], [tt[1], tt[2], m0, m1], [tt[2], tt[3], m1, g]]), [tt[3], w, g, xr + w]], 0, va, yt, yt + va);
     linha([[0, u(240), xl, xl + u(240)], [u(400), w, xr + u(400), xr + w]], va, vb, yt + va, yb2 + vb);
     linha([[0, bb[0], xl, xl + bb[0]], [bb[0], bb[1], xl + bb[0], xr + bb[1]], [bb[1], w, xr + bb[1], xr + w]], vb, h, yb2 + vb, yb2 + h);
+    c.onde = { s, xl, xr, yt, yb: yb2, l, r, a, d, v: (c.onde?.v || 0) + 1 }; // onde cada canto caiu, para o movimento
   };
   f.tem = k => k in P;
-  // f.anda: desenha a peça guardada (`base`, um canvas) no instante t
+  /* o movimento: nada de brilho correndo pela linha; quem se mexe é a própria peça do canto.
+     B = canto de baixo à esquerda, C = canto de cima à direita, nas medidas da arte (640×960):
+     [meio x, meio y, raio x, raio y, eixo x, eixo y, o fio fica firme?], giro, escala x, escala y, anda x, anda y */
+  const vai = (...a) => BNOVA.vai(...a), mola = (...a) => BNOVA.mola(...a);
+  const GESTO = {
+    // o cadeado pende da corrente e leva um tranco; a corrente do alto balança
+    0: (t, B, C, o) => { const k = mola(t % 5 - .3, 9, 1.3); B([112, 822, 92, 112, 98, 752], .07 * o(1.4, 0) + .2 * k); B([190, 855, 70, 50, 150, 860], -.1 * k, 1, 1, 0, 4 * o(1.4, 1)); C([580, 170, 62, 130, 574, 70, 1], .075 * o(1.5, .6) + .06 * k) },
+    // as rosas abrem e fecham uma depois da outra, o botão acena, as folhas batem
+    1: (t, B, C, o) => { [[106, 812, 96, 84, 0], [106, 742, 70, 62, 1.3], [188, 862, 62, 56, 2.5]].forEach(([x, y, a, b, f]) => { const q = 1 + .06 * o(1.1, f); B([x, y, a, b, x, y], .07 * o(.8, f), q, q) }); B([66, 638, 52, 62, 76, 672, 1], .22 * o(1.7, 0)); B([262, 858, 74, 46, 206, 866], .1 * o(1.5, 1)); const q = 1 + .07 * o(1.1, 3); C([566, 90, 76, 68, 566, 90], .08 * o(.8, 2), q, q); C([543, 36, 40, 52, 556, 66], .2 * o(1.5, 2)); C([494, 58, 66, 46, 530, 70], .1 * o(1.6, 0)) },
+    // as chamas sobem, encolhem e deitam, presas pela base
+    2: (t, B, C, o) => { [[96, 566, 40, 76, 78, 650, 0], [96, 700, 90, 112, 96, 800, 1.2], [66, 790, 66, 96, 74, 870, 2.4], [150, 810, 84, 78, 130, 870, 3.1], [236, 850, 96, 54, 160, 872, .8]].forEach(([x, y, a, b, c, d, f]) => B([x, y, a, b, c, d, 1], .12 * o(3, f) + .06 * o(5.1, f * 2), 1 - .06 * o(3.3, f), 1 + .12 * o(3.3, f) + .06 * o(5.7, f))); C([560, 66, 96, 82, 590, 120, 1], .09 * o(3.2, 1) + .05 * o(5.5, 0), 1 + .06 * o(3, 0), 1 + .12 * o(3.6, 2)); C([500, 56, 66, 40, 550, 66, 1], .08 * o(3.8, 2)) },
+    // as nuvens andam e engordam; quando o raio cai, tudo treme
+    3: (t, B, C, o) => { const k = mola(t % 3.4, 34, 5) + .7 * mola(t % 3.4 - .3, 34, 6); B([92, 790, 128, 112, 92, 800], .03 * o(.7, 0), 1 + .07 * o(.9, 0), 1 + .06 * o(1.1, 1), 7 * o(.6, 0), 5 * k); B([196, 840, 110, 70, 150, 850], .05 * o(.8, 2), 1 + .05 * o(1, 2), 1, 6 * o(.7, 2), 6 * k); C([566, 62, 110, 92, 566, 62], -.05 * o(.7, 1), 1 + .07 * o(.9, 2), 1 + .06 * o(1.1, 3), -6 * o(.6, 1), 5 * k); B([82, 610, 62, 110, 82, 700, 1], .09 * k) },
+    // a esfera gira para lá e para cá, a lua embala a estrela, a constelação se balança
+    4: (t, B, C, o) => { B([98, 806, 108, 108, 98, 806], .22 * o(.6, 0)); B([92, 668, 56, 112, 90, 752, 1], .07 * o(.9, 1)); B([222, 850, 66, 42, 180, 850], -.12 * o(1, 2)); C([562, 90, 78, 76, 562, 90], .13 * o(.7, 1)); C([500, 60, 62, 46, 530, 70, 1], .2 * o(1, 0)); C([582, 158, 46, 56, 580, 124, 1], .14 * o(1, 2)) },
+    // o rubi bate como um coração e os ramos respondem
+    5: (t, B, C, o) => { const u = t % 2, k = Math.exp(-Math.pow((u - .25) / .1, 2)) + .6 * Math.exp(-Math.pow((u - .58) / .12, 2)); B([98, 806, 104, 104, 98, 806], 0, 1 + .11 * k, 1 + .11 * k); B([82, 626, 62, 120, 84, 740, 1], .07 * o(1.1, 0) + .05 * k); B([226, 862, 92, 48, 150, 872, 1], -.06 * o(1.2, 1) - .05 * k); C([578, 46, 42, 46, 580, 80], .2 * o(1.4, 0), 1 + .12 * k, 1 + .12 * k); C([520, 52, 78, 44, 570, 70], .07 * o(1.2, 2)); C([590, 140, 46, 62, 586, 90, 1], -.08 * o(1.1, 1)) },
+    // o anjo ergue a cabeça, abre a asa devagar e volta a rezar; a rosácea roda
+    6: (t, B, C, o) => { const v = vai(t, 8, 1.6, 2, 1.8); B([72, 764, 54, 84, 92, 806], -.15 * v, 1 + .07 * v, 1 + .07 * v, -4 * v, -3 * v); B([110, 746, 40, 42, 106, 776], -.24 * v + .03 * o(1, 0)); B([126, 786, 34, 36, 112, 806], -.1 * v); C([567, 92, 54, 54, 567, 92], .4 * o(.5, 0)) },
+    // a chave dá a volta na fechadura e a estrela gira um quarto
+    8: (t, B, C, o) => { const v = vai(t, 6, .5, 1, .7), g = vai(t, 6, .9, 1.2, 1.2, 5.2); B([124, 822, 142, 130, 86, 760], .07 * v + .03 * mola(t % 6 - .5, 16, 3)); B([72, 640, 62, 78, 62, 708, 1], .12 * o(1.3, 0)); B([196, 812, 50, 42, 164, 834], .14 * o(1.5, 1)); C([558, 98, 90, 104, 558, 98], .3 * g, 1 + .08 * g, 1 + .08 * g); C([500, 52, 56, 46, 536, 66], .12 * o(1.4, 2)) },
+    // o frasco se inclina e o veneno vai junto; o que escorre do alto estica até pingar
+    9: (t, B, C, o) => { const v = vai(t, 6, 1, .8, 1.1); B([126, 806, 112, 112, 96, 868], .17 * v + .03 * o(1.8, 0)); B([80, 640, 56, 112, 66, 740, 1], .08 * o(1.2, 0)); B([246, 850, 82, 48, 184, 866], .1 * o(1.4, 1)); C([528, 160, 88, 112, 528, 80], .012 * o(1.3, 0), 1, 1 + .11 * o(1.6, 0)); C([584, 90, 52, 96, 576, 70], .05 * o(1.3, 2)) },
+    // os cristais crescem um depois do outro e recolhem
+    10: (t, B, C, o) => { const c = f => vai(t, 6, 1.1, 1, 1.7, 6 - f); B([104, 742, 78, 150, 88, 870], .03 * c(.2), 1, .86 + .2 * c(.1)); B([54, 790, 48, 96, 74, 866], -.05 * c(.6), 1, .86 + .2 * c(.6)); B([190, 838, 112, 66, 84, 870], 0, .88 + .17 * c(1), .92 + .1 * c(1)); C([600, 42, 44, 52, 580, 78], 0, .86 + .2 * c(1.4), .86 + .2 * c(1.4)); C([520, 72, 86, 62, 580, 78], 0, .9 + .15 * c(1.7), .9 + .15 * c(1.7)); C([562, 160, 62, 96, 588, 80, 1], .05 * c(2), 1, .9 + .15 * c(2)) },
+    // o espelho trinca: as lâminas saltam num estalo, lascas voam e tudo volta devagar
+    11: (t, B, C, o) => { const v = vai(t, 5.4, .14, .8, 1.9), w = vai(t, 5.4, .14, .8, 1.9, 5.25); B([112, 790, 190, 250, 62, 876, 1], -.02 * v, 1 + .07 * v, 1 + .07 * v); C([540, 100, 170, 190, 594, 90, 1], .02 * w, 1 + .08 * w, 1 + .08 * w) },
+    // as engrenagens andam um dente por segundo, cada uma para o seu lado
+    12: (t, B, C, o) => { const q = Math.floor(t), f = t - q, g = (q % 2 ? 1 : -1) * (f < .22 ? -Math.cos(f / .22 * Math.PI) : 1); B([68, 674, 54, 52, 68, 674], .26 * g); B([92, 738, 54, 28, 90, 752], -.2 * g); B([176, 826, 30, 50, 168, 826], .22 * g); C([556, 92, 92, 92, 556, 92], .3 * g); C([554, 164, 54, 54, 554, 164], -.34 * g) },
+    // as almas sobem em onda, a caveira vira devagar, os cabelos flutuam
+    13: (t, B, C, o) => { [[88, 545, 40, 54, 0], [72, 626, 62, 74, 1], [84, 690, 66, 76, 2], [70, 764, 70, 70, 3]].forEach(([x, y, a, b, f]) => B([x, y, a, b, x, y], .05 * o(1.3, -f), 1 + .05 * o(1.1, -f), 1, 9 * o(1.5, -f), 4 * o(1.1, -f))); B([116, 832, 72, 70, 96, 866], .09 * o(.8, 0)); C([510, 50, 78, 50, 560, 66], .12 * o(1.2, 0), 1, 1, 0, 6 * o(1.5, 1)); C([566, 50, 66, 52, 580, 70], .05 * o(.9, 1)); C([594, 130, 52, 84, 592, 80, 1], .13 * o(1.3, 2)) },
+    // a serpente respira, desliza e levanta a cabeça para dar o bote
+    14: (t, B, C, o) => { const b = vai(t, 6.5, .8, 1.3, .3), d = vai(t, 6.5, .12, .25, .9, 6.5 - 2.15); B([112, 588, 78, 48, 66, 612], -.16 * b + .1 * d + .05 * o(1.2, 0), 1 - .07 * b + .15 * d, 1, -4 * b + 7 * d, -3 * b); [[74, 680, 66, 74, 1], [62, 776, 70, 66, 2], [104, 846, 104, 60, 3]].forEach(([x, y, a, c, f]) => B([x, y, a, c, x, y], 0, 1 + .055 * o(1.2, -f), 1 + .03 * o(1.2, -f), 5 * o(1.2, -f), 0)); C([552, 60, 92, 52, 552, 60], .03 * o(1.2, 0), 1, 1 + .07 * o(1.2, 0), 4 * o(1.2, 0), 0); C([576, 150, 60, 92, 576, 150], 0, 1 + .07 * o(1.2, -1.2), 1, 6 * o(1.2, -1.2), 0) },
+    // a lua embala os planetas e o sol gira os raios
+    15: (t, B, C, o) => { B([106, 796, 112, 124, 92, 796], .12 * o(.7, 0)); B([164, 758, 54, 44, 164, 758], .22 * o(.9, 1), 1, 1, 8 * o(.9, 0), -7 * o(.9, 1.5)); B([96, 874, 50, 46, 96, 874], .4 * o(.6, 1)); B([206, 888, 36, 32, 206, 888], 0, 1, 1, 10 * o(.9, 2), -3 * o(.9, 2)); C([566, 84, 104, 98, 566, 84], .36 * o(.6, 0)); C([608, 150, 36, 36, 608, 150], 0, 1, 1, -6 * o(1, 0), 9 * o(1, 0)); C([490, 42, 36, 30, 490, 42], 0, 1, 1, 10 * o(1, 1), 0) },
+  };
+  // f.anda: desenha a peça guardada (`base`, um canvas) no instante t; t nulo = parada
   f.anda = (x, k, base, t) => {
-    const W = x.canvas.width, H = x.canvas.height; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'copy'; x.drawImage(base, 0, 0); x.globalCompositeOperation = 'source-over';
-    if (LUZ.has(k)) { const a = k === 3 ? Math.max(Math.exp(-(t % 3.4) * 7), t % 3.4 > .3 ? .8 * Math.exp(-(t % 3.4 - .3) * 6) : 0) * .8 : .16 + .16 * Math.sin(t * 2); if (a > .02) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = a; x.drawImage(base, 0, 0); x.globalAlpha = 1 } }
-    const u = (t % 5.2) / 1.9; if (u < 1) { const d = W + H, c = -d * .15 + u * d * 1.3, l = d * .07, g = x.createLinearGradient(c - l, 0, c + l, l * 1.2), q = COR[k] || '255,255,255'; g.addColorStop(0, `rgba(${q},0)`); g.addColorStop(.5, `rgba(${q},.62)`); g.addColorStop(1, `rgba(${q},0)`); x.globalCompositeOperation = 'source-atop'; x.fillStyle = g; x.fillRect(0, 0, W, H) }
-    x.globalCompositeOperation = 'source-over' };
+    const W = x.canvas.width, H = x.canvas.height, p = base.onde; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'copy'; x.drawImage(base, 0, 0); x.globalCompositeOperation = 'source-over'; if (t == null || !p || !window.BNOVA) return;
+    const { s, xl, xr, yt, yb } = p, bx = a => xl + a * s, by = a => yb + a * s, cx = a => xr + a * s, cy = a => yt + a * s, o = (v, f = 0) => Math.sin(t * v + f);
+    if (GESTO[k]) { const eh = [k, W, H, p.v] + ''; if (x.ge !== eh) { x.ge = eh; x.malha = null } x.fixo = base;
+      const L = [], poe = (fx, fy) => ([a, b, rx, ry, c, d, fio], ...v) => L.push([[fx(a) / s, fy(b) / s, rx, ry, fx(c) / s, fy(d) / s, 0, fio], ...v]); GESTO[k](t, poe(bx, by), poe(cx, cy), o); BNOVA.dobra(x, s, v => v * s, L, [bx(p.l) / s, cx(p.r) / s, 6, 13, W / 2 / s, yb + p.d * s, yt + p.a * s]) }
+    // a tempestade acende quando o raio cai
+    if (k === 3) { const u = t % 3.4, a = .8 * Math.max(Math.exp(-u * 7), u > .3 ? .8 * Math.exp(-(u - .3) * 6) : 0); if (a > .02) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = a; x.drawImage(base, 0, 0) } }
+    // o código falha: quase sempre quieto; de repente as fatias dos cantos saem do lugar
+    else if (k === 7) { const u = t % 2.9, n = Math.floor(t * 14), r = i => { const v = Math.sin(n * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v) }, q = u < .5 && !(u > .2 && u < .28) ? 1 : u > 1.7 && u < 1.85 ? .5 : 0, M = Math.round(W / 2); if (q) for (let i = 0; i < 9; i++) { const baixo = i < 5, y0 = baixo ? by(640) : cy(16), y1 = baixo ? by(905) : cy(170), h = Math.max(2, Math.round((8 + r(i) * 26) * s)), y = Math.round(y0 + r(i + 9) * (y1 - y0 - h)), d = Math.round((r(i + 20) - .5) * 64 * s * q), ax = baixo ? 0 : M; x.save(); x.beginPath(); x.rect(ax, y, M, h); x.clip(); x.clearRect(ax, y, M, h); x.drawImage(base, d, 0); x.restore() } }
+    // as lascas que voam do espelho quando ele trinca
+    else if (k === 11) { const q = Math.floor(t / 5.4), u = (t % 5.4) / 1.5; if (u < 1) for (let i = 0; i < 12; i++) { const r = (i * .618 + q * .37) % 1, r2 = (i * .381 + q * .71) % 1, b = i < 7, A = b ? -Math.PI / 2 * (.06 + .88 * r) : Math.PI * (.56 + .4 * r), d = (b ? 120 + 50 * r2 : 76 + 40 * r2) + (b ? 120 : 70) * (1 - Math.pow(1 - u, 3)), X = b ? bx(66 + Math.cos(A) * d) : cx(590 + Math.cos(A) * d), Y = b ? by(872 + Math.sin(A) * d) : cy(92 + Math.sin(A) * d) , T = (4 + 7 * r2) * s, g = u * (r - .5) * 9 + i; x.save(); x.translate(X, Y + u * u * 34 * s); x.rotate(g); x.globalAlpha = Math.min(1, u * 12, (1 - u) * 2.2); x.fillStyle = i % 3 ? '#8fb3bb' : '#e6f4f6'; x.strokeStyle = 'rgba(240,252,255,.9)'; x.lineWidth = Math.max(.6, s); x.beginPath(); x.moveTo(0, -T * 1.5); x.lineTo(T * .7, T * .5); x.lineTo(-T * .5, T); x.closePath(); x.fill(); x.stroke(); x.restore() } }
+    // o ponteiro dos segundos anda de verdade
+    else if (k === 12) { const q = Math.floor(t), f0 = t - q, e = f0 < .16 ? 1 - Math.pow(1 - f0 / .16, 2) * Math.cos(f0 * 40) : 1; x.translate(bx(88), by(825)); x.rotate((q + e) * Math.PI / 30); x.strokeStyle = x.fillStyle = '#9c2434'; x.lineCap = 'round'; x.lineWidth = Math.max(.8, 2.4 * s); x.beginPath(); x.moveTo(0, 11 * s); x.lineTo(0, -40 * s); x.stroke(); x.beginPath(); x.arc(0, 0, 3.4 * s, 0, 7); x.fill() }
+    // o veneno pinga do fio mais comprido
+    else if (k === 9) for (const [X, Y0, f] of [[494, 136, 0], [537, 188, 1.3]]) { const u = ((t + f) % 2.6) / .9; if (u < 1) { const Y = cy(Y0 + 6) + u * u * 120 * s, R = 4.6 * s; x.globalAlpha = Math.min(1, (1 - u) * 3); x.fillStyle = '#b6d61e'; x.beginPath(); x.moveTo(cx(X), Y - R * 2.6); x.quadraticCurveTo(cx(X) + R * .4, Y - R, cx(X) + R, Y); x.arc(cx(X), Y, R, 0, Math.PI); x.quadraticCurveTo(cx(X) - R * .4, Y - R, cx(X), Y - R * 2.6); x.fill() } }
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over' };
   return f;
 })();
