@@ -68,7 +68,7 @@ window.RETORNO = (() => {
   const barra = () => fase() === 'fechada', rua = () => fase() === 'carta';
 
   /* ---------- a calçada ---------- */
-  const CHAO = 581, GX = 480, EU0 = [500, CHAO], LUGAR = { cerise: [440, CHAO], perto: [465, CHAO], erick: [556, CHAO] }, BRUCE = [92, 586];
+  const CHAO = 581, GX = 480, EU0 = [500, CHAO], LUGAR = { cerise: [440, CHAO], perto: [472, CHAO], erick: [556, CHAO] }, BRUCE = [92, 586];
   let alvo = null, emCena = false, pulou = false, treme = 0, bruce = null, abre = 0, abreVai = 0, arma = false, fum = [], sobe = 0, tP = 0, tF = 0, marco = 0, vao = 999, naFala = 999, tCx = 0, fig = null;
   const ator = id => QUARTO.NPC[id] && QUARTO.NPC[id].ator, mostra = (id, on) => { const n = QUARTO.NPC[id]; if (n) { n.oculto = !on; n.alfa = n.alfaAlvo = on ? 1 : 0; QUARTO.acorda() } };
   const roda = (ms, f) => new Promise(ok => { const t0 = agora(), v = () => { const k = pulou || calmo.matches ? 1 : lim((agora() - t0) / ms); f(k); QUARTO.acorda(); k < 1 && emCena ? requestAnimationFrame(v) : ok() }; v() }), pausa = ms => roda(ms, () => {}), toca = (n, ...a) => { if (!pulou) som[n](...a) };
