@@ -361,3 +361,5 @@ html:not(.tecla) :is(.t-mesa,.me-veu) :focus-visible:not(input,textarea,select){
 @media (max-width:760px){.me-can.b{bottom:8px}}
 @media (max-width:760px){.me-dec .me-fl{grid-template-columns:repeat(3,minmax(0,1fr))}.me-sc,.me-ses .corpo{grid-template-columns:repeat(4,minmax(0,1fr))!important}.me-sc button{font-size:12px;letter-spacing:-.01em}}
 @media (max-width:760px){.me-sc,.me-ses .corpo{grid-template-columns:1fr 1.28fr 1.1fr .9fr!important}}
+/* abas das janelas: cada uma com a sua largura e um fio embaixo de todas */
+.me-dlg .me-fl{flex-wrap:nowrap;gap:0;border-bottom:1px solid var(--fio-fraco)}.me-dlg .me-fl button{flex:1 1 auto;padding:0 10px;font-size:13.5px;white-space:nowrap;margin-bottom:-1px}
