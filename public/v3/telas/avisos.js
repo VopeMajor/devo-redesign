@@ -126,7 +126,7 @@
     t.addEventListener('pointerenter', pausa); t.addEventListener('pointerleave', segue); t.addEventListener('focusin', pausa); t.addEventListener('focusout', () => setTimeout(segue));
     document.addEventListener('visibilitychange', aba); if (document.hidden) pausa();
     function sai() { if (t.classList.contains('sai')) return; clearTimeout(tm); if (t.contains(document.activeElement)) $('#btSino')?.focus({ preventScroll: true }); document.removeEventListener('visibilitychange', aba); t.classList.add('sai'); setTimeout(() => t.remove(), SIS.calmo.matches ? 0 : 260) }
-    t._sai = sai;
+    t._sai = sai; t._guarda = () => { sai(); return { id, app, titulo, corpo, tom, visita } };
     t.querySelector('.x').onclick = () => { SOM.tocar('fecha', .5); sai() };
     t.querySelector('.abre-n').onclick = () => { const alvo = a.visita ? '#inicio' : '#' + app; if (SIS.telas[a.visita ? 'inicio' : app] && (location.hash || '#inicio') !== alvo) SIS.irFoco(); sai(); vaiPara(a) };
   }
@@ -154,6 +154,8 @@
   ICONE.mochila = sv('<path class="f" d="M7.6 12.4c0-4.4 3.8-7.4 8.4-7.4s8.4 3 8.4 7.4V27.6H7.6z"/><path d="M7.6 12.4c0-4.4 3.8-7.4 8.4-7.4s8.4 3 8.4 7.4V27.6H7.6z"/><path d="M12.2 5.6V4.4a3.8 3.8 0 0 1 7.6 0v1.2"/><path class="o" d="M7.6 16.2h16.8M9.4 13.4q6.6-2.6 13.2 0"/><path d="M12.4 16.2v4.6h7.2v-4.6"/><path class="o" d="M4.4 15.4v9.6h3.2M27.6 15.4v9.6h-3.2M10.6 27.6v-3.4M21.4 27.6v-3.4"/><path class="g" d="M16 17.2l1.6 1.6-1.6 1.6-1.6-1.6z"/>');
   if (!ICONE.engrenagem) ICONE.engrenagem = sv('<path class="f" d="M14.2 3.5h3.6l.7 3.4 2.6 1.1 2.9-1.9 2.6 2.6-1.9 2.9 1.1 2.6 3.4.7v3.6l-3.4.7-1.1 2.6 1.9 2.9-2.6 2.6-2.9-1.9-2.6 1.1-.7 3.4h-3.6l-.7-3.4-2.6-1.1-2.9 1.9-2.6-2.6 1.9-2.9-1.1-2.6-3.4-.7v-3.6l3.4-.7 1.1-2.6-1.9-2.9 2.6-2.6 2.9 1.9 2.6-1.1z"/><path d="M14.2 3.5h3.6l.7 3.4 2.6 1.1 2.9-1.9 2.6 2.6-1.9 2.9 1.1 2.6 3.4.7v3.6l-3.4.7-1.1 2.6 1.9 2.9-2.6 2.6-2.9-1.9-2.6 1.1-.7 3.4h-3.6l-.7-3.4-2.6-1.1-2.9 1.9-2.6-2.6 1.9-2.9-1.1-2.6-3.4-.7v-3.6l3.4-.7 1.1-2.6-1.9-2.9 2.6-2.6 2.9 1.9 2.6-1.1z"/><circle cx="16" cy="16" r="5.4"/><circle class="o" cx="16" cy="16" r="8.4"/><path class="g" d="M16 13.8l2.2 2.2-2.2 2.2-2.2-2.2z"/>');
 
+  // uma janela importante vai abrir: o que estava na tela volta para a fila e aparece inteiro depois dela
+  SIS.guardaAvisos = () => { const v = [...document.querySelectorAll('#toasts .notif:not(.sai):not(.perigo)')].map(t => t._guarda()); if (v.length) { FILA.unshift(...v); FILA.length = Math.min(3, FILA.length); clearTimeout(anda); anda = setTimeout(daVez, 600) } };
   SIS.notifica = notifica; SIS.limpaAvisos = limpa; SIS.centralAvisos = central;
   (SIS.aoMontar = SIS.aoMontar || []).push(() => {
     pintaSino();

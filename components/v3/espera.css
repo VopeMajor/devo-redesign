@@ -44,7 +44,8 @@
 .v3-espera[data-fase='some'] .es-d { transition: none; }
 /* ficou pronto: o fundo sai, a íris abre e o que está atrás aparece */
 .v3-espera:is([data-fase='abriu'], [data-fase='solto']) { pointer-events: none; }
-.v3-espera:is([data-fase='abriu'], [data-fase='solto']) :is(.es-f, .es-t) { opacity: 0; transition: opacity 0.26s ease-out; }
+.v3-espera:is([data-fase='abriu'], [data-fase='solto']) .es-f { opacity: 0; transition: opacity 0.26s 0.05s ease-out; }
+.v3-espera:is([data-fase='abriu'], [data-fase='solto']) .es-t { opacity: 0; transition: opacity 0.07s linear; }   /* sai antes do fundo: o nome de quem joga aparece no mesmo lugar */
 .v3-espera:is([data-fase='abriu'], [data-fase='solto']) .es-p { display: none; }
 .v3-espera:is([data-fase='abriu'], [data-fase='solto']) .es-m { animation: es-some 0.24s ease-in forwards; }
 .v3-espera:is([data-fase='abriu'], [data-fase='solto']) .es-luz { animation: es-apaga 0.26s 0.1s ease-out forwards; }

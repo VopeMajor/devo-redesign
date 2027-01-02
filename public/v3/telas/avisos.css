@@ -186,3 +186,5 @@ html[data-tema="escuro"] .painel-sis{background:linear-gradient(#212126,#151518)
   .painel-veu{background:rgba(10,10,12,.78);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
   html[data-tema="claro"] .painel-veu{background:rgba(230,229,227,.8)}
 }
+
+@media (max-width:760px){.notif .meta{letter-spacing:.07em;white-space:nowrap}.notif .meta .app{letter-spacing:.06em;overflow:hidden;text-overflow:ellipsis}}

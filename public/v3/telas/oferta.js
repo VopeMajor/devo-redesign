@@ -11,7 +11,7 @@
     : droid ? ['Toque no menu <b>⋮</b> do navegador.', 'Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.']
     : ['No Chrome ou Edge, clique no ícone de <b>instalar</b> no fim da barra de endereço.', 'Ou abra o menu <b>⋮</b> e escolha <b>Instalar DEVO</b> (ou <b>Salvar e compartilhar → Criar atalho</b>).', 'O atalho aparece na área de trabalho e no menu Iniciar.'];
   function abre() {
-    aberta = true; let ult = '', como = false, ocupado = false;
+    aberta = true; SIS.guardaAvisos?.(); let ult = '', como = false, ocupado = false;
     const S = CD.sobre({ cls: 'ctz-veu', trava: true, rotulo: 'Uma última cortesia', foco: '.ctz-jan', aoFechar() { aberta = false; feito(); document.removeEventListener('ponte', pinta) },
       html: `<section class="ctz-jan sis-janela" tabindex="-1">${LUZ}
   <header class="cab"><span class="ex" aria-hidden="true">${ICONE.sino}</span><span>Cortesia do Anfitrião</span></header>
