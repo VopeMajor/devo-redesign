@@ -492,7 +492,7 @@
   const soltaH = () => { if (bloqH) { BLOQ = BLOQ.filter(b => b !== bloqH); bloqH = null } delete OBJ.hospede; for (const k of ['sofa']) if (C.obj[k] && !OBJ[k]) OBJ[k] = C.obj[k] };
   function hospeda() {   // quem está de visita vira alguém com quem falar (a ficha, a etiqueta, o atalho e o lugar no chão)
     const v = hospede(), l = lugar(v), aqui = v && l.c === CID && NPC[v.npc]; soltaH(); if (v) BLOQ = BLOQ.filter(b => b !== l.bloq);
-    if (aqui) { const n = PONTE.cru(v.nome), [ax, ay] = l.alvo, alto = l.pose === 'sentado' ? 82 : 92; BLOQ.push(bloqH = l.bloq); if (l.tira) delete OBJ[l.tira];
+    if (aqui) { const n = PONTE.cru(v.nome), [ax, ay] = l.alvo, alto = l.pose === 'sentado' ? 87 : 92; BLOQ.push(bloqH = l.bloq); if (l.tira) delete OBJ[l.tira];
       OBJ.hospede = { rot: n, n: VISITANTES.artigo(v.npc), acao: 'Conversar', verbo: 'conversar', ir: `Falar com ${VISITANTES.artigo(v.npc)}`, hospede: true, zona: [ax - 20, ay - 14, ax + 18, ay + 20], olha: l.olha, alvo: l.alvo, caixa: [l.x - 18, l.y - alto + 4, l.x + 18, l.y + 2], ancora: [l.x, l.y - alto] } }
     grade(); if (aqui && !livre(P.x, P.y) && !P.auto) { const rota = caminho(P.x, P.y, ...l.alvo); if (rota && !calmo.matches) { P.rota = rota; P.depois = null } else { [P.x, P.y] = l.alvo; J.x = P.x; J.y = P.y } }
     etiquetas(); marcasPos(); acaoPinta(); quadroAnt = ''; ANIMA.acorda();
