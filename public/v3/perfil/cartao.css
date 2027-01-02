@@ -231,3 +231,6 @@
 html.claro .pc-b.t-baloes{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--rc) 5%,transparent),transparent 68%),var(--vidro2)}
 /* Alquimista: o botão da câmera sai de cima dos frascos e o pingente de baixo cabe inteiro no celular */
 .kt.borda-n[data-b="25"] :is(.trocar,.fecha){right:62px;top:34px}
+/* Coleção no celular: o nome sempre tem as duas linhas inteiras; a miniatura é que cede */
+@media (max-width:760px){.pf.vitrine:is([data-tipo="bordas"],[data-tipo="molduras"]) .gr .pc-b{grid-template-rows:minmax(0,1fr) auto;align-content:stretch;align-items:center;padding:3px 3px 5px}.pf.vitrine:is([data-tipo="bordas"],[data-tipo="molduras"]) .gr .pc-b b{white-space:normal;text-wrap:balance;min-height:2.3em;line-height:1.15;display:grid;align-content:center}.pf.vitrine[data-tipo="bordas"] .cartinha.bn{width:40px;height:60px}.pf:not(.visto) .kt.borda-n[data-b="25"]{margin-bottom:88px}}
+@media (max-width:760px){.pf:not(.visto) .kt.borda-n[data-b="31"]{margin-inline:21px 17px}}
