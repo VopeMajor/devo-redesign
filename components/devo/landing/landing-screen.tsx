@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { playSfx, preloadMusic } from '@/lib/devo/audio'
+import { playSfx, preloadStart } from '@/lib/devo/audio'
 import { enterFullscreen } from '@/lib/devo/fullscreen'
 import { formatDuration } from '../hooks'
 import { Button } from '../kit/button'
@@ -62,7 +62,7 @@ export function LandingScreen({
   const [focus, setFocus] = useState<SceneFocus | undefined>({ x: 0.5, y: 0.25, size: 0.84 })
 
   useEffect(() => {
-    preloadMusic()
+    preloadStart()
     const wake = () => setAwake(true)
     window.addEventListener('pointerdown', wake, { once: true })
     window.addEventListener('keydown', wake, { once: true })

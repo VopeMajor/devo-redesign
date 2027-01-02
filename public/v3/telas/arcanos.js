@@ -47,12 +47,13 @@
   }
 
   document.addEventListener('destranca', () => { if (V && !V.liberado) { V = null; erro = '' } });
+  SIS.cedo.arcanos = so => { if (!so || !V) busca() };
   SIS.telas.arcanos = {
     montar(el) {
       let vivo = true;
       if (!V || !V.liberado) {
         CD.estado(el, { titulo: 'Arcanos', ...(erro ? { k: 'A roda não abriu', texto: erro, tipo: 'erro', refaz: () => { erro = ''; SIS.refaz(true) } } : V ? { k: 'Ainda trancado', texto: V.motivo, tipo: 'trancado' } : { k: 'Alinhando os Arcanos…', tipo: 'carregando' }) });
-        if (!erro) busca().then(mudou => { if (vivo && mudou) SIS.refaz(true) });
+        if (!erro) { const era = V; busca().then(mudou => { if (vivo && (mudou || !era && V)) SIS.refaz(true) }) }
         return () => { vivo = false };
       }
       if (V.escolha) return escolhaInicial(el);

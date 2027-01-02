@@ -8,6 +8,7 @@
   const NUM = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'], num = n => NUM[n] || String(n);
   const pl = (n, s, p) => `${n} ${n === 1 ? s : p}`;
   let V = null, erro = '', cos = null, folha = null, folhaEm = 0, jogos = null;   // o que já chegou fica guardado: voltar à tela não pisca
+  SIS.cedo.status = so => { if (so && V) return; Promise.all([PONTE.busca('virtudes'), PONTE.busca('cosmetico')]).then(([v, c]) => { if (!V && v.ok) V = v.d; if (!cos && c.ok) cos = c.d }); if (folha === null) PONTE.avatar().then(c => { if (folha === null && c) { folha = c; folhaEm = performance.now() } }, () => {}) };
 
   function hexagono(VIRT) {
     const C = 150, R = 96, pt = (i, r) => { const a = i / 6 * Math.PI * 2 - Math.PI / 2; return [C + Math.cos(a) * r, C + Math.sin(a) * r] };

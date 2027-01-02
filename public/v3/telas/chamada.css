@@ -127,7 +127,7 @@
 @media (prefers-reduced-motion:reduce){.ch-vn *,.ch-carta *{animation:none!important;transition:none!important}}html.foto .ch-vn *,html.foto .ch-carta *{animation:none!important;transition:none!important}
 /* na carona: o capítulo fica no canto, longe do rosto dele; os avisos esperam a cena acabar (continuam guardados na lista) */
 .ch-v .ml-k{left:30px;right:auto;width:auto;translate:none;transform:none;text-align:left}
-body:has(.ch-vn) #toasts .notif:not(.perigo){visibility:hidden}
+.h-chamada body #toasts .notif:not(.perigo){visibility:hidden}
 /* ---------- a encenação da carona ---------- */
 .ch-lugar i,.ch-lugar i[data-l]{background-position:50% 50%}
 /* a caixa cresce com as respostas, mas a pessoa não encolhe nem sobe */

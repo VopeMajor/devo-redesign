@@ -46,7 +46,7 @@
     if (new URLSearchParams(location.search).has('janela') && parent !== window) try { if (parent.SIS) return parent.SIS.SOM } catch {}   // janela ao lado: usa o som da tela principal, sem decodificar tudo de novo
     let ac = null, ligado = true, mudo = 0, buf = {}, carregando = null;
     ligado = PONTE.d.som;
-    const ARQ = { passa: 'passa.wav', toque: 'toque.wav', abre: 'abre.wav', fecha: 'fecha.wav', troca: 'troca.wav', aviso: 'aviso.wav', confirma: 'confirma.wav', premio: 'premio.wav', seleciona: 'seleciona.wav', erro: 'erro.wav', tema: 'tema.wav', link: 'link.wav', desce: 'desce.wav', baralho: 'baralho.wav', rolar: 'rolar.wav', brilho: 'brilho.mp3', raro: 'powerUp7.mp3', sobe: 'highUp.mp3', salto: 'phaseJump3.mp3', acerto: 'powerUp2.mp3' };
+    const ARQ = { passa: 'passa.wav', toque: 'toque.wav', abre: 'abre.wav', fecha: 'fecha.wav', troca: 'troca.wav', aviso: 'aviso.wav', confirma: 'confirma.wav', premio: 'premio.wav', seleciona: 'seleciona.wav', erro: 'erro.wav', tema: 'tema.wav', link: 'link.wav', desce: 'desce.wav', baralho: 'baralho.wav', rolar: 'rolar.wav', comeca: 'comeca-1.m4a', brilho: 'brilho.mp3', raro: 'powerUp7.mp3', sobe: 'highUp.mp3', salto: 'phaseJump3.mp3', acerto: 'powerUp2.mp3' };
     const BASE = new URL('sons/', document.currentScript.src).href;
     function ctx(acorda = true) { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)() } catch { return null } } if (acorda && ac.state === 'suspended') ac.resume(); return ac }
     // os sons de todo toque vêm no primeiro gesto; os outros, quando a tela pede
@@ -70,17 +70,22 @@
     ARQ.ambiente = 'ambiente.wav';
     const destrava = () => { if (ligado) { ctx(); carrega(); if (PONTE.ambienteEntra()) ambiente(true) } };
     addEventListener('pointerdown', destrava, { once: true, capture: true }); addEventListener('keydown', destrava, { once: true, capture: true });
-    return { tocar, carrega, ambiente, ctx, prepara(...ks) { if (ligado && ac) ks.forEach(pega) }, cala(ms) { mudo = performance.now() + ms }, poe(v) { if (v === ligado) return; ligado = v; if (!v) ambiente(false) }, get ligado() { return ligado }, set ligado(v) { ligado = v; PONTE.som(v); if (v) { ctx(); carrega() } ambiente(v && PONTE.d.ambiente === 'ligado') } };
+    return { tocar, carrega, ambiente, ctx, prepara(...ks) { if (ligado && ac) ks.forEach(pega) }, aquece(k) { if (ligado) fetch(BASE + ARQ[k]).catch(() => {}) }, cala(ms) { mudo = performance.now() + ms }, poe(v) { if (v === ligado) return; ligado = v; if (!v) ambiente(false) }, get ligado() { return ligado }, set ligado(v) { ligado = v; PONTE.som(v); if (v) { ctx(); carrega() } ambiente(v && PONTE.d.ambiente === 'ligado') } };
   })();
   // contorno de foco só para quem está usando o teclado (html.tecla): com o dedo ou o mouse, abrir uma janela não acende nada
   document.addEventListener('keydown', e => { if (!e.metaKey && !e.ctrlKey && !e.altKey) document.documentElement.classList.add('tecla') }, true); document.addEventListener('pointerdown', () => document.documentElement.classList.remove('tecla'), true);
   // passar o cursor por cima não faz som (dono, 28/12)
 
-  /* ---------- marcas no topo da página: há janela aberta (com-veu), o Salão está às escuras (sala-escura).
-     Antes o próprio estilo procurava isso (body:has(...) com alvo "tudo") e o navegador recalculava a tela inteira a cada letra escrita numa fala ---------- */
-  { const R = document.documentElement.classList, V = document.getElementsByClassName('veu'), T = document.getElementsByClassName('so-teatro'), H = document.getElementsByClassName('sa-her');
-    const olha = () => { const v = V.length > 0, e = T.length + H.length > 0; if (R.contains('com-veu') !== v) R.toggle('com-veu', v); if (R.contains('sala-escura') !== e) R.toggle('sala-escura', e) };
-    new MutationObserver(olha).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); olha() }
+  /* ---------- marcas no topo da página: o que está aberto agora vira uma classe do html, e as folhas de estilo usam a classe.
+     Antes o próprio estilo procurava isso (body:has(...)): com o :has() preso no corpo da página, qualquer mudança em qualquer canto refazia o
+     estilo da tela inteira (Calendário: 25 mil elementos refeitos na abertura; com as marcas, 6 mil). O vigia corre antes da pintura, então nada pisca;
+     quem muda uma classe e mede em seguida, no mesmo passo, chama SIS.marca() no meio. ---------- */
+  const marca = (() => { const R = document.documentElement.classList, cl = n => document.getElementsByClassName(n), ha = (...L) => () => L.some(x => x.length > 0), q = s => () => !!document.querySelector(s), SL = cl('t-salao');
+    const poe = (c, k, v) => { if (c.contains(k) !== v) c.toggle(k, v) };
+    const M = Object.entries({ 'com-veu': ha(cl('veu')), 'sala-escura': ha(cl('so-teatro'), cl('sa-her')), 'h-teatro': q('.t-salao.so-teatro'), 'h-her': ha(cl('sa-her')), 'h-conta': q('.sa-her .conta'), 'h-mesa': ha(cl('me-veu')), 'h-atende': ha(cl('at-veu')), 'h-chamada': ha(cl('ch-vn')),
+      'h-antes': ha(cl('t-inicio antes')), 'h-jogo': ha(...['ce-veu', 'xz', 'bq', 'bf', 'jo-part', 'jo-virada', 't-inicio antes'].map(cl)), 'h-fila': ha(cl('jo-fila')), 'h-votos': ha(cl('dv-veu')), 'h-aviso': q('#toasts .toast'), 'h-mapa': q('.t-torres:not(.trancado) .mapa[inert]') });
+    const olha = () => { for (const [k, f] of M) poe(R, k, f()); for (const s of SL) { let a = false, f = false; for (const t of s.getElementsByClassName('sa-teatro')) t.classList.contains('aberto') ? a = true : f = true; poe(s.classList, 'sa-ab', a); poe(s.classList, 'sa-fe', f) } };
+    new MutationObserver(olha).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'inert'] }); olha(); return olha })();
 
   /* ---------- datas: montar um formatador custa caro e as telas pedem dezenas por vez; o mesmo pedido reusa o mesmo ---------- */
   for (const [nome, so, nunca] of [['toLocaleDateString', /^(year|month|day|weekday)$/, /^(hour|minute|second|dateStyle|timeStyle)$/], ['toLocaleString', /^(year|month|day|weekday|hour|minute|second)$/, /^(dateStyle|timeStyle)$/]]) {
@@ -245,7 +250,24 @@
   let rostoV = 0; const SEM_FOTO = '<svg class="sem-foto" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="44" r="22"/><path d="M14 120c0-28 20-46 46-46s46 18 46 46z" opacity=".8"/></svg>';
   function pintaRosto() { const r = $('#rostoEu'); if (!r || rostoV === EST.foto) return; rostoV = EST.foto; r.innerHTML = rostoV ? `<img src="${rostoV}" alt="">` : SEM_FOTO; const i = r.querySelector('img'); if (i) i.onerror = () => { r.innerHTML = SEM_FOTO } }
   /* o mini perfil abre por cima de tudo, numa página dele (app/v3/perfil): o meu, com as peças, ou o cartão de alguém (pid) */
-  let pfV = null;
+  let pfV = null, pfG = null, tPf = 0; const PFD = new Map();
+  /* o cartão abre na hora: uma página do Perfil já lida espera o toque (/v3/perfil?guarda), e os dados saem assim que o dedo encosta
+     em quem vai ser aberto, ou quando o menu da foto abre. Cada resposta serve para uma abertura só: o cartão nunca vem velho */
+  const pfPede = (pid = '') => { const g = PFD.get(pid); if (g && Date.now() - g.t < 15000) return g.p;
+    const de = encodeURIComponent(pid || PONTE.cru(PONTE.d.id)), j = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw r; return r.json() };
+    const p = Promise.all([j('/api/perfil' + (pid ? '?pid=' + de : '')), j('/api/arcade?view=profile&pid=' + de).catch(() => null)]); p.catch(() => PFD.delete(pid)); if (PFD.size > 20) PFD.clear(); PFD.set(pid, { t: Date.now(), p }); return p };
+  const pfGuarda = () => { if (pfG || pfV || document.hidden) return; const v = pfG = document.createElement('iframe'); v.className = 'pf-guarda'; v.title = 'Perfil'; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); v.src = '/v3/perfil?guarda'; v.onload = () => { v._leu = true }; document.body.append(v) };
+  const pfDepois = ms => { clearTimeout(tPf); tPf = setTimeout(() => { const f = () => document.querySelector('.link,.veu,.intro') ? pfDepois(3000) : pfGuarda(); window.requestIdleCallback ? requestIdleCallback(f, { timeout: 4000 }) : f() }, ms) };
+  const pfPerto = pid => { pfPede(pid); pfGuarda() };
+  let porTecla = false; addEventListener('keydown', () => { porTecla = true }, true); addEventListener('pointerdown', () => { porTecla = false }, { capture: true, passive: true });
+  { let t = 0; const larga = () => clearTimeout(t); addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('[data-pf]'); larga(); if (b) t = setTimeout(() => pfPerto(PONTE.cru(b.dataset.pf)), e.pointerType === 'mouse' ? 0 : 40) }, { capture: true, passive: true }); addEventListener('pointercancel', larga, { capture: true, passive: true }) }   // arrastar a lista não pede nada
+  /* ---------- a tela já chega com o conteúdo: quem toca num atalho (ou para o mouse nele) pede na hora os dados dela; com o Início sossegado, as telas de
+     leitura mais usadas leem uma vez, uma de cada vez. Cada tela diz em CEDO como se adianta (so = só se ainda não tem nada) ---------- */
+  const CEDO = {}, adianta = (k, so) => { const f = CEDO[k]; if (f && k !== atual) PONTE.cedo(() => f(so)) };
+  { const op = { capture: true, passive: true }, alvo = e => e.target.closest && e.target.closest('a[href^="#"]')?.getAttribute('href').slice(1), VI = {}; let t = 0, sobre = ''; const larga = () => clearTimeout(t);
+    addEventListener('pointerdown', e => { const k = alvo(e); larga(); if (k) t = setTimeout(() => adianta(k), e.pointerType === 'mouse' ? 0 : 40) }, op); addEventListener('pointercancel', larga, op);
+    addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const k = alvo(e) || ''; if (k === sobre) return; sobre = k; larga(); if (k && !(Date.now() - VI[k] < 20000)) t = setTimeout(() => { VI[k] = Date.now(); adianta(k) }, 90) }, op) }
+  const sossego = L => setTimeout(() => { if (!L.length) return; const f = () => { if (!document.hidden && !document.querySelector('.link,.veu,.intro,.pf-quadro')) adianta(L.shift(), true); sossego(L) }; window.requestIdleCallback ? requestIdleCallback(f, { timeout: 5000 }) : f() }, 900);
   /* a rede voltou, ou a pessoa voltou à página: a tela que ficou no erro de carga tenta de novo sozinha, uma vez por volta. Só toca nos botões que
      releem a tela (nenhum que gaste: o do Poço fica de fora), e só sem janela por cima e sem ninguém escrevendo. */
   const DE_NOVO = '.cd-porta.erro .bt.sim,#toDeNovo,#ivRefaz,#clDeNovo,#ckDeNovo,#ptR,#stRefaz'; let tVolta = 0, ultVolta = 0;
@@ -260,13 +282,13 @@
   }
   addEventListener('online', voltou); document.addEventListener('visibilitychange', () => { if (!document.hidden) voltou() });
   function perfil(pid = '', aba = '') {   // `aba`: abre direto numa coleção (o balão, a letra…)
-    if (pfV) return; const volta = document.activeElement, cobria = !!document.querySelector('.veu:not(.sai) .jan:not([hidden]),.veu:not(.sai) [role=dialog]'), v = pfV = document.createElement('iframe'); let foi = false, tira; const cv = window.CD && volta && volta !== document.body ? CD.chave(volta) : '';   // se a lista se refizer com o cartão aberto, o foco volta ao mesmo lugar
-    v.className = 'pf-quadro'; v.title = pid ? 'Perfil de jogador' : 'O seu perfil'; v.src = `/v3/perfil?tema=${document.documentElement.dataset.tema}${pid ? `&pid=${encodeURIComponent(pid)}` : ''}${aba ? `&pg=1&aba=${aba}` : ''}`;
-    const fecha = depois => { if (foi) return; foi = true; pfV = null; tira(); SOM.tocar('fecha', .6); if (!cobria) inerte(false); v.classList.add('sai'); const fila = v.contentWindow && v.contentWindow.ESPERA ? v.contentWindow.ESPERA() : null;
+    if (pfV) return; const volta = document.activeElement, cobria = !!document.querySelector('.veu:not(.sai) .jan:not([hidden]),.veu:not(.sai) [role=dialog]'), g = pfG && (!pfG._leu || pfG.contentWindow && pfG.contentWindow.COMECA) ? pfG : null, v = pfV = g || document.createElement('iframe'); let foi = false, tira; if (pfG && !g) pfG.remove(); pfG = null; const cv = window.CD && volta && volta !== document.body ? CD.chave(volta) : '';   // se a lista se refizer com o cartão aberto, o foco volta ao mesmo lugar
+    v.className = 'pf-quadro'; v.title = pid ? 'Perfil de jogador' : 'O seu perfil'; v.removeAttribute('aria-hidden'); v.removeAttribute('tabindex'); if (!g) v.src = '/v3/perfil?guarda'; const dados = pfPede(pid); PFD.delete(pid);
+    const fecha = depois => { if (foi) return; foi = true; pfV = null; PFD.delete(''); pfDepois(1800); tira(); SOM.tocar('fecha', .6); if (!cobria) inerte(false); v.classList.add('sai'); const fila = v.contentWindow && v.contentWindow.ESPERA ? v.contentWindow.ESPERA() : null;
       setTimeout(() => { v.style.display = 'none'; Promise.race([fila, new Promise(ok => setTimeout(ok, v.contentWindow && v.contentWindow.SOBE && v.contentWindow.SOBE() ? 60000 : 8000))]).finally(() => v.remove()) }, calmo.matches ? 0 : 180);   // o que ainda está sendo guardado termina antes de a página sumir
       const n = volta && volta.isConnected ? volta : cv && document.querySelector(cv); if (n) n.focus({ preventScroll: true }); if (typeof depois === 'function') depois() };
-    window.PERFIL_FORA = { som: SOM, avisa: x => SIS.toast(x), fecha: () => fecha(), equipe: ['dealer', 'anfitriao', 'owner'].includes(PONTE.d.cargo), vai: k => fecha(() => ir(k)), convites: () => fecha(() => { SIS.secaoMesa = 'convites'; if (atual === 'mesa') SIS.refaz(true); else ir('mesa') }), foto: () => PONTE.recarrega('votos'), mudou: () => document.dispatchEvent(new CustomEvent('perfil')) };
-    inerte(true); SOM.tocar('abre', .6); document.body.append(v); v.addEventListener('load', () => v.contentWindow && v.contentWindow.focus()); const volto = () => { if (v.contentWindow && v.contentWindow.VOLTA && v.contentWindow.VOLTA()) tira = camada(volto); else fecha() }; tira = camada(volto);
+    window.PERFIL_FORA = { pedido: { pid, aba, pg: aba ? 1 : 0, tema: document.documentElement.dataset.tema, dados, tecla: porTecla, nome: PONTE.cru(PONTE.d.nome), foto: pid ? null : EST.foto }, som: SOM, avisa: x => SIS.toast(x), fecha: () => fecha(), equipe: ['dealer', 'anfitriao', 'owner'].includes(PONTE.d.cargo), vai: k => fecha(() => ir(k)), convites: () => fecha(() => { SIS.secaoMesa = 'convites'; if (atual === 'mesa') SIS.refaz(true); else ir('mesa') }), foto: () => PONTE.recarrega('votos'), mudou: () => document.dispatchEvent(new CustomEvent('perfil')) };
+    inerte(true); SOM.tocar('abre', .6); if (!g) document.body.append(v); if (g && g.contentWindow.COMECA) { g.contentWindow.COMECA(); g.contentWindow.focus() } else v.addEventListener('load', () => v.contentWindow && v.contentWindow.focus()); const volto = () => { if (v.contentWindow && v.contentWindow.VOLTA && v.contentWindow.VOLTA()) tira = camada(volto); else fecha() }; tira = camada(volto);
   }
   /* as janelas da tela se abrem como as do sistema: linha no meio que se estende e abre na altura, em cascata */
   const ENCAIXES = new Map();   // o encaixe que cada página pediu da última vez: ao voltar a ela, já começa certo
@@ -274,8 +296,9 @@
     if (calmo.matches) return;
     const js = [...new Set([...el.querySelectorAll('.sis-luz,.luz')].map(n => n.parentElement))].filter(j => j && !j.closest('.veu,[data-sem-desdobra]') && !j.classList.contains('jan'));
     const topo = js.filter(j => !js.some(o => o !== j && o.contains(j))).slice(0, 4);
+    const ha = topo.map(j => j.offsetWidth);   // lê todas antes de mexer na primeira: intercalado, a tela inteira se refazia a cada janela
     topo.forEach((j, i) => {
-      if (!j.offsetWidth) return; j.style.setProperty('--dd', (120 + i * 90) + 'ms'); j.classList.add('desdobra');
+      if (!ha[i]) return; j.style.setProperty('--dd', (120 + i * 90) + 'ms'); j.classList.add('desdobra');
       const fim = e => { if (e.target !== j) return; j.classList.remove('desdobra'); j.style.removeProperty('--dd'); j.removeEventListener('animationend', fim) };
       j.addEventListener('animationend', fim);
     });
@@ -326,7 +349,7 @@
     pintaRosto();
     (SIS.aoMontar || []).forEach(f => f());
     vai(location.hash.slice(1) || 'inicio', true);
-    PONTE.pronto();
+    PONTE.pronto(); if (!SIS.naJanela && !(navigator.deviceMemory < 3) && !(navigator.connection && navigator.connection.saveData)) { pfDepois(3500); setTimeout(() => sossego(['status', 'inventario', 'arcanos', 'corporacoes', 'torres'].filter(k => !(PONTE.d.ocultas || []).includes(k))), 4500) }   // aparelho com pouca memória só guarda a página quando o menu da foto abre
   }
 
   // celular sem rolar para baixo (pedido do dono, 21/12): as partes de uma tela viram páginas lado a lado,
@@ -387,5 +410,5 @@
     tela.classList.add('com-paginas'); if (atual) tr.scrollTo({ left: atual * tr.clientWidth, behavior: 'instant' });   // a tela se refez: fica na mesma página
     return { vai, encaixa, solta: () => { cel.removeEventListener('change', papeis); tr.removeEventListener('scroll', rola); cancelAnimationFrame(q); ro.disconnect(); tEnc.forEach(clearTimeout); removeEventListener("resize", encaixa) } };
   }
-  window.SIS = { camada, perfil, refaz, ir, fora: url => { location.href = url }, desdobra, atual: () => atual, irFoco: () => { irFoco = true }, trocaTema, temaPref, inerte, paginas, $, calmo, fino, SOM, estoura, poeira, raios, ICONE, EST, fmtTempo, pintaTempo, ganhaTempo, toast, falha, abrir, fechar, telas: TELAS, vai, montar, cor };
+  window.SIS = { camada, perfil, pfPerto, cedo: CEDO, sossego, marca, refaz, ir, fora: url => { location.href = url }, desdobra, atual: () => atual, irFoco: () => { irFoco = true }, trocaTema, temaPref, inerte, paginas, $, calmo, fino, SOM, estoura, poeira, raios, ICONE, EST, fmtTempo, pintaTempo, ganhaTempo, toast, falha, abrir, fechar, telas: TELAS, vai, montar, cor };
 })();

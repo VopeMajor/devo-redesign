@@ -24,6 +24,7 @@
   const arte = (v, lado) => { let u = cru(v); u = LEVE[u] || u; if (!/^(\/images\/|\/v3\/objetos\/|\/v3\/img-conflito\/|\/v3\/img-inv\/|\/api\/anuncios\/foto\?id=|https:\/\/)[^\s"'()<>\\]+$/.test(u)) return null; return limpa(lado && u[0] === '/' ? u.replace(/-(256|512|768|1024)\.webp$/, `-${lado}.webp`) : u) };
   let votosEm = -1, votos = [];
   const JANELA = Math.random().toString(36).slice(2);   // cada janela lê a sua conversa
+  let cedo = false; const CAMINHO = new Map(), le = async k => limpa(await P.busca(k));
   const PONTE = window.PONTE = {
     d: limpa(P.estado()), cat: limpa(P.catalogo()), limpa, cru, arte,
     // o que abre por cima espera o histórico assentar (base.js: camada); com o Galo na porta, entrar na Casa pergunta antes (casa.js)
@@ -33,7 +34,9 @@
     ambienteEntra: () => P.ambienteEntra(),
     conversa: k => P.conversa(k, JANELA), pergunta: (k, c) => P.pergunta(k, c), adianta: k => P.adianta(k), contato: (k, nome) => { P.contato(k, nome) },
     texto: t => limpa(P.texto(t)), corujaVista: () => P.corujaVista(),
-    antiga: (k, aba) => PONTE.depois(() => P.antiga(k, aba)), busca: async k => limpa(await P.busca(k)), arcano: async c => limpa(await P.arcano(c)), avatar: async () => { const b = await P.avatar(); return b && BONECO.folhaStatus(b) },
+    antiga: (k, aba) => PONTE.depois(() => P.antiga(k, aba)), busca: k => { const c = CAMINHO.get(k); if (c && Date.now() - c.em < 3000) return c.p; const em = Date.now(), p = le(k); if (cedo) { const x = { em, p }, tira = () => CAMINHO.get(k) === x && CAMINHO.delete(k); CAMINHO.set(k, x); p.then(() => setTimeout(tira, 1500), tira) } return p },
+    /* leitura adiantada: o toque num atalho já pede o que a tela vai mostrar, e a tela aproveita o pedido que está a caminho */
+    cedo: f => { cedo = true; try { f() } finally { cedo = false } }, arcano: async c => limpa(await P.arcano(c)), avatar: async () => { const b = await P.avatar(); return b && BONECO.folhaStatus(b) },
     troca: c => P.troca(c), reflexao: n => P.reflexao(n), poco: async c => limpa(await P.poco(c)),
     casa: async c => { const r = limpa(await P.casa(c)); PONTE.d = limpa(P.estado()); return r }, resgata: quieto => P.resgata(quieto),
     // a cena em pixel: entrar num cômodo, sair dela, dizer que está de pé; o boneco e a visita da noite
@@ -57,9 +60,11 @@
     checkin: async alvo => { const r = limpa(await P.checkin(alvo)); PONTE.d = limpa(P.estado()); return r }, recarrega: q => P.recarrega(q),
     neblina: () => limpa(P.neblina()), roteiro: id => limpa(P.roteiro(id)), chama: (id, rever) => P.chama(id, rever), fimChamada: fim => P.fimChamada(fim),
     cerimoniou: ids => { P.cerimoniou(ids) },
-    limpaAvisos: () => P.limpaAvisos(), som: on => P.som(on), musica: () => P.musica(), ambiente: v => P.ambiente(v),
+    limpaAvisos: () => P.limpaAvisos(), som: on => P.som(on), ambiente: v => P.ambiente(v),
     instala: () => P.instala(), notificacoes: () => P.notificacoes(), testa: () => P.testa(),
   };
+  // qualquer envio desfaz a leitura adiantada: ela pode ter saído antes dele
+  for (const k of ['arcano', 'troca', 'reflexao', 'poco', 'casa', 'resgata', 'salao', 'jogos', 'mesa', 'conflito', 'contas', 'corp', 'catedral', 'torre', 'visitantes', 'trevor', 'visita', 'boneco', 'peca', 'dialogo', 'voto', 'checkin']) { const f = PONTE[k]; PONTE[k] = (...a) => { CAMINHO.clear(); return f(...a) } }
   /* tempo real: o jogo entrega os assuntos que mudaram no servidor ('sinal'); a tela diz quais lhe interessam. Mudanças juntas viram
      uma releitura só. Devolve quem desliga */
   PONTE.ouve = (assuntos, f) => {

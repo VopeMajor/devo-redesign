@@ -23,6 +23,7 @@
   /* true = mudou alguma coisa. Uma leitura que saiu antes de um pedido não apaga o que o pedido trouxe. */
   document.addEventListener('destranca', () => { if (D && D.trancada) { vez++; D = null; foto = erro = '' } });
   async function busca() { const a = foto + erro, v = vez, r = await PONTE.busca('salao'); if (v !== vez) return false; if (r.ok) { const { agora, ...f } = r.d; if (JSON.stringify(f) === foto) { if (r.d.liberado) D.dif = agora - Date.now(); return false } poeD(r.d) } else if (!D) erro = r.erro; return foto + erro !== a }
+  SIS.cedo.salao = () => { busca(); lePresas() };
   const TEATRO = aberto => `<div class="sa-teatro ${aberto ? 'aberto' : ''}" aria-hidden="true"><div class="tt-boca"><img class="tt-fundo" src="${IMG(M('fundo'))}" alt=""><img class="tt-luz" src="${IMG(M('facho'))}" alt=""><i class="tt-cort e"></i><i class="tt-cort d"></i><i class="tt-som"></i></div><img class="tt-quadro" alt="" fetchpriority="high"><img class="tt-gente" src="${IMG(M('plateia'))}" alt=""><i class="tt-veu"></i><p class="sa-espera">Abrindo as cortinas…</p></div>`;
   /* a boca de cena acompanha a área do palco: cx = centro, area = largura livre, borda = onde começa a janela da direita */
   function geo(TT, { cx, area, borda, desvio }) {
@@ -41,12 +42,12 @@
       const ts = []; let PG = null, soltas = [], P = {}, viva = true, tq = 0, anunciado = -1, S0 = null, aprs = null, ocupado = false;
       const depois = (f, ms) => { const t = setTimeout(() => viva && f(), ms); ts.push(t); return t };
       const porta = (k, texto, tipo, refaz) => {
-        CD.estado(el, { titulo: 'Salão das Máscaras', k, texto, tipo, refaz }); if (tipo === 'trancado') return () => {}; el.insertAdjacentHTML('afterbegin', TEATRO(false)); el.querySelector('.cd-selo').insertAdjacentHTML('afterend', `<img class="sa-psel" src="${IMG('ic-mascara')}" alt="">`);
+        CD.estado(el, { titulo: 'Salão das Máscaras', k, texto, tipo, refaz }); if (tipo === 'trancado') return () => {}; el.insertAdjacentHTML('afterbegin', TEATRO(false)); SIS.marca(); el.querySelector('.cd-selo').insertAdjacentHTML('afterend', `<img class="sa-psel" src="${IMG('ic-mascara')}" alt="">`);
         const m = () => { const e = cel.matches ? 0 : 84; geo(el.querySelector('.sa-teatro'), { cx: e + (innerWidth - e) / 2, area: innerWidth - e, borda: innerWidth, desvio: 0 }) }; m(); addEventListener('resize', m); return () => removeEventListener('resize', m);
       };
       if (!D || D.trancada) {
         const solta = D ? porta('Ainda trancado', D.trancada, 'trancado') : erro ? porta('Sem resposta', erro, 'erro', () => { erro = ''; SIS.refaz(true) }) : porta('Um instante', 'Abrindo as cortinas…', 'carregando');
-        if (!erro) busca().then(mudou => { if (viva && mudou) SIS.refaz(true) }); return () => { viva = false; solta() };
+        if (!erro) { const era = D; busca().then(mudou => { if (viva && (mudou || !era && D)) SIS.refaz(true) }) } return () => { viva = false; solta() };
       }
       const equipe = D.owner || D.avalia && PONTE.d.cargo !== 'player';
       /* um pedido por vez: o botão espera, e a resposta já traz o estado novo */
@@ -69,7 +70,7 @@ ${equipe ? `<button type="button" class="sa-cm eq" id="saEq"><img src="${IMG('ic
 <div class="sa-placar" id="saPl"></div><div class="sa-cena" id="saCe"></div></section>
 <div class="sa-abas" id="saAb"></div>
 ${[['leiloes', 'Leilões'], ['mercado', 'Mercado'], ['anuncios', 'Anúncios'], ['bandeja', 'Bandeja']].map(([id, n]) => `<section class="sa-pn sis-janela p-${id}" id="saP-${id}" aria-labelledby="saT-${id}">${CD.LUZ}<header class="sa-cab"><img src="${IMG('ic-' + id)}" alt=""><h2>${n}</h2></header><div class="corpo" id="saC-${id}"></div></section>`).join('')}`);
-      const fala = document.createElement('p'); fala.className = 'so-leitor'; fala.setAttribute('role', 'status'); document.body.append(fala); soltas.push(() => fala.remove());
+      SIS.marca(); const fala = document.createElement('p'); fala.className = 'so-leitor'; fala.setAttribute('role', 'status'); document.body.append(fala); soltas.push(() => fala.remove());
       const TT = $('.sa-teatro'), pn = id => $('#saP-' + id), cx = id => $('#saC-' + id);
       PG = SIS.paginas(el, [[$('.sa-palco'), 'Palco', { ordem: 0 }], [pn('mercado'), 'Mercado', { ordem: 1 }], [pn('anuncios'), 'Anúncios', { ordem: 2 }], [pn('bandeja'), 'Bandeja', { ordem: 3, aviso: !D.avisoLido }]]);
 
@@ -116,7 +117,7 @@ ${[['leiloes', 'Leilões'], ['mercado', 'Mercado'], ['anuncios', 'Anúncios'], [
       const comFoco = f => { const a = document.activeElement, dentro = el.contains(a), k = dentro ? CD.chave(a) : ''; f(); if (!dentro || (document.activeElement && document.activeElement !== document.body)) return; const n = k && $(k); (n && n.offsetParent ? n : el.querySelector('h1'))?.focus({ preventScroll: true }) };
       function viraJanela() { if (!S0) return ''; const id = S0.id; if (['lance', 'carta', 'comprar', 'equipe'].includes(id)) { S0.fecha(); return id } return '' }
       function abreSalao() {
-        viraJanela(); foco = null; TT.classList.add('aberto'); SOM.tocar('abre'); el.classList.add('chega'); depois(() => el.classList.remove('chega'), 2100); comFoco(tudo); diz(!D.fim ? 'O Salão abriu, até segunda ordem.' : D.extra ? 'O Salão abriu. Edição extra.' : `O Salão abriu. Edição ${ED(D.n)}.`);
+        viraJanela(); foco = null; TT.classList.add('aberto'); SIS.marca(); SOM.tocar('abre'); el.classList.add('chega'); depois(() => el.classList.remove('chega'), 2100); comFoco(tudo); diz(!D.fim ? 'O Salão abriu, até segunda ordem.' : D.extra ? 'O Salão abriu. Edição extra.' : `O Salão abriu. Edição ${ED(D.n)}.`);
       }
       /* o que aconteceu com os lotes de quem estava aqui quando a edição fechou */
       const resultado = era => corrente(era).forEach(a => { const l = D.lotes.find(x => x.id === a.id), n = `<b>${CARTA(a.c).n}</b>`; if (!l || !['vendido', 'devolvido'].includes(l.st)) return; if (l.venci) recados.push(`${n} é sua, por ${T(l.final)}.`); else if (l.meu) recados.push(l.st === 'vendido' ? `${n} vendida. Você recebeu ${T(l.repasse)}.` : `${n} voltou sem lances.`); else if (a.meuLance) recados.push(`${n} saiu por ${T(l.final)}, para outra pessoa.`) });
@@ -124,7 +125,7 @@ ${[['leiloes', 'Leilões'], ['mercado', 'Mercado'], ['anuncios', 'Anúncios'], [
         resultado(era); const teus = recados, qual = viraJanela(), noPalco = corrente(era).find(l => l.num === foco), pago = noPalco && D.lotes.find(l => l.id === noPalco.id)?.st === 'vendido';
         if (meu) { /* a resposta do próprio pedido já conta o que houve */ } else if (qual === 'lance') aviso('A edição fechou. Seu lance não foi enviado.'); else if (qual === 'comprar') aviso('O Salão fechou. A compra não foi feita.');
         let kf = ''; const conta = () => recados.splice(0), vira = () => { virando = false; $('#saCe').inert = false; foco = null; $('#saCe').classList.remove('some'); el.classList.add('chega', 'fechou'); depois(() => el.classList.remove('chega', 'fechou'), 1500); comFoco(tudo); if (kf && document.activeElement === document.body) { const n = $(kf); (n && n.offsetParent ? n : el.querySelector('h1'))?.focus({ preventScroll: true }) } diz('O Salão fechou.'); if (teus.length > 2) depois(mostraRes, 1200); else if (teus.length) depois(() => conta().forEach((t, i) => depois(() => aviso(t), i * 500)), 700) };
-        const p = $('.sa-placa'), desce = () => { TT.classList.remove('aberto', 'com-carta'); SOM.tocar('fecha') }; if (calmo.matches || !noPalco || !p) { desce(); return vira() }
+        const p = $('.sa-placa'), desce = () => { TT.classList.remove('aberto', 'com-carta'); SIS.marca(); SOM.tocar('fecha') }; if (calmo.matches || !noPalco || !p) { desce(); return vira() }
         const at = document.activeElement; kf = $('#saCe').contains(at) ? CD.chave(at) || 'h1' : ''; virando = true; $('#saCe').inert = true; const k = p.querySelector('.pl-k'); k && (k.querySelector('.sa-sl')?.remove(), k.insertAdjacentHTML('beforeend', `<span class="sa-sl vend">${pago ? 'Vendido' : 'Sem lances'}</span>`)); p.classList.add('bate'); SOM.tocar(pago ? 'confirma' : 'aviso', .8);
         depois(() => { desce(); $('#saCe').classList.add('some') }, 950); depois(vira, 1900);
       }
@@ -319,7 +320,7 @@ ${[['leiloes', 'Leilões'], ['mercado', 'Mercado'], ['anuncios', 'Anúncios'], [
       const pulsa = c => { const p = $('.sa-placa'); [p, TT].forEach(n => { if (!n) return; n.classList.remove('ganha', 'perde'); void n.offsetWidth; n.classList.add(c) }); depois(() => [$('.sa-placa'), TT].forEach(n => n && n.classList.remove('ganha', 'perde')), 1100) };
 
       /* na fala do número enorme, as cortinas se fecham um instante e mostram a contagem da próxima abertura */
-      function mostraProx(on) { on = on && D.aberto && !D.trancada; if (on === vitrine || virando) return; vitrine = on; TT.classList.toggle('aberto', !on && D.aberto); el.classList.toggle('vitrine', on); placar(); mede() }
+      function mostraProx(on) { on = on && D.aberto && !D.trancada; if (on === vitrine || virando) return; vitrine = on; TT.classList.toggle('aberto', !on && D.aberto); el.classList.toggle('vitrine', on); SIS.marca(); placar(); mede() }
 
       /* ================= o Herdeiro apresenta o Salão ================= */
       function herdeiro(de = 0) {
@@ -329,7 +330,7 @@ ${[['leiloes', 'Leilões'], ['mercado', 'Mercado'], ['anuncios', 'Anúncios'], [
         S.limpa = () => { clearInterval(tm); ro2.disconnect(); removeEventListener('resize', luz) };
         const Q = s => S.J.querySelector(s), Cx = Q('.au-caixa'), ro2 = new ResizeObserver(() => S.J.style.setProperty('--cxh', Cx.offsetHeight + 'px')); ro2.observe(Cx); const marca = t => t.split('**').map((p, i) => i % 2 ? `<strong>${esc(p)}</strong>` : esc(p)).join('');
         const alvo = f => !f ? null : f === 'contador' ? $('#saPl') : pn(f);
-        function luz() { const f = FALAS[n] && FALAS[n].foco, a = alvo(f), L = Q('#heL'); S.J.classList.toggle('mostra', !!a); el.classList.toggle('so-teatro', !a); el.classList.toggle('so-painel', !!a && f !== 'contador'); { const TT = document.querySelector('.sa-teatro'), b = TT && TT.querySelector('.tt-boca'); if (b && !TT.style.getPropertyValue('--eixo')) { const r = b.getBoundingClientRect(); TT.style.setProperty('--eixo', Math.round(innerWidth / 2 - r.left - r.width / 2) + 'px'); } } S.J.classList.toggle('conta', f === 'contador'); if (!a) { L.style.opacity = 0; S.J.classList.remove('furo'); return } const rs = f === 'contador' ? [...a.querySelectorAll('.sa-st,.sa-lb,.sa-num,.sa-qd')].map(x => x.getBoundingClientRect()) : [a.getBoundingClientRect()], r = { left: Math.min(...rs.map(x => x.left)), top: Math.min(...rs.map(x => x.top)), right: Math.max(...rs.map(x => x.right)), bottom: Math.max(...rs.map(x => x.bottom)) }, g = f !== 'contador' ? 0 : cel.matches ? 5 : 12, b = Math.min(r.bottom + g, innerHeight - 8, cel.matches && f !== 'contador' ? Cx.getBoundingClientRect().top - 10 : 1e4); L.style.cssText = `left:${Math.max(4, r.left - g)}px;top:${r.top - g}px;width:${Math.min(innerWidth - 8, r.right - r.left + 2 * g)}px;height:${b - r.top + g}px;opacity:1`; S.J.classList.add('furo') }
+        function luz() { const f = FALAS[n] && FALAS[n].foco, a = alvo(f), L = Q('#heL'); S.J.classList.toggle('mostra', !!a); el.classList.toggle('so-teatro', !a); el.classList.toggle('so-painel', !!a && f !== 'contador'); { const TT = document.querySelector('.sa-teatro'), b = TT && TT.querySelector('.tt-boca'); if (b && !TT.style.getPropertyValue('--eixo')) { const r = b.getBoundingClientRect(); TT.style.setProperty('--eixo', Math.round(innerWidth / 2 - r.left - r.width / 2) + 'px'); } } S.J.classList.toggle('conta', f === 'contador'); SIS.marca(); if (!a) { L.style.opacity = 0; S.J.classList.remove('furo'); return } const rs = f === 'contador' ? [...a.querySelectorAll('.sa-st,.sa-lb,.sa-num,.sa-qd')].map(x => x.getBoundingClientRect()) : [a.getBoundingClientRect()], r = { left: Math.min(...rs.map(x => x.left)), top: Math.min(...rs.map(x => x.top)), right: Math.max(...rs.map(x => x.right)), bottom: Math.max(...rs.map(x => x.bottom)) }, g = f !== 'contador' ? 0 : cel.matches ? 5 : 12, b = Math.min(r.bottom + g, innerHeight - 8, cel.matches && f !== 'contador' ? Cx.getBoundingClientRect().top - 10 : 1e4); L.style.cssText = `left:${Math.max(4, r.left - g)}px;top:${r.top - g}px;width:${Math.min(innerWidth - 8, r.right - r.left + 2 * g)}px;height:${b - r.top + g}px;opacity:1`; S.J.classList.add('furo') }
         addEventListener('resize', luz); const F = Q('#heF'), completa = () => { clearInterval(tm); inteiro = true; F.lastChild.innerHTML = marca(FALAS[n].texto) };
         function pinta() {
           if (!S.viva()) return; const s = FALAS[n]; if (!s) return S.fecha(); mostraProx(s.foco === 'contador'); const G = Q('#heG'); G.classList.toggle('perto', n > 4); if (s.foco && s.foco !== 'contador') { cel.matches ? (s.foco !== 'leiloes' ? PG.vai({ mercado: 1, anuncios: 2, bandeja: 3 }[s.foco], false) : PG.vai(0, false)) : vaiAba(s.foco) } else if (s.foco && cel.matches) PG.vai(0, false); requestAnimationFrame(luz);

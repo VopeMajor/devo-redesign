@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { playMusic, playSfx, setPrologueMusic, stopMusic, type PrologueTrack, type Sfx } from '@/lib/devo/audio'
+import { playSfx, setPrologueMusic, type PrologueTrack, type Sfx } from '@/lib/devo/audio'
 import {
   GENDER_OPTIONS,
   PROLOGUE,
@@ -341,7 +341,6 @@ export function PrologueScreen({
 }) {
   const onFinish = useCallback(() => {
     setPrologueMusic(null)
-    playMusic()
     onDone()
   }, [onDone])
   const [index, setIndex] = useState(() => Math.min(Math.max(0, startIndex), PROLOGUE.length - 1))
@@ -355,10 +354,7 @@ export function PrologueScreen({
   const lastStage = useRef<StageId | null>(null)
   const lastAct = useRef<Act | null>(null)
 
-  useEffect(() => {
-    stopMusic()
-    return () => setPrologueMusic(null)
-  }, [])
+  useEffect(() => () => setPrologueMusic(null), [])
   const { dispatch, state: devo } = useDevo()
   const [replies, setReplies] = useState<Line[]>([])
   /** Qual opção gerou as respostas atuais (para achar o id da fala dublada). */

@@ -133,7 +133,7 @@
 
   /* ---------- o menu do jogador (a foto na barra) ---------- */
   function menuJogador() {
-    const b = $('#btEu');
+    const b = $('#btEu'); SIS.pfPerto();   // enquanto se escolhe, o Perfil já vai ficando pronto
     const el = abrePainel(b, `
   <p class="quem"><span class="k">Sessão ativa</span><span class="t">Tempo no pulso · <b>${SIS.fmtTempo(SIS.EST.tempoMin)}</b></span></p>
   <div class="filete" aria-hidden="true"></div>

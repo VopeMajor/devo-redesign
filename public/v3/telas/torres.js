@@ -8,6 +8,7 @@
   // na janela, o rosto ilustrado (o pixel fica dentro da Torre)
   const BUSTO = { galo: 'galo-neutro', coruja: 'coruja-neutro', javali: 'javali-neutro', rato: 'rato-confiante', erick: 'erick-neutro', simon: 'simon-sorriso' };
   let ULTIMO = null, VISTOS = null, galoChamado = false, refletiu = false;   // vale enquanto o Sistema está aberto
+  SIS.cedo.torres = so => { if (!so || !ULTIMO) PONTE.busca('torres').then(r => { if (!ULTIMO && r.ok) ULTIMO = r.d }) };
   // a gravura da ilha tem 1536×1024: caixa de toque, recorte da torre, ponto do rótulo e janelas (de baixo para cima)
   const GR = {
     campanha: { cx: [548, 0, 224, 548], corte: [[552, 542], [555, 500], [590, 460], [588, 340], [612, 175], [638, 70], [683, 0], [726, 75], [742, 170], [772, 365], [772, 415], [738, 448], [726, 520], [716, 546]], rot: [683, -8], jan: [[681, 478], [688, 295], [688, 184], [652, 180], [604, 520], [650, 420], [688, 95]] },

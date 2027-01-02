@@ -2,7 +2,7 @@
    em balão, nome do personagem, selos na mesma linha e um quadro com o Sobre mim e os números. Sem janela de aço em volta. */
 .kt{--texto:#fff;--texto2:rgba(255,255,255,.74);--cxa:rgba(8,3,5,.46);--lin:rgba(255,255,255,.13);--fala:#111013;--fio:#fff;--r:26px;--m:20px;--d:136px;position:relative;min-width:0;min-height:0;color:var(--texto);filter:drop-shadow(0 18px 34px rgba(0,0,0,.38))}
 .kt.dia{--texto:#1c1216;--texto2:rgba(28,18,22,.8);--cxa:rgba(255,255,255,.5);--lin:rgba(28,18,22,.16);--fala:#fffaf6;--fio:#1c1216}
-.kt>.bd{position:absolute;inset:-22px;width:calc(100% + 44px);height:calc(100% + 44px);z-index:4;pointer-events:none}
+.kt>.bd{position:absolute;inset:-22px;width:calc(100% + 44px);height:calc(100% + 44px);z-index:4;pointer-events:none}.kt:not(.com-borda)>.bd{display:none}
 .kc{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden;border-radius:var(--r);background:linear-gradient(180deg,var(--c1) 26%,var(--c2))}
 .kt .capa{position:relative;flex:none;height:178px;overflow:hidden;background:var(--c1);isolation:isolate}
 .kt .capa .ban{width:100%;height:100%;display:block;object-fit:cover}.kt.tinge .capa{background:var(--ban)}
@@ -42,7 +42,7 @@
  .pf{grid-template-columns:412px minmax(0,1fr)}.pf:not(.visto) .kt{align-self:start;position:sticky;top:0}.pf.visto{grid-template-columns:412px;justify-content:center}.kt.com-borda .kc{border-radius:20px}
  .pf:not(.visto) .sb p{max-height:9em;overflow:hidden}
 }
-@media (min-width:761px) and (max-height:800px){.kt{--d:116px}.kt .capa{height:140px}.kt h1{margin-top:13px;font-size:28px}.qd{margin-top:12px;padding:14px 18px 13px}.sb{margin-bottom:11px}.nums{padding-top:11px}.pe{margin-top:10px}.ac{margin-block:11px 14px}.pf:not(.visto) .sb p{max-height:7.6em}}
+@media (min-width:761px) and (max-height:800px){.kt{--d:116px}.kt .capa{height:140px}.kt h1{margin-top:13px;font-size:28px}.qd{margin-top:12px;padding:14px 18px 13px}.sb{margin-bottom:11px}.nums{padding-top:11px}.pe{margin-top:10px}.ac{margin-block:10px 13px}.pf:not(.visto) .sb p{max-height:6em}}
 @media (max-width:760px){
  .kt{--m:16px;--d:min(27vw,106px);flex:1}.pf[data-pg="1"] .kt{display:none}
  .kt .capa{flex:3 1 16vh;height:auto;min-height:92px;max-height:27vh}
@@ -142,3 +142,14 @@
  .avi{top:10px}
 }
 @media (max-width:760px) and (max-height:620px){.vitrine .cartinha{width:40px;height:48px}.vitrine .gr{gap:5px}}
+/* 01/01/2027: a peça do canto passa por trás dos botões do cartão, sem cobrir o ícone do Editar; na tela baixa, a caixa da bio cabe antes dos números */
+.kt.borda-o .ac{position:relative;z-index:5}
+@media (max-width:760px) and (max-height:690px){.pf:not(.visto) .kt{--d:82px}.pf:not(.visto) .qd .sb.vz{flex:none;margin-bottom:7px}.pf:not(.visto) .qd{margin-top:8px;padding-block:9px 8px}.pf:not(.visto) .sb .poe{min-height:44px;margin-top:5px;padding-inline:8px;font-size:13px;white-space:nowrap}.pf:not(.visto) .kt h1{margin-top:8px;font-size:24px}.pf:not(.visto) .nums{padding-top:7px}.pf:not(.visto) .nums dd{font-size:19px}.pf:not(.visto) .pe{margin-top:5px}.pf:not(.visto) .kt.borda-o .ac{margin-block:7px 14px}.pf:not(.visto) .rec{white-space:nowrap}}
+/* o cartão antes da resposta do servidor: a mesma forma, em grafite, e barras por onde a luz passa no lugar do que falta */
+.cs{position:relative;display:block;height:11px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.1)}.cs::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.17) 50%,transparent 80%);transform:translateX(-100%);animation:cs-passa 1.5s cubic-bezier(.45,0,.4,1) infinite}
+@keyframes cs-passa{60%,to{transform:translateX(100%)}}
+.casca h1{opacity:.94}.casca h1 span{display:block;overflow:hidden;text-overflow:ellipsis}.casca h1 .cs{height:26px;margin:7px 0;border-radius:8px}.casca .lin .cs{height:29px;border-radius:10px}.casca .sb .cs+.cs{margin-top:13px}.casca .sb .cs{height:10px}.casca .nums .cs{height:36px;border-radius:8px}.casca .ac .cs{height:48px;border-radius:14px}
+.cl.casca .gr{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}.cl.casca .pc-b{height:100%;min-height:120px}.cl.casca .abas button{opacity:.7}
+.cl.casca header .sair{margin-left:auto}.pf:focus{outline:none}@media (min-width:761px){.pf:not(.visto) .casca{min-height:min(728px,100dvh - 40px)}.pf:not(.visto) .kt.casca .kc{min-height:inherit}.pf:not(.visto) .kt.casca .qd{flex:1;display:flex;flex-direction:column}.pf:not(.visto) .kt.casca .sb{flex:1}}
+@media (max-width:760px){.pf[data-pg="1"] .kt.casca{display:none}.pf.visto .casca .qd{margin-bottom:26px}}
+@media (prefers-reduced-motion:reduce){.cs::after{animation:none}}

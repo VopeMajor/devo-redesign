@@ -5,7 +5,8 @@ export const dynamic = 'force-dynamic'
 
 /**
  * O mini perfil, numa página só dela por cima do Sistema: sem `?pid=`, o cartão da própria pessoa e as peças; com ele, o cartão de
- * outra pessoa. Quem abre é public/v3/base.js (SIS.perfil).
+ * outra pessoa. Quem abre é public/v3/base.js (SIS.perfil): com `?guarda` a página fica pronta e escondida, à espera do toque, e quem
+ * abre entrega por fora o que já se sabe (foto, nome, aba e a resposta adiantada). Por isso ela não muda com a pessoa nem com a aba.
  */
 const pagina = (tema: string, pid: boolean) => `<!doctype html>
 <html lang="pt-BR" data-tema="${tema}" class="${tema}${pid ? ' alheio' : ''}">

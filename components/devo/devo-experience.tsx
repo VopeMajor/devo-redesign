@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { playMusic, startAmbientSePermitido, stopMusic, unlockAudio } from '@/lib/devo/audio'
+import { playStart, startAmbientSePermitido, unlockAudio } from '@/lib/devo/audio'
 import { IntroScreen } from './intro/intro-screen'
 import { PrologueScreen } from './intro/prologue-screen'
 import { LandingScreen } from './landing/landing-screen'
@@ -136,7 +136,7 @@ function DevoRoot({ v3, conta }: { v3: boolean; conta: string | null }) {
   )
 
   const beginSession = useCallback(() => {
-    playMusic()
+    playStart()
     transition('Despertando', () => {
       setPrologue(true)
       dispatch({ type: 'START_SESSION' })
@@ -180,7 +180,6 @@ function DevoRoot({ v3, conta }: { v3: boolean; conta: string | null }) {
   }, [voltaPara, trocando])
 
   const exitToLanding = useCallback(() => {
-    stopMusic()
     transition('Saindo', () => dispatch({ type: 'SET_PHASE', phase: 'landing' }))
   }, [dispatch, transition])
 
@@ -215,15 +214,15 @@ function DevoRoot({ v3, conta }: { v3: boolean; conta: string | null }) {
             }
             // Saiu no meio da encenação inicial: volta exatamente à fala em que parou.
             if (!state.welcomed) {
-              playMusic()
+              playStart()
               transition('Reconectando', () => {
                 setPrologue(state.story?.part !== 'tutorial')
                 dispatch({ type: 'SET_PHASE', phase: 'intro' })
               })
               return
             }
-            // no v3 a trilha toca no Começar do Sistema, que é outra página
-            if (!v3 || antigo) playMusic()
+            // no v3 o som toca no Começar do Sistema, que é outra página
+            if (!v3 || antigo) playStart()
             transition('Reconectando', () => dispatch({ type: 'SET_PHASE', phase: 'os' }))
           }}
         />
@@ -276,7 +275,7 @@ function DevoRoot({ v3, conta }: { v3: boolean; conta: string | null }) {
             if (kind === 'registered') {
               // Cadastro novo: sem recarregar e sem passar pela landing. A cortina "Despertando" cobre o
               // documento e termina direto no prólogo (a sessão já está no cookie; o save nasce agora).
-              playMusic()
+              playStart()
               transition('Despertando', () => {
                 setNaming(null)
                 dispatch({ type: 'SET_PLAYER', name })

@@ -71,7 +71,7 @@
   .t-ranking .rk-jan{padding:18px 16px 14px}.rk-jan .rk-ab{margin:0}.rk-tt{padding-top:4px}.rk-tt .rk-ct{font-size:16.5px}.rk-ls button{gap:9px;padding-right:10px}.rk-ls .br{right:10px;left:90px}
   .rk-eu{min-height:54px;margin:2px 16px 12px;padding:4px 14px;gap:11px}.rk-eu>strong{font-size:23px}.rk-eu b{font-size:15.5px}
   .rk-pf{--osc:62px;padding:28px 22px 22px}.rk-pf .rk-hx{width:78px;height:88px}.rk-pf h2{font-size:22px}
-  body:has(.t-ranking) .menu .rot{letter-spacing:.02em}
+  body[data-tela="ranking"] .menu .rot{letter-spacing:.02em}
 }
 @media (max-width:760px) and (max-height:700px){
   .com-paginas.t-ranking .pg-abas{margin-bottom:2px}.com-paginas.t-ranking .pg-trilho>.pg{margin-block:2px}.rk-ab .bola{--b:38px}.rk-ab button{gap:6px;padding:6px 0 0}.rk-pal>.rk-ct{min-height:0;font-size:14.5px;padding:3px 0 0}.rk-pal>.rk-eu{min-height:48px;margin:3px 4px 0;padding-block:2px}

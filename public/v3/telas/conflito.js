@@ -18,6 +18,8 @@
 
   const CENA = `<div class="cf-cena" aria-hidden="true"><picture class="cf-ceu"><source media="(max-width:760px)" srcset="${IMG('cena-v')}"><img src="${IMG('cena-h')}" alt="" fetchpriority="high"></picture><i class="cf-brasa"></i><i class="cf-noite"></i><picture><source media="(max-width:760px),(max-height:520px)" srcset="${IMG('cia-m')}"><img class="cf-fig cia" src="${IMG('cia')}" alt=""></picture><picture><source media="(max-width:760px),(max-height:520px)" srcset="${IMG('ord-m')}"><img class="cf-fig ord" src="${IMG('ord')}" alt=""></picture><i class="cf-luz"></i></div>`;
 
+  let ULT = null;   // o que veio da última vez: voltar à tela não espera (ela abre com isso e relê por trás)
+  SIS.cedo.conflito = () => { PONTE.busca('conflito') };
   SIS.telas.conflito = {
     /* busca no servidor e pinta; se a temporada vira com a tela aberta, começa de novo */
     montar(el) {
@@ -33,15 +35,15 @@
         else fora = tela(el, r.d, abre);
         if (foco) { const h = el.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } }
       };
-      abre(); return () => { viva = false; clearTimeout(te); fora && fora() };
+      if (ULT && Date.now() - ULT.em < 6e5) { fundo(); fora = tela(el, { ...ULT.d, agora: ULT.d.agora + Date.now() - ULT.em }, abre, true) } else abre(); return () => { viva = false; clearTimeout(te); fora && fora() };
     }
   };
-  function tela(el, D, deNovo) {
+  function tela(el, D, deNovo, velha) {
       const TEMP = 'Temporada ' + romano(D.temporada.numero), ts = []; let viva = true, limpa = null, aba = 'marcos', tira = null, ver = null, sel = -1, texto = null, apurando = null, ultimo = null, tk = 0, J0 = null, perdeu = false, lendo = false;
       const depois = (f, ms) => { const t = setTimeout(() => viva && f(), ms); ts.push(t); return t }, $ = s => el.querySelector(s);
       /* o relógio é o do servidor */
       let off = D.agora - Date.now(), fim, aberta, placar; const agora = () => Date.now() + off, ate = ms => falta(ms - agora());
-      const le = d => { D = d; off = d.agora - Date.now(); fim = d.temporada.encerrada; aberta = !!d.placar; placar = d.placar || { companhia: 0, ordem: 0 } }; le(D);
+      const le = d => { D = d; ULT = { d, em: Date.now() }; off = d.agora - Date.now(); fim = d.temporada.encerrada; aberta = !!d.placar; placar = d.placar || { companhia: 0, ordem: 0 } }; le(D);
       /* o dia ou a temporada viraram: é hora de perguntar de novo ao servidor */
       const hora = () => `${agora() >= D.temporada.acaba}${noBr(agora()).getUTCDay() === 6}${!!D.proxima && agora() >= D.proxima}`; let estado = hora();
       /* o lado ou a temporada mudaram por fora (outro aparelho, a virada): a tela recomeça inteira */
@@ -243,7 +245,7 @@
         if (!r.d.temporada || r.d.temporada.numero !== a.temporada.numero || r.d.lado !== a.lado) return deNovo(el.contains(document.activeElement)); if (J0 || el.classList.contains('carimba')) { perdeu = true; return }
         perdeu = false; le(r.d); estado = hora(); if (PERDIDOS.size) recupera(r.d); if (D.lado) { if (aba === 'marcos') marcos(); else if (aba === 'loja') segue(loja) } else if (!ver) segue(escolha);
       }
-      if (PERDIDOS.size) depois(() => recupera(D), 600);
+      if (PERDIDOS.size) depois(() => recupera(D), 600); if (velha) pergunta();
       const bate = () => { const r = $('#cfRel'), a = $('#cfAp'); if (r) r.textContent = ate(D.temporada.acaba); if (a) a.textContent = ate(apuraEm()); if (document.hidden || J0 || el.classList.contains('carimba')) return; if (perdeu || hora() !== estado) pergunta() };
       tk = setInterval(bate, 20000); const calaK = PONTE.ouve('conflito', () => { if (J0 || document.hidden || el.classList.contains('carimba')) perdeu = true; else pergunta() }); const vira = () => Math.max(1e3, Math.min(sabado(agora()), D.temporada.acaba > agora() ? D.temporada.acaba : Infinity) - agora()) + 500 + Math.random() * 2500; let tm = setTimeout(function m() { bate(); tm = setTimeout(m, Math.min(6 * 36e5, vira())) }, Math.min(6 * 36e5, vira())); const volta = () => { if (!document.hidden) bate() }; document.addEventListener('visibilitychange', volta);
       return () => { viva = false; solta(); clearInterval(tk); calaK(); clearTimeout(tm); ts.forEach(clearTimeout); destranca(); el.removeEventListener('keydown', aoTeclar); document.removeEventListener('visibilitychange', volta); if (J0) { J0.fecha(); J0 = null } };

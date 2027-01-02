@@ -166,10 +166,10 @@
         it.innerHTML = `<div class="anel-i">${circulo()}<button class="nucleo-i" id="comecar"><span><i class="cruz" aria-hidden="true"></i><b>Começar</b><small>Sistema pronto</small></span></button><p class="boas">${EST.nome}</p></div>`;
         el.classList.add('antes'); el.append(it);
         el.querySelector('.holo').inert = true; el.querySelector('.creditos').inert = true;
-        const bc = it.querySelector('#comecar'); requestAnimationFrame(() => bc.focus({ preventScroll: true }));
+        SOM.aquece('comeca'); const bc = it.querySelector('#comecar'); bc.addEventListener('pointerdown', () => SOM.prepara('comeca')); requestAnimationFrame(() => bc.focus({ preventScroll: true }));
         bc.onclick = () => {
           if (it.classList.contains('sai')) return;
-          ss('devo-sis-comecou', '1'); PONTE.musica(); SOM.tocar('abre'); it.classList.add('sai');
+          ss('devo-sis-comecou', '1'); SOM.tocar('comeca'); it.classList.add('sai');
           tm2 = setTimeout(() => { el.classList.remove('antes'); el.querySelector('.holo').inert = false }, SIS.calmo.matches ? 0 : 380);
           tm3 = setTimeout(() => { it.remove(); el.querySelector('.creditos').inert = false; const h = matchMedia('(max-width:760px),(min-width:560px) and (max-height:520px) and (orientation:landscape),(max-width:900px) and (orientation:portrait)').matches ? el.querySelector('.holo') : el.querySelector('.lado-e h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); depoisDeAbrir(1400) }, SIS.calmo.matches ? 200 : 900);
         };

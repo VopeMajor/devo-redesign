@@ -24,6 +24,7 @@
   function poeD(p) { vez++; foto = fotoDe(p); erro = ''; D = LE(p) }
   /* true = mudou alguma coisa. Uma leitura que saiu antes de um pedido não apaga o que o pedido trouxe. */
   async function busca() { const a = foto + erro, v = vez, r = await PONTE.busca('sala'); if (v !== vez) return false; if (r.ok) { if (fotoDe(r.d) === foto) return false; poeD(r.d) } else if (!D) erro = r.erro; return foto + erro !== a }
+  SIS.cedo.jogos = () => { fechada() || busca() };
   const nomeEv = e => e.label || GAMES[e.g].name, conta = L => `<dl class="sa-ct2">${L.map(([a, b, c = '']) => `<div class="${c}"><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
   const board = () => D.geral, boardDe = g => D.boards[g], minhaPos = () => D.eu.pos;
   const MESA = () => IMG('bj-mesa' + (cel.matches ? '-m' : '')), SALA = () => IMG('sala' + (document.documentElement.dataset.tema === 'claro' ? '-c' : '') + (cel.matches ? '-m' : ''));
@@ -48,7 +49,7 @@
       if (fechada()) { const solta = porta('Ainda trancado', 'A Sala de Jogos abre depois que você visitar todos os aplicativos iniciais.', 'trancado'), ve = () => { if (viva && !fechada()) SIS.refaz(true) }; document.addEventListener('ponte', ve); return () => { viva = false; document.removeEventListener('ponte', ve); solta() } }
       if (!D) {
         const solta = erro ? porta('Sem resposta', erro, 'erro', () => { erro = ''; SIS.refaz(true) }) : porta('Um instante', 'Embaralhando…', 'carregando');
-        if (!erro) busca().then(mudou => { if (viva && mudou) SIS.refaz(true) }); return () => { viva = false; solta() };
+        if (!erro) { const era = D; busca().then(mudou => { if (viva && (mudou || !era && D)) SIS.refaz(true) }) } return () => { viva = false; solta() };
       }
       /* um pedido por vez: o botão espera, e a resposta já traz o estado novo */
       async function faz(c, b) {

@@ -10,7 +10,7 @@ import type { EntrarProva, ResponderProva, SubirResposta, TorreEstado, TorresPay
 import { CATEGORIA_RESULTADO_LABEL, POCO_LIXO, type PocoPayload, type PocoResultado } from '@/lib/devo/poco'
 import dynamic from 'next/dynamic'
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ambienteEntra, ambientePreferencia, calaSfx, isMuted, playMusic, preloadMusic, setAmbientePreferencia, setArcadeAmbienceMuffled, setMuted, startArcadeAmbience, stopAmbient, stopArcadeAmbience, stopMusic, subscribeMuted, type AmbientePreferencia } from '@/lib/devo/audio'
+import { ambienteEntra, ambientePreferencia, calaSfx, isMuted, setAmbientePreferencia, setArcadeAmbienceMuffled, setMuted, startArcadeAmbience, stopAmbient, stopArcadeAmbience, subscribeMuted, type AmbientePreferencia } from '@/lib/devo/audio'
 import { promptInstall, requestNotifications, sendTestPush, usePwa } from '@/lib/devo/pwa'
 import { ALL_RARITIES, CARDS, cartaExiste, getCard, getCardArquetipo, getCardMeta, getCardPeso, getCardRadius, getCollections, PESO_TEXTO, RARITY_META, registraCartas, vaiAMesa } from '@/lib/devo/cards'
 import { type CartaCriada, ehCriada } from '@/lib/devo/cartas-criadas'
@@ -468,10 +468,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
   useEffect(() => {
     setAmbiente(ambientePreferencia())
     try {
-      const mudo = localStorage.getItem(SOM) === '0'
-      if (mudo) setMuted(true)
-      // o círculo do Começar ainda vai aparecer: a trilha chega pronta ao toque
-      if (!mudo && sessionStorage.getItem('devo-sis-comecou') !== '1') preloadMusic()
+      if (localStorage.getItem(SOM) === '0') setMuted(true)
     } catch {}
   }, [])
   useEffect(() => {
@@ -843,7 +840,6 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
   noSair.current = state
   const sair = useCallback(() => {
     deSaida = true
-    stopMusic()
     stopAmbient()
     // a capa lê o progresso do servidor: o último salvamento chega antes dela (sem resposta em 3 s, sai assim mesmo)
     void postSave(noSair.current, 3000).then(() => window.location.assign(capa ? '/?capa' : '/'))
@@ -890,12 +886,17 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
   }, [dispatch])
   /* ---- a Sala de Jogos: o painel, as apostas e o registro; o Tempo que o servidor guardou entra no pulso ---- */
   const sala = useRef<{ settings: Record<string, string>; roomId: string | null; pronta: MatchStart | null; premio: Dashboard['claim']; som?: boolean }>({ settings: {}, roomId: null, pronta: null, premio: null })
-  /** O fundo sonoro da Sala: só com a tela aberta, à vista e com o som ligado. */
+  /** O fundo sonoro da Sala: só com a tela aberta, à vista e com o som ligado. Começa depois que ela assenta: ligar o áudio no meio da abertura a travava. */
+  const esperaMusica = useRef(0)
   const musicaDaSala = useCallback(() => {
-    if (sala.current.som && !document.hidden && !isMuted() && ambientePreferencia() !== 'desligado') {
+    window.clearTimeout(esperaMusica.current)
+    const pode = () => sala.current.som && !document.hidden && !isMuted() && ambientePreferencia() !== 'desligado'
+    if (!pode()) return stopArcadeAmbience()
+    esperaMusica.current = window.setTimeout(() => {
+      if (!pode()) return
       startArcadeAmbience()
       if (partidaRef.current) setArcadeAmbienceMuffled(true)
-    } else stopArcadeAmbience()
+    }, 1100)
   }, [])
   useEffect(() => {
     document.addEventListener('visibilitychange', musicaDaSala)
@@ -903,6 +904,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
     return () => {
       document.removeEventListener('visibilitychange', musicaDaSala)
       solta()
+      window.clearTimeout(esperaMusica.current)
       stopArcadeAmbience()
     }
   }, [musicaDaSala])
@@ -1715,7 +1717,6 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
         } catch {}
       },
       // a trilha do Começar: uma vez, do início, no gesto de quem abre o Sistema
-      musica: () => playMusic(),
       ambiente: (v: AmbientePreferencia) => {
         setAmbientePreferencia(v, false)
         setAmbiente(v)
@@ -1796,7 +1797,6 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
   }, [])
   useEffect(() => {
     if (!fora) return
-    stopMusic()
     stopAmbient()
   }, [fora])
   const entrarDeNovo = useCallback(() => window.location.assign('/'), [])

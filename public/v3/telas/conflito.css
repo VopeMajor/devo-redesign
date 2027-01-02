@@ -158,7 +158,7 @@ html[data-tema="claro"] :is(.t-conflito[data-lado="ordem"],.cf-veu.ordem){--ld:#
   .cf-seg3{gap:6px;margin-bottom:8px}.cf-seg3 button{font-size:14px}.cf-pe{padding:6px 6px 0 26px;gap:8px}.cf-pe small{font-size:13px}.t-conflito .cf-pe .bt{width:142px;font-size:14px;padding:0 4px}.cf-pips img{width:26px;height:26px}
   .cf-dlg{--osc:62px;padding:24px 20px 22px}.cf-dlg h2{font-size:23px}.cf-dlg>p{font-size:15.5px}.cf-dlg .cf-bts{padding:0 4px;margin-top:16px}.cf-veu .bt{font-size:14px;letter-spacing:.02em}.cf-obj{width:140px;height:140px}.cf-obj img{width:126px;height:126px}
   .cf-noite{background:linear-gradient(rgba(7,7,9,.75),#070709 40% 52%,rgba(7,7,9,.8))}.carimba .cf-noite{opacity:.94}[data-cam] .cf-carimbo{left:50%;top:62%;width:100%}.cf-carimbo img{width:170px;height:170px}.cf-carimbo b{font-size:32px}
-  body:has(.t-conflito) .toasts{top:auto;bottom:calc(min(484px,74vh - 46px) + 92px + env(safe-area-inset-bottom))}
+  body[data-tela="conflito"] .toasts{top:auto;bottom:calc(min(484px,74vh - 46px) + 92px + env(safe-area-inset-bottom))}
 }
 @media (max-width:430px){.cf-saldo small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @media (max-width:380px){.t-conflito .bt{letter-spacing:0}.cf-lg{display:none}.cf-cenab span{text-transform:capitalize}.cf-placar{column-gap:2px}.cf-placar small{font-size:13px}}
@@ -189,7 +189,7 @@ html[data-tema="claro"] :is(.t-conflito[data-lado="ordem"],.cf-veu.ordem){--ld:#
   .cf-pn:has(.cf-placar,.cf-loja){overflow:hidden auto;padding-right:8px}[data-aba="marcos"] .cf-pn:has(.cf-placar){grid-template-rows:auto auto}.cf-det{min-height:max-content}.cf-prz{margin:4px 0 2px}.cf-loja{flex:none;grid-template-rows:repeat(2,84px)}
   .cf-tit h2,.t-conflito .cf-abre,.cf-pips{display:none}.cf-tx .lt-c{font-size:14.5px;line-height:1.45}
 }
-@media (min-width:761px){body:has(.t-conflito) .toasts{top:calc(var(--barra) + 20px)}html[data-tema="claro"] .cf-tit{top:10px}}
+@media (min-width:761px){body[data-tela="conflito"] .toasts{top:calc(var(--barra) + 20px)}html[data-tema="claro"] .cf-tit{top:10px}}
 @media (prefers-reduced-motion:reduce){.cf-cena *,.cf-mesa *,.cf-dlg *,.cf-carimbo *{animation:none!important;transition:none!important}.cf-racha img{transform:translateX(var(--x)) rotate(var(--r))}.t-conflito,.t-conflito *::before,.t-conflito *::after{animation:none!important;transition:none!important}}
 html.foto :is(.cf-cena,.cf-mesa,.cf-dlg) *{transition:none!important}
 /* na escolha do celular o cenário sobe: o alto escurece para o título e o prazo se lerem */

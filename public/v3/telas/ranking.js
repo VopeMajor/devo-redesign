@@ -18,6 +18,8 @@
   const HUD = `<svg class="rk-hud" viewBox="0 0 800 800" fill="none" aria-hidden="true"><circle cx="400" cy="400" r="386" stroke="var(--fio)" opacity=".25"/><circle class="gira" cx="400" cy="400" r="378" stroke="var(--fio)" stroke-width="3" stroke-dasharray="2 10" opacity=".4"/><g id="rkAn"></g><g class="gira v"><circle cx="400" cy="400" r="300" stroke="var(--fio)" stroke-dasharray="90 30 10 30" opacity=".35"/></g>${[0, 60, 120, 180, 240, 300].map(a => `<path d="M400 100l-7-12h14z" transform="rotate(${a} 400 400)" fill="var(--fio)" opacity=".7"/>`).join('')}<circle cx="400" cy="400" r="250" stroke="var(--fio)" opacity=".18"/></svg>`;
   const cats = `<div class="rk-ab" role="group" aria-label="Categorias">${CAT.map(c => `<button type="button" data-c="${c.id}" aria-label="${c.curto}: ${c.nome}"><i class="bola">${IC[c.id]}</i><span>${c.curto}</span></button>`).join('')}</div>`;
 
+  let ULT = null;   // o que veio da última vez: voltar à tela não espera (ela abre com isso e relê por trás)
+  SIS.cedo.ranking = () => { PONTE.busca('ranking') };
   SIS.telas.ranking = {
     montar(el) {
       let viva = true, fora = null, te = 0;
@@ -31,13 +33,13 @@
         else fora = tela(el, r.d, abre);
         if (foco) { const h = el.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } }
       };
-      abre(); return () => { viva = false; clearTimeout(te); fora && fora() };
+      if (ULT && Date.now() - ULT.em < 6e5) { fora = tela(el, { ...ULT.d, agora: ULT.d.agora + Date.now() - ULT.em }, abre, true) } else abre(); return () => { viva = false; clearTimeout(te); fora && fora() };
     }
   };
-  function tela(el, D, deNovo) {
+  function tela(el, D, deNovo, velha) {
       const ts = []; let viva = true, C = CAT[0], ini = 0, porPag = 6, tP = 0, fim = false, lido = Date.now(), lendo = false, perdeu = false, brilha = false;
       const TEMP = 'Temporada ' + romano(D.temporada.numero); { const a = document.querySelector('#tituloN'); if (a) a.textContent = TEMP }
-      let off = D.agora - Date.now(), memo = {}; const agora = () => Date.now() + off, { comeca: INI, acaba: FIM } = D.temporada, corridos = Math.round((FIM - INI) / 864e5), DIAS = corridos > 70 ? Math.ceil(corridos / 7) : corridos;   // temporada longa: um traço por semana
+      ULT = { d: D, em: Date.now() }; let off = D.agora - Date.now(), memo = {}; const agora = () => Date.now() + off, { comeca: INI, acaba: FIM } = D.temporada, corridos = Math.round((FIM - INI) / 864e5), DIAS = corridos > 70 ? Math.ceil(corridos / 7) : corridos;   // temporada longa: um traço por semana
       const resta = () => falta(FIM - agora()), passou = () => Math.min(1, Math.max(0, (agora() - INI) / (FIM - INI)));
       /* uma linha por pessoa, na ordem do servidor */
       const ficha = (pid, pos, v) => { const p = D.pessoas[pid]; return { pid, pos, v, nome: p.nome, eu: p.eu, foto: p.foto ? `/api/arcade?view=avatar&pid=${pid}&v=${p.foto}` : null } };
@@ -104,11 +106,11 @@
       async function renova() {
         if (lendo) return; if (aberto()) { perdeu = true; return } lendo = true; const r = await PONTE.busca('ranking'); lendo = false; if (!viva) return; lido = Date.now(); if (!r.ok) return;
         if (!r.d.temporada || r.d.temporada.numero !== D.temporada.numero || r.d.temporada.acaba !== FIM) return deNovo(el.contains(document.activeElement)); if (aberto()) { perdeu = true; return }
-        const antes = JSON.stringify([D.listas, D.pessoas, D.temporada]), eraFim = fim; D = r.d; off = D.agora - Date.now(); memo = {}; fim = acabou(); if (JSON.stringify([D.listas, D.pessoas, D.temporada]) === antes && fim === eraFim) return;
+        const antes = JSON.stringify([D.listas, D.pessoas, D.temporada]), eraFim = fim; D = r.d; ULT = { d: D, em: Date.now() }; off = D.agora - Date.now(); memo = {}; fim = acabou(); if (JSON.stringify([D.listas, D.pessoas, D.temporada]) === antes && fim === eraFim) return;
         el.classList.toggle('fim', fim); relogio(); podio(fim !== eraFim ? 'volta' : 0); placa(); pagina(); if (fim && !eraFim) fala('A temporada terminou.');
       }
       let min = resta(); const bate = () => { if (document.hidden) return; const f = acabou(), m = resta(); if (m !== min) { min = m; relogio() } if (f !== fim || D.proxima && agora() >= D.proxima) { if (Date.now() - lido > 1e4) renova() } else if (perdeu && !aberto() || Date.now() - lido > 18e4) { perdeu = false; renova() } };
-      const tk = setInterval(bate, 5000); document.addEventListener('visibilitychange', bate);
+      const tk = setInterval(bate, 5000); document.addEventListener('visibilitychange', bate); if (velha) renova();
       return () => { viva = false; clearInterval(tk); ts.forEach(clearTimeout); ro.disconnect(); PG.solta(); document.removeEventListener('visibilitychange', bate) };
   }
 })();

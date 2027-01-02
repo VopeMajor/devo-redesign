@@ -441,6 +441,7 @@ ${p ? `<p class="of-tx">Custa <b>${CASA.fmt(p.minutos)}</b> do seu Tempo. A chan
     let h0 = 0; const ro = new ResizeObserver(() => { if (Math.abs(U.clientHeight - h0) > 4) { h0 = U.clientHeight; pinta() } }); ro.observe(P); pinta(); return () => ro.disconnect();
   };
 
+  SIS.cedo.oficina = () => { CASA.velha && CASA.carrega() };
   SIS.telas.oficina = { montar: el => montar(el) };
   window.OFICINA = {
     pedido: () => pede,

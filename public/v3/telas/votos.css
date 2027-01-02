@@ -105,7 +105,7 @@ html[data-tema="claro"] :where(.t-votos) .slots b.ok{background:linear-gradient(
 :where(.t-votos) .estado.pend i,:where(.t-votos) .grupo p i{position:relative;width:9px;height:9px;flex:none;transform:rotate(45deg);background:var(--carmim)}
 :where(.t-votos) .estado.pend i::after,:where(.t-votos) .grupo p i::after{content:"";position:absolute;inset:-1px;border:2px solid var(--carmim);animation:pulsa 1.6s var(--ease) infinite}
 @keyframes pulsa{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(2.6)}}
-body:has(.dv-veu) :where(.t-votos) .estado.pend i::after,body:has(.dv-veu) :where(.t-votos) .grupo p i::after{animation-play-state:paused}
+.h-votos body :where(.t-votos) .estado.pend i::after,.h-votos body :where(.t-votos) .grupo p i::after{animation-play-state:paused}
 :where(.t-votos) .estado.caixa{align-items:flex-start;padding:12px 14px;border:1px solid var(--vidro-borda);background:var(--vidro2)}
 :where(.t-votos) .estado.caixa i{margin-top:5px}
 :where(.t-votos) .grupo{margin-top:16px;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--vidro-borda);background:var(--vidro2)}

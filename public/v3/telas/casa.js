@@ -167,6 +167,7 @@
   // o andar dos quartos abre depois da primeira fabricação: quem sabe é o servidor (null = ainda perguntando)
   let preso = null; const FALA = '[Ainda não é uma boa ideia entrar aqui.]', MOTIVO = 'O andar dos quartos abre depois da sua primeira fabricação na mesa.';
   const TRANCA = '<g class="tranca" aria-hidden="true" transform="translate(-75 -5)"><path d="M371 148v-5a6 6 0 0 1 12 0v5" fill="none" stroke="var(--ouro)" stroke-width="2"/><path d="M367 148h20v11l-10 6-10-6z" fill="var(--fundo0)" stroke="var(--ouro)" stroke-width="1.5"/><path d="M377 152v5" stroke="var(--ouro)" stroke-width="2"/></g>';
+  SIS.cedo.casa = () => { CASA.velha && CASA.carrega(); PONTE.d.travas.casa || PONTE.busca('mapa') };
   SIS.telas.casa = {
     assina: () => JSON.stringify([PONTE.d.galo, !!PONTE.d.travas.casa]),
     montar(el) {

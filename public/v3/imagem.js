@@ -37,3 +37,10 @@ window.IMAGEM = (() => {
   }
   return { abre, pega };
 })();
+/* Imagem da tela que não chegou (sinal fraco, leitura da memória do navegador que falhou): tenta mais três vezes, cada vez mais devagar,
+   e até lá o lugar fica vazio, sem o desenho de imagem quebrada. Quem já troca a imagem por conta própria continua mandando. */
+document.addEventListener('error', e => {
+  const i = e.target; if (!i || i.tagName !== 'IMG') return; const s = i.getAttribute('src'); if (!s || /^(data|blob):/.test(s)) return;
+  const n = i._vez = i._foi === s ? (i._vez || 0) + 1 : 0; i._foi = s; i.style.visibility = 'hidden'; if (n < 3) setTimeout(() => { if (i.isConnected && i.getAttribute('src') === s) i.src = s }, [400, 2500, 9000][n]);
+}, true);
+document.addEventListener('load', e => { const i = e.target; if (i && i._foi) { i._foi = ''; i.style.visibility = '' } }, true);

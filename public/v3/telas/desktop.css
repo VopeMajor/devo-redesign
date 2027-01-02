@@ -17,7 +17,7 @@
   .menu a{transition:opacity .25s var(--ease),visibility .25s}
   body.sem-menu .menu .dk-tudo{pointer-events:auto}
   body.sem-menu .menu .dk-tudo .rot{left:50%;top:calc(100% + 13px);translate:-50% 0;width:66px;padding:0;white-space:normal;text-align:center;font-size:12px;font-weight:600;letter-spacing:0;line-height:1.2;text-transform:none;color:var(--texto);background:none;border:0;clip-path:none;opacity:1;transform:none}
-  body.sem-menu:has(.t-inicio.antes) .dk-tudo{visibility:hidden}
+  .h-antes.h-antes body.sem-menu .dk-tudo{visibility:hidden}
 }
 @media (min-width:761px) and (max-height:700px){.menu{gap:10px}.menu .bola{width:44px;height:44px}.dk-tudo{margin-top:2px}}
 @media (min-width:761px) and (max-width:900px) and (orientation:portrait){body.sem-menu .menu{display:none}}
@@ -85,9 +85,9 @@ html[data-tema="claro"] .dk-c em{box-shadow:0 0 0 2px #fff}
   .dk-js{display:block;position:fixed;inset:0;z-index:25;pointer-events:none}
   .dk-d:not([hidden]){display:flex}
 }
-body:has(.ce-veu,.xz,.bq,.bf,.jo-part,.jo-virada,.t-inicio.antes) :is(.dk-js,.dk-d){display:none}
+.h-jogo.h-jogo body :is(.dk-js,.dk-d){display:none}
 /* na fila da Sala de Jogos elas saem de cena devagar */
-.dk-js,.dk-d{transition:opacity .22s var(--ease),visibility .22s}body:has(.jo-fila) :is(.dk-js,.dk-d){opacity:0;visibility:hidden}
+.dk-js,.dk-d{transition:opacity .22s var(--ease),visibility .22s}.h-fila body :is(.dk-js,.dk-d){opacity:0;visibility:hidden}
 .dk-w{position:absolute;pointer-events:auto;display:flex;flex-direction:column;background:var(--fundo2);box-shadow:0 0 0 1px #95918a,0 18px 44px rgba(4,4,5,.6)}
 .dk-w[hidden]{display:none}
 .dk-w.na-frente{box-shadow:0 0 0 1px #e0dfdd,0 0 0 4px rgba(24,24,28,.9),0 0 0 5px #9e9b95,0 24px 60px rgba(4,4,5,.75)}

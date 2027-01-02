@@ -572,7 +572,7 @@ html:not([data-tema="claro"]) .t-torres .tinge[data-t="campanha"]{background:lin
   .ceu-torres .ceu-g{-webkit-mask-position:calc((100vw - 1920 * var(--u)) * var(--px) + 44px) 6px;mask-position:calc((100vw - 1920 * var(--u)) * var(--px) + 44px) 6px}.ceu-torres .lua-g{translate:44px 6px}
 }
 /* celular: o céu gravado é do mapa; nas outras abas ele sai (sobrava uma fatia da lua atrás da janela) */
-@media (max-width:760px){.ceu-torres{transition:opacity .25s ease}body:has(.t-torres:not(.trancado) .mapa[inert]) .ceu-torres{opacity:0}}
+@media (max-width:760px){.ceu-torres{transition:opacity .25s ease}.h-mapa.h-mapa.h-mapa.h-mapa body .ceu-torres{opacity:0}}
 .t-torres .rec:focus-visible{outline:2px solid var(--fio);outline-offset:-4px}
 
 /* ---------- frascos de essência (no lugar do cristal) ---------- */

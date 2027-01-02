@@ -566,7 +566,7 @@ export function startArcadeAmbience() {
         crackle.stop()
         bus.disconnect()
       }, 1300)
-      if (!musicPlaying) setAmbientDucked(false)
+      setAmbientDucked(false)
     },
   }
 }
@@ -649,7 +649,7 @@ export function startChessAmbience() {
         pad.forEach((o) => o.stop())
         bus.disconnect()
       }, 1100)
-      if (!musicPlaying) setAmbientDucked(false)
+      setAmbientDucked(false)
     },
   }
 }
@@ -889,7 +889,7 @@ export function setPrologueMusic(track: PrologueTrack | null) {
     pro = null
   }
   if (!track) {
-    setAmbientDucked(musicPlaying)
+    setAmbientDucked(false)
     return
   }
   const cfg = PRO_TRACKS[track]
@@ -909,251 +909,34 @@ export function setPrologueMusic(track: PrologueTrack | null) {
   setAmbientDucked(true)
 }
 
-function synthIntroSting() {
-  playSfx('whoosh')
-  tone(73.4, 3.5, { gain: 0.12, type: 'sawtooth', attack: 0.3, delay: 0.4 })
-  tone(77.8, 3.5, { gain: 0.1, type: 'sawtooth', attack: 0.3, delay: 0.4 })
-  tone(587.3, 3, { gain: 0.03, attack: 0.5, delay: 0.9 })
+/** O som do Começar: curto, toca uma vez antes de entrar no Sistema, sem música. Trocou o som: arquivo com nome novo (o antigo fica guardado nos aparelhos). */
+const INICIO = '/v3/sons/comeca-1.m4a'
+let inicio: HTMLAudioElement | null = null
+
+export function preloadStart() {
+  if (typeof window === 'undefined' || inicio) return
+  inicio = new Audio()
+  inicio.preload = 'auto'
+  inicio.src = INICIO
 }
 
-/** Trilha principal fornecida pelo usuário (YouTube). */
-export const MUSIC_VIDEO_ID = 'GI_CiC3FB08'
-const MUSIC_VOLUME = 70
-
-type YTPlayer = {
-  playVideo: () => void
-  pauseVideo: () => void
-  seekTo: (seconds: number, allowSeekAhead: boolean) => void
-  mute: () => void
-  unMute: () => void
-  setVolume: (v: number) => void
-  getVolume: () => number
-}
-type YTNamespace = {
-  Player: new (
-    el: HTMLElement,
-    opts: {
-      videoId: string
-      width?: number
-      height?: number
-      playerVars?: Record<string, string | number>
-      events?: { onReady?: () => void; onError?: () => void; onStateChange?: (e: { data: number }) => void }
-    },
-  ) => YTPlayer
-}
-
-let ytPlayer: YTPlayer | null = null
-let ytReady = false
-let ytFailed = false
-let musicWanted = false
-let musicPlaying = false
-let musicFade: number | null = null
-/** Quando a trilha foi pedida (gesto). Se o player só fica pronto bem depois, a trilha não começa atrasada e alta. */
-let musicAskedAt = 0
-const MUSIC_LATE_MS = 2500
-
-/* A barra de notificações do aparelho mostra o título do que está tocando. A trilha vem de um vídeo, então apareceria o
-   título do vídeo. O navegador dá preferência à página principal quando ela também toca algo: uma faixa em silêncio,
-   ligada junto com a trilha, faz a barra mostrar só "DEVO" (e os botões dela mandam na trilha). */
-let selo: HTMLAudioElement | null = null
-
-function faixaMuda() {
-  const taxa = 8000
-  const n = taxa * 8 // abaixo de 5 s o aparelho trata como efeito, não como música
-  const b = new DataView(new ArrayBuffer(44 + n))
-  const txt = (p: number, s: string) => [...s].forEach((ch, i) => b.setUint8(p + i, ch.charCodeAt(0)))
-  txt(0, 'RIFF')
-  b.setUint32(4, 36 + n, true)
-  txt(8, 'WAVEfmt ')
-  b.setUint32(16, 16, true)
-  b.setUint16(20, 1, true)
-  b.setUint16(22, 1, true)
-  b.setUint32(24, taxa, true)
-  b.setUint32(28, taxa, true)
-  b.setUint16(32, 1, true)
-  b.setUint16(34, 8, true)
-  txt(36, 'data')
-  b.setUint32(40, n, true)
-  new Uint8Array(b.buffer, 44).fill(128)
-  return URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' }))
-}
-
-function seloLiga() {
-  if (typeof navigator === 'undefined' || !('mediaSession' in navigator) || muted) return
-  try {
-    if (!selo) {
-      selo = new Audio(faixaMuda())
-      selo.loop = true
-    }
-    const ms = navigator.mediaSession
-    ms.metadata = new MediaMetadata({
-      title: 'DEVO',
-      artwork: [
-        { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-        { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-      ],
-    })
-    ms.setActionHandler('pause', () => {
-      ytPlayer?.pauseVideo()
-      selo?.pause()
-      ms.playbackState = 'paused'
-    })
-    ms.setActionHandler('play', () => {
-      if (!musicPlaying) return
-      void selo?.play().catch(() => {})
-      ytPlayer?.playVideo()
-      ms.playbackState = 'playing'
-    })
-    ms.playbackState = 'playing'
-    void selo.play().catch(() => {})
-  } catch {
-    // aparelho sem suporte: a trilha toca do mesmo jeito
-  }
-}
-
-/** Chamar depois de parar a trilha: a faixa fica pausada (não some), senão a barra voltaria para o vídeo. */
-function seloDesliga() {
-  if (!selo) return
-  selo.pause()
-  navigator.mediaSession.playbackState = 'none'
-}
-
-export function preloadMusic() {
-  if (typeof window === 'undefined' || document.getElementById('devo-yt-host')) return
-  const host = document.createElement('div')
-  host.id = 'devo-yt-host'
-  host.setAttribute('aria-hidden', 'true')
-  Object.assign(host.style, {
-    position: 'fixed',
-    width: '200px',
-    height: '200px',
-    left: '-400px',
-    bottom: '0',
-    opacity: '0',
-    pointerEvents: 'none',
-  })
-  const mount = document.createElement('div')
-  host.appendChild(mount)
-  document.body.appendChild(host)
-
-  const w = window as unknown as { YT?: YTNamespace; onYouTubeIframeAPIReady?: () => void }
-  const create = () => {
-    if (!w.YT) return
-    ytPlayer = new w.YT.Player(mount, {
-      videoId: MUSIC_VIDEO_ID,
-      width: 200,
-      height: 200,
-      playerVars: { autoplay: 0, controls: 0, playsinline: 1, disablekb: 1, rel: 0 },
-      events: {
-        onStateChange: (e) => {
-          if (e.data === 0) {
-            musicPlaying = false
-            musicWanted = false
-            setAmbientDucked(false)
-            seloDesliga()
-          }
-        },
-        onReady: () => {
-          ytReady = true
-          ytPlayer?.setVolume(MUSIC_VOLUME)
-          if (muted) ytPlayer?.mute()
-          if (musicWanted && Date.now() - musicAskedAt <= MUSIC_LATE_MS) startPlayer()
-          else {
-            musicWanted = false
-            seloDesliga()
-          }
-        },
-        onError: () => {
-          ytFailed = true
-          seloDesliga()
-          if (musicWanted && !muted) synthIntroSting()
-        },
-      },
-    })
-  }
-  if (w.YT?.Player) {
-    create()
-    return
-  }
-  const prev = w.onYouTubeIframeAPIReady
-  w.onYouTubeIframeAPIReady = () => {
-    prev?.()
-    create()
-  }
-  const script = document.createElement('script')
-  script.src = 'https://www.youtube.com/iframe_api'
-  script.async = true
-  script.onerror = () => {
-    ytFailed = true
-    seloDesliga()
-  }
-  document.head.appendChild(script)
-}
-
-function startPlayer() {
-  if (!ytPlayer) return
-  if (musicFade) window.clearInterval(musicFade)
-  if (muted) ytPlayer.mute()
-  else ytPlayer.unMute()
-  ytPlayer.seekTo(0, true)
-  // entra em rampa (nunca no volume cheio de uma vez)
-  let vol = 0
-  ytPlayer.setVolume(0)
-  ytPlayer.playVideo()
-  musicFade = window.setInterval(() => {
-    vol = Math.min(MUSIC_VOLUME, vol + 5)
-    ytPlayer?.setVolume(vol)
-    if (vol >= MUSIC_VOLUME && musicFade) {
-      window.clearInterval(musicFade)
-      musicFade = null
-    }
-  }, 80)
-  musicPlaying = true
-  setAmbientDucked(true)
-}
-
-/** Toca a trilha uma única vez, do início, a cada COMEÇAR/CONTINUAR. Chamar dentro de um gesto do usuário. */
-export function playMusic() {
+/** Chamar dentro de um gesto do usuário. */
+export function playStart() {
   ensure()
-  musicWanted = true
-  musicAskedAt = Date.now()
-  if (!ytFailed) seloLiga() // antes do vídeo e dentro do gesto
-  if (ytReady) startPlayer()
-  else if (ytFailed && !muted) synthIntroSting()
-  else preloadMusic()
-}
-
-export function stopMusic() {
-  musicWanted = false
-  if (!ytPlayer || !musicPlaying) {
-    if (!musicFade) seloDesliga() // saiu antes de a trilha começar
-    return
-  }
-  musicPlaying = false
-  setAmbientDucked(false)
-  let vol = MUSIC_VOLUME
-  if (musicFade) window.clearInterval(musicFade)
-  musicFade = window.setInterval(() => {
-    vol -= 6
-    if (vol <= 0) {
-      if (musicFade) window.clearInterval(musicFade)
-      musicFade = null
-      ytPlayer?.pauseVideo()
-      seloDesliga()
-      return
-    }
-    ytPlayer?.setVolume(vol)
-  }, 60)
+  if (muted) return
+  preloadStart()
+  if (!inicio) return
+  inicio.currentTime = 0
+  inicio.volume = 0.7
+  inicio.play().catch((e: unknown) => {
+    if ((e as { name?: string })?.name !== 'AbortError' && !muted) playSfx('whoosh')
+  })
 }
 
 export function setMuted(next: boolean) {
   muted = next
   if (master && ctx) master.gain.setTargetAtTime(next ? 0 : 0.8, ctx.currentTime, 0.05)
-  if (ytPlayer && ytReady) {
-    if (!next && musicPlaying) seloLiga()
-    if (next) ytPlayer.mute()
-    else ytPlayer.unMute()
-  }
+  if (next) inicio?.pause()
   listeners.forEach((l) => l())
 }
 

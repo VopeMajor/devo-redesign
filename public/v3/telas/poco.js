@@ -39,6 +39,7 @@
   const PARADO = { centro: .5, janela: .26, periodo: 1900, fase: .12 };
 
   let guardado = null;   // os toques da manivela, até o servidor confirmar: rede ruim ou sair da tela não custam os acertos
+  SIS.cedo.poco = () => { PONTE.busca('poco') };
   SIS.telas.poco = {
     assina: () => 'poco',
     montar(el) {
