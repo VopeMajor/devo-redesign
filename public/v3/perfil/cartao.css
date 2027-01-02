@@ -224,3 +224,5 @@
 }
 @media (max-width:760px) and (min-height:701px){.cv{height:188px}}
 @media (max-width:760px) and (max-height:700px){.cl[data-tipo="baloes"] .gr{grid-template-rows:repeat(3,58px)}}
+/* a prova do balão tem o mesmo fundo da conversa */
+.cv{background:#121113 url(../telas/chat/fundo-e-h.webp) 50% 70%/cover}html.claro .cv{background:#eceae4 url(../telas/chat/fundo-c-h.webp) 50% 70%/cover}
