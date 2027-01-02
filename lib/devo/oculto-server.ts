@@ -3,6 +3,7 @@ import { randomInt } from 'node:crypto'
 import { pool } from '@/lib/db'
 import { drainTime } from './arcade/server'
 import { RecordError } from './errors'
+import { getRetorno } from './cerise-server'
 import { type Queryable, run, txAs } from './fundacao-db'
 import { creditMinutes } from './inventario-server'
 import { OCULTO_PERDE_H, OCULTO_SANGUE_DIAS, OCULTO_SOBRA_MIN, type OcultoEstado, type OcultoParada, type Sangue } from './oculto'
@@ -16,7 +17,7 @@ import { hasUnlock } from './progresso-server'
 
 const NPC = 'caminho-oculto'
 type Fim = { chave: string; como: 'morte' | 'fuga'; perdeu: number }
-type Detalhe = { visto?: boolean; berco?: boolean; livro?: boolean; mao?: boolean; morteEm?: number; travessia?: string; ponto?: string; fim?: Fim }
+type Detalhe = { visto?: boolean; berco?: boolean; livro?: boolean; mao?: boolean; morteEm?: number; fugaEm?: number; travessia?: string; ponto?: string; fim?: Fim }
 
 const chaveDe = (v: unknown) => {
   if (typeof v !== 'string' || !/^[A-Za-z0-9_-]{6,64}$/.test(v)) throw new RecordError('Travessia inválida.')
@@ -63,6 +64,8 @@ export async function entraOculto(playerId: string, input: { idem?: unknown; viu
     await trava(c, playerId)
     await podeEntrar(playerId, c)
     const d = await le(playerId, c)
+    // depois de escapar: fechada, com a cena da calçada por vir, ou livre (e aí não há mais do que correr)
+    if (!d.travessia && (await getRetorno(playerId, c)).fase) throw new RecordError('Visitar a Catedral agora não parece ser uma boa ideia.', 409)
     // uma travessia deixada no meio não se troca por outra: a tela retoma a que está aberta
     if (d.ponto && d.travessia && d.travessia !== chave) return { oculto: estado(d) }
     // a cena da vela só conta como vista quando a passagem abriu de verdade
@@ -113,7 +116,7 @@ export async function fimOculto(playerId: string, input: { idem?: unknown; como?
       if (perdeu) await creditMinutes(playerId, -perdeu, c)
     }
     const fim: Fim = { chave, como, perdeu }
-    const novo: Detalhe = { ...d, travessia: undefined, ponto: undefined, fim, ...(como === 'fuga' ? { berco: true } : { morteEm: Date.now(), mao: true }) }
+    const novo: Detalhe = { ...d, travessia: undefined, ponto: undefined, fim, ...(como === 'fuga' ? { berco: true, ...(d.berco ? {} : { fugaEm: Date.now() }) } : { morteEm: Date.now(), mao: true }) }
     await guarda(c, playerId, novo)
     return { fim, repetida: false, d: novo }
   })

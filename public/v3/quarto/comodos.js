@@ -134,7 +134,7 @@
     let ESTRELAS = [];
     const hora = () => { const d = new Date(); return `O relógio da lareira marca ${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}.` };
     C.sala = {
-      k: 'Térreo', n: 'A sala', titulo: 'A sala', foco: (VW, VH, ES) => TREVOR.foco(VW, VH, ES),
+      k: 'Térreo', n: 'A sala', titulo: 'A sala', foco: (VW, VH, ES) => TREVOR.foco(VW, VH, ES), ajusta: O => RETORNO.ajusta(O),
       rotulo: 'A sala, no térreo. Ande com as setas ou WASD; E examina o que estiver perto.',
       nada: 'Nada para examinar aqui. Chegue perto da lareira, da janela, do xadrez, da porta, da escada ou da passagem.',
       img: '/v3/quarto/img/sala-3.webp',   // sem poltrona: ela só existe para quem compra a de veludo (dono, 27/12)
@@ -174,7 +174,7 @@
       limpo: () => ALCAPAO.correndo,
       // o fogo: um clarão quente que respira na boca da lareira e no chão à frente
       atras(g, t, vivo) {
-        CEU.casa.pinta(g); OCULTO.sangue(g, 'sala'); ALCAPAO.chao(g); QUEDA.fogo(g, t, vivo); const L = QUEDA.luz();
+        CEU.casa.pinta(g); OCULTO.sangue(g, 'sala'); RETORNO.envelope(g, t, vivo); ALCAPAO.chao(g); QUEDA.fogo(g, t, vivo); const L = QUEDA.luz();
         const n = vivo ? (Math.sin(t / 210) + Math.sin(t / 133 + 1) * .7 + Math.sin(t / 71) * .3) / 2 : 0;
         g.globalCompositeOperation = 'lighter';
         const gr = g.createRadialGradient(240, 186, 0, 240, 186, 70); gr.addColorStop(0, `rgba(255,130,40,${((.13 + n * .04) * L).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,100,30,0)');

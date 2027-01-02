@@ -20,6 +20,7 @@ import {
   PRECES,
   type RitualResultado,
 } from './catedral'
+import { getRetorno } from './cerise-server'
 import { RecordError } from './errors'
 import { type Queryable, run, txAs } from './fundacao-db'
 import { consumeItem, creditMinutes, grantItem } from './inventario-server'
@@ -77,7 +78,7 @@ export async function fragmentoEscondido(playerId: string) {
 
 export async function getCatedral(playerId: string): Promise<CatedralPayload> {
   if (!(await hasUnlock(playerId, 'galo_casa'))) return { liberado: false, motivo: MOTIVO_TRANCADO }
-  const [ator, foi, inv, prece, [r], [k], pegou, oculto] = await Promise.all([
+  const [ator, foi, inv, prece, [r], [k], pegou, oculto, retorno] = await Promise.all([
     requireActor(playerId),
     descoberta(playerId),
     oferendas(playerId),
@@ -89,6 +90,7 @@ export async function getCatedral(playerId: string): Promise<CatedralPayload> {
     run<{ n: number }>(pool, 'SELECT 1 AS n FROM karma_log WHERE idem_key = $1', [`catedral:caos:${playerId}`]),
     jaPegou(playerId),
     getOculto(playerId),
+    getRetorno(playerId),
   ])
   return {
     liberado: true,
@@ -98,6 +100,7 @@ export async function getCatedral(playerId: string): Promise<CatedralPayload> {
     oferendas: inv,
     fragmento: foi && !pegou,
     oculto,
+    retorno,
     equipe: seesAllSystems(ator.cargo),
     prece,
     ritual: r ? { oferenda: r.oferenda, resultado: r.resultado, chave: r.idem_key.slice(r.idem_key.lastIndexOf(':') + 1) } : null,

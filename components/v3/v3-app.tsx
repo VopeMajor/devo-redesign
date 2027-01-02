@@ -34,6 +34,7 @@ import { GAMES, PATENTES } from '@/lib/devo/arcade/games'
 import { markStartReceived } from '@/components/devo/arcade/use-room'
 import type { CasaMapaPayload } from '@/lib/devo/casa-aparencia'
 import type { CatedralPayload } from '@/lib/devo/catedral'
+import type { RetornoEstado } from '@/lib/devo/cerise'
 import type { CorpChat, CorpPayload } from '@/lib/devo/corporacoes'
 import type { SalaoAvaliacao, SalaoPayload } from '@/lib/devo/salao'
 import { type Boneco, bonecoInicial, ESPELHO_MINUTOS } from '@/lib/devo/casa-boneco'
@@ -378,7 +379,7 @@ const BUSCAS: Record<string, () => Promise<unknown>> = {
   mapa: async () => {
     const m = await pede<CasaMapaPayload>('/api/casa/mapa')
     if (!m.liberado) return m
-    return { liberado: true, ap: m.boneco ?? bonecoInicial(m.aparencia, null), novo: !m.boneco && !m.aparencia, espelhoUsado: m.espelhoUsado, custo: ESPELHO_MINUTOS, reserva: m.reserva, pecas: m.pecas ?? [], lareira: m.lareira, sangue: m.sangue, trevor: m.trevor, etapa: m.equipe ? 3 : m.etapa, visita: m.simon?.resultado === 'atendeu' ? null : ('simon' as const), timeDeltaMs: m.timeDeltaMs }
+    return { liberado: true, ap: m.boneco ?? bonecoInicial(m.aparencia, null), novo: !m.boneco && !m.aparencia, espelhoUsado: m.espelhoUsado, custo: ESPELHO_MINUTOS, reserva: m.reserva, pecas: m.pecas ?? [], lareira: m.lareira, sangue: m.sangue, trevor: m.trevor, retorno: m.retorno, etapa: m.equipe ? 3 : m.etapa, visita: m.simon?.resultado === 'atendeu' ? null : ('simon' as const), timeDeltaMs: m.timeDeltaMs }
   },
   catedral: () => pede<CatedralPayload>('/api/catedral'),
   corporacoes: () => pede<CorpPayload>('/api/corporacoes'),
@@ -1146,7 +1147,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
       cenaPronta: (erro?: string) => setLugar((l) => l && { ...l, estado: erro || 'pronto' }),
       /** O espelho e o guarda-roupa. A mesma chave no segundo pedido: se o primeiro chegou, não cobra de novo. */
       // a Catedral: o servidor sorteia; o pedido repetido (resposta perdida) devolve o mesmo resultado
-      catedral: async (c: { op: string; prece?: string; oferenda?: string; chave?: string; fim?: string; escolhas?: string[]; como?: string; viu?: boolean; ponto?: string }) => {
+      catedral: async (c: { op: string; prece?: string; oferenda?: string; chave?: string; fim?: string; escolhas?: string[]; como?: string; viu?: boolean; ponto?: string; passo?: string; marco?: number }) => {
         const f = new URLSearchParams(window.location.search).get('forca')
         const forca = f !== null && /^\d$/.test(f) ? { forca: Number(f) } : {}
         const corpo =
@@ -1158,6 +1159,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
           : c.op === 'ocultoPonto' ? { action: 'oculto.ponto', idem: c.chave, ponto: c.ponto }
           : c.op === 'ocultoFim' ? { action: 'oculto.fim', idem: c.chave, como: c.como }
           : c.op === 'ocultoLivro' ? { action: 'oculto.livro' }
+          : c.op === 'retorno' ? { action: 'retorno', passo: c.passo, marco: c.marco }
           : c.op === 'fim' ? { action: 'visita.fim', fim: c.fim, escolhas: c.escolhas }
           : null
         if (!corpo) return { ok: false, erro: 'Ação desconhecida.' }
@@ -1168,6 +1170,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
           if (!r.ok || !j?.ok) return { ok: false, erro: j?.error ?? 'A Catedral não respondeu. Tente de novo.' }
           // a mesma morte pode ser respondida duas vezes (rede ruim). O desconto inteiro só vale na página que viu a travessia começar, e uma vez;
           // depois de recarregar, o relógio já veio descontado: entra só o que ainda estava por chegar
+          if (c.op === 'ocultoFim' && c.como === 'fuga') setFugiu((n) => n + 1)
           if (c.op === 'ocultoFim' && c.chave) {
             if (descontadas.has(c.chave)) j.timeDeltaMs = (j.timeDeltaMs || 0) + (j.perdeu || 0) * 60_000   // a primeira resposta chegou depois da segunda
             else if (j.repetida && !travessias.has(c.chave)) j.timeDeltaMs = j.veioMs
@@ -1764,6 +1767,39 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
     } catch {}
     if (sac > antes) notify({ appId: 'ajustes', title: 'Atendimento', body: 'A equipe respondeu ao seu pedido.' })
   }, [sac, notify])
+
+  /* ---- O Retorno à Catedral: quando ela reabre, chega uma correspondência. Pergunta uma vez por visita, e só a quem tem a Casa ---- */
+  const contaId = eu?.id
+  const temCasa = !travaDe('casa')
+  const [fugiu, setFugiu] = useState(0)
+  useEffect(() => {
+    if (!contaId || !temCasa) return
+    const ch = `devo-v3-retorno:${contaId}`
+    let t = 0
+    let vivo = true
+    const pergunta = async () => {
+      try {
+        if (localStorage.getItem(ch)) return
+      } catch {}
+      const j = await fetch('/api/catedral?retorno').then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      const r = j?.retorno as RetornoEstado | undefined
+      if (!vivo || !r) return
+      if (r.fase === 'fechada') t = window.setTimeout(pergunta, Math.min(r.abreMs + 1500, 2 ** 31 - 1))
+      else if (r.fase === 'carta' || r.fase === 'fim') {
+        try {
+          localStorage.setItem(ch, '1')
+        } catch {}
+        if (r.fase === 'fim' || r.avisado) return
+        notify({ appId: 'casa', title: 'Catedral', body: 'A Catedral já está disponível. Uma correspondência acaba de chegar.' })
+        void fetch('/api/catedral', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'retorno', passo: 'avisado' }) }).catch(() => undefined)
+      }
+    }
+    t = window.setTimeout(pergunta, 4000)
+    return () => {
+      vivo = false
+      window.clearTimeout(t)
+    }
+  }, [contaId, fugiu, temCasa, notify])
 
   /* ---- avisos que chegam: um de cada vez no quadro; com uma cena na frente, esperam; com a tela antiga, ela mostra ---- */
   const chegou = state.toasts[0]

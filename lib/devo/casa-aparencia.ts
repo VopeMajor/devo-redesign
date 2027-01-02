@@ -4,6 +4,7 @@
  * desbloqueada; trocar depois é no guarda-roupa do quarto e custa 1 hora de Tempo; o avatar e o chibi são só da Casa.
  */
 
+import type { RetornoEstado } from './cerise'
 import type { Sangue } from './oculto'
 import type { Boneco, Peca } from './casa-boneco'
 
@@ -97,6 +98,8 @@ export type CasaMapaPayload =
       simon: { resultado: VisitaResultado; detalhe: Record<string, unknown> } | null
       /** o encontro com Trevor, no quarto (trevor-server.ts) */
       trevor: TrevorEstado
+      /** O Retorno à Catedral: a carta que espera em casa */
+      retorno: RetornoEstado
       trocaMinutos: number
       /** já caiu na lareira: ela virou passagem para as Torres */
       lareira: boolean

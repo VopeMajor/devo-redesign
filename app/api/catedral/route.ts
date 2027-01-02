@@ -1,5 +1,6 @@
 import { getCurrentPlayer } from '@/app/actions/player'
 import { caosPrimeiraVisita, fimPrimeiraVisita, fragmentoEscondido, getCatedral, orar, ritual } from '@/lib/devo/catedral-server'
+import { getRetorno, passoRetorno } from '@/lib/devo/cerise-server'
 import { RecordError } from '@/lib/devo/errors'
 import { entraOculto, fimOculto, livroOculto, pontoOculto } from '@/lib/devo/oculto-server'
 
@@ -15,6 +16,8 @@ export const dynamic = 'force-dynamic'
  *   'ritual' { oferenda, idem, forca? } → { oferenda, resultado, restam } (forca: só a equipe, para testar)
  *   'orar' { prece: 'saude'|'estab'|'rel', idem, forca? } → { prece, atendida, ganho, viraMs, timeDeltaMs } (uma por dia de Brasília)
  *   'oculto.entra' { idem } · 'oculto.ponto' { idem, ponto } · 'oculto.fim' { idem, como: 'morte'|'fuga' } → { como, perdeu, timeDeltaMs } · 'oculto.livro'
+ *   'retorno' { passo: 'avisado'|'leu'|'marco'|'fim', marco? } → { retorno } (O Retorno à Catedral)
+ * GET  /api/catedral?retorno → { retorno } (só isso: o aviso de que a Catedral reabriu)
  */
 
 function fail(err: unknown) {
@@ -27,10 +30,11 @@ function fail(err: unknown) {
   return Response.json({ ok: false, error: 'A Catedral não respondeu. Tente de novo.' }, { status: 500 })
 }
 
-export async function GET() {
+export async function GET(req: Request) {
   const player = await getCurrentPlayer()
   if (!player) return Response.json({ ok: false, error: 'Sessão ausente.' }, { status: 401 })
   try {
+    if (new URL(req.url).searchParams.has('retorno')) return Response.json({ retorno: await getRetorno(player.id) })
     return Response.json(await getCatedral(player.id))
   } catch (err) {
     return fail(err)
@@ -61,6 +65,8 @@ export async function POST(req: Request) {
         return Response.json({ ok: true, ...(await fimOculto(player.id, body)) })
       case 'oculto.livro':
         return Response.json({ ok: true, ...(await livroOculto(player.id)) })
+      case 'retorno':
+        return Response.json({ ok: true, ...(await passoRetorno(player.id, body)) })
       default:
         return Response.json({ ok: false, error: 'Ação desconhecida.' }, { status: 400 })
     }

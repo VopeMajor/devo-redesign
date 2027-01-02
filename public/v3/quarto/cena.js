@@ -15,7 +15,7 @@
   async function traz() {
     const r = await PONTE.busca('mapa'); if (!r.ok) throw new Error(PONTE.cru(r.erro));
     if (!r.d.liberado) throw new Error(PONTE.cru(r.d.motivo));
-    Object.assign(EU, r.d);
+    Object.assign(EU, r.d); if (EU.retorno) RETORNO.recebe(EU.retorno);
     // mesmo com a primeira visita do Simon por atender: o telefone já está na sala
     const veio = VISITANTES.traz(); await Promise.race([veio, new Promise(ok => setTimeout(ok, 4000))]);   // demorou: a Casa abre assim mesmo
     if (!VISITANTES.D) insiste(veio);
@@ -946,10 +946,10 @@
   /* ---------- começar ---------- */
   addEventListener('resize', () => { painelOff = null }); addEventListener('resize', medir);
   cv.tabIndex = 0;
-  let inicial = COMODOS[qs.get('c')] && !COMODOS[qs.get('c')].oculto ? qs.get('c') : 'sala'; if (qs.has('visita')) inicial = 'sala'; const naIgreja = inicial === 'igreja', naTorre = qs.get('c') === 'torre';
+  let inicial = COMODOS[qs.get('c')] && !COMODOS[qs.get('c')].oculto ? qs.get('c') : 'sala'; if (qs.has('visita')) inicial = 'sala'; let naIgreja = inicial === 'igreja'; const naTorre = qs.get('c') === 'torre';
   // na torre, quem ainda não tem a Casa anda com o boneco de fábrica
   if (!naTorre && !naIgreja) arte(inicial).catch(() => {});   // a arte vem junto com os dados
-  Promise.all([naTorre ? traz().catch(() => {}) : traz(), naIgreja && IGREJA.traz(), naTorre && TORRE.traz(qs.get('t'), qs.has('galo'))]).then(() => { if (naTorre) inicial = 'torre'; if (inicial === 'quarto' && EU.etapa < 3 && !(window.OCULTO && OCULTO.acorda)) { inicial = 'sala'; setTimeout(() => { if (CID === 'sala') avisaTranca() }, 1600) } if (naIgreja) inicial = IGREJA.comeco(); return Promise.all([arte(inicial), vestir()]) }).then(async () => {
+  Promise.all([naTorre ? traz().catch(() => {}) : traz(), naIgreja && IGREJA.traz(), naTorre && TORRE.traz(qs.get('t'), qs.has('galo'))]).then(() => { if (naTorre) inicial = 'torre'; if (inicial === 'quarto' && EU.etapa < 3 && !(window.OCULTO && OCULTO.acorda)) { inicial = 'sala'; setTimeout(() => { if (CID === 'sala') avisaTranca() }, 1600) } if (naIgreja) { inicial = IGREJA.comeco(); if (inicial === 'sala') { naIgreja = false; setTimeout(() => SIS.toast(RETORNO.nega()), 1500) } } return Promise.all([arte(inicial), vestir()]) }).then(async () => {
     // quem saiu no meio do Caminho Oculto volta para onde parou, pela Casa ou pela Catedral
     if (!naTorre && window.OCULTO && !OCULTO.acorda && OCULTO.retoma()) try { await arte('oculto'); inicial = 'oculto' } catch { OCULTO.larga() }
     medir();

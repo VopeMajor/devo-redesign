@@ -14,7 +14,7 @@
   const IMGS = {}, imagem = n => { if (IMGS[n]) return IMGS[n]; const i = IMGS[n] = new Image(); i.onload = () => window.QUARTO && QUARTO.acorda(); i.src = A + n; return i };   // só baixa quando a Igreja pede: a Casa e as Torres não carregam nada disto
   const pronta = i => i.complete && i.naturalWidth > 0;
   // quem abre a Igreja passa antes pela fachada: inteira na 1ª visita, um corte rápido nas outras
-  I.comeco = () => !I.E.descoberta || !(calmo.matches || FOTO) ? 'fachada' : 'igreja';
+  I.comeco = () => RETORNO.barra() ? 'sala' : RETORNO.rua() ? 'rua' : !I.E.descoberta || !(calmo.matches || FOTO) ? 'fachada' : 'igreja';
   const NOME = { k: 'Catedral', n: 'de Damasco', titulo: 'Catedral de Damasco', fora: true, saida: 'sala', saidaRot: 'A sua casa' };
   const genero = () => PONTE.d.genero;
 
@@ -151,7 +151,7 @@
 
   const obj = {
     // o limite da tela, atrás das colunas da esquerda: sem marca nem aviso (o Caminho Oculto, oculto-cena.js)
-    limite: { rot: '', n: '', marca: false, soZona: true, vai: 'oculto', zona: [-9, -9, -8, -8], olha: 1, alvo: [13, 420], caixa: [0, 0, 1, 1], ancora: [0, 0], pisa: (P, dx) => dx < -.5 && P.x < 14.5 && P.y > 361, antes: () => OCULTO.atravessa() },
+    limite: { rot: '', n: 'o Caminho Oculto', get ir() { return RETORNO.livre() ? 'Ir ao Berço Ritualístico' : undefined }, marca: false, soZona: true, vai: 'oculto', zona: [-9, -9, -8, -8], olha: 1, alvo: [13, 420], caixa: [0, 0, 1, 1], ancora: [0, 0], pisa: (P, dx) => dx < -.5 && P.x < 14.5 && P.y > 361, antes: () => OCULTO.atravessa() },
     altar: { rot: 'Altar', n: 'o altar', acao: 'Ir ao altar', verbo: 'usar o altar', ir: 'Ir até o altar (orar e oferendas)', abre: 'altar', zona: [M - 28, 296, M + 12, 346], olha: 3, get alvo() { return [M, PE()] }, caixa: [M - 46, 138, M + 46, 244], ancora: [M - 40, 172], lado: -20 },
     erick: { rot: 'Erick', n: 'Erick Zorak', acao: 'Falar', verbo: 'falar', ir: 'Falar com Erick Zorak', abre: 'erick', olha: 2, lado: 84 },
     sair: { rot: 'Sair', n: 'a porta da Catedral', acao: 'Sair', verbo: 'sair', ir: 'Sair da Catedral (volta para casa)', sai: true, fixa: true, zona: [M - 44, 484, M + 44, 508], olha: 0, alvo: [M, 498], caixa: [M - 44, 486, M + 44, 510], ancora: [M, 508], pisa: (P, dx, dy) => dy > .5 && P.y > 503 && Math.abs(P.x - M) < 46 },
@@ -195,7 +195,7 @@
     ],
     get frenteDe() { return R ? [] : [{ base: 361, rects: COLUNA }] },   // atrás das colunas grandes você some
     get obj() { if (I.E.fragmento) obj.brilho = brilho; else delete obj.brilho; return obj }, npc: { erick: { x: ER[0], y: ER[1], dir: 0, bloq: erB } },
-    get entradas() { const y = baixo() ? 392 : cel() ? 452 : 402; return { fora: { pos: [M, 512], rota: [[M, y]], dir: 3, calmo: [M, y] } } }, entrada: 'fora',
+    get entradas() { const y = baixo() ? 392 : cel() ? 452 : 402; return { fora: { pos: [M, 512], rota: [[M, y]], dir: 3, calmo: [M, y] }, oculto: { pos: [12, 420], rota: [[44, 420]], dir: 2, calmo: [44, 420] } } }, entrada: 'fora',
     passo: [.075, 1500], camY: 62,
     escala: (w, h, c) => deitado() ? 1 : Math.max(2, Math.floor(Math.min(w / (c ? 190 : 709), h / 512))),
     foco(VW, VH, ES) {
@@ -226,6 +226,7 @@
     entrou() {
       aviso(false); vestido(); setTimeout(() => { APAG(); CH_O(); CH_V(); I.OFERENDAS.forEach(o => { CENA(o.id); imagem(`of-${o.id}.webp`) }) }, 900);
       erickEm(...ER);
+      if (this.deBaixo) { this.deBaixo = false; return }   // subiu do Caminho Oculto: já estava aqui, ninguém cumprimenta de novo
       if (primeiraVez) return;
       // você entra andando com os controles presos até o Erick falar: nada se abre por cima da saudação
       const rota = QUARTO.P.rota; QUARTO.trava(true); QUARTO.guia(true); QUARTO.P.rota = rota;   // a trava apaga a caminhada de entrada; ela continua
@@ -554,7 +555,7 @@ ${pu ? `<p class="al-hoje ${u.sim ? 'ok' : 'nao'}"><small>Sua prece de hoje</sma
       const fecha = depois => { if (f) return; f = true; solta(); document.removeEventListener('keydown', tk); SIS.fechar(J, () => { v.remove(); document.body.classList.remove('janela'); ['#palco', '.barra-q', '#ctl'].forEach(q => { $(q).inert = false }); depois() }) };
       const tk = e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return } if (e.key === 'Escape') { e.preventDefault(); fecha(ctx.fecha) } if (e.key === 'Tab') { const bs = [...J.querySelectorAll('button')], k = bs.indexOf(document.activeElement); e.preventDefault(); bs[(k + (e.shiftKey ? -1 : 1) + bs.length) % bs.length].focus() } };
       const solta = SIS.camada(() => fecha(ctx.fecha)); document.addEventListener('keydown', tk); $('.x', J).onclick = () => fecha(ctx.fecha); v.addEventListener('pointerdown', e => { if (e.target === v && performance.now() - tA > 500) fecha(ctx.fecha) });
-      J.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { if (performance.now() - tA < 350) return; const d = D.find(x => x[0] === b.dataset.k); fecha(() => { som.porta(); QUARTO.linkSai(d[3], d[1]) }) });
+      J.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { if (performance.now() - tA < 350) return; if (b.dataset.k === 'catedral' && RETORNO.barra()) { SOM.tocar('erro', .4); SIS.toast(RETORNO.nega()); return } const d = D.find(x => x[0] === b.dataset.k); fecha(() => { som.porta(); QUARTO.linkSai(d[3], d[1]) }) });
       setTimeout(() => $('[data-k]', J).focus({ preventScroll: true }), 80);
     };
   }

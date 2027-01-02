@@ -15,6 +15,8 @@ window.OCULTO = (() => {
   let acorda = null; try { acorda = JSON.parse(sessionStorage.getItem('devo-acorda')); sessionStorage.removeItem('devo-acorda') } catch {}
   if (acorda && new URLSearchParams(location.search).get('c') !== 'quarto') acorda = null;
 
+  const livre = () => !!window.RETORNO && RETORNO.livre();   // depois da bênção do Bispo: o caminho é só um caminho, nos dois sentidos (Rup, Guia 3)
+
   let calado = false;   // a cena se arrumando no escuro não faz barulho
   /* ---------- sons (sintetizados, no áudio do Sistema) ---------- */
   const som = (() => {
@@ -206,7 +208,7 @@ window.OCULTO = (() => {
     ...NOME, n: '???', titulo: 'Passagem desconhecida', w: W, h: 430, img: A + 'passagem.webp', rotulo: 'Uma passagem de pedra. Ande com as setas ou WASD.',
     borda: [70, 233, 1566, 299], bloq: [[0, 278, 936, 341], [0, 0, 1064, 240]], limpo: () => true,
     npc: { erick: { x: 1660, y: CHAO, dir: 1, oculto: true } },
-    entradas: { igreja: { pos: [1562, 262], rota: [[1512, 262]], dir: 1, calmo: [1512, 262] } }, entrada: 'igreja',
+    entradas: { igreja: { pos: [1562, 262], rota: [[1512, 262]], dir: 1, calmo: [1512, 262] }, escadaria: { pos: [96, 262], rota: [[150, CHAO]], dir: 2, calmo: [150, CHAO] } }, entrada: 'igreja',
     foco(VW, VH) {
       const { P } = QUARTO, y = conversa() ? Math.round(P.y - VH * (deitado() ? .5 : cel() ? .74 : .66)) : 341 - VH, alvo = fera || (erick() && !erick().oculto ? { x: erick().ator.x } : null);
       if (modo === 'caca' && VW < 240) return { x: P.x - VW * .36, y, v: .86 };   // no celular, quem corre fica à esquerda: a cabeça dele aparece atrás
@@ -237,15 +239,16 @@ window.OCULTO = (() => {
     },
     luz(x, y) { const v = Math.max(0, ...VELAS.map(q => q.on * (1 - Math.abs(q.x - x) / 110))), e = erick() && !erick().oculto && !fera && !caiVela ? Math.max(0, 1 - Math.abs(erick().ator.x - 14 - x) / 80) : 0; return { quente: .1 * Math.max(v, e), escuro: .1 + .16 * (1 - Math.max(v, e)), tons: verm > .05 ? [[`rgba(200,60,56,${(verm * .5).toFixed(2)})`, 'multiply']] : [] } },
     sair() { saiu = true; som.fundo(0); QUARTO.P.foge = false; corre(); if (curso) { envia(); QUARTO.linkSai('casa', 'A planta da Casa') } else QUARTO.linkSai() },   // a cena fica esperando
-    entrou() { delete QUARTO.OBJ.fuga; travessia() },
+    entrou() { delete QUARTO.OBJ.fuga; livre() ? calmaria() : travessia() },
+    obj: { nave: { rot: '', n: 'a nave', marca: false, soZona: true, ir: 'Voltar para a nave', zona: [-9, -9, -8, -8], olha: 2, alvo: [1548, 262], caixa: [0, 0, 1, 1], ancora: [0, 0], vai: 'igreja', pisa: (P, dx) => livre() && dx > .5 && P.x > 1554, antes: () => passa('igreja', 'oculto', [[1610, 262]]) }, desce: { rot: '', n: 'a escadaria', marca: false, soZona: true, ir: 'Descer ao Berço Ritualístico', zona: [-9, -9, -8, -8], olha: 1, alvo: [FIM + 2, CHAO], caixa: [0, 0, 1, 1], ancora: [0, 0], vai: 'berco', pisa: (P, dx) => livre() && dx < -.5 && P.x <= FIM + 4, antes: () => desce() } },
   };
-  const noEscuro = () => { document.body.classList.add('no-oculto'); document.documentElement.dataset.tema = 'escuro' };   // aqui embaixo não há dia: a barra e a caixa ficam no tema escuro até você acordar
+  let temaAntes = document.documentElement.dataset.tema; const noEscuro = () => { if (!document.body.classList.contains('no-oculto')) temaAntes = document.documentElement.dataset.tema; document.body.classList.add('no-oculto'); document.documentElement.dataset.tema = 'escuro' };   // aqui embaixo não há dia: a barra e a caixa ficam no tema escuro até você acordar
   const conversa = () => document.body.classList.contains('conversando');
 
   /* ---------- a nave: a primeira vez passa pelo Erick e a vela ---------- */
   let indo = false, tentada = null;
   async function atravessa() {
-    if (indo) return; indo = true; const { P } = QUARTO; QUARTO.trava(true); P.r = 1; P.x = Math.max(P.x, 13); QUARTO.cola(); chave = tentada || nova(); tentada = null; saiu = false; const y0 = P.y;
+    if (indo) return; if (livre()) { passa('oculto', 'igreja', [[-26, QUARTO.P.y]]); return } indo = true; const { P } = QUARTO; QUARTO.trava(true); P.r = 1; P.x = Math.max(P.x, 13); QUARTO.cola(); chave = tentada || nova(); tentada = null; saiu = false; const y0 = P.y;
     const pede = pendente().then(livre => livre ? manda({ op: 'oculto', chave }, 2) : { ok: false }), arte = Promise.all(['oculto', 'escadaria', 'berco'].map(QUARTO.arte)).catch(() => null), primeira = !est().visto, im = primeira && imagem('erick-vela.webp');
     const volta = erro => { indo = false; tentada = chave; breu(0, 200); cena(false); P.x = 30; P.y = y0; P.r = 2; P.auto = false; P.rota = null; QUARTO.cola(); QUARTO.guia(false); QUARTO.trava(false); SIS.falha(erro) };
     QUARTO.guia(true); QUARTO.ligaPasso(); cena(true);
@@ -323,6 +326,25 @@ window.OCULTO = (() => {
     }) }
   }
 
+  /* ---------- o caminho livre: sem sacerdote, sem monstro ---------- */
+  function passa(para, de, rota) {   // some andando pela borda e aparece do outro lado
+    if (indo) return; indo = true; const { P } = QUARTO, x0 = P.x, y0 = P.y; QUARTO.trava(true); QUARTO.guia(true); QUARTO.ligaPasso(); if (!calmo.matches) { P.rota = rota.map(q => [...q]); P.auto = true; QUARTO.acorda() }
+    return (async () => { await espera(380); await breu(1, 320); try { if (para === 'igreja') { COMODOS.igreja.deBaixo = true; som.fundo(0); document.body.classList.remove('no-oculto'); document.documentElement.dataset.tema = temaAntes } await QUARTO.entra(para, de) } catch { P.x = x0; P.y = y0; P.rota = null; P.auto = false; QUARTO.cola(); SIS.falha('O caminho não carregou. Confira a conexão.') } indo = false; if (para !== 'escadaria') { QUARTO.guia(false); QUARTO.trava(false) } breu(0, 420) })();
+  }
+  function calmaria() {
+    noEscuro(); modo = 'livre'; nivel = nivelAlvo = .34; verm = vermAlvo = 0; fera = caiVela = racha = null; olhaEsc = 0; po = []; saiu = false; QUARTO.P.foge = false; for (const v of VELAS) v.on = v.vai = 1; som.fundo(.12);
+    const C = COMODOS.oculto; C.n = 'Caminho Oculto'; C.titulo = 'Caminho Oculto'; $('.onde .n').textContent = C.n; document.title = 'DEVO · ' + C.n; QUARTO.etiquetas();
+  }
+  // a escadaria anda sozinha: descer termina no Berço, subir termina no corredor
+  async function escadas(para) {
+    const { P } = QUARTO, sobe = para === 'oculto', T_ = sobe ? [[70, 266], [119, 263], [500, 125]] : [[119, 263], [70, 266], [44, 266]]; indo = true; QUARTO.trava(true); QUARTO.guia(true); cena(true); if (sobe) { await breu(1, 380) } else { P.rota = [[80, 264]]; P.auto = true; await breu(1, 380) }
+    const naoVeio = () => { indo = false; cena(false); breu(0, 200); SIS.falha('A escadaria não carregou. Confira a conexão.'); QUARTO.guia(false); QUARTO.trava(false); P.rota = null; P.auto = false; if (QUARTO.CID === 'oculto') { P.x = 150; P.y = CHAO } QUARTO.cola() };
+    try { await QUARTO.entra('escadaria', 'oculto') } catch { return naoVeio() }
+    QUARTO.trava(true); QUARTO.guia(true); cena(true); noEscuro(); treva = 2000; [P.x, P.y] = sobe ? [44, 266] : [500, 125]; P.r = sobe ? 2 : 1; P.rota = null; P.auto = false; P.foge = false; QUARTO.cola(); QUARTO.corta(); breu(0, 320); await QUARTO.jogadorVai(T_, sobe ? 2 : 3); if (!sobe) som.porta(); await breu(1, 360);
+    try { await QUARTO.entra(para, 'escadaria') } catch { QUARTO.linkSai(); return } indo = false; cena(false); QUARTO.guia(false); QUARTO.trava(false); breu(0, 420);
+  }
+  const desce = () => { if (!indo) escadas('berco') };
+
   /* ---------- a morte ---------- */
   async function morre(como) {
     if (saiu) return; saiu = true; const { P } = QUARTO, antes = EST.tempoMin; QUARTO.trava(true); P.foge = false; corre(); modo = 'fim'; clearInterval(0); cena(true); document.activeElement && document.activeElement.blur && document.activeElement.blur();
@@ -350,7 +372,7 @@ window.OCULTO = (() => {
     entradas: { oculto: { pos: [500, 125], rota: [[500, 125]], dir: 1, calmo: [500, 125] } }, entrada: 'oculto', foco: (VW, VH) => ({ x: QUARTO.P.x - VW * (VW < 240 ? .74 : .42), y: QUARTO.P.y - VH * .66, v: .84 }),
     atras(g, t, vivo) { corre(); clarao(g, 66, 210, 52, '255,176,84', .2 + (vivo ? Math.sin(t / 210) * .03 : 0)) },
     frente(g, t) {
-      const { P } = QUARTO, c = QUARTO.camera(); treva += (34 - treva) * .012; const b = Math.max(P.x + treva, 96); g.fillStyle = '#050406';
+      const { P } = QUARTO, c = QUARTO.camera(); if (!livre()) treva += (34 - treva) * .012; const b = Math.max(P.x + treva, 96); g.fillStyle = '#050406';
       for (let y = Math.floor(c.y / 2) * 2; y < c.y + c.VH; y += 2) { const q = Math.sin(y * .11 + t / 190) * 9 + Math.sin(y * .29 - t / 130) * 6 + Math.sin(y * .053 + t / 420) * 12; for (const [d, a] of [[0, .3], [9, .45], [20, .7], [32, 1]]) { g.globalAlpha = a; g.fillRect(Math.round(b + q + d), y, 512, 2) } } g.globalAlpha = 1;
       escuro(g, .42, [[P.x, P.y - 34, 92, .9], [62, 214, 96, .9]]);
     },
@@ -413,8 +435,15 @@ window.OCULTO = (() => {
       escuro(g, .92 - .44 * clareia, L);
     },
     luz(x, y) { return { quente: .05, escuro: leva ? .02 : .2 - .14 * lim(1 - Math.hypot(x - PRATO[0], y - PRATO[1]) / 90), tons: nevoa > .1 && x < 130 ? [[`rgba(214,96,84,${(nevoa * .4 * lim(1 - (x - 40) / 90)).toFixed(2)})`, 'multiply']] : [] } },
-    sair() { som.fundo(0); QUARTO.linkSai() }, entrou() { chegaAoBerco() },
+    sair() { som.fundo(0); QUARTO.linkSai() }, entrou() { livre() ? bercoLivre() : chegaAoBerco() },
   };
+  // de volta ao Berço: a porta está aberta, sem tranca nem névoa, e a vela já vem na mão
+  function bercoLivre() {
+    const { P, J } = QUARTO, C = COMODOS.berco; if (!C._f) { const c = document.createElement('canvas'); c.width = 512; c.height = 341; C._f = c; QUARTO.arte('berco').then(i => c.getContext('2d').drawImage(i, 0, 0)).catch(() => {}) }
+    leva = true; dorme = false; clareia = 1; nevoa = nevoaAlvo = 0; virada = [0, 0]; tranca = 0; J.pose = null; J.semSombra = false; J.desvio = 0; noEscuro(); [P.x, P.y] = [52, 172]; P.r = 0; P.rota = null; P.auto = false; P.foge = false; QUARTO.cola(); QUARTO.corta();
+    C.n = C.titulo = 'Berço Ritualístico'; C.rotulo = 'O Berço Ritualístico. Ande com as setas ou WASD; E examina o que estiver perto.'; for (const k in QUARTO.OBJ) delete QUARTO.OBJ[k]; Object.assign(QUARTO.OBJ, DEPOIS, { porta: { ...DEPOIS.porta, diz: undefined, acao: 'Subir', verbo: 'subir', ir: 'Subir de volta à Catedral', pega: chegou => { if (!chegou && !indo) escadas('oculto') } } });
+    QUARTO.etiquetas(); $('.onde .n').textContent = C.n; document.title = 'DEVO · ' + C.n; $('#cena').setAttribute('aria-label', C.rotulo);
+  }
   async function chegaAoBerco() {
     const { P, J } = QUARTO, c = document.createElement('canvas'); c.width = 512; c.height = 341; COMODOS.berco._f = c; try { c.getContext('2d').drawImage(await QUARTO.arte('berco'), 0, 0) } catch {}
     leva = dorme = false; clareia = 0; nevoa = nevoaAlvo = 0; virada = [0, 0]; tranca = 0; QUARTO.trava(true); QUARTO.guia(true); cena(true); noEscuro(); [P.x, P.y] = [52, 164]; P.r = 3; P.rota = null; P.auto = false; P.foge = false; QUARTO.cola(); QUARTO.corta();

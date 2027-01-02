@@ -24,6 +24,7 @@ window.CONVERSA = (() => {
     simon: 'sorriso animado malicia decepcionado nervoso irritado surpreso cantando',
     erick: 'neutro livro sorriso suspiro observando interessado decepcionado convite',
     herdeiro: 'neutro confiante desdem entediado malicia riso sorriso surpreso trama',
+    cerise: 'sorriso riso surpresa ameaca contrariada suspiro',
     trevor: 'neutro alegre surpreso desdem riso pensativo furioso malicia dengo sombrio birra preso-furioso preso-emburrado preso-superior preso-riso preso-brilho preso-orgulho preso-duvida preso-choque preso-cochicho preso-aperto preso-ameaca preso-calmo',
   };
   for (const k in GENTE) GENTE[k] = GENTE[k].split(' ');
@@ -31,7 +32,7 @@ window.CONVERSA = (() => {
 
   /* enquadramento: a cabeça encosta no alto do quadro e a figura enche a caixa, seja ela baixa ou alta.
      Mede uma vez por desenho onde começa o cabelo e onde está a cabeça; quem tem orelha, chapéu ou pata no caminho diz o lugar do rosto. */
-  const ROSTO = { trevor: 43.5, 'trevor-alegre': 43, 'trevor-birra': 46, 'trevor-dengo': 47, 'trevor-furioso': 47, 'trevor-malicia': 41, 'trevor-neutro': 43, 'trevor-pensativo': 41, 'trevor-riso': 42, 'trevor-sombrio': 42, 'trevor-surpreso': 43, 'trevor-desdem': 43 };
+  const ROSTO = { cerise: 46, trevor: 43.5, 'trevor-alegre': 43, 'trevor-birra': 46, 'trevor-dengo': 47, 'trevor-furioso': 47, 'trevor-malicia': 41, 'trevor-neutro': 43, 'trevor-pensativo': 41, 'trevor-riso': 42, 'trevor-sombrio': 42, 'trevor-surpreso': 43, 'trevor-desdem': 43 };
   const medidas = new Map();
   function enquadra(i, src) {
     let m = medidas.get(src);

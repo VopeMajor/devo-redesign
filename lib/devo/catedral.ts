@@ -3,6 +3,7 @@
  * (docs/redesign/v2/NOTAS-RUP-02-11.md, item 10).
  */
 
+import type { RetornoEstado } from './cerise'
 import type { OcultoEstado } from './oculto'
 
 export type OferendaId = 'arroz' | 'tambor' | 'flauta' | 'mascara'
@@ -108,6 +109,7 @@ export type CatedralPayload =
       fragmento: boolean
       /** o que a pessoa já viu do Caminho Oculto */
       oculto: OcultoEstado
+      retorno: RetornoEstado
       equipe: boolean
       /** null: o banco ainda não tem a tabela das preces */
       prece: PreceDia | null

@@ -14,6 +14,7 @@ window.APRESENTA = (() => {
     xisto: { nome: 'Vico Xisto', titulo: 'Associado da Companhia de Despertados', cor: '#2f4f9a', larg: .247 },
     herdeiro: { nome: 'Herdeiro', titulo: 'Líder Dealer do Anfitrião do Carro', cor: '#94303c', arq: 'herdeiro3-corpo', larg: .374 },
     trevor: { nome: 'Trevor', titulo: 'O Deus Tubarão', cor: '#2a4a78', larg: .83 },
+    cerise: { nome: 'Cerise do Espectro', titulo: 'A Última Filha dos Cintilantes', cor: '#b23a72', larg: .332 },
   };
   const arte = q => `/v3/gente/${G[q].arq || q + '-inteiro'}.webp`;
   const calmo = matchMedia('(prefers-reduced-motion:reduce)');
