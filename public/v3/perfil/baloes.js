@@ -689,6 +689,23 @@ const GBL = (() => {
   pinta.regua = REGUA; pinta.vivo = k => LARGA[k] ? false : REGUA.has(k) ? k === 9 || k === 15 || k === 73 || k === 74 : k === 60 || !!VIVOS[k];   // os que se mexem
   pinta.objeto = k => !!LARGA[k];
   const espera = k => LARGA[k] ? Promise.all((UMA.has(k) ? ['t'] : TODA[k] ? ['', 't', ...TODA[k].map(o => o[0])] : ['', 't']).map(f => im('ob-' + k, f).vez)).then(v => v.every(Boolean)) : NOVO[k] || !INT[k] ? Promise.resolve(1) : typeof VIVOS[k] === 'string' ? Promise.all([im(MOLD(k), '').vez, im(VIVOS[k], '').vez]).then(l => l.every(Boolean)) : k === 42 ? Promise.all([im(MOLD(42), '').vez, im('halo', '').vez]).then(l => l.every(Boolean)) : im(MOLD(k), '').vez;   // o chat só tira o balão comum quando o desenho chegou
+  /* ---------- 02/01/2027 (dono: "antes tinham mais personalidade... traga de volta"): os balões antigos voltam inteiros, no tamanho em que o desenho aparece.
+     SUAVE = os que tinham ponta reta ou espinho: a ponta sai (arte curada) e entra uma curta e macia, do mesmo material, por baixo da borda.
+     Os outros ficam com a própria: rabo de gato, torneira, galho, varinha, lápis. [contorno, claro, escuro, desce, entra] ---------- */
+  const SUAVE = { 0: ['#1c1a30', '#8f86b8', '#3a3760', 9, 16], 3: ['#1a0c08', '#e2b04a', '#7d1a22', 2, 6], 4: ['#6b4a1e', '#fdf3dc', '#dcb884', 2, 5], 6: ['#3a0209', '#e2343c', '#8d0712', 3, 8], 9: ['#0c140e', '#7f9a70', '#33482f', 2, 6], 10: ['#3c0011', '#ff6f8d', '#a50d33', 5, 9], 11: ['#3d6385', '#f4fbff', '#9cc4e0', 9, 15], 12: ['#2a1604', '#f0bd55', '#8a5a18', 4, 8], 14: ['#1c0e05', '#c98a45', '#5a3214', 2, 6], 15: ['#3a0d00', '#ffd27a', '#e2560f', 9, 15], 26: ['#2b2f4e', '#ffffff', '#c9d2ea', 2, 6], 40: ['#16233f', '#b9d8ff', '#4f7fc0', 2, 4], 43: ['#0a1020', '#7f95bd', '#30466e', 2, 4], 47: ['#062024', '#7fe0dc', '#1f7f86', 2, 4], 48: ['#1c0306', '#e24a5a', '#8d1420', 2, 4], 49: ['#3a1a26', '#ffe3ec', '#e79ab4', 2, 4], 58: ['#2b2226', '#ffffff', '#ead9dc', 2, 4], 60: ['#111114', '#ffffff', '#dcdcdc', 3, 8], 61: ['#2a1606', '#f0b870', '#a9692c', 2, 4], 63: ['#101c30', '#bcd6f5', '#5f86b8', 2, 4], 73: ['#140c06', '#b08a58', '#4f3820', 5, 9], 77: ['#120c0c', '#a49a92', '#4b4240', 8, 15], 78: ['#1a2030', '#a8b6cc', '#4a566c', 8, 14], 79: ['#4a3a28', '#fffaf0', '#d9c8a8', 4, 8], 80: ['#4d3115', '#fbf0d6', '#d8b988', 2, 6], 81: ['#241503', '#f3cf78', '#9a6c1e', 4, 9], 82: ['#22030a', '#c2283c', '#6a0917', 5, 10] };
+  // a ponta macia: nasce larga na borda, sobe de leve e termina redonda, em cima da foto
+  function macia(x, k, l, t, s) {
+    const [o, a, b, dy, dx] = SUAVE[k], P = new Path2D(), X = v => l + v * s, Y = v => t + (v + dy) * s; P.moveTo(X(dx), Y(7)); P.bezierCurveTo(X(-2), Y(7.5), X(-8), Y(5.5), X(-12.2), Y(1.6)); P.bezierCurveTo(X(-14.6), Y(-.6), X(-17.6), Y(1), X(-16.8), Y(4.3)); P.bezierCurveTo(X(-14.6), Y(13.5), X(-8), Y(21), X(dx), Y(25)); P.closePath();
+    x.save(); x.globalCompositeOperation = 'destination-over'; x.lineJoin = 'round'; const g = x.createLinearGradient(X(-12), Y(1), X(-3), Y(21)); g.addColorStop(0, a); g.addColorStop(.42, a); g.addColorStop(1, b);
+    // por baixo de tudo: primeiro o brilho, depois a cor, depois o contorno
+    x.save(); x.clip(P); x.strokeStyle = b; x.lineWidth = 1.6 * s; x.globalAlpha = .55; x.beginPath(); x.moveTo(X(-14.6), Y(5)); x.bezierCurveTo(X(-12), Y(13), X(-6), Y(18.5), X(dx), Y(22)); x.stroke(); x.restore(); x.fillStyle = g; x.fill(P); x.strokeStyle = o; x.lineWidth = 2.2 * s; x.stroke(P); x.restore();
+  }
+  /* pinta o antigo k num corpo de w x h: f = escala do desenho, s = escala da tela, z = pontos por px. Devolve onde a tela fica em relação ao corpo */
+  pinta.antigo = (c, k, w, h, f, s, z, sem) => {
+    const ob = c._obj = !!LARGA[k], [ml, mt, mr, mb] = ob ? MO : M, W = w + (ml + mr) * f, H = h + (mt + mb) * f; c._alta = ob; c._f = 0; c._sem = sem || !!SUAVE[k]; c.width = Math.round(W * z); c.height = Math.round(H * z); c._base = null;
+    const x = c.getContext('2d'); if (ob) pinta(x, k, 0, f * z, 1, false); else { SEM = c._sem ? 1 : 0; x.setTransform(f * z, 0, 0, f * z, 0, 0); inteiro(x, k, 0, f * z, 1, BAL[k][3] === 1) } x.setTransform(1, 0, 0, 1, 0, 0); if (!sem && SUAVE[k]) macia(x, k, ml * f * z, mt * f * z, s * z);
+    return { x: -ml * f, y: -mt * f, w: W, h: H };
+  };
   pinta.espera = (k, sem) => sem && LARGA[k] ? Promise.all([espera(k), ...(UMA.has(k) ? ['t'] : TODA[k] ? ['', 't', ...TODA[k].map(o => o[0])] : ['', 't']).map(f => CURA.has(k + f) ? im('sp-' + k + f, '').vez : 1)]).then(v => v[0]) : espera(k);
   return pinta;
 })();
