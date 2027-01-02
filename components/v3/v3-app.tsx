@@ -1170,7 +1170,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
           if (!r.ok || !j?.ok) return { ok: false, erro: j?.error ?? 'A Catedral não respondeu. Tente de novo.' }
           // a mesma morte pode ser respondida duas vezes (rede ruim). O desconto inteiro só vale na página que viu a travessia começar, e uma vez;
           // depois de recarregar, o relógio já veio descontado: entra só o que ainda estava por chegar
-          if (c.op === 'ocultoFim' && c.como === 'fuga') setFugiu((n) => n + 1)
+          if (c.op === 'ocultoFim') setFugiu((n) => n + 1)
           if (c.op === 'ocultoFim' && c.chave) {
             if (descontadas.has(c.chave)) j.timeDeltaMs = (j.timeDeltaMs || 0) + (j.perdeu || 0) * 60_000   // a primeira resposta chegou depois da segunda
             else if (j.repetida && !travessias.has(c.chave)) j.timeDeltaMs = j.veioMs

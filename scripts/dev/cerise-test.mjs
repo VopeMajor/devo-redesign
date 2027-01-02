@@ -104,15 +104,16 @@ await test('contas', async () => {
 await test('quem ainda não escapou não tem carta nem cena', async () => {
   eq((await le(p)).fase, '', 'fase'); nega(await passo(p, { passo: 'leu' }), 409, 'ler sem ter escapado')
 })
-await test('a primeira fuga fecha a Catedral', async () => {
+await test('a primeira fuga traz a carta na hora', async () => {
   const a = randomUUID(), b = randomUUID()
   ok200(await post(p, { action: 'oculto.entra', idem: a }), 'entra'); ok200(await post(p, { action: 'oculto.fim', idem: a, como: 'fuga' }), 'fuga')
-  const r = await le(p); eq(r.fase, 'fechada', 'fase'); assert(r.abreMs > 9 * 60_000 && r.abreMs <= 10 * 60_000, `abreMs ${r.abreMs}`)
-  nega(await passo(p, { passo: 'leu' }), 409, 'ler enquanto fechada')
-  nega(await post(p, { action: 'oculto.entra', idem: b }), 409, 'catacumba enquanto fechada')
+  const r = await le(p); eq(r.fase, 'carta', 'fase'); eq(r.abreMs, 0, 'sem espera na fase de testes')
+  nega(await post(p, { action: 'oculto.entra', idem: b }), 409, 'catacumba com a carta por abrir')
 })
-await test('passado o prazo chega a carta, e os passos só andam na ordem', async () => {
-  await oculto(p, { visto: true, berco: true, fugaEm: Date.now() - 11 * 60_000 })
+await test('quem morreu na cena do padre também recebe a carta; quem só começou, não', async () => {
+  await oculto(p, { visto: true, travessia: 'x' }); eq((await le(p)).fase, '', 'no meio da cena')
+  await oculto(p, { visto: true, mao: true, morteEm: Date.now() })
+  nega(await post(p, { action: 'oculto.livro' }), 403, 'o livro antes do fim')
   eq((await le(p)).fase, 'carta', 'fase')
   for (const [b, st] of [[{ passo: 'fim' }, 409], [{ passo: 'x' }, 400], [{ passo: 'marco', marco: 9 }, 400]]) nega(await passo(p, b), st, JSON.stringify(b))
   ok200(await passo(p, { passo: 'leu' }), 'leu'); ok200(await passo(p, { passo: 'marco', marco: 2 }), 'marco 2')
@@ -126,8 +127,9 @@ await test('o fim vale uma vez e fica', async () => {
   for (const r of await Promise.all([1, 2, 3].map(() => passo(p, { passo: 'fim' })))) { ok200(r, 'fim'); eq(r.json.retorno.fase, 'fim', 'fase') }
   eq((await q("SELECT count(*)::int n FROM casa_visitas WHERE player_id = $1 AND npc = 'cerise'", [p.id]))[0].n, 1, 'uma linha')
   nega(await post(p, { action: 'oculto.entra', idem: randomUUID() }), 409, 'não há mais do que correr')
+  ok200(await post(p, { action: 'oculto.livro' }), 'o livro abre para quem não chegou correndo')
 })
-await test('a equipe não espera os dez minutos', async () => {
+await test('a equipe entra na hora', async () => {
   await oculto(o, { visto: true, berco: true, fugaEm: Date.now() }); eq((await le(o)).fase, 'carta', 'fase da equipe')
 })
 for (const s of [p, o]) if (s) await q('DELETE FROM casa_visitas WHERE player_id = $1', [s.id])

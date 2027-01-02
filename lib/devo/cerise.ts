@@ -1,10 +1,10 @@
 /**
- * O Retorno à Catedral (Rup, Guia 3): depois de escapar do Caminho Oculto, a Catedral fecha por um tempo; quando reabre, chega uma
+ * O Retorno à Catedral (Rup, Guia 3): depois da cena do padre no Caminho Oculto, a Catedral fecha por um tempo; quando reabre, chega uma
  * carta, e na calçada a pessoa conhece Cerise do Espectro. No fim, o Berço Ritualístico passa a ser visitado normalmente.
  */
 
-/** Por quanto tempo a Catedral fica fechada. Na versão final são sete dias (168 * 60); na fase de testes, dez minutos. */
-export const RETORNO_FECHADA_MIN = 10
+/** Por quanto tempo a Catedral fica fechada. Na versão final são sete dias (168 * 60); na fase de testes, sem espera (dono, 02/01/2027). */
+export const RETORNO_FECHADA_MIN = 0
 /** Abaixo desta idade (ou sem idade declarada) as falas insinuantes da cena não aparecem. */
 export const RETORNO_IDADE = 18
 

@@ -7,11 +7,11 @@ import { type Queryable, run, txAs } from './fundacao-db'
 
 /**
  * O Retorno à Catedral, servidor. O estado mora em casa_visitas (npc 'cerise', detalhe jsonb), sem tabela nova; o começo vem da
- * travessia ('caminho-oculto', oculto-server.ts): quem chegou vivo ao Berço. Tudo só anda para a frente, e repetir não muda nada.
+ * travessia ('caminho-oculto', oculto-server.ts): quem já passou pela cena do padre, tendo escapado (berco) ou morrido ali (mao). Tudo só anda para a frente, e repetir não muda nada.
  */
 const NPC = 'cerise'
 type Detalhe = { avisado?: boolean; leu?: boolean; marco?: number; fim?: boolean }
-type Linha = { oculto: { berco?: boolean; fugaEm?: number } | null; d: Detalhe | null; idade: string | null; role: string | null }
+type Linha = { oculto: { berco?: boolean; mao?: boolean; fugaEm?: number } | null; d: Detalhe | null; idade: string | null; role: string | null }
 
 async function le(playerId: string, q: Queryable = pool) {
   const [r] = await run<Linha>(
@@ -30,7 +30,7 @@ function estado(r: Linha): RetornoEstado {
   // quem escapou antes de este capítulo existir não tem a hora da fuga: para essas pessoas a Catedral já reabriu
   // (e a equipe não espera: Owner e Anfitrião entram em tudo)
   const abreMs = r.oculto?.fugaEm && !seesAllSystems(normalizeCargo(r.role)) ? Math.max(0, r.oculto.fugaEm + RETORNO_FECHADA_MIN * 60_000 - Date.now()) : 0
-  const fase: RetornoFase = d.fim ? 'fim' : !r.oculto?.berco ? '' : abreMs ? 'fechada' : 'carta'
+  const fase: RetornoFase = d.fim ? 'fim' : !(r.oculto?.berco || r.oculto?.mao) ? '' : abreMs ? 'fechada' : 'carta'
   const idade = Number(r.idade)
   return { fase, abreMs: fase === 'fechada' ? abreMs : 0, avisado: !!d.avisado, leu: !!d.leu, marco: d.marco ?? 0, adulto: Number.isFinite(idade) && idade >= RETORNO_IDADE }
 }

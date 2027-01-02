@@ -64,7 +64,7 @@ export async function entraOculto(playerId: string, input: { idem?: unknown; viu
     await trava(c, playerId)
     await podeEntrar(playerId, c)
     const d = await le(playerId, c)
-    // depois de escapar: fechada, com a cena da calçada por vir, ou livre (e aí não há mais do que correr)
+    // depois da cena do padre: fechada, com a cena da calçada por vir, ou livre (e aí não há mais do que correr)
     if (!d.travessia && (await getRetorno(playerId, c)).fase) throw new RecordError('Visitar a Catedral agora não parece ser uma boa ideia.', 409)
     // uma travessia deixada no meio não se troca por outra: a tela retoma a que está aberta
     if (d.ponto && d.travessia && d.travessia !== chave) return { oculto: estado(d) }
@@ -126,12 +126,12 @@ export async function fimOculto(playerId: string, input: { idem?: unknown; como?
   return { como: fim.como, perdeu: fim.perdeu, oculto: estado(d), timeDeltaMs, veioMs: veio, repetida }
 }
 
-/** Abriu o livro do altar pela primeira vez (só quem já chegou ao Berço). */
+/** Abriu o livro do altar pela primeira vez (quem chegou ao Berço, correndo ou depois de O Retorno à Catedral). */
 export async function livroOculto(playerId: string) {
   return txAs(playerId, async (c) => {
     await trava(c, playerId)
     const d = await le(playerId, c)
-    if (!d.berco) throw new RecordError('Você ainda não encontrou o livro.', 403)
+    if (!d.berco && (await getRetorno(playerId, c)).fase !== 'fim') throw new RecordError('Você ainda não encontrou o livro.', 403)
     if (!d.livro) await guarda(c, playerId, { ...d, livro: true })
     return { oculto: { ...estado(d), livro: true }, novo: !d.livro }
   })
