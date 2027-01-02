@@ -412,6 +412,6 @@
   }
   const PC = n => { const t = document.documentElement.dataset.tema === 'claro' ? 'claro' : 'escuro', u = `/v3/espera/${n}-${t}`; return `<picture><source type="image/avif" srcset="${u}.avif"><img src="${u}.webp" alt="" decoding="sync" draggable="false"></picture>` };
   // o mostrador do "Abrindo o Sistema", fechado e parado: a passagem de um lugar para outro
-  const mostrador = () => `<span class="lk-m es-d" aria-hidden="true"><i class="es-c"></i><span class="es-a">${PC('aro')}</span><span class="es-l">${PC('luas')}</span><span class="es-i">${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<span style="--k:${k}">${PC('lamina')}</span>`).join('')}</span><span class="es-e">${PC('engrenagem')}</span><span class="es-m">${PC('miolo')}</span><i class="es-b"></i></span>`;
+  const mostrador = () => `<span class="lk-m es-d" aria-hidden="true"><span class="es-c"></span><span class="es-a">${PC('aro')}</span><span class="es-l">${PC('luas')}</span><span class="es-i">${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<span style="--k:${k}">${PC('lamina')}</span>`).join('')}</span><span class="es-e">${PC('engrenagem')}</span><span class="es-m">${PC('miolo')}</span><span class="es-b"></span></span>`;
   window.SIS = { mostrador, camada, perfil, pfPerto, cedo: CEDO, sossego, marca, refaz, ir, fora: url => { location.href = url }, desdobra, atual: () => atual, irFoco: () => { irFoco = true }, trocaTema, temaPref, inerte, paginas, $, calmo, fino, SOM, estoura, poeira, raios, ICONE, EST, fmtTempo, pintaTempo, ganhaTempo, toast, falha, abrir, fechar, telas: TELAS, vai, montar, cor };
 })();
