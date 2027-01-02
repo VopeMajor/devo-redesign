@@ -149,7 +149,7 @@
   }
   // a mesma travessia da planta da Casa
   function entra(url, nome) {
-    SIS.inerte(true); const L = document.createElement('div'); L.className = 'link'; L.setAttribute('role', 'status'); L.classList.add('mos'); L.innerHTML = '<span class="lk-m" aria-hidden="true"><s></s><u></u><em></em></span>' + `<b>Entrando · ${nome}</b>`;
+    SIS.inerte(true); const L = document.createElement('div'); L.className = 'link'; L.setAttribute('role', 'status'); L.classList.add('mos'); L.innerHTML = SIS.mostrador() + `<b>Entrando · ${nome}</b>`;
     document.body.append(L); setTimeout(() => { location.href = url }, calmo.matches ? 180 : 620); setTimeout(() => { L.remove(); SIS.inerte(false) }, 7000);
   }
 
