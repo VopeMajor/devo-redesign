@@ -474,3 +474,5 @@ html[data-tema="claro"] :where(.t-votos) .slots b.eu{background:linear-gradient(
 /* muitos casos: a fila sai de baixo dos cantos de metal e a última ficha aparece pela metade, para mostrar que há mais */
 @media (min-width:761px){.t-votos .abertos.muitos{margin:10px 0 8px}.t-votos .abertos.muitos.tem-d button{flex-basis:calc((100% - 33px)/5.5);justify-content:center}}
 @media (max-width:760px){.t-votos .abertos.muitos{margin:6px 0 6px}}
+@media (max-width:760px){.t-votos .arquivo.pagina :is(.sis-div,.nota-arq){display:none}}@media (max-width:760px) and (max-height:700px){.t-votos .arquivo.pagina{padding-top:24px;padding-bottom:22px}}
+@media (max-width:760px) and (max-height:700px){.t-votos .arquivo.pagina .pe-arq{padding-top:2px}}

@@ -210,6 +210,7 @@
 .kt.borda-n .sb:not(.vz){min-height:70px}.kt.borda-n .capa{min-height:64px}@media (max-width:760px){.pf.vitrine .kt.borda-n .sb:not(.vz){min-height:0}}
 @media (max-width:760px) and (max-height:699px){.pf:not(.visto) .kt.borda-n{margin-bottom:76px}.pf:not(.visto) .kt.borda-n .capa{min-height:44px}.pf:not(.visto) .kt.borda-n .sb .poe{min-height:38px;margin-top:3px}.pf:not(.visto) .kt.borda-n .sb{margin-bottom:5px}.pf:not(.visto) .kt.borda-n .mus{margin-top:7px}}
 /* as peças grandes de baixo têm o próprio canto: os botões desviam delas */
-.kt.borda-n[data-b="17"] .ac{padding-left:20px}.kt.borda-n[data-b="20"] .ac{padding-inline:8px 12px}.kt.borda-n[data-b="21"] .ac{margin-bottom:68px}
-.pf.vitrine .qd:has(>.sb.vz){flex:none}.pf.vitrine .t-nome .amostra{transform:translateY(-5px)}
+.kt.borda-n[data-b="17"] .ac{padding-inline:20px}.kt.borda-n[data-b="20"] .ac{padding-inline:8px 12px}.kt.borda-n[data-b="21"] .ac{margin-bottom:68px}
+.pf.vitrine .qd:has(>.sb.vz){flex:none;margin-top:auto}.pf.vitrine .t-nome .amostra{transform:translateY(-5px)}
 @media (max-width:760px) and (max-height:699px){.pf:not(.visto) .kt.borda-n h1{margin-top:5px}.pf:not(.visto) .kt.borda-n .lin{margin-top:2px}.pf:not(.visto) .kt.borda-n .rec{padding-block:8px}.pf:not(.visto) .kt.borda-n .qd{margin-top:5px;padding-bottom:11px}}
+.kt.borda-n[data-b="16"] :is(.trocar,.fecha){right:35px}

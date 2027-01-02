@@ -343,7 +343,7 @@ ${p ? `<p class="of-tx">Custa <b>${CASA.fmt(p.minutos)}</b> do seu Tempo. A chan
       F.innerHTML = `${LUZ}<div class="fc"><p class="k">${p.selo}</p><h3>${p.nome}</h3><p class="d">${p.desc}</p>${n ? '' : '<p class="sem">Pacotes chegam como prêmio semanal da Sala de Jogos ou por concessão da casa.</p>'}<div class="inf">${tabela(p)}</div>
 <div class="botoes"><button type="button" class="bt info" id="pcI"><span>Centro de informações</span></button><button type="button" class="bt sim" id="pcA" ${n ? '' : 'disabled'}><span>Abrir pacote</span></button></div></div>`;
       if (anima && !calmo()) F.firstElementChild.nextElementSibling.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.9,.2,1)' });
-      F.querySelector('#pcI').onclick = () => janela(`<header class="of-jt"><small>Centro de informações</small><h2>${p.nome}</h2></header><p class="of-tx">${p.desc}</p>${tabela(p)}<div class="botoes"><button type="button" class="bt" data-fecha data-foco><span>Fechar</span></button></div>`, { rot: 'Centro de informações' });
+      F.querySelector('#pcI').onclick = () => janela(`<header class="of-jt"><small>Centro de informações</small><h2>${p.nome}</h2></header><p class="of-tx">${p.desc}</p><p class="of-tx pc-geral">${P.querySelector('.pc-intro').textContent}</p>${tabela(p)}<div class="botoes"><button type="button" class="bt" data-fecha data-foco><span>Fechar</span></button></div>`, { rot: 'Centro de informações' });
       F.querySelector('#pcA').onclick = () => abrePacote(k, () => { if (P.isConnected && P.classList.contains('p-pacotes')) { pinta(); conta() } });
     }
     const vaiP = d => { const i = R.findIndex(b => b.dataset.p === k) + d; if (R[i]) { R[i].click() } };

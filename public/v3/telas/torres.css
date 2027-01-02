@@ -634,3 +634,6 @@ html[data-tema="claro"] .t-torres header.cab .ex{color:var(--cor-txt)}
 @media (max-width:480px){.t-torres .torre[data-t="imperador"] .rotulo{margin-left:6px}.t-torres .torre[data-t="observatorio"] .rotulo{margin-left:-6px}}
 html[data-tema="claro"] .t-torres .rotulo b{color:#3a362f}html[data-tema="claro"] .t-torres .torre.sel .rotulo b{color:color-mix(in srgb,var(--cor-txt) 82%,#000)}
 @media (max-width:480px){html[data-tema="claro"] .t-torres .rotulo{background:radial-gradient(closest-side,rgba(246,244,240,.92) 40%,transparent)}}
+@media (max-width:760px){.t-torres .recursos li:first-child .pe{margin-top:14px}}
+@media (max-width:760px){.t-torres .recursos{grid-template-rows:.86fr 1fr 1fr 1fr}.t-torres .recursos li:first-child .pe{margin-top:22px}}
+@media (max-width:760px){.t-torres .recursos li:first-child .nt{top:-6px}}

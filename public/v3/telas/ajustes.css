@@ -185,3 +185,4 @@ html[data-tema="claro"] :where(.t-ajustes) .aj-switch[aria-checked="true"] .tril
 }
 
 @media (min-width:761px){.t-ajustes .aj-numeros{grid-template-columns:1fr 1fr 1.35fr}}
+@media (max-width:760px) and (max-height:700px){.t-ajustes :is(.aj-app,.aj-sessao){padding-top:18px;padding-bottom:34px}}

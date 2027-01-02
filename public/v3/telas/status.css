@@ -397,3 +397,4 @@ html[data-tema="claro"] .t-status .palco .ped{filter:drop-shadow(0 8px 8px rgba(
 @media (max-width:760px){.t-status .palco a.st-criar::before{content:"";position:absolute;inset:-9px 0}}
 @media (min-width:761px) and (min-height:561px){.t-status .st-mais{margin-bottom:8px;padding-inline:8px}}
 @media (max-width:760px) and (min-height:701px) and (orientation:portrait){.t-status .encaixe{width:84px}.t-status .encaixe small{white-space:nowrap}}
+@media (max-width:760px) and (max-height:700px){.t-status .ficha{padding-top:24px;padding-bottom:22px}}
