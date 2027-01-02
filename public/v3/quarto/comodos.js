@@ -63,6 +63,7 @@
         [158, 146, 166, 224], [67, 150, 73, 177], [143, 202, 149, 245], [299, 150, 306, 184],
       ],
       obj: {
+        sangue: { rot: 'Sangue', n: 'a mancha de sangue', acao: 'Limpar', verbo: 'limpar o sangue', ir: 'Limpar o sangue', marca: false, chao: true, livre: () => OCULTO.sujo('quarto'), pega: () => OCULTO.esfrega('quarto'), zona: [167, 196, 205, 246], olha: 1, alvo: [184, 214], caixa: [66, 128, 158, 200], ancora: [112, 122] },
         espelho: { rot: 'Espelho', n: 'o espelho', acao: 'Ver o espelho', ir: 'Ir até o espelho', abre: 'espelho', zona: [314, 184, 376, 206], olha: 3, alvo: [345, 194], caixa: [314, 52, 378, 184], ancora: [345, 46] },
         janela: { rot: 'Janela', n: 'a janela', acao: 'Olhar o céu', verbo: 'olhar o céu', ir: 'Olhar o céu pela janela', abre: 'ceu', zona: [214, 152, 298, 182], olha: 3, alvo: [256, 164], caixa: [206, 20, 306, 120], ancora: [256, 16] },
         livro: { rot: 'Livro', n: 'o livro caído', ir: 'Ir até o livro caído', diz: 'O livro é pesado demais. Não abre.', zona: [58, 270, 116, 326], olha: 0, alvo: [84, 294], caixa: [68, 296, 100, 323], ancora: [84, 292] },
@@ -79,7 +80,7 @@
       entradas: { sala: { pos: [448, 318], rota: [[448, 206], [430, 200]], dir: 0, calmo: [430, 200] } },
       entrada: 'sala',
       frenteDe: [{ base: 262, rects: [[23, 157, 29, 158],[22, 158, 29, 164],[14, 166, 18, 168],[32, 166, 36, 169],[14, 168, 19, 170],[15, 170, 20, 172],[23, 164, 29, 172],[31, 169, 36, 172],[15, 172, 29, 173],[30, 172, 35, 173],[15, 173, 34, 174],[18, 174, 33, 175],[20, 175, 33, 176],[21, 176, 32, 177],[22, 177, 31, 178],[35, 177, 36, 178],[31, 178, 37, 180],[23, 178, 29, 182],[30, 180, 38, 182],[23, 182, 39, 184],[23, 184, 40, 186],[23, 186, 41, 188],[23, 188, 42, 190],[23, 190, 43, 193],[23, 193, 44, 195],[23, 195, 45, 200],[23, 200, 46, 205],[23, 205, 45, 210],[23, 210, 46, 214],[23, 214, 47, 217],[23, 217, 48, 221],[23, 221, 49, 224],[30, 224, 49, 225],[32, 225, 49, 226],[33, 226, 50, 227],[34, 227, 50, 233],[34, 233, 51, 243],[36, 243, 49, 244],[38, 244, 48, 245],[40, 245, 46, 246],[23, 224, 29, 252]] }, { base: 340, rects: [[392, 256, 420, 330], [420, 314, 478, 330], [478, 256, 504, 330]] }],   // o cabideiro com o casaco, e os postes da frente e a moldura, que escondem quem desce
-      foco: (VW, VH, ES) => TREVOR.foco(VW, VH, ES) || OCULTO.focoCama(VW) || TETO.foco(VW), limpo: () => TETO.correndo, entrou() { OCULTO.despertou(); TREVOR.entrou() }, get npc() { return TREVOR.ficha() }, ajusta: O => TREVOR.ajusta(O),
+      foco: (VW, VH, ES) => TREVOR.foco(VW, VH, ES) || OCULTO.focoCama(VW) || TETO.foco(VW), limpo: () => TETO.correndo, entrou() { OCULTO.despertou(); TREVOR.entrou(); OCULTO.repara('quarto') }, get npc() { return TREVOR.ficha() }, ajusta: O => TREVOR.ajusta(O),
       velas: [[51, 124], [316, 123], [373, 123]],
       prepara(FD, SW, SH) {
         CEU.casa.prepara('quarto', FD, SW, SH); TETO.prepara();
@@ -121,7 +122,7 @@
           const c = (t % 6200) / 6200; if (c < .1) { const k = Math.sin(c / .1 * Math.PI), r = Math.round(1 + k * 3); g.fillStyle = `rgba(255,250,235,${(.8 * k).toFixed(2)})`; g.fillRect(360 - r, 89, r * 2 + 1, 1); g.fillRect(360, 89 - r, 1, r * 2 + 1) }
           if (CEU.casa.noite) pisca(g, t, ESTRELAS);
         }
-        TREVOR.frente(g, t, vivo);
+        TREVOR.frente(g, t, vivo); OCULTO.espuma(g);
       },
       // a luz no personagem: sempre um pouco de vela, mais quente perto da parede das velas; escurece descendo a escada
       luz(x, y) { return { vela: 1, lado: lado([[345, 184, 120, .5], [51, 178, 90, .4]], x, y), quente: .10 + .06 * Math.max(0, Math.min(1, (215 - y) / 40)), escuro: x > 420 && x < 478 && y > 222 ? Math.min(.9, (y - 222) / 84) : TREVOR.escuro(x) } },
@@ -158,6 +159,7 @@
           saida: () => [[446, 186], [440, 160]], pisa: (P, dx, dy) => dy < -.5 && P.x > 434 && P.x < 456 && P.y < 192 },
         passagem: { rot: 'Oficina', n: 'a passagem para a oficina', acao: 'Ir à oficina', verbo: 'passar', ir: 'Ir para a oficina', vai: 'oficina', exigeOlhar: true, zona: [466, 186, 500, 212], olha: 3, alvo: [482, 196], caixa: [456, 86, 506, 174], ancora: [482, 120],
           saida: () => [[482, 186], [482, 166]], pisa: (P, dx, dy) => dy < -.5 && P.x > 466 && P.x < 500 && P.y < 190 },
+        sangue: { rot: 'Sangue', n: 'a mancha de sangue', acao: 'Limpar', verbo: 'limpar o sangue', ir: 'Limpar o sangue', marca: false, chao: true, livre: () => OCULTO.sujo('sala'), pega: () => OCULTO.esfrega('sala'), zona: [290, 206, 408, 238], olha: 0, alvo: [346, 218], caixa: [270, 208, 430, 228], ancora: [346, 202] },
         sofa: { rot: 'Sofá', n: 'o sofá', marca: false, zona: [336, 194, 424, 214], olha: 3, alvo: [380, 202], caixa: [326, 118, 394, 188], ancora: [378, 112] },
         mesinha: { rot: 'Mesinha', n: 'a mesinha do candelabro', marca: false, zona: [298, 194, 332, 214], olha: 3, alvo: [312, 202], caixa: [293, 118, 327, 186], ancora: [310, 112] },
       },
@@ -167,6 +169,7 @@
         oficina: { pos: [482, 170], rota: [[482, 206]], dir: 0, calmo: [482, 206] },
       },
       entrada: 'rua',
+      entrou() { OCULTO.repara('sala') },
       camY: 82,   // no celular a câmera mostra mais parede (o retrato) e menos tábua vazia
       visitante: { galo: { x: 344, y: 214, dir: 0 }, simon: { x: 52, y: 178, dir: 0 } },   // só durante a visita (cena.js); ninguém mora na sala
       velas: [[205, 80], [273, 80], [157, 101], [168, 95], [179, 101], [300, 128], [310, 122], [318, 128], [481, 104], [444, 238]],
@@ -186,6 +189,7 @@
       },
       frente(g, t, vivo) {
         COMODOS_FX.velas(g, t, vivo, this.velas.filter(v => !DECORA.tem('telefone') || v[0] < 295 || v[0] > 322).map(v => v[0] === 444 && DECORA.tem('poltrona-de-veludo') ? [467, 242] : v), 22, .13);   // o telefone toma o lugar do castiçal da mesinha
+        OCULTO.espuma(g);
         if (vivo && CEU.casa.noite) COMODOS_FX.pisca(g, t, ESTRELAS);
       },
       // perto da lareira o fogo esquenta quem está na sala; subindo a escada ou entrando na passagem, escurece

@@ -2,7 +2,7 @@ import { getCurrentPlayer } from '@/app/actions/player'
 import { caosPrimeiraVisita, fimPrimeiraVisita, fragmentoEscondido, getCatedral, orar, ritual } from '@/lib/devo/catedral-server'
 import { getRetorno, passoRetorno } from '@/lib/devo/cerise-server'
 import { RecordError } from '@/lib/devo/errors'
-import { entraOculto, fimOculto, livroOculto, pontoOculto } from '@/lib/devo/oculto-server'
+import { entraOculto, fimOculto, limpaOculto, livroOculto, pontoOculto } from '@/lib/devo/oculto-server'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic'
  *   'fragmento' → { novo } (o Grande Fragmento Arcano atrás da coluna: um por jogador)
  *   'ritual' { oferenda, idem, forca? } → { oferenda, resultado, restam } (forca: só a equipe, para testar)
  *   'orar' { prece: 'saude'|'estab'|'rel', idem, forca? } → { prece, atendida, ganho, viraMs, timeDeltaMs } (uma por dia de Brasília)
- *   'oculto.entra' { idem } · 'oculto.ponto' { idem, ponto } · 'oculto.fim' { idem, como: 'morte'|'fuga' } → { como, perdeu, timeDeltaMs } · 'oculto.livro'
+ *   'oculto.entra' { idem } · 'oculto.ponto' { idem, ponto } · 'oculto.fim' { idem, como: 'morte'|'fuga' } → { como, perdeu, timeDeltaMs } · 'oculto.limpa' { onde: 'quarto'|'sala' } · 'oculto.livro'
  *   'retorno' { passo: 'avisado'|'leu'|'marco'|'fim', marco? } → { retorno } (O Retorno à Catedral)
  * GET  /api/catedral?retorno → { retorno } (só isso: o aviso de que a Catedral reabriu)
  */
@@ -63,6 +63,8 @@ export async function POST(req: Request) {
         return Response.json({ ok: true, ...(await pontoOculto(player.id, body)) })
       case 'oculto.fim':
         return Response.json({ ok: true, ...(await fimOculto(player.id, body)) })
+      case 'oculto.limpa':
+        return Response.json({ ok: true, ...(await limpaOculto(player.id, body)) })
       case 'oculto.livro':
         return Response.json({ ok: true, ...(await livroOculto(player.id)) })
       case 'retorno':

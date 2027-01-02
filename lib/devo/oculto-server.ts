@@ -6,7 +6,7 @@ import { RecordError } from './errors'
 import { getRetorno } from './cerise-server'
 import { type Queryable, run, txAs } from './fundacao-db'
 import { creditMinutes } from './inventario-server'
-import { OCULTO_PERDE_H, OCULTO_SANGUE_DIAS, OCULTO_SOBRA_MIN, type OcultoEstado, type OcultoParada, type Sangue } from './oculto'
+import { OCULTO_COMODOS, OCULTO_PERDE_H, OCULTO_SANGUE_DIAS, OCULTO_SOBRA_MIN, type OcultoEstado, type OcultoParada, type Sangue } from './oculto'
 import { hasUnlock } from './progresso-server'
 
 /**
@@ -17,7 +17,7 @@ import { hasUnlock } from './progresso-server'
 
 const NPC = 'caminho-oculto'
 type Fim = { chave: string; como: 'morte' | 'fuga'; perdeu: number }
-type Detalhe = { visto?: boolean; berco?: boolean; livro?: boolean; mao?: boolean; morteEm?: number; fugaEm?: number; travessia?: string; ponto?: string; fim?: Fim }
+type Detalhe = { visto?: boolean; berco?: boolean; livro?: boolean; mao?: boolean; morteEm?: number; limpo?: string[]; fugaEm?: number; travessia?: string; ponto?: string; fim?: Fim }
 
 const chaveDe = (v: unknown) => {
   if (typeof v !== 'string' || !/^[A-Za-z0-9_-]{6,64}$/.test(v)) throw new RecordError('Travessia inválida.')
@@ -45,7 +45,26 @@ export const getOculto = async (playerId: string) => estado(await le(playerId))
 /** A cama e o chão sujos por alguns dias; a mão no espelho, para sempre. */
 export async function getSangue(playerId: string): Promise<Sangue> {
   const d = await le(playerId)
-  return { fresco: !!d.morteEm && Date.now() - d.morteEm < OCULTO_SANGUE_DIAS * 86_400_000, mao: !!d.mao, travessia: parada(d) }
+  return sangueDe(d)
+}
+const sangueDe = (d: Detalhe): Sangue => {
+  const limpo = d.limpo ?? []
+  const novo = !!d.morteEm && Date.now() - d.morteEm < OCULTO_SANGUE_DIAS * 86_400_000
+  return { fresco: novo && !OCULTO_COMODOS.every((c) => limpo.includes(c)), limpo, mao: !!d.mao, travessia: parada(d) }
+}
+
+/** Lava o sangue de um cômodo da Casa (dono, 02/01/2027). A marca de mão no espelho não sai: é do texto do Rup. */
+export async function limpaOculto(playerId: string, input: { onde?: unknown }) {
+  const onde = OCULTO_COMODOS.find((c) => c === input.onde)
+  if (!onde) throw new RecordError('Cômodo inválido.')
+  return txAs(playerId, async (c) => {
+    await trava(c, playerId)
+    const d = await le(playerId, c)
+    if (!d.morteEm) throw new RecordError('Não há nada para limpar.', 409)
+    const novo: Detalhe = { ...d, limpo: [...new Set([...(d.limpo ?? []), onde])] }
+    await guarda(c, playerId, novo)
+    return { sangue: sangueDe(novo) }
+  })
 }
 
 /** Só quem já terminou a primeira visita à Catedral acha a passagem. */
@@ -116,7 +135,7 @@ export async function fimOculto(playerId: string, input: { idem?: unknown; como?
       if (perdeu) await creditMinutes(playerId, -perdeu, c)
     }
     const fim: Fim = { chave, como, perdeu }
-    const novo: Detalhe = { ...d, travessia: undefined, ponto: undefined, fim, ...(como === 'fuga' ? { berco: true, ...(d.berco ? {} : { fugaEm: Date.now() }) } : { morteEm: Date.now(), mao: true }) }
+    const novo: Detalhe = { ...d, travessia: undefined, ponto: undefined, fim, ...(como === 'fuga' ? { berco: true, ...(d.berco ? {} : { fugaEm: Date.now() }) } : { morteEm: Date.now(), mao: true, limpo: undefined }) }
     await guarda(c, playerId, novo)
     return { fim, repetida: false, d: novo }
   })

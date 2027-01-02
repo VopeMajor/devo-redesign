@@ -324,6 +324,13 @@ await test('Caminho Oculto: a fuga não custa nada, a morte tira de 20 a 26 hora
   assert([a, b].every((r) => r.json.timeDeltaMs === -perdeu * 60_000), 'as duas respostas acertam o relógio da tela')
   m = (await A.get('/api/casa/mapa')).json.sangue
   assert(m.fresco && m.mao, 'cama, pegadas e espelho')
+  // limpar: um cômodo de cada vez; a mão no espelho não sai, e morrer de novo suja tudo outra vez
+  assert((await faz('oculto.limpa', { onde: 'oficina' })).status === 400, 'cômodo inválido')
+  m = (await faz('oculto.limpa', { onde: 'quarto' })).json.sangue
+  assert(m.fresco && m.limpo.join() === 'quarto', 'falta a sala')
+  await faz('oculto.limpa', { onde: 'sala' })
+  m = (await A.get('/api/casa/mapa')).json.sangue
+  assert(!m.fresco && m.mao, 'limpo, menos o espelho')
   // sair no meio não encerra: Casa e Catedral sabem onde a pessoa parou, e outra travessia não toma o lugar dela
   await livra()
   await faz('oculto.entra', { idem: 'travessia-5' })
@@ -343,6 +350,7 @@ await test('Caminho Oculto: a fuga não custa nada, a morte tira de 20 a 26 hora
   await livra()
   await faz('oculto.entra', { idem: 'travessia-3' })
   await faz('oculto.fim', { idem: 'travessia-3', como: 'morte' })
+  assert((await A.get('/api/casa/mapa')).json.sangue.fresco, 'suja de novo')
   const sobra = (await relogio()) - Date.now()
   assert(sobra > 58 * 60_000 && sobra < 62 * 60_000, `sobrou ${sobra}`)
   // com menos de uma hora, nada muda

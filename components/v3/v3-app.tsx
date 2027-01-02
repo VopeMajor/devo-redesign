@@ -1147,7 +1147,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
       cenaPronta: (erro?: string) => setLugar((l) => l && { ...l, estado: erro || 'pronto' }),
       /** O espelho e o guarda-roupa. A mesma chave no segundo pedido: se o primeiro chegou, não cobra de novo. */
       // a Catedral: o servidor sorteia; o pedido repetido (resposta perdida) devolve o mesmo resultado
-      catedral: async (c: { op: string; prece?: string; oferenda?: string; chave?: string; fim?: string; escolhas?: string[]; como?: string; viu?: boolean; ponto?: string; passo?: string; marco?: number }) => {
+      catedral: async (c: { op: string; onde?: string; prece?: string; oferenda?: string; chave?: string; fim?: string; escolhas?: string[]; como?: string; viu?: boolean; ponto?: string; passo?: string; marco?: number }) => {
         const f = new URLSearchParams(window.location.search).get('forca')
         const forca = f !== null && /^\d$/.test(f) ? { forca: Number(f) } : {}
         const corpo =
@@ -1158,6 +1158,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
           : c.op === 'oculto' ? { action: 'oculto.entra', idem: c.chave, viu: c.viu }
           : c.op === 'ocultoPonto' ? { action: 'oculto.ponto', idem: c.chave, ponto: c.ponto }
           : c.op === 'ocultoFim' ? { action: 'oculto.fim', idem: c.chave, como: c.como }
+          : c.op === 'ocultoLimpa' ? { action: 'oculto.limpa', onde: c.onde }
           : c.op === 'ocultoLivro' ? { action: 'oculto.livro' }
           : c.op === 'retorno' ? { action: 'retorno', passo: c.passo, marco: c.marco }
           : c.op === 'fim' ? { action: 'visita.fim', fim: c.fim, escolhas: c.escolhas }

@@ -25,4 +25,5 @@ export type OcultoEstado = {
 export type OcultoParada = { chave: string; ponto: string | null } | null
 
 /** O que ficou na Casa depois da última vez. */
-export type Sangue = { fresco: boolean; mao: boolean; travessia: OcultoParada }
+export const OCULTO_COMODOS = ['quarto', 'sala'] as const
+export type Sangue = { fresco: boolean; /** o que a pessoa já lavou desde a última morte */ limpo: string[]; mao: boolean; travessia: OcultoParada }
