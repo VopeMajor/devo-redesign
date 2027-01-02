@@ -466,3 +466,4 @@ html[data-tema="claro"] .cn-nv{background:linear-gradient(rgba(243,242,240,.97),
 .jo-placa .deita{display:none}@media (max-width:760px) and (orientation:portrait){.jo-placa .deita{display:flex;white-space:nowrap}}
 @media (max-width:760px) and (orientation:portrait) and (min-height:700px){.t-jogos .jo-placa .pl-b{margin-top:5px}}
 @media (max-width:760px) and (orientation:portrait) and (min-height:700px){.t-jogos .jo-placa .pl-b{margin-top:8px}}
+@media (max-width:760px){.fx-e{gap:8px;padding-inline:8px}.fx-e img{width:36px}.fx-e{grid-template-columns:36px minmax(0,1fr) auto}.fx-e b{font-size:14.5px;line-height:1.15;white-space:normal;overflow:visible}}

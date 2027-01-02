@@ -590,3 +590,4 @@ html .t-trocas .porta.porta:focus-visible .folha{box-shadow:none}
 @media (max-width:760px) and (min-height:701px){.t-trocas .corredor.corredor{margin-top:14px}}
 @media (max-width:760px) and (min-height:701px) and (orientation:portrait){.t-trocas .corredor .topo-c{text-align:center;justify-content:center;justify-items:center}.t-trocas .corredor .topo-c>*{text-align:center;margin-inline:auto}}
 @media (max-width:760px) and (min-height:701px) and (orientation:portrait){.t-trocas .corredor .topo-c,.t-trocas .corredor>header.cab{margin-inline:0;padding-inline:0}.t-trocas .corredor .topo-c{flex-direction:column;align-items:center;gap:6px}}
+@media (max-width:760px){.t-trocas .corredor .topo-c{flex-direction:column;align-items:center;gap:3px;padding-inline:0}.t-trocas .corredor .topo-c>*{text-align:center;margin-inline:auto}}

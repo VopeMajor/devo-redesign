@@ -77,8 +77,8 @@
 @media (max-width:760px){.pf.pinta .kc{background:linear-gradient(180deg,var(--c1) 14%,var(--c2) 44vh)}}
 @media (max-width:760px) and (max-height:790px){.pf.pinta .kc{background:linear-gradient(180deg,var(--c1) 12%,var(--c2) 34vh)}}
 @media (prefers-reduced-motion:reduce){.kt{transition:none}}
-/* texto cortado se desfaz na última linha; quem quer ler tudo toca em Ver tudo */
-.sb p.some{-webkit-mask:linear-gradient(180deg,#000 calc(100% - 1.6em),transparent);mask:linear-gradient(180deg,#000 calc(100% - 1.6em),transparent)}
+/* texto cortado para na última linha inteira; quem quer ler tudo toca em Ver tudo */
+.sb p.some{-webkit-mask:linear-gradient(#000 var(--ate,100%),transparent 0);mask:linear-gradient(#000 var(--ate,100%),transparent 0)}
 @media (max-width:760px){.rec{padding:11px 12px;font-size:14.5px}.rec .poe{font-size:14px}}
 .selo.nomeia span{max-width:none;white-space:normal}.pil li:has(.nomeia){white-space:normal}.selo:disabled{opacity:1;cursor:default}
 @media (max-height:700px){.txt form:has(.er:not(:empty)) textarea{height:84px}}
@@ -209,3 +209,7 @@
 @media (max-width:760px){.pf.vitrine .cartinha.jt .am{display:none}.pf.vitrine .cartinha.jt .foto{--d:26px;top:12px;margin-left:-13px}.pf.vitrine .gr .pc-b:has(.us) b{visibility:hidden}.pf.vitrine .gr .us{top:auto;bottom:0;left:0;right:0;padding:0;text-align:center;font-size:11px;line-height:17px;clip-path:none}.pf.vitrine .t-nome .amostra{transform:translateY(-2px)}.pf.vitrine .t-nome b{position:relative}.pf.vitrine .cartinha:not(.bn,.jt)::before{background:radial-gradient(circle at 50% 34%,var(--texto3) 0 8px,transparent 9px),linear-gradient(var(--texto3),var(--texto3)) 50% 64%/20px 3px no-repeat,linear-gradient(var(--vidro-borda),var(--vidro-borda)) 50% 76%/28px 2px no-repeat,linear-gradient(180deg,#0b0e18 36%,transparent 36%),var(--vidro2)}}
 .kt.borda-n .sb:not(.vz){min-height:70px}.kt.borda-n .capa{min-height:64px}@media (max-width:760px){.pf.vitrine .kt.borda-n .sb:not(.vz){min-height:0}}
 @media (max-width:760px) and (max-height:699px){.pf:not(.visto) .kt.borda-n{margin-bottom:76px}.pf:not(.visto) .kt.borda-n .capa{min-height:44px}.pf:not(.visto) .kt.borda-n .sb .poe{min-height:38px;margin-top:3px}.pf:not(.visto) .kt.borda-n .sb{margin-bottom:5px}.pf:not(.visto) .kt.borda-n .mus{margin-top:7px}}
+/* as peças grandes de baixo têm o próprio canto: os botões desviam delas */
+.kt.borda-n[data-b="17"] .ac{padding-left:20px}.kt.borda-n[data-b="20"] .ac{padding-inline:8px 12px}.kt.borda-n[data-b="21"] .ac{margin-bottom:68px}
+.pf.vitrine .qd:has(>.sb.vz){flex:none}.pf.vitrine .t-nome .amostra{transform:translateY(-5px)}
+@media (max-width:760px) and (max-height:699px){.pf:not(.visto) .kt.borda-n h1{margin-top:5px}.pf:not(.visto) .kt.borda-n .lin{margin-top:2px}.pf:not(.visto) .kt.borda-n .rec{padding-block:8px}.pf:not(.visto) .kt.borda-n .qd{margin-top:5px;padding-bottom:11px}}

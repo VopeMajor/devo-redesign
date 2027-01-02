@@ -24,7 +24,7 @@
   document.addEventListener('destranca', () => { if (D && D.trancada) { vez++; D = null; foto = erro = '' } });
   async function busca() { const a = foto + erro, v = vez, r = await PONTE.busca('salao'); if (v !== vez) return false; if (r.ok) { const { agora, ...f } = r.d; if (JSON.stringify(f) === foto) { if (r.d.liberado) D.dif = agora - Date.now(); return false } poeD(r.d) } else if (!D) erro = r.erro; return foto + erro !== a }
   SIS.cedo.salao = () => { busca(); lePresas() };
-  const TEATRO = aberto => `<div class="sa-teatro ${aberto ? 'aberto' : ''}" aria-hidden="true"><div class="tt-boca"><img class="tt-fundo" src="${IMG(M('fundo'))}" alt=""><img class="tt-luz" src="${IMG(M('facho'))}" alt=""><i class="tt-cort e"></i><i class="tt-cort d"></i><i class="tt-som"></i></div><img class="tt-quadro" alt="" fetchpriority="high"><img class="tt-gente" src="${IMG(M('plateia'))}" alt=""><i class="tt-veu"></i><p class="sa-espera">Abrindo as cortinas…</p></div>`;
+  const TEATRO = aberto => `<div class="sa-teatro ${aberto ? 'aberto' : ''}" aria-hidden="true"><div class="tt-boca"><img class="tt-fundo" src="${IMG(M('fundo'))}" alt=""><img class="tt-luz" src="${IMG(M('facho'))}" alt=""><i class="tt-cort e"><img src="${IMG(M('cortina'))}" alt=""></i><i class="tt-cort d"><img src="${IMG(M('cortina'))}" alt=""></i><i class="tt-som"></i></div><img class="tt-quadro" alt="" fetchpriority="high"><img class="tt-gente" src="${IMG(M('plateia'))}" alt=""><i class="tt-veu"></i><p class="sa-espera">Abrindo as cortinas…</p></div>`;
   /* a boca de cena acompanha a área do palco: cx = centro, area = largura livre, borda = onde começa a janela da direita */
   function geo(TT, { cx, area, borda, desvio }) {
     const c = cel.matches, A = innerHeight, bar = c ? 62 : 68, men = c ? 0 : 84, alto = A - (c ? 128 : 96), alta = c || area / alto < 1.02, B = alta ? [.152, .848, .165] : [.212, .787, .15];
@@ -343,8 +343,8 @@ ${[['leiloes', 'Leilões'], ['mercado', 'Mercado'], ['anuncios', 'Anúncios'], [
       $('#saCal').onclick = () => janela('calendario'); $('#saHer').onclick = () => { SOM.tocar('toque', .6); herdeiro() }; if (equipe) $('#saEq').onclick = () => janela('equipe');
       /* o palco só aparece com a arte e as letras prontas; até lá, "Abrindo as cortinas…" */
       el.classList.add('arte'); tudo();
-      const cort = new Image(); cort.src = IMG('cortina'); let pronto = false; const espera = []; const mostra = () => { if (pronto || !viva) return; pronto = true; el.classList.remove('arte'); espera.forEach(f => f()) }, comArte = f => pronto ? f() : espera.push(f);
-      Promise.all([document.fonts?.ready, ...[...el.querySelectorAll('.sa-teatro img,.sa-cam img,.cpp img'), cort].map(i => i.decode().catch(() => { }))]).then(mostra); depois(mostra, 6000);
+      let pronto = false; const espera = []; const mostra = () => { if (pronto || !viva) return; pronto = true; el.classList.remove('arte'); espera.forEach(f => f()) }, comArte = f => pronto ? f() : espera.push(f);
+      Promise.all([document.fonts?.ready, ...[...el.querySelectorAll('.sa-teatro img,.sa-cam img,.cpp img')].map(i => i.decode().catch(() => { }))]).then(mostra); depois(mostra, 6000);
       document.fonts?.ready.then(() => viva && mede()); depois(mede, 700);
       if (!D.apresentado) comArte(() => depois(() => livre(() => herdeiro()), 1300));
       lePresas(); confere(); const tC = setInterval(() => { if (!document.documentElement.classList.contains('coberto') && !D.trancada && (D.aberto || ++calma % 3 === 0)) confere() }, 15000), calaC = PONTE.ouve('salao', () => { if (!document.documentElement.classList.contains('coberto') && !D.trancada) { confere(); lePresas() } }); let calma = 0; document.addEventListener('ponte-volta', confere); document.addEventListener('ponte-volta', lePresas);
