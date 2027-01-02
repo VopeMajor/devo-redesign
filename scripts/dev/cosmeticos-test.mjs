@@ -293,6 +293,35 @@ await test('música do perfil: só faixa do Spotify, trancada para jogador até 
   assert((await owner.get('/api/perfil')).json.cartao.musica === '', 'sem música')
 })
 
+await test('cartas em destaque no perfil: só as que a pessoa tem, e somem quando saem do inventário', async () => {
+  const salva = (...destaques) => j1.req('POST', '/api/perfil', { action: 'salvar', muda: { destaques } }), ve = async () => (await owner.get(`/api/perfil?pid=${j1.id}`)).json.cartao.destaques.join()
+  const era = (await q('SELECT data FROM player_saves WHERE player_id = $1', [j1.id]))[0]
+  const poe = (inv) => q('INSERT INTO player_saves (player_id, data) VALUES ($1, $2) ON CONFLICT (player_id) DO UPDATE SET data = EXCLUDED.data', [j1.id, JSON.stringify({ ...(era?.data ?? {}), inventory: inv })])
+  await poe([{ uid: 'dq-1', cardId: 'xadrez_torre', rarity: 'rara', origin: 'teste' }])
+  assert((await salva('xadrez_rainha')).status === 400, 'carta que a pessoa não tem')
+  assert((await salva('xadrez_torre', 'x', 'y', 'z')).status === 400, 'no máximo três')
+  ok200(await salva('xadrez_torre'), 'põe')
+  assert((await ve()) === 'xadrez_torre', 'os outros veem')
+  await poe([])
+  assert((await ve()) === '', 'sem a carta, o destaque some')
+  ok200(await salva(), 'tira')
+  await poe(era?.data?.inventory ?? [])
+})
+
+await test('imagem da Bio: PNG da pessoa, visível para os outros, e a Mesa tira', async () => {
+  const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+  const manda = (imagem) => j1.req('POST', '/api/perfil', { action: 'bio.imagem', imagem }), ve = async () => (await owner.get(`/api/perfil?pid=${j1.id}`)).json.bioFoto
+  assert((await j1.get('/api/perfil')).json.bioAberta === true, 'a tabela existe')
+  for (const ruim of ['data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=', `data:image/png;base64,${Buffer.from('<svg>'.repeat(40)).toString('base64')}`]) assert((await manda(ruim)).status === 400, 'só PNG ou WebP de verdade')
+  ok200(await manda(PNG), 'envia')
+  const u = await ve()
+  assert(/^\/api\/perfil\/imagem\?id=/.test(u) && (await owner.get(u)).status === 200, 'os outros veem')
+  ok200(await owner.req('POST', '/api/perfil', { action: 'limpar', playerId: j1.id, oQue: ['bioFoto'] }), 'a Mesa tira')
+  assert((await ve()) === null && (await owner.get(u)).status === 404, 'saiu do ar')
+  ok200(await manda(PNG), 'de novo'); ok200(await manda(null), 'a própria pessoa tira')
+  assert((await ve()) === null, 'sem imagem')
+})
+
 await test('payload público sem cargo de Owner (visuais, chat, miniperfil); Anfitrião é público', async () => {
   const v = await j1.get(`/api/cosmeticos?view=visuais&ids=${owner.id},${anf.id}`)
   ok200(v, 'visuais')

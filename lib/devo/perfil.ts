@@ -29,6 +29,8 @@ export type CartaoPerfil = {
   sobre: string
   /** A faixa do Spotify que toca para quem abre o perfil ('' = sem música). */
   musica: string
+  /** As cartas que a pessoa pôs em destaque, embaixo no cartão: ids, na ordem dela. */
+  destaques: string[]
   ver: Record<(typeof MOSTRA_PERFIL)[number], boolean>
   /** O cargo que o Owner escolheu mostrar. Nunca sai para outra pessoa: o que vale em público é PerfilPublico.cargo. */
   cargo?: CargoPublico
@@ -44,6 +46,7 @@ export const CARTAO_PADRAO: CartaoPerfil = {
   pronomes: '',
   sobre: '',
   musica: '',
+  destaques: [],
   // o Arcano começa escondido: quem quiser mostra
   ver: { corp: true, arcano: false, jogo: true, desde: true },
 }
@@ -67,6 +70,9 @@ export function faixaDe(v: unknown): string | null {
   return m ? m[1] : null
 }
 
+/** Quantas cartas cabem em destaque no cartão. */
+export const MAX_DESTAQUES = 3
+
 /** Lê o que veio do banco ou do aparelho e devolve um cartão sempre válido. */
 export function lerCartao(v: unknown): CartaoPerfil {
   const d = obj(v), p = obj(d.pecas), t = obj(d.tinge), o = obj(d.pos), ver = obj(d.ver), cor = Array.isArray(d.cor) ? d.cor : []
@@ -82,6 +88,7 @@ export function lerCartao(v: unknown): CartaoPerfil {
     pronomes: limpo(d.pronomes, TEXTOS_PERFIL.pronomes),
     sobre: limpo(d.sobre, TEXTOS_PERFIL.sobre, 10),
     musica: faixaDe(d.musica) ?? '',
+    destaques: [...new Set((Array.isArray(d.destaques) ? d.destaques : []).filter((x): x is string => typeof x === 'string' && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(x)))].slice(0, MAX_DESTAQUES),
     ver: Object.fromEntries(MOSTRA_PERFIL.map((k) => [k, typeof ver[k] === 'boolean' ? ver[k] : CARTAO_PADRAO.ver[k]])) as CartaoPerfil['ver'],
     ...((CARGOS as unknown[]).includes(d.cargo) ? { cargo: d.cargo as CargoPublico } : {}),
   }
@@ -95,6 +102,8 @@ export type PerfilPublico = {
   foto: string | null
   cartao: CartaoPerfil
   bannerFoto: string | null
+  /** A imagem que a pessoa pôs na Bio. */
+  bioFoto: string | null
   corp: { nome: string; brasao: Brasao; necro: boolean } | null
   arcano: { numero: string; nome: string; chave: string } | null
   desde: number | null
@@ -107,7 +116,9 @@ export type MeuPerfil = PerfilPublico & {
   escolheCargo: boolean
   /** A conta já pode pôr uma música no perfil? */
   musicaAberta: boolean
+  /** A imagem da Bio já pode ser enviada? (falso até o banco ter a tabela) */
+  bioAberta: boolean
 }
 /** O que aparece ao lado do nome numa conversa. */
 export type VisualPerfil = { id: string; pecas: CartaoPerfil['pecas']; foto: string | null }
-export type CartaoNaMesa = { aberto: boolean; vitorias: number; precisa: number; concedido: { por: string | null; em: number } | null; foto: string | null; imagem: string | null; recado: string; sobre: string; pronomes: string; musica: string; podeMexer: boolean }
+export type CartaoNaMesa = { aberto: boolean; vitorias: number; precisa: number; concedido: { por: string | null; em: number } | null; foto: string | null; imagem: string | null; bioFoto: string | null; recado: string; sobre: string; pronomes: string; musica: string; podeMexer: boolean }
