@@ -11,15 +11,15 @@ export const CLASSES: Record<Classe, { vezes: number | null; chance: number }> =
   E: { vezes: 1, chance: 40 }, D: { vezes: 2, chance: 25 }, C: { vezes: 4, chance: 10 }, B: { vezes: 8, chance: 3 }, A: { vezes: null, chance: 0 }, S: { vezes: null, chance: 0 },
 }
 
-export type Npc = { nome: string; classe: Classe; tracos: Traco[]; amizade?: boolean; inimizade?: boolean; namoro?: boolean; oculto?: true }
-/** §11. Traços e limites só de quem já tem ficha. O Corvo fica oculto até a história revelar. */
+export type Npc = { nome: string; classe: Classe; tracos: Traco[]; amizade?: boolean; inimizade?: boolean; namoro?: boolean; oculto?: true; fora?: true }
+/** §11. Traços e limites só de quem já tem ficha. O Corvo fica oculto até a história revelar. `fora`: nunca visita a Casa (dono, 02/01/2027). */
 export const NPCS: Record<string, Npc> = {
   rato: { nome: 'Rato', classe: 'D', tracos: [] },
   herdeiro: { nome: 'Herdeiro', classe: 'E', tracos: ['Reservado', 'Inteligente'], amizade: true, inimizade: true, namoro: true },
   galo: { nome: 'Galo', classe: 'D', tracos: ['Ordeiro', 'Divertido', 'Combatente'], amizade: true, inimizade: false, namoro: true },
   coruja: { nome: 'Coruja', classe: 'C', tracos: [] },
   javali: { nome: 'Javali', classe: 'D', tracos: [] },
-  erick: { nome: 'Erick Zorak', classe: 'E', tracos: [] },
+  erick: { nome: 'Erick Zorak', classe: 'E', tracos: [], fora: true },
   melissa: { nome: 'Melissa', classe: 'E', tracos: [] },
   corvo: { nome: 'Corvo', classe: 'B', tracos: [], oculto: true },
   simon: { nome: 'Simon', classe: 'E', tracos: [] },

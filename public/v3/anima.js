@@ -279,7 +279,7 @@ window.ANIMA = (() => {
 
   const imagens = new Map();
   function folha(src) {
-    if (!imagens.has(src)) imagens.set(src, new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src }));
+    if (!imagens.has(src)) imagens.set(src, new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = e => { imagens.delete(src); erro(e) }; i.src = src }));
     return imagens.get(src);
   }
 

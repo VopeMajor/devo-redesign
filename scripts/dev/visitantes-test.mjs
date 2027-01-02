@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import pg from 'pg'
-import { chances, DECORACOES, encaixe, lerRegras, nivelDe, PRESENTES, REGRAS_PADRAO, somaPontos, sorteia } from '../../lib/devo/visitantes.ts'
+import { chances, DECORACOES, encaixe, lerRegras, nivelDe, NPCS, PRESENTES, REGRAS_PADRAO, somaPontos, sorteia } from '../../lib/devo/visitantes.ts'
 import { FALAS, naForma } from '../../lib/devo/visitantes-falas.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -229,6 +229,12 @@ await test('loja: cobra uma vez, decoração única, Natal só no evento, Corvo 
   assert((await A.faz('comprar', { tipo: 'decoracao', item: 'tabuleiro-de-xadrez', idem: 'compra-xadrez2' })).status === 409, 'decoração repetida')
   assert((await A.faz('decorar', { decoracao: 'tabuleiro-de-xadrez', posta: true })).json.decoracoes.find((d) => d.id === 'tabuleiro-de-xadrez').posta, 'posta')
   assert((await A.faz('decorar', { decoracao: 'coroa-de-espinhos', posta: true })).status === 409, 'sem ter')
+})
+
+await test('Erick nunca visita a Casa', async () => {
+  assert(NPCS.erick.fora === true, 'Erick marcado como quem não entra')
+  const servidor = readFileSync(join(here, '../../lib/devo/visitantes-server.ts'), 'utf8')
+  assert(servidor.includes('!NPCS[n].fora'), 'o sorteio das visitas respeita a marca')
 })
 
 await test('presentes: gosto, fora do gosto, valor fixo, favorito +20%, dois por semana', async () => {

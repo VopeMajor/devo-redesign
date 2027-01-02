@@ -28,8 +28,8 @@
     insistindo = false; if (VISITANTES.D) chegam(); else if (VISITANTES.erro && CID === 'sala') aviso('O telefone está mudo. ' + VISITANTES.erro);
   }
   function chegam() {
-    if (CID && CID !== 'sala') return; if (!CID || emCena || travado) return void setTimeout(chegam, 400);
-    if (hospede()) visitas(fichaHospede()); aparelho(); dispatchEvent(new Event('decoracoes')); porta();
+    if (CID && CID !== 'sala') { if (fichaHospede() && !emCena && !travado) { visitas(); hospeda() } return } if (!CID || emCena || travado) return void setTimeout(chegam, 400);
+    if (fichaHospede()) visitas(fichaHospede()); aparelho(); dispatchEvent(new Event('decoracoes')); porta();
     if (hospede()) hospeda(); else { etiquetas(); marcasPos(); acaoPinta() } proximaVisita();
   }
   let acabouDeSair = false;   // a visita do Galo terminou agora: a próxima só bate quando você voltar à sala
@@ -155,15 +155,15 @@
 
   /* ---------- quem está de visita (o Galo ou o Simon na sala), com a folha do elenco ---------- */
   const NPC = {};   // id → { ator, folha, pes, ficha }
-  function visitas(quem = C.npc) {
-    for (const k in NPC) delete NPC[k];
+  function visitas(quem = { ...(C.npc || {}), ...(fichaHospede() || {}) }) {   // quem é do cômodo e quem está de visita nele
+    MANIAS.para(); for (const k in NPC) delete NPC[k];
     for (const [id, f] of Object.entries(quem || {})) {
       const E = ANIMA.ELENCO[id]; if (!E || !E.folha) continue;
       const a = ANIMA.ator({ nome: E.nome, cintura: E.cintura, perso: E.perso, sombra: false, x: f.x, y: f.y, dir: f.dir }); if (f.pose) a.pose = f.pose;
       NPC[id] = { ator: a, ficha: f, folha: null, pes: [94, 94, 94, 94], alfa: f.oculto ? 0 : 1, ...(f.oculto ? { oculto: true, alfaAlvo: 0 } : {}) };
       // sem a folha, ninguém de visita (e o lugar dele fica livre)
-      ANIMA.folha(E.folha).then(fl => { if (!NPC[id] || NPC[id].ator !== a) return; NPC[id].folha = fl; NPC[id].pes = pes(fl); a.chao = chao(fl, NPC[id].pes); a.troca(fl); quadroAnt = ''; ANIMA.acorda() })
-        .catch(e => { console.error(e); if (NPC[id] && NPC[id].ator === a) { delete NPC[id]; BLOQ = BLOQ.filter(b => b !== f.bloq); grade() } });
+      ANIMA.folha(E.folha).then(fl => { if (!NPC[id] || NPC[id].ator !== a) return; NPC[id].folha = fl; NPC[id].pes = pes(fl); a.chao = chao(fl, NPC[id].pes); a.troca(fl); if (f.lugar) MANIAS.posa(a, id, f.lugar, calmo.matches); quadroAnt = ''; ANIMA.acorda() })
+        .catch(e => { console.error(e); if (NPC[id] && NPC[id].ator === a) { delete NPC[id]; BLOQ = BLOQ.filter(b => b !== f.bloq); if (f.lugar) { soltaH(); semFolha = performance.now() + 8000; etiquetas(); marcasPos(); acaoPinta() } grade() } });   // a rede falhou: a visita tenta aparecer de novo daqui a pouco
     }
   }
 
@@ -321,9 +321,10 @@
     };
   })();
   function jogadorVai(pontos, dir) {
+    if (!pontos.length) pontos = [[P.x, P.y]];   // já está no ponto: não há o que andar, e a conversa abre
     return new Promise(ok => {
       if (calmo.matches || pressa) { const [x, y] = pontos[pontos.length - 1]; P.x = x; P.y = y; P.rota = null; P.auto = false; if (dir != null) P.r = dir; quadroAnt = ''; ANIMA.acorda(); ok(); return }
-      P.rota = pontos.map(q => [...q]); P.auto = true; P.fimDir = dir; P.depois = null; esperaJ = ok; ANIMA.acorda();
+      mexeuJogador = false; P.rota = pontos.map(q => [...q]); P.auto = true; P.fimDir = dir; P.depois = null; esperaJ = ok; ANIMA.acorda();
     });
   }
   function galoVai(pontos, vira) {
@@ -411,14 +412,14 @@
     let q = naPorta(); if (emCena || travado) return;
     if (q === 'visitante') { travado = true; const t = setTimeout(() => aviso('Abrindo…'), 800); await VISITANTES.traz(); clearTimeout(t); travado = false; if (CID !== 'sala' || emCena) return; q = naPorta() }   // quem está lá fora agora, não quem estava
     if (q === 'visitante') return recebe(true); if (q) return abreVisita(q);
-    visitas(fichaHospede() || {}); porta(); hospeda(); proximaVisita();
+    visitas(); porta(); hospeda(); proximaVisita();
   }
   const espera1 = f => new Promise(ok => { const v = (k = 0) => f() || k > 80 ? ok(!!f()) : setTimeout(v, 100, k + 1); v() });
   async function abreVisita(quem = 'galo') {
     const simon = quem === 'simon', V = simon ? window.VISITA_SIMON : window.VISITA_NOITE; if (emCena || !V) return; QV = simon ? 'simon' : 'galo'; document.body.classList.toggle('visita-simon', simon);
     travado = true; segura.clear(); P.rota = null; P.anda = false;
     if (simon) olhoM.firstChild.src = '/v3/quarto/img/olho-magico.webp';
-    const demora = setTimeout(() => aviso('Abrindo…'), 800), falhou = t => { clearTimeout(demora); if (CID === 'sala') { visitas(fichaHospede() || {}); hospeda() } travado = false; aviso(t); anuncia(PONTE.cru(t)) };
+    const demora = setTimeout(() => aviso('Abrindo…'), 800), falhou = t => { clearTimeout(demora); if (CID === 'sala') { visitas(); hospeda() } travado = false; aviso(t); anuncia(PONTE.cru(t)) };
     const E = simon ? { ok: true, fim: true } : await PONTE.dialogo({ op: 'ler', cena: V.cena });   // o Simon se conta de uma vez; o servidor só guarda como terminou
     if (!E.ok) return falhou(E.erro);
     if (CID !== 'sala') await entra('sala', null); travado = true;
@@ -465,7 +466,7 @@
           (async () => { for (const id of [...falta]) await pede(id, 'efeito'); const ok = await PONTE.dialogo({ op: 'concluir', cena }); if (!ok.ok) { const t = ok.erro + ' A visita volta a aparecer quando a conexão voltar.'; aviso(t); anuncia(PONTE.cru(t)) } })().catch(() => {}).finally(() => { concluindo = false; if (CID === 'sala' && !emCena) { porta(); marcasPos(); acaoPinta() } }) }
         } else { apaga(1, 150); await new Promise(ok => setTimeout(ok, calmo.matches ? 0 : 170)) }   // saiu no meio: um piscar de escuro e a sala volta a ser como era
         if (completa) acabouDeSair = true;
-        visitas(fichaHospede() || {}); hospeda(); escuro(0, 900); apaga(0, 900); pintaTempo(); emCena = false; conversando = false; travado = false; document.body.classList.remove('em-cena'); porta(); marcasPos(); acaoPinta(); ANIMA.acorda(); cv.focus({ preventScroll: true });
+        visitas(); hospeda(); escuro(0, 900); apaga(0, 900); pintaTempo(); emCena = false; conversando = false; travado = false; document.body.classList.remove('em-cena'); porta(); marcasPos(); acaoPinta(); ANIMA.acorda(); cv.focus({ preventScroll: true });
         if (completa) { anuncia('Fim da cena.'); if (ctxCena.saida !== 'ignorou') APRESENTA.mostra(V.quem || (simon ? 'simon' : 'galo'), simon ? {} : { titulo: 'O Fenômeno Superstar' }) } else { const t = simon ? 'A visita volta a bater na porta.' : 'A visita continua de onde parou.'; aviso(t); anuncia('Fim da cena. ' + t) }
       },
     });
@@ -479,26 +480,90 @@
   }
 
   /* ---------- os visitantes de sempre (quarto/visitantes.js): batem, conversam, entram e ficam na sala até a despedida ---------- */
-  const LUGAR = { x: 350, y: 220, dir: 1, bloq: [341, 214, 359, 222] }, AO_LADO = [318, 222];   // à frente do sofá, virado para quem chega
+  // onde cada visita fica, o que faz parada e para onde passeia: quarto/manias.js
   const hospede = () => { const v = VISITANTES.dentro(); return v && !(PONTE.d.galo && v.npc === 'galo') ? v : null };
-  const fichaHospede = () => { const v = hospede(); return v ? { [v.npc]: { x: LUGAR.x, y: LUGAR.y, dir: LUGAR.dir, bloq: LUGAR.bloq } } : null };
+  const abreLugar = l => l.precisa ? !!VISITANTES.D && DECORA.tem(l.precisa)
+    : l.c !== 'quarto' || EU.etapa >= 3 && !(window.TREVOR && (TREVOR.emCena || Object.keys(TREVOR.ficha()).length && (EU.trevor || {}).fase !== 'fim')) && !(window.OCULTO && (OCULTO.acorda || OCULTO.sujo('quarto')));
+  const noMeio = v => !!(v && v.conversa && !v.conversa.fim);   // a conversa parou no meio: a pessoa espera na sala
+  const lugar = (v = hospede()) => v ? MANIAS.lugar(v.npc, abreLugar, noMeio(v)) : MANIAS.PADRAO;
+  const fichaHospede = () => { const v = hospede(), l = lugar(v); return v && l.c === CID ? { [v.npc]: { x: l.x, y: l.y, dir: l.dir, bloq: l.bloq, lugar: l } } : null };
+  const COMODO_N = { sala: 'na sala', quarto: 'no quarto', oficina: 'na oficina' };
+  let bloqH = null, andaH = 0, indo = 0, apresentando = false, semFolha = 0, avisouH = '';   // o lugar dela no chão; o passeio em curso; o último cômodo avisado
+  const soltaH = () => { if (bloqH) { BLOQ = BLOQ.filter(b => b !== bloqH); bloqH = null } delete OBJ.hospede; for (const k of ['sofa']) if (C.obj[k] && !OBJ[k]) OBJ[k] = C.obj[k] };
   function hospeda() {   // quem está de visita vira alguém com quem falar (a ficha, a etiqueta, o atalho e o lugar no chão)
-    if (CID !== 'sala') return; const v = hospede(); BLOQ = BLOQ.filter(b => b !== LUGAR.bloq); delete OBJ.hospede;
-    if (v) { const n = PONTE.cru(v.nome); BLOQ.push(LUGAR.bloq);
-      OBJ.hospede = { rot: n, n: VISITANTES.artigo(v.npc), acao: 'Conversar', verbo: 'conversar', ir: `Falar com ${VISITANTES.artigo(v.npc)}`, hospede: true, zona: [300, 208, 336, 240], olha: 2, alvo: AO_LADO, caixa: [332, 132, 368, 222], ancora: [350, 128] } }
-    grade(); if (!livre(P.x, P.y) && !P.auto) { [P.x, P.y] = AO_LADO; J.x = P.x; J.y = P.y }
+    const v = hospede(), l = lugar(v), aqui = v && l.c === CID && NPC[v.npc]; soltaH(); if (v) BLOQ = BLOQ.filter(b => b !== l.bloq);
+    if (aqui) { const n = PONTE.cru(v.nome), [ax, ay] = l.alvo, alto = l.pose === 'sentado' ? 82 : 92; BLOQ.push(bloqH = l.bloq); if (l.tira) delete OBJ[l.tira];
+      OBJ.hospede = { rot: n, n: VISITANTES.artigo(v.npc), acao: 'Conversar', verbo: 'conversar', ir: `Falar com ${VISITANTES.artigo(v.npc)}`, hospede: true, zona: [ax - 20, ay - 14, ax + 18, ay + 20], olha: l.olha, alvo: l.alvo, caixa: [l.x - 18, l.y - alto + 4, l.x + 18, l.y + 2], ancora: [l.x, l.y - alto] } }
+    grade(); if (aqui && !livre(P.x, P.y) && !P.auto) { const rota = caminho(P.x, P.y, ...l.alvo); if (rota && !calmo.matches) { P.rota = rota; P.depois = null } else { [P.x, P.y] = l.alvo; J.x = P.x; J.y = P.y } }
     etiquetas(); marcasPos(); acaoPinta(); quadroAnt = ''; ANIMA.acorda();
   }
+  // ao entrar num cômodo sem ela: onde a visita está (uma vez por lugar)
+  function dizOnde() { const v = hospede(), l = lugar(v); if (!v) { avisouH = ''; return } const k = v.npc + l.c; if (l.c === CID || avisouH === k) { avisouH = k; return } avisouH = k; const t = `${VISITANTES.maius(VISITANTES.artigo(v.npc))} está ${COMODO_N[l.c]}.`; aviso(t); anuncia(t) }
+  // o caminho dela pelo chão, desviando dos móveis e de você
+  function rotaDe(x0, y0, x, y) { const eu = [P.x - 9, P.y - 6, P.x + 9, P.y + 4], antes = BLOQ; BLOQ = antes.filter(b => b !== bloqH).concat([eu]); grade(); let q = caminho(x0, y0, x, y); if (!q) { BLOQ = antes.filter(b => b !== bloqH); grade(); q = caminho(x0, y0, x, y) } BLOQ = antes; grade(); return [...(q || []), [x, y]] }
+  const SAI = { sala: [[446, 204], [446, 186], [440, 162]], quarto: [[448, 212], [448, 318]] }, VEM = { sala: [[440, 162], [446, 186], [446, 204]], quarto: [[448, 318], [448, 212]] };   // pela escada
+  async function levaH(npc, pts, dir) { const n = NPC[npc]; if (!n) return false; const pr = n.ator.anda(pts, { vira: dir }); ANIMA.acorda(); return await pr && NPC[npc] === n }
+  // levanta, vai até o lugar novo (pela escada, se for em outro cômodo) e se acomoda. Um passeio novo, uma cena ou a troca de cômodo encerra este
+  async function passeia(v, l) { const q = passeia_(v, l), id = andaH; indo = id; try { await q } finally { if (indo === id) indo = 0 } }
+  async function passeia_(v, l) {
+    const id = ++andaH, npc = v.npc, de = CID, n = NPC[npc], ok = () => id === andaH && CID === de && !emCena && NPC[npc] === n, de0 = lugar(v), sai = de0.antes && Math.hypot(n.ator.x - de0.x, n.ator.y - de0.y) < 3 ? de0 : {};
+    MANIAS.para(); MANIAS.vaiPara(l); soltaH(); grade(); etiquetas(); marcasPos(); acaoPinta(); const a = n.ator;
+    if (l.c === CID) { const f = l.antes || [l.x, l.y], pts = [...(sai.antes && sai !== l ? [sai.antes] : []), ...rotaDe(...(sai.antes || [a.x, a.y]), ...f), [l.x, l.y]]; if (!await levaH(npc, pts, l.dir) || !ok()) return; a.parado(l.dir); MANIAS.posa(a, npc, l); hospeda(); return }
+    const S = SAI[CID]; if (!await levaH(npc, [...(sai.antes ? [sai.antes] : []), ...rotaDe(...(sai.antes || [a.x, a.y]), ...S[0]), ...S.slice(1)], CID === 'sala' ? 3 : 0) || !ok()) return;
+    n.alfaAlvo = 0; await espera(260); if (!ok()) return; visitas(C.npc || {}); avisouH = npc + l.c;
+    const t = `${VISITANTES.maius(VISITANTES.artigo(npc))} ${CID === 'sala' ? 'subiu para o quarto' : 'desceu para a sala'}.`; aviso(t); anuncia(t); etiquetas(); marcasPos(); acaoPinta();
+  }
+  const dizVeio = (v, l) => { avisouH = v.npc + l.c; const t = `${VISITANTES.maius(VISITANTES.artigo(v.npc))} ${l.c === 'sala' ? 'desceu para a sala' : 'subiu para o quarto'}.`; aviso(t); anuncia(t) };
+  // ela estava em outro cômodo e resolve vir para este: entra pela escada
+  async function vem(v, l) { const q = vem_(v, l), id = andaH; indo = id; try { await q } finally { if (indo === id) indo = 0 } }
+  async function vem_(v, l) {
+    const id = ++andaH; MANIAS.vaiPara(l); const E = VEM[CID], npc = v.npc; visitas({ ...(C.npc || {}), [npc]: { x: E[0][0], y: E[0][1], dir: CID === 'sala' ? 0 : 3, oculto: true } });
+    if (!await espera1(() => !NPC[npc] || NPC[npc].folha) || !NPC[npc] || id !== andaH || emCena) return; const n = NPC[npc], de = CID, f = l.antes || [l.x, l.y]; n.oculto = false; n.alfaAlvo = 1; dizVeio(v, l);
+    if (!await levaH(npc, [...E.slice(1), ...rotaDe(...E[E.length - 1], ...f), [l.x, l.y]], l.dir) || id !== andaH || CID !== de || emCena) return; MANIAS.posa(n.ator, npc, l); hospeda();
+  }
+  // a cada segundo: passear, fazer uma mania ou ficar quieta porque você chegou perto
+  let parouEm = 0;
+  const somMania = () => { if (!document.hidden) somPasso.passo(.05, 1250) };
+  setInterval(() => {
+    if (!C || !entrou || document.hidden || coberta()) return; const v = hospede(); if (!v) { MANIAS.esquece(); return }
+    if (!MANIAS.tem(v.npc)) return;
+    const l = lugar(v), n = NPC[v.npc], ocupada = emCena || apresentando || travado || atravessando || ALCAPAO.correndo || TETO.correndo || QUEDA.correndo || (window.OCULTO && OCULTO.limpando) || (window.TREVOR && TREVOR.emCena);
+    if (ocupada || (C.fora && !COMODO_N[CID])) { if (n && MANIAS.fazendo) MANIAS.larga(n.ator, v.npc, l); MANIAS.adia(4000); return }
+    const longe_ = n ? Math.hypot(P.x - n.ator.x, (P.y - n.ator.y) * 1.3) : 999, encara = () => n.ator.olha(Math.abs(P.y - n.ator.y) > Math.abs(P.x - n.ator.x) ? P.y > n.ator.y ? 0 : 3 : P.x < n.ator.x ? 1 : 2);
+    // passa andando por você: para, olha e dá para conversar; depois de uns segundos segue caminho (uma vez por passeio)
+    if (n && n.ator.rota) { if (indo === andaH && indo && parouEm !== indo && !P.anda && longe_ < 40 && Math.hypot(n.ator.x - l.x, n.ator.y - l.y) > 30 && livre(n.ator.x, n.ator.y)) {
+      const q = [[-34, 2, 2], [34, 2, 1], [0, 16, 3]].map(([dx, dy, o]) => [n.ator.x + dx, n.ator.y + dy, o]).filter(([x, y]) => livre(x, y)).sort((a, b) => Math.hypot(a[0] - P.x, a[1] - P.y) - Math.hypot(b[0] - P.x, b[1] - P.y))[0];
+      if (q) { ++andaH; n.ator.para(); const X = Math.round(n.ator.x), Y = Math.round(n.ator.y); MANIAS.pausa({ id: 'caminho', c: CID, x: X, y: Y, dir: n.ator.dir, bloq: [X - 9, Y - 6, X + 9, Y + 2], alvo: [Math.round(q[0]), Math.round(q[1])], olha: q[2], caminho: true }, 4500); encara(); hospeda(); parouEm = -1 } } return }
+    if (indo && indo === andaH) return;   // entrando, saindo ou esperando a folha
+    if (l.caminho && !n) { MANIAS.segue(); return }
+    if (l.caminho && !MANIAS.pausada && P.depois !== 'hospede') { const q = MANIAS.segue(); passeia(v, q && abreLugar(q) ? q : lugar(v)); parouEm = indo; return }
+    // rede de segurança: o corpo, o cômodo e a conversa têm de bater com o lugar dela
+    if (n && n.folha && !n.oculto && (l.c !== CID || Math.hypot(n.ator.x - l.x, n.ator.y - l.y) > 3)) { if (calmo.matches) { MANIAS.para(); visitas(); hospeda(); dizOnde() } else passeia(v, l); return }
+    if (!n && l.c === CID) { if (performance.now() > semFolha) { visitas(); hospeda() } return }
+    if (n && n.folha && (!OBJ.hospede || l.pose && !l.vira && !MANIAS.posando && !calmo.matches)) { MANIAS.posa(n.ator, v.npc, l, calmo.matches); hospeda() }
+    const aqui = n && n.folha && l.c === CID, perto_ = aqui && longe_ < 46;
+    if (aqui && perto_) { if (MANIAS.fazendo) MANIAS.larga(n.ator, v.npc, l); if (!l.pose || l.vira) { if (MANIAS.posando) MANIAS.para(); encara() } MANIAS.adia(6000); return }
+    if (aqui && l.vira && !MANIAS.posando) { n.ator.olha(l.dir); MANIAS.posa(n.ator, v.npc, l, calmo.matches) }
+    if (aqui && !MANIAS.fazendo && n.ator.dir !== l.dir && !l.pose) n.ator.olha(l.dir);
+    if (MANIAS.fazendo || noMeio(v) || l.caminho || P.depois === 'hospede') return;
+    if (MANIAS.horaDeMudar) { const q = MANIAS.outro(abreLugar); if (!q) return MANIAS.marca(); if (Math.hypot(P.x - q.x, P.y - q.y) < 40 && q.c === CID) return MANIAS.adia(0);
+      if (calmo.matches || (!aqui && q.c !== CID)) { MANIAS.vaiPara(q); if (q.c === CID || aqui) { visitas(); hospeda(); if (aqui) dizOnde(); else dizVeio(v, q) } return }   // com movimento reduzido ela troca de lugar sem andar
+      return void (aqui ? passeia(v, q) : vem(v, q)) }
+    if (aqui && MANIAS.horaDaMania && !calmo.matches) MANIAS.mania(n.ator, v.npc, l, somMania);
+  }, 300);
   // o tapete vai ser enrolado: a visita dá uns passos para fora dele e, no fim, volta ao lugar
-  function afasta(sai, ja, onde) {
-    const v = hospede(); if (!v || !NPC[v.npc]) return Promise.resolve(); QV = v.npc; const x = sai ? onde ? onde[0] : 392 : LUGAR.x, y = sai ? onde ? onde[1] : 212 : LUGAR.y;
-    return ja ? Promise.resolve(galoEm(x, y, LUGAR.dir)) : galoVai([[x, y]], LUGAR.dir);
+  async function afasta(sai, ja, onde) {
+    const v = hospede(), l = lugar(v); if (!v || !NPC[v.npc] || l.c !== CID) return; if (!l.tapete && !onde) return; QV = v.npc; const a = NPC[v.npc].ator; ++andaH; MANIAS.para();
+    const x = sai ? onde ? onde[0] : 392 : l.x, y = sai ? onde ? onde[1] : 212 : l.y;
+    if (ja) galoEm(x, y, l.dir); else await galoVai(sai || !l.antes ? [...(sai && l.antes ? [l.antes] : []), [x, y]] : [l.antes, [x, y]], l.dir);
+    if (!sai && CID === l.c && !emCena) { MANIAS.posa(a, v.npc, l, calmo.matches); hospeda() }
   }
   // de volta à sala livre: quem veio anda até o lugar dele enquanto você já pode andar
   async function acomoda(npc, anda) {
-    const n = NPC[npc]; if (!n) return hospeda(); QV = npc;
-    if (anda && !calmo.matches) { await galoVai([[84, 204], [300, 204], [LUGAR.x, LUGAR.y]], LUGAR.dir); if (CID !== 'sala' || emCena) return } else galoEm(LUGAR.x, LUGAR.y, LUGAR.dir);
-    hospeda();
+    const n = NPC[npc], v = hospede(); if (!n || !v) return hospeda(); QV = npc; const l = lugar(v);
+    if (calmo.matches || !anda) { if (l.c === CID) { galoEm(l.x, l.y, l.dir); MANIAS.posa(n.ator, npc, l, calmo.matches) } else { visitas(C.npc || {}); dizOnde() } return hospeda() }
+    if (l === MANIAS.PADRAO) { await galoVai([[84, 204], [300, 204], [l.x, l.y]], l.dir); if (CID !== 'sala' || emCena) return; return hospeda() }
+    const pr = passeia(v, l); parouEm = indo; await pr;   // quem acaba de entrar vai direto ao lugar
   }
   function recebe(entrando) {
     const v = VISITANTES.porta(); if (emCena || !v) return Promise.resolve();
@@ -509,13 +574,13 @@
   async function encena(npc, passos, { entrando, escolheu, fim, aoFim } = {}) {
     if (emCena) return; QV = npc; document.body.classList.toggle('visita-simon', npc === 'simon');
     travado = true; segura.clear(); P.rota = null; P.anda = false; const nome = PONTE.cru((VISITANTES.porta() || {}).nome || '');
-    const falhou = t => { if (entrando && CID === 'sala') { visitas(fichaHospede() || {}); hospeda() } travado = false; aviso(t); anuncia(PONTE.cru(t)); ANIMA.acorda() }; let voando = null;
+    const falhou = t => { if (entrando && CID === 'sala') { visitas(); hospeda() } travado = false; aviso(t); anuncia(PONTE.cru(t)); ANIMA.acorda() }; let voando = null;
     if (entrando) { olhoM.firstChild.src = `/v3/quarto/img/olho-${npc}.webp`; visitas({ [npc]: { x: 52, y: 178, dir: 0, oculto: true } }) }
     if (!await espera1(() => !NPC[npc] || (NPC[npc].folha && FOLHA)) || !NPC[npc]) return falhou('A visita não chegou. Tente de novo.');
     const n = NPC[npc]; if (entrando) { n.alfa = n.alfaAlvo = 0; n.oculto = true }
     somPasso.liga(); conversando = true; emCena = true; P.auto = false; autoDe = null; document.body.classList.add('em-cena'); campainhaOff();
     const acha = (l, id) => { for (const p of l) { if (p.esc) { if (p.id === id && !p.foi) return p; for (const o of p.esc) { const r = o.resp && acha(o.resp, id); if (r) return r } } } };
-    if (!entrando) await jogadorVai([AO_LADO], 2);
+    if (!entrando) { ++andaH; MANIAS.para(); const l = lugar(); if (NPC[npc].ator.rota) NPC[npc].ator.para(); if (l.c === CID) { galoEm(l.x, l.y, l.dir); if (l.vira) MANIAS.para(); else MANIAS.posa(n.ator, npc, l, true); await jogadorVai(caminho(P.x, P.y, ...l.alvo) || [l.alvo], l.olha); if (!l.pose || l.vira) n.ator.olha(l.olha === 1 ? 2 : 1) } }
     CONVERSA.abre(ctxCena = {
       quem: npc, nome, rotulo: 'Conversa com ' + nome, roteiro: passos, fim, leve: !entrando, saiRot: entrando ? 'Sair da cena' : 'Sair da conversa', genero: PONTE.d.genero,
       falante: { [npc]: n.ator, eu: J }, folhas: { [npc]: n.folha, eu: FOLHA }, elenco: { [npc]: ANIMA.ELENCO[npc], eu: ANIMA.ELENCO.jogador },
@@ -528,11 +593,12 @@
         atual = null; foco = null; pressa = false; seguraTempo = false; pintaTempo();
         emCena = false; conversando = false; travado = false; document.body.classList.remove('em-cena');
         const ficou = VISITANTES.dentro();
-        if (entrando && ficou && inteira && !ignorou) { cv.focus({ preventScroll: true }); await APRESENTA.mostra(npc); if (CID !== 'sala' || emCena) return }   // a apresentação vem antes: assim se vê a visita andar até o sofá
-        if (ignorou || !ficou) { if (!NPC[npc] || NPC[npc].oculto || ignorou) visitas({}) } else if (entrando && NPC[npc].oculto) { visitas(fichaHospede()) ; acomoda(npc) } else if (entrando) acomoda(npc, true);
+        const volta_ = lugar(), m_ = NPC[npc]; if (!entrando && ficou && m_ && volta_.c === CID && (!volta_.pose || volta_.vira)) { m_.ator.olha(volta_.dir); MANIAS.posa(m_.ator, npc, volta_, calmo.matches) }
+        if (entrando && ficou && inteira && !ignorou) { cv.focus({ preventScroll: true }); apresentando = true; try { await APRESENTA.mostra(npc) } finally { apresentando = false } if (CID !== 'sala' || emCena) return }   // a apresentação vem antes: assim se vê a visita andar até o sofá
+        if (ignorou || !ficou) { if (!NPC[npc] || NPC[npc].oculto || ignorou) visitas({}) } else if (entrando && NPC[npc].oculto) { visitas() ; acomoda(npc) } else if (entrando) acomoda(npc, true);
         porta(); if (!entrando) hospeda(); etiquetas(); marcasPos(); acaoPinta(); ANIMA.acorda(); cv.focus({ preventScroll: true }); proximaVisita();
         anuncia(inteira || ignorou ? 'Fim da conversa.' : ficou ? 'A conversa continua de onde parou.' : 'Fim da conversa.');
-        if (!ignorou && ficou && !entrando) await APRESENTA.mostra(npc);
+        if (!ignorou && ficou && !entrando) { apresentando = true; try { await APRESENTA.mostra(npc) } finally { apresentando = false } }
         if (deve) { PALCO[/−/.test(deve) ? 'tempoCai' : 'tempo'](); aviso(deve.replace(/[−+][^,]+/, '<b>$&</b>')); anuncia((inteira ? '' : 'A conversa continua de onde parou. ') + deve.replaceAll('−', 'menos ').replaceAll('+', 'mais ')) }
         if (aoFim) aoFim();
       },
@@ -540,18 +606,18 @@
   }
   // falar com quem está na sala: a conversa que ficou no meio, ou o que fazer com a visita
   function falaHospede() {
-    const v = VISITANTES.dentro(); if (!v) return hospeda(); if (!NPC[v.npc]) visitas(fichaHospede() || {});
+    const v = VISITANTES.dentro(); if (!v) return hospeda(); if (!NPC[v.npc]) visitas();
     if (v.conversa && !v.conversa.fim) return recebe(false);
     let vai = null; const Oq = VISITANTES.artigo(v.npc);
-    return encena(v.npc, [{ m: `${VISITANTES.maius(Oq)} está na sua sala.`, pose: 'neutro', logo: true }, { id: 'menu', esc: [{ op: 'presente', t: 'Dar um presente', acao: true }, { op: 'tchau', t: 'Despedir-se', acao: true }, { op: 'nada', t: 'Deixar para depois', acao: true }] }], {
+    return encena(v.npc, [{ m: `${VISITANTES.maius(Oq)} está ${{ sala: 'na sua sala', quarto: 'no seu quarto', oficina: 'na sua oficina' }[CID] || 'na sua casa'}.`, pose: 'neutro', logo: true }, { id: 'menu', esc: [{ op: 'presente', t: 'Dar um presente', acao: true }, { op: 'tchau', t: 'Despedir-se', acao: true }, { op: 'nada', t: 'Deixar para depois', acao: true }] }], {
       fim: 'Encerrar conversa', escolheu: async (id, i, esc) => { const op = esc[i].op; if (op !== 'tchau') { vai = op; return { ok: true } } const r = await VISITANTES.pede('encerrar'); if (r.ok) vai = op; return r },
       aoFim: () => { if (vai === 'tchau') despede(v.npc); else if (vai === 'presente') escolhePresente(v.npc) },
     });
   }
   async function despede(npc) {
-    const n = NPC[npc]; QV = npc; const Oq = VISITANTES.maius(VISITANTES.artigo(npc));
-    if (n) { await galoVai([[300, 204], [84, 204], [52, 200], [52, 186]], 3); if (CID === 'sala' && NPC[npc] === n && !emCena) { somCena.porta(); await galoMostra(false); somCena.fecha(); if (!emCena) visitas({}) } }
-    if (CID === 'sala') { aviso(`${Oq} foi embora.`); anuncia(`${Oq} foi embora.`); proximaVisita() }
+    const n = NPC[npc], de = CID; QV = npc; const Oq = VISITANTES.maius(VISITANTES.artigo(npc)), A = n && n.ator, porta_ = CID === 'sala'; ++andaH; MANIAS.para(); soltaH(); grade();
+    if (n) { const f = porta_ ? [84, 204] : SAI[CID][0]; await galoVai([...rotaDe(A.x, A.y, ...f), ...(porta_ ? [[52, 200], [52, 186]] : SAI[CID].slice(1))], porta_ ? 3 : 0); if (CID === de && NPC[npc] === n && !emCena) { if (porta_) somCena.porta(); await galoMostra(false); if (porta_) somCena.fecha(); if (!emCena) visitas(C.npc || {}) } }
+    MANIAS.esquece(); avisouH = ''; if (CID === de) { aviso(`${Oq} foi embora.`); anuncia(`${Oq} foi embora.`); proximaVisita() }
   }
   function escolhePresente(npc) {
     travado = true; document.body.classList.add('janela');
@@ -580,7 +646,7 @@
   }
   // uma tela da versão atual abriu por cima: a cena para; ao voltar, confere quem ainda está na porta
   const coberta = () => document.documentElement.classList.contains('coberto');
-  document.addEventListener('ponte-volta', () => { quadroAnt = ''; ANIMA.acorda(); setTimeout(() => { if (!emCena && !document.querySelector('.veu,.of-sobre')) travado = false }, 700); traz().catch(() => {}).then(() => { if (!emCena && !document.querySelector('.veu,.of-sobre')) travado = false; if (CID === 'sala' && !emCena && !travado) { const h = hospede(); if (h ? !NPC[h.npc] || !OBJ.hospede : OBJ.hospede) { visitas(fichaHospede() || {}); hospeda() } } porta(); marcasPos(); acaoPinta(); ANIMA.acorda() }) });
+  document.addEventListener('ponte-volta', () => { quadroAnt = ''; ANIMA.acorda(); setTimeout(() => { if (!emCena && !document.querySelector('.veu,.of-sobre')) travado = false }, 700); traz().catch(() => {}).then(() => { if (!emCena && !document.querySelector('.veu,.of-sobre')) travado = false; if (CID === 'sala' && !emCena && !travado) { const h = hospede(); if (h ? !NPC[h.npc] || !OBJ.hospede : OBJ.hospede) { visitas(); hospeda() } } porta(); marcasPos(); acaoPinta(); ANIMA.acorda() }) });
   document.addEventListener('ponte', () => { if (CID === 'sala' && !emCena && !!OBJ.porta.atende !== !!naPorta()) { porta(); marcasPos(); acaoPinta() } });
 
   function abreJanela(o) {
@@ -650,7 +716,7 @@
     if (C.prepara) C.prepara(FD, SW, SH);
     BLOQ = [...C.bloq]; for (const f of Object.values(C.npc || {})) if (f.bloq) BLOQ.push(f.bloq);
     if (CID !== 'sala') acabouDeSair = false;
-    porta(); aparelho(); grade(); visitas(CID === 'sala' ? fichaHospede() || undefined : undefined); medir();
+    porta(); aparelho(); grade(); ++andaH; MANIAS.segue(); visitas(); medir();
     // a barra, o título e os atalhos de quem não usa as setas
     document.title = 'DEVO · ' + C.titulo;
     $('.onde .k').textContent = C.k; $('.onde .n').textContent = C.n;
@@ -674,7 +740,7 @@
     if (tinha || document.activeElement === document.body) cv.focus({ preventScroll: true });   // quem veio pelos atalhos continua na cena
     if (deOnde) anuncia((C.titulo || C.n) + '.');
     if (C.entrou) C.entrou();
-    if (CID === 'sala') { if (hospede()) hospeda(); proximaVisita() }
+    if (fichaHospede()) hospeda(); if (COMODO_N[CID]) setTimeout(() => { if (!emCena && !travado) dizOnde() }, 900); if (CID === 'sala') proximaVisita()
   }
   let entrou = false;
   // o telefone só existe para quem já pode receber visitas: vira a mesinha do candelabro em objeto de uso.
@@ -792,8 +858,8 @@
       const [cx, meia, toca] = !a.pose && a.chao ? a.chao[a.dir][a.col] : [0, 11, []], px = a.pose ? fx : fx - (a.desvio || 0), alfa = g.globalAlpha; g.beginPath(); g.ellipse(px + cx, fy - 1, meia, 3, 0, 0, 6.283); g.fill();
       g.globalAlpha = alfa * .55; for (const [tx, tm] of toca) { g.beginPath(); g.ellipse(px + tx, fy, tm, 1.6, 0, 0, 6.283); g.fill() } g.globalAlpha = alfa; g.globalCompositeOperation = 'source-over' }
     L.quente = Math.round(L.quente * 50) / 50; L.escuro = Math.round(L.escuro * 25) / 25;
-    let chave = null; if (!a.pose && !extra && !L.fio) {
-      if (!idFolha.has(folha)) idFolha.set(folha, ++nFolha); chave = [idFolha.get(folha), a.dir, a.col, a.r, L.vela ? 1 : 0, L.quente, L.escuro, L.lado ? L.lado.d * L.lado.k + L.lado.cor : 0, L.tons || ''].join();
+    let chave = null; if ((!a.pose || a.pose.chave) && !extra && !L.fio) {
+      if (!idFolha.has(folha)) idFolha.set(folha, ++nFolha); chave = [idFolha.get(folha), a.pose ? a.pose.chave : '', a.dir, a.col, a.r, L.vela ? 1 : 0, L.quente, L.escuro, L.lado ? L.lado.d * L.lado.k + L.lado.cor : 0, L.tons || ''].join();
       const c = TINTAS.get(chave); if (c) { TINTAS.delete(chave); TINTAS.set(chave, c); g.drawImage(c, fx - 40 - (a.desvio || 0), fy - pe[a.dir]); return }
     }
     tg.clearRect(0, 0, 112, 96); tg.globalCompositeOperation = 'source-over'; if (a.pose) { tg.imageSmoothingEnabled = false; a.pose(tg) } else ANIMA.recorta(tg, a, 0, 0, folha);
@@ -851,7 +917,7 @@
     if (FOLHA) { anda(dt); camera(false); ANIMA.atualiza(J, dt, now, !FOTO) }
     for (const n of Object.values(NPC)) if (n.folha) ANIMA.atualiza(n.ator, dt, now, !FOTO);
     if (esperaJ && !P.rota) { const f = esperaJ; esperaJ = null; f() }
-    if (emCena && NPC[QV]) { const a = NPC[QV].ator, q = a.rota && !NPC[QV].oculto ? ANIMA.pisada(a) : -1;   // os passos dele também soam (mais graves)
+    if (hospede() && NPC[hospede().npc] && !emCena) QV = hospede().npc; if ((emCena || CID !== 'torre' && hospede()) && NPC[QV]) { const a = NPC[QV].ator, q = a.rota && !NPC[QV].oculto ? ANIMA.pisada(a) : -1;   // os passos dele também soam (mais graves)
       if (q !== passoGalo && (q === 0 || q === 2)) somPasso.passo(.07, 380); passoGalo = q }
     for (const n of Object.values(NPC)) if (n.alfaAlvo != null && n.alfa !== n.alfaAlvo) { n.alfa = Math.max(0, Math.min(1, n.alfa + Math.sign(n.alfaAlvo - n.alfa) * dt / .22)); if (n.alfa === 0) n.oculto = true; quadroAnt = '' }
     if (emCena || noiteViva) luzes();
@@ -881,7 +947,7 @@
       const x0 = Math.round((ax + (o.desvio || 0) - camX) * ES) + (o.lado && (o.ancora[1] - camY) * ES < (el.offsetHeight || 28) + 8 ? o.lado : 0), x = Math.max(meia, Math.min(W - meia, x0));   // a etiqueta não sai da tela
       const topo = sobHud(x - meia, x + meia), alto = (el.offsetHeight || 28) + 8 + topo, y = Math.min(saida ? VH * ES - 4 : 1e6, Math.max(alto, Math.round((ay - camY) * ES)));   // nem por cima
       const [a, , c] = o.caixa, vis = Math.max(0, Math.min(c, camX + VW) - Math.max(a, camX)) / (c - a); if (saida) el.classList.remove('fora'); else if (vis < .25) el.classList.add('fora'); else if (vis > .35) el.classList.remove('fora');   // some abaixo de 25% à vista e volta acima de 35% (com folga, para não piscar)   // as saídas ficam sempre à vista, presas na borda
-      if (saida && OBJ.trevor) { const q = OBJ.trevor.caixa; el.classList.toggle('cede', x + meia > (q[0] - camX) * ES && x - meia < (q[2] - camX) * ES && y > (q[1] - camY) * ES && y - alto < (q[3] + 26 - camY) * ES) }   // a placa da saída não cobre o Trevor
+      if (saida) el.classList.toggle('cede', [OBJ.trevor, OBJ.hospede].some(o => { const q = o && o.caixa; return q && x + meia > (q[0] - camX) * ES && x - meia < (q[2] - camX) * ES && y > (q[1] - camY) * ES && y - alto < (q[3] + 26 - camY) * ES }));   // a placa da saída não cobre o Trevor nem a visita
       el.style.transform = `translate(${x}px,${y}px)`; el._r = [x - meia + 6, y - alto + 8, x + meia - 6, y];
       // o lugar está fora do quadro: a seta diz para que lado. Com folga de 12 px na volta, para não ir e vir; ao trocar de lugar, a placa nasce no novo em vez de pular
       { const m = (a + c) / 2, era = el.dataset.alem, al = !saida ? '' : m > camX + VW - (era === 'd' ? 18 : 6) ? 'd' : m < camX + (era === 'e' ? 18 : 6) ? 'e' : ''; if (era !== al) { el.dataset.alem = al; if (era !== undefined && CID === 'sala' && !calmo.matches && el.animate) el.animate([{ opacity: 0 }, {}], { duration: 180, easing: 'ease-out' }) } }
@@ -968,6 +1034,6 @@
   }).catch(e => { console.error(e); if (!document.body.classList.contains('pronto')) PONTE.cenaPronta(e && e.name === 'Error' && e.message ? e.message : naTorre ? 'A torre não respondeu.' : naIgreja ? 'A Catedral não respondeu.' : 'A Casa não respondeu.') });   // a página de fora oferece tentar de novo
   // uma cena do próprio cômodo (quarto/trevor.js) toma o palco e o devolve; gente(): quem está no cômodo mudou
   const cenaPropria = on => { emCena = conversando = travado = !!on; document.body.classList.toggle('em-cena', !!on); if (on) { segura.clear(); somPasso.liga() } else { etiquetas(); marcasPos(); acaoPinta(); cv.focus({ preventScroll: true }) } quadroAnt = ''; ANIMA.acorda() };
-  const gente = () => { OBJ = { ...C.obj }; if (C.ajusta) C.ajusta(OBJ); BLOQ = [...C.bloq]; for (const f of Object.values(C.npc || {})) if (f.bloq) BLOQ.push(f.bloq); aparelho(); grade(); visitas(); perto = null; etiquetas(); marcasPos(); acaoPinta(); quadroAnt = ''; ANIMA.acorda() };
+  const gente = () => { OBJ = { ...C.obj }; if (C.ajusta) C.ajusta(OBJ); BLOQ = [...C.bloq]; for (const f of Object.values(C.npc || {})) if (f.bloq) BLOQ.push(f.bloq); aparelho(); grade(); visitas(); if (fichaHospede()) hospeda(); perto = null; etiquetas(); marcasPos(); acaoPinta(); quadroAnt = ''; ANIMA.acorda() };
   window.QUARTO = { cena: cenaPropria, gente, EU, segura(on) { seguraTempo = !!on; pintaTempo() }, arte, abreVisita, guia(on) { guiado = !!on }, jogadorVai: (p, d) => jogadorVai(p, d), camera: () => ({ x: camX, y: camY, ES, VW, VH }), corta: () => { camera(true); marcasPos(); quadroAnt = '' }, refaz: () => grade(), etiquetas: () => { etiquetas(); marcasPos(); acaoPinta() }, presenca, afasta, cola: () => { J.x = P.x; J.y = P.y; J.dir = P.r; quadroAnt = ''; ANIMA.acorda() }, caminho: (x, y) => caminho(P.x, P.y, x, y), passo: (...a) => somPasso.passo(...a), ligaPasso: () => somPasso.liga(), P, J, get OBJ() { return OBJ }, livre: (x, y) => livre(x, y), EU, get C() { return C }, get CID() { return CID }, NPC, entra, get FOLHA() { return FOLHA }, get ALTA() { return ALTA || FOLHA }, traz, trava(on) { travado = !!on; if (on) { segura.clear(); P.rota = null; P.anda = false } else { ANIMA.acorda(); cv.focus({ preventScroll: true }) } }, linkSai: (u, r) => linkSai(u, r), anuncia: t => anuncia(t), aviso: t => { aviso(t); anuncia(t) }, get ocupado() { return travado || emCena }, acorda: () => { quadroAnt = ''; ANIMA.acorda() } };
 })();

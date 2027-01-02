@@ -80,7 +80,7 @@ async function podemVir(playerId: string, q: Queryable) {
     [playerId],
   )
   if (!p.simon) return []
-  return Object.keys(FALAS).filter((n) => !NPCS[n].oculto && (n !== 'galo' || p.galo))
+  return Object.keys(FALAS).filter((n) => !NPCS[n].oculto && !NPCS[n].fora && (n !== 'galo' || p.galo))
 }
 
 /** Faz as verificações que venceram e devolve a porta como está agora. */
