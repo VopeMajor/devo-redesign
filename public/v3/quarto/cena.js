@@ -490,8 +490,8 @@
     etiquetas(); marcasPos(); acaoPinta(); quadroAnt = ''; ANIMA.acorda();
   }
   // o tapete vai ser enrolado: a visita dá uns passos para fora dele e, no fim, volta ao lugar
-  function afasta(sai, ja) {
-    const v = hospede(); if (!v || !NPC[v.npc]) return Promise.resolve(); QV = v.npc; const x = sai ? 392 : LUGAR.x, y = sai ? 212 : LUGAR.y;
+  function afasta(sai, ja, onde) {
+    const v = hospede(); if (!v || !NPC[v.npc]) return Promise.resolve(); QV = v.npc; const x = sai ? onde ? onde[0] : 392 : LUGAR.x, y = sai ? onde ? onde[1] : 212 : LUGAR.y;
     return ja ? Promise.resolve(galoEm(x, y, LUGAR.dir)) : galoVai([[x, y]], LUGAR.dir);
   }
   // de volta à sala livre: quem veio anda até o lugar dele enquanto você já pode andar

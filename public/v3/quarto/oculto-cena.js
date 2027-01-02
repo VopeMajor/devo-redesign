@@ -559,7 +559,7 @@ g.fillStyle = 'rgba(20,2,6,.34)'; for (let y = 148; y < 192; y++) { const m = Ma
     if (calmo.matches) { lava.cama = 0; lava.ate = pts.length }
     else {
       if (onde === 'quarto') { P.r = 1; await esfregada('cama', 4, k => { lava.cama = 1 - k }) }
-      if (onde === 'sala') { fora = true; QUARTO.afasta(true) }   // a visita dá licença
+      if (onde === 'sala') { fora = true; await prazo(QUARTO.afasta(true, false, [352, 246]), 1800) }   // a visita sai da trilha das pegadas e dá licença
       const passo = 4;   // de poucas em poucas pegadas, a pessoa para ao lado, agacha e esfrega
       for (let n = 0; n < pts.length && !pulou; n += passo) {
         const ate = Math.min(pts.length, n + passo), G = pts.slice(n, ate), x = G.reduce((a, q) => a + q[0], 0) / G.length, y = G.reduce((a, q) => a + q[1], 0) / G.length, lado = onde === 'sala' ? 1 : 2;
