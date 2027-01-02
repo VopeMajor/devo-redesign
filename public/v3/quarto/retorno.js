@@ -68,14 +68,15 @@ window.RETORNO = (() => {
   const barra = () => fase() === 'fechada', rua = () => fase() === 'carta';
 
   /* ---------- a calçada ---------- */
-  const CHAO = 581, GX = 480, EU0 = [500, CHAO], LUGAR = { cerise: [440, CHAO], perto: [466, CHAO], erick: [556, CHAO] }, BRUCE = [92, 586];
+  const CHAO = 581, GX = 480, EU0 = [500, CHAO], LUGAR = { cerise: [440, CHAO], perto: [471, CHAO], erick: [556, CHAO] }, BRUCE = [92, 586];
   let alvo = null, emCena = false, pulou = false, treme = 0, bruce = null, abre = 0, abreVai = 0, arma = false, fum = [], sobe = 0, tP = 0, tF = 0, marco = 0, vao = 999, naFala = 999, tCx = 0, fig = null;
   const ator = id => QUARTO.NPC[id] && QUARTO.NPC[id].ator, mostra = (id, on) => { const n = QUARTO.NPC[id]; if (n) { n.oculto = !on; n.alfa = n.alfaAlvo = on ? 1 : 0; QUARTO.acorda() } };
   const roda = (ms, f) => new Promise(ok => { const t0 = agora(), v = () => { const k = pulou || calmo.matches ? 1 : lim((agora() - t0) / ms); f(k); QUARTO.acorda(); k < 1 && emCena ? requestAnimationFrame(v) : ok() }; v() }), pausa = ms => roda(ms, () => {}), toca = (n, ...a) => { if (!pulou) som[n](...a) };
   const poe = (id, x, y, dir) => { const a = ator(id); if (!a) return; if (a.para) a.para(); a.x = x; a.y = y; a.olha(dir); QUARTO.acorda() };
   // anda com o som do próprio passo: o salto dela, o sapato do Bruce
   async function anda(id, pts, vira) { const a = ator(id); if (!a) return; if (pulou || calmo.matches) { const [x, y] = pts[pts.length - 1]; poe(id, x, y, vira); return } const p = a.anda(pts, { vira }); let u = a.col; const s = setInterval(() => { if (a.col !== u) { u = a.col; if (id === 'cerise' && (u === 0 || u === 2)) som.salto() } }, 40); await p; clearInterval(s) }
-  const pose = n => g => { const i = imagem('cerise-poses'); if (pronta(i)) g.drawImage(i, n * 112, 0, 112, 96, -16, 0, 112, 96) };
+  // o cano vai à barriga de quem joga, na altura de cada estatura
+  const pose = m => g => { const n = m || ({ media: 2, baixa: 3 })[QUARTO.EU.ap?.altura] || 0, i = imagem('cerise-poses'); if (pronta(i)) g.drawImage(i, n * 112, 0, 112, 96, -16, 0, 112, 96) };
   const veste = n => { const a = ator('cerise'); if (a) { a.pose = n == null ? null : pose(n); QUARTO.acorda() } }, olhaEu = d => { QUARTO.P.r = d; QUARTO.cola() };
   const entre = (a, b) => [(a[0] + b[0]) / 2, CHAO - 58];
 
