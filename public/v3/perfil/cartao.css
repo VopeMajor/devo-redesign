@@ -166,7 +166,7 @@
 .t-baloes .bp{grid-column:1/-1;justify-self:center;margin:calc(19*var(--u)) 0 calc(11*var(--u)) calc(34*var(--u))}
 .mini .bl-m{display:none}
 @media (max-width:760px){
- .bp{--u:.5px}.bp>span{font-size:12px}.cl .pc-b.t-baloes{padding-bottom:5px}
+ .bp{--u:.5px}.bp>span{font-size:11.5px}.cl .pc-b.t-baloes{padding-bottom:5px}
  .mini[data-tipo="combos"] .bl-m:has(.bp){display:block;margin:12px 0 2px 18px}
  .cl[data-tipo="baloes"]>:is(header,.abas){order:-2}.cl[data-tipo="baloes"]>.nochat{display:block;order:-1;flex:none;margin:0 0 10px;padding:0;border:0}.cl[data-tipo="baloes"]>.mini{display:none}.cl[data-tipo="baloes"]>.nochat h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .cv{flex-direction:column;align-items:stretch;justify-content:center;gap:6px;height:204px;margin:0;padding:0 8px 5px 12px}.cv .co-msg{align-self:flex-start}.cv .co-msg.eu{align-self:flex-end}

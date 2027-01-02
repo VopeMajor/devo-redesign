@@ -30,3 +30,6 @@
 /* o desenho do miolo some atrás da hora (farol, mostrador, patinha) */
 .co-msg>div.molde:is([data-bal="66"],[data-bal="39"],[data-bal="75"]) time::before{content:"";position:absolute;inset:-7px -12px;z-index:-1;background:radial-gradient(closest-side,var(--hf) 62%,transparent)}
 .co-msg>div.molde[data-bal="66"]{--hf:#f6e6d0}.co-msg>div.molde[data-bal="39"]{--hf:#080f2e}.co-msg>div.molde[data-bal="75"]{--hf:#181622}
+
+/* os antigos de volta (02/01/2027): a folga vem do próprio desenho (--po); o resto é igual às placas */
+.co-msg>div.molde.molde.molde.molde.molde.antigo{padding:var(--po)!important;padding-bottom:calc(var(--pbo,0px) + var(--pb,0px))!important}
