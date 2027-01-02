@@ -1,0 +1,28 @@
+/* Balões num molde só: vale na conversa (Corporação, Sala de Jogos) e na prévia do perfil, para os dois serem a mesma peça.
+   ---------- 01/01/2027: o molde único (dono, com duas telas de exemplo). A placa é a arte inteira; aqui só se arruma o que vai dentro dela:
+   nome e cargo numa linha, um filete com losango, a fala e a hora pequena no canto. --bz = escala da tela (1 no celular), --bt texto, --bh destaque, --bq hora ---------- */
+.co-msg>div.molde.molde.molde.molde.molde{--m:5;box-sizing:border-box;display:flow-root!important;max-width:100%;padding:calc(4px*var(--bz) + var(--bd,0px)) calc(20px*var(--bz)) calc(10px*var(--bz) + var(--pb,0px)) calc(21px*var(--bz) + var(--fl,0px))!important;background:none!important;clip-path:none!important}
+.co-msg>div.molde.molde.molde.molde.molde::before{display:none}
+.co-msg>div.molde.mo-s.molde.molde.molde.molde{padding-block:calc(11px*var(--bz)) calc(9px*var(--bz) + var(--pb,0px))!important}
+.co-msg.co-msg.co-msg>div.molde>.gp-b.gp-b{transform:none;max-width:none}
+.co-msg:not(.seg)>div.molde>b{position:relative;display:flex;align-items:center;gap:7px;height:calc(21px*var(--bz));margin:0 0 calc(9px*var(--bz))!important;padding-right:var(--nr,0px);font:italic 600 calc(13.5px*var(--bz))/1.2 var(--serifa);white-space:nowrap;color:var(--bh)!important;filter:none!important}
+.co-msg:not(.seg)>div.molde>b .gn{display:flex;align-items:center;gap:3px;flex:none;margin-left:var(--nl,0px);font-size:calc(1em*var(--nf,1))}.co-msg:not(.seg)>div.molde>b .gn>:is(.nm,.gp-t){flex:none}.co-msg:not(.seg)>div.molde.mo-n>b .gn{flex:0 1 auto;min-width:0}.co-msg:not(.seg)>div.molde.mo-n>b .gn>:is(.nm,.gp-t){flex:0 1 auto;min-width:0}.co-msg>div.molde>b .gp-e{flex:none;margin:0;vertical-align:0}
+.co-msg>div.molde.mo-r>b small{display:none}
+.co-msg>div.molde.mo-n>b :is(.nm,.gp-t){overflow:hidden;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 16px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 16px),transparent)}
+/* o filete do balão já faz as vezes do risco que algumas letras têm embaixo; no escuro, uma sombra curta separa a letra do miolo */
+.co-msg>div.molde>b .nm-companhia::before,.co-msg>div.molde>b .nm-companhia::after{display:none}
+.co-msg.co-msg>div.molde:not(.mo-c)>b .nm{filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.co-msg>div.molde>b small{flex:none;font:500 calc(11.5px*var(--bz))/1 var(--fonte)!important;color:var(--bq)!important}
+.co-msg>div.molde>b::before{content:"";position:absolute;left:0;right:calc(var(--nr,0px) - 4px);bottom:-2px;height:1px;opacity:.75;background:linear-gradient(90deg,var(--bh),color-mix(in srgb,var(--bh) 55%,transparent) 55%,transparent)}
+.co-msg>div.molde>b::after{content:"";position:absolute;left:calc(33% - 3px);bottom:-4px;width:5px;height:5px;rotate:45deg;background:var(--bh)}
+.co-msg>div.molde.molde.molde p{display:inline;font-size:calc(15px + (var(--bz) - 1)*6.7px);line-height:1.35;color:var(--bt)!important;text-shadow:none}
+.co-msg>div.molde p::before{content:"";float:right;width:var(--fw,0);height:var(--fh,0);shape-outside:var(--fo,none)}
+.co-msg>div.molde.molde.molde.molde.molde time{position:absolute;float:none;right:var(--tr,20px);bottom:calc(9px*var(--bz));margin:0;font-size:calc(10.5px + (var(--bz) - 1)*4px);line-height:12px;color:var(--bq)!important;opacity:1}
+/* distância entre as placas: o que sobe ou pende de cada uma entra na conta; a fala seguida fica mais perto */
+.co-msg.co-msg.co-msg.co-msg:has(>.molde){gap:12px!important;max-width:100%!important;margin-block:var(--mt,13px) 0!important;margin-right:0}
+.co-fl .pp-l:has(.molde){gap:0!important}.co-fl .pp-l:has(.molde)>.co-msg:not(:has(>.molde)){margin-top:13px}.co-fl .pp-l:has(.molde)>.co-msg.seg:not(:has(>.molde)){margin-top:4px}.co-fl .pp-l:has(.molde)>.co-dia{margin-top:16px}
+.co-msg.eu.co-msg.co-msg:has(>.molde){margin-right:6px}
+.co-msg:has(>.molde) .co-ini{width:calc(41px*var(--bz,1));height:calc(41px*var(--bz,1));font-size:calc(18px*var(--bz,1))}
+.co-msg:has(>.molde) .co-ini.co-ini:not(:has(.gp-m)){box-shadow:0 0 0 1.5px #0c0b0d,0 0 0 3px var(--bh)!important}
+@media (min-width:761px){.co-msg>div.molde.molde.molde.molde.molde{max-width:460px}}
+@media (max-width:760px){.co-ch .co-fl .pp-l:has(.molde){padding-inline:3px 4px!important}}

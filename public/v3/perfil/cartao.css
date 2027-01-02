@@ -104,15 +104,15 @@
 .prvc{display:none}.prova .prvc{display:flex;align-items:center;gap:10px}.prvc h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .pv-s{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--texto2);font-variant-numeric:tabular-nums}.pv-s span{min-width:66px;text-align:center}.pv-s button{width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--vidro-borda);background:var(--vidro2)}.pv-s svg{width:20px;fill:none;stroke:var(--fio);stroke-width:2}
 .pv-f{margin-left:auto;min-height:46px;padding:0 6px;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px;background:none}
-.pf.prova .cl>:not(.prvc,.nochat,.pc,.sis-luz){display:none!important}.pf.prova .cl .nochat{display:block}.pf.prova .nochat .l{max-width:none}.pf.prova .pc{padding-left:0;padding-right:0}.pf.prova .cl:is([data-tipo="banner"],[data-tipo="cores"]) .nochat{display:none}
+.pf.prova .cl>:not(.prvc,.nochat,.pc,.sis-luz){display:none!important}.pf.prova .cl .nochat{display:block}.pf.prova .pc{padding-left:0;padding-right:0}.pf.prova .cl:is([data-tipo="banner"],[data-tipo="cores"]) .nochat{display:none}
 .pf.prova .kt :is(.ac,.trocar,.tudo){display:none}.pf.prova .sb p{max-height:none;overflow:visible;-webkit-mask:none;mask:none}
 .pf.prova .kt .mus:not([hidden]),.pf.prova .qd:not(:has(+.mus:not([hidden]))){margin-bottom:18px}
-@media (min-width:761px){.pf.prova{grid-template-columns:412px 500px;justify-content:center;align-items:safe center}.pf.prova .cl{align-self:center;height:auto;min-height:0;padding:54px 54px 52px}.pf.prova .nochat{margin-top:20px;padding-top:18px}.pf.prova .nochat .l{margin-top:24px}.pf.prova .pc{margin-top:24px}}
+@media (min-width:761px){.pf.prova{grid-template-columns:412px 500px;justify-content:center;align-items:safe center}.pf.prova .cl{align-self:center;height:auto;min-height:0;padding:54px 54px 52px}.pf.prova .nochat{margin-top:20px;padding-top:18px}.pf.prova .pc{margin-top:24px}}
 @media (max-width:760px){
  .cl header .prv{margin:-8px 30px -6px auto;padding:0 10px}.cl header #quantos{display:none}.mini{cursor:pointer}
  .pf.prova{gap:12px}.pf.prova .pgs{display:none}.pf.prova[data-pg] .kt{display:block;flex:1 1 0;min-height:0}.pf.prova .kc{overflow:hidden auto;scrollbar-width:none}.pf.prova .qd,.pf.prova .topo,.pf.prova .lin,.pf.prova .kt h1{flex:none}.pf.prova .kt .capa{flex:1 0 92px}
  .pf.prova[data-pg] .cl{display:flex;flex-direction:column;flex:none;margin:0 -12px -14px;padding:10px 16px max(14px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:var(--fundo0);box-shadow:0 -14px 40px rgba(0,0,0,.45);animation:sobe .24s var(--ease)}
- .pf.prova .cl::before,.pf.prova .cl>.sis-luz{display:none!important}.pf.prova .kc{background:linear-gradient(180deg,var(--c1) 52%,var(--c2))}.pf.prova .nochat{display:block;margin-top:8px;padding-top:0;border:0}.pf.prova .nochat .l{margin-top:15px;padding-left:4px}.pf.prova .pc{margin-top:10px;padding-top:10px}
+ .pf.prova .cl::before,.pf.prova .cl>.sis-luz{display:none!important}.pf.prova .kc{background:linear-gradient(180deg,var(--c1) 52%,var(--c2))}.pf.prova .nochat{display:block;margin-top:8px;padding-top:0;border:0}.pf.prova .pc{margin-top:10px;padding-top:10px}
 }
 @media (prefers-reduced-motion:reduce){.pf.prova .cl{animation:none}}
 /* bordas que são um objeto inteiro: o cartão recua para os cantos caberem na tela */
@@ -153,3 +153,30 @@
 .cl.casca header .sair{margin-left:auto}.pf:focus{outline:none}@media (min-width:761px){.pf:not(.visto) .casca{min-height:min(728px,100dvh - 40px)}.pf:not(.visto) .kt.casca .kc{min-height:inherit}.pf:not(.visto) .kt.casca .qd{flex:1;display:flex;flex-direction:column}.pf:not(.visto) .kt.casca .sb{flex:1}}
 @media (max-width:760px){.pf[data-pg="1"] .kt.casca{display:none}.pf.visto .casca .qd{margin-bottom:26px}}
 @media (prefers-reduced-motion:reduce){.cs::after{animation:none}}
+/* ---------- "No chat" (01/01/2027): a mesma mensagem da conversa (gente.css e molde.css), na medida dela: como os outros veem e como a pessoa vê ---------- */
+.cv{list-style:none;box-sizing:border-box;height:150px;margin:10px 0 0;padding:0 18px 4px 16px;display:flex;align-items:center;justify-content:space-between;gap:18px;background:#121113;border:1px solid var(--vidro-borda)}html.claro .cv{background:#eceae4}
+.cv .co-msg{display:flex;gap:12px;align-items:flex-start;max-width:100%}.cv .co-msg.eu{display:none}.cl[data-tipo="baloes"] .cv .co-msg.eu{display:flex}
+.cv .co-msg>div{position:relative;min-width:90px;padding:9px 14px 8px;--bo:#6a645a;--fu:#1d1d21;isolation:isolate;background:var(--bo);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}.cv .co-msg>div::before{content:"";position:absolute;z-index:-1;inset:1px;background:var(--fu);clip-path:polygon(0 0,calc(100% - 9.6px) 0,100% 9.6px,100% 100%,9.6px 100%,0 calc(100% - 9.6px))}html.claro .cv .co-msg>div{--bo:#b2aca1;--fu:#fff}
+.cv .co-msg b{display:block;margin-bottom:2px;font-size:14px;color:var(--fio)}.cv .co-msg p{margin:0;font-size:16px;line-height:1.45;color:var(--texto)}.cv .co-msg time{display:block;margin-top:1px;font-size:11.5px;line-height:1.2;text-align:right;color:var(--texto2);opacity:.78;font-variant-numeric:tabular-nums}
+.cv .co-msg.eu>div{--bo:#c3b9a7!important;--fu:linear-gradient(100deg,#4e4a45,#3a383b)!important}.cv .co-msg.eu :is(p,time){color:#f9f8f6}
+.cv .co-ini{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;font:700 18px/1 var(--serifa);color:var(--texto);background:radial-gradient(circle at 50% 30%,var(--fundo1),var(--fundo0));box-shadow:0 0 0 2px #a29f9b,0 0 0 3px #373639}html.claro .cv .co-ini{box-shadow:0 0 0 2px #8e8a85,0 0 0 3px #eeedeb}.cv .co-pfb{cursor:inherit}
+/* a placa pequena da Coleção: --u é o tamanho de um ponto da tela de verdade */
+.bp{--u:.84px;position:relative;display:block;isolation:isolate;width:calc(var(--bw)*var(--u));height:calc(var(--bh)*var(--u))}.bp img{position:absolute;z-index:-1;left:calc(var(--ix)*var(--u)*-1);top:calc(var(--iy)*var(--u)*-1);width:calc(var(--iw)*var(--u));height:calc(var(--ih)*var(--u));max-width:none}.bp>span{position:absolute;inset:0 calc(20*var(--u)) 0 calc(21*var(--u));display:flex;align-items:center;font-size:14px;line-height:1.2;white-space:nowrap}
+.t-baloes .bp{grid-column:1/-1;justify-self:center;margin:calc(19*var(--u)) 0 calc(11*var(--u)) calc(34*var(--u))}
+.mini .bl-m{display:none}
+@media (max-width:760px){
+ .bp{--u:.5px}.bp>span{font-size:12px}.cl .pc-b.t-baloes{padding-bottom:5px}
+ .mini[data-tipo="combos"] .bl-m:has(.bp){display:block;margin:12px 0 2px 18px}
+ .cl[data-tipo="baloes"]>:is(header,.abas){order:-2}.cl[data-tipo="baloes"]>.nochat{display:block;order:-1;flex:none;margin:0 0 10px;padding:0;border:0}.cl[data-tipo="baloes"]>.mini{display:none}.cl[data-tipo="baloes"]>.nochat h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .cv{flex-direction:column;align-items:stretch;justify-content:center;gap:0;height:200px;margin:0;padding:0 8px 7px 12px}.cv .co-msg{align-self:flex-start}.cv .co-msg.eu{align-self:flex-end}
+ .cl[data-tipo="baloes"] .pc :is(h2,p){display:none}.cl[data-tipo="baloes"] .pc h3{font-size:18px}
+}
+@media (max-width:760px) and (max-height:700px){.cv{height:122px}.cl[data-tipo="baloes"] .cv .co-msg.eu{display:none}}
+@media (min-width:761px) and (max-height:900px){.cl[data-tipo="baloes"] .nochat{display:block;margin-top:4px;padding-top:0;border:0}.cl[data-tipo="baloes"] .nochat h2{display:none}.cl[data-tipo="baloes"] .pc p{display:none}}
+@media (min-width:761px) and (max-height:800px){.bp{--u:.7px}.cv{height:138px}.cl .t-baloes .bp{margin-bottom:calc(8*var(--u))}.cl[data-tipo="baloes"] .nochat{margin-top:0}.cl[data-tipo="baloes"] .pc{margin-top:8px;padding-top:8px}}
+/* no "Ver inteiro" a conversa ocupa só o que precisa; a fala de quem usa vem embaixo da outra */
+.pf.prova .cl .cv{height:auto;padding-block:2px 16px}@media (min-width:761px){.pf.prova .cl .cv{flex-direction:column;align-items:stretch;gap:0}.pf.prova .cv .co-msg{align-self:flex-start}.pf.prova .cv .co-msg.eu{align-self:flex-end}}
+@media (max-width:760px){.pf.prova .cl .cv{padding-block:0 12px}.pf.prova .cl .cv .co-msg.eu{display:none}}
+/* o aviso "Guardado" fica sobre o fio de baixo da janela da Coleção, no meio dela: não tampa aba, peça nem botão */
+@media (max-width:760px){.pf[data-pg="1"]:not(.prova) .avi{top:auto;bottom:max(7px,env(safe-area-inset-bottom));padding:8px 16px;font-size:13px}}
+@media (min-width:761px){.pf:not(.prova,.visto) .avi{left:var(--avx,50%)}}
