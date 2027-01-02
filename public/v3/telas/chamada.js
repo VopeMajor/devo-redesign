@@ -13,7 +13,7 @@
 <ul class="ch-moedas">${`<li><img src="${MOEDA}" alt=""></li>`.repeat(5)}</ul><i class="ch-breu"></i></div>`,
   };
   // a figura é luz: as linhas e o tremor usam o próprio desenho como molde (chamada.css)
-  const veste = (G, pose) => { const u = MELISSA(pose); G.querySelector('img').src = u; G.style.setProperty('--fig', `url("${u}")`); G.classList.toggle('larga', /larga/.test(u)) };
+  /* a tinta do holograma usa o recorte da figura: sem ela baixada, apareceria um retângulo azul */ const TEM = new Set(), veste = (G, pose) => { const u = MELISSA(pose); if (!TEM.has(u)) { G.dataset.semfig = ''; const i = new Image(); i.src = u; i.decode().then(() => TEM.add(u), () => {}).then(() => { if (TEM.has(u) && G.style.getPropertyValue('--fig').includes(u)) delete G.dataset.semfig }) } else delete G.dataset.semfig; G.querySelector('img').src = u; G.style.setProperty('--fig', `url("${u}")`); G.classList.toggle('larga', /larga/.test(u)) };
   // a história vista de dentro (a carona do Xisto): o lugar desenhado atrás, a pessoa na frente e o breu entre um lugar e outro
   const LUGAR = l => `/v3/lugar/${l}-${matchMedia('(max-aspect-ratio:1/1)').matches ? 'v' : 'h'}.webp`, VN = new Set(['saida', 'floresta', 'estrada', 'limusine', 'casarao']), FUNDO = new Set([...VN, 'casa-noite', 'estrada-aberta', 'hall']);
   const PALCO_VN = '<div class="ch-vn" aria-hidden="true"><div class="ch-lugar"></div><i class="ch-nevoa"></i><div class="ch-pes"><img alt=""></div><div class="ch-env"><i></i><img src="/v3/img-conflito/brasao-companhia-p.webp" alt=""></div><i class="ch-farol"></i><i class="ch-breu"></i></div><div class="ch-carta" id="chC" hidden></div>';
