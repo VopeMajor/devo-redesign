@@ -312,6 +312,8 @@ await test('Caminho Oculto: a fuga não custa nada, a morte tira de 20 a 26 hora
   let m = (await A.get('/api/casa/mapa')).json.sangue
   assert(!m.fresco && !m.mao, 'fugir não suja a casa')
   assert((await faz('oculto.livro')).json.novo === true && (await faz('oculto.livro')).json.novo === false, 'livro uma vez')
+  // quem escapa encontra a Catedral fechada (O Retorno à Catedral, em cerise-test): aqui a fuga é esquecida para medir a morte
+  await q("UPDATE casa_visitas SET detalhe = detalhe - 'berco' - 'fugaEm' WHERE player_id = $1 AND npc = 'caminho-oculto'", [A.id])
   // morre, com o pedido repetido e em dobro
   await faz('oculto.entra', { idem: 'travessia-2' })
   const [a, b] = await Promise.all([faz('oculto.fim', { idem: 'travessia-2', como: 'morte' }), faz('oculto.fim', { idem: 'travessia-2', como: 'morte' })])
@@ -334,6 +336,7 @@ await test('Caminho Oculto: a fuga não custa nada, a morte tira de 20 a 26 hora
   assert(aberta.chave === 'travessia-5' && aberta.ponto === '3~T|2|0', JSON.stringify(aberta))
   assert((await A.get('/api/catedral')).json.oculto.travessia.chave === 'travessia-5', 'a Catedral também sabe')
   assert((await faz('oculto.fim', { idem: 'travessia-5', como: 'fuga' })).status === 200 && (await casa()) === null, 'acabou: nada em aberto')
+  await q("UPDATE casa_visitas SET detalhe = detalhe - 'berco' - 'fugaEm' WHERE player_id = $1 AND npc = 'caminho-oculto'", [A.id])
   // com poucas horas, sobra uma
   await poe(5)
   await faz('oculto.entra', { idem: 'travessia-3' })

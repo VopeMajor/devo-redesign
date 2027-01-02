@@ -242,3 +242,7 @@ html.claro .pc-b.t-baloes{background:radial-gradient(circle at 50% 40%,color-mix
 @media (max-width:760px){.pf:not(.visto,.vitrine,.prova) .kt.borda-n[data-b="26"]{margin-top:42px;margin-bottom:76px}.pf:not(.visto,.vitrine,.prova) .kt.borda-n[data-b="22"]{margin-top:41px}.pf:not(.visto,.vitrine,.prova) .kt.borda-n[data-b="31"]{margin-inline:25px 19px;margin-top:42px}.pf.vitrine .pc-b[data-i="22"] .cartinha.bn{width:37px;height:56px}}
 .kt.borda-n[data-b="27"] :is(.trocar,.fecha){right:33px;top:58px}
 .kt.borda-n[data-b="24"] :is(.trocar,.fecha){right:31px;top:56px}
+/* no celular a sombra da peça que se mexe seria refeita a cada quadro: a do cartão basta */
+@media (max-width:760px){.kt.borda-n>.bd{filter:none}}
+/* o efeito vivo por trás da borda desenhada */
+.kt>.bv{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);z-index:4;pointer-events:none}.kt.borda-n>.bv{z-index:6}.kt:not(.com-borda)>.bv{display:none}
