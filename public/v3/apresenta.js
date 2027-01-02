@@ -6,7 +6,7 @@ window.APRESENTA = (() => {
   const G = {
     galo: { nome: 'Galo', titulo: 'Anfitrião do Arcano do Imperador', cor: '#b23a2c', busto: true, larg: .957 },
     simon: { nome: 'Simon', titulo: 'O carteiro', cor: '#b48a3e', larg: .281 },
-    erick: { nome: 'Erick Zorak', titulo: 'Bispo da Catedral de Damasco', cor: '#8f8796', larg: .35 },
+    erick: { nome: 'Erick Zorak', titulo: 'Bispo da Catedral de Damasco', cor: '#8f8796', larg: .35, arq: 'erick-inteiro2' },
     javali: { nome: 'Javali', titulo: 'Anfitrião do Arcano da Fortuna', cor: '#c98a22', busto: true, larg: 1.07 },
     rato: { nome: 'Rato', titulo: 'Anfitrião do Arcano do Carro', cor: '#9c3040', busto: true, mao: true, larg: 1.17 },
     coruja: { nome: 'Coruja', titulo: 'Guardiã das Cartas', cor: '#8c5a38', busto: true, larg: 1.11 },

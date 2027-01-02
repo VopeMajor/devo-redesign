@@ -110,8 +110,9 @@
   const ARTE = {};
   function arte(id) {
     if (ARTE[id]) return ARTE[id];
-    const im = new Image(); im.src = COMODOS[id].img;
-    return ARTE[id] = new Promise((ok, erro) => { const nao = e => { delete ARTE[id]; erro(e) }, t = setTimeout(nao, 15000); im.onload = () => { clearTimeout(t); ok(im) }; im.onerror = e => { clearTimeout(t); nao(e) } });   // falhou: a próxima tentativa baixa de novo
+    // a rede de celular falha às vezes: tenta mais duas antes de dizer que o lugar não respondeu
+    const uma = n => new Promise((ok, erro) => { const im = new Image(), t = setTimeout(() => erro(0), 15000); im.onload = () => { clearTimeout(t); ok(im) }; im.onerror = () => { clearTimeout(t); erro(n) }; im.src = COMODOS[id].img }).catch(r => { if (r) return new Promise(f => setTimeout(f, 700)).then(() => uma(r - 1)); delete ARTE[id]; throw new TypeError('arte do cômodo não chegou') });
+    return ARTE[id] = uma(2);
   }
   let fundo = null, FD = null;   // os pixels do fundo (para saber se o pé está no tapete)
 
