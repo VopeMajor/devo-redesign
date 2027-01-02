@@ -133,10 +133,11 @@
 @media (max-width:760px){
  .vitrine .mini{display:none}.vitrine .vg{display:flex;gap:12px;flex:1;min-height:0;margin-top:10px}
  .vitrine .vit{display:block;flex:1;min-width:0;background:none;border:0}
- .vitrine .gr{flex:none;width:98px;grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:7px}.vitrine .gr li{min-height:0}
+ .vitrine .gr{flex:none;width:98px;grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:7px}.vitrine .gr li{min-height:0}.vitrine .gr .pc-b{height:100%}
+ .vitrine[data-tipo="molduras"] .gr,.vitrine[data-tipo="emblemas"] .gr{width:154px;grid-template-columns:1fr 1fr;gap:6px}.vitrine[data-tipo="nome"] .gr{width:134px;grid-template-rows:repeat(6,minmax(0,1fr))}.vitrine[data-tipo="banner"] .gr{width:128px;grid-template-rows:repeat(6,minmax(0,1fr));gap:5px}
  .vitrine .pc-b.t-bordas{height:100%;padding:5px 2px 6px;gap:2px;align-content:center}.vitrine .cartinha{width:52px;height:62px}.vitrine .cartinha::before{inset:5px;background-size:auto,20px 3px,28px 2px,auto,auto}.vitrine .pc-b.t-bordas b{margin:0;min-height:0;font-size:12px;line-height:1.1;white-space:nowrap}
- .pf.vitrine[data-pg="1"] .kt{display:block;position:absolute;left:0;top:0;z-index:3;margin:0;flex:none;transform-origin:0 0;pointer-events:none}
- .vitrine .kt :is(.ac,.trocar,.tudo,.poe){display:none}.vitrine .kt .mus:not([hidden]),.vitrine .kt .qd:not(:has(+.mus:not([hidden]))){margin-bottom:42px}
+ .pf.solto[data-pg] .kt{display:block;position:absolute;left:0;top:0;z-index:3;margin:0;flex:none;transform-origin:0 0;pointer-events:none}
+ .vitrine .kt :is(.ac,.trocar,.tudo,.poe,.rec.vz,.sb.vz){display:none}.vitrine .kt .mus:not([hidden]),.vitrine .kt .qd:not(:has(+.mus:not([hidden]))){margin-bottom:42px}
  .vitrine .vira{margin-top:8px}.vitrine .pc{margin-top:8px}
  /* o aviso cai sobre as abas do alto, nunca sobre o título e o Ver inteiro */
  .avi{top:10px}
@@ -180,3 +181,27 @@
 /* o aviso "Guardado" fica sobre o fio de baixo da janela da Coleção, no meio dela: não tampa aba, peça nem botão */
 @media (max-width:760px){.pf[data-pg="1"]:not(.prova) .avi{top:auto;bottom:max(7px,env(safe-area-inset-bottom));padding:8px 16px;font-size:13px}}
 @media (min-width:761px){.pf:not(.prova,.visto) .avi{left:var(--avx,50%)}}
+
+/* bordas em camadas (bordas-3.js): o cartão para no meio do trilho e guarda em volta o lugar da peça de cima e dos pingentes */
+.kt.borda-n{filter:none}.kt.borda-n>.bd{z-index:7;filter:drop-shadow(0 5px 7px rgba(0,0,0,.34))}.kt.borda-n .kc{--m:27px;border-radius:16px;box-shadow:0 16px 34px rgba(0,0,0,.34)}.kt.borda-n .ac{position:relative;z-index:8;margin-bottom:60px}.kt.borda-n .sb:not(.vz){clip-path:inset(-16px -14px 1px)}.kt.borda-n .topo{margin-left:calc(var(--m) + 2px)}
+.kt.borda-n .trocar,.kt.borda-n .fecha{right:27px;top:30px;z-index:8}
+.pf:is(.prova,.visto,.vitrine) .kt.borda-n .qd:not(:has(+.mus:not([hidden]))),.pf:is(.prova,.visto,.vitrine) .kt.borda-n .mus:not([hidden]){margin-bottom:58px}
+.kt.borda-n{display:flex;flex-direction:column}.pf .kt.borda-n .kc{flex:1 1 auto;min-height:0;height:auto}.kt.borda-n .sb.vz{flex:none}
+@media (min-width:761px) and (max-height:960px){.pf:not(.visto) .kt.borda-n{margin:32px 30px 78px;max-height:calc(100dvh - 142px)}}
+@media (min-width:761px) and (min-height:961px){.kt.borda-n{margin:44px 30px 84px}}
+@media (min-width:761px){.pf.visto .kt.borda-n{margin:50px 30px 84px}}
+@media (max-width:760px){.kt.borda-n{margin:38px 14px 62px}.pf.visto .kt.borda-n{margin:50px 26px 84px;padding:0}.visto .kt.borda-n .kc{border-radius:16px;max-height:calc(100dvh - 138px)}.visto .kt.borda-n .kc::before{display:none}
+ .pf.prova.solto[data-pg] .cl{margin-top:auto}}
+.cartinha.bn{width:104px;height:156px}.cartinha.bn::before{inset:8.2% 8.2% 15%;border-radius:6px;background:linear-gradient(180deg,var(--c1,#5b1a24),var(--c2,#22090e));box-shadow:none}.cartinha.bn img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+@media (max-width:760px){.vitrine .cartinha.bn{width:44px;height:66px}.pf.solto[data-pg] .kt.borda-n{display:flex}}
+/* celular: o cartão inteiro ao lado das opções em todas as abas que mexem nele (dono, 01/01/2027: "quero só a versão estendida") */
+@media (max-width:760px){
+ .pf.vitrine .gr{align-content:stretch}.pf.vitrine:is([data-tipo="nome"],[data-tipo="banner"],[data-tipo="combos"],[data-tipo="bordas"]) .gr{grid-template-columns:minmax(0,1fr)}
+ .pf.vitrine .gr .pc-b{min-height:0;padding:4px 3px 5px;gap:1px;align-content:center;justify-items:center;overflow:hidden}.pf.vitrine .gr .pc-b b{margin:0;min-height:0;max-width:100%;font-size:11.5px;line-height:1.1;text-align:center}.pf.vitrine .gr .pc-b small{display:none}
+ .pf.vitrine .cartinha.jt{width:44px;height:66px}.pf.vitrine .cartinha.jt .foto{--d:22px}.pf.vitrine .cartinha.jt .am{font-size:9px}
+ .pf.vitrine .t-molduras .foto{--d:40px;margin:9px 0 8px}.pf.vitrine .t-emblemas .emb{width:50px;height:50px}
+ .pf.vitrine .gr .t-nome{display:grid;grid-template-columns:minmax(0,1fr);text-align:center}.pf.vitrine .t-nome .amostra{width:100%;height:30px;font-size:19px;display:grid;place-items:center}
+ .pf.vitrine .gr .t-banner{padding:0 0 4px;grid-template-rows:minmax(0,1fr) auto}.pf.vitrine .t-banner .tb{width:100%;height:100%;min-height:0;aspect-ratio:auto}
+ .pf.vitrine[data-tipo="cores"] .vg{flex:1 1 0}.pf.vitrine[data-tipo="cores"] .vg .pal{flex:none;width:156px;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:6px;margin:0}.pf.vitrine[data-tipo="cores"] .pal button{min-height:0;padding:3px;font-size:0;gap:0;grid-template-rows:minmax(0,1fr)}.pf.vitrine[data-tipo="cores"] .pal i{width:100%;height:100%}.pf.vitrine[data-tipo="cores"] .pcor{flex:none}
+}
+@media (max-width:760px) and (max-height:699px){.pf.vitrine:is([data-tipo="combos"],[data-tipo="bordas"]) .gr{grid-template-rows:repeat(3,minmax(0,1fr))}.pf.vitrine:is([data-tipo="nome"],[data-tipo="banner"]) .gr{grid-template-rows:repeat(5,minmax(0,1fr))}.pf.vitrine .cartinha{width:44px;height:66px}.pf.vitrine .gr .pc-b:is(.t-molduras,.t-emblemas) b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.pf.vitrine .t-nome .amostra{height:24px;font-size:17px}}

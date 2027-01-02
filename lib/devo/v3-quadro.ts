@@ -89,5 +89,5 @@ export const V3_PARTIDAS: Record<string, ReturnType<typeof partida>> = {
 export const V3_PERFIL = {
   fontes: V3_FONTES,
   css: ['base', 'telas/moldura', 'telas/brasao', 'perfil/nomes', 'perfil/perfil', 'perfil/jogo', 'perfil/cartao', 'perfil/papeis', 'perfil/gente', 'perfil/molde'].map(noCss),
-  js: ['imagem', 'telas/corp-dados', 'telas/brasao-meta', 'telas/brasao', 'perfil/luz', 'perfil/vivas', 'perfil/bordas', 'perfil/bordas-2', 'perfil/emblemas', 'perfil/baloes', 'perfil/molde', 'perfil/gente', 'perfil/papeis', 'perfil/perfil'].map(noJs),
+  js: ['imagem', 'telas/corp-dados', 'telas/brasao-meta', 'telas/brasao', 'perfil/luz', 'perfil/vivas', 'perfil/bordas', 'perfil/bordas-2', 'perfil/bordas-3', 'perfil/emblemas', 'perfil/baloes', 'perfil/molde', 'perfil/gente', 'perfil/papeis', 'perfil/perfil'].map(noJs),
 }

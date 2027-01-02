@@ -49,8 +49,7 @@
 .v3-espera:is([data-fase='abriu'], [data-fase='solto']) .es-m { animation: es-some 0.24s ease-in forwards; }
 .v3-espera:is([data-fase='abriu'], [data-fase='solto']) .es-luz { animation: es-apaga 0.26s 0.1s ease-out forwards; }
 .v3-espera:is([data-fase='abriu'], [data-fase='solto']) .es-i picture { animation: es-iris 0.64s 0.04s cubic-bezier(0.5, 0, 0.75, 0.6) forwards; }
-.v3-espera .es-c { transition: box-shadow 0.26s; }
-.v3-espera[data-fase='abriu'] .es-c { box-shadow: 3px 8px 22px transparent; }   /* a sombra é a do mostrador de trás: as duas juntas escureciam */
+.v3-espera[data-fase='abriu'] .es-c { box-shadow: none; }   /* a sombra é a do mostrador de trás: as duas juntas escureciam */
 .v3-espera[data-fase='abriu'] .es-d { animation: es-entrega 0.16s 0.62s linear forwards; }
 .v3-espera[data-fase='solto'] .es-d { animation: es-passa 0.72s 0.08s cubic-bezier(0.5, 0, 0.2, 1) forwards; }
 @keyframes es-some { to { opacity: 0; transform: scale(1.7); } }
