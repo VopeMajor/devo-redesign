@@ -37,17 +37,8 @@
     ['a2', '<circle cx="100" cy="100" r="84" stroke-opacity=".45" stroke-dasharray="40 14 3 14"/>'],
     ['a3', '<path d="M100 22A78 78 0 0 1 178 100" stroke-opacity=".75" stroke-width="1.6"/><path d="M100 178A78 78 0 0 1 22 100" stroke-opacity=".75" stroke-width="1.6"/>'],
   ], linha(100, 72, 0, 48, 3, 4, 7, .4))}</span>`;
-  // o círculo da entrada: anéis de HUD + um anel de filigrana (o mesmo desenho das cantoneiras)
-  function circulo() {
-    let gemas = ''; [0, 90, 180, 270].forEach(d => { const a = (d - 90) * Math.PI / 180, x = 200 + Math.cos(a) * 196, y = 200 + Math.sin(a) * 196; gemas += `<path d="M${x.toFixed(1)} ${(y - 8).toFixed(1)}l6 8-6 8-6-8z" fill="currentColor" fill-opacity=".9"/>` });
-    let fil = '<circle cx="200" cy="200" r="178" stroke-width="1"/><circle cx="200" cy="200" r="160" stroke-width="1"/>'; for (let k = 0; k < 16; k++) fil += `<g transform="rotate(${k * 22.5} 200 200)"><path d="M200 22c-10 0-22 4-30 10-6 4-6 11 0 12 5 1 8-3 6-6M200 22c10 0 22 4 30 10 6 4 6 11 0 12-5 1-8-3-6-6" stroke-width="1.4"/><path d="M170 32c-6 3-12 4-18 3M230 32c6 3 12 4 18 3" stroke-width=".9"/><path d="M200 25l4 5-4 5-4-5z" fill="currentColor" fill-opacity=".85" stroke="none"/></g>`;
-    return camadas('icn', 400, [
-      ['i1', '<circle cx="200" cy="200" r="196" stroke-opacity=".3"/><circle cx="200" cy="200" r="188" stroke-opacity=".2" stroke-width="8" stroke-dasharray="1.5 7"/>'],
-      ['i2', '<circle cx="200" cy="200" r="166" stroke-opacity=".5" stroke-dasharray="90 26 6 26"/><circle cx="200" cy="200" r="156" stroke-opacity=".18" stroke-width="5" stroke-dasharray="40 200"/>'],
-      ['i3', '<path d="M200 70A130 130 0 0 1 330 200" stroke-opacity=".9" stroke-width="2.4"/><path d="M200 330A130 130 0 0 1 70 200" stroke-opacity=".9" stroke-width="2.4"/>'],
-      ['i4', `<g stroke-opacity=".55" transform="translate(200 200) scale(.66) translate(-200 -200)">${fil}</g>`],
-    ], linha(200, 146, 0, 96, 4, 8, 11, .45), gemas);
-  }
+  // os anéis da entrada: o mesmo mostrador da espera (components/v3/espera.tsx), já com a íris aberta para o botão
+  const MOSTRADOR = '<div class="es-d" aria-hidden="true"><i class="es-c"></i><i class="es-a"></i><i class="es-l" data-giro></i><i class="es-e" data-giro></i><i class="es-b"></i></div>';
   const ROM = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
   let votou = -1, votouSig = null;   // a inscrição feita aqui mesmo: a festa termina antes de a convocação se repintar
   let pintei = -1;   // o dia marcado aqui mesmo: a tela já se repintou e não precisa se refazer
@@ -163,7 +154,7 @@
       const depoisDeAbrir = atraso => { if (!el.isConnected) return; if (SIS.pedeAviso) { SIS.pedeAviso = false; tm = setTimeout(mostraAviso, 450) } else if (D.galo && !avisoVisto && !semAviso) tm = setTimeout(mostraAviso, SIS.calmo.matches ? 600 : atraso) };
       if (ss('devo-sis-comecou') !== '1' && !Q.has('semintro')) {
         const it = document.createElement('div'); it.className = 'intro';
-        it.innerHTML = `<div class="anel-i">${circulo()}<button class="nucleo-i" id="comecar"><span><i class="cruz" aria-hidden="true"></i><b>Começar</b><small>Sistema pronto</small></span></button><p class="boas">${EST.nome}</p></div>`;
+        it.innerHTML = `<div class="anel-i">${MOSTRADOR}<button class="nucleo-i" id="comecar"><span><i class="cruz" aria-hidden="true"></i><b>Começar</b><small>Sistema pronto</small></span></button><p class="boas">${EST.nome}</p></div>`;
         el.classList.add('antes'); el.append(it);
         el.querySelector('.holo').inert = true; el.querySelector('.creditos').inert = true;
         SOM.aquece('comeca'); const bc = it.querySelector('#comecar'); bc.addEventListener('pointerdown', () => SOM.prepara('comeca')); requestAnimationFrame(() => bc.focus({ preventScroll: true }));

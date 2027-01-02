@@ -2,7 +2,7 @@
 /* sem isto, no tema escuro o navegador fecha o fundo de preto e o jogo some atrás do cartão */
 html.alheio{color-scheme:normal!important}
 html.alheio,html.alheio body{background:none!important}
-.esp{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;font-size:15px;color:#f4efe6;background:rgba(6,6,8,.74)}.esp p{margin:0}.esp div{display:flex;gap:10px}.esp button{min-height:46px;padding:0 18px;font-weight:700;color:#f4efe6;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.08)}
+.esp{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:rgba(6,6,8,.74)}.esp>.sis-janela{--osc:62px;position:relative;display:grid;gap:14px;width:min(420px,100%);padding:30px 24px 34px;text-align:center;color:var(--texto);background:var(--fundo0)}.esp>.sis-janela>*:not(.sis-luz){position:relative;z-index:2}.esp h2{margin:0;font:italic 700 24px/1.1 var(--serifa)}.esp p{margin:0 0 6px;font-size:15px;line-height:1.45;text-wrap:balance}.esp .um{grid-template-columns:1fr}.esp .bts button{padding:0 6px;font-size:14.5px;white-space:nowrap}
 .sair{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid var(--vidro-borda);background:var(--vidro2)}.sair svg{width:17px}
 .cl header{align-items:center;gap:8px}.cl header #quantos{margin:0 auto 0 8px}.lk{min-height:44px;padding:0 14px;font-size:13px;font-weight:700;border:1px solid var(--vidro-borda);background:var(--vidro2)}
 .pc-b{--rc:var(--texto2)}.pc-b small{letter-spacing:.02em}.pc-b.t-combos b{margin-bottom:3px}.pban.off{opacity:.45;pointer-events:none}

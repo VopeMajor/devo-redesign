@@ -27,6 +27,7 @@ import { Curtain, useCurtain, type CurtainOptions } from './kit/transition'
 import { JourneyCurtain, type JourneyCurtainTone } from './intro/journey-curtain'
 import './landing/entrada.css'
 import { TelaEntrada } from './shared/tela-entrada'
+import { Espera, type TemaEspera } from '@/components/v3/espera'
 
 /**
  * Cada cortina tem tom e direção coerentes com o que acontece (IDENTIDADE.md §8, DIRECAO-2 §2):
@@ -89,18 +90,26 @@ function VaiAoV3() {
     else setFalhou(true)
   }, [dispatch])
   useEffect(() => void vai(), [vai])
+  // o mesmo mostrador que espera por ele na página do Sistema, já no tema do aparelho
+  const [tema] = useState<TemaEspera>(() => {
+    try {
+      const t = localStorage.getItem('devo-sis-tema')
+      return t === 'escuro' || t === 'aparelho' ? t : 'claro'
+    } catch {
+      return 'claro'
+    }
+  })
   return (
-    <div role="status" className="fixed inset-0 z-[70] grid place-items-center bg-[#08080a] px-6 text-center text-dv-text">
-      {falhou ? (
-        <div>
-          <p>Sem resposta do servidor. Confira a conexão.</p>
-          <button type="button" autoFocus onClick={() => void vai()} className="dv-focus mt-4 min-h-11 border border-current px-6">
-            Tentar de novo
-          </button>
-        </div>
-      ) : (
-        <p>Abrindo o Sistema…</p>
-      )}
+    <div className="v3-vai">
+      <Espera tema={tema} fase={falhou ? 'parou' : 'abre'} texto={falhou ? 'Sem resposta do servidor. Confira a conexão.' : 'Abrindo o Sistema…'}>
+        {falhou && (
+          <div>
+            <button type="button" autoFocus onClick={() => void vai()}>
+              Tentar de novo
+            </button>
+          </div>
+        )}
+      </Espera>
     </div>
   )
 }

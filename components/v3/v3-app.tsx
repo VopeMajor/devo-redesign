@@ -58,6 +58,7 @@ import { SISTEMA_IDS } from '@/components/devo/progressao/sistemas-ids'
 import { useAcesso } from '@/components/devo/progressao/use-acesso'
 import { abreOutra, entraConta, listaContas, temContas, tiraConta, trocaConta } from '@/lib/devo/contas-cliente'
 import { callName, DevoProvider, nextId, useDevo, postSave } from '@/components/devo/state/devo-store'
+import { Espera, type FaseEspera } from '@/components/v3/espera'
 import { RESGATAR, ResgateCartas } from '@/components/devo/state/resgate-cartas'
 import { CenasGatilho } from '@/components/devo/torres/gatilho'
 import { BackExitHint, useBackHandler, voltaSilenciosa } from '@/components/devo/use-back-handler'
@@ -197,14 +198,10 @@ async function comPrazo(url: string, init?: RequestInit, ms = PEDIDO_MS) {
 // as telas da versão atual só vêm quando uma delas abre (a espera é o "Abrindo…" logo abaixo)
 const trazTelas = () => import('@/components/v2/v2-app')
 // sem aviso próprio: a cortina da Sala fica na tela até o jogo estar carregado
-const V3Partida = dynamic(trazPartida, { ssr: false, loading: () => <p className="v3-espera" data-carregando="" role="status">Abrindo a partida…</p> })
+const V3Partida = dynamic(trazPartida, { ssr: false, loading: () => <Espera menor data-carregando="" texto="Abrindo a partida…" /> })
 const V2TelaUnica = dynamic(() => trazTelas().then((m) => m.V2TelaUnica), {
   ssr: false,
-  loading: () => (
-    <p className="v3-espera" role="status">
-      Abrindo…
-    </p>
-  ),
+  loading: () => <Espera menor texto="Abrindo…" />,
 })
 
 /** O que as telas do quadro pedem na hora em que abrem. A resposta também atualiza o cache das telas atuais (mesma chave). */
@@ -1852,6 +1849,37 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
     const t = window.setTimeout(() => setDemora(true), ESPERA_MS)
     return () => window.clearTimeout(t)
   }, [pronto])
+  const temaEspera = claro === null ? 'aparelho' : claro ? 'claro' : 'escuro'
+  // pronto: a íris abre. Com o "Começar" atrás, os anéis daqui entregam o lugar aos dele, na mesma volta
+  const [abertura, setAbertura] = useState<FaseEspera | null>('abre')
+  const espera = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!pronto) return
+    const q = quadro.current
+    const caixa = espera.current
+    // o teclado estava num botão da espera (a falha): passa para o Sistema, que abriu
+    if (caixa?.contains(document.activeElement)) q?.contentWindow?.focus()
+    const deles = q?.contentDocument?.querySelectorAll('.t-inicio .intro [data-giro]')
+    // cada página tem o seu relógio: acerta a volta quando os dois giros já andam
+    const acerto = performance.timeOrigin - (q?.contentWindow?.performance.timeOrigin ?? 0)
+    caixa?.querySelectorAll('[data-giro]').forEach((m, i) => {
+      const [a] = m.getAnimations?.() ?? []
+      const [b] = deles?.[i]?.getAnimations?.() ?? []
+      if (a && b) void Promise.all([a.ready, b.ready]).then(() => (b.startTime = Number(a.startTime) + acerto)).catch(() => {})
+    })
+    // a íris abre de onde estava, sem fechar antes
+    caixa?.querySelectorAll<HTMLElement>('.es-i picture, .es-m').forEach((e) => (e.style.transform = getComputedStyle(e).transform))
+    setAbertura(caixa?.dataset.fase === 'parou' ? 'some' : deles?.length ? 'abriu' : 'solto')
+    const acaba = () => setAbertura(null)
+    const t = window.setTimeout(acaba, 860)
+    // tocou em "Começar" com a íris ainda abrindo: o mostrador daqui sai da frente na hora
+    const botao = q?.contentDocument?.querySelector('#comecar')
+    botao?.addEventListener('click', acaba)
+    return () => {
+      window.clearTimeout(t)
+      botao?.removeEventListener('click', acaba)
+    }
+  }, [pronto])
   useEffect(() => {
     if (!pronto) return
     // os atalhos do Sistema valem desde a entrada, sem precisar clicar nele antes
@@ -1880,10 +1908,9 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
     <>
       <div className="v3-palco" inert={coberto || fora}>
         {entrou && src && <iframe ref={quadro} src={src} title="Sistema DEVO" style={k > 1 ? { zoom: k } : undefined} />}
-        {!pronto && (
-          <div className={claro === null ? 'v3-espera aparelho' : claro ? 'v3-espera claro' : 'v3-espera'}>
-            <p role="status">{demora ? 'O Sistema não respondeu.' : 'Abrindo o Sistema…'}</p>
-            {demora && (
+        {abertura && (
+          <Espera ref={espera} tema={temaEspera} z={k} fase={abertura === 'abre' && demora ? 'parou' : abertura} texto={demora ? 'O Sistema não respondeu.' : 'Abrindo o Sistema…'}>
+            {demora && abertura === 'abre' && (
               <div>
                 <button type="button" onClick={() => window.location.reload()}>
                   Tentar de novo
@@ -1893,15 +1920,14 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
                 </button>
               </div>
             )}
-          </div>
+          </Espera>
         )}
       </div>
       {lugar && (
         <div className="v3-lugar" inert={sobreLugar}>
           <iframe key={lugar.n} ref={quadroLugar} src={lugar.src} title={lugar.nome} />
           {lugar.estado !== 'pronto' && (
-            <div className={claro === null ? 'v3-espera aparelho' : claro ? 'v3-espera claro' : 'v3-espera'}>
-              <p role="status">{lugar.estado === 'abre' ? `Abrindo ${lugar.nome.toLowerCase().replace(/ c/, ' C')}…` : lugar.estado}</p>
+            <Espera menor tema={temaEspera} fase={lugar.estado === 'abre' ? 'abre' : 'parou'} texto={lugar.estado === 'abre' ? `Abrindo ${lugar.nome.toLowerCase().replace(/ c/, ' C')}…` : lugar.estado}>
               {lugar.estado === 'abre' && (
                 <div className="v3-tarde">
                   <button type="button" onClick={() => saiLugar()}>
@@ -1919,7 +1945,7 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
                   </button>
                 </div>
               )}
-            </div>
+            </Espera>
           )}
         </div>
       )}
@@ -1940,14 +1966,13 @@ function Palco({ capa, tema }: { capa: boolean; tema: 'claro' | 'escuro' | 'apar
       <CenasGatilho />
       {fora && (
         <div className="v3-cima" style={{ zIndex: 70 }}>
-          <div className="v3-espera" role="alertdialog" aria-label="Sessão encerrada" aria-describedby="v3-sem-sessao" style={{ background: 'rgba(9,9,11,0.93)' }}>
-            <p id="v3-sem-sessao">Sua sessão acabou. Entre de novo para continuar.</p>
+          <Espera menor fase="parou" role="alertdialog" aria-label="Sessão encerrada" aria-describedby="v3-sem-sessao" texto={<span id="v3-sem-sessao">Sua sessão acabou. Entre de novo para continuar.</span>}>
             <div>
               <button type="button" autoFocus onClick={entrarDeNovo}>
                 Entrar de novo
               </button>
             </div>
-          </div>
+          </Espera>
         </div>
       )}
     </>
@@ -1963,8 +1988,7 @@ class NaoAbriu extends Component<{ onFechar: () => void; children: ReactNode }, 
   render() {
     if (!this.state.caiu) return this.props.children
     return (
-      <div className="v3-espera" role="alertdialog" aria-label="Esta tela não abriu" onKeyDown={(e) => e.key === 'Escape' && this.props.onFechar()}>
-        <p>Esta tela não abriu.</p>
+      <Espera menor fase="parou" role="alertdialog" aria-label="Esta tela não abriu" onKeyDown={(e) => e.key === 'Escape' && this.props.onFechar()} texto="Esta tela não abriu.">
         <div>
           <button type="button" autoFocus onClick={() => window.location.reload()}>
             Tentar de novo
@@ -1973,7 +1997,7 @@ class NaoAbriu extends Component<{ onFechar: () => void; children: ReactNode }, 
             Fechar
           </button>
         </div>
-      </div>
+      </Espera>
     )
   }
 }

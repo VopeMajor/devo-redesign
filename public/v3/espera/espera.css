@@ -1,0 +1,26 @@
+/* DEVO v3: o mostrador de aço gravado. Espera da página (components/v3/espera.tsx) e anéis do "Começar" (telas/inicio.js).
+   A arte vem de docs/redesign/v3/espera/mostrador.py; as medidas são as da tela de 960 de lá. */
+.es-d{position:relative;flex:none;aspect-ratio:1;contain:layout style}
+.es-d>*{position:absolute;inset:0;margin:auto}
+/* a chapa por trás dos anéis: nada atravessa o mostrador; o vão do meio é o da íris */
+.es-c{width:99.4%;height:99.4%;border-radius:50%;background:radial-gradient(closest-side,transparent 43%,var(--es-chapa,#141417) 43.3%);box-shadow:3px 8px 22px var(--es-peso,rgba(0,0,0,.55))}
+.claro .es-c,[data-tema="claro"] .es-c{--es-chapa:#efedea;--es-peso:rgba(83,79,71,.34)}
+.es-d :is(picture,img){display:block;width:100%;height:100%;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.es-l{width:83.333%;height:83.333%}.es-e{width:64.583%;height:64.583%}.es-luz,.es-i{width:43.2%;height:43.2%;border-radius:50%}.es-m{width:7.917%;height:7.917%}
+.es-l,.es-e,.es-p{will-change:transform}
+.es-l{animation:es-gira 90s linear infinite reverse}.es-e{animation:es-gira 40s linear infinite}
+@keyframes es-gira{to{transform:rotate(360deg)}}
+/* a íris: oito lâminas presas na beirada; enquanto espera ela tenta abrir, e a luz de trás escapa pelas frestas */
+.es-i{overflow:hidden}.es-i>span{position:absolute;inset:-7.87%;transform:rotate(calc(var(--k)*45deg))}
+.es-i picture{transform-origin:87.85% 64.5%;animation:es-respira 2.8s cubic-bezier(.45,0,.4,1) infinite}
+@keyframes es-respira{0%,16%{transform:none}58%{transform:rotate(7deg)}100%{transform:none}}
+.es-luz{background:radial-gradient(closest-side,#fffaf0,#f3dca8 34%,#b98f4c 72%,#6a4f28)}
+.es-m{animation:es-pulsa 2.8s cubic-bezier(.45,0,.4,1) infinite}@keyframes es-pulsa{0%,16%{transform:none}58%{transform:rotate(45deg) scale(1.16)}100%{transform:rotate(90deg)}}
+/* a luz parada sobre o que gira: clara no alto à esquerda, sombra embaixo à direita */
+.es-b{width:100%;height:100%;border-radius:50%;background:conic-gradient(from -45deg,rgba(255,252,242,.2),rgba(255,252,242,0) 17%,rgba(0,0,0,.3) 50%,rgba(255,252,242,0) 83%,rgba(255,252,242,.2));-webkit-mask:radial-gradient(closest-side,transparent 42%,#000 43%);mask:radial-gradient(closest-side,transparent 42%,#000 43%);pointer-events:none}
+.claro .es-b,[data-tema="claro"] .es-b{background:conic-gradient(from -45deg,rgba(255,255,255,.42),rgba(255,255,255,0) 17%,rgba(60,54,46,.13) 50%,rgba(255,255,255,0) 83%,rgba(255,255,255,.42))}
+/* a batida: o brilho salta de hora em hora pelas doze gemas */
+.es-p{width:100%;height:100%;animation:es-gira 6s steps(12) infinite;pointer-events:none}
+.es-p::before{content:"";position:absolute;left:50%;top:4.583%;width:17%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(closest-side,rgba(255,246,222,.95),rgba(255,205,150,.34) 32%,transparent);animation:es-bate .5s ease-out infinite}
+@keyframes es-bate{0%{opacity:0;transform:scale(.5)}22%{opacity:1;transform:none}100%{opacity:.12;transform:scale(.8)}}
+@media (prefers-reduced-motion:reduce){.es-d :is(.es-l,.es-e,.es-m,.es-p,.es-i picture,.es-p)::before,.es-d :is(.es-l,.es-e,.es-m,.es-p,.es-i picture){animation:none}.es-p{opacity:0}}
