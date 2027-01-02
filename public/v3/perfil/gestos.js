@@ -14,13 +14,13 @@ const GESTOS = (() => {
     1: [...borda(17, 1.9, .2, .2, 5), ['sobe', 'A', 26, 0, 8, -20, '#ffb347', 2, 1.3], ['sobe', 'B', -26, 0, -6, -22, '#ffd27a', 2, 1.2]],
     2: [['b', 'A', 8, 1, 23, 16, 15.5, 8, .35, 2], ['b', 'B', -22, 1, -7, 15, -14, 8, .35, 2, .5], ['b', 'C', 10, -18, 26, -3, 17, -10, .35, 2, .3], ['g', 'D', -28, -30, -6, -2, -15, -16, 12, 1], ['brilho', 'A', 2, 18, 9, '#ffe7a6', .35]],
     3: [['b', 'A', 7, 1, 29, 23, 18, 12, .13, 1], ['b', 'B', -29, 1, -7, 23, -18, 12, .13, 1, .25], ['b', 'D', -29, -23, -7, -1, -18, -12, .13, 1, .5], ['b', 'C', 7, -23, 29, -1, 18, -12, .13, 1, .75], ['luz', 'A', 18, 12, 15, '#ff5a78', 1, 0], ['luz', 'D', -18, -12, 15, '#ff5a78', 1, .5]],
-    4: [['g', 'D', -31, -28, -5, -2, -18, -15, 12, -.35], ['s', 'B', -26, 6, -10, 50, 1, 0, 3, 2]],
+    4: [['g', 'D', -31, -28, -5, -2, -18, -15, 12, -.35], ['o', 'B', -26, 6, -10, 50, 0, .07, 1.2, 1, 0, 'x']],
     5: [['sobe', 'D', -16, -14, 2, -50, '#b6ff6a', 3, 2], ['sobe', 'C', 12, -12, -1, -44, '#8dff5a', 2, 1.6], ['gota', 'A', -21, 30, 26, '#8ee04a', .25, 2.2]],
     6: [['o', 'A', 14, -4, 236, 12, .045, 0, 1.4, 1, 0, 'y'], ['b', 'D', -72, -8, -24, 26, -44, -6, .12, 1], ['gota', 'D', -43.5, 18, 26, '#b00012', .35, 2.6]],
     7: [['b', 'D', -66, -46, -14, 0, -38, -18, .07, 1], ['g', 'A', -4, -8, 40, 14, 20, 10, 5, 1], ['cai', 'D', -46, -20, -26, 30, '#c8102e', 2, 2.6]],
     8: [['luz', 'D', -14, -10, 26, '#ff7a1a', 2], ['sobe', 'D', -12, -14, -14, -42, '#ffb04a', 4, 1.3]],
     9: [['luz', 'D', -9.5, -16, 7, '#ffcf3a', 4], ['digita', 'C', 15, -8, '#7dffb0', .05]],
-    10: [['luz', 'A', 20, 8, 30, '#ff9fb4', 1], ['luz', 'D', -14, -24, 26, '#ff9fb4', 1], ['brilho', 'B', -12, 10, 9, '#fff', .35], ['brilho', 'A', 20, 8, 11, '#fff', .1], ['brilho', 'D', -14, -24, 11, '#fff', .6]],
+    10: [['face', 'A', [[0, 21], [19, 0], [28, 10], [18, 20]], '#ffa9be', .1], ['face', 'B', [[0, 21], [-19, 0], [-28, 10], [-18, 20]], '#ffa9be', .35], ['face', 'D', [[0, -21], [-19, 0], [-28, -10], [-18, -20]], '#ffa9be', .6], ['face', 'C', [[0, -21], [19, 0], [28, -10], [18, -20]], '#ffa9be', .85], ['brilho', 'B', -12, 10, 9, '#fff', .35], ['brilho', 'A', 20, 8, 11, '#fff', .1], ['brilho', 'D', -14, -24, 11, '#fff', .6]],
     11: [['s', 'B', -40, -10, 12, 30, .8, -.7, 4, -.2], ['s', 'C', -12, -34, 40, 12, -.8, .7, 4, -.62], ['brilho', 'A', 64, 3, 11, '#fff', .45], ['cai', 'D', -60, 0, 4, 22, '#dff2ff', 1, 2.4]],
     12: [['r', 'D', -50, -35, -16, -1, -33, -18, 1, 1], ['r', 'A', 10, 8, 24, 22, 17, 15, 1, -1]],
     13: [...borda(20, 2.4, .06, .09, 1), ['g', 'A', -26, 0, 20, 26, 20, 14, 7, 1]],
@@ -43,7 +43,7 @@ const GESTOS = (() => {
     30: [['x', 'B', -22, 14, 20, 44, -3, 0, .2, 4], ['g', 'A', -36, 4, 8, 28, 4, 14, 5, 1]],
     31: [['s', 'B', -1, 18, 15, 50, 0, 1, 2, 2], ['gota', 'B', 7.5, 50, 32, '#a9f3ff', .15, 2.6], ['g', 'A', -34, 0, 4, 30, 2, 22, 8, 1], ['g', 'B', -36, -4, 10, 20, -32, 6, 4, 1], ['g', 'C', -4, -24, 18, 12, 2, -20, 5, 1]],
     32: [['g', 'B', -42, -14, 24, 40, -14, 30, 5, 2], ['g', 'A', -20, 4, 12, 24, 10, 14, 11, 4]],
-    33: [['s', 'A', -18, -14, 1, 12, 1, 1, 2.4, -.35], ['l', 'B', -34, 24, 34, 1e3, 0, 0, 5, 6], ['g', 'C', 0, -26, 24, -4, 12, -15, 14, 1]],
+    33: [['seta', 'A', .35], ['l', 'B', -34, 24, 34, 1e3, 0, 0, 5, 6], ['g', 'C', 0, -26, 24, -4, 12, -15, 14, 1]],
     34: [['g', 'A', -32, 18, 18, 46, 16, 28, 9, 3], ['s', 'B', -62, 15, -36, 42, 0, 1, 3, -.3], ['p', 'B', -56, 27, -42, 35, 0, 31, 1, -.7]],
     35: [['g', 'C', 2, -38, 38, 2, 20, -4, 5, 1], ['g', 'D', -36, -38, 2, 2, -18, -4, -5, 1], ['brilho', 'A', 24, 11, 10, '#bfe2ff', .2], ['brilho', 'B', -22, 11, 10, '#bfe2ff', .7], ['g', 'A', -30, 8, 10, 30, 8, 20, 4, 1]],
     36: [['g', 'C', -4, -32, 36, 6, 18, -8, 6, 1], ['g', 'D', -40, -32, 2, 6, -20, -8, -6, 1], ['cai', 'D', -22, -18, -18, 30, '#f7c9a4', 1, 2.6]],
@@ -58,7 +58,7 @@ const GESTOS = (() => {
     56: [['j', 'A', -18, -18, 34, 10, 0, 0, 2.4, -.2], ['j', 'B', -40, -18, 12, 8, 0, 0, 2.4, -.55], ['b', 'C', -24, -14, 0, 10, -11, -2, .3, 3], ['g', 'A', -40, 8, 4, 36, 2, 26, 5, 1]],
     58: [['g', 'B', -52, -30, 12, 8, -18, 6, 4, 1], ['g', 'C', -8, -16, 18, 10, 6, -4, 6, 1], ['cai', 'B', -46, -2, -50, 62, '#e7b9c4', 2, 3.2], ['cai', 'B', -14, 4, -34, 60, '#f3d3da', 1, 2.8]],
     59: [['g', 'B', -40, 4, -4, 34, -18, 4, 7, 1], ['g', 'C', 6, -22, 44, -2, 12, -3, 5, 1], ['g', 'A', -34, 4, 3, 40, 2, 30, 6, 1], ['cai', 'B', -10, 26, -20, 46, '#8fbf3a', 1, 2.6]],
-    60: [['l', 'A', -6, -8, 256, 30, 0, 0, 6, 8, 0], ['l', 'C', -6, -30, 256, 8, 0, 0, 6, 8, .5]],
+    60: [['l', 'A', -18, -8, 256, 42, 0, 0, 6, 8, 0], ['l', 'C', -6, -30, 256, 8, 0, 0, 6, 8, .5]],
     61: [['g', 'A', -12, -32, 34, 3, 12, 2, 7, 2], ['g', 'B', -34, -32, 12, 3, -10, 2, -7, 2], ['gota', 'D', -14, -2, 20, '#f2a516', .4, 2.4], ['g', 'D', -10, -20, 12, 6, 0, 4, 9, 2]],
     63: [['s', 'A', 2, -16, 24, 3, 0, 1, 3, 3], ['s', 'A', 25, -16, 46, 3, 0, 1, 3, 3, .5], ['r', 'D', -14, -9, 10, 15, -2, 3, 1, 1]],
     66: [['voo', 'A', -34, 14, -4, 40], ['b', 'A', 5, 3, 21, 16, 12, 10, .2, 3], ['g', 'C', 2, -22, 18, -4, 10, -5, 8, 1]],
@@ -102,7 +102,7 @@ const GESTOS = (() => {
   const fecha = (n, u) => { const d = frac(u + n) * 4.8, v = d < .5 ? Math.min(1, d / .1, (.5 - d) / .2) : 0; return Math.max(0, v) };
   // guarda o balão pronto: o = onde o corpo começa na tela, em pontos; s = pontos por px do balão
   function guarda(c, k, o, s, w, h, lados) {
-    c._v = null; if (!G[k]) return; const B = document.createElement('canvas'); B.width = c.width; B.height = c.height; const b = B.getContext('2d', { willReadFrequently: true }); b.drawImage(c, 0, 0);
+    c._v = null; if (!G[k]) return; const B = document.createElement('canvas'); B.width = c.width; B.height = c.height; const b = B.getContext('2d', { willReadFrequently: true }); b.drawImage(c, 0, 0); if (c._sob && k === 33) { b.putImageData(c._sob[0], 0, 0); B._seta = c._sob[1] }
     const pt = (q, x, y) => [o[0] + (q === 'A' || q === 'C' ? x * s : w + x * s), o[1] + (q === 'A' || q === 'B' ? y * s : h + y * s)], R = [], F = [];
     for (const g of G[k]) {
       const [n, q, X0, Y0, X1, Y1] = g;
@@ -164,6 +164,10 @@ const GESTOS = (() => {
     else if (n === 'traco') { const [, , L, cor, qn] = g, v = frac(u - qn + 1) * 4.8, e = Math.min(L.length - 1, v * 1.5), al = v > 3.4 ? Math.max(0, 1 - (v - 3.4)) : 1, R = L.map(([a, b]) => pt(q, a, b)); x.globalAlpha = al * .85; x.strokeStyle = x.fillStyle = cor; x.lineWidth = .9 * s; x.beginPath(); R.forEach(([X, Y], i) => { if (!i) return x.moveTo(X, Y); const z = Math.min(1, e - i + 1); if (z > 0) x.lineTo(R[i - 1][0] + (X - R[i - 1][0]) * z, R[i - 1][1] + (Y - R[i - 1][1]) * z) }); x.stroke(); R.forEach(([X, Y], i) => { const z = suave((e - i) * 3 + .4); if (!z) return; x.beginPath(); for (let j = 0; j < 8; j++) { const l = (j % 2 ? .9 : 3.6) * s * z, n = j * Math.PI / 4; x.lineTo(X + Math.sin(n) * l, Y - Math.cos(n) * l) } x.fill() }); x.globalAlpha = 1 }
     // olho grande: o pano cobre e fica só a curvinha do sono
     else if (n === 'olho') { const [, , a, b, rx, ry, qn] = g, m = fecha(qn, u); if (m < .25) return; const [X, Y] = pt(q, a, b), I = x.getImageData(Math.round(X), Math.max(0, Math.round(Y - (ry + 3) * s)), 1, 1).data; x.fillStyle = `rgb(${I[0]},${I[1]},${I[2]})`; x.beginPath(); x.ellipse(X, Y, rx * s, ry * s, 0, 0, PI2); x.fill(); x.strokeStyle = '#2a2233'; x.lineWidth = 1.6 * s; x.lineCap = 'round'; x.beginPath(); x.arc(X, Y - 2 * s, rx * .8 * s, .25, Math.PI - .25); x.stroke() }
+    // a face da pedra acende e escurece inteira, com a quina viva
+    else if (n === 'face') { const [, , L, cor, qn] = g, v = frac(u - qn + 1) * 4.8; if (v > 1.5) return; x.save(); x.globalCompositeOperation = 'source-atop'; x.beginPath(); L.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](...pt(q, a, b))); x.clip(); x.fillStyle = v < .95 ? cor : '#4a0016'; x.globalAlpha = v < .95 ? .62 * Math.sin(v / .95 * Math.PI) : .35 * Math.sin((v - .95) / .55 * Math.PI); x.fillRect(0, 0, x.canvas.width, x.canvas.height); x.restore() }
+    // a seta do mouse clica inteira, duas vezes
+    else if (n === 'seta') { const S = V.B._seta; if (!S) return; const v = frac(u - g[2] + 1) * 4.8, d = v < .18 || v > .32 && v < .5 ? 2 : 0; x.drawImage(S, 0, d * s) }
     else if (n === 'neon') { const v = frac(u - g[2] + 1) * 4.8, a = v < .5 && Math.floor(v * 10) % 2 === 0 ? .45 : 0; if (a) { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = a; x.fillStyle = '#1a0006'; x.fillRect(0, 0, x.canvas.width, x.canvas.height); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over' } }
   }
   // um quadro; mesma assinatura do desenho antigo: t de 0 a 4,8 s

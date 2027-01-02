@@ -541,7 +541,7 @@ g.fillStyle = 'rgba(20,2,6,.34)'; for (let y = 148; y < 192; y++) { const m = Ma
     for (const e of document.querySelectorAll('#toasts > *')) e.remove();
     // a limpeza já está guardada: dá para pular a cena a qualquer momento
     let pulou = false; const pula = document.createElement('button'); pula.type = 'button'; pula.className = 'queda-pula'; pula.textContent = 'Pular';
-    const adianta = () => { pulou = true }; pula.onclick = adianta; const tecla = e => { if (e.key === 'Escape') { e.preventDefault(); adianta() } else if (e.key === 'Tab') { e.preventDefault(); pula.focus() } }, larga = SIS.camada(adianta);
+    let fora = false; const adianta = () => { pulou = true }; pula.onclick = adianta; const tecla = e => { if (e.key === 'Escape') { e.preventDefault(); adianta() } else if (e.key === 'Tab') { e.preventDefault(); pula.focus() } }, larga = SIS.camada(adianta);
     try {
     const S = QUEDA.poses(F).esfrega, k0 = QUEDA.porte();
     // o pano vai e volta três vezes; a mancha sai enquanto ele passa
@@ -559,6 +559,7 @@ g.fillStyle = 'rgba(20,2,6,.34)'; for (let y = 148; y < 192; y++) { const m = Ma
     if (calmo.matches) { lava.cama = 0; lava.ate = pts.length }
     else {
       if (onde === 'quarto') { P.r = 1; await esfregada('cama', 4, k => { lava.cama = 1 - k }) }
+      if (onde === 'sala') { fora = true; QUARTO.afasta(true) }   // a visita dá licença
       const passo = 4;   // de poucas em poucas pegadas, a pessoa para ao lado, agacha e esfrega
       for (let n = 0; n < pts.length && !pulou; n += passo) {
         const ate = Math.min(pts.length, n + passo), G = pts.slice(n, ate), x = G.reduce((a, q) => a + q[0], 0) / G.length, y = G.reduce((a, q) => a + q[1], 0) / G.length, lado = onde === 'sala' ? 1 : 2;
@@ -566,7 +567,7 @@ g.fillStyle = 'rgba(20,2,6,.34)'; for (let y = 148; y < 192; y++) { const m = Ma
         if (rota.length) await Promise.race([prazo(QUARTO.jogadorVai(rota, lado), 6000), new Promise(ok => { const v = setInterval(() => { if (pulou || !lava.on) { clearInterval(v); ok() } }, 60) })]); if (pulou) break; P.r = P.x > x ? 1 : 2; await esfregada('chao', 2, k => { lava.ate = n + Math.round((ate - n) * k) }); lava.ate = ate;
       }
     }
-    } catch (e) { console.warn('limpeza', e) } finally { J.pose = null; J.semSombra = false; larga(); document.removeEventListener('keydown', tecla); pula.remove(); document.body.classList.remove('oc-limpa') }
+    } catch (e) { console.warn('limpeza', e) } finally { J.pose = null; J.semSombra = false; P.rota = null; P.auto = false; QUARTO.cola(); if (fora) QUARTO.afasta(false, pulou); larga(); document.removeEventListener('keydown', tecla); pula.remove(); document.body.classList.remove('oc-limpa') }
     QUARTO.EU.sangue = r.sangue; lava.on = false; lava.cama = 1; lava.ate = 0; bolhas.length = 0; cena(false); QUARTO.guia(false); QUARTO.trava(false); QUARTO.etiquetas(); QUARTO.acorda();
     QUARTO.aviso(onde === 'quarto' && r.sangue.mao ? '“O sangue saiu. A marca no espelho, não.”' : '“Pronto. Não sobrou nada.”');
   }
