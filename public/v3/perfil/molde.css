@@ -17,12 +17,16 @@
 .co-msg>div.molde>b::after{content:"";position:absolute;left:calc(33% - 3px);bottom:-4px;width:5px;height:5px;rotate:45deg;background:var(--bh)}
 .co-msg>div.molde.molde.molde p{display:inline;font-size:calc(15px + (var(--bz) - 1)*6.7px);line-height:1.35;color:var(--bt)!important;text-shadow:none}
 .co-msg>div.molde p::before{content:"";float:right;width:var(--fw,0);height:var(--fh,0);shape-outside:var(--fo,none)}
-.co-msg>div.molde.molde.molde.molde.molde time{position:absolute;float:none;right:var(--tr,20px);bottom:calc(9px*var(--bz));margin:0;font-size:calc(10.5px + (var(--bz) - 1)*4px);line-height:12px;color:var(--bq)!important;opacity:1}
+.co-msg>div.molde.molde.molde.molde.molde time{position:absolute;float:none;right:var(--tr,20px);bottom:calc(9px*var(--bz) + var(--hb,0px));margin:0;font-size:calc(10.5px + (var(--bz) - 1)*4px);line-height:12px;color:color-mix(in srgb,var(--bq) 62%,var(--bt))!important;opacity:1}
 /* distância entre as placas: o que sobe ou pende de cada uma entra na conta; a fala seguida fica mais perto */
-.co-msg.co-msg.co-msg.co-msg:has(>.molde){gap:12px!important;max-width:100%!important;margin-block:var(--mt,13px) 0!important;margin-right:0}
+.co-msg.co-msg.co-msg.co-msg:has(>.molde){gap:12px!important;max-width:100%!important;margin-block:var(--mt,13px) var(--mb,0px)!important;margin-right:0}
 .co-fl .pp-l:has(.molde){gap:0!important}.co-fl .pp-l:has(.molde)>.co-msg:not(:has(>.molde)){margin-top:13px}.co-fl .pp-l:has(.molde)>.co-msg.seg:not(:has(>.molde)){margin-top:4px}.co-fl .pp-l:has(.molde)>.co-dia{margin-top:16px}
 .co-msg.eu.co-msg.co-msg:has(>.molde){margin-right:6px}
 .co-msg:has(>.molde) .co-ini{width:calc(41px*var(--bz,1));height:calc(41px*var(--bz,1));font-size:calc(18px*var(--bz,1))}
 .co-msg:has(>.molde) .co-ini.co-ini:not(:has(.gp-m)){box-shadow:0 0 0 1.5px #0c0b0d,0 0 0 3px var(--bh)!important}
 @media (min-width:761px){.co-msg>div.molde.molde.molde.molde.molde{max-width:460px}}
 @media (max-width:760px){.co-ch:not(.co-cheia) .co-fl .pp-l:has(.molde){padding-inline:9px 5px!important}}
+.co-msg.co-msg>div.molde:not(.mo-c) time{text-shadow:0 0 3px rgba(8,6,10,.75),0 1px 2px rgba(8,6,10,.6)}
+/* o desenho do miolo some atrás da hora (farol, mostrador, patinha) */
+.co-msg>div.molde:is([data-bal="66"],[data-bal="39"],[data-bal="75"]) time::before{content:"";position:absolute;inset:-7px -12px;z-index:-1;background:radial-gradient(closest-side,var(--hf) 62%,transparent)}
+.co-msg>div.molde[data-bal="66"]{--hf:#f6e6d0}.co-msg>div.molde[data-bal="39"]{--hf:#080f2e}.co-msg>div.molde[data-bal="75"]{--hf:#181622}
