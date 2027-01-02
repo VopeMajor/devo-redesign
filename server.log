@@ -1,0 +1,14 @@
+$ next start
+▲ Next.js 16.5.3
+- Local:         http://localhost:3000
+- Network:       http://10.1.0.35:3000
+✓ Ready in 114ms
+✓ Running next.config.mjs took 61ms
+⨯ Error: aborted
+    at abortIncoming (node:_http_server:838:17)
+    at socketOnClose (node:_http_server:832:3)
+    at Socket.emit (node:events:531:35)
+    at TCP.<anonymous> (node:net:347:12)
+    at TCP.callbackTrampoline (node:internal/async_hooks:130:17) {
+  code: 'ECONNRESET'
+}
